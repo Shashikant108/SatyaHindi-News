@@ -84,7 +84,7 @@ const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <FiMail  className="absolute top-12 right-4 text-gray-700 "/>
+                <FiMail  className="absolute top-10 right-4 text-gray-700 "/>
 
 
                 {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
@@ -101,7 +101,7 @@ const Login = () => {
                   />
                   <button
                     type="button"
-                    className="absolute right-4 top-11   text-gray-600"
+                    className="absolute right-4 top-10   text-gray-600"
                     onClick={togglePasswordVisibility}
                   >
                     <img

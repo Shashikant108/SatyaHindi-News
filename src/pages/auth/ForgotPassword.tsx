@@ -84,7 +84,7 @@ const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <FiMail  className="absolute top-12 right-4 text-gray-700 "/>
+                <FiMail  className="absolute top-10 right-4 text-gray-700 "/>
 
 
                 {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}

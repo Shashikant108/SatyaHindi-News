@@ -1,11 +1,11 @@
-import React from "react";
+
 import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
-import Dashboard from "../components/Dashboard";
-import ManageUsers from "../components/ManageUsers";
-import RolesAndPermissions from "../components/RolesAndPermissions";
-import DeleteRequest from "../components/DeleteRequest";
+import ManageUsers from "../components/Pages/User Management/Manage Users/Index";
+import RolesAndPermissions from "../components/Pages/User Management/Roles & Permissions/Index";
+import DeleteRequest from "../components/Pages/User Management/Delete Request/Index";
 import Login from "../pages/auth/Login";
+import Dashboard from "../components/Pages/Dashboard/Dashboard";
 
 const router = createBrowserRouter([
 
@@ -20,7 +20,7 @@ const router = createBrowserRouter([
         children: [
             {
                 path: "dashboard",
-                element: <Dashboard />,
+                element:<Dashboard/> ,
             },
             {
                 path: "dashboard/user-management/manage-users",

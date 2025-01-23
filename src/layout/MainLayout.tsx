@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Outlet, Link } from "react-router-dom";
 import {
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   DashboardOutlined,
   GlobalOutlined,
-  BellOutlined,
   UsergroupAddOutlined,
+  ProfileFilled,
 } from "@ant-design/icons";
-import { Layout, Menu, Button, Badge, Drawer } from "antd";
+import { Layout, Menu, Button, Drawer } from "antd";
 import { RiChatDeleteFill } from "react-icons/ri";
-import "./MainLayout.css"; // Import custom CSS file
+import "./MainLayout.css";
+import Profile from "../components/Profile";
 
 const { Header, Sider, Content } = Layout;
 
@@ -40,25 +41,25 @@ const MainLayout = () => {
       label: <Link to="/dashboard">Dashboard</Link>,
     },
     {
-      key: "access-management",
-      label: "Access Management",
+      key: "user-management",
+      label: "User Management",
       children: [
         {
-          key: "/dashboard/access-management/roles",
+          key: "/dashboard/user-management/manage-users",
           icon: <UsergroupAddOutlined />,
-          label: <Link to="/dashboard/access-management/roles">Manage Users</Link>,
+          label: <Link to="/dashboard/user-management/manage-users">Manage Users</Link>,
         },
         {
-          key: "/dashboard/access-management/modules",
+          key: "/dashboard/user-management/roles&permissions",
           icon: <GlobalOutlined />,
           label: (
-            <Link to="/dashboard/access-management/modules">Roles & Permissions</Link>
+            <Link to="/dashboard/user-management/roles&permissions">Roles & Permissions</Link>
           ),
         },
         {
-          key: "/dashboard/access-management/users",
+          key: "/dashboard/user-management/delete-request",
           icon: <RiChatDeleteFill />,
-          label: <Link to="/dashboard/access-management/users">Delete Request</Link>,
+          label: <Link to="/dashboard/user-management/delete-request">Delete Request</Link>,
         },
       ],
     },
@@ -86,16 +87,6 @@ const MainLayout = () => {
             className="w-full pt-3 h-auto bg-white custom-menu"
             items={menuItems}
           />
-          <div className="flex justify-center items-center w-[270px] fixed left-0 bottom-0 z-10 bg-white">
-            <Link
-              to="/authentication/login"
-              className="w-4/5 flex items-center justify-center pt-2 pb-6 border-t border-red-300"
-            >
-              <Button type="text" icon={<LogoutOutlined />} danger>
-                Logout
-              </Button>
-            </Link>
-          </div>
         </Drawer>
       ) : (
         <Sider
@@ -105,27 +96,33 @@ const MainLayout = () => {
           className="shadow-md bg-white pt-0 h-auto"
           width={290}
         >
-          <div className="flex justify-around items-center w-full h-16 gap-9 bg-white">
+
+          <div className="flex pl-12 items-center w-full h-16 gap-9 bg-white">
 
             <img src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E" alt="" className="w-10" />
 
+            {!collapsed && (
+              <h1 className="text-lg font-semibold">Satya Hindi</h1>
+            )}
+
+
+
+
+
+
+
           </div>
 
-          <Menu
-            mode="inline"
-            className="p-5 w-full my-2 bg-white custom-menu"
-            items={menuItems}
-          />
+          <Menu mode="inline" className="p-5 w-full my-2 bg-white custom-menu" items={menuItems} />
         </Sider>
       )}
 
       <Layout className="bg-gray-100">
-
         <Header className="p-0 bg-white sticky top-0 z-10">
-          <div className="flex items-center justify-between px-3">
+          <div className="flex items-center justify-between px-5">
             <Button
               type="text"
-              className="mt-4"
+              className="mt-2"
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={() => {
                 if (isMobile) {
@@ -135,17 +132,15 @@ const MainLayout = () => {
                 }
               }}
             />
-             <Link
-              to="/authentication/login"
-              className=" flex items-center justify-center mt-2 border-red-300"
-            >
-              <Button type="text" icon={<LogoutOutlined />} danger>
-                Logout
-              </Button>
-            </Link>
+
+
+            <Profile />
+
           </div>
         </Header>
-        <Content className="md:p-5 overflow-auto">children</Content>
+        <Content className="md:p-5 overflow-auto">
+          <Outlet /> {/* Render the content for the nested route here */}
+        </Content>
       </Layout>
     </Layout>
   );

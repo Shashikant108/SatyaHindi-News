@@ -1,12 +1,15 @@
 import React from "react";
 import "./App.css";
 import MainLayout from "./layout/MainLayout";
+import { RouterProvider } from "react-router-dom";
+import router from "./router";
 
 const App: React.FC = () => {
 
   return (
     <div >
-      <MainLayout/>
+          <RouterProvider router={router} />
+   
     </div>
   );
 };

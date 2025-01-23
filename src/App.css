@@ -7,3 +7,9 @@
   background-color: #112035;
   color: #ffffff;
 }
+
+
+input:checked {
+  background-color: #f87171; /* Tailwind's red-400 color */
+  border-color: #f87171; /* Tailwind's red-400 border color */
+}

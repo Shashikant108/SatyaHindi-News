@@ -6,6 +6,7 @@ import ManageUsers from "../components/ManageUsers";
 import RolesAndPermissions from "../components/RolesAndPermissions";
 import DeleteRequest from "../components/DeleteRequest";
 import Login from "../pages/auth/Login";
+import ForgotPassword from "../pages/auth/ForgotPassword";
 
 const router = createBrowserRouter([
 
@@ -13,6 +14,12 @@ const router = createBrowserRouter([
         path: "/",
         element: <Login />
     },
+    {
+        path: "/forgotpassword",
+        element: <ForgotPassword/>
+    },
+
+
 
     {
         path: "/",

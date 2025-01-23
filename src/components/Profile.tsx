@@ -22,7 +22,7 @@ const Profile = () => {
         />
         <h2 className="text-xl font-semibold text-gray-800">Amit Sahu</h2>
         <p className="text-sm text-gray-500">Admin</p>
-        
+
       </div>
 
       {/* Divider */}
@@ -45,13 +45,13 @@ const Profile = () => {
 
       {/* Logout Button */}
       <Link
-              to="/authentication/login"
-              className=" flex items-center justify-center mt-2 border-red-300"
-            >
-              <Button type="text" icon={<LogoutOutlined />} danger>
-                Logout
-              </Button>
-            </Link>
+        to="/"
+        className="  flex items-center justify-center mt-2 border-red-300"
+      >
+        <Button className="w-full bg-gray-100" type="text" icon={<LogoutOutlined />} danger>
+          Logout
+        </Button>
+      </Link>
     </div>
   );
 

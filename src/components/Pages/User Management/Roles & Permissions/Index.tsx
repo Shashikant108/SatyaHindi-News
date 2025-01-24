@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Table, Button, Modal, Form, Input } from 'antd';
+import { Table, Button, Modal, Form, Input, Popconfirm, Checkbox } from 'antd';
 import { ColumnsType } from 'antd/es/table';
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 
 interface Role {
   id: string;
@@ -19,32 +20,74 @@ const Index: React.FC = () => {
   ]);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
 
   const columns: ColumnsType<Role> = [
+    {
+        title: 'Select',
+        key: 'select',
+        render: () => <Checkbox />,
+      },
     { title: 'Role Name', dataIndex: 'name', key: 'name' },
     { title: 'Created at', dataIndex: 'createdAt', key: 'createdAt' },
     {
       title: 'Action',
       key: 'action',
       render: (_, record) => (
-        <Button>Edit</Button>
+        <div>
+          <Button
+            type="text"
+            icon={<EditOutlined />}
+            onClick={() => handleEditRole(record)}
+          />
+          <Popconfirm
+            title="Are you sure you want to delete this role?"
+            onConfirm={() => handleDeleteRole(record.id)}
+            okText="Yes"
+            cancelText="No"
+          >
+            <Button type="text" icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </div>
       ),
     },
   ];
 
   const handleAddNewRole = () => {
+    setEditingRole(null);
     setIsModalVisible(true);
   };
 
+  const handleEditRole = (role: Role) => {
+    setEditingRole(role);
+    setIsModalVisible(true);
+  };
+
+  const handleDeleteRole = (id: string) => {
+    setRoles(roles.filter((role) => role.id !== id));
+  };
+
   const handleCancel = () => {
+    setEditingRole(null);
     setIsModalVisible(false);
   };
 
   const handleSubmit = (values: { name: string }) => {
-    setRoles([
-      ...roles,
-      { id: `new-role-${roles.length + 1}`, name: values.name, createdAt: new Date().toLocaleString() },
-    ]);
+    if (editingRole) {
+      setRoles(
+        roles.map((role) =>
+          role.id === editingRole.id
+            ? { ...role, name: values.name }
+            : role
+        )
+      );
+    } else {
+      setRoles([
+        ...roles,
+        { id: `new-role-${roles.length + 1}`, name: values.name, createdAt: new Date().toLocaleString() },
+      ]);
+    }
+    setEditingRole(null);
     setIsModalVisible(false);
   };
 
@@ -52,17 +95,17 @@ const Index: React.FC = () => {
     <div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
         <Button type="primary" onClick={handleAddNewRole}>
-          Add New Roles
+          Add New Role
         </Button>
       </div>
       <Table columns={columns} dataSource={roles} rowKey="id" />
       <Modal
-        title="Add New Role"
+        title={editingRole ? 'Edit Role' : 'Add New Role'}
         visible={isModalVisible}
         onCancel={handleCancel}
         footer={null}
       >
-        <Form onFinish={handleSubmit}>
+        <Form onFinish={handleSubmit} initialValues={{ name: editingRole?.name }}>
           <Form.Item
             name="name"
             label="Role Name"

@@ -3,7 +3,7 @@ import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
 import ManageUsers from "../components/Pages/User Management/Manage Users/Index";
 import RolesAndPermissions from "../components/Pages/User Management/Roles & Permissions/Index";
-import DeleteRequest from "../components/Pages/User Management/Delete Request/Index";
+import DeleteRequest from "../components/Pages/User Management/Delete Request/DeleteRequest";
 import Login from "../pages/auth/Login";
 import Dashboard from "../components/Pages/Dashboard/Dashboard";
 

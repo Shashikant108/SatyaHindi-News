@@ -26,6 +26,8 @@ import {
   FileExcelOutlined,
   ColumnWidthOutlined,
   CalendarOutlined,
+  ReloadOutlined,
+  StarOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
@@ -82,7 +84,7 @@ const Index: React.FC = () => {
 
   const columns: ColumnsType<User> = [
     {
-      title: 'Select',
+      title: <Checkbox />,
       key: 'select',
       render: () => <Checkbox />,
     },
@@ -92,10 +94,12 @@ const Index: React.FC = () => {
       key: 'name',
       render: (text, record) => (
         <div className="flex items-center gap-4">
+          <p><StarOutlined /></p>
           <img
-            src="https://via.placeholder.com/50"
+            // src="https://randomuser.me/api/portraits/men/1.jpg"
+            src={'https://randomuser.me/api/portraits/men/1.jpg'}
             alt="User Avatar"
-            crossOrigin="anonymous"
+            // crossOrigin="anonymous"
             className="w-12 h-12 rounded-full"
           />
           <div className="flex flex-col">
@@ -152,16 +156,24 @@ const Index: React.FC = () => {
       title: 'Actions',
       key: 'actions',
       render: (_, record) => (
-        <Space size="middle">
+        <div>
           <Button
             type="link"
             icon={<EditOutlined />}
             onClick={() => handleDrawerOpen('EditUser', record)}
           />
-          <Button type="link" danger icon={<DeleteOutlined />} />
-        </Space>
+          <Popconfirm
+            title="Are you sure you want to delete this role?"
+            // onConfirm={() => handleDeleteRole(record.id)}
+            okText="Yes"
+            cancelText="No"
+          >
+            <Button type="text" icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </div>
       ),
-    },
+    }
+    
   ];
 
   const handleSearch = (value: string) => {
@@ -187,7 +199,33 @@ const Index: React.FC = () => {
 
   return (
     <div className="bg-#F9F9FC">
-      <h1 className="mb-6 text-lg font-bold">User</h1>
+      <div className="flex justify-between items-center mb-6">
+  <h1 className="text-lg font-bold">User <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">123</span></h1>
+  <div className="flex items-center gap-2">
+    {/* Refresh Button */}
+    <button className="p-2 bg-white rounded hover:bg-gray-200">
+  <ReloadOutlined />
+</button>
+
+    {/* Collapse Button */}
+    <button className="p-2 bg-white rounded hover:bg-gray-200">
+      <span role="img" aria-label="collapse" className="anticon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="w-4 h-4 text-gray-600"
+        >
+          <path
+            d="M12 8l6 6H6z"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
+    </button>
+  </div>
+</div>
+
       <div className="bg-white rounded-md">
         <div className="flex justify-between items-center p-5">
           {/* Search */}
@@ -217,7 +255,7 @@ const Index: React.FC = () => {
           </Space>
         </div>
 
-        <Divider className="my-2" />
+        <Divider className="my-0" />
 
         <div className="flex justify-between items-center px-5 py-2">
           <Space>
@@ -246,7 +284,7 @@ const Index: React.FC = () => {
 
       <Drawer
         title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
-        width={700}
+        width={720}
         onClose={() => setOpen(false)}
         open={open}
         bodyStyle={{ paddingBottom: 80 }}

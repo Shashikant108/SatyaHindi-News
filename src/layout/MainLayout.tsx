@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Outlet, Link } from "react-router-dom";
 import {
-  LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   DashboardOutlined,
   GlobalOutlined,
   UsergroupAddOutlined,
-  ProfileFilled,
+  UserAddOutlined,
 } from "@ant-design/icons";
 import { Layout, Menu, Button, Drawer } from "antd";
 import { RiChatDeleteFill } from "react-icons/ri";
@@ -42,7 +41,8 @@ const MainLayout = () => {
     },
     {
       key: "user-management",
-      label: "User Management",
+      icon: <UserAddOutlined />,
+      label: "USER MANAGEMENT",
       children: [
         {
           key: "/dashboard/user-management/manage-users",
@@ -93,27 +93,20 @@ const MainLayout = () => {
           trigger={null}
           collapsible
           collapsed={collapsed}
-          className="shadow-md bg-white pt-0 h-auto"
-          width={290}
+          className="shadow-md  bg-white pt-0 h-auto"
+          width={250}
         >
-
-          <div className="flex pl-12 items-center w-full h-16 gap-9 bg-white">
-
-            <img src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E" alt="" className="w-10" />
-
-            {!collapsed && (
-              <h1 className="text-lg font-semibold">Satya Hindi</h1>
-            )}
-
-
-
-
-
-
+          <div className={`flex   items-center justify-center w-full h-16 gap-9 bg-white`}>
+            <img
+              src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E"
+              alt=""
+              className="w-10"
+            />
 
           </div>
 
-          <Menu mode="inline" className="p-5 w-full my-2 bg-white custom-menu" items={menuItems} />
+
+          <Menu mode="inline" className="px-2 w-full my-2 bg-white custom-menu font-semibold" items={menuItems} />
         </Sider>
       )}
 

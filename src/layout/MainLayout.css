@@ -1,7 +1,9 @@
 .custom-menu .ant-menu-item:hover,
 .custom-menu .ant-menu-submenu-title:hover {
   color: red !important; /* Change text color to red on hover */
+  background-color: #FCE9E6 !important; /* Remove background color on hover */
 }
 .custom-menu .ant-menu-item a:hover {
   color: red !important; /* Ensure links also turn red on hover */
+  
 }

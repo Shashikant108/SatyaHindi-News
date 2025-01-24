@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Divider, Dropdown, Menu, Drawer, Checkbox } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, CalendarOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import 'antd/dist/reset.css';
 // import AddUser from './AddUser';
@@ -10,12 +10,8 @@ interface User {
   key: string;
   name: string;
   role: string;
-  phone: string;
-  email: string;
-  location: string;
-  created: string;
+  deteledate: string;
   requistiondate: string;
-  lastActivity: string;
   status: 'Active' | 'Inactive';
 }
 
@@ -28,7 +24,6 @@ const DeleteRequest: React.FC = () => {
       role: 'Facility Manager',
       requistiondate: '25 Sep 2023, 12:12 pm',
       deteledate: '25 Sep 2023, 12:12 pm',
-      lastActivity: '2 mins ago',
       status: 'Active',
     },
     {
@@ -37,7 +32,6 @@ const DeleteRequest: React.FC = () => {
       role: 'Installer',
       requistiondate: '25 Sep 2023, 12:12 pm',
       deteledate: '27 Sep 2023, 07:40 am',
-      lastActivity: '5 mins ago',
       status: 'Inactive',
     },
     // Add more mock data here...
@@ -55,7 +49,7 @@ const DeleteRequest: React.FC = () => {
 
   const columns: ColumnsType<User> = [
     {
-      title: 'Select',
+       title: <Checkbox />,
       key: 'select',
       render: () => <Checkbox />,
     },
@@ -67,7 +61,7 @@ const DeleteRequest: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <div>
           <img 
-            src="https://via.placeholder.com/50" 
+            src={'https://randomuser.me/api/portraits/men/1.jpg'} 
             alt="User Avatar" 
             style={{ width: '50px', height: '50px', borderRadius: '50%' }} 
           />
@@ -109,10 +103,14 @@ const DeleteRequest: React.FC = () => {
       title: 'Actions',
       key: 'actions',
       render: (_, record) => (
-        <Space size="middle">
-          <Button type="link" danger icon={<DeleteOutlined />}>
-          </Button>
-        </Space>
+       <Popconfirm
+                  title="Are you sure you want to delete this role?"
+                  // onConfirm={() => handleDeleteRole(record.id)}
+                  okText="Yes"
+                  cancelText="No"
+                >
+                  <Button type="text" icon={<DeleteOutlined />} />
+                </Popconfirm>
       ),
     },
   ];
@@ -123,8 +121,8 @@ const DeleteRequest: React.FC = () => {
 
   const filteredData = data.filter(
     (user) =>
-      user.name.toLowerCase().includes(searchTerm) ||
-      user.email.toLowerCase().includes(searchTerm)
+      user.name.toLowerCase().includes(searchTerm)
+      // user.email.toLowerCase().includes(searchTerm)
   );
 
   const menu = (
@@ -140,7 +138,33 @@ const DeleteRequest: React.FC = () => {
 
   return (
     <div>
-      <h1 style={{ marginBottom: '20px', fontSize: '20px' }}>Delete Account Request 230</h1>
+      {/* <h1 style={{ marginBottom: '20px', fontSize: '20px' }}>Delete Account Request 230</h1> */}
+      <div className="flex justify-between items-center mb-6">
+  <h1 className="text-lg font-bold">Delete Account Request <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">123</span></h1>
+  <div className="flex items-center gap-2">
+    {/* Refresh Button */}
+    <button className="p-2 bg-white rounded hover:bg-gray-200">
+  <ReloadOutlined />
+</button>
+
+    {/* Collapse Button */}
+    <button className="p-2 bg-white rounded hover:bg-gray-200">
+      <span role="img" aria-label="collapse" className="anticon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="w-4 h-4 text-gray-600"
+        >
+          <path
+            d="M12 8l6 6H6z"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
+    </button>
+  </div>
+</div>
       <div style={{ background: 'white', borderRadius: '6px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px' }}>
           {/* Left Section */}
@@ -155,53 +179,40 @@ const DeleteRequest: React.FC = () => {
 
           {/* Right Section */}
           <Space>
-            {/* Dropdown with Export Button */}
-            <Dropdown overlay={menu} trigger={['click']}>
-              <Button type="default" icon={<ExportOutlined />}>
-                Export <DownOutlined />
-              </Button>
-            </Dropdown>
-
-            {/* Add User Button */}
-            {/* <Button type="primary" danger style={{ height: 40 }} icon={<PlusOutlined />} onClick={() => handleDrawerOpen('AddUser')}>
-        Add User
-      </Button> */}
-          </Space>
+                     <Dropdown className='h-10' overlay={menu} trigger={['click']}>
+                       <Button icon={<ExportOutlined />}>
+                         Export <DownOutlined />
+                       </Button>
+                     </Dropdown>
+                   </Space>
         </div>
-        <Divider style={{ marginTop: '10px', marginBottom: '10px' }} />
+         <Divider className="my-0" />
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px' }}>
+        <div className="flex justify-between items-center px-5 py-2">
           <Space>
             <Dropdown trigger={['click']}>
-              <Button style={{ height: 40 }}>
-                Sort <DownOutlined />
-              </Button>
+              <Button icon={<DownOutlined />} className="h-10">Sort </Button>
             </Dropdown>
-            <DatePicker style={{ width: 266, height: 40 }} />
+            <div className="flex items-center border border-gray-300 rounded-md w-[266px] h-10">
+  <CalendarOutlined className="text-blue-500 px-2" />
+  <DatePicker 
+    className="flex-1 border-none outline-none focus:ring-0"
+    suffixIcon={null} 
+  />
+</div>
           </Space>
-
-          <Space>
-            {/* Dropdown with Export Button */}
-            <Button icon={<ColumnWidthOutlined />}>Manage Columns</Button>
-            <Button type="primary" icon={<FilterOutlined />}>Filter</Button>
+          <Space className="mb-2">
+            <Button className="h-10 text-blue-500" icon={<ColumnWidthOutlined />}>
+              Manage Columns
+            </Button>
+            <Button className="h-10" icon={<FilterOutlined />}>
+              Filter
+            </Button>
           </Space>
         </div>
       </div>
       <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 5 }} />
-{/* 
-      <Drawer
-        title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
-        width={700}
-        onClose={() => setOpen(false)}
-        open={open}
-        bodyStyle={{ paddingBottom: 80 }}
-      >
-        {drawerContent === 'AddUser' ? (
-          <AddUser  />
-        ) : (
-          <EditUser  />
-        )}
-      </Drawer> */}
+
     </div>
   );
 };

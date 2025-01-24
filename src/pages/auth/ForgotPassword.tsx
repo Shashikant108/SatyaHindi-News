@@ -7,11 +7,9 @@ import { Link } from "react-router-dom";
 
 
 const Login = () => {
-  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,12 +31,7 @@ const Login = () => {
     }
 
     // Password validation
-    if (!password) {
-      setPasswordError("Password is required");
-      isValid = false;
-    } else {
-      setPasswordError(null);
-    }
+
 
     if (isValid) {
       console.log("Logging in with:", { email, password });
@@ -47,13 +40,10 @@ const Login = () => {
     }
   };
 
-  const togglePasswordVisibility = () => {
-    setShowPassword((prev) => !prev);
-  };
 
   return (
     <div className="h-screen flex justify-center items-center   bg-cover bg-no-repeat bg-center">
-      <div className=" w-full   flex justify-center flex-1 overflow-hidden rounded-2xl ">
+      <div className=" w-full  h-full  flex justify-center flex-1 overflow-hidden ">
         {/* Login Form */}
         <div className="w-full lg:w-1/2   sm:p-20 bg-gray-100">
 
@@ -84,16 +74,16 @@ const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <FiMail  className="absolute top-10 right-4 text-gray-700 "/>
+                <FiMail className="absolute top-10 right-4 text-gray-700 " />
 
 
                 {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
 
                 {/* Password Input */}
-              
+
 
                 {/* Remember Me & Forgot Password */}
-              
+
                 {/* Login Button */}
                 <button
                   onClick={handleLogin}
@@ -104,37 +94,17 @@ const Login = () => {
 
                 {/* Sign Up Link */}
                 <div className="text-md font-bold text-center  my-3">
-                Return to{" "}
+                  Return to{" "}
                   <Link to="/" className="font-medium text-blue-600 hover:underline">
                     Login
                   </Link>
                 </div>
               </div>
 
-              {/* Divider */}
-              <div className="my-2  text-center">
-                <span className="leading-none px-2 inline-block text-lg text-gray-600 tracking-wide font-medium">
-                  OR
-                </span>
+              <div className="text-center mt-6">
+                <p className="text-gray-500">Copyright © 2025 - CAMWORD</p>
               </div>
 
-              {/* Social Login Buttons */}
-              <div className="flex flex-col sm:flex-row items-center gap-3 mt-4">
-
-              <button className="w-full   shadow-sm rounded-lg p-2 bg-blue-500 text-gray-800 flex items-center justify-center">
-              <RiFacebookCircleFill  color="white" size="32 " />
-
-                </button>
-                <button className="w-full   shadow-sm rounded-lg p-2  text-gray-800 flex items-center justify-center">
-                <FcGoogle size="32" />
-
-                </button>
-                
-                <button className="w-full   shadow-sm rounded-lg p-2 bg-black text-gray-800 flex items-center justify-center">
-                <FaApple color="white" size="32" />
-
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -143,10 +113,10 @@ const Login = () => {
         <div className="hidden lg:flex flex-1 items-center justify-center bg-contain bg-center bg-no-repeat">
           <div
             className="w-full bg-cover bg-center h-full "
-            // style={{ backgroundImage: "url('/images/backgrounds/authside.png')" }}
+          // style={{ backgroundImage: "url('/images/backgrounds/authside.png')" }}
           />
 
-<img src="https://img.freepik.com/free-vector/access-control-system-abstract-concept_335657-3180.jpg" alt=""  className="w-full h-full" />
+          <img src="https://cdn.create.vista.com/api/media/small/202518270/stock-photo-stack-newspapers-side-view" alt="" className="w-full h-full" />
         </div>
       </div>
     </div>

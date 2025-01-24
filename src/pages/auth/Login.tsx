@@ -53,7 +53,7 @@ const Login = () => {
 
   return (
     <div className="h-screen flex justify-center items-center   bg-cover bg-no-repeat bg-center">
-      <div className=" w-full   flex justify-center flex-1 overflow-hidden rounded-2xl ">
+      <div className=" w-full h-full   flex justify-center flex-1 overflow-hidden  ">
         {/* Login Form */}
         <div className="w-full lg:w-1/2   sm:p-20 bg-gray-100">
 
@@ -84,7 +84,7 @@ const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <FiMail  className="absolute top-10 right-4 text-gray-700 "/>
+                <FiMail className="absolute top-10 right-4 text-gray-700 " />
 
 
                 {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
@@ -141,41 +141,15 @@ const Login = () => {
                   onClick={handleLogin}
                   className="mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg hover:bg-red-700 transition-all duration-300 flex items-center justify-center focus:outline-none"
                 >
-                  <span className="ml-3">Sign in</span>
-                </button>
 
-                {/* Sign Up Link */}
-                <div className="text-sm font-light text-gray-500 my-3">
-                New on our platform?{" "}
-                  <Link to="/authentication/register" className="font-medium text-blue-600 hover:underline">
-                    Create an account
+                  <Link to="/dashboard" className="">
+                    Sign in
                   </Link>
-                </div>
+
+                </button>
               </div>
-
-              {/* Divider */}
-              <div className="my-2  text-center">
-                <span className="leading-none px-2 inline-block text-lg text-gray-600 tracking-wide font-medium">
-                  OR
-                </span>
-              </div>
-
-              {/* Social Login Buttons */}
-              <div className="flex flex-col sm:flex-row items-center gap-3 mt-4">
-
-              <button className="w-full   shadow-sm rounded-lg p-2 bg-blue-500 text-gray-800 flex items-center justify-center">
-              <RiFacebookCircleFill  color="white" size="32 " />
-
-                </button>
-                <button className="w-full   shadow-sm rounded-lg p-2  text-gray-800 flex items-center justify-center">
-                <FcGoogle size="32" />
-
-                </button>
-                
-                <button className="w-full   shadow-sm rounded-lg p-2 bg-black text-gray-800 flex items-center justify-center">
-                <FaApple color="white" size="32" />
-
-                </button>
+              <div className="text-center mt-6">
+                <p className="text-gray-500">Copyright © 2025 - CAMWORD</p>
               </div>
             </div>
           </div>
@@ -185,10 +159,10 @@ const Login = () => {
         <div className="hidden lg:flex flex-1 items-center justify-center bg-contain bg-center bg-no-repeat">
           <div
             className="w-full bg-cover bg-center h-full "
-            // style={{ backgroundImage: "url('/images/backgrounds/authside.png')" }}
+          // style={{ backgroundImage: "url('/images/backgrounds/authside.png')" }}
           />
 
-<img src="https://img.freepik.com/free-vector/access-control-system-abstract-concept_335657-3180.jpg" alt=""  className="w-full h-full" />
+          <img src="https://cdn.create.vista.com/api/media/small/202518270/stock-photo-stack-newspapers-side-view" alt="" className="w-full h-full" />
         </div>
       </div>
     </div>

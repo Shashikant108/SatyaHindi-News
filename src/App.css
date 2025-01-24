@@ -13,3 +13,8 @@ input:checked {
   background-color: #f87171; /* Tailwind's red-400 color */
   border-color: #f87171; /* Tailwind's red-400 border color */
 }
+
+.custom-hover:hover {
+  background-color: #f87171; /* Tailwind's red-400 */
+  color: white; /* Optional for better contrast */
+}

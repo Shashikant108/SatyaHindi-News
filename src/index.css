@@ -8,3 +8,8 @@ margin: 0;
 padding: 0;
 box-sizing:border-box;
 }
+
+.custom-hover:hover {
+    background-color: #f87171; /* Tailwind's red-400 */
+    color: white; /* Optional for better contrast */
+  }

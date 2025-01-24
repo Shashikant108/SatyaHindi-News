@@ -11,7 +11,7 @@ const Profile = () => {
   };
 
   const profileContent = (
-    <div className="w-60 bg-white shadow-lg rounded-lg p-4 mt-2">
+    <div className="w-60 bg-white shadow-lg rounded-lg p-2 mt-2">
       {/* Header Section */}
       {/* <div className="flex flex-col items-center">
         <Avatar
@@ -30,13 +30,13 @@ const Profile = () => {
 
       {/* Menu Items */}
       <div className="space-y-2">
-        <Link to="/account&setting/accountinfo">
-          <div className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+        <Link to="/myprofile">
+          <div className="flex items-center   gap-4 p-2 rounded-lg bg-gray-100 hover:bg-gray-200 cursor-pointer">
             <div className="w-8 h-8 bg-blue-100 flex items-center justify-center rounded-full">
               <UserOutlined className="text-blue-600" />
             </div>
             <div>
-              <p className="text-gray-800 font-medium">My Profile</p>
+              <p className="text-gray-800 font-medium m-0">My Profile</p>
             </div>
           </div>
         </Link>

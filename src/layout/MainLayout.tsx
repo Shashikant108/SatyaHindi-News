@@ -16,6 +16,8 @@ import { RiChatDeleteFill } from "react-icons/ri";
 import { SiOpenmediavault } from "react-icons/si";
 import "./MainLayout.css";
 import Profile from "../components/Profile";
+import { GiNewspaper, GiPortal } from "react-icons/gi";
+import { MdOutlineVideoLibrary } from "react-icons/md";
 
 const { Header, Sider, Content } = Layout;
 
@@ -93,14 +95,14 @@ const MainLayout = () => {
       children: [
         {
           key: "articles-and-news",
-          icon: <UsergroupAddOutlined />,
+          icon: <GiNewspaper /> ,
           label: <Link to="articles&news">Article & News</Link>,
         },
       ],
     },
     {
       key: "media-library",
-      icon: <SiOpenmediavault />,
+      icon: <MdOutlineVideoLibrary />   ,
       label: <Link to="media-library">Media Library</Link>,
     },
     {
@@ -110,7 +112,7 @@ const MainLayout = () => {
     },
     {
       key: "portal",
-      icon: <GlobalOutlined />,
+      icon: <GiPortal />,
       label: <Link to="portal">Portal</Link>,
     },
     {

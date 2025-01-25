@@ -12,7 +12,7 @@ import ProjectDashboard from "../pages/Dashboard/ProjectDashboard";
 import ArticlesAndNews from "../pages/Articles&News/ArticlesAndNews";
 import AddNewPost from "../pages/Articles&News/AddNewPost";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
-import ViewCategory from "../pages/category/viewCategory";
+import ViewCategory from "../pages/category/ViewCategory";
 
 
 

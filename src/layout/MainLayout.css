@@ -15,6 +15,9 @@
   background-color: #FCE9E6 !important; /* Optional: add background for selected */
 }
 
+.ant-menu-submenu-title {
+  color: red !important;
+}
 
 /* Reduce font size for section group labels (e.g., MAIN MENU, USER MANAGEMENT) */
 .custom-menu .ant-menu-item-group-title {
@@ -28,6 +31,7 @@
 .custom-menu .ant-menu-submenu-title {
   font-size: 14px; /* Adjust the font size for menu items */
   font-weight: 500;
+  color: rgb(105, 97, 97); /* Optional: Change the color if needed */
 }
 
 .custom-menu .ant-menu-item a {

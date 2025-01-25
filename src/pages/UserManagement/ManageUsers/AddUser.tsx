@@ -40,7 +40,8 @@ const AddUser: React.FC = () => {
       >
         <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c", height: "67px"}} />
       </Upload.Dragger>
-
+      
+ 
       <div>
         <button
           // type="primary"

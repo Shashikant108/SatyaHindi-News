@@ -44,7 +44,7 @@ const MainLayout = () => {
           label: <Link to="/dashboard">Dashboard</Link>,
 
 
-          children:[
+          children: [
             {
               key: "/dashboard/deals-dashboard",
               // icon: <UsergroupAddOutlined />,
@@ -61,8 +61,8 @@ const MainLayout = () => {
               // icon: <UsergroupAddOutlined />,
               label: <Link to="/dashboard/project-dashboard">Project Dashboard</Link>,
             }
-           
-          
+
+
           ]
         },
       ],
@@ -73,40 +73,40 @@ const MainLayout = () => {
       type: "group" as const,
       label: "USER MANAGEMENT",
       children: [
-            {
-              key: "user-management/manage-users",
-              icon: <UsergroupAddOutlined />,
-              label: <Link to="user-management/manage-users">Manage Users</Link>,
-            },
-            {
-              key: "/dashboard/user-management/roles&permissions",
-              icon: <GlobalOutlined />,
-              label: (
-                <Link to="user-management/roles&permissions">Roles & Permissions</Link>
-              ),
-            },
-            {
-              key: "/user-management/delete-request",
-              icon: <RiChatDeleteFill />,
-              label: <Link to="user-management/delete-request">Delete Request</Link>,
-            },
-          ],
+        {
+          key: "user-management/manage-users",
+          icon: <UsergroupAddOutlined />,
+          label: <Link to="user-management/manage-users">Manage Users</Link>,
+        },
+        {
+          key: "/dashboard/user-management/roles&permissions",
+          icon: <GlobalOutlined />,
+          label: (
+            <Link to="user-management/roles&permissions">Roles & Permissions</Link>
+          ),
+        },
+        {
+          key: "/user-management/delete-request",
+          icon: <RiChatDeleteFill />,
+          label: <Link to="user-management/delete-request">Delete Request</Link>,
+        },
+      ],
     },
     {
       key: "articles-and-news",
       type: "group" as const,
       label: "ARTICLES & NEWS",
       children: [
-            {
-              key: "articles-and-news",
-              icon: <UsergroupAddOutlined />,
-              label: <Link to="articles&news">Article & News</Link>,
-            },
-            
-          ],
+        {
+          key: "articles-and-news",
+          icon: <UsergroupAddOutlined />,
+          label: <Link to="articles&news">Article & News</Link>,
+        },
+
+      ],
     }
 
-   
+
   ];
 
   return (
@@ -140,13 +140,22 @@ const MainLayout = () => {
           className="shadow-md  bg-white pt-0 h-auto"
           width={220}
         >
-          <div className={`flex   items-center justify-center w-full  gap-9 bg-white`}>
-            <img
-              src="https://mcmscache.epapr.in/mcms/454/362a133051f1de7ec5403dc212735044fb8c131b.png"
-              alt=""
-              className="w-4/5"
-            />
+          <div className="flex items-center justify-center w-full gap-9 bg-white">
+            {collapsed ? (
+              <img
+                src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E"
+                alt="Google Play logo"
+                className="w-1/2 mt-2"
+              />
+            ) : (
+              <img
+                src="https://mcmscache.epapr.in/mcms/454/362a133051f1de7ec5403dc212735044fb8c131b.png"
+                alt="Newspaper logo"
+                className="w-4/5 mt-2"
+              />
+            )}
           </div>
+
 
           <Menu mode="inline" className="px-2 w-full my-2 bg-white custom-menu font-semibold" items={menuItems} />
         </Sider>
@@ -177,4 +186,4 @@ const MainLayout = () => {
       </Layout>
     </Layout>
   );
-};export default MainLayout;
+}; export default MainLayout;

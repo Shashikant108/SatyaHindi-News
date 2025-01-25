@@ -11,13 +11,14 @@ import LeadsDashboard from "../components/Pages/Dashboard/LeadsDashboard";
 import ProjectDashboard from "../components/Pages/Dashboard/ProjectDashboard";
 import ArticlesAndNews from "../components/Pages/Articles&News/ArticlesAndNews";
 import AddNewPost from "../components/AddNewPost";
+import NotFoundPages from "../pages/notFound/NotFoundPages";
 
 
 
 const router = createBrowserRouter([
 
     {
-        path: "/",
+        path: "/login",
         element: <Login />
     },
     {
@@ -25,6 +26,10 @@ const router = createBrowserRouter([
         element: <ForgotPassword />
     },
 
+    {
+        path: "*",
+        element: <NotFoundPages />
+    },
     {
         path: "/",
         element: <MainLayout />,
@@ -61,7 +66,7 @@ const router = createBrowserRouter([
                 path: "articles&news/add-new-post",
                 element: <AddNewPost />,
             }
-            
+
 
         ],
     },

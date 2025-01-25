@@ -44,7 +44,7 @@ const Profile = () => {
 
       {/* Logout Button */}
       <Link
-        to="/"
+        to="/login"
         className="  flex items-center justify-center mt-2 border-red-300"
       >
         <Button className="w-full bg-gray-100" type="text" icon={<LogoutOutlined />} danger>

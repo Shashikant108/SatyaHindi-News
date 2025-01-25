@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Dropdown, Form, Input, Switch, Upload, Row, Col } from 'antd';
+import { Button, Dropdown, Form, Input, Switch, Upload, Row, Col, Select } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 
 interface FormData {
@@ -36,150 +36,133 @@ const EditUser: React.FC = () => {
   };
 
   return (
-    <Form 
-      onFinish={onFinish} 
-      layout="vertical"
+    <Form onFinish={onFinish} layout="vertical">
+    <Upload.Dragger name="file" maxCount={1} beforeUpload={() => false} className='mb-5'>
+      <p className="ant-upload-drag-icon">
+        <UploadOutlined />
+      </p>
+      <p className="ant-upload-text">JPG, GIF or PNG. Max size of 800K</p>
+    </Upload.Dragger>
+  
+    <Row gutter={16} className='mt-3'>
+      <Col span={12}>
+        <Form.Item
+          name="name"
+           label="First Name (Hindi)"
+           
+          rules={[{ required: true, message: 'Please input your name!' }]}
+        >
+         <Input placeholder="First name in Hindi" />
+        </Form.Item>
+      </Col>
+      <Col span={12}>
+        <Form.Item
+          name="lastname"
+           label="Last Name (Hindi)"
+          rules={[{ required: true, message: 'Please input your username!' }]}
+        >
+         <Input placeholder="Last name in Hindi" />
+        </Form.Item>
+      </Col>
+    </Row>
+    <Row gutter={16} className='mt-3'>
+      <Col span={12}>
+        <Form.Item
+          name="name"
+           label="First Name (English)"
+          rules={[{ required: true, message: 'Please input your name!' }]}
+        >
+         <Input placeholder="First name in English" />
+        </Form.Item>
+      </Col>
+      <Col span={12}>
+        <Form.Item
+          name="lastname"
+           label="Last Name (English)"
+          rules={[{ required: true, message: 'Please input your username!' }]}
+        >
+           <Input placeholder="Last name in English" />
+        </Form.Item>
+      </Col>
+    </Row>
+  
+    <Row gutter={16}>
+      <Col span={12}>
+        <Form.Item
+          name="email"
+          label="Email"
+          rules={[{ required: true, message: 'Please input your email!' }]}
+        >
+           <Input placeholder="Email" />
+        </Form.Item>
+      </Col>
+      <Col span={12}>
+        <Form.Item name="phone" 
+       label="Phone"
+        >
+          <Input placeholder="Phone" />
+        </Form.Item>
+      </Col>
+    </Row>
+  
+    <Row gutter={16}>
+  <Col span={12}>
+    <Form.Item
+      name="password"
+      label="Password"
+      rules={[{ required: true, message: 'Please input your password!' }]}
     >
-      <Upload.Dragger name="file" maxCount={1} beforeUpload={() => false}>
-        <p className="ant-upload-drag-icon">
-          <UploadOutlined />
-        </p>
-        <p className="ant-upload-text">JPG, GIF or PNG. Max size of 800K</p>
-      </Upload.Dragger>
+      <Input placeholder="Password" />
+    </Form.Item>
+  </Col>
+  <Col span={12}>
+    <Form.Item
+      name="repeatPassword"
+      label="Confirm Password"
+      rules={[{ required: true, message: 'Please repeat your password!' }]}
+    >
+      <Input placeholder="Confirm Password" />
+    </Form.Item>
+  </Col>
+</Row>
 
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item
-            name="name"
-            label="Name"
-            rules={[{ required: true, message: 'Please input your name!' }]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="userName"
-            label="User Name"
-            rules={[{ required: true, message: 'Please input your username!' }]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item
-            name="email"
-            label="Email"
-            rules={[{ required: true, message: 'Please input your email!' }]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item name="emailOptOut" label="Email Opt Out" valuePropName="checked">
-            <Switch />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item
-            name="role"
-            label="Role"
-            rules={[{ required: true, message: 'Please input your role!' }]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="phone1"
-            label="Phone 1"
-            rules={[{ required: true, message: 'Please input your phone number!' }]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item name="phone2" label="Phone 2">
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="password"
-            label="Password"
-            rules={[{ required: true, message: 'Please input your password!' }]}
-          >
-            <Input.Password />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item
-            name="repeatPassword"
-            label="Repeat Password"
-            rules={[{ required: true, message: 'Please repeat your password!' }]}
-          >
-            <Input.Password />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="location"
-            label="Location"
-            rules={[{ required: true, message: 'Please input your location!' }]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-      </Row>
-      <Row gutter={16}>
-        <Col xs={24} sm={24} md={24} lg={24} xl={24}>
-                <Form.Item name="status" label="Status" valuePropName="checked">
-                  <Switch />
-                </Form.Item>
-              </Col>
-        </Row>
-      <Row gutter={16}>
-        {/* <Col span={12}>  <Form.Item name="status" label="Status" rules={[{ required: true }]}>
-        <Switch 
-          checkedChildren="Active" 
-          unCheckedChildren="Inactive" 
-          defaultChecked 
-        />
-      </Form.Item></Col> */}
-      </Row>
-
-   
-
-
-        {/* Actions */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-          <Button
-            type="primary"
-            // icon={<PlusOutlined />}
-            // onClick={handleSubmit}
-            style={{ backgroundColor: '#F01806', borderColor: '#F01806' }}
-          >
-            Update
-          </Button>
-          <Button >Cancel</Button>
-        </div>
-
-    
-
-   
-    </Form>
+  
+    <Row gutter={16}>
+      <Col span={12}>
+        <Form.Item
+          name="role"
+          label="Role" 
+          rules={[{ required: true, message: 'Please select your role!' }]}
+        >
+          <Select mode="multiple" placeholder="Select roles">
+            <option value="admin">Admin</option>
+            <option value="company_owner">Company Owner</option>
+            <option value="deal_owner">Deal Owner</option>
+            <option value="project_manager">Project Manager</option>
+            <option value="client">Client</option>
+            <option value="lead">Lead</option>
+          </Select>
+        </Form.Item>
+      </Col>
+      <Col span={12}>
+        <Form.Item name="status" label="Status" valuePropName="checked">
+          <Switch />
+        </Form.Item>
+      </Col>
+    </Row>
+  
+    {/* Actions */}
+    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+      <Button
+        type="primary"
+        style={{ backgroundColor: '#F01806', borderColor: '#F01806' }}
+      >
+        Update
+      </Button>
+      <Button>Cancel</Button>
+    </div>
+  </Form>
+  
   );
 };
 

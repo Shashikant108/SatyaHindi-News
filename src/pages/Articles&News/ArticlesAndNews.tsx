@@ -119,7 +119,7 @@ export default function ArticlesAndNews() {
         );
 
         return (
-          <Dropdown overlay={menu} trigger={['click']} placement="bottomRight">
+          <Dropdown overlay={menu} trigger={['click']} placement="bottomLeft">
             <Button
               type="text"
               icon={<EllipsisOutlined rotate={90} />} // Vertical three dots
@@ -150,7 +150,7 @@ export default function ArticlesAndNews() {
           />
 
           <Link to={"/articles&news/add-new-post"}>
-          <button className="bg-red-500 rounded-md hover:bg-red-600 px-4 py-2 text-white">
+          <button className="bg-red-600 rounded-md hover:bg-red-700 px-4 py-2 text-white">
             <PlusOutlined /> Add New Post
           </button>
           </Link>
@@ -200,6 +200,7 @@ export default function ArticlesAndNews() {
 
         {/* Table */}
         <Table
+           className="border rounded-md"
           columns={columns}
           dataSource={data.filter((item) =>
             item.title.toLowerCase().includes(searchTerm)

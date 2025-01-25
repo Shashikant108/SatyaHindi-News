@@ -1,17 +1,18 @@
 
 import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
-import ManageUsers from "../components/Pages/UserManagement/ManageUsers/Index";
-import RolesAndPermissions from "../components/Pages/UserManagement/Roles&Permissions/Index";
-import DeleteRequest from "../components/Pages/UserManagement/DeleteRequest/DeleteRequest";   
+import ManageUsers from "../pages/UserManagement/ManageUsers/Index";
+import RolesAndPermissions from "../pages/UserManagement/Roles&Permissions/Index";
+import DeleteRequest from "../pages/UserManagement/DeleteRequest/DeleteRequest";   
 import Login from "../pages/auth/Login";
 import ForgotPassword from "../pages/auth/ForgotPassword";
-import DealsDashboard from "../components/Pages/Dashboard/DealsDashboard";
-import LeadsDashboard from "../components/Pages/Dashboard/LeadsDashboard";
-import ProjectDashboard from "../components/Pages/Dashboard/ProjectDashboard";
-import ArticlesAndNews from "../components/Pages/Articles&News/ArticlesAndNews";
-import AddNewPost from "../components/AddNewPost";
+import DealsDashboard from "../pages/Dashboard/DealsDashboard";
+import LeadsDashboard from "../pages/Dashboard/LeadsDashboard";
+import ProjectDashboard from "../pages/Dashboard/ProjectDashboard";
+import ArticlesAndNews from "../pages/Articles&News/ArticlesAndNews";
+import AddNewPost from "../pages/Articles&News/AddNewPost";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
+import ViewCategory from "../pages/category/viewCategory";
 
 
 
@@ -65,6 +66,10 @@ const router = createBrowserRouter([
             {
                 path: "articles&news/add-new-post",
                 element: <AddNewPost />,
+            },
+            {
+                path: "category",
+                element: <ViewCategory />,
             }
 
 

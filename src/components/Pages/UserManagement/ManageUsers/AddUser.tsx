@@ -169,7 +169,26 @@ const AddUser: React.FC = () => {
       </Row>
 
       <Row gutter={16}>
+        
         <Col span={12}>
+  <Form.Item
+    name="role"
+    label="Role"
+    rules={[{ required: true, message: 'Please select at least one role!' }]}
+  >
+    <Select
+      mode="multiple"
+      placeholder="Select Roles"
+      allowClear
+    >
+      <Select.Option value="admin">Admin</Select.Option>
+      <Select.Option value="editor">Editor</Select.Option>
+      <Select.Option value="viewer">Viewer</Select.Option>
+    </Select>
+  </Form.Item>
+</Col>
+
+<Col span={12}>
           <Form.Item
             name="status"
             label="Status"
@@ -178,19 +197,7 @@ const AddUser: React.FC = () => {
             <Switch />
           </Form.Item>
         </Col>
-        <Col span={12}>
-          <Form.Item
-            name="role"
-            label="Role"
-            rules={[{ required: true, message: 'Please select a role!' }]}
-          >
-            <Select placeholder="Select Role">
-              <option value="admin">Admin</option>
-              <option value="editor">Editor</option>
-              <option value="viewer">Viewer</option>
-            </Select>
-          </Form.Item>
-        </Col>
+
       </Row>
 
       {/* <div className="mt-5">
@@ -212,7 +219,9 @@ const AddUser: React.FC = () => {
         />
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+      <div className="flex justify-end gap-2 mt-4">
+ 
+
         <Button type="primary" htmlType="submit">
           Save
         </Button>

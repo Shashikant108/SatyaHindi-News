@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Divider, Dropdown, Menu, Drawer, Checkbox } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, CalendarOutlined, ReloadOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, CalendarOutlined, ReloadOutlined, StarOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import 'antd/dist/reset.css';
 // import AddUser from './AddUser';
@@ -59,6 +59,7 @@ const DeleteRequest: React.FC = () => {
       key: 'name',
       render: (text, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+           <p><StarOutlined /></p>
         <div>
           <img 
             src={'https://randomuser.me/api/portraits/men/1.jpg'} 

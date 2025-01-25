@@ -1,131 +1,72 @@
 import React, { useState } from 'react';
-import { Button, Form, Input, Switch, Upload, Row, Col, Checkbox, Table, Select } from 'antd';
-import { UploadOutlined } from '@ant-design/icons';
+import { Button, Form, Input, Switch, Upload, Row, Col, Checkbox, Table, Select, Drawer } from 'antd';
+import { KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
+import Module from './module';
 
 const AddUser: React.FC = () => {
   const [formData, setFormData] = useState({});
-
+  const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const onFinish = (values: any) => {
     console.log('Form Values:', values);
   };
+  const showDrawer = () => {
+    setIsDrawerVisible(true);
+  };
 
-  const columns = [
-    {
-      title: 'Name',
-      dataIndex: 'name',
-      key: 'name',
-    },
-    {
-      title: 'Permission',
-      dataIndex: 'permission',
-      key: 'permission',
-      render: () => (
-        <div>
-          <Checkbox>Upload</Checkbox>
-          <Checkbox>Download</Checkbox>
-          <Checkbox>Delete</Checkbox>
-          <Checkbox>Update</Checkbox>
-          <Checkbox>Create</Checkbox>
-          <Checkbox>Read</Checkbox>
-        </div>
-      ),
-    },
-  ];
-
-  const data = [
-    {
-      key: '1',
-      name: 'Website Content',
-      permission: '',
-      children: [
-        {
-          key: '1-1',
-          name: 'Dashboard',
-          permission: '',
-        },
-        {
-          key: '1-2',
-          name: 'Roles',
-          permission: '',
-        },
-        {
-          key: '1-3',
-          name: 'Pages',
-          permission: '',
-        },
-      ],
-    },
-    // {
-    //   key: '2',
-    //   name: 'User Management',
-    //   permission: '',
-    //   children: [
-    //     {
-    //       key: '2-1',
-    //       name: 'Add User',
-    //       permission: '',
-    //     },
-    //     {
-    //       key: '2-2',
-    //       name: 'Manage Users',
-    //       permission: '',
-    //     },
-    //   ],
-    // },
-  ];
-
-  // const data = [
-  //   {
-  //     key: '1',
-  //     name: 'Website Content',
-  //     permission: '',
-  //   },
-  // ];
-
+  const closeDrawer = () => {
+    setIsDrawerVisible(false);
+  };
   return (
+
     <Form onFinish={onFinish} layout="vertical">
-      <Upload.Dragger name="file" maxCount={1} beforeUpload={() => false} className="mb-5">
-        <p className="ant-upload-drag-icon">
-          <UploadOutlined />
-        </p>
-        <p className="ant-upload-text">JPG, GIF or PNG. Max size of 800K</p>
-      </Upload.Dragger>
+
+<Row gutter={16}>
+      <Col span={12}>
+      <Upload.Dragger
+      name="file"
+      maxCount={1}
+      // beforeUpload={onbeforeunload}
+      className="upload-dragger mb-5"
+    >
+      <p className="ant-upload-drag-icon">
+        <PictureOutlined style={{ fontSize: "48px", color: "#8c8c8c" }} />
+      </p>
+      <p className="ant-upload-text">
+        <button className="ant-btn ant-btn-link" style={{ color: "#722ed1" }}>
+          <UploadOutlined /> Upload File
+        </button>
+      </p>
+      <p className="ant-upload-hint">JPG, GIF or PNG. Max size of 800K</p>
+    </Upload.Dragger>
+      </Col>
+
+    </Row>
+
 
       <Row gutter={16} className="mt-3">
-        <Col span={6}>
+        <Col span={12}>
           <Form.Item
             name="name"
-            label="First Name (Hindi)"
+            label="Name (Hindi)"
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
-            <Input placeholder="First name" />
+            <div className="flex gap-2">
+              <Input placeholder="First name" className="flex-1" />
+              <Input placeholder="Last name" className="flex-1" />
+            </div>
           </Form.Item>
         </Col>
-        <Col span={6}>
-          <Form.Item
-            name="lastname"
-            label="Last Name (Hindi)"
-            rules={[{ required: true, message: 'Please input your last name!' }]}
-          >
-            <Input placeholder="Last name" />
-          </Form.Item>
-        </Col>
-        <Col span={6}>
+
+        <Col span={12}>
           <Form.Item
             name="nameEnglish"
-            label="First Name (English)"
+            label="Name (English)"
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
-            <Input placeholder="First name" />
-          </Form.Item>
-        </Col>
-        <Col span={6}>
-          <Form.Item
-            name="lastnameEnglish"
-            label="Last Name (English)"
-            rules={[{ required: true, message: 'Please input your last name!' }]}
-          >
-            <Input placeholder="Last name" />
+            <div className="flex gap-2">
+              <Input placeholder="First name" className="flex-1" />
+              <Input placeholder="Last name" className="flex-1" />
+            </div>
           </Form.Item>
         </Col>
       </Row>
@@ -169,26 +110,37 @@ const AddUser: React.FC = () => {
       </Row>
 
       <Row gutter={16}>
-        
-        <Col span={12}>
-  <Form.Item
-    name="role"
-    label="Role"
-    rules={[{ required: true, message: 'Please select at least one role!' }]}
-  >
-    <Select
-      mode="multiple"
-      placeholder="Select Roles"
-      allowClear
-    >
-      <Select.Option value="admin">Admin</Select.Option>
-      <Select.Option value="editor">Editor</Select.Option>
-      <Select.Option value="viewer">Viewer</Select.Option>
-    </Select>
-  </Form.Item>
-</Col>
 
-<Col span={12}>
+        <Col span={12}>
+          <Form.Item
+            name="role"
+            label="Role"
+            rules={[{ required: true, message: 'Please select at least one role!' }]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="Select Roles"
+              allowClear
+            >
+              <Select.Option value="admin">Admin</Select.Option>
+              <Select.Option value="editor">Editor</Select.Option>
+              <Select.Option value="viewer">Viewer</Select.Option>
+            </Select>
+          </Form.Item>
+        </Col>
+
+        <Col span={12}>
+          <Button type="primary" onClick={showDrawer} style={{ marginTop: '30px' }} icon={<KeyOutlined />}>
+            Permission
+          </Button>
+        </Col>
+
+
+
+      </Row>
+
+      <Row gutter={16}>
+        <Col span={12}>
           <Form.Item
             name="status"
             label="Status"
@@ -197,36 +149,23 @@ const AddUser: React.FC = () => {
             <Switch />
           </Form.Item>
         </Col>
-
       </Row>
 
-      {/* <div className="mt-5">
-        <h3>Module Permissions</h3>
-        <Table
-          columns={columns}
-          dataSource={data}
-          pagination={false}
-          bordered
-        />
-      </div> */}
-          <div className="mt-5">
-        <h3>Module Permissions</h3>
-        <Table
-          columns={columns}
-          dataSource={data}
-          pagination={false}
-          bordered
-        />
-      </div>
-
       <div className="flex justify-end gap-2 mt-4">
- 
-
         <Button type="primary" htmlType="submit">
           Save
         </Button>
         <Button>Cancel</Button>
       </div>
+
+      <Drawer
+        title="Module Permissions"
+        width={800}
+        onClose={closeDrawer}
+        visible={isDrawerVisible}
+      >
+        <Module />
+      </Drawer>
     </Form>
   );
 };

@@ -35,21 +35,21 @@ const Index: React.FC = () => {
       title: 'Modules',
       dataIndex: 'modules',
       key: 'modules',
-      render: (modules: string[], record: Role) => (
-        <Select
-          mode="multiple"
-          defaultValue={modules}
-          style={{ width: '200px' }}
-          onChange={(selectedModules) => handleModuleChange(record.id, selectedModules)}
-        >
-          {/* Replace with the actual list of available modules */}
-          <Select.Option value="View">Dashboard</Select.Option>
-          <Select.Option value="Edit">Module</Select.Option>
-          <Select.Option value="Create">Create</Select.Option>
-          <Select.Option value="Delete">Delete</Select.Option>
-          <Select.Option value="Manage">Manage</Select.Option>
-        </Select>
-      ),
+      // render: (modules: string[], record: Role) => (
+      //   <Select
+      //     mode="multiple"
+      //     defaultValue={modules}
+      //     style={{ width: '200px' }}
+      //     onChange={(selectedModules) => handleModuleChange(record.id, selectedModules)}
+      //   >
+      //     {/* Replace with the actual list of available modules */}
+      //     <Select.Option value="View">Dashboard</Select.Option>
+      //     <Select.Option value="Edit">Module</Select.Option>
+      //     <Select.Option value="Create">Create</Select.Option>
+      //     <Select.Option value="Delete">Delete</Select.Option>
+      //     <Select.Option value="Manage">Manage</Select.Option>
+      //   </Select>
+      // ),
     },
     { title: 'Created at', dataIndex: 'createdAt', key: 'createdAt' },
     {
@@ -147,11 +147,6 @@ const Index: React.FC = () => {
   </div>
 </div>
         <div className="bg-white rounded-md">
-      {/* <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
-        <Button type="primary" onClick={handleAddNewRole}>
-          Add New Role
-        </Button>
-      </div> */}
 
       <div className="flex justify-between items-center p-5">
           {/* Search */}
@@ -208,7 +203,6 @@ const Index: React.FC = () => {
         placeholder="Select modules"
         allowClear
       >
-        {/* Replace with your actual module list */}
         <Select.Option value="Dashboard">Dashboard</Select.Option>
         <Select.Option value="Users">Users</Select.Option>
         <Select.Option value="Reports">Reports</Select.Option>

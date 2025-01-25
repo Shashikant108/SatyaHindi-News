@@ -96,10 +96,8 @@ const Index: React.FC = () => {
         <div className="flex items-center gap-4">
           <p><StarOutlined /></p>
           <img
-            // src="https://randomuser.me/api/portraits/men/1.jpg"
             src={'https://randomuser.me/api/portraits/men/1.jpg'}
             alt="User Avatar"
-            // crossOrigin="anonymous"
             className="w-12 h-12 rounded-full"
           />
           <div className="flex flex-col">

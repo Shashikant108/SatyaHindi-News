@@ -89,7 +89,7 @@ const Index: React.FC = () => {
       render: () => <Checkbox />,
     },
     {
-      title: 'Name',
+      title: <span className='font-semibold text-grey-500'> Name</span>,
       dataIndex: 'name',
       key: 'name',
       render: (text, record) => (
@@ -108,32 +108,32 @@ const Index: React.FC = () => {
       ),
     },
     {
-      title: 'Phone',
+      title: <span className='font-semibold text-grey-500'>Phone</span>,
       dataIndex: 'phone',
       key: 'phone',
     },
     {
-      title: 'Email',
+      title: <span className='font-semibold text-grey-500'>Email</span>,
       dataIndex: 'email',
       key: 'email',
     },
     {
-      title: 'Location',
+      title: <span className='font-semibold text-grey-500'>Location</span>,
       dataIndex: 'location',
       key: 'location',
     },
     {
-      title: 'Created',
+      title: <span className='font-semibold text-grey-500'>Created</span>,
       dataIndex: 'created',
       key: 'created',
     },
     {
-      title: 'Last Activity',
+      title: <span className='font-semibold text-grey-500'>Last Activity</span>,
       dataIndex: 'lastActivity',
       key: 'lastActivity',
     },
     {
-      title: 'Status',
+      title: <span className='font-semibold text-grey-500'>Status</span>,
       dataIndex: 'status',
       key: 'status',
       render: (value: boolean) => (
@@ -151,24 +151,28 @@ const Index: React.FC = () => {
       ),
     },
     {
-      title: 'Actions',
+      title: <span className='font-semibold text-grey-500'>Action</span>,
       key: 'actions',
       render: (_, record) => (
         <div>
-          <Button
-            type="link"
-            icon={<EditOutlined />}
-            onClick={() => handleDrawerOpen('EditUser', record)}
-          />
-          <Popconfirm
-            title="Are you sure you want to delete this role?"
-            // onConfirm={() => handleDeleteRole(record.id)}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Button type="text" icon={<DeleteOutlined />} />
-          </Popconfirm>
-        </div>
+  <Button
+    type="link"
+    icon={<EditOutlined style={{ color: 'blue', fontSize: '22px' }} />} // Medium size
+    onClick={() => handleDrawerOpen('EditUser', record)}
+  />
+  <Popconfirm
+    title="Are you sure you want to delete this role?"
+    // onConfirm={() => handleDeleteRole(record.id)}
+    okText="Yes"
+    cancelText="No"
+  >
+    <Button
+      type="text"
+      icon={<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />} // Medium size
+    />
+  </Popconfirm>
+</div>
+
       ),
     }
     
@@ -243,13 +247,14 @@ const Index: React.FC = () => {
                 Export <DownOutlined />
               </Button>
             </Dropdown>
-            <Button
-              className="h-10 bg-red-700 text-white"
-              icon={<PlusOutlined />}
-              onClick={() => handleDrawerOpen('AddUser')}
-            >
-              Add User
-            </Button>
+            <button
+  className="h-10 btn px-4 py-2 rounded-md"
+
+  onClick={() => handleDrawerOpen('AddUser')}
+>
+<PlusOutlined />  Add User
+</button>
+
           </Space>
         </div>
 
@@ -282,7 +287,7 @@ const Index: React.FC = () => {
 
       <Drawer
         title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
-        width={720}
+        width={700}
         onClose={() => setOpen(false)}
         open={open}
         bodyStyle={{ paddingBottom: 80 }}

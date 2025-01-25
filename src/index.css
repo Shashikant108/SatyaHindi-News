@@ -13,3 +13,13 @@ box-sizing:border-box;
     background-color: #f87171; /* Tailwind's red-400 */
     color: white; /* Optional for better contrast */
   }
+
+  .btn {
+    background-color: #C11A06; /* Tailwind's red-400 */
+    color: white; /* Optional for better contrast */
+  }
+
+  .btn:hover {
+    background-color:#C11A06 ; 
+    color: white; 
+  }

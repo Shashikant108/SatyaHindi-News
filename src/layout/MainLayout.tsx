@@ -6,9 +6,14 @@ import {
   DashboardOutlined,
   GlobalOutlined,
   UsergroupAddOutlined,
+  QuestionCircleOutlined,
+  MailOutlined,
+  DollarOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { Layout, Menu, Button, Drawer } from "antd";
 import { RiChatDeleteFill } from "react-icons/ri";
+import { SiOpenmediavault } from "react-icons/si";
 import "./MainLayout.css";
 import Profile from "../components/Profile";
 
@@ -41,33 +46,24 @@ const MainLayout = () => {
         {
           key: "/dashboard",
           icon: <DashboardOutlined />,
-          label: <Link to="/dashboard">Dashboard</Link>,
-
-
+          label: "Dashboard",
           children: [
             {
               key: "/dashboard/deals-dashboard",
-              // icon: <UsergroupAddOutlined />,
               label: <Link to="/dashboard/deals-dashboard">Deals Dashboard</Link>,
             },
-
             {
               key: "/dashboard/leads-dashboard",
-              // icon: <UsergroupAddOutlined />,
               label: <Link to="/dashboard/leads-dashboard">Leads Dashboard</Link>,
             },
             {
               key: "/dashboard/project-dashboard",
-              // icon: <UsergroupAddOutlined />,
               label: <Link to="/dashboard/project-dashboard">Project Dashboard</Link>,
-            }
-
-
-          ]
+            },
+          ],
         },
       ],
     },
-
     {
       key: "user-management",
       type: "group" as const,
@@ -81,9 +77,7 @@ const MainLayout = () => {
         {
           key: "/dashboard/user-management/roles&permissions",
           icon: <GlobalOutlined />,
-          label: (
-            <Link to="user-management/roles&permissions">Roles & Permissions</Link>
-          ),
+          label: <Link to="user-management/roles&permissions">Roles & Permissions</Link>,
         },
         {
           key: "/user-management/delete-request",
@@ -102,11 +96,53 @@ const MainLayout = () => {
           icon: <UsergroupAddOutlined />,
           label: <Link to="articles&news">Article & News</Link>,
         },
-
       ],
-    }
-
-
+    },
+    {
+      key: "media-library",
+      icon: <SiOpenmediavault />,
+      label: <Link to="media-library">Media Library</Link>,
+    },
+    {
+      key: "authors-and-contributors",
+      icon: <UsergroupAddOutlined />,
+      label: <Link to="authors-and-contributors">Authors / Contributors</Link>,
+    },
+    {
+      key: "portal",
+      icon: <GlobalOutlined />,
+      label: <Link to="portal">Portal</Link>,
+    },
+    {
+      key: "seo",
+      icon: <GlobalOutlined />,
+      label: <Link to="seo">Search Engine Optimization</Link>,
+    },
+    {
+      key: "newsletter",
+      icon: <MailOutlined />,
+      label: <Link to="newsletter">Newsletter</Link>,
+    },
+    {
+      key: "advertising-and-monetization",
+      icon: <DollarOutlined />,
+      label: <Link to="advertising-and-monetization">Advertising / Monetization</Link>,
+    },
+    {
+      key: "settings",
+      icon: <SettingOutlined />,
+      label: <Link to="settings">Settings</Link>,
+    },
+    {
+      key: "help-support",
+      icon: <QuestionCircleOutlined />,
+      label: <Link to="help-support">Help / Support</Link>,
+    },
+    {
+      key: "category",
+      icon: <QuestionCircleOutlined />,
+      label: <Link to="category">Category</Link>,
+    },
   ];
 
   return (
@@ -119,28 +155,24 @@ const MainLayout = () => {
           open={drawerVisible}
           width={290}
           className="bg-white rounded-xl container"
-          bodyStyle={{ paddingTop: "0px", paddingBottom: "0px" }}
+          bodyStyle={{ padding: 0 }}
         >
           <Button
             type="text"
             onClick={() => setDrawerVisible(false)}
             icon={<MenuFoldOutlined />}
           />
-          <Menu
-            mode="inline"
-            className="w-full pt-3 h-auto bg-white custom-menu"
-            items={menuItems}
-          />
+          <Menu mode="inline" className="w-full h-full bg-white custom-menu" items={menuItems} />
         </Drawer>
       ) : (
         <Sider
           trigger={null}
           collapsible
           collapsed={collapsed}
-          className="shadow-md  bg-white pt-0 h-auto"
+          className="shadow-md bg-white pt-0"
           width={220}
         >
-          <div className="flex items-center justify-center w-full gap-9 bg-white">
+          <div className="flex items-center justify-center w-full bg-white ">
             {collapsed ? (
               <img
                 src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E"
@@ -156,8 +188,11 @@ const MainLayout = () => {
             )}
           </div>
 
-
-          <Menu mode="inline" className="px-2 w-full my-2 bg-white custom-menu font-semibold" items={menuItems} />
+          <Menu
+            mode="inline"
+            className="menu-scrollable h-full px-2 custom-menu"
+            items={menuItems}
+          />
         </Sider>
       )}
 
@@ -176,14 +211,15 @@ const MainLayout = () => {
                 }
               }}
             />
-
             <Profile />
           </div>
         </Header>
-        <Content className="md:p-5 overflow-auto">
-          <Outlet /> {/* Render the content for the nested route here */}
+        <Content className="content-scrollable overflow-auto p-5">
+          <Outlet />
         </Content>
       </Layout>
     </Layout>
   );
-}; export default MainLayout;
+};
+
+export default MainLayout;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button, Form, Input, Switch, Upload, Row, Col, Checkbox, Table, Select, Drawer } from 'antd';
 import { KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
-import Module from './module';
+import Module from './Module';
 
 const AddUser: React.FC = () => {
   const [formData, setFormData] = useState({});
@@ -21,23 +21,45 @@ const AddUser: React.FC = () => {
     <Form onFinish={onFinish} layout="vertical">
 
 <Row gutter={16}>
-      <Col span={12}>
+      <Col span={24}>
+      <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
       <Upload.Dragger
-      name="file"
-      maxCount={1}
-      // beforeUpload={onbeforeunload}
-      className="upload-dragger mb-5"
-    >
-      <p className="ant-upload-drag-icon">
-        <PictureOutlined style={{ fontSize: "48px", color: "#8c8c8c" }} />
-      </p>
-      <p className="ant-upload-text">
-        <button className="ant-btn ant-btn-link" style={{ color: "#722ed1" }}>
-          <UploadOutlined /> Upload File
+        name="file"
+        maxCount={1}
+        // beforeUpload={beforeUpload}
+        style={{
+          height: '101px',
+          width: '106px',
+          border: "1px dashed #d9d9d9",
+          borderRadius: "4px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#fafafa",
+        }}
+      >
+        <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c", height: "67px"}} />
+      </Upload.Dragger>
+
+      <div>
+        <button
+          // type="primary"
+          // icon={<UploadOutlined />}
+          style={{
+            backgroundColor: "#F3EDFF",
+            borderColor: "#722ed1",
+            fontWeight: "bold",
+            color: "blueviolet"
+          }}
+          className="h-10 bg-#F3EDFF px-4 py-2 rounded-md text-slate-500"
+        >
+         <UploadOutlined /> Upload File
         </button>
-      </p>
-      <p className="ant-upload-hint">JPG, GIF or PNG. Max size of 800K</p>
-    </Upload.Dragger>
+        <p style={{ marginTop: "8px", color: "black" }}>
+          JPG, GIF or PNG. Max size of 800K
+        </p>
+      </div>
+    </div>
       </Col>
 
     </Row>
@@ -48,11 +70,12 @@ const AddUser: React.FC = () => {
           <Form.Item
             name="name"
             label="Name (Hindi)"
+            className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1" />
-              <Input placeholder="Last name" className="flex-1" />
+              <Input placeholder="First name" className="flex-1 h-10"  />
+              <Input placeholder="Last name" className="flex-1 h-10"  />
             </div>
           </Form.Item>
         </Col>
@@ -61,11 +84,12 @@ const AddUser: React.FC = () => {
           <Form.Item
             name="nameEnglish"
             label="Name (English)"
+            className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1" />
-              <Input placeholder="Last name" className="flex-1" />
+              <Input placeholder="First name" className="flex-1 h-10"  />
+              <Input placeholder="Last name" className="flex-1 h-10"  />
             </div>
           </Form.Item>
         </Col>
@@ -76,14 +100,15 @@ const AddUser: React.FC = () => {
           <Form.Item
             name="email"
             label="Email"
+            className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your email!' }]}
           >
-            <Input placeholder="Email" />
+            <Input placeholder="Email" className=" h-10" />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="phone" label="Phone">
-            <Input placeholder="Phone" />
+          <Form.Item name="phone" label="Phone" className='font-semibold text-grey-500'>
+            <Input placeholder="Phone" className=" h-10" />
           </Form.Item>
         </Col>
       </Row>
@@ -93,18 +118,20 @@ const AddUser: React.FC = () => {
           <Form.Item
             name="password"
             label="Password"
+            className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your password!' }]}
           >
-            <Input.Password placeholder="Password" />
+            <Input.Password placeholder="Password" className=" h-10" />
           </Form.Item>
         </Col>
         <Col span={12}>
           <Form.Item
             name="repeatPassword"
             label="Confirm Password"
+            className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please confirm your password!' }]}
           >
-            <Input.Password placeholder="Confirm Password" />
+            <Input.Password placeholder="Confirm Password" className=" h-10"/>
           </Form.Item>
         </Col>
       </Row>
@@ -115,9 +142,11 @@ const AddUser: React.FC = () => {
           <Form.Item
             name="role"
             label="Role"
+            className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please select at least one role!' }]}
           >
             <Select
+            className=" h-10"
               mode="multiple"
               placeholder="Select Roles"
               allowClear
@@ -144,6 +173,7 @@ const AddUser: React.FC = () => {
           <Form.Item
             name="status"
             label="Status"
+            className='font-semibold text-grey-500'
             valuePropName="checked"
           >
             <Switch />
@@ -151,12 +181,23 @@ const AddUser: React.FC = () => {
         </Col>
       </Row>
 
-      <div className="flex justify-end gap-2 mt-4">
-        <Button type="primary" htmlType="submit">
+      {/* <div className="flex justify-end gap-2 mt-4">
+        <Button type="primary" htmlType="submit" className=" h-10">
           Save
         </Button>
-        <Button>Cancel</Button>
-      </div>
+        <Button className=" h-10">Cancel</Button>
+      </div> */}
+      
+          <div className="flex justify-end gap-2 mt-4">
+           <button
+      //   htmlType="submit"
+        className="h-10 bg-red-700 text-white hover:bg-red-800 focus:bg-red-800 py-2 px-4 rounded-md font-semibold"
+      >
+        Save
+      </button>
+      
+               <Button className=" h-10 font-semibold">Cancel</Button>
+             </div>
 
       <Drawer
         title="Module Permissions"

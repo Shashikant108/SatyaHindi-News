@@ -53,7 +53,7 @@ export default function DealsDashboard() {
 
       <div className="min-h-screen bg-gray-100 ">
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="col-span-1 lg:col-span-2">
 
 
@@ -61,7 +61,7 @@ export default function DealsDashboard() {
             <div className=" bg-gray-100 ">
               <div className="bg-white rounded-lg shadow-md p-4 max-w-4xl mx-auto">
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-lg font-semibold">Recently  Deals</h2>
+                  <h2 className="text-lg font-semibold">Recent content update</h2>
                   <button className="text-gray-600 text-sm">Last 30 days ▾</button>
                 </div>
                 <table className="w-full border-collapse">
@@ -121,8 +121,8 @@ export default function DealsDashboard() {
 
 
 
-        <div className="mt-6">
-          <div className="p-4 bg-white shadow rounded">
+        <div className="mt-4  ">
+          <div className="p-4 bg-white shadow rounded ">
             <h2 className="text-lg font-bold mb-4">Site Statistics</h2>
             <BarChart width={600} height={300} data={data}>
               <CartesianGrid stroke="#f5f5f5" />
@@ -132,7 +132,8 @@ export default function DealsDashboard() {
               <Bar dataKey="visits" fill="#8884d8" barSize={30} />
               <Bar dataKey="sales" fill="#82ca9d" barSize={30} />
             </BarChart>
-          </div>        </div>
+          </div>
+        </div>
       </div>
 
     </>

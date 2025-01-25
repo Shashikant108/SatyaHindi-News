@@ -101,11 +101,16 @@ function Module() {
       <div className="mt-5">
         <h3>Module Permissions</h3>
         <Table columns={columns} dataSource={data} pagination={false} bordered />
-        <div className="flex justify-end mt-4">
-          <Button type="primary" onClick={handleSubmit}>
-            Submit
-          </Button>
-        </div>
+           <div className="flex justify-end gap-2 mt-4">
+           <button
+      //   htmlType="submit"
+        className="h-10 bg-red-700 text-white hover:bg-red-800 focus:bg-red-800 py-2 px-4 rounded-md"
+      >
+        Save
+      </button>
+      
+               <Button className=" h-10">Cancel</Button>
+             </div>
       </div>
     </div>
   );

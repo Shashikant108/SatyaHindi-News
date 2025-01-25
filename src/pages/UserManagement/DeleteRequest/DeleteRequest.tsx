@@ -110,7 +110,8 @@ const DeleteRequest: React.FC = () => {
                   okText="Yes"
                   cancelText="No"
                 >
-                  <Button type="text" icon={<DeleteOutlined />} />
+                {<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />}
+
                 </Popconfirm>
       ),
     },

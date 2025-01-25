@@ -6,7 +6,6 @@ import {
   DashboardOutlined,
   GlobalOutlined,
   UsergroupAddOutlined,
-  UserAddOutlined,
 } from "@ant-design/icons";
 import { Layout, Menu, Button, Drawer } from "antd";
 import { RiChatDeleteFill } from "react-icons/ri";
@@ -35,34 +34,79 @@ const MainLayout = () => {
 
   const menuItems = [
     {
-      key: "/dashboard",
-      icon: <DashboardOutlined />,
-      label: <Link to="/dashboard">Dashboard</Link>,
+      key: "main-menu",
+      type: "group" as const,
+      label: "MAIN MENU",
+      children: [
+        {
+          key: "/dashboard",
+          icon: <DashboardOutlined />,
+          label: <Link to="/dashboard">Dashboard</Link>,
+
+
+          children: [
+            {
+              key: "/dashboard/deals-dashboard",
+              // icon: <UsergroupAddOutlined />,
+              label: <Link to="/dashboard/deals-dashboard">Deals Dashboard</Link>,
+            },
+
+            {
+              key: "/dashboard/leads-dashboard",
+              // icon: <UsergroupAddOutlined />,
+              label: <Link to="/dashboard/leads-dashboard">Leads Dashboard</Link>,
+            },
+            {
+              key: "/dashboard/project-dashboard",
+              // icon: <UsergroupAddOutlined />,
+              label: <Link to="/dashboard/project-dashboard">Project Dashboard</Link>,
+            }
+
+
+          ]
+        },
+      ],
     },
+
     {
       key: "user-management",
-      icon: <UserAddOutlined />,
+      type: "group" as const,
       label: "USER MANAGEMENT",
       children: [
         {
-          key: "/dashboard/user-management/manage-users",
+          key: "user-management/manage-users",
           icon: <UsergroupAddOutlined />,
-          label: <Link to="/dashboard/user-management/manage-users">Manage Users</Link>,
+          label: <Link to="user-management/manage-users">Manage Users</Link>,
         },
         {
           key: "/dashboard/user-management/roles&permissions",
           icon: <GlobalOutlined />,
           label: (
-            <Link to="/dashboard/user-management/roles&permissions">Roles & Permissions</Link>
+            <Link to="user-management/roles&permissions">Roles & Permissions</Link>
           ),
         },
         {
-          key: "/dashboard/user-management/delete-request",
+          key: "/user-management/delete-request",
           icon: <RiChatDeleteFill />,
-          label: <Link to="/dashboard/user-management/delete-request">Delete Request</Link>,
+          label: <Link to="user-management/delete-request">Delete Request</Link>,
         },
       ],
     },
+    {
+      key: "articles-and-news",
+      type: "group" as const,
+      label: "ARTICLES & NEWS",
+      children: [
+        {
+          key: "articles-and-news",
+          icon: <UsergroupAddOutlined />,
+          label: <Link to="articles&news">Article & News</Link>,
+        },
+
+      ],
+    }
+
+
   ];
 
   return (
@@ -94,15 +138,22 @@ const MainLayout = () => {
           collapsible
           collapsed={collapsed}
           className="shadow-md  bg-white pt-0 h-auto"
-          width={250}
+          width={220}
         >
-          <div className={`flex   items-center justify-center w-full h-16 gap-9 bg-white`}>
-            <img
-              src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E"
-              alt=""
-              className="w-10"
-            />
-
+          <div className="flex items-center justify-center w-full gap-9 bg-white">
+            {collapsed ? (
+              <img
+                src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E"
+                alt="Google Play logo"
+                className="w-1/2 mt-2"
+              />
+            ) : (
+              <img
+                src="https://mcmscache.epapr.in/mcms/454/362a133051f1de7ec5403dc212735044fb8c131b.png"
+                alt="Newspaper logo"
+                className="w-4/5 mt-2"
+              />
+            )}
           </div>
 
 
@@ -112,7 +163,7 @@ const MainLayout = () => {
 
       <Layout className="bg-gray-100">
         <Header className="p-0 bg-white sticky top-0 z-10">
-          <div className="flex items-center justify-between px-5">
+          <div className="flex items-center justify-between pr-5">
             <Button
               type="text"
               className="mt-2"
@@ -126,9 +177,7 @@ const MainLayout = () => {
               }}
             />
 
-
             <Profile />
-
           </div>
         </Header>
         <Content className="md:p-5 overflow-auto">
@@ -137,6 +186,4 @@ const MainLayout = () => {
       </Layout>
     </Layout>
   );
-};
-
-export default MainLayout;
+}; export default MainLayout;

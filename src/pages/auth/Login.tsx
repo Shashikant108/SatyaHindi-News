@@ -142,7 +142,7 @@ const Login = () => {
                   className="mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg hover:bg-red-700 transition-all duration-300 flex items-center justify-center focus:outline-none"
                 >
 
-                  <Link to="/dashboard" className="">
+                  <Link to="/" className="">
                     Sign in
                   </Link>
 

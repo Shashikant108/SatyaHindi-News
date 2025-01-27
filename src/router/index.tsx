@@ -15,9 +15,7 @@ import SiteTraffic from "../pages/Dashboard/SiteTraffic";
 import ArticlePerformance from "../pages/Dashboard/ArticlePerformance";
 import AudienceInsights from "../pages/Dashboard/AudienceInsights";
 import Tags from "../pages/Tags/Tags";
-
-import Contant from '../pages/Page/Page';
-import Page from "../pages/Page/Page";
+import Page from "../pages/Contant/Page";
 
 
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Table, Button, Drawer, Input, Space, Menu, Dropdown } from 'antd';
+import { Table, Button, Drawer, Input, Space, Menu, Dropdown, Popconfirm, Tooltip } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import {
   EditOutlined,
@@ -40,7 +40,7 @@ const Index: React.FC = () => {
     setDrawerVisible(true);
   };
 
-  const handleEditRole = ( record: Role) => {
+  const handleEditRole = (record: Role) => {
     setDrawerContent('EditRole');
     setSelectedRole(record);
     setDrawerVisible(true);
@@ -57,7 +57,7 @@ const Index: React.FC = () => {
   };
 
   const columns: ColumnsType<Role> = [
-    { title: <span className="font-semibold text-grey-500">Role Name</span>, dataIndex: 'name', key: 'name' },
+    { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'name', key: 'name' },
     { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdAt', key: 'createdAt' },
     {
       title: 'Action',
@@ -69,18 +69,50 @@ const Index: React.FC = () => {
             <Menu.Item
               key="edit"
               icon={<EditOutlined />}
-              onClick={() => handleEditRole('EditUser', record)}
+              onClick={() => handleEditRole(record)}
             >
               Edit
             </Menu.Item>
-            <Menu.Item
+            {/* <Menu.Item
               key="delete"
               icon={<DeleteOutlined />}
               danger
               onClick={() => handleDeleteRole(record.id)}
             >
               Delete
-            </Menu.Item>
+            </Menu.Item> */}
+            {/* <Tooltip title="Delete">
+            <Popconfirm
+              title="Are you sure you want to delete this blog?"
+              onConfirm={() => handleDelete(record.id)}
+              okText="Yes"
+              cancelText="No"
+            >
+              <Button
+                type="link"
+                icon={<DeleteOutlined />}
+                style={{ color: '#FF4D4F' }}
+              />
+            </Popconfirm>
+          </Tooltip> */}
+
+            <Tooltip title="Delete">
+              <Popconfirm
+                title="Are you sure you want to delete this role?"
+                // onConfirm={() => handleDelete(record.id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <Button
+                  type="link"
+                  icon={<DeleteOutlined />}
+                  style={{ color: '#FF4D4F' }}
+                >
+                  Delete
+                </Button>
+              </Popconfirm>
+            </Tooltip>
+
             <Menu.Item
               key="module"
               icon={<FolderViewOutlined />}
@@ -146,17 +178,17 @@ const Index: React.FC = () => {
             drawerContent === 'AddRole'
               ? 'Add Role'
               : drawerContent === 'EditRole'
-              ? 'Edit Role'
-              : 'View Role'
+                ? 'Edit Role'
+                : 'View Role'
           }
           visible={drawerVisible}
           onClose={() => setDrawerVisible(false)}
           width={720}
           bodyStyle={{ paddingBottom: 80 }}
         >
-          {drawerContent === 'AddRole' && <AddRole />}
-          {drawerContent === 'EditRole' && <EditRole />}
-          {drawerContent === 'RoleName' && selectedRole && <RoleName role={selectedRole} />}
+          {drawerContent === 'AddRole' && <AddRole onSubmit={() => { }} />}
+          {drawerContent === 'EditRole' && <EditRole onSubmit={() => { }} />}
+          {drawerContent === 'RoleName' && selectedRole && <RoleName />}
         </Drawer>
       </div>
     </div>

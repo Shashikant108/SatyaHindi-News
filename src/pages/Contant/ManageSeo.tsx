@@ -6,7 +6,7 @@ import 'react-quill/dist/quill.snow.css';
 const { Option } = Select;
 const { TabPane } = Tabs;
 
-const EditContant: React.FC = () => {
+const ManageSeo: React.FC = () => {
   const [formData, setFormData] = useState({
     pageNameHindi: '',
     pageNameEnglish: '',
@@ -19,7 +19,8 @@ const EditContant: React.FC = () => {
     seoKeywords: '',
   });
 
-  const [activeTabKey, setActiveTabKey] = useState('editPage'); // Manage active tab state
+  // Set the default active tab to 'seoPage'
+  const [activeTabKey, setActiveTabKey] = useState('seoPage'); // Manage active tab state
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -43,8 +44,17 @@ const EditContant: React.FC = () => {
   };
 
   const handleSubmit = () => {
+    // Here you can add your logic for submitting the form data
+    // Example: sending data to an API or saving it locally
     console.log('Form Submitted:', formData);
-    // Add your submit logic here
+
+    // Simulating a save action, e.g., API call could go here
+    // For example: 
+    // api.saveSeoData(formData).then(response => {
+    //   console.log('Saved Successfully:', response);
+    // }).catch(error => {
+    //   console.error('Error saving data:', error);
+    // });
   };
 
   return (
@@ -91,7 +101,6 @@ const EditContant: React.FC = () => {
               value={formData.description}
               onChange={handleDescriptionChange}
               placeholder="Enter page description..."
-              className="h-35"
               style={{ height: '100px', marginBottom: '60px' }}
             />
           </div>
@@ -133,9 +142,8 @@ const EditContant: React.FC = () => {
         </TabPane>
 
         {/* SEO Page Tab */}
-        <TabPane tab=" Mannage SEO" key="seoPage">
-
-        <div className="mb-4">
+        <TabPane tab="Manage SEO" key="seoPage">
+          <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Page URL
             </label>
@@ -159,19 +167,6 @@ const EditContant: React.FC = () => {
               className="h-10"
             />
           </div>
-
-          {/* <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Meta Description
-            </label>
-            <Input
-              name="seoMetaDescription"
-              value={formData.seoMetaDescription}
-              onChange={handleInputChange}
-              placeholder="Enter meta description"
-              className="h-10"
-            />
-          </div> */}
 
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -203,16 +198,15 @@ const EditContant: React.FC = () => {
       </Tabs>
 
       <div className="flex justify-end mt-4">
-        <Button
-          type="primary"
-          className="bg-red-600 hover:bg-red-600 text-white"
+        <button
+          className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md h-10"
           onClick={handleSubmit}
         >
-          Save Page
-        </Button>
+          Save
+        </button>
       </div>
     </div>
   );
 };
 
-export default EditContant;
+export default ManageSeo;

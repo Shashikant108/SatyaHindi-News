@@ -1,35 +1,30 @@
 import React, { useState } from 'react';
-import { twMerge } from 'tailwind-merge';
 import {
   Table,
   Button,
   Input,
   Space,
-  DatePicker,
   Switch,
   Popconfirm,
   Drawer,
   Dropdown,
   Menu,
   Divider,
+  Tooltip,
 } from 'antd';
 import {
   SearchOutlined,
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  DownOutlined,
-  FilterOutlined,
-  ExportOutlined,
-  FilePdfOutlined,
-  FileExcelOutlined,
-  ColumnWidthOutlined,
   ReloadOutlined,
   EllipsisOutlined,
+  TagOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddContant';
 import EditUser from './EditContant';
+import ManageSeo from './ManageSeo'; // Import ManageSeo component
 
 interface User {
   key: string;
@@ -43,6 +38,16 @@ interface User {
 
 const Page: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [open, setOpen] = useState(false);
+  const [drawerContent, setDrawerContent] = useState('');
+  const [editTagData, setEditTagData] = useState<User | null>(null);
+
+  const handleDrawerOpen = (content: 'AddUser' | 'EditUser' | 'ManageSeo', record?: User) => {
+    setDrawerContent(content);
+    setEditTagData(record || null);
+    setOpen(true);
+  };
+
   const [data, setData] = useState<User[]>([
     {
       key: '1',
@@ -89,17 +94,25 @@ const Page: React.FC = () => {
       pageNameEnglish: 'Blog',
       modified: '01 Jan, 2025',
     },
+    {
+      key: '6',
+      pages: 'Portfolio',
+      pageslug: 'portfolio',
+      status: 'Active',
+      pageNameHindi: 'पोर्टफोलियो',
+      pageNameEnglish: 'Portfolio',
+      modified: '25 Dec, 2024',
+    },
+    {
+      key: '7',
+      pages: 'FAQ',
+      pageslug: 'faq',
+      status: 'Inactive',
+      pageNameHindi: 'सामान्य प्रश्न',
+      pageNameEnglish: 'FAQ',
+      modified: '20 Dec, 2024',
+    },
   ]);
-
-  const [open, setOpen] = useState(false);
-  const [drawerContent, setDrawerContent] = useState('');
-  const [editTagData, setEditTagData] = useState<User | null>(null);
-
-  const handleDrawerOpen = (content: 'AddUser' | 'EditUser', record?: User) => {
-    setDrawerContent(content);
-    setEditTagData(record || null);
-    setOpen(true);
-  };
 
   const columns: ColumnsType<User> = [
     {
@@ -134,7 +147,10 @@ const Page: React.FC = () => {
           okText="Yes"
           cancelText="No"
         >
-          <Switch checked={value === 'Active'} />
+          <Switch
+            checked={value === 'Active'}
+            className="custom-switch"  // Custom class for styling
+          />
         </Popconfirm>
       ),
     },
@@ -151,8 +167,33 @@ const Page: React.FC = () => {
             >
               Edit
             </Menu.Item>
-            <Menu.Item key="delete" icon={<DeleteOutlined />} danger>
+            {/* <Menu.Item key="delete" icon={<DeleteOutlined />} danger>
               Delete
+            </Menu.Item> */}
+
+            <Tooltip title="Delete">
+              <Popconfirm
+                title="Are you sure you want to delete this role?"
+                // onConfirm={() => handleDelete(record.id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <Button
+                  type="link"
+                  icon={<DeleteOutlined />}
+                  style={{ color: '#FF4D4F' }}
+                >
+                  Delete
+                </Button>
+              </Popconfirm>
+            </Tooltip>
+
+            <Menu.Item
+              key="seo"
+              icon={<TagOutlined />}
+              onClick={() => handleDrawerOpen('ManageSeo', record)}
+            >
+              Manage SEO
             </Menu.Item>
           </Menu>
         );
@@ -175,20 +216,8 @@ const Page: React.FC = () => {
       page.pageNameEnglish.toLowerCase().includes(searchTerm)
   );
 
-  const menu = (
-    <Menu>
-      <Menu.Item key="pdf" icon={<FilePdfOutlined />}>
-        Export as PDF
-      </Menu.Item>
-      <Menu.Item key="excel" icon={<FileExcelOutlined />}>
-        Export as Excel
-      </Menu.Item>
-    </Menu>
-  );
-
   return (
     <div className="bg-#F9F9FC">
-      {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
           Page{' '}
@@ -196,7 +225,6 @@ const Page: React.FC = () => {
             123
           </span>
         </h1>
-        {/* Actions */}
         <div className="flex items-center gap-2">
           <button className="p-2 bg-white rounded hover:bg-gray-200">
             <ReloadOutlined />
@@ -205,7 +233,6 @@ const Page: React.FC = () => {
       </div>
 
       <div className="bg-white rounded-md">
-        {/* Filters */}
         <div className="flex justify-between items-center p-5">
           <Space>
             <Input
@@ -216,11 +243,6 @@ const Page: React.FC = () => {
             />
           </Space>
           <Space>
-            {/* <Dropdown overlay={menu} trigger={['click']}>
-              <Button icon={<ExportOutlined />}>
-                Export <DownOutlined />
-              </Button>
-            </Dropdown> */}
             <button
               className="h-10 btn px-4 py-2 rounded-md hover:border-red-600 font-semibold"
               onClick={() => handleDrawerOpen('AddUser')}
@@ -232,22 +254,22 @@ const Page: React.FC = () => {
 
         <Divider className="my-0" />
 
-        {/* Table */}
-        <Table
-          columns={columns}
-          dataSource={filteredData}
-          pagination={{ pageSize: 2 }}
-        />
+        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 2 }} />
 
-        {/* Drawer */}
         <Drawer
-          title={drawerContent === 'AddUser' ? 'Add Page' : 'Edit Page'}
+          title={drawerContent === 'AddUser' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}
           width={720}
           onClose={() => setOpen(false)}
           open={open}
           bodyStyle={{ paddingBottom: 80 }}
         >
-          {drawerContent === 'AddUser' ? <AddUser /> : <EditUser data={editTagData} />}
+          {drawerContent === 'AddUser' ? (
+            <AddUser />
+          ) : drawerContent === 'EditUser' ? (
+            <EditUser />
+          ) : (
+            <ManageSeo />
+          )}
         </Drawer>
       </div>
     </div>

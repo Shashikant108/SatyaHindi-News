@@ -13,6 +13,7 @@ import {
   Dropdown,
   Menu,
   Divider,
+  Tooltip,
 } from 'antd';
 import {
   SearchOutlined,
@@ -87,11 +88,14 @@ const Index: React.FC = () => {
     {
       title: <Checkbox />,
       key: 'select',
+   
       render: () => <Checkbox />,
     },
     {
       title: <span className='font-semibold text-grey-500'> Name</span>,
       dataIndex: 'name',
+      // align:'center',
+      // width: '20%',
       key: 'name',
       render: (text, record) => (
         <div className="flex items-center gap-4">
@@ -192,14 +196,22 @@ const Index: React.FC = () => {
             >
               Edit
             </Menu.Item>
-            <Menu.Item
-              key="delete"
-              icon={<DeleteOutlined />}
-              danger
-            // onClick={() => handleDelete(record.key)}
-            >
-              Delete
-            </Menu.Item>
+            <Tooltip title="Delete">
+              <Popconfirm
+                title="Are you sure you want to delete this role?"
+                // onConfirm={() => handleDelete(record.id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <Button
+                  type="link"
+                  icon={<DeleteOutlined />}
+                  style={{ color: '#FF4D4F' }}
+                >
+                  Delete
+                </Button>
+              </Popconfirm>
+            </Tooltip>
           </Menu>
         );
 

@@ -1,41 +1,54 @@
 /* Menu item hover styles */
 .custom-menu .ant-menu-item:hover,
 .custom-menu .ant-menu-submenu-title:hover {
-  color: red !important; /* Text color on hover */
-  background-color: #FCE9E6 !important; /* Background color on hover */
+  color: red !important;
+  /* Text color on hover */
+  background-color: #FCE9E6 !important;
+  /* Background color on hover */
 }
 
 .custom-menu .ant-menu-item a:hover {
-  color: red !important; /* Link color on hover */
+  color: red !important;
+  /* Link color on hover */
 }
 
 /* Selected menu item styles */
 .custom-menu .ant-menu-item-selected {
-  color: red !important; /* Text color for selected item */
-  background-color: #FCE9E6 !important; /* Optional: add background for selected */
+  color: red !important;
+  /* Text color for selected item */
+  background-color: #FCE9E6 !important;
+  /* Optional: add background for selected */
 }
 
-.ant-menu-submenu-title {
+:where(.ant-menu-light) .ant-menu-submenu-selected>.ant-menu-submenu-title,
+:where(.ant-menu-light)>.ant-menu .ant-menu-submenu-selected>.ant-menu-submenu-title {
   color: red !important;
 }
 
+
 /* Reduce font size for section group labels (e.g., MAIN MENU, USER MANAGEMENT) */
 .custom-menu .ant-menu-item-group-title {
-  font-size: 11px; /* Adjust to your desired size */
-  font-weight: 600; /* Optional: Keep it bold for visibility */
-  color: #333; /* Optional: Change the color if needed */
+  font-size: 11px;
+  /* Adjust to your desired size */
+  font-weight: 600;
+  /* Optional: Keep it bold for visibility */
+  color: #333;
+  /* Optional: Change the color if needed */
 }
 
 /* Reduce font size for menu items and links */
 .custom-menu .ant-menu-item,
 .custom-menu .ant-menu-submenu-title {
-  font-size: 14px; /* Adjust the font size for menu items */
+  font-size: 14px;
+  /* Adjust the font size for menu items */
   font-weight: 500;
-  color: rgb(105, 97, 97); /* Optional: Change the color if needed */
+  color: rgb(105, 97, 97);
+  /* Optional: Change the color if needed */
 }
 
 .custom-menu .ant-menu-item a {
-  font-size: 14px; /* Adjust the font size for links */
+  font-size: 14px;
+  /* Adjust the font size for links */
   font-weight: 500;
 }
 
@@ -52,13 +65,16 @@ body {
 
 .menu-scrollable {
   overflow-y: auto;
-  height: calc(100vh - 60px); /* Adjust for the logo/header height */
-  padding: 22px 0; /* Add padding to the top and bottom */
+  height: calc(100vh - 60px);
+  /* Adjust for the logo/header height */
+  padding: 22px 0;
+  /* Add padding to the top and bottom */
 }
 
 .content-scrollable {
   overflow-y: auto;
-  height: calc(100vh - 64px); /* Adjust for the header height */
+  height: calc(100vh - 64px);
+  /* Adjust for the header height */
 }
 
 .ant-layout {
@@ -67,20 +83,26 @@ body {
 
 /* Apply a thin scrollbar globally */
 ::-webkit-scrollbar {
-  width: 3px; /* Set the scrollbar width */
-  height: 4px; /* For horizontal scrollbars */
+  width: 3px;
+  /* Set the scrollbar width */
+  height: 4px;
+  /* For horizontal scrollbars */
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgb(218, 52, 52); /* Red scrollbar thumb */
-  border-radius: 4px; /* Rounded corners */
+  background-color: rgb(218, 52, 52);
+  /* Red scrollbar thumb */
+  border-radius: 4px;
+  /* Rounded corners */
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.6); /* Darker on hover */
+  background-color: rgba(0, 0, 0, 0.6);
+  /* Darker on hover */
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #f1f1f1; /* Track background color */
+  background-color: #f1f1f1;
+  /* Track background color */
   border-radius: 3px;
 }

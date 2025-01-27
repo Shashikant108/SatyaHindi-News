@@ -11,7 +11,7 @@ const Profile = () => {
   };
 
   const profileContent = (
-    <div className="w-60 bg-white shadow-lg rounded-lg p-2 mt-2">
+    <div className="w-52 bg-white shadow-lg rounded-lg p-2 mt-2">
       {/* Header Section */}
       {/* <div className="flex flex-col items-center">
         <Avatar
@@ -65,9 +65,9 @@ const Profile = () => {
       >
         <Avatar
           size="large"
-          src="/images/profile/user-1.jpg"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD_qFV8xAq4hSf0Tj_JCR6xRbZJpVBR3PXIQ&s"
           alt="Avatar"
-          className="cursor-pointer"
+          className="cursor-pointer bg-red-500"
         />
       </Dropdown>
     </div>

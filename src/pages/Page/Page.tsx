@@ -41,7 +41,7 @@ interface User {
   modified: string;
 }
 
-const Contant: React.FC = () => {
+const Page: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [data, setData] = useState<User[]>([
     {
@@ -254,4 +254,4 @@ const Contant: React.FC = () => {
   );
 };
 
-export default Contant;
+export default Page;

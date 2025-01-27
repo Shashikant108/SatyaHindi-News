@@ -49,7 +49,7 @@ const DeleteRequest: React.FC = () => {
 
   const columns: ColumnsType<User> = [
     {
-       title: <Checkbox />,
+      title: <Checkbox />,
       key: 'select',
       render: () => <Checkbox />,
     },
@@ -85,7 +85,7 @@ const DeleteRequest: React.FC = () => {
       dataIndex: 'deteledate',
       key: 'deteledate',
     },
-    
+
     // {
     //   title: 'Status',
     //   dataIndex: 'status',
@@ -104,15 +104,15 @@ const DeleteRequest: React.FC = () => {
       title: 'Actions',
       key: 'actions',
       render: (_, record) => (
-       <Popconfirm
-                  title="Are you sure you want to delete this role?"
-                  // onConfirm={() => handleDeleteRole(record.id)}
-                  okText="Yes"
-                  cancelText="No"
-                >
-                {<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />}
+        <Popconfirm
+          title="Are you sure you want to delete this role?"
+          // onConfirm={() => handleDeleteRole(record.id)}
+          okText="Yes"
+          cancelText="No"
+        >
+          {<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />}
 
-                </Popconfirm>
+        </Popconfirm>
       ),
     },
   ];
@@ -124,7 +124,7 @@ const DeleteRequest: React.FC = () => {
   const filteredData = data.filter(
     (user) =>
       user.name.toLowerCase().includes(searchTerm)
-      // user.email.toLowerCase().includes(searchTerm)
+    // user.email.toLowerCase().includes(searchTerm)
   );
 
   const menu = (
@@ -142,31 +142,31 @@ const DeleteRequest: React.FC = () => {
     <div>
       {/* <h1 style={{ marginBottom: '20px', fontSize: '20px' }}>Delete Account Request 230</h1> */}
       <div className="flex justify-between items-center mb-6">
-  <h1 className="text-lg font-bold">Delete Account Request <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">123</span></h1>
-  <div className="flex items-center gap-2">
-    {/* Refresh Button */}
-    <button className="p-2 bg-white rounded hover:bg-gray-200">
-  <ReloadOutlined />
-</button>
+        <h1 className="text-lg font-bold">Delete Account Request <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">123</span></h1>
+        <div className="flex items-center gap-2">
+          {/* Refresh Button */}
+          <button className="p-2 bg-white rounded hover:bg-gray-200">
+            <ReloadOutlined />
+          </button>
 
-    {/* Collapse Button */}
-    <button className="p-2 bg-white rounded hover:bg-gray-200">
-      <span role="img" aria-label="collapse" className="anticon">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          className="w-4 h-4 text-gray-600"
-        >
-          <path
-            d="M12 8l6 6H6z"
-            fill="currentColor"
-          />
-        </svg>
-      </span>
-    </button>
-  </div>
-</div>
+          {/* Collapse Button */}
+          <button className="p-2 bg-white rounded hover:bg-gray-200">
+            <span role="img" aria-label="collapse" className="anticon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="w-4 h-4 text-gray-600"
+              >
+                <path
+                  d="M12 8l6 6H6z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
       <div style={{ background: 'white', borderRadius: '6px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px' }}>
           {/* Left Section */}
@@ -181,14 +181,14 @@ const DeleteRequest: React.FC = () => {
 
           {/* Right Section */}
           <Space>
-                     <Dropdown className='h-10' overlay={menu} trigger={['click']}>
-                       <Button icon={<ExportOutlined />}>
-                         Export <DownOutlined />
-                       </Button>
-                     </Dropdown>
-                   </Space>
+            <Dropdown className='h-10' overlay={menu} trigger={['click']}>
+              <Button icon={<ExportOutlined />}>
+                Export <DownOutlined />
+              </Button>
+            </Dropdown>
+          </Space>
         </div>
-         <Divider className="my-0" />
+        <Divider className="my-0" />
 
         <div className="flex justify-between items-center px-5 py-2">
           <Space>
@@ -196,12 +196,12 @@ const DeleteRequest: React.FC = () => {
               <Button icon={<DownOutlined />} className="h-10">Sort </Button>
             </Dropdown>
             <div className="flex items-center border border-gray-300 rounded-md w-[266px] h-10">
-  <CalendarOutlined className="text-blue-500 px-2" />
-  <DatePicker 
-    className="flex-1 border-none outline-none focus:ring-0"
-    suffixIcon={null} 
-  />
-</div>
+              <CalendarOutlined className="text-blue-500 px-2" />
+              <DatePicker
+                className="flex-1 border-none outline-none focus:ring-0"
+                suffixIcon={null}
+              />
+            </div>
           </Space>
           <Space className="mb-2">
             <Button className="h-10 text-blue-500" icon={<ColumnWidthOutlined />}>

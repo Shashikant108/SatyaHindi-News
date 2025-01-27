@@ -6,14 +6,18 @@ import RolesAndPermissions from "../pages/UserManagement/Roles&Permissions/Index
 import DeleteRequest from "../pages/UserManagement/DeleteRequest/DeleteRequest";   
 import Login from "../pages/auth/Login";
 import ForgotPassword from "../pages/auth/ForgotPassword";
-import DealsDashboard from "../pages/Dashboard/DealsDashboard";
-import LeadsDashboard from "../pages/Dashboard/LeadsDashboard";
-import ProjectDashboard from "../pages/Dashboard/ProjectDashboard";
 import ArticlesAndNews from "../pages/Articles&News/ArticlesAndNews";
 import AddNewPost from "../pages/Articles&News/AddNewPost";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
 import ViewCategory from "../pages/category/ViewCategory";
-import Contant from '../pages/Contant/Contant';
+import Dashboard from "../pages/Dashboard/Dashboard";
+import SiteTraffic from "../pages/Dashboard/SiteTraffic";
+import ArticlePerformance from "../pages/Dashboard/ArticlePerformance";
+import AudienceInsights from "../pages/Dashboard/AudienceInsights";
+import Tags from "../pages/Tags/Tags";
+
+import Contant from '../pages/Page/Page';
+import Page from "../pages/Page/Page";
 
 
 
@@ -34,48 +38,64 @@ const router = createBrowserRouter([
         element: <NotFoundPages />
     },
     {
-        path: "/",
+        // path: "/",
         element: <MainLayout />,
         children: [
+
+
             {
-                path: "dashboard/deals-dashboard",
-                element: <DealsDashboard />,
+                path: "/",
+                element: <Dashboard/> ,
+            },
+
+            {
+                path: "dashboard/site-traffic",
+                element: <SiteTraffic/>  ,
+            },
+
+            {
+                path: "dashboard/article-performance",
+                element: <ArticlePerformance/> ,
+            },
+
+            {
+                path: "dashboard/audience-insights",
+                element: <AudienceInsights/> ,
             },
             {
-                path: "dashboard/leads-dashboard",
-                element: <LeadsDashboard />,
-            },
-            {
-                path: "dashboard/project-dashboard",
-                element: <ProjectDashboard />,
-            },
-            {
-                path: "user-management/manage-users",
+                path: "settings/user-management/users",
                 element: <ManageUsers />,
             },
             {
-                path: "user-management/roles&permissions",
+                path: "settings/user-management/roles",
                 element: <RolesAndPermissions />,
             },
             {
-                path: "user-management/delete-request",
+                path: "settings/user-management/modules",
                 element: <DeleteRequest />,
             },
+
+
+
             {
-                path: "articles&news",
+                path: "editorial/articles-news",
                 element: <ArticlesAndNews />,
             },
             {
-                path: "articles&news/add-new-post",
+                path: "editorial/articles-news/add-new-post",
                 element: <AddNewPost />,
             },
             {
-                path: "category",
+                path: "editorial/category",
                 element: <ViewCategory />,
             },
             {
-                path: "contant",
-                element: <Contant/>
+                path: "editorial/tags",
+                element: <Tags/>,
+            },
+            {
+                path: "editorial/webmaster/pages",
+                element: <Page/>,
             }
 
 

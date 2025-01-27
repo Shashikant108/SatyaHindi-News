@@ -182,9 +182,9 @@ const DeleteRequest: React.FC = () => {
           {/* Right Section */}
           <Space>
             <Dropdown className='h-10' overlay={menu} trigger={['click']}>
-              <Button icon={<ExportOutlined />}>
-                Export <DownOutlined />
-              </Button>
+              <button className='btn2'>
+              <ExportOutlined />   Export <DownOutlined />
+              </button>
             </Dropdown>
           </Space>
         </div>

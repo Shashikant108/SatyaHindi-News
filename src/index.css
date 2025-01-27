@@ -3,24 +3,95 @@
 @tailwind utilities;
 
 
-*{
-margin: 0;
-padding: 0;
-box-sizing:border-box;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .custom-hover:hover {
-    background-color: #f87171; /* Tailwind's red-400 */
-    color: white; /* Optional for better contrast */
-  }
+  background-color: #f87171;
+  /* Tailwind's red-400 */
+  color: white;
+}
 
 
-  .btn {
-    background-color: #C11A06; /* Tailwind's red-400 */
-    color: white; /* Optional for better contrast */
-  }
+/* button styles */
+.btn {
+  background-color: #C11A06;  
+  /* Tailwind's red-700 */
+  color: white;
+  /* Optional for better contrast */
 
-  .btn:hover {
-    background-color:#C11A06 ; 
-    color: white; 
-  }
+  padding-top: 0.75rem; /* py-3 */
+  padding-bottom: 0.75rem; /* py-3 */
+  padding-left: 1rem; /* px-4 */
+  padding-right: 1rem; /* px-4 */
+  font-weight: 600; /* font-semibold */
+  border-radius: 0.375rem; /* rounded-md */
+}
+
+.btn:hover {
+  background-color: #991b1b;    /* Tailwind's red-800 */
+  color: white;
+}
+
+.btn2 {
+  padding-top: 0.75rem; /* py-3 */
+  padding-bottom: 0.75rem; /* py-3 */
+  padding-left: 1rem; /* px-4 */
+  padding-right: 1rem; /* px-4 */
+  font-weight: 600; /* font-semibold */
+  border: 1px solid #cbd5e0; /* border-gray-400 */
+  border-radius: 0.375rem; /* rounded-md */
+  transition: border-color 0.2s, color 0.2s; /* Smooth hover effect */
+  /* Default text color */
+  color: inherit;
+}
+
+.btn2:hover {
+  border-color: #dc2626; /* hover:border-red-600 */
+  color: #dc2626; /* hover:text-red-600 */
+}
+
+
+
+
+/* Select  tag*/
+.ant-input-outlined:focus-within {
+
+  box-shadow: none !important;
+  border-color: #C11A06 !important;
+
+}
+.ant-input-outlined:hover {
+
+  border-color: #C11A06 !important;
+}
+
+
+.ant-select-selector:hover {
+  border-color: #C11A06 !important;
+  box-shadow: none !important;
+}
+
+.ant-select-selection-search-input:hover {
+  border-color: #C11A06 !important;
+  box-shadow: none !important;
+
+} 
+
+.ant-select-focused.ant-select-outlined:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-pagination-size-changer) .ant-select-selector {
+  border-color: red !important; /* Change to your desired color */
+  box-shadow: none !important; /* Remove the blue focus shadow */
+  outline: none !important;    /* Ensure no outline appears */
+}
+
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-switch.ant-switch-checked{
+  background-color: #C11A06 !important;
+}
+
+
+
+

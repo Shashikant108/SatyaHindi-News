@@ -293,12 +293,12 @@ const Index: React.FC = () => {
           {/* Actions */}
           <Space>
             <Dropdown className='h-10 hover:border-red-600 font-semibold' overlay={menu} trigger={['click']}>
-              <Button icon={<ExportOutlined />}>
-                Export <DownOutlined />
-              </Button>
+              <button className='btn2' >
+           < ExportOutlined />  Export <DownOutlined />
+              </button>
             </Dropdown>
             <button
-              className="h-10 btn px-4 py-2 rounded-md  hover:border-red-600 font-semibold"
+              className="btn"
 
               onClick={() => handleDrawerOpen('AddUser')}
             >
@@ -313,7 +313,7 @@ const Index: React.FC = () => {
         <div className="flex justify-between items-center px-5 py-2">
           <Space>
             <Dropdown trigger={['click']}>
-              <Button icon={<DownOutlined />} className="h-10 hover:border-red-600 font-semibold">Sort </Button>
+              <button className="btn2"> <DownOutlined />Sort </button>
             </Dropdown>
             {/* <div className="flex items-center border border-gray-300 rounded-md w-[266px] h-10  hover:border-red-600">
               <CalendarOutlined className="text-blue-500 px-2" />
@@ -325,12 +325,12 @@ const Index: React.FC = () => {
             <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56'/>
           </Space>
           <Space className="mb-2">
-            <Button className="h-10 text-blue-500  hover:border-red-600 font-semibold" icon={<ColumnWidthOutlined />}>
-              Manage Columns
-            </Button>
-            <Button className="h-10 font-semibold" icon={<FilterOutlined />}>
-              Filter
-            </Button>
+            <button className="btn2" >
+            <ColumnWidthOutlined />    Manage Columns
+            </button>
+            <button  className="btn2 " >
+            <FilterOutlined />   Filter
+            </button>
           </Space>
         </div>
 

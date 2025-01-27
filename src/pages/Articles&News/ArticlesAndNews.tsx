@@ -144,13 +144,13 @@ export default function ArticlesAndNews() {
         <div className="flex justify-between items-center mb-4">
           <Input
             placeholder="Search Pages"
-            className="w-full lg:w-1/4 rounded-md  "
+            className="w-full lg:w-1/4 rounded-md   "
             prefix={<SearchOutlined />}
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
           />
 
           <Link to={"/editorial/articles-news/add-new-post"}>
-          <button className="btn rounded-md  px-4 py-2 text-white">
+          <button className="btn ">
             <PlusOutlined /> Add New Post
           </button>
           </Link>
@@ -163,6 +163,7 @@ export default function ArticlesAndNews() {
               placeholder="All Categories"
               style={{ width: 200 }}
               allowClear
+              className=""
             >
               {categories.map((category) => (
                 <Select.Option key={category} value={category.toLowerCase()}>
@@ -194,7 +195,7 @@ export default function ArticlesAndNews() {
             </Select>
           </Space>
           <Space>
-            <DatePicker.RangePicker />
+            <DatePicker.RangePicker className="hover:border-red-600" />
           </Space>
         </div>
 
@@ -209,6 +210,7 @@ export default function ArticlesAndNews() {
           scroll={{ x: true }} // Enables horizontal scrolling if content overflows
         />
       </div>
-    </div>
+    </div> 
   );
 }
+ 

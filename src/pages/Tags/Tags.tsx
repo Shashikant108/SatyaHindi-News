@@ -1,9 +1,10 @@
 import React from 'react'
 
-export default function ProjectDashboard() {
+export default function Tags() {
   return (
     <div>
-      bguhuh
+      tags
+      
     </div>
   )
 }

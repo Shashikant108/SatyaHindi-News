@@ -8,7 +8,7 @@ import {
   CartesianGrid,
 } from "recharts";
 
-export default function DealsDashboard() {
+export default function Dashboard() {
 
 
 

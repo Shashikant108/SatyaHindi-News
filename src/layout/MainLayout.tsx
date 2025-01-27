@@ -11,13 +11,14 @@ import {
   DollarOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
+import { GoDotFill } from "react-icons/go";
 import { Layout, Menu, Button, Drawer } from "antd";
-import { RiChatDeleteFill } from "react-icons/ri";
-import { SiOpenmediavault } from "react-icons/si";
+import { SiWebex, SiWebmoney } from "react-icons/si";
 import "./MainLayout.css";
 import Profile from "../components/Profile";
-import { GiNewspaper, GiPortal } from "react-icons/gi";
-import { MdOutlineVideoLibrary } from "react-icons/md";
+import { GiNewspaper } from "react-icons/gi";
+import { MdMonetizationOn, MdOutlineVideoLibrary } from "react-icons/md";
+import { TbReportSearch } from "react-icons/tb";
 
 const { Header, Sider, Content } = Layout;
 
@@ -39,113 +40,217 @@ const MainLayout = () => {
     };
   }, []);
 
+
   const menuItems = [
     {
-      key: "main-menu",
+      key: "analysis-reports",
       type: "group" as const,
-      label: "MAIN MENU",
+      label: "ANALYSIS & REPORTS",
+      icon: <DashboardOutlined />,
       children: [
         {
-          key: "/dashboard",
+          key: "dashboard",
+          label: <Link to="/" className="hover:text-red-500">Dashboard</Link>,
           icon: <DashboardOutlined />,
-          label: "Dashboard",
           children: [
             {
-              key: "/dashboard/deals-dashboard",
-              label: <Link to="/dashboard/deals-dashboard">Deals Dashboard</Link>,
+              key: "site-traffic", label: <Link to="/dashboard/site-traffic">Site Traffic</Link>, icon: <GoDotFill />
             },
             {
-              key: "/dashboard/leads-dashboard",
-              label: <Link to="/dashboard/leads-dashboard">Leads Dashboard</Link>,
+              key: "article-performance", label: <Link to="/dashboard/article-performance">Article Performance</Link>, icon: <GoDotFill />
             },
             {
-              key: "/dashboard/project-dashboard",
-              label: <Link to="/dashboard/project-dashboard">Project Dashboard</Link>,
+              key: "audience-insights", label: <Link to="/dashboard/audience-insights">Audience Insights</Link>, icon: <GoDotFill />
+            },
+          ],
+        },
+        {
+          key: "reports",
+          label: "Reports",
+          icon: <TbReportSearch />
+          ,
+          children: [
+            {
+              key: "contributor-report", label: <Link to="/dashboard/contributor-report">Contributor Report</Link>, icon: <GoDotFill />
+            },
+            {
+              key: "category-report", label: <Link to="/dashboard/category-report">Category Report</Link>, icon: <GoDotFill />
+            },
+            {
+              key: "user-report", label: <Link to="/dashboard/user-report">User Report</Link>, icon: <GoDotFill />
+            },
+            {
+              key: "article-report", label: <Link to="/dashboard/article-report">Article Report</Link>, icon: <GoDotFill />
             },
           ],
         },
       ],
     },
     {
-      key: "user-management",
+      key: "newsroom",
       type: "group" as const,
-      label: "USER MANAGEMENT",
+      label: "NEWSROOM",
+      icon: <GiNewspaper />,
       children: [
         {
-          key: "user-management/manage-users",
-          icon: <UsergroupAddOutlined />,
-          label: <Link to="user-management/manage-users">Manage Users</Link>,
-        },
-        {
-          key: "/dashboard/user-management/roles&permissions",
-          icon: <GlobalOutlined />,
-          label: <Link to="user-management/roles&permissions">Roles & Permissions</Link>,
-        },
-        {
-          key: "/user-management/delete-request",
-          icon: <RiChatDeleteFill />,
-          label: <Link to="user-management/delete-request">Delete Request</Link>,
+          key: "editorial",
+          label: "Editorial",
+          icon: <GiNewspaper />,
+          children: [
+            {
+              key: "news-articles", label: <Link to="/editorial/articles-news">News & Articles</Link>, icon: <GoDotFill />
+            },
+            {
+              key: "categories", label: <Link to="/editorial/category">Categories</Link>, icon: <GoDotFill />
+            },
+            {
+              key: "tags", label: <Link to="/editorial/tags">Tags</Link>, icon: <GoDotFill />
+            },
+            {
+              key: "writers", label: <Link to="/newsroom/writers">Writers</Link>, icon: <GoDotFill />
+            },
+            {
+              key: "webmaster",
+              label: "Webmaster",
+              icon: <SiWebex />
+
+
+              ,
+              children: [
+                { key: "pages", label: <Link to="/newsroom/pages">Pages</Link>, icon: <GoDotFill /> },
+                { key: "blocks", label: <Link to="/newsroom/blocks">Blocks</Link>, icon: <GoDotFill /> },
+                { key: "manage-stories", label: <Link to="/newsroom/manage-stories">Manage Stories</Link>, icon: <GoDotFill /> },
+                { key: "schedule-posts", label: <Link to="/newsroom/schedule-posts">Schedule Posts</Link>, icon: <GoDotFill /> },
+                { key: "static-content", label: <Link to="/newsroom/static-content">Static Content</Link>, icon: <GoDotFill /> },
+              ],
+            },
+          ],
         },
       ],
     },
     {
-      key: "articles-and-news",
+      key: "library",
       type: "group" as const,
-      label: "ARTICLES & NEWS",
+      label: "LIBRARY",
       children: [
         {
-          key: "articles-and-news",
-          icon: <GiNewspaper /> ,
-          label: <Link to="articles&news">Article & News</Link>,
+          key: "media",
+          label: "Media",
+          icon: <MdOutlineVideoLibrary />,
+          children: [
+            { key: "images", label: <Link to="/library/images">Images</Link>, icon: <GoDotFill /> },
+            { key: "videos", label: <Link to="/library/videos">Videos</Link>, icon: <GoDotFill /> },
+            { key: "documents", label: <Link to="/library/documents">Documents</Link>, icon: <GoDotFill /> },
+          ],
         },
       ],
     },
     {
-      key: "media-library",
-      icon: <MdOutlineVideoLibrary />   ,
-      label: <Link to="media-library">Media Library</Link>,
-    },
-    {
-      key: "authors-and-contributors",
-      icon: <UsergroupAddOutlined />,
-      label: <Link to="authors-and-contributors">Authors / Contributors</Link>,
-    },
-    {
-      key: "portal",
-      icon: <GiPortal />,
-      label: <Link to="portal">Portal</Link>,
-    },
-    {
-      key: "seo",
+      key: "performance",
+      type: "group" as const,
+      label: "PERFORMANCE",
       icon: <GlobalOutlined />,
-      label: <Link to="seo">Search Engine Optimization</Link>,
+      children: [
+        {
+          key: "search-engine-optimization",
+          label: "Search Engine Optimization",
+          icon: <GlobalOutlined />,
+          children: [
+            { key: "metatags", label: <Link to="/performance/metatags">Metatags</Link>, icon: <GoDotFill /> },
+            { key: "sitemap", label: <Link to="/performance/sitemap">Sitemap</Link>, icon: <GoDotFill /> },
+          ],
+        },
+        {
+          key: "newsletter",
+          label: "Newsletter",
+          icon: <MailOutlined />,
+          children: [
+            { key: "subscribers", label: <Link to="/performance/newsletter-subscribers">Subscribers</Link>, icon: <GoDotFill /> },
+            { key: "create-newsletter", label: <Link to="/performance/create-newsletter">Create Newsletter</Link>, icon: <GoDotFill /> },
+            { key: "manage-newsletter", label: <Link to="/performance/manage-newsletter">Manage Newsletter</Link>, icon: <GoDotFill /> },
+            { key: "send-newsletter", label: <Link to="/performance/send-newsletter">Send Newsletter</Link>, icon: <GoDotFill /> },
+          ],
+        },
+        {
+          key: "webinar",
+          label: "Webinar",
+          icon: <SiWebmoney />,
+          children: [
+            { key: "webinar-subscribers", label: <Link to="/performance/webinar-subscribers">Subscribers</Link>, icon: <GoDotFill /> },
+            { key: "create-webinar", label: <Link to="/performance/create-webinar">Create Webinar</Link>, icon: <GoDotFill /> },
+            { key: "manage-webinar", label: <Link to="/performance/manage-webinar">Manage Webinar</Link>, icon: <GoDotFill /> },
+            { key: "send-invites", label: <Link to="/performance/send-invites">Send Invites</Link>, icon: <GoDotFill /> },
+          ],
+        },
+      ],
     },
     {
-      key: "newsletter",
-      icon: <MailOutlined />,
-      label: <Link to="newsletter">Newsletter</Link>,
-    },
-    {
-      key: "advertising-and-monetization",
+      key: "finance",
+      type: "group" as const,
+      label: "FINANCE",
       icon: <DollarOutlined />,
-      label: <Link to="advertising-and-monetization">Advertising / Monetization</Link>,
+      children: [
+        {
+          key: "monetization",
+          label: "Monetization",
+          icon: <MdMonetizationOn />
+          ,
+          children: [
+            { key: "ad-management", label: <Link to="/finance/ad-management">Ad Management</Link>, icon: <GoDotFill /> },
+            { key: "ad-campaign", label: <Link to="/finance/ad-campaign">Ad Campaign</Link>, icon: <GoDotFill /> },
+          ],
+        },
+        {
+          key: "payouts",
+          label: "Payouts",
+          icon: <DollarOutlined />,
+          children: [
+            { key: "contributions", label: <Link to="/finance/contributions">Contributions</Link>, icon: <GoDotFill /> },
+            { key: "make-payment", label: <Link to="/finance/make-payment">Make Payment</Link>, icon: <GoDotFill /> },
+          ],
+        },
+      ],
     },
     {
       key: "settings",
+      type: "group" as const,
+      label: "SETTINGS",
       icon: <SettingOutlined />,
-      label: <Link to="settings">Settings</Link>,
-    },
-    {
-      key: "help-support",
-      icon: <QuestionCircleOutlined />,
-      label: <Link to="help-support">Help / Support</Link>,
-    },
-    {
-      key: "category",
-      icon: <QuestionCircleOutlined />,
-      label: <Link to="category">Category</Link>,
+      children: [
+        {
+          key: "user-management",
+          label: "User Management",
+          icon: <UsergroupAddOutlined />,
+          children: [
+            { key: "users", label: <Link to="/settings/user-management/users">Users</Link>, icon: <GoDotFill /> },
+            { key: "roles", label: <Link to="/settings/user-management/roles">Roles</Link>, icon: <GoDotFill /> },
+            { key: "modules", label: <Link to="/settings/user-management/modules">Modules</Link>, icon: <GoDotFill /> },
+          ],
+        },
+        { key: "global-settings", label: <Link to="/settings/global-settings">Global Settings</Link>, icon: <SettingOutlined /> },
+        {
+          key: "logs",
+          label: "Logs",
+          icon: <QuestionCircleOutlined />,
+          children: [
+            { key: "news-articles", label: <Link to="/settings/logs/news-articles">News & Articles</Link>, icon: <GoDotFill /> },
+            { key: "user-access", label: <Link to="/settings/logs/user-access">User Access</Link>, icon: <GoDotFill /> },
+          ],
+        },
+        {
+          key: "help-support",
+          label: "Help & Support",
+          icon: <QuestionCircleOutlined />,
+          children: [
+            { key: "grievances", label: <Link to="/settings/help-support/grievances">Grievances</Link>, icon: <GoDotFill /> },
+            { key: "contacts", label: <Link to="/settings/help-support/contacts">Contacts</Link>, icon: <GoDotFill /> },
+            { key: "documentation", label: <Link to="/settings/help-support/documentation">Documentation</Link>, icon: <GoDotFill /> },
+          ],
+        },
+      ],
     },
   ];
+
 
   return (
     <Layout className="w-full h-screen bg-[#F0F5F9]">
@@ -177,14 +282,14 @@ const MainLayout = () => {
           <div className="flex items-center justify-center w-full bg-white ">
             {collapsed ? (
               <img
-                src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E"
-                alt="Google Play logo"
+                src="/images/logo.jpg"
+                alt="logo"
                 className="w-1/2 mt-2"
               />
             ) : (
               <img
-                src="https://mcmscache.epapr.in/mcms/454/362a133051f1de7ec5403dc212735044fb8c131b.png"
-                alt="Newspaper logo"
+                src="/images/logofull.png"
+                alt="full logo"
                 className="w-4/5 mt-2"
               />
             )}

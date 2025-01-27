@@ -1,9 +1,9 @@
 import React from 'react'
 
-export default function LeadsDashboard() {
+export default function ArticlePerformance() {
   return (
     <div>
-      bftcgvbhntcgbnu
+ArticlePerformance
     </div>
   )
 }

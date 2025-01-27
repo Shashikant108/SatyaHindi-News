@@ -149,7 +149,7 @@ export default function ArticlesAndNews() {
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
           />
 
-          <Link to={"/articles&news/add-new-post"}>
+          <Link to={"/editorial/articles-news/add-new-post"}>
           <button className="btn rounded-md  px-4 py-2 text-white">
             <PlusOutlined /> Add New Post
           </button>

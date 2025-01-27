@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
-import { Table, Button, Drawer, Input, Popconfirm, Checkbox, Space } from 'antd';
+import { Table, Button, Drawer, Input, Space, Menu, Dropdown } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import { EditOutlined, DeleteOutlined, PlusOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  EditOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+  SearchOutlined,
+  ReloadOutlined,
+  EllipsisOutlined,
+  FolderViewOutlined,
+} from '@ant-design/icons';
 import AddRole from './AddRole';
 import EditRole from './EditRole';
+import RoleName from './RoleName';
 
 interface Role {
   id: string;
@@ -22,7 +31,7 @@ const Index: React.FC = () => {
   ]);
 
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | null>(null);
+  const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
 
   const handleAddNewRole = () => {
@@ -31,8 +40,14 @@ const Index: React.FC = () => {
     setDrawerVisible(true);
   };
 
-  const handleEditRole = (record: Role) => {
+  const handleEditRole = ( record: Role) => {
     setDrawerContent('EditRole');
+    setSelectedRole(record);
+    setDrawerVisible(true);
+  };
+
+  const handleViewRole = (record: Role) => {
+    setDrawerContent('RoleName');
     setSelectedRole(record);
     setDrawerVisible(true);
   };
@@ -42,28 +57,50 @@ const Index: React.FC = () => {
   };
 
   const columns: ColumnsType<Role> = [
-    { title: <span className='font-semibold text-grey-500'>Role Name</span>, dataIndex: 'name', key: 'name' },
-    { title: <span className='font-semibold text-grey-500'>Created</span>, dataIndex: 'createdAt', key: 'createdAt' },
+    { title: <span className="font-semibold text-grey-500">Role Name</span>, dataIndex: 'name', key: 'name' },
+    { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdAt', key: 'createdAt' },
     {
-      title: <span className='font-semibold text-grey-500'>Action</span>,
+      title: 'Action',
       key: 'action',
-      render: (_, record) => (
-        <div>
-          <Button
-            type="text"
-            icon={<EditOutlined style={{ color: 'blue', fontSize: '22px' }} />} 
-            onClick={() => handleEditRole(record)}
-          />
-          <Popconfirm
-            title="Are you sure you want to delete this role?"
-            onConfirm={() => handleDeleteRole(record.id)}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Button type="text" icon={<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />} />
-          </Popconfirm>
-        </div>
-      ),
+      width: 100,
+      render: (_, record) => {
+        const menu = (
+          <Menu>
+            <Menu.Item
+              key="edit"
+              icon={<EditOutlined />}
+              onClick={() => handleEditRole('EditUser', record)}
+            >
+              Edit
+            </Menu.Item>
+            <Menu.Item
+              key="delete"
+              icon={<DeleteOutlined />}
+              danger
+              onClick={() => handleDeleteRole(record.id)}
+            >
+              Delete
+            </Menu.Item>
+            <Menu.Item
+              key="module"
+              icon={<FolderViewOutlined />}
+              onClick={() => handleViewRole(record)}
+            >
+              View
+            </Menu.Item>
+          </Menu>
+        );
+
+        return (
+          <Dropdown overlay={menu} trigger={['click']} placement="bottomLeft">
+            <Button
+              type="text"
+              icon={<EllipsisOutlined rotate={90} />}
+              className="bg-gray-100 hover:bg-gray-200"
+            />
+          </Dropdown>
+        );
+      },
     },
   ];
 
@@ -71,7 +108,8 @@ const Index: React.FC = () => {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
-          Roles <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{roles.length}</span>
+          Roles{' '}
+          <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{roles.length}</span>
         </h1>
         <div className="flex items-center gap-2">
           <button className="p-2 bg-white rounded hover:bg-gray-200">
@@ -104,17 +142,21 @@ const Index: React.FC = () => {
         <Table columns={columns} dataSource={roles} rowKey="id" />
 
         <Drawer
-          title={drawerContent === 'AddRole' ? 'Add Role' : 'Edit Role'}
+          title={
+            drawerContent === 'AddRole'
+              ? 'Add Role'
+              : drawerContent === 'EditRole'
+              ? 'Edit Role'
+              : 'View Role'
+          }
           visible={drawerVisible}
           onClose={() => setDrawerVisible(false)}
           width={720}
           bodyStyle={{ paddingBottom: 80 }}
         >
-          {drawerContent === 'AddRole' ? (
-            <AddRole />
-          ) : (
-            <EditRole />
-          )}
+          {drawerContent === 'AddRole' && <AddRole />}
+          {drawerContent === 'EditRole' && <EditRole />}
+          {drawerContent === 'RoleName' && selectedRole && <RoleName role={selectedRole} />}
         </Drawer>
       </div>
     </div>

@@ -59,20 +59,20 @@ const DeleteRequest: React.FC = () => {
       key: 'name',
       render: (text, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <p><StarOutlined /></p>
-          <div>
-            <img
-              src={'https://randomuser.me/api/portraits/men/1.jpg'}
-              alt="User Avatar"
-              style={{ width: '50px', height: '50px', borderRadius: '50%' }}
-            />
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <strong>{text}</strong>
-            <span>{record.role}</span>
-          </div>
+           <p><StarOutlined /></p>
+        <div>
+          <img 
+            src={'https://randomuser.me/api/portraits/men/1.jpg'} 
+            alt="User Avatar" 
+            className="w-10 h-10 rounded-md" 
+          />
         </div>
-
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <strong>{text}</strong>
+          <span>{record.role}</span>
+        </div>
+      </div>
+      
       ),
     },
     {

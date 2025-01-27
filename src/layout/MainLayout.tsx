@@ -117,7 +117,7 @@ const MainLayout = () => {
 
               ,
               children: [
-                { key: "pages", label: <Link to="/newsroom/pages">Pages</Link>, icon: <GoDotFill /> },
+                { key: "pages", label: <Link to="/editorial/webmaster/pages">Pages</Link>, icon: <GoDotFill /> },
                 { key: "blocks", label: <Link to="/newsroom/blocks">Blocks</Link>, icon: <GoDotFill /> },
                 { key: "manage-stories", label: <Link to="/newsroom/manage-stories">Manage Stories</Link>, icon: <GoDotFill /> },
                 { key: "schedule-posts", label: <Link to="/newsroom/schedule-posts">Schedule Posts</Link>, icon: <GoDotFill /> },

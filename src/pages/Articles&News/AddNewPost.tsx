@@ -8,24 +8,24 @@ export default function AddNewPost() {
             <div className="mb-6 font-semibold text-gray-600">Add New Post</div>
             <div className="flex justify-between gap-4">
                 <div className="w-3/4">
-                    <div className="mb-4">
+                    <div className=" ">
                         <label className="block text-sm font-medium text-gray-700 mb-2">Title (In Hindi)</label>
-                        <ReactQuill theme="snow" placeholder="Enter title in Hindi ..." />
+                        <ReactQuill className='h-28 mb-14' theme="snow" placeholder="Enter title in Hindi ..." />
                     </div>
 
-                    <div className="mb-4">
+                    <div className="">
                         <label className="block text-sm font-medium text-gray-700 mb-2">Title (In English)</label>
-                        <ReactQuill theme="snow" placeholder="Enter title in English ..." />
+                        <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter title in English ..." />
                     </div>
 
-                    <div className="mb-4">
+                    <div className="">
                         <label className="block text-sm font-medium text-gray-700 mb-2">Synopsis</label>
-                        <ReactQuill theme="snow" placeholder="Enter synopsis" />
+                        <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter synopsis" />
                     </div>
 
-                    <div className="mb-4">
+                    <div className="">
                         <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                        <ReactQuill theme="snow" placeholder="Enter description" />
+                        <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter description" />
                     </div>
 
 

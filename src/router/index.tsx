@@ -16,6 +16,9 @@ import ArticlePerformance from "../pages/Dashboard/ArticlePerformance";
 import AudienceInsights from "../pages/Dashboard/AudienceInsights";
 import Tags from "../pages/Tags/Tags";
 
+import Contant from '../pages/Page/Page';
+import Page from "../pages/Page/Page";
+
 
 
 
@@ -89,6 +92,10 @@ const router = createBrowserRouter([
             {
                 path: "editorial/tags",
                 element: <Tags/>,
+            },
+            {
+                path: "editorial/webmaster/pages",
+                element: <Page/>,
             }
 
 

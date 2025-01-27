@@ -13,6 +13,8 @@ import ArticlesAndNews from "../pages/Articles&News/ArticlesAndNews";
 import AddNewPost from "../pages/Articles&News/AddNewPost";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
 import ViewCategory from "../pages/category/ViewCategory";
+import Contant from '../pages/Contant/Contant';
+
 
 
 
@@ -70,6 +72,10 @@ const router = createBrowserRouter([
             {
                 path: "category",
                 element: <ViewCategory />,
+            },
+            {
+                path: "contant",
+                element: <Contant/>
             }
 
 

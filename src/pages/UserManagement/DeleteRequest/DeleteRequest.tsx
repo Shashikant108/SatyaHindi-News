@@ -64,7 +64,7 @@ const DeleteRequest: React.FC = () => {
           <img 
             src={'https://randomuser.me/api/portraits/men/1.jpg'} 
             alt="User Avatar" 
-            style={{ width: '50px', height: '50px', borderRadius: '50%' }} 
+            className="w-10 h-10 rounded-md" 
           />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>

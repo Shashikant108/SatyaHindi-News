@@ -176,7 +176,7 @@ const EditUser: React.FC = () => {
             className='font-semibold text-grey-500'
             valuePropName="checked"
           >
-            <Switch />
+            <Switch className='bg-red-600'/>
           </Form.Item>
         </Col>
       </Row>

@@ -75,8 +75,8 @@ const AddUser: React.FC = () => {
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1 h-10 "  />
-              <Input placeholder="Last name" className="flex-1 h-10"  />
+              <Input placeholder="First name" className="flex-1 h-10  hover:border-red-600 "  />
+              <Input placeholder="Last name" className="flex-1 h-10  hover:border-red-600"  />
             </div>
           </Form.Item>
         </Col>
@@ -85,12 +85,12 @@ const AddUser: React.FC = () => {
           <Form.Item
             name="nameEnglish"
             label="Name (English)"
-            className='font-semibold text-grey-500'
+            className='font-semibold text-grey-500 '
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1 h-10"  />
-              <Input placeholder="Last name" className="flex-1 h-10"  />
+              <Input placeholder="First name" className="flex-1 h-10  hover:border-red-600"  />
+              <Input placeholder="Last name" className="flex-1 h-10  hover:border-red-600"  />
             </div>
           </Form.Item>
         </Col>
@@ -104,12 +104,12 @@ const AddUser: React.FC = () => {
             className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your email!' }]}
           >
-            <Input placeholder="Email" className=" h-10" />
+            <Input placeholder="Email" className=" h-10  hover:border-red-600" />
           </Form.Item>
         </Col>
         <Col span={12}>
           <Form.Item name="phone" label="Phone" className='font-semibold text-grey-500'>
-            <Input placeholder="Phone" className=" h-10" />
+            <Input placeholder="Phone" className=" h-10  hover:border-red-600" />
           </Form.Item>
         </Col>
       </Row>
@@ -122,7 +122,7 @@ const AddUser: React.FC = () => {
             className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your password!' }]}
           >
-            <Input.Password placeholder="Password" className=" h-10" />
+            <Input.Password placeholder="Password" className=" h-10  hover:border-red-600" />
           </Form.Item>
         </Col>
         <Col span={12}>
@@ -132,7 +132,7 @@ const AddUser: React.FC = () => {
             className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please confirm your password!' }]}
           >
-            <Input.Password placeholder="Confirm Password" className=" h-10"/>
+            <Input.Password placeholder="Confirm Password" className=" h-10  hover:border-red-600"/>
           </Form.Item>
         </Col>
       </Row>
@@ -177,7 +177,7 @@ const AddUser: React.FC = () => {
             className='font-semibold text-grey-500'
             valuePropName="checked"
           >
-            <Switch />
+            <Switch  className='bg-red-600'/>
           </Form.Item>
         </Col>
       </Row>

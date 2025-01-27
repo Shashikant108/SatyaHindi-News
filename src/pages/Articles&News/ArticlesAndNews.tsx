@@ -210,6 +210,7 @@ export default function ArticlesAndNews() {
           scroll={{ x: true }} // Enables horizontal scrolling if content overflows
         />
       </div>
-    </div>
+    </div> 
   );
 }
+ 

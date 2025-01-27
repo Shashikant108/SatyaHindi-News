@@ -94,8 +94,8 @@ const Login = () => {
 
                 {/* Sign Up Link */}
                 <div className="text-md font-bold text-center  my-3">
-                  Return to{" "}
-                  <Link to="/" className="font-medium text-blue-600 hover:underline">
+                  Return to
+                  <Link to="/login" className="font-medium text-blue-600 hover:underline">
                     Login
                   </Link>
                 </div>

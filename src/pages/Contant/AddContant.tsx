@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Input, Select, Button, Switch, Form, Row, Col } from 'antd';
+import { Input, Select, Switch, Form, Row, Col } from 'antd';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css'; // Import styles for React Quill
 
@@ -38,7 +38,7 @@ const AddContent: React.FC = () => {
           <Form.Item
           name="pageNameHindi"
           label="Page Name (In Hindi)"
-          rules={[{ required: true, message: 'Please enter page name in Hindi' }]}
+          rules={[{ required: true, message: 'Please enter page name' }]}
         >
           <Input placeholder="Enter page name in Hindi" className='h-10 hover:border-red-600' />
         </Form.Item>
@@ -49,7 +49,7 @@ const AddContent: React.FC = () => {
           <Form.Item
           name="pageNameEnglish"
           label="Page Name (In English)"
-          rules={[{ required: true, message: 'Please enter page name in English' }]}
+          rules={[{ required: true, message: 'Please enter page name' }]}
         >
           <Input placeholder="Enter page name in English" className='h-10 hover:border-red-600' />
         </Form.Item>

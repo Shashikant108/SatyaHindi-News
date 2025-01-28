@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Divider, Dropdown, Menu, Drawer, Checkbox } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, CalendarOutlined, ReloadOutlined, StarOutlined } from '@ant-design/icons';
+import { Table, Button, Input, Space, DatePicker, Popconfirm, Divider, Dropdown, Menu, Checkbox } from 'antd';
+import { SearchOutlined,  DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, CalendarOutlined, ReloadOutlined, StarOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import 'antd/dist/reset.css';
 // import AddUser from './AddUser';
@@ -17,7 +17,7 @@ interface User {
 
 const DeleteRequest: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [data, setData] = useState<User[]>([
+  const [data] = useState<User[]>([
     {
       key: '1',
       name: 'Darlee Robertson',
@@ -37,15 +37,15 @@ const DeleteRequest: React.FC = () => {
     // Add more mock data here...
   ]);
 
-  const [open, setOpen] = useState(false);
-  const [drawerContent, setDrawerContent] = useState('');
-  const [editTagData, setEditTagData] = useState<User | null>(null);
+  // const [open, setOpen] = useState(false);
+  // const [drawerContent, setDrawerContent] = useState('');
+  // const [editTagData, setEditTagData] = useState<User | null>(null);
 
-  const handleDrawerOpen = (content: 'AddUser' | 'EditUser', record?: User) => {
-    setDrawerContent(content);
-    setEditTagData(record || null);
-    setOpen(true);
-  };
+  // const handleDrawerOpen = (content: 'AddUser' | 'EditUser', record?: User) => {
+  //   setDrawerContent(content);
+  //   setEditTagData(record || null);
+  //   setOpen(true);
+  // };
 
   const columns: ColumnsType<User> = [
     {
@@ -103,7 +103,7 @@ const DeleteRequest: React.FC = () => {
     {
       title: 'Actions',
       key: 'actions',
-      render: (_, record) => (
+      render: (_, record:User) => (
         <Popconfirm
           title="Are you sure you want to delete this role?"
           // onConfirm={() => handleDeleteRole(record.id)}
@@ -111,6 +111,7 @@ const DeleteRequest: React.FC = () => {
           cancelText="No"
         >
           {<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />}
+        
 
         </Popconfirm>
       ),

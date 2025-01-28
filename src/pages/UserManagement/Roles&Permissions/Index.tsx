@@ -21,7 +21,7 @@ interface Role {
 }
 
 const Index: React.FC = () => {
-  const [roles, setRoles] = useState<Role[]>([
+  const [roles] = useState<Role[]>([
     { id: '1', name: 'Admin', createdAt: '25 Sep 2023, 12:12 pm' },
     { id: '2', name: 'Company Owner', createdAt: '27 Sep 2023, 07:40 am' },
     { id: '3', name: 'Deal Owner', createdAt: '29 Sep 2023, 08:20 am' },
@@ -52,9 +52,9 @@ const Index: React.FC = () => {
     setDrawerVisible(true);
   };
 
-  const handleDeleteRole = (id: string) => {
-    setRoles((prevRoles) => prevRoles.filter((role) => role.id !== id));
-  };
+  // const handleDeleteRole = (id: string) => {
+  //   setRoles((prevRoles) => prevRoles.filter((role) => role.id !== id));
+  // };
 
   const columns: ColumnsType<Role> = [
     { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'name', key: 'name' },
@@ -185,6 +185,7 @@ const Index: React.FC = () => {
           onClose={() => setDrawerVisible(false)}
           width={720}
           bodyStyle={{ paddingBottom: 80 }}
+          maskClosable={false}
         >
           {drawerContent === 'AddRole' && <AddRole onSubmit={() => { }} />}
           {drawerContent === 'EditRole' && <EditRole onSubmit={() => { }} />}

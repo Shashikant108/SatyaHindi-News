@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Input, Select, Button, Switch, Tabs } from 'antd';
+import { Input, Select, Switch, Tabs } from 'antd';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
@@ -64,7 +64,18 @@ const ManageSeo: React.FC = () => {
         onChange={handleTabChange} // Handle tab change
       >
         {/* Edit Page Tab */}
-        <TabPane tab="Edit Page" key="editPage">
+        {/* <TabPane tab="Edit Page" key="editPage"> */}
+        <TabPane
+          tab={
+            <span
+              className={`${activeTabKey === "editPage" ? "text-red-600 font-semibold" : "text-gray-700"
+                }`}
+            >
+              Edit Page
+            </span>
+          }
+          key="editPage"
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -142,7 +153,17 @@ const ManageSeo: React.FC = () => {
         </TabPane>
 
         {/* SEO Page Tab */}
-        <TabPane tab="Manage SEO" key="seoPage">
+        <TabPane
+          tab={
+            <span
+              className={`${activeTabKey === "seoPage" ? "text-red-600 font-semibold" : "text-gray-700"
+                }`}
+            >
+              Manage SEO
+            </span>
+          }
+          key="seoPage"
+        >
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Page URL

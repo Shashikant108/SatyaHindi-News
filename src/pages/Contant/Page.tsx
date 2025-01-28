@@ -41,14 +41,14 @@ const Page: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
-
+console.log(editTagData)
   const handleDrawerOpen = (content: 'AddUser' | 'EditUser' | 'ManageSeo', record?: User) => {
     setDrawerContent(content);
     setEditTagData(record || null);
     setOpen(true);
   };
 
-  const [data, setData] = useState<User[]>([
+  const [data] = useState<User[]>([
     {
       key: '1',
       pages: 'Home',
@@ -94,24 +94,7 @@ const Page: React.FC = () => {
       pageNameEnglish: 'Blog',
       modified: '01 Jan, 2025',
     },
-    {
-      key: '6',
-      pages: 'Portfolio',
-      pageslug: 'portfolio',
-      status: 'Active',
-      pageNameHindi: 'पोर्टफोलियो',
-      pageNameEnglish: 'Portfolio',
-      modified: '25 Dec, 2024',
-    },
-    {
-      key: '7',
-      pages: 'FAQ',
-      pageslug: 'faq',
-      status: 'Inactive',
-      pageNameHindi: 'सामान्य प्रश्न',
-      pageNameEnglish: 'FAQ',
-      modified: '20 Dec, 2024',
-    },
+
   ]);
 
   const columns: ColumnsType<User> = [
@@ -254,7 +237,7 @@ const Page: React.FC = () => {
 
         <Divider className="my-0" />
 
-        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 2 }} />
+        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 3 }} />
 
         <Drawer
           title={drawerContent === 'AddUser' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}
@@ -262,6 +245,7 @@ const Page: React.FC = () => {
           onClose={() => setOpen(false)}
           open={open}
           bodyStyle={{ paddingBottom: 80 }}
+          maskClosable={false}
         >
           {drawerContent === 'AddUser' ? (
             <AddUser />

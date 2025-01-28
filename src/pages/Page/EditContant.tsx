@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Input, Select, Button, Switch, Tabs } from 'antd';
+import { Input, Select, Switch, Tabs } from 'antd';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
@@ -54,7 +54,17 @@ const EditContant: React.FC = () => {
         onChange={handleTabChange} // Handle tab change
       >
         {/* Edit Page Tab */}
-        <TabPane tab="Edit Page" key="editPage">
+        <TabPane
+          tab={
+            <span
+              className={`${activeTabKey === "editPage" ? "text-red-600 font-semibold" : "text-gray-700"
+                }`}
+            >
+              Edit Page
+            </span>
+          }
+          key="editPage"
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -64,7 +74,7 @@ const EditContant: React.FC = () => {
                 name="pageNameHindi"
                 value={formData.pageNameHindi}
                 onChange={handleInputChange}
-                placeholder="Enter page name in Hindi"
+                placeholder="Enter page name "
                 className="h-10"
               />
             </div>
@@ -76,7 +86,7 @@ const EditContant: React.FC = () => {
                 name="pageNameEnglish"
                 value={formData.pageNameEnglish}
                 onChange={handleInputChange}
-                placeholder="Enter page name in English"
+                placeholder="Enter page name "
                 className="h-10"
               />
             </div>
@@ -91,7 +101,6 @@ const EditContant: React.FC = () => {
               value={formData.description}
               onChange={handleDescriptionChange}
               placeholder="Enter page description..."
-              className="h-35"
               style={{ height: '100px', marginBottom: '60px' }}
             />
           </div>
@@ -133,9 +142,20 @@ const EditContant: React.FC = () => {
         </TabPane>
 
         {/* SEO Page Tab */}
-        <TabPane tab=" Mannage SEO" key="seoPage">
+        {/* <TabPane tab=" Mannage SEO" key="seoPage"> */}
+        <TabPane
+          tab={
+            <span
+              className={`${activeTabKey === "seoPage" ? "text-red-600 font-semibold" : "text-gray-700"
+                }`}
+            >
+              Mannage SEO
+            </span>
+          }
+          key="seoPage"
+        >
 
-        <div className="mb-4">
+          <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Page URL
             </label>
@@ -203,13 +223,12 @@ const EditContant: React.FC = () => {
       </Tabs>
 
       <div className="flex justify-end mt-4">
-        <Button
-          type="primary"
-          className="bg-red-600 hover:bg-red-600 text-white"
+        <button
+          className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md h-10"
           onClick={handleSubmit}
         >
-          Save Page
-        </Button>
+          Update
+        </button>
       </div>
     </div>
   );

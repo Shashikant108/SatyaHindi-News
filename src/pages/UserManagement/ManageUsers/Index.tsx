@@ -13,6 +13,7 @@ import {
   Dropdown,
   Menu,
   Divider,
+  Tooltip,
 } from 'antd';
 import {
   SearchOutlined,
@@ -25,7 +26,6 @@ import {
   FilePdfOutlined,
   FileExcelOutlined,
   ColumnWidthOutlined,
-  CalendarOutlined,
   ReloadOutlined,
   StarOutlined,
   EllipsisOutlined,
@@ -48,7 +48,7 @@ interface User {
 
 const Index: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [data, setData] = useState<User[]>([
+  const [data] = useState<User[]>([
     {
       key: '1',
       name: 'Darlee Robertson',
@@ -76,6 +76,7 @@ const Index: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
+  console.log(editTagData)
 
   const handleDrawerOpen = (content: 'AddUser' | 'EditUser', record?: User) => {
     setDrawerContent(content);
@@ -87,11 +88,14 @@ const Index: React.FC = () => {
     {
       title: <Checkbox />,
       key: 'select',
+   
       render: () => <Checkbox />,
     },
     {
       title: <span className='font-semibold text-grey-500'> Name</span>,
       dataIndex: 'name',
+      // align:'center',
+      // width: '20%',
       key: 'name',
       render: (text, record) => (
         <div className="flex items-center gap-4">
@@ -192,14 +196,22 @@ const Index: React.FC = () => {
             >
               Edit
             </Menu.Item>
-            <Menu.Item
-              key="delete"
-              icon={<DeleteOutlined />}
-              danger
-            // onClick={() => handleDelete(record.key)}
-            >
-              Delete
-            </Menu.Item>
+            <Tooltip title="Delete">
+              <Popconfirm
+                title="Are you sure you want to delete this role?"
+                // onConfirm={() => handleDelete(record.id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <Button
+                  type="link"
+                  icon={<DeleteOutlined />}
+                  style={{ color: '#FF4D4F' }}
+                >
+                  Delete
+                </Button>
+              </Popconfirm>
+            </Tooltip>
           </Menu>
         );
 
@@ -330,6 +342,7 @@ const Index: React.FC = () => {
           onClose={() => setOpen(false)}
           open={open}
           bodyStyle={{ paddingBottom: 80 }}
+          maskClosable={false}
         >
           {drawerContent === 'AddUser' ? <AddUser /> : <EditUser />}
         </Drawer>

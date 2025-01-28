@@ -85,6 +85,7 @@ const AddBlock: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Form.Item
               label="Block Name (in Hindi)"
+              className='font-semibold'
               name="blockNameHindi"
               rules={[{ required: true, message: 'Please enter block name in Hindi' }]}
             >
@@ -94,6 +95,7 @@ const AddBlock: React.FC = () => {
             <Form.Item
               label="Block Name (in English)"
               name="blockNameEnglish"
+              className='font-semibold'
               rules={[{ required: true, message: 'Please enter block name in English' }]}
             >
               <Input placeholder="Enter block name in English" />
@@ -105,6 +107,7 @@ const AddBlock: React.FC = () => {
           <Form.Item
             label="Story Type"
             name="storyType"
+            className='font-semibold'
             rules={[{ required: true, message: 'Please select at least one story type' }]}
           >
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -119,6 +122,7 @@ const AddBlock: React.FC = () => {
           <Form.Item
             label="Data Source"
             name="dataSources"
+            className='font-semibold'
             rules={[{ required: true, message: 'Please select at least one data source' }]}
           >
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -134,14 +138,14 @@ const AddBlock: React.FC = () => {
           </Form.Item>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Form.Item label="Template" name="template">
+            <Form.Item label="Template" name="template" className='font-semibold'>
               <Select placeholder="Choose one">
                 <Option value="template1">Template 1</Option>
                 <Option value="template2">Template 2</Option>
               </Select>
             </Form.Item>
 
-            <Form.Item label="Content Count" name="contentCount">
+            <Form.Item label="Content Count" name="contentCount" className='font-semibold'>
               <Select placeholder="1">
                 <Option value="1">1</Option>
                 <Option value="2">2</Option>
@@ -151,14 +155,14 @@ const AddBlock: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Form.Item label="Display Logic" name="displayLogic">
+            <Form.Item label="Display Logic" name="displayLogic" className='font-semibold'>
               <Select placeholder="Manual">
                 <Option value="manual">Manual</Option>
                 <Option value="automatic">Automatic</Option>
               </Select>
             </Form.Item>
 
-            <Form.Item label="Paged" name="paged">
+            <Form.Item label="Paged" name="paged" className='font-semibold'>
               <Select placeholder="Yes">
                 <Option value="yes">Yes</Option>
                 <Option value="no">No</Option>
@@ -166,7 +170,7 @@ const AddBlock: React.FC = () => {
             </Form.Item>
           </div>
 
-          <Form.Item label="Description" name="description">
+          <Form.Item label="Description" name="description" className='font-semibold'>
             <div className="border rounded-md">
               <EditorToolbar />
               <TextArea
@@ -177,7 +181,7 @@ const AddBlock: React.FC = () => {
             </div>
           </Form.Item>
 
-          <Form.Item label="Code Text (Ad Code)" name="codeText">
+          <Form.Item label="Code Text (Ad Code)" name="codeText" className='font-semibold'>
             <TextArea
               placeholder="Enter code here (Optional)"
               autoSize={{ minRows: 4 }}
@@ -200,7 +204,7 @@ const AddBlock: React.FC = () => {
             <Switch className='bg-red-600' />
           </Form.Item>
 
-            <Form.Item label="Visibility" name="visibility">
+            <Form.Item label="Visibility" name="visibility" className='font-semibold'>
               <Select placeholder="Visible">
                 <Option value="visible">Visible</Option>
                 <Option value="hidden">Hidden</Option>
@@ -208,7 +212,7 @@ const AddBlock: React.FC = () => {
             </Form.Item>
           </div>
 
-          <Form.Item label="Link URL" name="linkUrl">
+          <Form.Item label="Link URL" name="linkUrl" className='font-semibold'>
             <Input placeholder="Enter link URL" />
           </Form.Item>
 

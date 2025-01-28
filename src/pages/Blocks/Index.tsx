@@ -93,11 +93,11 @@ const Index: React.FC = () => {
         <h2 className="text-xl font-semibold text-gray-700">Blocks</h2>
       {/* <div className="flex justify-between items-center mb-4"> */}
         
-        <div className="flex space-x-3 justify-between ">
+        <div className="flex space-x-3 justify-between mb-4">
         <Input
             placeholder="Search"
             prefix={<SearchOutlined />}
-            className="w-48 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
+            className="w-80 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
@@ -110,7 +110,7 @@ const Index: React.FC = () => {
       <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 4 }} />
       
       <Drawer title={drawerContent === "AddBlock" ? "Add Block" : "Edit Block"} width={720} onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
-        {drawerContent === "AddBlock" ? <AddBlock /> : selectedBlock && <EditBlock/>}
+        {drawerContent === "AddBlock" ? <AddBlock /> :  <EditBlock />}
       </Drawer>
     </div>
   );

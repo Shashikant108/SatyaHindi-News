@@ -110,7 +110,7 @@ export default function AddNewPost() {
                 <div className="w-1/5">
                     {/* Save Button */}
                     <div className="mb-4">
-                        <button className="bg-red-500 hover:bg-red-600 text-white py-2 px-4  rounded">
+                        <button className="btn">
                             Save
                         </button>
                     </div>
@@ -212,7 +212,7 @@ export default function AddNewPost() {
 
                         {/* Add Reporter Button */}
                         <div className="mb-4">
-                            <button className="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600">
+                            <button className="btn">
                                 Add Reporter
                             </button>
                         </div>

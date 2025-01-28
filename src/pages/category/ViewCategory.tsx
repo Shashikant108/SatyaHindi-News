@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Space, Drawer, Select } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
@@ -17,7 +17,6 @@ interface Category {
 export default function ViewCategory() {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [data, setData] = useState<Category[]>([
-
     {
       key: "1",
       name: "Health",
@@ -35,10 +34,10 @@ export default function ViewCategory() {
       status: "Inactive",
     },
   ]);
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
-
 
   // State for input fields
   const [nameHindi, setNameHindi] = useState("");
@@ -47,8 +46,8 @@ export default function ViewCategory() {
 
   const handleEdit = (category: Category) => {
     setEditingCategory(category);
-    setDrawerTitle("Edit Category"); // Set title for editing
-    setNameHindi(category.name); // Assuming Hindi and English are the same for simplicity
+    setDrawerTitle("Edit Category");
+    setNameHindi(category.name);
     setNameEnglish(category.name);
     setParentCategory(category.parent);
     setIsDrawerOpen(true);
@@ -56,27 +55,27 @@ export default function ViewCategory() {
 
   const handleSEO = (category: Category) => {
     setEditingCategory(category);
-    setDrawerTitle("Manage SEO"); // Set title for SEO
-    setNameHindi(category.name); // Assuming Hindi and English are the same for simplicity
+    setDrawerTitle("Manage SEO");
+    setNameHindi(category.name);
     setNameEnglish(category.name);
     setParentCategory(category.parent);
     setIsDrawerOpen(true);
   };
+
   const handleAddNewCategory = () => {
-    setEditingCategory(null); // No category is being edited
-    setDrawerTitle("Add New Category"); // Set title
-    setNameHindi(""); // Clear Hindi name
-    setNameEnglish(""); // Clear English name
-    setParentCategory(""); // Clear parent category
-    setIsDrawerOpen(true); // Open the drawer
+    setEditingCategory(null);
+    setDrawerTitle("Add New Category");
+    setNameHindi("");
+    setNameEnglish("");
+    setParentCategory("");
+    setIsDrawerOpen(true);
   };
 
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
     setEditingCategory(null);
-    setDrawerTitle(""); // Reset the title when closing
+    setDrawerTitle("");
   };
-
 
   const handleSave = () => {
     console.log({
@@ -84,8 +83,15 @@ export default function ViewCategory() {
       nameEnglish,
       parentCategory,
     });
-    // Here, you can update the category data or make an API call
     setIsDrawerOpen(false);
+  };
+
+  const handleStatusChange = (key: string) => {
+    setData(data.map(item =>
+      item.key === key
+        ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" }
+        : item
+    ));
   };
 
   const columns: ColumnsType<Category> = [
@@ -125,13 +131,13 @@ export default function ViewCategory() {
       dataIndex: "status",
       key: "status",
       width: 100,
-      render: (status) => (
-        <span
-          className={`px-2 py-[3px] rounded ${status === "Active" ? "bg-green-500 text-white" : "bg-red-600 text-white"
-            }`}
-        >
-          {status}
-        </span>
+      render: (status, record) => (
+        <div className="flex items-center gap-2">
+          <Switch
+            checked={status === "Active"}
+            onChange={() => handleStatusChange(record.key)}
+          />
+        </div>
       ),
     },
     {
@@ -159,7 +165,7 @@ export default function ViewCategory() {
         );
 
         return (
-          <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight" >
+          <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
             <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
           </Dropdown>
         );
@@ -180,7 +186,7 @@ export default function ViewCategory() {
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
           />
           <button
-            className="btn rounded-md px-4 py-2 text-white "
+            className="btn"
             onClick={() => handleAddNewCategory()}
           >
             <PlusOutlined /> Add New Category
@@ -196,45 +202,40 @@ export default function ViewCategory() {
         />
       </div>
 
-
       {/* Drawer */}
       <Drawer
         placement="right"
-        width={1050}
+        width={1070}
         onClose={handleDrawerClose}
         visible={isDrawerOpen}
+        maskClosable={false}    // outside click drawer close off
       >
         <div>
           {/* Drawer Title and Tabs */}
-
-
           {drawerTitle === "Add New Category" ? (
             <button
-              onClick={() => setDrawerTitle("Edit Category")}
-              className={` py-2 rounded-md ${drawerTitle === "Add New Category" ? "mb-8 text-red-600 font-semibold " : ""}`}
+              onClick={() => setDrawerTitle("Add New Category")}
+              className="py-2 rounded-md mb-8 text-red-600 font-semibold"
             >
               Add New Category
             </button>
-          ) : (<div className="flex items-center gap-5 mb-8 font-semibold text-gray-500">
-            <button
-              onClick={() => setDrawerTitle("Edit Category")}
-              className={` py-2 rounded-md ${drawerTitle === "Edit Category" ? "text-red-600" : ""}`}
-            >
-              Edit Category
-            </button>
+          ) : (
+            <div className="flex items-center gap-5 mb-8 font-semibold text-gray-500">
+              <button
+                onClick={() => setDrawerTitle("Edit Category")}
+                className={`py-2 rounded-md ${drawerTitle === "Edit Category" ? "text-red-600" : ""}`}
+              >
+                Edit Category
+              </button>
 
-            <button
-              onClick={() => setDrawerTitle("Manage SEO")}
-              className={` py-2 rounded-md ${drawerTitle === "Manage SEO" ? "text-red-600" : ""}`}
-            >
-              Manage SEO
-            </button>
-
-          </div>
-          )
-          }
-
-
+              <button
+                onClick={() => setDrawerTitle("Manage SEO")}
+                className={`py-2 rounded-md ${drawerTitle === "Manage SEO" ? "text-red-600" : ""}`}
+              >
+                Manage SEO
+              </button>
+            </div>
+          )}
 
           {/* Conditional Rendering Based on Active Section */}
           {drawerTitle === "Edit Category" || drawerTitle === "Manage SEO" || drawerTitle === "Add New Category" ? (
@@ -278,13 +279,14 @@ export default function ViewCategory() {
                 </div>
               </div>
 
-              <div className="flex justify-between items-center gap-4 h-56">
+              <div className="flex justify-between items-center gap-4 h-44">
                 <div className="w-1/3 border flex items-center justify-center h-full">
                   <label
                     htmlFor="category-image"
-                    className="cursor-pointer text-gray-500 hover:text-gray-800"
+                    className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
                   >
-                    + Add Category Image
+                    <PlusOutlined />
+                    Add Category Image
                   </label>
                   <input type="file" id="category-image" className="hidden" />
                 </div>
@@ -292,7 +294,7 @@ export default function ViewCategory() {
                   <ReactQuill
                     theme="snow"
                     placeholder="Enter text ..."
-                    className="h-[182px]"
+                    className="h-[134px]"
                   />
                 </div>
               </div>
@@ -307,7 +309,6 @@ export default function ViewCategory() {
           ) : null}
         </div>
       </Drawer>
-
     </div>
   );
 }

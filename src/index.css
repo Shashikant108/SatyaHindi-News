@@ -23,8 +23,8 @@
   color: white;
   /* Optional for better contrast */
 
-  padding-top: 0.75rem; /* py-3 */
-  padding-bottom: 0.75rem; /* py-3 */
+  padding-top: 0.65rem; /* py-3 */
+  padding-bottom: 0.65rem; /* py-3 */
   padding-left: 1rem; /* px-4 */
   padding-right: 1rem; /* px-4 */
   font-weight: 600; /* font-semibold */
@@ -37,8 +37,8 @@
 }
 
 .btn2 {
-  padding-top: 0.75rem; /* py-3 */
-  padding-bottom: 0.75rem; /* py-3 */
+  padding-top: 0.65rem; /* py-3 */
+  padding-bottom: 0.65rem; /* py-3 */
   padding-left: 1rem; /* px-4 */
   padding-right: 1rem; /* px-4 */
   font-weight: 600; /* font-semibold */
@@ -95,3 +95,18 @@
 
 
 
+/* table */
+.ant-table-thead > tr > th {
+  background-color: #C11A06 !important; /* Red background */
+  color: white !important; /* White text for contrast */
+  border-right: none !important;
+}
+
+
+ .ant-pagination-item-active {
+  border-color: #C11A06 !important; /* Match border color with background */
+}
+
+ .ant-pagination-item-active a {
+  color: #C11A06 !important; /* Ensure the text inside the link is white */
+}

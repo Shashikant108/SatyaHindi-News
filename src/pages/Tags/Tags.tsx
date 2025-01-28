@@ -107,42 +107,44 @@ export default function Tags() {
 
         {/* Table */}
         <Table
-          className="border rounded-md"
+          className="border rounded-md  "
           columns={columns}
           dataSource={data.filter((item) => item.name.toLowerCase().includes(searchTerm))}
           pagination={{ pageSize: 1 }}
+          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")} // Alternate row colors
         />
+
       </div>
 
       {/* Modal */}
       <Modal
-  title="Edit Tag"
-  visible={isModalVisible}
-  onCancel={handleModalClose}
-  footer={null}
-  maskClosable={false} // Prevent modal close on outside click
->
-  <div className="mb-4">
-    <label className="block mb-2 font-semibold text-gray-700">Tag Name</label>
-    <Input
-      value={editingCategory?.name || ""}
-      onChange={(e) =>
-        setEditingCategory((prev) => (prev ? { ...prev, name: e.target.value } : null))
-      }
-      placeholder="Enter tag name"
-      className="hover:border-red-500"
-    />
-  </div>
+        title="Edit Tag"
+        visible={isModalVisible}
+        onCancel={handleModalClose}
+        footer={null}
+        maskClosable={false} // Prevent modal close on outside click
+      >
+        <div className="mb-4">
+          <label className="block mb-2 font-semibold text-gray-700">Tag Name</label>
+          <Input
+            value={editingCategory?.name || ""}
+            onChange={(e) =>
+              setEditingCategory((prev) => (prev ? { ...prev, name: e.target.value } : null))
+            }
+            placeholder="Enter tag name"
+            className="hover:border-red-500"
+          />
+        </div>
 
-  <div className="flex justify-end gap-4">
-    <button className="border rounded-md px-3 py-1 text-gray-700" onClick={handleModalClose}>
-      Cancel
-    </button>
-    <button className="btn rounded-md px-3 py-1 text-white" onClick={handleSave}>
-      Update
-    </button>
-  </div>
-</Modal>
+        <div className="flex justify-end gap-4">
+          <button className="btn2" onClick={handleModalClose}>
+            Cancel
+          </button>
+          <button className="btn " onClick={handleSave}>
+            Update
+          </button>
+        </div>
+      </Modal>
 
     </div>
   );

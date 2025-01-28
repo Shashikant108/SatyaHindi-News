@@ -28,6 +28,7 @@ const Index: React.FC = () => {
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [drawerContent, setDrawerContent] = useState<"AddBlock" | "EditBlock" | "">("");
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
+ 
 
   const handleDrawerOpen = (content: "AddBlock" | "EditBlock", record?: BlockData) => {
     setDrawerContent(content);
@@ -110,7 +111,7 @@ const Index: React.FC = () => {
       <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 4 }} />
       
       <Drawer title={drawerContent === "AddBlock" ? "Add Block" : "Edit Block"} width={720} onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
-        {drawerContent === "AddBlock" ? <AddBlock /> :  <EditBlock />}
+        {drawerContent === "AddBlock" ? <AddBlock /> :  <EditBlock Editdata={selectedBlock}/>}
       </Drawer>
     </div>
   );

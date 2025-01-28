@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import "./MainLayout.css";
 import { Outlet, Link } from "react-router-dom";
 import {
   MenuFoldOutlined,
@@ -14,7 +15,6 @@ import {
 import { GoDotFill } from "react-icons/go";
 import { Layout, Menu, Button, Drawer } from "antd";
 import { SiWebex, SiWebmoney } from "react-icons/si";
-import "./MainLayout.css";
 import Profile from "../components/Profile";
 import { GiNewspaper } from "react-icons/gi";
 import { MdMonetizationOn, MdOutlineVideoLibrary } from "react-icons/md";
@@ -107,25 +107,25 @@ const MainLayout = () => {
               key: "tags", label: <Link to="/editorial/tags">Tags</Link>, icon: <GoDotFill />
             },
             {
-              key: "writers", label: <Link to="/newsroom/writers">Writers</Link>, icon: <GoDotFill />
+              key: "writers", label: <Link to="/editorial/writers">Writers</Link>, icon: <GoDotFill />
             },
-            {
-              key: "webmaster",
-              label: "Webmaster",
-              icon: <SiWebex />
 
+          ]
+        },
 
-              ,
-              children: [
-                { key: "pages", label: <Link to="/editorial/webmaster/pages">Pages</Link>, icon: <GoDotFill /> },
-                { key: "blocks", label: <Link to="/editorial/webmaster/blocks">Blocks</Link>, icon: <GoDotFill /> },
-                { key: "manage-stories", label: <Link to="/newsroom/manage-stories">Manage Stories</Link>, icon: <GoDotFill /> },
-                { key: "schedule-posts", label: <Link to="/newsroom/schedule-posts">Schedule Posts</Link>, icon: <GoDotFill /> },
-                { key: "static-content", label: <Link to="/newsroom/static-content">Static Content</Link>, icon: <GoDotFill /> },
-              ],
-            },
+        {
+          key: "webmaster",
+          label: "Webmaster",
+          icon: <SiWebex />,
+          children: [
+            { key: "pages", label: <Link to="/webmaster/pages">Pages</Link>, icon: <GoDotFill /> },
+            { key: "blocks", label: <Link to="/newsroom/blocks">Blocks</Link>, icon: <GoDotFill /> },
+            { key: "manage-stories", label: <Link to="/newsroom/manage-stories">Manage Stories</Link>, icon: <GoDotFill /> },
+            { key: "schedule-posts", label: <Link to="/newsroom/schedule-posts">Schedule Posts</Link>, icon: <GoDotFill /> },
+            { key: "static-content", label: <Link to="/newsroom/static-content">Static Content</Link>, icon: <GoDotFill /> },
           ],
         },
+
       ],
     },
     {
@@ -279,21 +279,24 @@ const MainLayout = () => {
           className="shadow-md bg-white pt-0"
           width={220}
         >
-          <div className="flex items-center justify-center w-full bg-white ">
-            {collapsed ? (
-              <img
-                src="/images/logo.jpg"
-                alt="logo"
-                className="w-1/2 mt-2"
-              />
-            ) : (
-              <img
-                src="/images/logofull.png"
-                alt="full logo"
-                className="w-4/5 mt-2"
-              />
-            )}
-          </div>
+          <Link to="/"  >
+            <div className="flex items-center justify-center w-full bg-white ">
+
+              {collapsed ? (
+                <img
+                  src="/images/logo.jpg"
+                  alt="logo"
+                  className="w-1/2 mt-2"
+                />
+              ) : (
+                <img
+                  src="/images/logofull.png"
+                  alt="full logo"
+                  className="w-4/5 mt-2"
+                />
+              )}
+            </div>
+          </Link>
 
           <Menu
             mode="inline"

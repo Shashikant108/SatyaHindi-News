@@ -67,7 +67,7 @@ body {
   overflow-y: auto;
   height: calc(100vh - 60px);
   /* Adjust for the logo/header height */
-  padding: 22px 0;
+  padding: 26px 0;
   /* Add padding to the top and bottom */
 }
 

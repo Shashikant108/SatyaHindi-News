@@ -1,6 +1,4 @@
-// import React from 'react'
-
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Form, Input, Checkbox, Card, Select, Switch } from 'antd';
 import { BoldOutlined, ItalicOutlined, UnderlineOutlined, OrderedListOutlined, UnorderedListOutlined, LinkOutlined } from '@ant-design/icons';
 
@@ -8,8 +6,10 @@ const { TextArea } = Input;
 const { Option } = Select;
 
 interface BlockFormData {
+  key: number
   blockNameHindi: string;
   blockNameEnglish: string;
+  lastModified: string; 
   storyType: string[];
   dataSources: string[];
   template: string;
@@ -18,13 +18,23 @@ interface BlockFormData {
   paged: string;
   description: string;
   codeText: string;
-  status: string;
+  status: number;  
   visibility: string;
   linkUrl: string;
 }
 
-const EditBlock: React.FC = () => {
+interface EditBlockProps {
+  Editdata: BlockFormData | null; // Define the type properly
+}
+
+const EditBlock: React.FC<EditBlockProps> = ({ Editdata }) => {
   const [form] = Form.useForm<BlockFormData>();
+
+  useEffect(() => {
+    if (Editdata) {
+      form.setFieldsValue(Editdata);
+    }
+  }, [Editdata, form]);
 
   const storyTypes = [
     { label: 'Regular', value: 'regular' },
@@ -38,7 +48,6 @@ const EditBlock: React.FC = () => {
     { hindi: 'अयोध्या विवाद', english: 'Ayodhya Special' },
     { hindi: 'अरुणाचल प्रदेश', english: 'Arunachal Pradesh' },
     { hindi: 'अर्थतंत्र', english: 'Indian Economy' },
-    // { hindi: 'असत्य', english: 'Fake News Expose' },
   ];
 
   const onFinish = (values: BlockFormData) => {
@@ -88,7 +97,7 @@ const EditBlock: React.FC = () => {
             <Form.Item
               label="Block Name (in Hindi)"
               name="blockNameHindi"
-              className='font-semibold'
+              className="font-semibold"
               rules={[{ required: true, message: 'Please enter block name in Hindi' }]}
             >
               <Input placeholder="Enter block name in Hindi" />
@@ -97,57 +106,59 @@ const EditBlock: React.FC = () => {
             <Form.Item
               label="Block Name (in English)"
               name="blockNameEnglish"
-              className='font-semibold'
+              className="font-semibold"
               rules={[{ required: true, message: 'Please enter block name in English' }]}
             >
               <Input placeholder="Enter block name in English" />
             </Form.Item>
           </div>
 
-
-
           <Form.Item
             label="Story Type"
             name="storyType"
-            className='font-semibold'
+            className="font-semibold"
             rules={[{ required: true, message: 'Please select at least one story type' }]}
           >
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {storyTypes.map(type => (
-                <Checkbox key={type.value} value={type.value}>
-                  {type.label}
-                </Checkbox>
-              ))}
-            </div>
+            <Checkbox.Group>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {storyTypes.map((type) => (
+                  <Checkbox key={type.value} value={type.value}>
+                    {type.label}
+                  </Checkbox>
+                ))}
+              </div>
+            </Checkbox.Group>
           </Form.Item>
 
           <Form.Item
             label="Data Source"
             name="dataSources"
-            className='font-semibold'
+            className="font-semibold"
             rules={[{ required: true, message: 'Please select at least one data source' }]}
           >
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {dataSources.map((source, index) => (
-                <Checkbox key={index} value={source.hindi}>
-                  <div className="space-y-1">
-                    <div className="font-medium">{source.hindi}</div>
-                    <div className="text-gray-500 text-sm">{source.english}</div>
-                  </div>
-                </Checkbox>
-              ))}
-            </div>
+            <Checkbox.Group>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {dataSources.map((source, index) => (
+                  <Checkbox key={index} value={source.hindi}>
+                    <div className="space-y-1">
+                      <div className="font-medium">{source.hindi}</div>
+                      <div className="text-gray-500 text-sm">{source.english}</div>
+                    </div>
+                  </Checkbox>
+                ))}
+              </div>
+            </Checkbox.Group>
           </Form.Item>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Form.Item label="Template" name="template" className='font-semibold'>
+            <Form.Item label="Template" name="template" className="font-semibold">
               <Select placeholder="Choose one">
                 <Option value="template1">Template 1</Option>
                 <Option value="template2">Template 2</Option>
               </Select>
             </Form.Item>
 
-            <Form.Item label="Content Count" name="contentCount" className='font-semibold'>
+            <Form.Item label="Content Count" name="contentCount" className="font-semibold">
               <Select placeholder="1">
                 <Option value="1">1</Option>
                 <Option value="2">2</Option>
@@ -156,58 +167,23 @@ const EditBlock: React.FC = () => {
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Form.Item label="Display Logic" name="displayLogic" className='font-semibold'>
-              <Select placeholder="Manual">
-                <Option value="manual">Manual</Option>
-                <Option value="automatic">Automatic</Option>
-              </Select>
-            </Form.Item>
-
-            <Form.Item label="Paged" name="paged" className='font-semibold'>
-              <Select placeholder="Yes">
-                <Option value="yes">Yes</Option>
-                <Option value="no">No</Option>
-              </Select>
-            </Form.Item>
-          </div>
-          
-
-          <Form.Item label="Description" name="description" className='font-semibold'>
+          <Form.Item label="Description" name="description" className="font-semibold">
             <div className="border rounded-md">
               <EditorToolbar />
-              <TextArea
-                placeholder="Enter text (Optional)"
-                autoSize={{ minRows: 4 }}
-                className="border-0"
-              />
+              <TextArea placeholder="Enter text (Optional)" autoSize={{ minRows: 4 }} className="border-0" />
             </div>
           </Form.Item>
 
-          <Form.Item label="Code Text (Ad Code)" name="codeText" className='font-semibold'>
-            <TextArea
-              placeholder="Enter code here (Optional)"
-              autoSize={{ minRows: 4 }}
-            />
+          <Form.Item label="Code Text (Ad Code)" name="codeText" className="font-semibold">
+            <TextArea placeholder="Enter code here (Optional)" autoSize={{ minRows: 4 }} />
           </Form.Item>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* <Form.Item label="Status" name="status">
-              <Select placeholder="Active">
-                <Option value="active">Active</Option>
-                <Option value="inactive">Inactive</Option>
-              </Select>
-            </Form.Item> */}
-                <Form.Item
-            name="status"
-            label="Status"
-            className='font-semibold text-grey-500'
-            valuePropName="checked"
-          >
-            <Switch className='bg-red-600' />
-          </Form.Item>
+            <Form.Item name="status" label="Status" className="font-semibold text-grey-500" valuePropName="checked">
+              <Switch className="bg-red-600" />
+            </Form.Item>
 
-            <Form.Item label="Visibility" name="visibility" className='font-semibold'>
+            <Form.Item label="Visibility" name="visibility" className="font-semibold">
               <Select placeholder="Visible">
                 <Option value="visible">Visible</Option>
                 <Option value="hidden">Hidden</Option>
@@ -215,21 +191,13 @@ const EditBlock: React.FC = () => {
             </Form.Item>
           </div>
 
-          <Form.Item label="Link URL" name="linkUrl" className='font-semibold'>
+          <Form.Item label="Link URL" name="linkUrl" className="font-semibold">
             <Input placeholder="Enter link URL" />
           </Form.Item>
 
           <div className="flex justify-end gap-2 mt-4">
-        <button
-        //   className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md h-10"
-        className='btn'
-        // onClick={handleSubmit}
-        >
-          Update
-        </button>
-
-        {/* <Button className=" h-10 font-semibold">Cancel</Button> */}
-      </div>
+            <button className="btn">Update</button>
+          </div>
         </Form>
       </Card>
     </div>

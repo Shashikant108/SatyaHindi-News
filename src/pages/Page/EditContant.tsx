@@ -6,7 +6,7 @@ import 'react-quill/dist/quill.snow.css';
 const { Option } = Select;
 const { TabPane } = Tabs;
 
-const ManageSeo: React.FC = () => {
+const EditContant: React.FC = () => {
   const [formData, setFormData] = useState({
     pageNameHindi: '',
     pageNameEnglish: '',
@@ -19,8 +19,7 @@ const ManageSeo: React.FC = () => {
     seoKeywords: '',
   });
 
-  // Set the default active tab to 'seoPage'
-  const [activeTabKey, setActiveTabKey] = useState('seoPage'); // Manage active tab state
+  const [activeTabKey, setActiveTabKey] = useState('editPage'); // Manage active tab state
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -44,27 +43,17 @@ const ManageSeo: React.FC = () => {
   };
 
   const handleSubmit = () => {
-    // Here you can add your logic for submitting the form data
-    // Example: sending data to an API or saving it locally
     console.log('Form Submitted:', formData);
-
-    // Simulating a save action, e.g., API call could go here
-    // For example: 
-    // api.saveSeoData(formData).then(response => {
-    //   console.log('Saved Successfully:', response);
-    // }).catch(error => {
-    //   console.error('Error saving data:', error);
-    // });
+    // Add your submit logic here
   };
 
   return (
-    <div className="p-6 bg-white rounded shadow-md max-w-3xl mx-auto">
+    <div className="py-3 bg-white rounded ">
       <Tabs
         activeKey={activeTabKey} // Set the active tab
         onChange={handleTabChange} // Handle tab change
       >
         {/* Edit Page Tab */}
-        {/* <TabPane tab="Edit Page" key="editPage"> */}
         <TabPane
           tab={
             <span
@@ -78,15 +67,15 @@ const ManageSeo: React.FC = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1" >
                 Page Name (In Hindi)
               </label>
               <Input
                 name="pageNameHindi"
                 value={formData.pageNameHindi}
                 onChange={handleInputChange}
-                placeholder="Enter page name in Hindi"
-                className="h-10"
+                placeholder="Enter page name "
+                // className="h-10"
               />
             </div>
             <div>
@@ -97,8 +86,8 @@ const ManageSeo: React.FC = () => {
                 name="pageNameEnglish"
                 value={formData.pageNameEnglish}
                 onChange={handleInputChange}
-                placeholder="Enter page name in English"
-                className="h-10"
+                placeholder="Enter page name "
+               
               />
             </div>
           </div>
@@ -153,17 +142,19 @@ const ManageSeo: React.FC = () => {
         </TabPane>
 
         {/* SEO Page Tab */}
+        {/* <TabPane tab=" Mannage SEO" key="seoPage"> */}
         <TabPane
           tab={
             <span
               className={`${activeTabKey === "seoPage" ? "text-red-600 font-semibold" : "text-gray-700"
                 }`}
             >
-              Manage SEO
+              Mannage SEO
             </span>
           }
           key="seoPage"
         >
+
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Page URL
@@ -188,6 +179,19 @@ const ManageSeo: React.FC = () => {
               className="h-10"
             />
           </div>
+
+          {/* <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Meta Description
+            </label>
+            <Input
+              name="seoMetaDescription"
+              value={formData.seoMetaDescription}
+              onChange={handleInputChange}
+              placeholder="Enter meta description"
+              className="h-10"
+            />
+          </div> */}
 
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -223,11 +227,11 @@ const ManageSeo: React.FC = () => {
           className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md h-10"
           onClick={handleSubmit}
         >
-          Save
+          Update
         </button>
       </div>
     </div>
   );
 };
 
-export default ManageSeo;
+export default EditContant;

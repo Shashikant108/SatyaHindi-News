@@ -338,7 +338,7 @@ const Index: React.FC = () => {
 
         <Drawer
           title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
-          width={700}
+          width="50%"
           onClose={() => setOpen(false)}
           open={open}
           bodyStyle={{ paddingBottom: 80 }}

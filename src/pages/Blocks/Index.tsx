@@ -110,8 +110,8 @@ const Index: React.FC = () => {
       </div>
       <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 4 }} />
       
-      <Drawer title={drawerContent === "AddBlock" ? "Add Block" : "Edit Block"} width={720} onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
-        {drawerContent === "AddBlock" ? <AddBlock /> :  <EditBlock Editdata={selectedBlock}/>}
+      <Drawer title={drawerContent === "AddBlock" ? "Add Block" : "Edit Block"} width="83%" onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
+        {drawerContent === "AddBlock" ? <AddBlock /> :  <EditBlock />}
       </Drawer>
     </div>
   );

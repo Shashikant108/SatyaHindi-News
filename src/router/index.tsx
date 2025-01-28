@@ -18,6 +18,7 @@ import Tags from "../pages/Tags/Tags";
 
 import Page from "../pages/Page/Page";
 import Writer from "../pages/Writer/Writer";
+import Block from "../pages/Blocks/Index";
 
 
 
@@ -103,8 +104,8 @@ const router = createBrowserRouter([
             },
 
             {
-                path: "editorial/webmaster/blocks",
-                element: <Block/>
+                path: "webmaster/blocks",
+                element: <Block />
             }
 
 

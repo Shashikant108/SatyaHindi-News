@@ -25,7 +25,7 @@ const AddContent: React.FC = () => {
   };
 
   return (
-    <div className="p-6 bg-white rounded shadow-md max-w-3xl mx-auto">
+    <div className=" bg-white rounded ">
       <Form
         name="addContentForm"
         layout="vertical"
@@ -38,9 +38,10 @@ const AddContent: React.FC = () => {
           <Form.Item
           name="pageNameHindi"
           label="Page Name (In Hindi)"
+          className='font-semibold'
           rules={[{ required: true, message: 'Please enter page name' }]}
         >
-          <Input placeholder="Enter page name in Hindi" className='h-10 hover:border-red-600' />
+          <Input placeholder="Enter page name in Hindi" className=' hover:border-red-600' />
         </Form.Item>
           </Col>
           <Col span={12}>
@@ -49,9 +50,10 @@ const AddContent: React.FC = () => {
           <Form.Item
           name="pageNameEnglish"
           label="Page Name (In English)"
+          className='font-semibold'
           rules={[{ required: true, message: 'Please enter page name' }]}
         >
-          <Input placeholder="Enter page name in English" className='h-10 hover:border-red-600' />
+          <Input placeholder="Enter page name in English" className=' hover:border-red-600' />
         </Form.Item>
           </Col>
         </Row>
@@ -61,6 +63,7 @@ const AddContent: React.FC = () => {
         <Form.Item
           name="description"
           label="Description"
+          className='font-semibold'
           rules={[{ required: true, message: 'Please enter a description' }]}
         >
           <ReactQuill
@@ -74,7 +77,7 @@ const AddContent: React.FC = () => {
         </Form.Item>
 
         <Row gutter={16}>
-          <Col span={12}> <Form.Item label="Status">
+          <Col span={12}> <Form.Item label="Status" className='font-semibold'>
           <Switch
             checked={formData.status}
             onChange={(checked) => setFormData({ ...formData, status: checked })}
@@ -84,10 +87,11 @@ const AddContent: React.FC = () => {
           <Form.Item
           name="visibility"
           label="Visibility"
+          className='font-semibold'
           rules={[{ required: true, message: 'Please select visibility' }]}
         >
           <Select
-         className='h-10 hover:border-red-600' 
+         className=' hover:border-red-600' 
             value={formData.visibility}
             onChange={(value) => setFormData({ ...formData, visibility: value })}
           >
@@ -98,27 +102,24 @@ const AddContent: React.FC = () => {
           </Col>
         </Row>
 
-       
-
-     
-
         {/* Redirection URL Field */}
         <Form.Item
           name="redirectionUrl"
           label="Redirection URL"
+          className='font-semibold'
           rules={[
             { type: 'url', message: 'Please enter a valid URL' },
             { required: false, message: 'Enter redirection URL if applicable' },
           ]}
         >
-          <Input placeholder="Enter redirection URL" className='h-10 hover:border-red-600'  />
+          <Input placeholder="Enter redirection URL" className=' hover:border-red-600'  />
         </Form.Item>
 
         {/* Save Button */}
         <Form.Item>
         <div className="flex justify-end mt-4">
         <button
-          className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md h-10"
+          className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md "
           onClick={handleSubmit}
         >
           Save

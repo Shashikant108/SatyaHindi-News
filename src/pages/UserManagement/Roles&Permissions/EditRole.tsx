@@ -105,7 +105,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole }) => {
            className='font-semibold text-grey-500'
           rules={[{ required: true, message: 'Please input a role name!' }]}
         >
-          <Input placeholder="Enter role name" />
+          <Input placeholder="Enter role name " className='font-normal' />
         </Form.Item>
 
         {/* Permissions Table */}

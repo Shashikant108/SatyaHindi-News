@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -36,9 +36,10 @@ export default function ViewCategory() {
   ]);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [editingCategory,  setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
 
+  console.log("editingCategory", editingCategory);
   // State for input fields
   const [nameHindi, setNameHindi] = useState("");
   const [nameEnglish, setNameEnglish] = useState("");
@@ -180,7 +181,7 @@ export default function ViewCategory() {
         {/* Search and Add Button */}
         <div className="flex justify-between items-center mb-4">
           <Input
-            placeholder="Search Categories"
+            placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
@@ -189,7 +190,8 @@ export default function ViewCategory() {
             className="btn"
             onClick={() => handleAddNewCategory()}
           >
-            <PlusOutlined /> Add New Category
+            <PlusOutlined /> 
+            Add 
           </button>
         </div>
 
@@ -199,13 +201,15 @@ export default function ViewCategory() {
           columns={columns}
           dataSource={data.filter((item) => item.name.toLowerCase().includes(searchTerm))}
           pagination={{ pageSize: 1 }}
+          bordered={false}
+
         />
       </div>
 
       {/* Drawer */}
       <Drawer
         placement="right"
-        width={1070}
+        width="83%"
         onClose={handleDrawerClose}
         visible={isDrawerOpen}
         maskClosable={false}    // outside click drawer close off
@@ -242,7 +246,7 @@ export default function ViewCategory() {
             <>
               <div className="flex w-full items-center gap-4">
                 <div className="w-1/3">
-                  <label className="block mb-2 font-semibold text-gray-700">
+                  <label className="label ">
                     Category Name (In Hindi)
                   </label>
                   <Input
@@ -253,7 +257,7 @@ export default function ViewCategory() {
                   />
                 </div>
                 <div className="w-1/3">
-                  <label className="block mb-2 font-semibold text-gray-700">
+                  <label className="label ">
                     Category Name (In English)
                   </label>
                   <Input
@@ -264,7 +268,7 @@ export default function ViewCategory() {
                   />
                 </div>
                 <div className="w-1/3">
-                  <label className="block mb-2 font-semibold text-gray-700">
+                  <label className="label ">
                     Parent Category
                   </label>
                   <Select
@@ -283,9 +287,9 @@ export default function ViewCategory() {
                 <div className="w-1/3 border flex items-center justify-center h-full">
                   <label
                     htmlFor="category-image"
-                    className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                    className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-700 font-semibold hover:text-red-700"
                   >
-                    <PlusOutlined />
+                    <PlusOutlined  />
                     Add Category Image
                   </label>
                   <input type="file" id="category-image" className="hidden" />
@@ -303,7 +307,7 @@ export default function ViewCategory() {
                 onClick={handleSave}
                 className="btn mt-10 px-4 py-2 rounded-md"
               >
-                Save Category
+                Save 
               </button>
             </>
           ) : null}

@@ -18,40 +18,62 @@
 
 /* button styles */
 .btn {
-  background-color: #C11A06;  
+  background-color: #C11A06;
   /* Tailwind's red-700 */
   color: white;
   /* Optional for better contrast */
 
-  padding-top: 0.65rem; /* py-3 */
-  padding-bottom: 0.65rem; /* py-3 */
-  padding-left: 1rem; /* px-4 */
-  padding-right: 1rem; /* px-4 */
-  font-weight: 600; /* font-semibold */
-  border-radius: 0.375rem; /* rounded-md */
+  padding-top: 0.60rem;
+  /* py-3 */
+  padding-bottom: 0.60rem;
+  /* py-3 */
+  padding-left: 1rem;
+  /* px-4 */
+  padding-right: 1rem;
+  /* px-4 */
+  font-weight: 600;
+  /* font-semibold */
+  border-radius: 0.375rem;
+  /* rounded-md */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
 }
 
 .btn:hover {
-  background-color: #991b1b;    /* Tailwind's red-800 */
+  background-color: #991b1b;
+  /* Tailwind's red-800 */
   color: white;
 }
 
 .btn2 {
-  padding-top: 0.65rem; /* py-3 */
-  padding-bottom: 0.65rem; /* py-3 */
-  padding-left: 1rem; /* px-4 */
-  padding-right: 1rem; /* px-4 */
-  font-weight: 600; /* font-semibold */
-  border: 1px solid #cbd5e0; /* border-gray-400 */
-  border-radius: 0.375rem; /* rounded-md */
-  transition: border-color 0.2s, color 0.2s; /* Smooth hover effect */
+  padding-top: 0.60rem;
+  /* py-3 */
+  padding-bottom: 0.60rem;
+  /* py-3 */
+  padding-left: 1rem;
+  /* px-4 */
+  padding-right: 1rem;
+  /* px-4 */
+  font-weight: 600;
+  /* font-semibold */
+  border: 1px solid #cbd5e0;
+  /* border-gray-300 */
+  border-radius: 0.375rem;
+  /* rounded-md */
+  transition: border-color 0.2s, color 0.2s;
+  /* Smooth hover effect */
   /* Default text color */
   color: inherit;
+
 }
 
 .btn2:hover {
-  border-color: #dc2626; /* hover:border-red-600 */
-  color: #dc2626; /* hover:text-red-600 */
+  border-color: #dc2626;
+  /* hover:border-red-600 */
+  color: #dc2626;
+  /* hover:text-red-600 */
 }
 
 
@@ -64,6 +86,7 @@
   border-color: #C11A06 !important;
 
 }
+
 .ant-input-outlined:hover {
 
   border-color: #C11A06 !important;
@@ -79,16 +102,19 @@
   border-color: #C11A06 !important;
   box-shadow: none !important;
 
-} 
+}
 
 .ant-select-focused.ant-select-outlined:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-pagination-size-changer) .ant-select-selector {
-  border-color: red !important; /* Change to your desired color */
-  box-shadow: none !important; /* Remove the blue focus shadow */
-  outline: none !important;    /* Ensure no outline appears */
+  border-color: red !important;
+  /* Change to your desired color */
+  box-shadow: none !important;
+  /* Remove the blue focus shadow */
+  outline: none !important;
+  /* Ensure no outline appears */
 }
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-switch.ant-switch-checked{
+:where(.css-dev-only-do-not-override-1htoz2s).ant-switch.ant-switch-checked {
   background-color: #C11A06 !important;
 }
 
@@ -96,17 +122,57 @@
 
 
 /* table */
-.ant-table-thead > tr > th {
-  background-color: #C11A06 !important; /* Red background */
-  color: white !important; /* White text for contrast */
-  border-right: none !important;
+.ant-table-thead>tr>th {
+  background-color: #D1D5DB !important;
+  /* Red background gray 300 */
+  color: #1F2937 !important;
+  /* Gray-800 text for contrast */
+  padding: 10px !important;
+}
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child >*:first-child {
+  border-start-start-radius: 6px;
+}
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child >*:last-child {
+  border-start-end-radius: 6px;
+}
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>td:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before {
+  background-color: #D1D5DB !important;
 }
 
 
- .ant-pagination-item-active {
-  border-color: #C11A06 !important; /* Match border color with background */
+
+
+.ant-pagination-item-active {
+  border-color: #C11A06 !important;
+  /* Match border color with background */
 }
 
- .ant-pagination-item-active a {
-  color: #C11A06 !important; /* Ensure the text inside the link is white */
+.ant-pagination-item-active a {
+  color: #C11A06 !important;
+  /* Ensure the text inside the link is white */
 }
+
+
+
+/* form */
+
+.label {
+  display: block;
+  margin-bottom: 0.5rem;
+  /* mb-2 in Tailwind */
+  font-weight: 600;
+  /* font-semibold in Tailwind */
+  color: #4b5563 !important;
+  /* text-gray-700 in Tailwind */
+}
+
+.ant-form-item-label>label {
+  color: #4b5563 !important;
+  /* text-gray-700 in Tailwind */
+  font-weight: 600;
+}
+

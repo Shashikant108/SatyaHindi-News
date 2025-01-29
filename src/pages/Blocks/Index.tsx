@@ -29,6 +29,7 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState<"AddBlock" | "EditBlock" | "">("");
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
 
+  console.log("selectedBlock", selectedBlock);
   const handleDrawerOpen = (content: "AddBlock" | "EditBlock", record?: BlockData) => {
     setDrawerContent(content);
     setSelectedBlock(record || null);

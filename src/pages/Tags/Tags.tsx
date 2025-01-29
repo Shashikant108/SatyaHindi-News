@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import { Table, Button, Input, Dropdown, Menu, Modal } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
 interface Category {
   key: string;
-  name: string;
-  newsItem: string;
+  tags: string;
+  count: string;
 }
 
 export default function Tags() {
@@ -14,13 +14,13 @@ export default function Tags() {
   const [data, setData] = useState<Category[]>([
     {
       key: "1",
-      name: "Health",
-      newsItem: "20",
+      tags: "Health",
+      count: "20",
     },
     {
       key: "2",
-      name: "Politics",
-      newsItem: "35",
+      tags: "Politics",
+      count: "35",
     },
   ]);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -49,15 +49,15 @@ export default function Tags() {
       width: 50,
     },
     {
-      title: "Name",
-      dataIndex: "name",
-      key: "name",
+      title: "Tags",
+      dataIndex: "tags",
+      key: "tags",
       width: 200,
     },
     {
-      title: "News Item",
-      dataIndex: "newsItem",
-      key: "newsItem",
+      title: "Count",
+      dataIndex: "count",
+      key: "count",
       width: 100,
       render: (newsItem) => <span>{newsItem} Items</span>,
     },
@@ -98,7 +98,7 @@ export default function Tags() {
         {/* Search Bar */}
         <div className="flex justify-between items-center mb-4">
           <Input
-            placeholder="Search Categories"
+            placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
@@ -109,7 +109,7 @@ export default function Tags() {
         <Table
           className="border rounded-md  "
           columns={columns}
-          dataSource={data.filter((item) => item.name.toLowerCase().includes(searchTerm))}
+          dataSource={data.filter((item) => item.tags.toLowerCase().includes(searchTerm))}
           pagination={{ pageSize: 1 }}
           rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")} // Alternate row colors
         />
@@ -127,7 +127,7 @@ export default function Tags() {
         <div className="mb-4">
           <label className="block mb-2 font-semibold text-gray-700">Tag Name</label>
           <Input
-            value={editingCategory?.name || ""}
+            value={editingCategory?.tags || ""}
             onChange={(e) =>
               setEditingCategory((prev) => (prev ? { ...prev, name: e.target.value } : null))
             }

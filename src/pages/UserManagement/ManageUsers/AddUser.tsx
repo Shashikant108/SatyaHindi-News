@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { Button, Form, Input, Switch, Upload, Row, Col, Checkbox, Table, Select, Drawer } from 'antd';
+import { Button, Form, Input, Switch, Upload, Row, Col, Select, Drawer } from 'antd';
 import { KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
 import Module from './Module';
 
 const AddUser: React.FC = () => {
-  const [formData, setFormData] = useState({});
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const onFinish = (values: any) => {
     console.log('Form Values:', values);

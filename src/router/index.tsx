@@ -19,6 +19,8 @@ import Tags from "../pages/Tags/Tags";
 import Page from "../pages/Page/Page";
 import Writer from "../pages/Writer/Writer";
 import Block from "../pages/Blocks/Index";
+import Election from "../pages/Election/Election";
+import ResetPassword from "../pages/auth/ResetPassword";
 
 
 
@@ -32,6 +34,10 @@ const router = createBrowserRouter([
     {
         path: "/forgotpassword",
         element: <ForgotPassword />
+    },
+    {
+        path: "/resetpassword",
+        element: <ResetPassword/>
     },
 
     {
@@ -106,6 +112,10 @@ const router = createBrowserRouter([
             {
                 path: "webmaster/blocks",
                 element: <Block />
+            },
+            {
+                path: "webmaster/election",
+                element: <Election/>
             }
 
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import  { useState, useEffect } from "react";
 import "./MainLayout.css";
 import { Outlet, Link } from "react-router-dom";
 import {
@@ -13,12 +13,15 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 import { GoDotFill } from "react-icons/go";
-import { Layout, Menu, Button, Drawer } from "antd";
+import { Layout, Menu, Button, Drawer,Tooltip } from "antd";
 import { SiWebex, SiWebmoney } from "react-icons/si";
 import Profile from "../components/Profile";
 import { GiNewspaper } from "react-icons/gi";
-import { MdMonetizationOn, MdOutlineVideoLibrary } from "react-icons/md";
+import { MdOutlineSupportAgent, MdOutlineVideoLibrary } from "react-icons/md";
 import { TbReportSearch } from "react-icons/tb";
+import { FaIndianRupeeSign } from "react-icons/fa6";
+import { LuReceiptIndianRupee } from "react-icons/lu";
+import { FaHome } from "react-icons/fa";
 
 const { Header, Sider, Content } = Layout;
 
@@ -123,6 +126,7 @@ const MainLayout = () => {
             { key: "manage-stories", label: <Link to="/newsroom/manage-stories">Manage Stories</Link>, icon: <GoDotFill /> },
             { key: "schedule-posts", label: <Link to="/newsroom/schedule-posts">Schedule Posts</Link>, icon: <GoDotFill /> },
             { key: "static-content", label: <Link to="/newsroom/static-content">Static Content</Link>, icon: <GoDotFill /> },
+            { key: "election", label: <Link to="/webmaster/election">Election</Link>, icon: <GoDotFill /> },
           ],
         },
 
@@ -153,8 +157,11 @@ const MainLayout = () => {
       children: [
         {
           key: "search-engine-optimization",
-          label: "Search Engine Optimization",
-          icon: <GlobalOutlined />,
+          label: (
+            <Tooltip title="Search Engine Optimization">
+              <span>Search Engine Optimization</span>
+            </Tooltip>  
+          ),          icon: <GlobalOutlined />,
           children: [
             { key: "metatags", label: <Link to="/performance/metatags">Metatags</Link>, icon: <GoDotFill /> },
             { key: "sitemap", label: <Link to="/performance/sitemap">Sitemap</Link>, icon: <GoDotFill /> },
@@ -193,17 +200,19 @@ const MainLayout = () => {
         {
           key: "monetization",
           label: "Monetization",
-          icon: <MdMonetizationOn />
+          icon: <FaIndianRupeeSign />
+
           ,
           children: [
             { key: "ad-management", label: <Link to="/finance/ad-management">Ad Management</Link>, icon: <GoDotFill /> },
             { key: "ad-campaign", label: <Link to="/finance/ad-campaign">Ad Campaign</Link>, icon: <GoDotFill /> },
+            { key: "membership", label: <Link to="/finance/ad-campaign">Membership</Link>, icon: <GoDotFill /> }
           ],
         },
         {
           key: "payouts",
           label: "Payouts",
-          icon: <DollarOutlined />,
+          icon: <LuReceiptIndianRupee />,
           children: [
             { key: "contributions", label: <Link to="/finance/contributions">Contributions</Link>, icon: <GoDotFill /> },
             { key: "make-payment", label: <Link to="/finance/make-payment">Make Payment</Link>, icon: <GoDotFill /> },
@@ -240,7 +249,8 @@ const MainLayout = () => {
         {
           key: "help-support",
           label: "Help & Support",
-          icon: <QuestionCircleOutlined />,
+          icon: <MdOutlineSupportAgent />
+          ,
           children: [
             { key: "grievances", label: <Link to="/settings/help-support/grievances">Grievances</Link>, icon: <GoDotFill /> },
             { key: "contacts", label: <Link to="/settings/help-support/contacts">Contacts</Link>, icon: <GoDotFill /> },
@@ -309,18 +319,23 @@ const MainLayout = () => {
       <Layout className="bg-gray-100">
         <Header className="p-0 bg-white sticky top-0 z-10">
           <div className="flex items-center justify-between pr-5">
-            <Button
-              type="text"
-              className="mt-2"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => {
-                if (isMobile) {
-                  setDrawerVisible(true);
-                } else {
-                  setCollapsed(!collapsed);
-                }
-              }}
-            />
+
+            <div className="flex justify-center items-center gap-4">
+              <Button
+                type="text"
+                className=""
+                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                onClick={() => {
+                  if (isMobile) {
+                    setDrawerVisible(true);
+                  } else {
+                    setCollapsed(!collapsed);
+                  }
+                }}
+              />
+              <Link to="/" className="hover:text-red-500"><FaHome size={20} />
+              </Link>
+            </div>
             <Profile />
           </div>
         </Header>

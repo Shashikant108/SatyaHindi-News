@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { FaApple } from "react-icons/fa";
-import { FcGoogle } from "react-icons/fc";
+
 import { FiMail } from "react-icons/fi";
-import { RiFacebookCircleFill } from "react-icons/ri";
 import { Link } from "react-router-dom";
 
 
@@ -52,21 +50,20 @@ const Login = () => {
   };
 
   return (
-    <div className="h-screen flex justify-center items-center   bg-cover bg-no-repeat bg-center">
-      <div className=" w-full h-full   flex justify-center flex-1 overflow-hidden  ">
+    <div className="h-screen flex justify-center items-center   ">
+      <div className=" w-full h-full   flex justify-center    ">
         {/* Login Form */}
-        <div className="w-full lg:w-1/2   sm:p-20 bg-gray-100">
+        <div className="w-full lg:w-1/2   sm:py-10 sm:px-20 ">
 
-          <div className="flex justify-center items-center gap-5 pt-3">
+          <div className="flex justify-center items-center gap-5 ">
 
-            <img src="https://play-lh.googleusercontent.com/oTUv7fvvZsWof7k1TJwjZwrkAhaSJBU67-pJG6YFjbKyMFKdOiKnS_MqkS0Y9gfiaK4E" alt="" className="w-10 rounded-md" />
-            <h1 className="text-xl font-semibold">Satya Hindi</h1>
+            <img src="/images/logofull.png" alt="" className="" />
           </div>
           <div className=" mt-5">
             <h1 className="text-2xl font-semibold ">
               Sign in
             </h1>
-            <span className="text-gray-500">Access the CRMS panel using your email and passcode.</span>
+            <span className="text-gray-500">Access the page engine using your email and password.</span>
 
           </div>
 
@@ -79,7 +76,7 @@ const Login = () => {
                 {/* Email Input */}
                 <label >Email Address</label>
                 <input
-                  className="w-full px-5 py-3 mt-2 rounded-lg font-medium  shadow-sm border-gray-200 placeholder-gray-500 text-sm focus:outline-none focus:border-gray-400 focus:bg-white"
+                  className="w-full px-5 py-3 mt-2 rounded-lg font-medium    border border-gray-500 focus:outline-red-400   focus:outline-1  text-sm   "
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -93,7 +90,7 @@ const Login = () => {
                 <div className="relative mt-5">
                   <label> Password</label>
                   <input
-                    className="w-full mt-2 px-5 py-3 rounded-lg font-medium  shadow-sm border-gray-200 placeholder-gray-500 text-sm focus:outline-none focus:border-gray-400 focus:bg-white"
+                    className="w-full px-5 py-3 mt-2 rounded-lg font-medium    border border-gray-500 focus:outline-red-400    text-sm   "
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
                     value={password}
@@ -149,7 +146,8 @@ const Login = () => {
                 </button>
               </div>
               <div className="text-center mt-6">
-                <p className="text-gray-500">Copyright © 2025 - CAMWORD</p>
+                <p className="text-gray-500">   © {new Date().getFullYear()} - Camword Private Limited
+                </p>
               </div>
             </div>
           </div>

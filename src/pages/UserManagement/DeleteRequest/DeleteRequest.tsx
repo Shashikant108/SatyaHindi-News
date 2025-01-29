@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Table, Button, Input, Space, DatePicker, Popconfirm, Divider, Dropdown, Menu, Checkbox } from 'antd';
-import { SearchOutlined,  DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, CalendarOutlined, ReloadOutlined, StarOutlined } from '@ant-design/icons';
+import { Table, Button, Input, Space, DatePicker, Divider, Dropdown, Menu, Checkbox } from 'antd';
+import { SearchOutlined,   DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, CalendarOutlined, ReloadOutlined, StarOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import 'antd/dist/reset.css';
 // import AddUser from './AddUser';
@@ -100,22 +100,22 @@ const DeleteRequest: React.FC = () => {
     //     </Popconfirm>
     //   ),
     // },
-    {
-      title: 'Actions',
-      key: 'actions',
-      render: (_, record:User) => (
-        <Popconfirm
-          title="Are you sure you want to delete this role?"
-          // onConfirm={() => handleDeleteRole(record.id)}
-          okText="Yes"
-          cancelText="No"
-        >
-          {<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />}
+    // {
+    //   title: 'Actions',
+    //   key: 'actions',
+    //   render: (_, record:User) => (
+    //     <Popconfirm
+    //       title="Are you sure you want to delete this role?"
+    //       // onConfirm={() => handleDeleteRole(record.id)}
+    //       okText="Yes"
+    //       cancelText="No"
+    //     >
+    //       {<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />}
         
 
-        </Popconfirm>
-      ),
-    },
+    //     </Popconfirm>
+    //   ),
+    // },
   ];
 
   const handleSearch = (value: string) => {

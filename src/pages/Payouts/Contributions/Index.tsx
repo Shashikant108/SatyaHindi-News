@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Table, DatePicker, Input, Space, Card } from 'antd';
+import { Table, DatePicker, Input, Space} from 'antd';
 import { DownloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
@@ -16,7 +16,7 @@ interface ContributorData {
 }
 
 const Index: React.FC = () => {
-    const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
+    const [dateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
         dayjs('2014-01-01'),
         dayjs('2025-01-29')
     ]);

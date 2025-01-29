@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
@@ -22,6 +22,8 @@ interface Writer {
     branchName?: string;
     bankName?: string;
     pan?: string;
+    tds?: string;
+
 
 }
 
@@ -34,6 +36,16 @@ export default function Writer() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [editingWriter, setEditingWriter] = useState<Writer | null>(null);
     const [form] = Form.useForm();
+
+    const [currentStep, setCurrentStep] = useState(0);
+
+    const steps = [
+        { title: "Basic Info" },
+        { title: "Social Handle" },
+        { title: "Financial Details" },
+        { title: "Bank Details" }
+    ];
+
 
 
     // Handle Opening Drawer
@@ -88,6 +100,7 @@ export default function Writer() {
     };
 
 
+
     const columns: ColumnsType<Writer> = [
         { title: "#", dataIndex: "key", key: "key", width: 50 },
         { title: "Name", dataIndex: "name", key: "name", width: 200 },
@@ -129,13 +142,14 @@ export default function Writer() {
             {/* Search & Add Button */}
             <div className="flex justify-between items-center mb-4">
                 <Input
-                    placeholder="Search Writers"
+                    placeholder="Search here"
                     className="w-full lg:w-1/4 rounded-md"
                     prefix={<SearchOutlined />}
                     onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
                 />
                 <button className="btn" onClick={handleAddNew}>
-                    <PlusOutlined /> Add New Writer
+                    <PlusOutlined />
+                    Add
                 </button>
             </div>
 
@@ -148,150 +162,162 @@ export default function Writer() {
             />
 
             {/* Writer Drawer */}
-            <Drawer title={editingWriter ? "Edit Writer" : "Add New Writer"} width={1070} onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false} destroyOnClose>
-                <Form
-                    layout="vertical"
-                    form={form}
-                    onFinish={handleSave}
-                    initialValues={{ status: "Active", unit: "Per Article" }}
-                >
-                    {/* Writer Names */}
-                    <div className=" grid grid-cols-2 gap-4">
-
-                        <Form.Item
-                            label="Writer Name (In Hindi)"
-                            name="hindiName"
-                            rules={[{ required: true, message: "Please enter the Hindi name" }]}
-                        >
-                            <Input placeholder="Enter Hindi Name" />
-                        </Form.Item>
-                        <Form.Item
-                            label="Writer Name (In English)"
-                            name="name"
-                            rules={[{ required: true, message: "Please enter the English name" }]}
-                        >
-                            <Input placeholder="Enter English Name" />
-                        </Form.Item>
+            <Drawer width="83%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false} destroyOnClose>
+                <div className="flex">
+                    {/* Left Sidebar - Steps */}
+                    <div className="w-1/4 p-4 border-r">
+                        <Steps direction="vertical" className="" current={currentStep} onChange={setCurrentStep}>
+                            {steps.map((step, index) => (
+                                <Steps.Step key={index} title={step.title} />
+                            ))}
+                        </Steps>
                     </div>
 
-                    {/* Email & Twitter , Facebook & LinkedIn Handle  */}
-                    <div className="  grid grid-cols-4 gap-4">
-                        <Form.Item label="Email" name="email" rules={[{ required: true, type: "email", message: "Please enter a valid email" }]}>
-                            <Input placeholder="Enter Email" />
-                        </Form.Item>
-                        <Form.Item label="Twitter Handle" name="twitter">
-                            <Input placeholder="Enter Twitter Handle" />
-                        </Form.Item>
-                        <Form.Item label="Facebook Page" name="facebook">
-                            <Input placeholder="Enter Facebook URL" />
-                        </Form.Item>
-                        <Form.Item label="LinkedIn" name="linkedin" >
-                            <Input placeholder="Enter LinkedIn Profile" />
-                        </Form.Item>
-                    </div>
+                    {/* Right Side - Form */}
+                    <div className="w-3/4 p-6">
+                        <Form
+                            layout="vertical"
+                            form={form}
+                            onFinish={(values) => handleSave(values)}                            initialValues={{ status: "Active", unit: "Per Article" }}
+                        >
+                            {/* Step 1: Basic Info */}
+                            {currentStep === 0 && (
+                                <div className="grid grid-cols-2  gap-4">
+                                    <Form.Item label=" Name In Hindi" name="hindiName" rules={[{ required: true, message: "Please enter the Hindi name" }]}>
+                                        <Input placeholder="Enter here" />
+                                    </Form.Item>
+                                    <Form.Item label="Name In English" name="name" rules={[{ required: true, message: "Please enter the English name" }]}>
+                                        <Input placeholder="Enter here" />
+                                    </Form.Item>
+                                    <Form.Item label="Email" name="email" rules={[{ required: true, type: "email", message: "Please enter a valid email" }]}>
+                                        <Input placeholder="Enter here" />
+                                    </Form.Item>
+                                    <Form.Item label="Status" name="status">
+                                        <Select defaultValue="Active" className="w-full">
+                                            <Select.Option value="Active">Active</Select.Option>
+                                            <Select.Option value="Inactive">Inactive</Select.Option>
+                                        </Select>
+                                    </Form.Item>
 
-                    {/* Image Upload */}
-                    <div className="flex my-4 justify-between items-center gap-4 h-44">
-                        <Form.Item className="w-1/3 border flex items-center justify-center h-full">
-                            <input
-                                type="file"
-                                id="category-image"
-                                accept="image/*"
-                                style={{ display: "none" }}
-                                onChange={handleFileChange}
-                            />
-                            <label
-                                htmlFor="category-image"
-                                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                            >
-                                <PlusOutlined />
-                                {file ? (
-                                    <span className="text-red-600">File Uploaded: {file.name}</span>
-                                ) : (
-                                    "Add Writer Image (Optional)"
+                                    <Form.Item className="w-full border flex items-center justify-center h-48">
+                                        <input
+                                            type="file"
+                                            id="category-image"
+                                            accept="image/*"
+                                            style={{ display: "none" }}
+                                            onChange={handleFileChange}
+                                        />
+                                        <label
+                                            htmlFor="category-image"
+                                            className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                                        >
+                                            <PlusOutlined />
+                                            {file ? (
+                                                <span className="text-red-600">File Uploaded: {file.name}</span>
+                                            ) : (
+                                                "Add Writer Image (Optional)"
+                                            )}
+                                        </label>
+                                    </Form.Item>
+                                    <Form.Item className="w-full h-full">
+                                        <ReactQuill
+                                            theme="snow"
+                                            placeholder="Enter text ..."
+                                            className="h-[126px]"
+                                        />
+                                    </Form.Item>
+                                </div>
+                            )}
+
+                            {/* Step 2: Social Handles */}
+                            {currentStep === 1 && (
+                                <div className="grid grid-cols-3 gap-4">
+                                    <Form.Item label="Twitter Handle" name="twitter">
+                                        <Input placeholder="Enter Twitter Handle" />
+                                    </Form.Item>
+                                    <Form.Item label="Facebook Page" name="facebook">
+                                        <Input placeholder="Enter Facebook URL" />
+                                    </Form.Item>
+                                    <Form.Item label="LinkedIn" name="linkedin">
+                                        <Input placeholder="Enter LinkedIn Profile" />
+                                    </Form.Item>
+                                </div>
+                            )}
+
+                            {/* Step 3: Financial Details */}
+                            {currentStep === 2 && (
+                                <>
+                                    <div className="grid grid-cols-2 gap-4 ">
+                                        <Form.Item label="Amount" name="amount">
+                                            <Input placeholder="Enter Amount" />
+                                        </Form.Item>
+                                        <Form.Item label="Unit" name="unit">
+                                            <Select>
+                                                <Select.Option value="Per Article">Per Article</Select.Option>
+                                                <Select.Option value="Per Word">Per Word</Select.Option>
+                                            </Select>
+                                        </Form.Item>
+                                        <Form.Item label="PAN" name="pan">
+                                            <Input placeholder="PAN" />
+                                        </Form.Item>
+                                        <Form.Item label="TDS (%)" name="tds">
+                                            <Input placeholder="Enter TDS Percentage" />
+                                        </Form.Item>
+
+                                    </div>
+
+
+                                </>
+                            )}
+                            {currentStep === 3 && (
+                                <>
+
+                                    <div className="grid grid-cols-3 gap-4">
+
+                                        <Form.Item
+                                            label="Branch Name" name="branchName">
+                                            <Input placeholder="Enter Branch Name" />
+                                        </Form.Item>
+                                        <Form.Item
+                                            label="Bank Name" name="bankName">
+                                            <Input placeholder="Enter Bank Name" />
+                                        </Form.Item>
+                                        <Form.Item label="Bank Account Number" name="accountNumber">
+                                            <Input placeholder="Enter Bank Account Number" />
+                                        </Form.Item>
+                                        <Form.Item label="IFSC Code" name="ifsc">
+                                            <Input placeholder="Enter IFSC Code" />
+                                        </Form.Item>
+                                        <Form.Item label="Beneficiary Name" name="beneficiaryName">
+                                            <Input placeholder="Enter Beneficiary Name" />
+                                        </Form.Item>
+                                    </div>
+                                </>
+                            )}
+
+                            {/* Navigation Buttons */}
+                            <div className="flex justify-between mt-6">
+                                {currentStep > 0 && (
+                                    <button className="btn2" onClick={() => setCurrentStep(currentStep - 1)}>Previous</button>
                                 )}
-                            </label>
-                        </Form.Item>
-                        <Form.Item className="w-3/4 h-full">
-                            <ReactQuill
-                                theme="snow"
-                                placeholder="Enter text ..."
-                                className="h-[134px]"
-                            />
-                        </Form.Item>
+                                {currentStep < steps.length - 1 ? (
+                                    <button className="btn" onClick={() => setCurrentStep(currentStep + 1)}>Next</button>
+                                ) : (
+                                    <button  className="btn">Save </button>
+                                )}
+                            </div>
+                        </Form>
                     </div>
-
-                    {/* Amount & Unit */}
-                    <div className="  grid grid-cols-3 gap-4">
-
-                        <div className=" grid grid-cols-2 gap-4">
-
-                            <Form.Item label="Amount" name="amount">
-                                <Input placeholder="Enter Amount" />
-                            </Form.Item>
-                            <Form.Item label="Unit" name="unit">
-                                <Select>
-                                    <Select.Option value="Per Article">Per Article</Select.Option>
-                                    <Select.Option value="Per Word">Per Word</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        </div>
-
-                        {/* Bank Details */}
-                        <Form.Item
-                            label="Beneficiary Name" name="beneficiaryName">
-                            <Input placeholder="Enter Beneficiary Name" />
-                        </Form.Item>
-                        <Form.Item label="Bank Account Number" name="accountNumber">
-                            <Input placeholder="Enter Bank Account Number" />
-                        </Form.Item>
-                    </div>
-
-                    <div className="  grid grid-cols-3 gap-4">
-                        <Form.Item label="IFSC Code" name="ifsc">
-                            <Input placeholder="Enter IFSC Code" />
-                        </Form.Item>
-
-                        <Form.Item
-                            label="Branch Name" name="branchName">
-                            <Input placeholder="Enter Branch Name" disabled />
-                        </Form.Item>
-                        <Form.Item
-                            label="Bank Name" name="bankName">
-                            <Input placeholder="Enter Bank Name" disabled />
-                        </Form.Item>
-                    </div>
-
-                    {/*PAN, Status & Delete Option */}
-                    <div className="  grid grid-cols-3 gap-4">
-                        <div>
-                            <label className="mb-2 block font-semibold text-gray-700 ">PAN Details</label>
-                            <Input placeholder="PAN" />
-                        </div>
-                        <div>
-                            <label className="mb-2 block font-semibold text-gray-700">Status</label>
-                            <Select defaultValue="Active" className="w-full">
-                                <Select.Option value="Active">Active</Select.Option>
-                                <Select.Option value="Inactive">Inactive</Select.Option>
-                            </Select>
-                        </div>
-                        <div>
-                            <label className="mb-2 block font-semibold text-gray-700">Delete</label>
-                            <Select defaultValue="No" className="w-full">
-                                <Select.Option value="No">No</Select.Option>
-                                <Select.Option value="Yes">Yes</Select.Option>
-                            </Select>
-                        </div>
-                    </div>
-
-                    {/* Save Button */}
-                    <div className="my-6 ">
-                        <button className="btn" onClick={handleDrawerClose}>
-                            Save Writer
-                        </button>
-                    </div>
-                </Form>
+                </div>
             </Drawer>
+
+
+
+
+
+
+
+
         </div>
     );
 }

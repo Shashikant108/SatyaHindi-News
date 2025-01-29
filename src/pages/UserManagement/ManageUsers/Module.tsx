@@ -1,4 +1,4 @@
-import { Table, Checkbox, Button, Form } from "antd";
+import { Table, Checkbox, Form } from "antd";
 import { useState } from "react";
 
 type Permissions = {

@@ -1,4 +1,3 @@
-import React from 'react'
 import {
   BarChart,
   Bar,
@@ -13,11 +12,6 @@ export default function Dashboard() {
 
 
 
-  const updates = [
-    { title: "Post Published", date: "2025-01-23" },
-    { title: "New Comment Added", date: "2025-01-22" },
-    { title: "Page Updated", date: "2025-01-21" },
-  ];
 
 
   type Deal = {

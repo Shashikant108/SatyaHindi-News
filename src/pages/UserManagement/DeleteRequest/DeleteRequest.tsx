@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Table, Button, Input, Space } from 'antd';
-import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
+import { Table, Input, Space } from 'antd';
+import { SearchOutlined} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 
 interface Role {
@@ -10,7 +10,7 @@ interface Role {
 }
 
 const DeleteRequest: React.FC = () => {
-  const [roles, setRoles] = useState<Role[]>([
+  const [roles] = useState<Role[]>([
     { id: '1', name: 'Admin', createdAt: '25 Sep 2023, 12:12 pm' },
     { id: '2', name: 'Company Owner', createdAt: '27 Sep 2023, 07:40 am' },
     { id: '3', name: 'Deal Owner', createdAt: '29 Sep 2023, 08:20 am' },
@@ -20,14 +20,14 @@ const DeleteRequest: React.FC = () => {
   ]);
 
   // Function to handle adding a new role
-  const handleAddNewRole = () => {
-    const newRole: Role = {
-      id: (roles.length + 1).toString(),
-      name: `New Role ${roles.length + 1}`,
-      createdAt: new Date().toLocaleString(),
-    };
-    setRoles([...roles, newRole]);
-  };
+  // const handleAddNewRole = () => {
+  //   const newRole: Role = {
+  //     id: (roles.length + 1).toString(),
+  //     name: `New Role ${roles.length + 1}`,
+  //     createdAt: new Date().toLocaleString(),
+  //   };
+  //   setRoles([...roles, newRole]);
+  // };
 
   const columns: ColumnsType<Role> = [
     { title: <span className="font-semibold text-grey-500 ">Module Name</span>, dataIndex: 'name', key: 'name' },

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import {
   Table,
   Button,
@@ -15,7 +15,6 @@ import {
   EllipsisOutlined, 
   EditOutlined, 
   DeleteOutlined, 
-  LinkOutlined
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
@@ -143,7 +142,7 @@ export default function ArticlesAndNews() {
         {/* Search and Add Button */}
         <div className="flex justify-between items-center mb-4">
           <Input
-            placeholder="Search Pages"
+            placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md   "
             prefix={<SearchOutlined />}
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
@@ -151,7 +150,7 @@ export default function ArticlesAndNews() {
 
           <Link to={"/editorial/articles-news/add-new-post"}>
           <button className="btn ">
-            <PlusOutlined /> Add New Post
+            <PlusOutlined /> Add 
           </button>
           </Link>
         </div>

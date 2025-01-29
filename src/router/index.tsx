@@ -21,6 +21,8 @@ import Writer from "../pages/Writer/Writer";
 import Block from "../pages/Blocks/Index";
 import Contribution from "../pages/Payouts/Contributions/Index";
 import MakePayment from "../pages/Payouts/MakePayment/Index";
+import Election from "../pages/Election/Election";
+import ResetPassword from "../pages/auth/ResetPassword";
 
 
 
@@ -34,6 +36,10 @@ const router = createBrowserRouter([
     {
         path: "/forgotpassword",
         element: <ForgotPassword />
+    },
+    {
+        path: "/resetpassword",
+        element: <ResetPassword/>
     },
 
     {
@@ -117,7 +123,12 @@ const router = createBrowserRouter([
            {
             path: "payouts/makepayment",
             element: <MakePayment/>
-           }
+           
+            },
+            {
+                path: "webmaster/election",
+                element: <Election/>
+            }
 
 
         ],

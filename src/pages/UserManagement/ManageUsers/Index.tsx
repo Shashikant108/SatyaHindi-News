@@ -85,12 +85,12 @@ const Index: React.FC = () => {
   };
 
   const columns: ColumnsType<User> = [
-    {
-      title: <Checkbox />,
-      key: 'select',
+    // {
+    //   title: <Checkbox />,
+    //   key: 'select',
    
-      render: () => <Checkbox />,
-    },
+    //   render: () => <Checkbox />,
+    // },
     {
       title: <span className='font-semibold text-grey-500'> Name</span>,
       dataIndex: 'name',
@@ -156,31 +156,7 @@ const Index: React.FC = () => {
         </Popconfirm>
       ),
     },
-    //     {
-    //       title: <span className='font-semibold text-grey-500'>Action</span>,
-    //       key: 'actions',
-    //       render: (_, record) => (
-    //         <div>
-    //   <Button
-    //     type="link"
-    //     icon={<EditOutlined style={{ color: 'blue', fontSize: '22px' }} />} // Medium size
-    //     onClick={() => handleDrawerOpen('EditUser', record)}
-    //   />
-    //   <Popconfirm
-    //     title="Are you sure you want to delete this role?"
-    //     // onConfirm={() => handleDeleteRole(record.id)}
-    //     okText="Yes"
-    //     cancelText="No"
-    //   >
-    //     <Button
-    //       type="text"
-    //       icon={<DeleteOutlined style={{ color: 'red', fontSize: '22px' }} />} // Medium size
-    //     />
-    //   </Popconfirm>
-    // </div>
-
-    //       ),
-    //     }
+   
     {
       title: "Action",
       key: "action",
@@ -279,7 +255,7 @@ const Index: React.FC = () => {
       </div>
 
       <div className="bg-white rounded-md">
-        <div className="flex justify-between items-center p-5">
+        <div className="flex justify-between items-center p-4">
           {/* Search */}
           <Space>
             <Input
@@ -308,20 +284,13 @@ const Index: React.FC = () => {
           </Space>
         </div>
 
-        <Divider className="my-0" />
+        {/* <Divider className="my-0" /> */}
 
         <div className="flex justify-between items-center px-5 py-2">
           <Space>
             <Dropdown trigger={['click']}>
               <button className="btn2"> <DownOutlined />Sort </button>
             </Dropdown>
-            {/* <div className="flex items-center border border-gray-300 rounded-md w-[266px] h-10  hover:border-red-600">
-              <CalendarOutlined className="text-blue-500 px-2" />
-              <DatePicker
-                className="flex-1 border-none outline-none focus:ring-0"
-                suffixIcon={null}
-              />
-            </div> */}
             <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56'/>
           </Space>
           <Space className="mb-2">
@@ -334,10 +303,10 @@ const Index: React.FC = () => {
           </Space>
         </div>
 
-        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 5 }} />
+        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 5 }} className='px-4'/>
 
         <Drawer
-          title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
+          // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
           width="50%"
           onClose={() => setOpen(false)}
           open={open}

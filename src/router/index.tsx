@@ -19,6 +19,8 @@ import Tags from "../pages/Tags/Tags";
 import Page from "../pages/Page/Page";
 import Writer from "../pages/Writer/Writer";
 import Block from "../pages/Blocks/Index";
+import Contribution from "../pages/Payouts/Contributions/Index";
+import MakePayment from "../pages/Payouts/MakePayment/Index";
 
 
 
@@ -106,7 +108,16 @@ const router = createBrowserRouter([
             {
                 path: "webmaster/blocks",
                 element: <Block />
-            }
+            },
+
+           {
+            path: "payouts/contributions",
+            element: <Contribution/>
+           },
+           {
+            path: "payouts/makepayment",
+            element: <MakePayment/>
+           }
 
 
         ],

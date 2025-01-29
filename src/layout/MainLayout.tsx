@@ -205,8 +205,8 @@ const MainLayout = () => {
           label: "Payouts",
           icon: <DollarOutlined />,
           children: [
-            { key: "contributions", label: <Link to="/finance/contributions">Contributions</Link>, icon: <GoDotFill /> },
-            { key: "make-payment", label: <Link to="/finance/make-payment">Make Payment</Link>, icon: <GoDotFill /> },
+            { key: "contributions", label: <Link to="/payouts/contributions">Contributions</Link>, icon: <GoDotFill /> },
+            { key: "make-payment", label: <Link to="/payouts/makepayment">Make Payment</Link>, icon: <GoDotFill /> },
           ],
         },
       ],

@@ -237,7 +237,7 @@ console.log(editTagData)
 
         <Divider className="my-0" />
 
-        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 3 }} />
+        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 3 }} className='px-4'/>
 
         <Drawer
           title={drawerContent === 'AddUser' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}

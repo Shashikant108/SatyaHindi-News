@@ -192,7 +192,8 @@ const AddUser: React.FC = () => {
       </div>
 
       <Drawer
-        title="Module Permissions"
+        // title="Module Permissions"
+        maskClosable={false}
         width={800}
         onClose={closeDrawer}
         visible={isDrawerVisible}

@@ -171,16 +171,16 @@ const Index: React.FC = () => {
           </Space>
         </div>
 
-        <Table columns={columns} dataSource={roles} rowKey="id" />
+        <Table columns={columns} dataSource={roles} rowKey="id" className='px-4' />
 
         <Drawer
-          title={
-            drawerContent === 'AddRole'
-              ? 'Add Role'
-              : drawerContent === 'EditRole'
-                ? 'Edit Role'
-                : 'View Role'
-          }
+          // title={
+          //   drawerContent === 'AddRole'
+          //     ? 'Add Role'
+          //     : drawerContent === 'EditRole'
+          //       ? 'Edit Role'
+          //       : 'View Role'
+          // }
           visible={drawerVisible}
           onClose={() => setDrawerVisible(false)}
           width={720}

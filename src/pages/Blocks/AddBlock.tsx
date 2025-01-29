@@ -44,35 +44,35 @@ const AddBlock: React.FC = () => {
         console.log('Form values:', values);
     };
 
-    const EditorToolbar = () => (
-        <div className="flex items-center gap-4 p-2 border-b">
-            <Select defaultValue="normal" className="w-32">
-                <Option value="normal">A Normal text</Option>
-            </Select>
-            <div className="flex gap-2">
-                <button type="button" className="p-1 hover:bg-gray-100 rounded">
-                    <BoldOutlined />
-                </button>
-                <button type="button" className="p-1 hover:bg-gray-100 rounded">
-                    <ItalicOutlined />
-                </button>
-                <button type="button" className="p-1 hover:bg-gray-100 rounded">
-                    <UnderlineOutlined />
-                </button>
-            </div>
-            <div className="flex gap-2">
-                <button type="button" className="p-1 hover:bg-gray-100 rounded">
-                    <UnorderedListOutlined />
-                </button>
-                <button type="button" className="p-1 hover:bg-gray-100 rounded">
-                    <OrderedListOutlined />
-                </button>
-                <button type="button" className="p-1 hover:bg-gray-100 rounded">
-                    <LinkOutlined />
-                </button>
-            </div>
-        </div>
-    );
+    // const EditorToolbar = () => (
+    //     <div className="flex items-center gap-4 p-2 border-b">
+    //         <Select defaultValue="normal" className="w-32">
+    //             <Option value="normal">A Normal text</Option>
+    //         </Select>
+    //         <div className="flex gap-2">
+    //             <button type="button" className="p-1 hover:bg-gray-100 rounded">
+    //                 <BoldOutlined />
+    //             </button>
+    //             <button type="button" className="p-1 hover:bg-gray-100 rounded">
+    //                 <ItalicOutlined />
+    //             </button>
+    //             <button type="button" className="p-1 hover:bg-gray-100 rounded">
+    //                 <UnderlineOutlined />
+    //             </button>
+    //         </div>
+    //         <div className="flex gap-2">
+    //             <button type="button" className="p-1 hover:bg-gray-100 rounded">
+    //                 <UnorderedListOutlined />
+    //             </button>
+    //             <button type="button" className="p-1 hover:bg-gray-100 rounded">
+    //                 <OrderedListOutlined />
+    //             </button>
+    //             <button type="button" className="p-1 hover:bg-gray-100 rounded">
+    //                 <LinkOutlined />
+    //             </button>
+    //         </div>
+    //     </div>
+    // );
 
     return (
         <div className=" mx-auto p-0">

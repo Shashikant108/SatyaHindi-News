@@ -5,7 +5,7 @@ import type { ColumnsType } from 'antd/es/table';
 import 'antd/dist/reset.css';
 // import AddUser from './AddUser';
 // import EditUser from './EditUser';
-
+ 
 interface User {
   key: string;
   name: string;

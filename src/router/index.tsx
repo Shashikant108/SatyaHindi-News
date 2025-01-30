@@ -15,14 +15,15 @@ import SiteTraffic from "../pages/Dashboard/SiteTraffic";
 import ArticlePerformance from "../pages/Dashboard/ArticlePerformance";
 import AudienceInsights from "../pages/Dashboard/AudienceInsights";
 import Tags from "../pages/Tags/Tags";
-
 import Page from "../pages/Page/Page";
 import Writer from "../pages/Writer/Writer";
 import Block from "../pages/Blocks/Index";
 import Contribution from "../pages/Payouts/Contributions/Index";
 import MakePayment from "../pages/Payouts/MakePayment/Index";
+import Membership from "../pages/Payouts/Mambership/Membership";
 import Election from "../pages/Election/Election";
 import ResetPassword from "../pages/auth/ResetPassword";
+
 
 
 
@@ -123,11 +124,14 @@ const router = createBrowserRouter([
            {
             path: "payouts/makepayment",
             element: <MakePayment/>
-           
             },
             {
                 path: "webmaster/election",
                 element: <Election/>
+            },
+            {
+                path: "payouts/membership",
+                element: <Membership/>
             }
 
 

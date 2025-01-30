@@ -206,7 +206,7 @@ const MainLayout = () => {
           children: [
             { key: "ad-management", label: <Link to="/finance/ad-management">Ad Management</Link>, icon: <GoDotFill /> },
             { key: "ad-campaign", label: <Link to="/finance/ad-campaign">Ad Campaign</Link>, icon: <GoDotFill /> },
-            { key: "membership", label: <Link to="/finance/ad-campaign">Membership</Link>, icon: <GoDotFill /> }
+            { key: "membership", label: <Link to="/payouts/membership">Membership</Link>, icon: <GoDotFill /> }
           ],
         },
         {

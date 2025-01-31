@@ -50,7 +50,7 @@ const EditUser: React.FC = () => {
             fontWeight: "bold",
             color: "blueviolet"
           }}
-          className="h-10 bg-#F3EDFF px-4 py-2 rounded-md text-slate-500"
+          className="bg-#F3EDFF px-4 py-2 rounded-md text-slate-500"
         >
          <UploadOutlined /> Upload File
         </button>
@@ -69,12 +69,12 @@ const EditUser: React.FC = () => {
           <Form.Item
             name="name"
             label="Name (Hindi)"
-            className='font-semibold text-grey-500'
+            className='font-semibold text-grey-500 '
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1 h-10"  />
-              <Input placeholder="Last name" className="flex-1 h-10"  />
+              <Input placeholder="First name" className="flex-1 font-normal "  />
+              <Input placeholder="Last name" className="flex-1 font-normal"  />
             </div>
           </Form.Item>
         </Col>
@@ -87,8 +87,8 @@ const EditUser: React.FC = () => {
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1 h-10"  />
-              <Input placeholder="Last name" className="flex-1 h-10"  />
+              <Input placeholder="First name" className="flex-1 font-normal"  />
+              <Input placeholder="Last name" className="flex-1 font-normal"  />
             </div>
           </Form.Item>
         </Col>
@@ -102,12 +102,12 @@ const EditUser: React.FC = () => {
             className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your email!' }]}
           >
-            <Input placeholder="Email" className=" h-10" />
+            <Input placeholder="Email" className=" font-normal" />
           </Form.Item>
         </Col>
         <Col span={12}>
           <Form.Item name="phone" label="Phone" className='font-semibold text-grey-500'>
-            <Input placeholder="Phone" className=" h-10" />
+            <Input placeholder="Phone" className="font-normal " />
           </Form.Item>
         </Col>
       </Row>
@@ -120,7 +120,7 @@ const EditUser: React.FC = () => {
             className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please input your password!' }]}
           >
-            <Input.Password placeholder="Password" className=" h-10" />
+            <Input.Password placeholder="Password" className="font-normal" />
           </Form.Item>
         </Col>
         <Col span={12}>
@@ -130,7 +130,7 @@ const EditUser: React.FC = () => {
             className='font-semibold text-grey-500'
             rules={[{ required: true, message: 'Please confirm your password!' }]}
           >
-            <Input.Password placeholder="Confirm Password" className=" h-10"/>
+            <Input.Password placeholder="Confirm Password" className="font-normal"/>
           </Form.Item>
         </Col>
       </Row>
@@ -145,7 +145,7 @@ const EditUser: React.FC = () => {
             rules={[{ required: true, message: 'Please select at least one role!' }]}
           >
             <Select
-            className=" h-10"
+            className=" "
               mode="multiple"
               placeholder="Select Roles"
               allowClear
@@ -157,14 +157,11 @@ const EditUser: React.FC = () => {
           </Form.Item>
         </Col>
 
-        <Col span={12}>
-          <Button type="primary" onClick={showDrawer} style={{ marginTop: '30px' }} icon={<KeyOutlined />}>
-            Permission
-          </Button>
-        </Col>
-
-
-
+       <Col span={12}>
+                <Button type="primary" onClick={showDrawer} style={{ marginTop: '30px', background: 'red' }} icon={<KeyOutlined />}>
+                  Permission
+                </Button>
+              </Col>
       </Row>
 
       <Row gutter={16}>
@@ -180,26 +177,21 @@ const EditUser: React.FC = () => {
         </Col>
       </Row>
 
-      {/* <div className="flex justify-end gap-2 mt-4">
-        <Button type="primary" htmlType="submit" className=" h-10">
-          Save
-        </Button>
-        <Button className=" h-10">Cancel</Button>
-      </div> */}
       
           <div className="flex justify-end gap-2 mt-4">
            <button
       //   htmlType="submit"
-        className="h-10 bg-red-700 text-white hover:bg-red-800 focus:bg-red-800 py-2 px-4 rounded-md font-semibold"
+        className=" bg-red-700 text-white hover:bg-red-800 focus:bg-red-800 py-2 px-4 rounded-md font-semibold"
       >
         Update
       </button>
       
-               <Button className=" h-10 font-semibold">Cancel</Button>
+               {/* <Button className=" h-10 font-semibold">Cancel</Button> */}
              </div>
 
       <Drawer
-        title="Module Permissions"
+        // title="Module Permissions"
+        maskClosable={false}
         width={800}
         onClose={closeDrawer}
         visible={isDrawerVisible}

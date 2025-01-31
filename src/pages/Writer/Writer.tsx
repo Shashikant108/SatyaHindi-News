@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, } from "antd";
-import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined } from "@ant-design/icons";
+import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 
 interface Writer {
     key: string;
     name: string;
-    email: string;
+    newsItems: string;
     status: "Active" | "Inactive";
     hindiName?: string;
     twitter?: string;
@@ -23,15 +23,14 @@ interface Writer {
     bankName?: string;
     pan?: string;
     tds?: string;
-
-
+    picture?: string;
 }
 
 export default function Writer() {
     const [searchTerm, setSearchTerm] = useState<string>("");
     const [data, setData] = useState<Writer[]>([
-        { key: "1", name: "Yusuf Kirmani", email: "yusuf.kirmani@gmail.com", status: "Active" },
-        { key: "2", name: "Royal Naidu", email: "royal@gmail.com", status: "Inactive" },
+        { key: "1", name: "Yusuf Kirmani", newsItems: "Breaking News 1", status: "Active" },
+        { key: "2", name: "Royal Naidu", newsItems: "Market Update", status: "Inactive" },
     ]);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [editingWriter, setEditingWriter] = useState<Writer | null>(null);
@@ -40,13 +39,11 @@ export default function Writer() {
     const [currentStep, setCurrentStep] = useState(0);
 
     const steps = [
-        { title: "Basic Info" },
-        { title: "Social Handle" },
-        { title: "Financial Details" },
-        { title: "Bank Details" }
+        { title: "Basic Info", icon: <UserOutlined /> },
+        { title: "Social Handle", icon: <ShareAltOutlined /> },
+        { title: "Financial Details", icon: <DollarOutlined /> },
+        { title: "Bank Details", icon: <BankOutlined /> }
     ];
-
-
 
     // Handle Opening Drawer
     const handleEdit = (writer: Writer) => {
@@ -58,7 +55,6 @@ export default function Writer() {
     const handleAddNew = () => {
         setEditingWriter(null);
         form.resetFields();
-
         setIsDrawerOpen(true);
     };
 
@@ -66,7 +62,6 @@ export default function Writer() {
         setIsDrawerOpen(false);
         setEditingWriter(null);
         form.resetFields();
-
     };
 
     // Handle Status Change
@@ -74,10 +69,7 @@ export default function Writer() {
         setData(data.map((item) => (item.key === key ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item)));
     };
 
-
     const [file, setFile] = useState<File | null>(null);
-
-
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -87,7 +79,6 @@ export default function Writer() {
     };
 
     // Handle Form Submission
-
     const handleSave = (values: Writer) => {
         if (editingWriter) {
             // Update existing writer
@@ -99,12 +90,10 @@ export default function Writer() {
         handleDrawerClose();
     };
 
-
-
     const columns: ColumnsType<Writer> = [
         { title: "#", dataIndex: "key", key: "key", width: 50 },
         { title: "Name", dataIndex: "name", key: "name", width: 200 },
-        { title: "Email", dataIndex: "email", key: "email", width: 250 },
+        { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 250 },
         {
             title: "Status",
             dataIndex: "status",
@@ -166,9 +155,9 @@ export default function Writer() {
                 <div className="flex">
                     {/* Left Sidebar - Steps */}
                     <div className="w-1/4 p-4 border-r">
-                        <Steps direction="vertical" className="" current={currentStep} onChange={setCurrentStep}>
+                        <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
                             {steps.map((step, index) => (
-                                <Steps.Step key={index} title={step.title} />
+                                <Steps.Step key={index} title={step.title} icon={step.icon} />
                             ))}
                         </Steps>
                     </div>
@@ -178,7 +167,8 @@ export default function Writer() {
                         <Form
                             layout="vertical"
                             form={form}
-                            onFinish={(values) => handleSave(values)}                            initialValues={{ status: "Active", unit: "Per Article" }}
+                            onFinish={(values) => handleSave(values)}
+                            initialValues={{ status: "Active", unit: "Per Article" }}
                         >
                             {/* Step 1: Basic Info */}
                             {currentStep === 0 && (
@@ -189,7 +179,7 @@ export default function Writer() {
                                     <Form.Item label="Name In English" name="name" rules={[{ required: true, message: "Please enter the English name" }]}>
                                         <Input placeholder="Enter here" />
                                     </Form.Item>
-                                    <Form.Item label="Email" name="email" rules={[{ required: true, type: "email", message: "Please enter a valid email" }]}>
+                                    <Form.Item label="News Items" name="newsItems" rules={[{ required: true, message: "Please enter the news items" }]}>
                                         <Input placeholder="Enter here" />
                                     </Form.Item>
                                     <Form.Item label="Status" name="status">

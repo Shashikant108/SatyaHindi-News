@@ -123,26 +123,30 @@
 
 /* table */
 .ant-table-thead>tr>th {
-  background-color: #D1D5DB !important;
-  /* Red background gray 300 */
+  background-color: #E5E7EB !important;
+  /*  background gray 200 */
   color: #1F2937 !important;
   /* Gray-800 text for contrast */
-  padding: 10px !important;
-}
-
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child >*:first-child {
-  border-start-start-radius: 6px;
-}
-
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child >*:last-child {
-  border-start-end-radius: 6px;
 }
 
 :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before,
 :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>td:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before {
-  background-color: #D1D5DB !important;
+  background-color: #E5E7EB !important;
 }
 
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-cell,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>td {
+  padding: 10px !important;
+}
+
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:first-child {
+  border-start-start-radius: 6px;
+}
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:last-child {
+  border-start-end-radius: 6px;
+}
 
 
 
@@ -175,4 +179,19 @@
   /* text-gray-700 in Tailwind */
   font-weight: 600;
 }
+
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-custom>.ant-steps-item-container>.ant-steps-item-icon>.ant-steps-icon {
+  font-size: 15px !important;
+
+}
+
+
+
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-process.ant-steps-item-custom .ant-steps-item-icon>.ant-steps-icon {
+  color: red;
+}
+
+
 

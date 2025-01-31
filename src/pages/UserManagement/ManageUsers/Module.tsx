@@ -1,4 +1,4 @@
-import { Table, Checkbox, Button, Form } from "antd";
+import { Table, Checkbox, Form } from "antd";
 import { useState } from "react";
 
 type Permissions = {
@@ -40,7 +40,7 @@ function Module() {
       dataIndex: "permission",
       key: "permission",
       render: (_: any, record: any) => (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}  className='font-semibold text-grey-500'>
           {["Upload", "Download", "Delete", "Update", "Create", "Read"].map(
             (perm) => (
               <Checkbox
@@ -116,16 +116,16 @@ function Module() {
             bordered
           />
           <div className="flex justify-end gap-2 mt-4">
-            <Button
-              type="primary"
-              htmlType="submit"
-              className="bg-red-700 hover:bg-red-800 focus:bg-red-800 text-white rounded-md px-4 py-2"
+            <button
+              // type="primary"
+              // htmlType="submit"
+              className="btn"
             >
               Save
-            </Button>
-            <Button htmlType="button" className="h-10">
+            </button>
+            {/* <Button htmlType="button" className="h-10">
               Cancel
-            </Button>
+            </Button> */}
           </div>
         </Form>
       </div>

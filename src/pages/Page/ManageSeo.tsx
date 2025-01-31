@@ -86,7 +86,6 @@ const ManageSeo: React.FC = () => {
                 value={formData.pageNameHindi}
                 onChange={handleInputChange}
                 placeholder="Enter page name in Hindi"
-                className="h-10"
               />
             </div>
             <div>
@@ -98,7 +97,7 @@ const ManageSeo: React.FC = () => {
                 value={formData.pageNameEnglish}
                 onChange={handleInputChange}
                 placeholder="Enter page name in English"
-                className="h-10"
+               
               />
             </div>
           </div>

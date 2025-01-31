@@ -48,7 +48,7 @@ const EditContant: React.FC = () => {
   };
 
   return (
-    <div className="p-6 bg-white rounded shadow-md max-w-3xl mx-auto">
+    <div className="py-3 bg-white rounded ">
       <Tabs
         activeKey={activeTabKey} // Set the active tab
         onChange={handleTabChange} // Handle tab change
@@ -67,7 +67,7 @@ const EditContant: React.FC = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1" >
                 Page Name (In Hindi)
               </label>
               <Input
@@ -75,7 +75,7 @@ const EditContant: React.FC = () => {
                 value={formData.pageNameHindi}
                 onChange={handleInputChange}
                 placeholder="Enter page name "
-                className="h-10"
+                // className="h-10"
               />
             </div>
             <div>
@@ -87,7 +87,7 @@ const EditContant: React.FC = () => {
                 value={formData.pageNameEnglish}
                 onChange={handleInputChange}
                 placeholder="Enter page name "
-                className="h-10"
+               
               />
             </div>
           </div>

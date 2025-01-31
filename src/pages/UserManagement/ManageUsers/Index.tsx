@@ -1,34 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import featuredFetch from '../../../utils/featured-fetch'
-import {
-  Table,
-  Button,
-  Input,
-  Space,
-  DatePicker,
-  Switch,
-  Popconfirm,
-  Drawer,
-  Dropdown,
-  Menu,
-  Tooltip,
-} from 'antd';
-import {
-  SearchOutlined,
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  DownOutlined,
-  FilterOutlined,
-  ExportOutlined,
-  FilePdfOutlined,
-  FileExcelOutlined,
-  ColumnWidthOutlined,
-  ReloadOutlined,
-  StarOutlined,
-  EllipsisOutlined,
-} from '@ant-design/icons';
+import {Table,Button,Input,Space,DatePicker,Switch,Popconfirm,Drawer,Dropdown,Menu,Tooltip,}from 'antd';
+import {SearchOutlined,PlusOutlined,EditOutlined,DeleteOutlined,DownOutlined,FilterOutlined,ExportOutlined,FilePdfOutlined,FileExcelOutlined,ColumnWidthOutlined,ReloadOutlined,EllipsisOutlined,} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
@@ -52,13 +26,13 @@ interface User {
   phone: string;
   email: string;
   location: string;
-  createdOn: string;
+  createdOn: number;
   createdAt: string;
   lastActivity: string;
-  status: 'Active' | 'Inactive';
-  userId: string;
+  userId: number;
   userImage: string;
   userName: string;
+  userStatus: number
 }
 
 
@@ -93,7 +67,7 @@ const Index: React.FC = () => {
       console.log(response)
   
       if (response && response.status === 1) {
-        const userList = response.payload.map((user) => ({
+        const userList:any = response.payload.map((user) => ({
           // key: user.id || '',
           userId: user.userId,
           name: `${user.firstName} ${user.lastName}` || '',
@@ -102,13 +76,13 @@ const Index: React.FC = () => {
           phone: user.phone || '',
           email: user.email || '',
           location: user.location || '',
-          createdOn: user.createdOn || '', 
-          createdAt: user.createdOn || '', 
+          createdOn: new Date(user.createdOn * 1000).toLocaleDateString() || '-',
+          // createdAt: user.createdOn || '', 
           lastActivity: user.lastActivity || '', 
-          status: user.status ,
-          // userId: user.userId || '', 
           userImage: user.userImage || '',
           userName: user.userName || '', 
+          userStatus: user.userStatus,
+
         }));
   
         setDatalist(userList);
@@ -121,11 +95,7 @@ const Index: React.FC = () => {
     }
   };
 
-
-  // const handleDelete=()=>{
-
-  // }
-  const handleDelete = async (userId: string) => {
+  const handleDelete = async (userId: number) => {
     try {
       const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
       
@@ -159,6 +129,11 @@ const Index: React.FC = () => {
   };
 
   const columns: ColumnsType<User> = [
+    {
+      title: "#",
+      dataIndex: "key",
+      key: "key",
+  },
     // {
     //   title: <Checkbox />,
     //   key: 'select',
@@ -171,16 +146,14 @@ const Index: React.FC = () => {
       key: 'name',
       render: (text, record) => (
         <div className="flex items-center gap-4">
-          <p><StarOutlined /></p>
+          {/* <p><StarOutlined /></p> */}
           <img
-            // src={'https://randomuser.me/api/portraits/men/1.jpg'}
-            src={record.userImage}
-            alt="User Avatar"
-            className="w-10 h-10 rounded-md"
-            // crossOrigin='anonymous'
-          />
+  src={record.userImage || '/path-to-default-image.jpg'}
+  alt="User Avatar"
+  className="w-10 h-10 rounded-md"
+/>
           <div className="flex flex-col">
-            <strong>{text}</strong>
+            <span className="font-semibold">{text}</span>
             <span className="text-gray-500">{record.role}</span>
           </div>
         </div>
@@ -196,21 +169,21 @@ const Index: React.FC = () => {
       dataIndex: 'userName',
       key: 'userName',
     },
-    {
-      title: <span className='font-semibold text-grey-500'>Location</span>,
-      dataIndex: 'location',
-      key: 'location',
-    },
+    // {
+    //   title: <span className='font-semibold text-grey-500'>Location</span>,
+    //   dataIndex: 'location',
+    //   key: 'location',
+    // },
     {
       title: <span className='font-semibold text-grey-500'>Created</span>,
       dataIndex: 'createdOn',
       key: 'createdOn',
     },
-    {
-      title: <span className='font-semibold text-grey-500'>Last Activity</span>,
-      dataIndex: 'lastActivity',
-      key: 'lastActivity',
-    },
+    // {
+    //   title: <span className='font-semibold text-grey-500'>Last Activity</span>,
+    //   dataIndex: 'lastActivity',
+    //   key: 'lastActivity',
+    // },
     {
       title: <span className='font-semibold text-grey-500'>Status</span>,
       dataIndex: 'userStatus',
@@ -369,10 +342,10 @@ const Index: React.FC = () => {
           </Space>
           <Space className="mb-2">
             <button className="btn2" >
-              <ColumnWidthOutlined />    Manage Columns
+              <ColumnWidthOutlined /> Manage Columns
             </button>
             <button className="btn2 " >
-              <FilterOutlined />   Filter
+              <FilterOutlined />Filter
             </button>
           </Space>
         </div>

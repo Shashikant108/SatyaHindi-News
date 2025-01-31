@@ -178,12 +178,12 @@ const columns: ColumnsType<Member> = [
         ),
         key: "dates",
         render: (_, record) => (
-            <div className=" p-0 rounded-sm w-72" >
-                <p>Certificate: {record.certificateDate}</p>
-                <p>Invoice: {record.invoiceDate}</p>
-                <p>Paid: {record.paidDate}</p>
+            <div className="p-0 rounded-sm w-72">
+                <p><strong>Certificate:</strong> {record.certificateDate}</p>
+                <p><strong>Invoice:</strong> {record.invoiceDate}</p>
+                <p><strong>Paid:</strong> {record.paidDate}</p>
             </div>
-        ),
+        )
     },
 ];
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Table,
   Button,
@@ -22,11 +22,13 @@ import {
   TagOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import AddUser from './AddContant';
-import EditUser from './EditContant';
+import AddPage from './AddContant';
+import EditPage from './EditContant';
 import ManageSeo from './ManageSeo'; // Import ManageSeo component
+import featuredFetch from '../../utils/featured-fetch';
+import { ApiResult } from '../../utils/api-common';
 
-interface User {
+interface Page {
   key: string;
   pages: string;
   pageslug: string;
@@ -39,76 +41,68 @@ interface User {
 const Page: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [open, setOpen] = useState(false);
-  const [drawerContent, setDrawerContent] = useState('');
-  const [editTagData, setEditTagData] = useState<User | null>(null);
-console.log(editTagData)
-  const handleDrawerOpen = (content: 'AddUser' | 'EditUser' | 'ManageSeo', record?: User) => {
+  const [drawerContent, setDrawerContent] = useState<string>('');
+  const [editTagData, setEditTagData] = useState<Page | null>(null);
+  console.log("editTagData", editTagData)
+  const [rolesList, setRoleslist] = useState<Page[]>([]); // State for roles data
+
+  useEffect(() => {
+    fetchPages();
+  }, []);
+
+  const fetchPages = async () => {
+    try {
+      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODMyMTg0MSwiZXhwIjoxNzQwOTEzODQxfQ.RC40J6g6zg0KEDWWcTYrwVoickip7T2n4zNJgbFNizY';
+
+      const response = await featuredFetch<ApiResult<Page[]> | null>({
+        input: 'page/list',
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: token ? `Bearer ${token}` : '',
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        const fetchedData:any = response.payload.map((item: any) => ({
+          key: item.uniqueId,
+          pages: item.pageName,
+          pageslug: item.pageSlug,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+          pageNameHindi: item.pageNameLng,
+          pageNameEnglish: item.pageName,
+          modified: new Date(item.updatedOn * 1000).toLocaleDateString(),
+        }));
+        setRoleslist(fetchedData);
+      } else {
+        console.error('Failed to fetch pages or invalid status');
+      }
+    } catch (error) {
+      console.error('Error fetching pages:', error);
+    }
+  };
+
+  const handleDrawerOpen = (content: 'AddPage' | 'EditPage' | 'ManageSeo', record?: Page) => {
     setDrawerContent(content);
     setEditTagData(record || null);
     setOpen(true);
   };
 
-  const [data] = useState<User[]>([
+  const columns: ColumnsType<Page> = [
     {
-      key: '1',
-      pages: 'Home',
-      pageslug: 'home',
-      status: 'Active',
-      pageNameHindi: 'होम पेज',
-      pageNameEnglish: 'Home',
-      modified: '18 Jan, 2025',
-    },
-    {
-      key: '2',
-      pages: 'About',
-      pageslug: 'about',
-      status: 'Inactive',
-      pageNameHindi: 'परिचय',
-      pageNameEnglish: 'About',
-      modified: '15 Jan, 2025',
-    },
-    {
-      key: '3',
-      pages: 'Services',
-      pageslug: 'services',
-      status: 'Active',
-      pageNameHindi: 'सेवाएं',
-      pageNameEnglish: 'Services',
-      modified: '10 Jan, 2025',
-    },
-    {
-      key: '4',
-      pages: 'Contact',
-      pageslug: 'contact',
-      status: 'Inactive',
-      pageNameHindi: 'संपर्क करें',
-      pageNameEnglish: 'Contact',
-      modified: '05 Jan, 2025',
-    },
-    {
-      key: '5',
-      pages: 'Blog',
-      pageslug: 'blog',
-      status: 'Active',
-      pageNameHindi: 'ब्लॉग',
-      pageNameEnglish: 'Blog',
-      modified: '01 Jan, 2025',
-    },
-
-  ]);
-
-  const columns: ColumnsType<User> = [
-    {
-      title: '#',
+      title: 'S.No.',
       dataIndex: 'key',
       key: 'key',
-      width: 50,
+      render: (_: any, __: any, index: number) => index + 1,
     },
     {
       title: 'Page Name',
       dataIndex: 'pageNameHindi',
       key: 'pageNameHindi',
-      render: (_: string, record: User) => (
+      render: (_: string, record: Page) => (
         <div>
           <p className="font-medium text-gray-900">{record.pageNameHindi}</p>
           <p className="text-gray-500 text-sm">{record.pageNameEnglish}</p>
@@ -130,10 +124,7 @@ console.log(editTagData)
           okText="Yes"
           cancelText="No"
         >
-          <Switch
-            checked={value === 'Active'}
-            className="custom-switch"  // Custom class for styling
-          />
+          <Switch checked={value === 'Active'} className="custom-switch" />
         </Popconfirm>
       ),
     },
@@ -146,36 +137,23 @@ console.log(editTagData)
             <Menu.Item
               key="edit"
               icon={<EditOutlined />}
-              onClick={() => handleDrawerOpen('EditUser', record)}
+              onClick={() => handleDrawerOpen('EditPage', record)}
             >
               Edit
             </Menu.Item>
-            {/* <Menu.Item key="delete" icon={<DeleteOutlined />} danger>
-              Delete
-            </Menu.Item> */}
-
             <Tooltip title="Delete">
               <Popconfirm
-                title="Are you sure you want to delete this role?"
+                title="Are you sure you want to delete this page?"
                 // onConfirm={() => handleDelete(record.id)}
                 okText="Yes"
                 cancelText="No"
               >
-                <Button
-                  type="link"
-                  icon={<DeleteOutlined />}
-                  style={{ color: '#FF4D4F' }}
-                >
+                <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
                   Delete
                 </Button>
               </Popconfirm>
             </Tooltip>
-
-            <Menu.Item
-              key="seo"
-              icon={<TagOutlined />}
-              onClick={() => handleDrawerOpen('ManageSeo', record)}
-            >
+            <Menu.Item key="seo" icon={<TagOutlined />} onClick={() => handleDrawerOpen('ManageSeo', record)}>
               Manage SEO
             </Menu.Item>
           </Menu>
@@ -193,11 +171,6 @@ console.log(editTagData)
     setSearchTerm(value.toLowerCase());
   };
 
-  const filteredData = data.filter(
-    (page) =>
-      page.pageNameHindi.toLowerCase().includes(searchTerm) ||
-      page.pageNameEnglish.toLowerCase().includes(searchTerm)
-  );
 
   return (
     <div className="bg-#F9F9FC">
@@ -205,7 +178,7 @@ console.log(editTagData)
         <h1 className="text-lg font-bold">
           Page{' '}
           <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">
-            123
+            {rolesList.length}
           </span>
         </h1>
         <div className="flex items-center gap-2">
@@ -228,7 +201,7 @@ console.log(editTagData)
           <Space>
             <button
               className="h-10 btn px-4 py-2 rounded-md hover:border-red-600 font-semibold"
-              onClick={() => handleDrawerOpen('AddUser')}
+              onClick={() => handleDrawerOpen('AddPage')}
             >
               <PlusOutlined /> Add Page
             </button>
@@ -237,20 +210,20 @@ console.log(editTagData)
 
         <Divider className="my-0" />
 
-        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 3 }} className='px-4'/>
+        <Table columns={columns} dataSource={rolesList} pagination={{ pageSize: 5 }} className="px-4" />
 
         <Drawer
-          title={drawerContent === 'AddUser' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}
+          title={drawerContent === 'AddPage' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}
           width={720}
           onClose={() => setOpen(false)}
           open={open}
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
-          {drawerContent === 'AddUser' ? (
-            <AddUser />
-          ) : drawerContent === 'EditUser' ? (
-            <EditUser />
+          {drawerContent === 'AddPage' ? (
+            <AddPage />
+          ) : drawerContent === 'EditPage' ? (
+            <EditPage Editdata={editTagData}/>
           ) : (
             <ManageSeo />
           )}

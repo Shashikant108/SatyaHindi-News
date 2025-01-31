@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Input, Select, Switch, Form, Row, Col } from 'antd';
+import { Input, Select, Switch, Form, Row, Col, message } from 'antd';
 import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css'; // Import styles for React Quill
+import 'react-quill/dist/quill.snow.css'; 
+import featuredFetch from '../../utils/featured-fetch'; 
+import { ApiResult } from '../../utils/api-common';
 
 const { Option } = Select;
 
@@ -10,7 +12,7 @@ const AddContent: React.FC = () => {
     pageNameHindi: '',
     pageNameEnglish: '',
     description: '',
-    status: true, // true for Active, false for Inactive
+    status: 0,
     visibility: 'Visible',
     redirectionUrl: '',
   });
@@ -19,13 +21,49 @@ const AddContent: React.FC = () => {
     setFormData({ ...formData, description: value });
   };
 
-  const handleSubmit = (values: any) => {
-    console.log('Form Submitted:', values);
-    // Add your submit logic here
+  const handleSubmit = async (values: any) => {
+   console.log("values", values)
+    const payload = {
+      pageName: values.pageNameEnglish, 
+      pageNameLng: values.pageNameHindi,
+      description: values.description,
+      redirectURL: values.redirectionUrl,
+      isFrontPage: values.status ? 1 : 0, 
+      status: values.status ? 1 : 0, 
+      visibility: values.visibility === 'Visible' ? 1 : 0,
+    };
+
+    try {
+      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
+
+      const response: any = await featuredFetch<ApiResult>({
+        input: 'page/add',  
+        init: {
+          method: 'POST',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: token ? `Bearer ${token}` : '',
+          },
+          body: JSON.stringify(payload),  // Send payload as JSON
+        },
+      });
+
+      if (response.status === 1) {
+        message.success('Page added successfully!');
+        // setOpen(false);
+        window.location.reload();
+      } else {
+        message.error(response.message || 'Failed to add blog.');
+      }
+    } catch (error) {
+      console.error('Error adding page:', error);
+      message.error('An error occurred while adding the page');
+    }
   };
 
   return (
-    <div className=" bg-white rounded ">
+    <div className="bg-white rounded">
       <Form
         name="addContentForm"
         layout="vertical"
@@ -35,35 +73,32 @@ const AddContent: React.FC = () => {
         {/* Page Name Fields */}
         <Row gutter={16}>
           <Col span={12}>
-          <Form.Item
-          name="pageNameHindi"
-          label="Page Name (In Hindi)"
-          className='font-semibold'
-          rules={[{ required: true, message: 'Please enter page name' }]}
-        >
-          <Input placeholder="Enter page name in Hindi" className=' hover:border-red-600' />
-        </Form.Item>
+            <Form.Item
+              name="pageNameHindi"
+              label="Page Name (In Hindi)"
+              className="font-semibold"
+              rules={[{ required: true, message: 'Please enter page name' }]}
+            >
+              <Input placeholder="Enter page name in Hindi" className="hover:border-red-600" />
+            </Form.Item>
           </Col>
           <Col span={12}>
-              
-
-          <Form.Item
-          name="pageNameEnglish"
-          label="Page Name (In English)"
-          className='font-semibold'
-          rules={[{ required: true, message: 'Please enter page name' }]}
-        >
-          <Input placeholder="Enter page name in English" className=' hover:border-red-600' />
-        </Form.Item>
+            <Form.Item
+              name="pageNameEnglish"
+              label="Page Name (In English)"
+              className="font-semibold"
+              rules={[{ required: true, message: 'Please enter page name' }]}
+            >
+              <Input placeholder="Enter page name in English" className="hover:border-red-600" />
+            </Form.Item>
           </Col>
         </Row>
-
 
         {/* Description Field */}
         <Form.Item
           name="description"
           label="Description"
-          className='font-semibold'
+          className="font-semibold"
           rules={[{ required: true, message: 'Please enter a description' }]}
         >
           <ReactQuill
@@ -71,34 +106,32 @@ const AddContent: React.FC = () => {
             value={formData.description}
             onChange={handleDescriptionChange}
             placeholder="Enter page description..."
-            className=""
             style={{ height: '100px', marginBottom: '60px' }}
           />
         </Form.Item>
 
         <Row gutter={16}>
-          <Col span={12}> <Form.Item label="Status" className='font-semibold'>
-          <Switch
-            checked={formData.status}
-            onChange={(checked) => setFormData({ ...formData, status: checked })}
-          />
-        </Form.Item></Col>
           <Col span={12}>
-          <Form.Item
-          name="visibility"
-          label="Visibility"
-          className='font-semibold'
-          rules={[{ required: true, message: 'Please select visibility' }]}
-        >
-          <Select
-         className=' hover:border-red-600' 
-            value={formData.visibility}
-            onChange={(value) => setFormData({ ...formData, visibility: value })}
-          >
-            <Option value="Visible">Visible</Option>
-            <Option value="Hidden">Hidden</Option>
-          </Select>
-        </Form.Item>
+             <Form.Item name="status" label="Status" valuePropName="checked">
+                  <Switch />
+                </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="visibility"
+              label="Visibility"
+              className="font-semibold"
+              rules={[{ required: true, message: 'Please select visibility' }]}
+            >
+              <Select
+                className="hover:border-red-600"
+                value={formData.visibility}
+                onChange={(value) => setFormData({ ...formData, visibility: value })}
+              >
+                <Option value="Visible">Visible</Option>
+                <Option value="Hidden">Hidden</Option>
+              </Select>
+            </Form.Item>
           </Col>
         </Row>
 
@@ -106,25 +139,25 @@ const AddContent: React.FC = () => {
         <Form.Item
           name="redirectionUrl"
           label="Redirection URL"
-          className='font-semibold'
+          className="font-semibold"
           rules={[
             { type: 'url', message: 'Please enter a valid URL' },
             { required: false, message: 'Enter redirection URL if applicable' },
           ]}
         >
-          <Input placeholder="Enter redirection URL" className=' hover:border-red-600'  />
+          <Input placeholder="Enter redirection URL" className="hover:border-red-600" />
         </Form.Item>
 
         {/* Save Button */}
         <Form.Item>
-        <div className="flex justify-end mt-4">
-        <button
-          className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md "
-          onClick={handleSubmit}
-        >
-          Save
-        </button>
-      </div>
+          <div className="flex justify-end mt-4">
+            <button
+              type="submit"
+              className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md"
+            >
+              Save
+            </button>
+          </div>
         </Form.Item>
       </Form>
     </div>

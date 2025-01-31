@@ -182,7 +182,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               children: [
                 { key: "ad-management", label: <Link to="/finance/ad-management">Ad Management</Link>, icon: <GoDotFill /> },
                 { key: "ad-campaign", label: <Link to="/finance/ad-campaign">Ad Campaign</Link>, icon: <GoDotFill /> },
-                { key: "membership", label: <Link to="/finance/ad-campaign">Membership</Link>, icon: <GoDotFill /> }
+                { key: "membership", label: <Link to="/monetization/membership">Membership</Link>, icon: <GoDotFill /> },
               ],
             },
             {
@@ -192,6 +192,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               children: [
                 { key: "contributions", label: <Link to="/payouts/contributions">Contributions</Link>, icon: <GoDotFill /> },
                 { key: "make-payment", label: <Link to="/payouts/makepayment">Make Payment</Link>, icon: <GoDotFill /> },
+               
               ],
             },
           ],

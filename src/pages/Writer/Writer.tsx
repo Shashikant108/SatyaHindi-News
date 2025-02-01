@@ -178,7 +178,7 @@ export default function Writer() {
                         <Form
                             layout="vertical"
                             form={form}
-                            onFinish={(values) => handleSave(values)}                            initialValues={{ status: "Active", unit: "Per Article" }}
+                            onFinish={(values) => handleSave(values)} initialValues={{ status: "Active", unit: "Per Article" }}
                         >
                             {/* Step 1: Basic Info */}
                             {currentStep === 0 && (
@@ -303,7 +303,7 @@ export default function Writer() {
                                 {currentStep < steps.length - 1 ? (
                                     <button className="btn" onClick={() => setCurrentStep(currentStep + 1)}>Next</button>
                                 ) : (
-                                    <button  className="btn">Save </button>
+                                    <button className="btn">Save </button>
                                 )}
                             </div>
                         </Form>

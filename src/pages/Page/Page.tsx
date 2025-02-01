@@ -40,6 +40,7 @@ interface Page {
 
 const Page: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  console.log(searchTerm)
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState<string>('');
   const [editTagData, setEditTagData] = useState<Page | null>(null);
@@ -52,8 +53,6 @@ const Page: React.FC = () => {
 
   const fetchPages = async () => {
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODMyMTg0MSwiZXhwIjoxNzQwOTEzODQxfQ.RC40J6g6zg0KEDWWcTYrwVoickip7T2n4zNJgbFNizY';
-
       const response = await featuredFetch<ApiResult<Page[]> | null>({
         input: 'page/list',
         init: {
@@ -61,7 +60,7 @@ const Page: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
         },
       });
@@ -90,8 +89,6 @@ const Page: React.FC = () => {
 
   const handleDelete = async (userId: number) => {
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `page/delete/${userId}`,
         init: {
@@ -99,13 +96,13 @@ const Page: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
         },
       });
 
       if (response?.status === 1) {
-
+          window.Location
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }

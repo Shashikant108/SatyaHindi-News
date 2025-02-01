@@ -147,12 +147,12 @@
 // export default RoleName;
 
 
-import React, { useState } from "react";
-import { Table, Checkbox } from "antd";
+// import React, { useState } from "react";
+import { Table } from "antd";
 
 const RoleName: React.FC = () => {
   // console.log("roleId",roleId)
-  const [allowAllModules, setAllowAllModules] = useState(false);
+  // const [allowAllModules, setAllowAllModules] = useState(false);
 
   const data = [
     { key: "1", module: "Dashboard", subModule: "Dashboard" },
@@ -167,11 +167,17 @@ const RoleName: React.FC = () => {
   ];
 
   const columns = [
+    // {
+    //   title: <Checkbox />,
+    //   dataIndex: "select",
+    //   render: () => <Checkbox />,
+    //   width: 50,
+    // },
     {
-      title: <Checkbox />,
-      dataIndex: "select",
-      render: () => <Checkbox />,
-      width: 50,
+      title: '#',
+      dataIndex: 'key',
+      key: 'key',
+      render: (_: any, __: any, index: number) => index + 1,
     },
     {
       title: "Modules",
@@ -228,12 +234,12 @@ const RoleName: React.FC = () => {
         <h2 className="text-lg font-bold">
           Role Name: <span className="text-red-500">Admin</span>
         </h2>
-        <Checkbox
+        {/* <Checkbox
           checked={allowAllModules}
           onChange={(e) => setAllowAllModules(e.target.checked)}
         >
           Allow All Modules
-        </Checkbox>
+        </Checkbox> */}
       </div>
       <Table
         dataSource={data}

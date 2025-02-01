@@ -54,8 +54,6 @@ const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
     };
 
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-
       const response: any = await featuredFetch<ApiResult>({
         input: `page/update?uniqueId=${Editdata.key}`,
         init: {
@@ -63,7 +61,7 @@ const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
           body: JSON.stringify(payload),
         },

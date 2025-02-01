@@ -130,7 +130,7 @@ const router = createBrowserRouter([
             {
                 path: "monetization/membership",
                 element: <Membership/>
-            }
+            } 
 
 
         ],

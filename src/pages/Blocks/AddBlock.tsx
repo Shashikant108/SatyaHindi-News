@@ -85,21 +85,21 @@ const AddBlock: React.FC = () => {
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <Form.Item
-                        label="Block Name (in Hindi)"
+                        label="Block Name ( Hindi)"
                         className='font-semibold'
                         name="blockNameHindi"
-                        rules={[{ required: true, message: 'Please enter block name in Hindi' }]}
+                        rules={[{ required: true, message: 'Please enter block name ' }]}
                     >
-                        <Input placeholder="Enter block name in Hindi" className='font-normal' />
+                        <Input placeholder="Enter block name" className='font-normal' />
                     </Form.Item>
 
                     <Form.Item
-                        label="Block Name (in English)"
+                        label="Block Name ( English)"
                         name="blockNameEnglish"
                         className='font-semibold'
-                        rules={[{ required: true, message: 'Please enter block name in English' }]}
+                        rules={[{ required: true, message: 'Please enter block name ' }]}
                     >
-                        <Input placeholder="Enter block name in English" className='font-normal' />
+                        <Input placeholder="Enter block name" className='font-normal' />
                     </Form.Item>
                 </div>
 

@@ -29,8 +29,6 @@ const DeleteRequest: React.FC = () => {
 
   const fetchModules = async () => {
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-
       const response = await featuredFetch<ApiResult<Module[]> | null>({
         input: 'modules/list',
         init: {
@@ -38,11 +36,10 @@ const DeleteRequest: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
         },
       });
-      console.log(response)
       if (response && response.status === 1) {
         const Listmodule: any = response.payload.map((role) => ({
           moduleName: role.moduleName,

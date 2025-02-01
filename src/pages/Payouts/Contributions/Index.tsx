@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { Table, DatePicker, Input, Space} from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Table,  Input, Space } from 'antd';
 import { DownloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
+
+import featuredFetch from '../../../utils/featured-fetch';
+import { ApiResult } from '../../../utils/api-common';
 
 interface ContributorData {
     key: string;
@@ -16,11 +18,47 @@ interface ContributorData {
 }
 
 const Index: React.FC = () => {
-    const [dateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
-        dayjs('2014-01-01'),
-        dayjs('2025-01-29')
-    ]);
+    const [data, setData] = useState<ContributorData[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [searchText, setSearchText] = useState<string>("");
+    
+    const fetchContributors = async () => {
+        setLoading(true);
+        try {
+            const response = await featuredFetch<ApiResult<ContributorData[]> | null>({
+                input: 'contributor/list',
+                init: {
+                  method: 'GET',
+                  headers: {
+                    source: 'web-admin',
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+                  },
+                },
+              });
+              console.log("response")
+            if (response && response.status === 1) {
+                const formattedData = response.payload.map((item: any, index: number) => ({
+                    key: String(index + 1),
+                    id: String(item.ID),
+                    name: item.writerName,
+                    nameInNative: item.writerNameLng,
+                    storiesCount: item.storyCount,
+                    rate: item.rate,
+                    amount: Number(item.amount) || 0,
+                    bankDetails: item.beneficiary ? `${item.beneficiary} | ${item.accountNumber} | ${item.ifsc}` : '',
+                }));
+                setData(formattedData);
+            }
+        } catch (error) {
+            console.error("Error fetching contributors:", error);
+        }
+        setLoading(false);
+    };
 
+    useEffect(() => {
+        fetchContributors();
+    }, []);
 
     const columns: ColumnsType<ContributorData> = [
         {
@@ -69,61 +107,6 @@ const Index: React.FC = () => {
         },
     ];
 
-    const data: ContributorData[] = [
-        {
-            key: '1',
-            id: '10012',
-            name: 'Ashutosh',
-            nameInNative: 'अशुतोष',
-            storiesCount: 797,
-            rate: 2000,
-            amount: 4000,
-            bankDetails: '',
-        },
-        {
-            key: '2',
-            id: '10215',
-            name: 'Fazal Imam Mallick',
-            nameInNative: 'फजल इमाम मल्लिक',
-            storiesCount: 0,
-            rate: 2000,
-            amount: 0,
-            bankDetails: '',
-        },
-        {
-            key: '3',
-            id: '10312',
-            name: 'shailendra chauhan',
-            nameInNative: 'शैलेंद्र चौहान',
-            storiesCount: 6,
-            rate: 1500,
-            amount: 0,
-            bankDetails: '',
-        },
-        {
-            key: '4',
-            id: '10013',
-            name: 'Apoorvanand',
-            nameInNative: 'अपूर्वानंद',
-            storiesCount: 203,
-            rate: 1000,
-            amount: 1000,
-            bankDetails: 'Apoorvanand | 09876543219 | KKBK0002215\nVASANT KUNJ BRANCH | Kotak Mahindra Bank',
-        },
-        {
-            key: '5',
-            id: '10011',
-            name: 'Dr. Ved Pratap Vaidik',
-            nameInNative: 'डॉ वेद प्रताप वैदिक',
-            storiesCount: 255,
-            rate: 1000,
-            amount: 3850,
-            bankDetails: 'Dr. Ved Pratap Vaidik | 785635473839 | KKBK0002215',
-        },
-    ];
-
-    const { RangePicker } = DatePicker;
-
     return (
         <div className="p-5 bg-white rounded-lg shadow-md">
             <h2 className="text-xl font-semibold text-gray-700 mb-5">Contributors</h2>
@@ -140,29 +123,16 @@ const Index: React.FC = () => {
                         placeholder="Search here"
                         prefix={<SearchOutlined />}
                         className="w-[250px] h-10 hover:border-red-600 font-semibold"
-                    //   onChange={(e) => handleSearch(e.target.value)}
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
                     />
                 </Space>
-
-                {/* <Space>
-            <Button icon={<UploadOutlined />}>
-              Upload Payment Details
-            </Button>
-          </Space> */}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex', marginBottom: '16px' }}>
-                <RangePicker
-                    value={dateRange}
-                    className='h-9  hover:border-red-600 font-semibold'
-                // onChange={(dates) => dates && setDateRange(dates)}
-                />
             </div>
             <Table
                 columns={columns}
-                dataSource={data}
+                dataSource={data.filter(item => item.name.toLowerCase().includes(searchText.toLowerCase()))}
                 pagination={{ pageSize: 4 }}
-            //   bordered
-            //   size="middle"
+                loading={loading}
             />
         </div>
     );

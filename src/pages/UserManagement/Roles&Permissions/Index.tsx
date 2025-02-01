@@ -30,14 +30,6 @@ interface ApiResult<T> {
 
 
 const Index: React.FC = () => {
-  // const [roles] = useState<Role[]>([
-  //   { id: '1', name: 'Admin', createdAt: '25 Sep 2023, 12:12 pm' },
-  //   { id: '2', name: 'Company Owner', createdAt: '27 Sep 2023, 07:40 am' },
-  //   { id: '3', name: 'Deal Owner', createdAt: '29 Sep 2023, 08:20 am' },
-  //   { id: '4', name: 'Project Manager', createdAt: '25 Sep 2023, 12:12 pm' },
-  //   { id: '5', name: 'Client', createdAt: '15 Oct 2023, 06:18 pm' },
-  //   { id: '6', name: 'Lead', createdAt: '29 Oct 2023, 03:10 pm' },
-  // ]);
 
   const [Roleslist, setRoleslist] = useState<Role[]>([])
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -50,8 +42,6 @@ const Index: React.FC = () => {
 
   const fetchRoles = async () => {
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-
       const response = await featuredFetch<ApiResult<Role[]> | null>({
         input: 'role/list',
         init: {
@@ -59,7 +49,7 @@ const Index: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
         },
       });
@@ -83,9 +73,7 @@ const Index: React.FC = () => {
   };
 
   const handleDelete = async (roleId: number) => {
-    try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-      
+    try {  
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `role/delete/${roleId}`,
         init: {
@@ -93,7 +81,7 @@ const Index: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
         },
       });

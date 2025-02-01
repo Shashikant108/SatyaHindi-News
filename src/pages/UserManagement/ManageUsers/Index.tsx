@@ -38,6 +38,7 @@ interface User {
 
 const Index: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  console.log(searchTerm)
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
@@ -51,8 +52,6 @@ const Index: React.FC = () => {
 
   const fetchUsers = async () => {
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-
       const response = await featuredFetch<ApiResult<User[]> | null>({
         input: 'user/list',
         init: {
@@ -60,12 +59,11 @@ const Index: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
         },
       });
-      console.log(response)
-
+     
       if (response && response.status === 1) {
         const userList: any = response.payload.map((user) => ({
           // key: user.id || '',
@@ -97,8 +95,6 @@ const Index: React.FC = () => {
 
   const handleDelete = async (userId: number) => {
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `user/delete/${userId}`,
         init: {
@@ -106,13 +102,13 @@ const Index: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
         },
       });
 
       if (response?.status === 1) {
-
+        fetchUsers();
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }

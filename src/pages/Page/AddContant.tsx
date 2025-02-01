@@ -34,8 +34,6 @@ const AddContent: React.FC = () => {
     };
 
     try {
-      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-
       const response: any = await featuredFetch<ApiResult>({
         input: 'page/add',  
         init: {
@@ -43,13 +41,14 @@ const AddContent: React.FC = () => {
           headers: {
             source: 'web-admin',
             'Content-Type': 'application/json',
-            Authorization: token ? `Bearer ${token}` : '',
+            // Authorization: token ? `Bearer ${token}` : '',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
           body: JSON.stringify(payload),  // Send payload as JSON
         },
       });
 
-      if (response.status === 1) {
+      if (response && response.status === 1) {
         message.success('Page added successfully!');
         // setOpen(false);
         window.location.reload();

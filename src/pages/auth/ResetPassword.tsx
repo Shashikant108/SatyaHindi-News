@@ -1,116 +1,284 @@
+// import { useState } from "react";
+// import { FaArrowLeftLong } from "react-icons/fa6";
+// import { Link } from "react-router-dom";
+
+
+// const ResetPassword = () => {
+//   const [password, setPassword] = useState("");
+//   const [passwordError, setPasswordError] = useState<string | null>(null);
+//   const [showPassword, setShowPassword] = useState(false);
+
+
+
+
+//   const handleLogin = () => {
+//     let isValid = true;
+
+//     if (!password) {
+//       setPasswordError("Password is required");
+//       isValid = false;
+//     } else {
+//       setPasswordError(null);
+//     }
+
+//   };
+
+//   const togglePasswordVisibility = () => {
+//     setShowPassword((prev) => !prev);
+//   };
+
+//   return (
+//     <div className="h-screen flex justify-center items-center   bg-cover bg-no-repeat bg-center">
+//       <div className=" w-full  h-full  flex justify-center flex-1 overflow-hidden ">
+//         {/* Login Form */}
+//         <div className="w-full lg:w-1/2   sm:py-10 sm:px-20 ">
+
+//           <div className="flex justify-center items-center gap-5 ">
+
+//             <img src="/images/logofull.png" alt="" className="" />
+//           </div>
+//           <div className=" mt-7">
+//             <h1 className="text-2xl font-semibold ">
+//               Reset Password
+//             </h1>
+//             <span className="text-gray-500">If you forgot your password, well, then we’ll email you instructions to reset your password.</span>
+
+//           </div>
+
+
+//           <div className="flex flex-col items-center">
+
+
+//             <div className="w-full flex-1 mt-5">
+//               <div className="container mx-auto relative ">
+//                 {/* Email Input */}
+//                 <div className="relative mt-5">
+//                   <label>Password</label>
+//                   <input
+//                     className="w-full px-5 py-3 mt-2 rounded-lg font-medium border border-gray-500 focus:outline-red-400 text-sm"
+//                     type={showPassword ? "text" : "password"}
+//                     placeholder="Password"
+//                     value={password}
+//                     onChange={(e) => setPassword(e.target.value)}
+//                   />
+//                   <button
+//                     type="button"
+//                     className="absolute right-4 top-11 text-gray-600"
+//                     onClick={togglePasswordVisibility}
+//                   >
+//                     <img
+//                       className="w-5 h-5"
+//                       src={
+//                         showPassword
+//                           ? "https://cdn-icons-png.flaticon.com/128/159/159604.png"
+//                           : "https://cdn-icons-png.flaticon.com/128/10812/10812267.png"
+//                       }
+//                       alt={showPassword ? "Hide Password" : "Show Password"}
+//                     />
+//                   </button>
+//                 </div>
+//                 {passwordError && (
+//                   <p className="text-red-500 text-xs mt-1">{passwordError}</p>
+//                 )}
+
+
+//                 {/* Login Button */}
+//                 <button
+//                   onClick={handleLogin}
+//                   className="mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg hover:bg-red-700 transition-all duration-300 flex items-center justify-center focus:outline-none"
+//                 >
+//                   <span className="ml-3">Submit</span>
+//                 </button>
+
+//                 {/* Sign Up Link */}
+//                 <div className="text-md font-bold  text-gray-800   my-3 flex justify-center items-center gap-2">
+//                   <FaArrowLeftLong /> Return to
+//                   <Link to="/login" className=" pl-2 font-medium text-blue-600 hover:underline">
+//                     Login
+//                   </Link>
+//                 </div>
+//               </div>
+
+//               <div className="text-center mt-6">
+//                 <p className="text-gray-500">   © {new Date().getFullYear()} - Camword Private Limited
+//                 </p>              </div>
+
+//             </div>
+//           </div>
+//         </div>
+
+//         {/* Side Image */}
+//         <div className="hidden lg:flex flex-1 items-center justify-center bg-contain bg-center bg-no-repeat">
+//           <div
+//             className="w-full bg-cover bg-center h-full "
+//           // style={{ backgroundImage: "url('/images/backgrounds/authside.png')" }}
+//           />
+
+//           <img src="https://cdn.create.vista.com/api/media/small/202518270/stock-photo-stack-newspapers-side-view" alt="" className="w-full h-full" />
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default ResetPassword;
+
 import { useState } from "react";
-import { FaArrowRightLong } from "react-icons/fa6";
-import { FiMail } from "react-icons/fi";
+import { FaArrowLeftLong } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 
-
 const ResetPassword = () => {
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [emailError, setEmailError] = useState<string | null>(null);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
-
-  const handleLogin = () => {
+  const handleResetPassword = () => {
     let isValid = true;
 
-    // Email validation
-    if (!email) {
-      setEmailError("Email is required");
-      isValid = false;
-    } else if (!validateEmail(email)) {
-      setEmailError("Please enter a valid email address");
+    // Password validation
+    if (!password) {
+      setPasswordError("Password is required");
       isValid = false;
     } else {
-      setEmailError(null);
+      setPasswordError(null);
     }
 
-    // Password validation
-
+    // Confirm password validation
+    if (!confirmPassword) {
+      setConfirmPasswordError("Confirm password is required");
+      isValid = false;
+    } else if (confirmPassword !== password) {
+      setConfirmPasswordError("Passwords do not match");
+      isValid = false;
+    } else {
+      setConfirmPasswordError(null);
+    }
 
     if (isValid) {
-      console.log("Logging in with:", { email, password });
-      setEmail("");
-      setPassword("");
+      console.log("Resetting password with:", { password });
+      // Perform the password reset logic (API call, etc.)
     }
   };
 
+  const togglePasswordVisibility = () => {
+    setShowPassword((prev) => !prev);
+  };
+
+  const toggleConfirmPasswordVisibility = () => {
+    setShowConfirmPassword((prev) => !prev);
+  };
 
   return (
-    <div className="h-screen flex justify-center items-center   bg-cover bg-no-repeat bg-center">
-      <div className=" w-full  h-full  flex justify-center flex-1 overflow-hidden ">
-        {/* Login Form */}
-        <div className="w-full lg:w-1/2   sm:py-10 sm:px-20 ">
-
-          <div className="flex justify-center items-center gap-5 ">
-
-            <img src="/images/logofull.png" alt="" className="" />
+    <div className="h-screen flex justify-center items-center bg-cover bg-no-repeat bg-center">
+      <div className="w-full h-full flex justify-center flex-1 overflow-hidden">
+        {/* Reset Password Form */}
+        <div className="w-full lg:w-1/2 sm:py-10 sm:px-20">
+          <div className="flex justify-center items-center gap-5">
+            <img src="/images/logofull.png" alt="" />
           </div>
-          <div className=" mt-7">
-            <h1 className="text-2xl font-semibold ">
-              Reset Password
-            </h1>
-            <span className="text-gray-500">If you forgot your password, well, then we’ll email you instructions to reset your password.</span>
-
+          <div className="mt-7">
+            <h1 className="text-2xl font-semibold">Reset Password</h1>
+            <span className="text-gray-500">
+              Please enter your new password .
+            </span>
           </div>
-
 
           <div className="flex flex-col items-center">
-
-
             <div className="w-full flex-1 mt-5">
-              <div className="container mx-auto relative ">
-                {/* Email Input */}
-                <label >Email Address</label>
-                <input
-                  className="w-full px-5 py-3 mt-2 rounded-lg font-medium    border border-gray-500 focus:outline-red-400    text-sm   "
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <FiMail className="absolute top-10 right-4 text-gray-700 " />
+              <div className="container mx-auto relative">
+                {/* Password Input */}
+                <div className="relative mt-5">
+                  <label>Password</label>
+                  <input
+                    className="w-full px-5 py-3 mt-2 rounded-lg font-medium border border-gray-500 focus:outline-red-400 text-sm"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="absolute right-4 top-11 text-gray-600"
+                    onClick={togglePasswordVisibility}
+                  >
+                    <img
+                      className="w-5 h-5"
+                      src={
+                        showPassword
+                          ? "https://cdn-icons-png.flaticon.com/128/159/159604.png"
+                          : "https://cdn-icons-png.flaticon.com/128/10812/10812267.png"
+                      }
+                      alt={showPassword ? "Hide Password" : "Show Password"}
+                    />
+                  </button>
+                </div>
+                {passwordError && <p className="text-red-500 text-xs mt-1">{passwordError}</p>}
 
-                {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
+                {/* Confirm Password Input */}
+                <div className="relative mt-5">
+                  <label>Confirm Password</label>
+                  <input
+                    className="w-full px-5 py-3 mt-2 rounded-lg font-medium border border-gray-500 focus:outline-red-400 text-sm"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm Password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="absolute right-4 top-11 text-gray-600"
+                    onClick={toggleConfirmPasswordVisibility}
+                  >
+                    <img
+                      className="w-5 h-5"
+                      src={
+                        showConfirmPassword
+                          ? "https://cdn-icons-png.flaticon.com/128/159/159604.png"
+                          : "https://cdn-icons-png.flaticon.com/128/10812/10812267.png"
+                      }
+                      alt={showConfirmPassword ? "Hide Confirm Password" : "Show Confirm Password"}
+                    />
+                  </button>
+                </div>
+                {confirmPasswordError && <p className="text-red-500 text-xs mt-1">{confirmPasswordError}</p>}
 
-
-
-
-                {/* Login Button */}
+                {/* Submit Button */}
                 <button
-                  onClick={handleLogin}
+                  onClick={handleResetPassword}
                   className="mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg hover:bg-red-700 transition-all duration-300 flex items-center justify-center focus:outline-none"
                 >
                   <span className="ml-3">Submit</span>
                 </button>
 
-                {/* Sign Up Link */}
-                <div className="text-md font-bold  text-gray-800   my-3 flex justify-center items-center gap-2">
-                <FaArrowRightLong /> Return to
-                  <Link to="/login" className=" pl-2 font-medium text-blue-600 hover:underline">
+                {/* Link to Login */}
+                <div className="text-md font-bold text-gray-800 my-3 flex justify-center items-center gap-2">
+                  <FaArrowLeftLong /> Return to
+                  <Link to="/login" className="pl-2 font-medium text-blue-600 hover:underline">
                     Login
                   </Link>
                 </div>
               </div>
 
               <div className="text-center mt-6">
-              <p className="text-gray-500">   © {new Date().getFullYear()} - Camword Private Limited
-              </p>              </div>
-
+                <p className="text-gray-500">
+                  © {new Date().getFullYear()} - Camword Private Limited
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Side Image */}
         <div className="hidden lg:flex flex-1 items-center justify-center bg-contain bg-center bg-no-repeat">
-          <div
-            className="w-full bg-cover bg-center h-full "
-          // style={{ backgroundImage: "url('/images/backgrounds/authside.png')" }}
+          <div className="w-full bg-cover bg-center h-full" />
+          <img
+            src="https://cdn.create.vista.com/api/media/small/202518270/stock-photo-stack-newspapers-side-view"
+            alt=""
+            className="w-full h-full"
           />
-
-          <img src="https://cdn.create.vista.com/api/media/small/202518270/stock-photo-stack-newspapers-side-view" alt="" className="w-full h-full" />
         </div>
       </div>
     </div>

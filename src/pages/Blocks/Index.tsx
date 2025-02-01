@@ -1,8 +1,10 @@
-import React, { useState } from "react";
-import { Table, Input, Drawer, Popconfirm, Switch } from "antd";
+import React, { useState, useEffect } from "react";
+import { Table, Input, Drawer, Popconfirm, Switch, message } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import AddBlock from "./AddBlock";
 import EditBlock from "./EditBlock";
+import featuredFetch from "../../utils/featured-fetch";
+import { ApiResult } from "../../utils/api-common";
 
 interface BlockData {
   key: number;
@@ -12,33 +14,84 @@ interface BlockData {
   status: string;
 }
 
-const initialData: BlockData[] = [
-  { key: 1, blockNameHindi: "भारत विभाजन की कहानी", blockNameEnglish: "Partition of India", lastModified: "15 Aug, 2021", status: "1" },
-  { key: 2, blockNameHindi: "पेगासस का मुद्दा", blockNameEnglish: "Pegasus Issue", lastModified: "14 Aug, 2021", status: "0" },
-  { key: 3, blockNameHindi: "टीआरपी का दुश्चक्र", blockNameEnglish: "TRP Ka Dushchakra", lastModified: "01 Nov, 2020", status: "Active" },
-  { key: 4, blockNameHindi: "किसान आंदोलन", blockNameEnglish: "Farmers Protest", lastModified: "30 Jul, 2021", status: "1" },
-  { key: 5, blockNameHindi: "बिहार", blockNameEnglish: "Bihar", lastModified: "08 Oct, 2020", status: "Active" },
-  { key: 6, blockNameHindi: "उत्तर प्रदेश", blockNameEnglish: "Uttar Pradesh", lastModified: "08 Oct, 2020", status: "Active" },
-  { key: 7, blockNameHindi: "बिहार चुनाव", blockNameEnglish: "Bihar Election", lastModified: "08 Oct, 2020", status: "Active" },
-];
-
 const Index: React.FC = () => {
   const [searchText, setSearchText] = useState<string>("");
-  const [data, setData] = useState<BlockData[]>(initialData);
+  const [data, setData] = useState<BlockData[]>([]);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [drawerContent, setDrawerContent] = useState<"AddBlock" | "EditBlock" | "">("");
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
- 
+  console.log(selectedBlock)
+  const [loading, setLoading] = useState<boolean>(false);
 
-  console.log("selectedBlock", selectedBlock);
+ 
+  useEffect(() => {
+    fetchBlocks();
+  }, []);
+
+  const fetchBlocks = async () => {
+    setLoading(true);
+    try {
+      const response = await featuredFetch<ApiResult<BlockData[]> | null>({
+        input: 'block/list',
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+        },
+      });
+      console.log("response",response)
+      if (response && response.status === 1) {
+        const formattedData = response.payload.map((block: any) => ({
+          key: block.uniqueId,
+          blockNameHindi: block.blockNameLng,
+          blockNameEnglish: block.blockName,
+          lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
+          status: block.status === 1 ? "Active" : "Inactive",
+        }));
+
+        setData(formattedData);
+      } else {
+        message.error("Failed to fetch data.");
+      }
+    } catch (error) {
+      console.error("Error fetching blocks:", error);
+      message.error("An error occurred while fetching data.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleDrawerOpen = (content: "AddBlock" | "EditBlock", record?: BlockData) => {
     setDrawerContent(content);
     setSelectedBlock(record || null);
     setDrawerOpen(true);
   };
 
-  const handleDelete = (key: number) => {
-    setData(data.filter((item) => item.key !== key));
+  const handleDelete = async (blockId: number) => {
+    try {
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `block/delete/${blockId}`,
+        init: {
+          method: 'DELETE',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+        },
+      });
+
+      if (response?.status === 1) {
+
+      } else {
+        console.error('Failed to delete user:', response?.payload?.message);
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+    }
   };
 
   const filteredData = data.filter(
@@ -48,7 +101,12 @@ const Index: React.FC = () => {
   );
 
   const columns = [
-    { title: "#", dataIndex: "key", key: "key" },
+    {
+      title: 'S.No.',
+      dataIndex: 'key',
+      key: 'key',
+      render: (_: any, __: any, index: number) => index + 1,
+    },
     {
       title: "Block Name",
       dataIndex: "blockNameHindi",
@@ -62,22 +120,22 @@ const Index: React.FC = () => {
     },
     { title: "Last Modified", dataIndex: "lastModified", key: "lastModified" },
     {
-        title: 'Status',
-        dataIndex: 'status',
-        key: 'status',
-        render: (value: string) => (
-          <Popconfirm
-            title={`Are you sure you want to ${value === 'Active' ? 'deactivate' : 'activate'} this page?`}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Switch
-              checked={value === '1'}
-              className="custom-switch"  // Custom class for styling
-            />
-          </Popconfirm>
-        ),
-      },
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (value: string) => (
+        <Popconfirm
+          title={`Are you sure you want to ${value === "Active" ? "deactivate" : "activate"} this block?`}
+          okText="Yes"
+          cancelText="No"
+        >
+          <Switch
+            checked={value === "Active"}
+            className="custom-switch"
+          />
+        </Popconfirm>
+      ),
+    },
     {
       title: "Action",
       key: "action",
@@ -92,27 +150,25 @@ const Index: React.FC = () => {
 
   return (
     <div className="p-5 bg-white rounded-lg shadow-md">
-        <h2 className="text-xl font-semibold text-gray-700">Blocks</h2>
-      {/* <div className="flex justify-between items-center mb-4"> */}
-        
-        <div className="flex space-x-3 justify-between mb-4">
+      <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
+
+      <div className="flex space-x-3 justify-between mb-4">
         <Input
-            placeholder="Search"
-            prefix={<SearchOutlined />}
-            className="w-80 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-          />
-          <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
+          placeholder="Search"
+          prefix={<SearchOutlined />}
+          className="w-80 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+        />
+        <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
           <PlusOutlined /> Add New Block
-          </button>
-        
-        {/* </div> */}
+        </button>
       </div>
-      <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 4 }} />
-      
+
+      <Table columns={columns} dataSource={filteredData} loading={loading} pagination={{ pageSize: 10 }} />
+
       <Drawer title={drawerContent === "AddBlock" ? "Add Block" : "Edit Block"} width="83%" onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
-        {drawerContent === "AddBlock" ? <AddBlock /> :  <EditBlock />}
+        {drawerContent === "AddBlock" ? <AddBlock /> : <EditBlock />}
       </Drawer>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaArrowRightLong } from "react-icons/fa6";
+import { FaArrowLeftLong } from "react-icons/fa6";
 import { FiMail } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
@@ -53,7 +53,7 @@ const ForgotPassword = () => {
             <h1 className="text-2xl font-semibold ">
               Forgot Password
             </h1>
-            <span className="text-gray-500">If you forgot your password, well, then we’ll email you instructions to forgot your password.</span>
+            <span className="text-gray-500">If you forgot your password, then we’ll email you instructions to forgot your password.</span>
 
           </div>
 
@@ -71,7 +71,7 @@ const ForgotPassword = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <FiMail className="absolute top-10 right-4 text-gray-700 " />
+                <FiMail className="absolute top-11 right-4 text-gray-700 " />
 
                 {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
 
@@ -88,7 +88,7 @@ const ForgotPassword = () => {
 
                 {/* Sign Up Link */}
                 <div className="text-md font-bold  text-gray-800   my-3 flex justify-center items-center gap-2">
-                <FaArrowRightLong /> Return to
+                <FaArrowLeftLong /> Return to
                   <Link to="/login" className=" pl-2 font-medium text-blue-600 hover:underline">
                     Login
                   </Link>

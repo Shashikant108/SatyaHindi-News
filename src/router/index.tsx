@@ -26,8 +26,6 @@ import ResetPassword from "../pages/auth/ResetPassword";
 
 
 
-
-
 const router = createBrowserRouter([
 
     {
@@ -130,9 +128,9 @@ const router = createBrowserRouter([
                 element: <Election/>
             },
             {
-                path: "payouts/membership",
+                path: "monetization/membership",
                 element: <Membership/>
-            }
+            } 
 
 
         ],

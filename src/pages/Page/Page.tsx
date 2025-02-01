@@ -153,7 +153,7 @@ const Page: React.FC = () => {
           <Switch checked={value === 'Active'} className="custom-switch" />
         </Popconfirm>
       ),
-    },
+    }, 
     {
       title: 'Action',
       key: 'action',

@@ -1,7 +1,157 @@
+// import React, { useState, useEffect } from "react";
+// import { Table, Checkbox, Spin, Alert } from "antd";
+// import featuredFetch from "../../../utils/featured-fetch";
+
+// interface Module {
+//   key: string;
+//   module: string;
+//   subModule: string;
+// }
+
+// interface ApiResult<T> {
+//   status: number;
+//   payload: T;
+// }
+
+// interface RoleNameProps {
+//   roleId: number;
+// }
+
+// const RoleName: React.FC<RoleNameProps> = ({ roleId }) => {
+//   const [allowAllModules, setAllowAllModules] = useState(false);
+//   const [modules, setModules] = useState<Module[]>([]);
+//   const [loading, setLoading] = useState<boolean>(true);
+//   const [error, setError] = useState<string | null>(null);
+
+//   useEffect(() => {
+//     fetchModules();
+//   }, [roleId]);
+
+//   const fetchModules = async () => {
+//     setLoading(true);
+//     setError(null);
+//     try {
+//       const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
+//       const response = await featuredFetch<ApiResult<Module[]> | null>({
+//         // input: `modules/list?roleId=${roleId}`,
+//         input: `modules/list`,
+//         init: {
+//           method: "GET",
+//           headers: {
+//             source: "web-admin",
+//             "Content-Type": "application/json",
+//             Authorization: token ? `Bearer ${token}` : '',
+//           },
+//         },
+//       });
+
+//       if (response && response.status === 1) {
+//         setModules(response.payload);
+//       } else {
+//         setError("Failed to fetch modules");
+//       }
+//     } catch (error) {
+//       setError("Error fetching modules");
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   const columns = [
+//     {
+//       title: <Checkbox />,
+//       dataIndex: "select",
+//       render: () => <Checkbox />,
+//       width: 50,
+//     },
+//     {
+//       title: "Modules",
+//       dataIndex: "module",
+//       key: "module",
+//       render: (text: string) => <span className="font-medium">{text}</span>,
+//     },
+//     {
+//       title: "Sub Modules",
+//       dataIndex: "subModule",
+//       key: "subModule",
+//       render: (text: string) => <span className="text-gray-500">{text}</span>,
+//     },
+//     {
+//       title: "Create",
+//       dataIndex: "create",
+//       key: "create",
+//       render: () => <Checkbox />,
+//       width: 100,
+//     },
+//     {
+//       title: "Edit",
+//       dataIndex: "edit",
+//       key: "edit",
+//       render: () => <Checkbox />,
+//       width: 100,
+//     },
+//     {
+//       title: "View",
+//       dataIndex: "view",
+//       key: "view",
+//       render: () => <Checkbox />,
+//       width: 100,
+//     },
+//     {
+//       title: "Delete",
+//       dataIndex: "delete",
+//       key: "delete",
+//       render: () => <Checkbox />,
+//       width: 100,
+//     },
+//     {
+//       title: "Allow All",
+//       dataIndex: "allowAll",
+//       key: "allowAll",
+//       render: () => <Checkbox />,
+//       width: 100,
+//     },
+//   ];
+
+//   return (
+//     <div className="p-6 bg-white rounded-lg shadow">
+//       <div className="flex items-center justify-between mb-4">
+//         <h2 className="text-lg font-bold">
+//           Role ID: <span className="text-red-500">{roleId}</span>
+//         </h2>
+//         <Checkbox
+//           checked={allowAllModules}
+//           onChange={(e) => setAllowAllModules(e.target.checked)}
+//         >
+//           Allow All Modules
+//         </Checkbox>
+//       </div>
+      
+//       {loading ? (
+//         <Spin size="large" />
+//       ) : error ? (
+//         <Alert message={error} type="error" />
+//       ) : (
+//         <Table
+//           dataSource={modules}
+//           columns={columns}
+//           pagination={false}
+//           className="ant-table-custom"
+//           rowKey="key"
+//         />
+//       )}
+//     </div>
+//   );
+// };
+
+// export default RoleName;
+
+
 import React, { useState } from "react";
 import { Table, Checkbox } from "antd";
 
 const RoleName: React.FC = () => {
+  // console.log("roleId",roleId)
   const [allowAllModules, setAllowAllModules] = useState(false);
 
   const data = [
@@ -29,47 +179,47 @@ const RoleName: React.FC = () => {
       key: "module",
       render: (text: string) => <span className="font-medium">{text}</span>,
     },
-    {
-      title: "Sub Modules",
-      dataIndex: "subModule",
-      key: "subModule",
-      render: (text: string) => <span className="text-gray-500">{text}</span>,
-    },
-    {
-      title: "Create",
-      dataIndex: "create",
-      key: "create",
-      render: () => <Checkbox />,
-      width: 100,
-    },
-    {
-      title: "Edit",
-      dataIndex: "edit",
-      key: "edit",
-      render: () => <Checkbox />,
-      width: 100,
-    },
-    {
-      title: "View",
-      dataIndex: "view",
-      key: "view",
-      render: () => <Checkbox />,
-      width: 100,
-    },
-    {
-      title: "Delete",
-      dataIndex: "delete",
-      key: "delete",
-      render: () => <Checkbox />,
-      width: 100,
-    },
-    {
-      title: "Allow All",
-      dataIndex: "allowAll",
-      key: "allowAll",
-      render: () => <Checkbox />,
-      width: 100,
-    },
+    // {
+    //   title: "Sub Modules",
+    //   dataIndex: "subModule",
+    //   key: "subModule",
+    //   render: (text: string) => <span className="text-gray-500">{text}</span>,
+    // },
+    // {
+    //   title: "Create",
+    //   dataIndex: "create",
+    //   key: "create",
+    //   render: () => <Checkbox />,
+    //   width: 100,
+    // },
+    // {
+    //   title: "Edit",
+    //   dataIndex: "edit",
+    //   key: "edit",
+    //   render: () => <Checkbox />,
+    //   width: 100,
+    // },
+    // {
+    //   title: "View",
+    //   dataIndex: "view",
+    //   key: "view",
+    //   render: () => <Checkbox />,
+    //   width: 100,
+    // },
+    // {
+    //   title: "Delete",
+    //   dataIndex: "delete",
+    //   key: "delete",
+    //   render: () => <Checkbox />,
+    //   width: 100,
+    // },
+    // {
+    //   title: "Allow All",
+    //   dataIndex: "allowAll",
+    //   key: "allowAll",
+    //   render: () => <Checkbox />,
+    //   width: 100,
+    // },
   ];
 
   return (

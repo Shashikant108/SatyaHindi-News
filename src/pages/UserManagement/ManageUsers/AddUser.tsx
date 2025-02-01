@@ -159,9 +159,9 @@ const AddUser: React.FC = () => {
         </Col>
 
         <Col span={12}>
-          <Button type="primary" onClick={showDrawer} style={{ marginTop: '30px', background: 'red' }} icon={<KeyOutlined />}>
-            Permission
-          </Button>
+          <button  onClick={showDrawer} style={{ marginTop: '30px',color: "blueviolet",  backgroundColor: "#F3EDFF", }} className='text-slate-500 px-2 rounded-md py-2 font-semibold'>
+          <KeyOutlined />  Permission
+          </button>
         </Col>
       </Row>
 

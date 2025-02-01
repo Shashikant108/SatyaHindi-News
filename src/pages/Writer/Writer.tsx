@@ -293,7 +293,7 @@ export default function Writer() {
                                 {currentStep < steps.length - 1 ? (
                                     <button className="btn" onClick={() => setCurrentStep(currentStep + 1)}>Next</button>
                                 ) : (
-                                    <button  className="btn">Save </button>
+                                    <button className="btn">Save </button>
                                 )}
                             </div>
                         </Form>

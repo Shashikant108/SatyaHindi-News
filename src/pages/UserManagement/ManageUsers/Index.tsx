@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
+import featuredFetch from '../../../utils/featured-fetch'
 import {
   Table,
   Button,
@@ -31,50 +32,124 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
+// import { ApiResult } from '../../../utils/api-common';
 
+interface ApiResult<T> {
+  status: number;
+  payload: T;
+}
+
+// Updated User interface
 interface User {
   key: string;
   name: string;
+  firstName: string;
+  firstNameLng: string;
+  lastName: string;
+  lastNameLng: string;
+  fullName: string;
   role: string;
   phone: string;
   email: string;
   location: string;
-  created: string;
+  createdOn: string;
+  createdAt: string;
   lastActivity: string;
   status: 'Active' | 'Inactive';
+  userId: string;
+  userImage: string;
+  userName: string;
 }
+
 
 const Index: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [data] = useState<User[]>([
-    {
-      key: '1',
-      name: 'Darlee Robertson',
-      role: 'Facility Manager',
-      phone: '1234567890',
-      email: 'robertson@example.com',
-      location: 'Germany',
-      created: '25 Sep 2023, 12:12 pm',
-      lastActivity: '2 mins ago',
-      status: 'Active',
-    },
-    {
-      key: '2',
-      name: 'Sharon Roy',
-      role: 'Installer',
-      phone: '+1 989757485',
-      email: 'sharon@example.com',
-      location: 'USA',
-      created: '27 Sep 2023, 07:40 am',
-      lastActivity: '5 mins ago',
-      status: 'Inactive',
-    },
-  ]);
-
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
   console.log(editTagData)
+  const [datalist, setDatalist] = useState<User[]>([]);
+  
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
+  
+      const response = await featuredFetch<ApiResult<User[]> | null>({
+        input: 'user/list',
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: token ? `Bearer ${token}` : '',
+          },
+        },
+      });
+  
+      if (response && response.status === 1) {
+        const userList = response.payload.map((user) => ({
+          // key: user.id || '',
+          userId: user.userId,
+          name: `${user.firstName} ${user.lastName}` || '',
+          fullName: `${user.firstNameLng} ${user.lastNameLng}` || '', 
+          role: user.role || '',
+          phone: user.phone || '',
+          email: user.email || '',
+          location: user.location || '',
+          createdOn: user.createdOn || '', 
+          createdAt: user.createdOn || '', 
+          lastActivity: user.lastActivity || '', 
+          status: user.status ,
+          // userId: user.userId || '', 
+          userImage: user.userImage || '',
+          userName: user.userName || '', 
+        }));
+  
+        // setDatalist(userList);
+      } else {
+        console.error('Failed to fetch users or invalid status');
+      }
+      
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  };
+
+
+  // const handleDelete=()=>{
+
+  // }
+  const handleDelete = async (userId: string) => {
+    try {
+      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
+      
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `user/delete/${userId}`,
+        init: {
+          method: 'DELETE',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: token ? `Bearer ${token}` : '',
+          },
+        },
+      });
+  
+      if (response?.status === 1) {
+        
+      } else {
+        console.error('Failed to delete user:', response?.payload?.message);
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+    }
+  };
+
 
   const handleDrawerOpen = (content: 'AddUser' | 'EditUser', record?: User) => {
     setDrawerContent(content);
@@ -86,22 +161,22 @@ const Index: React.FC = () => {
     // {
     //   title: <Checkbox />,
     //   key: 'select',
-   
+
     //   render: () => <Checkbox />,
     // },
     {
       title: <span className='font-semibold text-grey-500'> Name</span>,
       dataIndex: 'name',
-      // align:'center',
-      // width: '20%',
       key: 'name',
       render: (text, record) => (
         <div className="flex items-center gap-4">
           <p><StarOutlined /></p>
           <img
-            src={'https://randomuser.me/api/portraits/men/1.jpg'}
+            // src={'https://randomuser.me/api/portraits/men/1.jpg'}
+            src={record.userImage}
             alt="User Avatar"
             className="w-10 h-10 rounded-md"
+            // crossOrigin='anonymous'
           />
           <div className="flex flex-col">
             <strong>{text}</strong>
@@ -117,8 +192,8 @@ const Index: React.FC = () => {
     },
     {
       title: <span className='font-semibold text-grey-500'>Email</span>,
-      dataIndex: 'email',
-      key: 'email',
+      dataIndex: 'userName',
+      key: 'userName',
     },
     {
       title: <span className='font-semibold text-grey-500'>Location</span>,
@@ -127,8 +202,8 @@ const Index: React.FC = () => {
     },
     {
       title: <span className='font-semibold text-grey-500'>Created</span>,
-      dataIndex: 'created',
-      key: 'created',
+      dataIndex: 'createdOn',
+      key: 'createdOn',
     },
     {
       title: <span className='font-semibold text-grey-500'>Last Activity</span>,
@@ -137,11 +212,11 @@ const Index: React.FC = () => {
     },
     {
       title: <span className='font-semibold text-grey-500'>Status</span>,
-      dataIndex: 'status',
-      key: 'status',
-      render: (value: boolean) => (
+      dataIndex: 'userStatus',
+      key: 'userStatus',
+      render: (value: number) => (
         <Popconfirm
-          title={`Are you sure you want to ${value ? 'unpublish' : 'publish'} this user?`}
+          title={`Are you sure you want to ${value === 1 ? 'unpublish' : 'publish'} this user?`}
           okText="Yes"
           cancelText="No"
           className={twMerge('bg-red-500', 'custom-popconfirm-class')}
@@ -149,12 +224,12 @@ const Index: React.FC = () => {
           <Switch
             // className={twMerge('bg-red-500', value ? 'ant-switch-checked' : '')}
             className='bg-red-600'
-            checked={value}
+            checked={value===1}
           />
         </Popconfirm>
       ),
     },
-   
+
     {
       title: "Action",
       key: "action",
@@ -173,7 +248,7 @@ const Index: React.FC = () => {
             <Tooltip title="Delete">
               <Popconfirm
                 title="Are you sure you want to delete this role?"
-                // onConfirm={() => handleDelete(record.id)}
+                onConfirm={() => handleDelete(record.userId)}
                 okText="Yes"
                 cancelText="No"
               >
@@ -206,11 +281,11 @@ const Index: React.FC = () => {
     setSearchTerm(value.toLowerCase());
   };
 
-  const filteredData = data.filter(
-    (user) =>
-      user.name.toLowerCase().includes(searchTerm) ||
-      user.email.toLowerCase().includes(searchTerm)
-  );
+  // const filteredData = data.filter(
+  //   (user) =>
+  //     user.name.toLowerCase().includes(searchTerm) ||
+  //     user.email.toLowerCase().includes(searchTerm)
+  // );
 
   const menu = (
     <Menu>
@@ -268,7 +343,7 @@ const Index: React.FC = () => {
           <Space>
             <Dropdown className='h-10 hover:border-red-600 font-semibold' overlay={menu} trigger={['click']}>
               <button className='btn2' >
-           < ExportOutlined />  Export <DownOutlined />
+                < ExportOutlined />  Export <DownOutlined />
               </button>
             </Dropdown>
             <button
@@ -289,19 +364,19 @@ const Index: React.FC = () => {
             <Dropdown trigger={['click']}>
               <button className="btn2"> <DownOutlined />Sort </button>
             </Dropdown>
-            <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56'/>
+            <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' />
           </Space>
           <Space className="mb-2">
             <button className="btn2" >
-            <ColumnWidthOutlined />    Manage Columns
+              <ColumnWidthOutlined />    Manage Columns
             </button>
-            <button  className="btn2 " >
-            <FilterOutlined />   Filter
+            <button className="btn2 " >
+              <FilterOutlined />   Filter
             </button>
           </Space>
         </div>
 
-        <Table columns={columns} dataSource={filteredData} pagination={{ pageSize: 5 }} className='px-4'/>
+        <Table columns={columns} dataSource={datalist} pagination={{ pageSize: 10 }} className='px-4' />
 
         <Drawer
           // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}

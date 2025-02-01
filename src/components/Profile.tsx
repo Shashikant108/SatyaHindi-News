@@ -2,9 +2,11 @@ import  { useState } from "react";
 import { Avatar, Button, Dropdown } from "antd";
 import { UserOutlined, LogoutOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
+import { useUserContext } from "../context/AuthContext";
 
 const Profile = () => {
   const [visible, setVisible] = useState(false);
+  const {logout} = useUserContext()
 
   const handleVisibleChange = (flag: boolean) => {
     setVisible(flag);
@@ -47,7 +49,7 @@ const Profile = () => {
         to="/login"
         className="  flex items-center justify-center mt-2 border-red-300"
       >
-        <Button className="w-full bg-gray-100" type="text" icon={<LogoutOutlined />} danger>
+        <Button className="w-full bg-gray-100" type="text" icon={<LogoutOutlined /> } onClick={()=>logout()} danger>
           Logout
         </Button>
       </Link>

@@ -119,7 +119,7 @@ const columns: ColumnsType<Member> = [
         // title: "name",
         title: (
             <div>
-                <strong>Name</strong>
+                <span className="font-bold">Name</span>
                 <br />
                 <small>Mobile | Email | Place</small>
             </div>
@@ -140,7 +140,7 @@ const columns: ColumnsType<Member> = [
         // title: "Invoice #",
         title: (
             <div>
-                <strong className="">Invoice #</strong>
+                <span className="font-bold">Invoice #</span>
                 <br />
                 <small>Amount Breakup</small>
             </div>
@@ -160,7 +160,7 @@ const columns: ColumnsType<Member> = [
         // title: "Plan",
         title: (
             <div>
-                <strong>Plan</strong>
+                <span className="font-bold">Plan</span>
             </div>
         ),
         key: "plan",
@@ -173,7 +173,7 @@ const columns: ColumnsType<Member> = [
         // title: "Important Dates",
         title: (
             <div>
-                <strong>Important Dates</strong>
+                <span className="font-bold">Important Dates</span>
             </div>
         ),
         key: "dates",

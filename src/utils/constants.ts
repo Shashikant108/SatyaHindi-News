@@ -1,2 +1,3 @@
 export const CMS_TOKEN = 'CMS_TOKEN';
 export const CMS_USERINFO = 'CMS_USERINFO';
+export const CMS_TOKEN_EXPIRATION = 'CMS_TOKEN_EXPIRATION';

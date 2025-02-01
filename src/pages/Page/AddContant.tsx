@@ -79,7 +79,7 @@ const AddContent: React.FC = () => {
               className="font-semibold"
               rules={[{ required: true, message: 'Please enter page name' }]}
             >
-              <Input placeholder="Enter page name in Hindi" className="hover:border-red-600" />
+              <Input placeholder="Enter here" className="hover:border-red-600 font-normal" />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -89,7 +89,7 @@ const AddContent: React.FC = () => {
               className="font-semibold"
               rules={[{ required: true, message: 'Please enter page name' }]}
             >
-              <Input placeholder="Enter page name in English" className="hover:border-red-600" />
+              <Input placeholder="Enter here" className="hover:border-red-600 font-normal" />
             </Form.Item>
           </Col>
         </Row>
@@ -107,6 +107,7 @@ const AddContent: React.FC = () => {
             onChange={handleDescriptionChange}
             placeholder="Enter page description..."
             style={{ height: '100px', marginBottom: '60px' }}
+            className='font-normal'
           />
         </Form.Item>
 
@@ -145,7 +146,7 @@ const AddContent: React.FC = () => {
             { required: false, message: 'Enter redirection URL if applicable' },
           ]}
         >
-          <Input placeholder="Enter redirection URL" className="hover:border-red-600" />
+          <Input placeholder="Enter redirection URL" className="hover:border-red-600 font-normal" />
         </Form.Item>
 
         {/* Save Button */}

@@ -21,11 +21,12 @@ const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
     if (Editdata) {
       form.setFieldsValue({
         pageNameHindi: Editdata.pageNameHindi || '',
-        pageNameEnglish: Editdata.pageName || '',
+        pageNameEnglish: Editdata.pageNameEnglish || '',
         description: Editdata.description || '',
         redirectionUrl: Editdata.redirectURL || '',
-        status: Editdata.status === 1,
-        visibility: Editdata.visibility === 1 ? 'Visible' : 'Hidden',
+        // status: Editdata.status=== 1 ? 'Active' : 'Inactive',
+        status: Editdata.status === "Active",
+        visibility: Editdata.visibility === 'Visible' ? 'Visible' : 'Hidden', 
         pageurl: Editdata.pageurl || '',
         seoMetaTitle: Editdata.seoMetaTitle || '',
         seoMetaDescription: Editdata.seoMetaDescription || '',
@@ -45,8 +46,9 @@ const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
       pageNameLng: values.pageNameEnglish,
       pageName: values.pageNameHindi,
       description: values.description,
-      redirectionUrl: values.redirectionUrl,
-      isFrontPage: values.status ? 1 : 0,
+      redirectURL: values.redirectionUrl,
+      // isFrontPage: values.status ? 1 : 0,
+      isFrontPage: 0,
       status: values.status ? 1 : 0,
       visibility: values.visibility === 'Visible' ? 1 : 0,
     };
@@ -107,7 +109,7 @@ const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
             <Row gutter={12} className="mt-14">
               <Col span={12}>
                 <Form.Item label="Status" name="status" valuePropName="checked">
-                  <Switch />
+                  <Switch  />
                 </Form.Item>
               </Col>
               <Col span={12}>

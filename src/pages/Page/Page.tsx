@@ -72,8 +72,11 @@ const Page: React.FC = () => {
           pages: item.pageName,
           pageslug: item.pageSlug,
           status: item.status === 1 ? 'Active' : 'Inactive',
+          visibility: item.status=== 1 ? 'Visible': 'Hidden',
           pageNameHindi: item.pageNameLng,
           pageNameEnglish: item.pageName,
+          description: item.description,
+          redirectURL: item.redirectURL,
           modified: new Date(item.updatedOn * 1000).toLocaleDateString(),
         }));
         setRoleslist(fetchedData);
@@ -82,6 +85,32 @@ const Page: React.FC = () => {
       }
     } catch (error) {
       console.error('Error fetching pages:', error);
+    }
+  };
+
+  const handleDelete = async (userId: number) => {
+    try {
+      const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
+
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `page/delete/${userId}`,
+        init: {
+          method: 'DELETE',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: token ? `Bearer ${token}` : '',
+          },
+        },
+      });
+
+      if (response?.status === 1) {
+
+      } else {
+        console.error('Failed to delete user:', response?.payload?.message);
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
     }
   };
 
@@ -131,7 +160,7 @@ const Page: React.FC = () => {
     {
       title: 'Action',
       key: 'action',
-      render: (_, record) => {
+      render: ( record) => {
         const menu = (
           <Menu>
             <Menu.Item
@@ -144,7 +173,7 @@ const Page: React.FC = () => {
             <Tooltip title="Delete">
               <Popconfirm
                 title="Are you sure you want to delete this page?"
-                // onConfirm={() => handleDelete(record.id)}
+                onConfirm={() => handleDelete(record.key)}
                 okText="Yes"
                 cancelText="No"
               >

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import featuredFetch from '../../../utils/featured-fetch'
-import {Table,Button,Input,Space,DatePicker,Switch,Popconfirm,Drawer,Dropdown,Menu,Tooltip,}from 'antd';
-import {SearchOutlined,PlusOutlined,EditOutlined,DeleteOutlined,DownOutlined,FilterOutlined,ExportOutlined,FilePdfOutlined,FileExcelOutlined,ColumnWidthOutlined,ReloadOutlined,EllipsisOutlined,} from '@ant-design/icons';
+import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, } from 'antd';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, ReloadOutlined, EllipsisOutlined, } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
@@ -43,7 +43,7 @@ const Index: React.FC = () => {
   const [editTagData, setEditTagData] = useState<User | null>(null);
   console.log(editTagData)
   const [datalist, setDatalist] = useState<User[]>([]);
-  
+
 
   useEffect(() => {
     fetchUsers();
@@ -52,7 +52,7 @@ const Index: React.FC = () => {
   const fetchUsers = async () => {
     try {
       const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-  
+
       const response = await featuredFetch<ApiResult<User[]> | null>({
         input: 'user/list',
         init: {
@@ -65,31 +65,31 @@ const Index: React.FC = () => {
         },
       });
       console.log(response)
-  
+
       if (response && response.status === 1) {
-        const userList:any = response.payload.map((user) => ({
+        const userList: any = response.payload.map((user) => ({
           // key: user.id || '',
           userId: user.userId,
           name: `${user.firstName} ${user.lastName}` || '',
-          fullName: `${user.firstNameLng} ${user.lastNameLng}` || '', 
+          fullName: `${user.firstNameLng} ${user.lastNameLng}` || '',
           role: user.role || '',
           phone: user.phone || '',
           email: user.email || '',
           location: user.location || '',
           createdOn: new Date(user.createdOn * 1000).toLocaleDateString() || '-',
           // createdAt: user.createdOn || '', 
-          lastActivity: user.lastActivity || '', 
+          lastActivity: user.lastActivity || '',
           userImage: user.userImage || '',
-          userName: user.userName || '', 
+          userName: user.userName || '',
           userStatus: user.userStatus,
 
         }));
-  
+
         setDatalist(userList);
       } else {
         console.error('Failed to fetch users or invalid status');
       }
-      
+
     } catch (error) {
       console.error('Error fetching users:', error);
     }
@@ -98,7 +98,7 @@ const Index: React.FC = () => {
   const handleDelete = async (userId: number) => {
     try {
       const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEwMDAwMDAsImlhdCI6MTczODI0MzQ5OSwiZXhwIjoxNzQwODM1NDk5fQ.UIw_k_CoxNShKrUXIzdZH_EbcgqiK-Z1wmwqS2JtvjI';
-      
+
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `user/delete/${userId}`,
         init: {
@@ -110,9 +110,9 @@ const Index: React.FC = () => {
           },
         },
       });
-  
+
       if (response?.status === 1) {
-        
+
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }
@@ -130,10 +130,11 @@ const Index: React.FC = () => {
 
   const columns: ColumnsType<User> = [
     {
-      title: "#",
-      dataIndex: "key",
-      key: "key",
-  },
+      title: '#',
+      dataIndex: 'key',
+      key: 'key',
+      render: (_: any, __: any, index: number) => index + 1,
+    },
     // {
     //   title: <Checkbox />,
     //   key: 'select',
@@ -148,10 +149,10 @@ const Index: React.FC = () => {
         <div className="flex items-center gap-4">
           {/* <p><StarOutlined /></p> */}
           <img
-  src={record.userImage || '/path-to-default-image.jpg'}
-  alt="User Avatar"
-  className="w-10 h-10 rounded-md"
-/>
+            src={record.userImage || 'https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg'}
+            alt="User Avatar"
+            className="w-9 h-9 rounded-md"
+          />
           <div className="flex flex-col">
             <span className="font-semibold">{text}</span>
             <span className="text-gray-500">{record.role}</span>
@@ -198,7 +199,7 @@ const Index: React.FC = () => {
           <Switch
             // className={twMerge('bg-red-500', value ? 'ant-switch-checked' : '')}
             className='bg-red-600'
-            checked={value===1}
+            checked={value === 1}
           />
         </Popconfirm>
       ),

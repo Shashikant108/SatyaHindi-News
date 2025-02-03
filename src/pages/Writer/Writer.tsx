@@ -154,28 +154,30 @@ export default function Writer() {
     return (
         <div className="bg-gray-100 ">
             <h1 className="text-lg font-bold mb-4">Writers</h1>
+            <div className="bg-white p-5 rounded-md shadow-md">
 
-            {/* Search & Add Button */}
-            <div className="flex justify-between items-center mb-4">
-                <Input
-                    placeholder="Search here"
-                    className="w-full lg:w-1/4 rounded-md"
-                    prefix={<SearchOutlined />}
-                    onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+                {/* Search & Add Button */}
+                <div className="flex justify-between items-center mb-4">
+                    <Input
+                        placeholder="Search here"
+                        className="w-full lg:w-1/4 rounded-md"
+                        prefix={<SearchOutlined />}
+                        onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+                    />
+                    <button className="btn" onClick={handleAddNew}>
+                        <PlusOutlined />
+                        Add
+                    </button>
+                </div>
+
+                {/* Writers Table */}
+                <Table
+                    className="border rounded-md"
+                    columns={columns}
+                    dataSource={data.filter((item) => item.name?.toLowerCase().includes(searchTerm.toLowerCase()))}
+                    pagination={{ pageSize: 5 }}
                 />
-                <button className="btn" onClick={handleAddNew}>
-                    <PlusOutlined />
-                    Add
-                </button>
             </div>
-
-            {/* Writers Table */}
-            <Table
-                className="border rounded-md"
-                columns={columns}
-                dataSource={data.filter((item) => item.name?.toLowerCase().includes(searchTerm.toLowerCase()))}
-                pagination={{ pageSize: 5 }}
-            />
 
             {/* Writer Drawer */}
             <Drawer width="70%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false} destroyOnClose>

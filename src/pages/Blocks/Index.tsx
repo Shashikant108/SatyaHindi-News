@@ -85,7 +85,7 @@ const Index: React.FC = () => {
       });
 
       if (response?.status === 1) {
-
+        fetchBlocks();
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }

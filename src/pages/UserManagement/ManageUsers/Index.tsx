@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import featuredFetch from '../../../utils/featured-fetch'
 import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined, ReloadOutlined, EllipsisOutlined, } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined,  EllipsisOutlined, } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
@@ -272,15 +272,15 @@ const Index: React.FC = () => {
   return (
     <div className="bg-#F9F9FC">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-lg font-bold">User <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">123</span></h1>
+        <h1 className="text-lg font-bold">User</h1>
         <div className="flex items-center gap-2">
           {/* Refresh Button */}
-          <button className="p-2 bg-white rounded hover:bg-gray-200">
+          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
             <ReloadOutlined />
-          </button>
+          </button> */}
 
           {/* Collapse Button */}
-          <button className="p-2 bg-white rounded hover:bg-gray-200">
+          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
             <span role="img" aria-label="collapse" className="anticon">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -294,7 +294,7 @@ const Index: React.FC = () => {
                 />
               </svg>
             </span>
-          </button>
+          </button> */}
         </div>
       </div>
 

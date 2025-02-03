@@ -1,123 +1,164 @@
-import React, { useState } from 'react';
-import { Form, Input, Button, Table, Checkbox } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Form, Input, Table, Checkbox, message } from 'antd';
+import featuredFetch from '../../../utils/featured-fetch';
+import { ApiResult } from '../../../utils/api-common';
+
+interface ModuleData {
+  moduleId: string;
+  moduleName: string;
+  children?: ModuleData[];
+}
 
 interface AddRoleProps {
   onSubmit: (values: { name: string; modules: string[] }) => void;
-  editingRole?: { name: string; modules: string[] };
+  editData?: {
+    roleId: number; // Added roleId for updating the role
+    roleFullName: string;
+    modules: string[];
+  } | null;
 }
 
-const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole }) => {
+const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData }) => {
+  const [form] = Form.useForm();
   const [selectedModules, setSelectedModules] = useState<{ [key: string]: boolean }>({});
+  const [modulesData, setModulesData] = useState<ModuleData[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch modules on mount
+  useEffect(() => {
+    fetchModules();
+  }, []);
+
+  // Set form values and selected modules when editData is available
+  useEffect(() => {
+    if (editData) {
+      form.setFieldsValue({
+        name: editData.roleFullName,
+      });
+
+      // Safely handle undefined modules
+      const initialSelectedModules = (editData.modules || []).reduce(
+        (acc, moduleId) => {
+          acc[moduleId] = true;
+          return acc;
+        },
+        {} as { [key: string]: boolean }
+      );
+
+      setSelectedModules(initialSelectedModules);
+    }
+  }, [editData, form]);
+
+  const fetchModules = async () => {
+    setLoading(true);
+    try {
+      const response = await featuredFetch<ApiResult<ModuleData[]> | null>({
+        input: 'modules/parentChild/list',
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+        },
+      });
+
+      if (response?.status === 1) {
+        setModulesData(response.payload || []);
+      } else {
+        message.error(response?.message || 'Failed to fetch modules.');
+      }
+    } catch (error) {
+      message.error('Failed to fetch modules. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleCheckboxChange = (key: string, checked: boolean, childrenKeys?: string[]) => {
     setSelectedModules((prev) => {
       const updatedModules = { ...prev, [key]: checked };
-
-      // If the module has children, toggle their selection as well
-      if (childrenKeys && childrenKeys.length > 0) {
+      if (childrenKeys?.length) {
         childrenKeys.forEach((childKey) => {
           updatedModules[childKey] = checked;
         });
       }
-
       return updatedModules;
     });
+  };
+
+  const handleSubmit = async (values: { name: string }) => {
+    const selectedModuleIds = Object.keys(selectedModules).filter((key) => selectedModules[key]);
+    const payload = {
+      roleFullName: values.name,
+      parent: 0,
+      roleName: 'copy Editor Pro',
+      moduleId: selectedModuleIds.map(Number),
+    };
+
+    try {
+      const response = await featuredFetch<ApiResult<any> | null>({
+        input: `role/update/${editData?.roleId}`, // Added '/' to ensure correct endpoint formatting
+        init: {
+          method: 'PUT',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+          body: JSON.stringify(payload),
+        },
+      });
+
+      if (response?.status === 1) {
+        message.success('Role updated successfully.');
+        onSubmit({ name: values.name, modules: selectedModuleIds });
+      } else {
+        message.error(response?.message || 'Failed to update role.');
+      }
+    } catch (error) {
+      message.error('Failed to update role. Please try again.');
+    }
   };
 
   const columns = [
     {
       title: 'Module',
-      dataIndex: 'name',
-      key: 'name',
-      render: (_: any, record: any) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}  className='font-semibold text-grey-500'>
+      dataIndex: 'moduleName',
+      key: 'moduleId',
+      render: (_: any, record: ModuleData) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="font-semibold text-grey-500">
           <Checkbox
-            checked={selectedModules[record.key] || false}
+            checked={selectedModules[record.moduleId] || false}
             onChange={(e) =>
               handleCheckboxChange(
-                record.key,
+                record.moduleId,
                 e.target.checked,
-                record.children?.map((child: any) => child.key)
+                record.children?.map((child) => child.moduleId)
               )
             }
           />
-          <span>{record.name}</span>
+          <span>{record.moduleName}</span>
         </div>
       ),
     },
   ];
 
-  // Sample data for the table
-  const data = [
-    {
-      key: '1',
-      name: 'Website Content',
-      children: [
-        {
-          key: '1-1',
-          name: 'Dashboard',
-        },
-        {
-          key: '1-2',
-          name: 'Roles',
-        },
-        {
-          key: '1-3',
-          name: 'Pages',
-        },
-      ],
-    },
-    {
-      key: '2',
-      name: 'User Management',
-      children: [
-        {
-          key: '2-1',
-          name: 'Add User',
-        },
-        {
-          key: '2-2',
-          name: 'Manage Users',
-        },
-      ],
-    },
-  ];
-
   return (
     <div>
-      <Form
-        onFinish={() =>
-          onSubmit({
-            name: editingRole?.name || '',
-            modules: Object.keys(selectedModules).filter((key) => selectedModules[key]),
-          })
-        }
-        initialValues={{
-          name: editingRole?.name || '',
-          modules: editingRole?.modules || [],
-        }}
-        layout="vertical"
-      >
-        {/* Role Name Input */}
+      <Form form={form} onFinish={handleSubmit} layout="vertical">
         <Form.Item
           name="name"
           label="Role Name"
-           className='font-semibold text-grey-500'
+          className="font-semibold text-grey-500"
           rules={[{ required: true, message: 'Please input a role name!' }]}
         >
-          <Input placeholder="Enter role name " className='font-normal' />
+          <Input placeholder="Enter role name" className="font-normal" />
         </Form.Item>
 
-        {/* Permissions Table */}
-        <Table
-          columns={columns}
-          dataSource={data}
-          pagination={false}
-          bordered
-          rowKey="key"
-        />
+        <Table columns={columns} dataSource={modulesData} pagination={false} bordered rowKey="moduleId" loading={loading} />
 
-        {/* Submit and Cancel Buttons */}
         <div className="flex justify-end gap-2 mt-4">
           <button
             type="submit"
@@ -125,9 +166,9 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole }) => {
           >
             Save
           </button>
-          <Button className="h-10 font-semibold" onClick={() => console.log('Cancel')} >
+          {/* <Button className="h-10 font-semibold" onClick={() => console.log('Cancel')}>
             Cancel
-          </Button>
+          </Button> */}
         </div>
       </Form>
     </div>

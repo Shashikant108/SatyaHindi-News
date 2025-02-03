@@ -17,7 +17,6 @@ import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  ReloadOutlined,
   EllipsisOutlined,
   TagOutlined,
 } from '@ant-design/icons';
@@ -64,6 +63,7 @@ const Page: React.FC = () => {
           },
         },
       });
+      console.log("response",response)
 
       if (response && response.status === 1) {
         const fetchedData:any = response.payload.map((item: any) => ({
@@ -102,7 +102,7 @@ const Page: React.FC = () => {
       });
 
       if (response?.status === 1) {
-          window.Location
+        fetchPages();
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }
@@ -203,14 +203,14 @@ const Page: React.FC = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
           Page{' '}
-          <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">
+          {/* <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">
             {rolesList.length}
-          </span>
+          </span> */}
         </h1>
         <div className="flex items-center gap-2">
-          <button className="p-2 bg-white rounded hover:bg-gray-200">
+          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
             <ReloadOutlined />
-          </button>
+          </button> */}
         </div>
       </div>
 

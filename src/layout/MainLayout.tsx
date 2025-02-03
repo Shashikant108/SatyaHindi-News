@@ -352,6 +352,96 @@
 
 
 
+// import { useState, useEffect } from "react";
+// import { Outlet, Link } from "react-router-dom";
+// import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+// import { Button, Drawer, Layout } from "antd";
+// import { FaHome } from "react-icons/fa";
+// import "./MainLayout.css";
+
+// import Profile from "../components/Profile";
+// import Sidebar from "./Sidebar";
+// import { Footer } from "antd/es/layout/layout";
+
+// const { Header, Content } = Layout;
+
+// const MainLayout = () => {
+//   const [collapsed, setCollapsed] = useState(false);
+//   const [drawerVisible, setDrawerVisible] = useState(false);
+//   const [isMobile, setIsMobile] = useState(false);
+
+//   useEffect(() => {
+//     const handleResize = () => {
+//       setIsMobile(window.innerWidth <= 800);
+//     };
+
+//     handleResize();
+//     window.addEventListener("resize", handleResize);
+
+//     return () => {
+//       window.removeEventListener("resize", handleResize);
+//     };
+//   }, []);
+
+//   return (
+//     <Layout className="w-full h-screen bg-[#F0F5F9]">
+//       {isMobile ? (
+//         <Drawer
+//           placement="left"
+//           closable={false}
+//           onClose={() => setDrawerVisible(false)}
+//           open={drawerVisible}
+//           width={290}
+//           className="bg-white rounded-xl container"
+//           bodyStyle={{ padding: 0 }}
+//         >
+//           <Button
+//             type="text"
+//             onClick={() => setDrawerVisible(false)}
+//             icon={<MenuFoldOutlined />}
+//           />
+//           <Sidebar collapsed={false} />
+//         </Drawer>
+//       ) : (
+//         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+//       )}
+
+//       <Layout className="bg-gray-100">
+//         <Header className="p-0 bg-white sticky top-0 z-10">
+//           <div className="flex items-center justify-between pr-5">
+//             <div className="flex justify-center items-center gap-4">
+//               <Button
+//                 type="text"
+//                 icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+//                 onClick={() => {
+//                   if (isMobile) {
+//                     setDrawerVisible(true);
+//                   } else {
+//                     setCollapsed(!collapsed);
+//                   }
+//                 }}
+//               />
+//               <Link to="/" className="hover:text-red-500">
+//                 <FaHome size={20} />
+//               </Link>
+//             </div>
+//             <Profile />
+//           </div>
+//         </Header>
+//         <Content className=" relative content-scrollable overflow-auto p-5">
+//           <Outlet />
+//           <Footer className="absolute bottom-0 left-0 right-0 bg-white p-3 text-center  font-semibold text-red-600">
+//           © {new Date().getFullYear()} - Camword Private Limited
+//           </Footer>
+//         </Content>
+//       </Layout>
+//     </Layout>
+//   );
+// };
+
+// export default MainLayout;
+
+
 import { useState, useEffect } from "react";
 import { Outlet, Link } from "react-router-dom";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
@@ -361,6 +451,7 @@ import "./MainLayout.css";
 
 import Profile from "../components/Profile";
 import Sidebar from "./Sidebar";
+import { Footer } from "antd/es/layout/layout";
 
 const { Header, Content } = Layout;
 
@@ -405,7 +496,7 @@ const MainLayout = () => {
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       )}
 
-      <Layout className="bg-gray-100">
+      <Layout className="bg-gray-100 flex flex-col h-screen">
         <Header className="p-0 bg-white sticky top-0 z-10">
           <div className="flex items-center justify-between pr-5">
             <div className="flex justify-center items-center gap-4">
@@ -427,9 +518,16 @@ const MainLayout = () => {
             <Profile />
           </div>
         </Header>
-        <Content className="content-scrollable overflow-auto p-5">
+
+        {/* Make Content scrollable and push footer to bottom */}
+        <Content className="flex-1 overflow-auto p-5">
           <Outlet />
         </Content>
+
+        {/* Fixed Footer */}
+        <Footer className="bg-white p-3 text-center font-semibold text-red-600">
+          © {new Date().getFullYear()} - Camword Private Limited
+        </Footer>
       </Layout>
     </Layout>
   );

@@ -184,10 +184,6 @@
 }
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-custom>.ant-steps-item-container>.ant-steps-item-icon>.ant-steps-icon {
-  font-size: 15px !important;
-
-}
 
 
 
@@ -206,9 +202,5 @@
 
 
 
-
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-process.ant-steps-item-custom .ant-steps-item-icon>.ant-steps-icon {
-  color: red;
-}
 
 

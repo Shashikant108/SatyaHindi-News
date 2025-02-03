@@ -10,12 +10,19 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 import { GoDotFill } from "react-icons/go";
-import { GiNewspaper } from "react-icons/gi";
-import { MdOutlineSupportAgent, MdOutlineVideoLibrary } from "react-icons/md";
-import { TbReportSearch } from "react-icons/tb";
+import { GiNewspaper, GiVote } from "react-icons/gi";
+import { MdInsights, MdManageHistory, MdOutlineCategory, MdOutlinePages, MdOutlineSubscriptions, MdOutlineSupportAgent, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineWebhook } from "react-icons/md";
+import { TbReportSearch, TbSitemap } from "react-icons/tb";
 import { FaIndianRupeeSign } from "react-icons/fa6";
-import { LuReceiptIndianRupee } from "react-icons/lu";
-import { SiWebex, SiWebmoney } from "react-icons/si";
+import { LuReceiptIndianRupee, LuTags } from "react-icons/lu";
+import { SiCodeblocks, SiWebex,  } from "react-icons/si";
+import { LiaSitemapSolid } from "react-icons/lia";
+import { RiArticleFill } from "react-icons/ri";
+import { FaRegImages, FaRegNewspaper } from "react-icons/fa";
+import { IoDocumentsOutline, IoPricetagsOutline } from "react-icons/io5";
+import { TfiWrite } from "react-icons/tfi";
+import { GrScheduleNew, GrUserManager } from "react-icons/gr";
+import { BiBookContent } from "react-icons/bi";
 
 const { Sider } = Layout;
 
@@ -33,13 +40,16 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               icon: <DashboardOutlined />,
               children: [
                 {
-                  key: "site-traffic", label: <Link to="/dashboard/site-traffic">Site Traffic</Link>, icon: <GoDotFill />
+                  key: "site-traffic", label: <Link to="/dashboard/site-traffic">Site Traffic</Link>, icon: <LiaSitemapSolid />
+
                 },
                 {
-                  key: "article-performance", label: <Link to="/dashboard/article-performance">Article Performance</Link>, icon: <GoDotFill />
+                  key: "article-performance", label: <Link to="/dashboard/article-performance">Article Performance</Link>, icon: <RiArticleFill />
+
                 },
                 {
-                  key: "audience-insights", label: <Link to="/dashboard/audience-insights">Audience Insights</Link>, icon: <GoDotFill />
+                  key: "audience-insights", label: <Link to="/dashboard/audience-insights">Audience Insights</Link>, icon: <MdInsights />
+
                 },
               ],
             },
@@ -74,19 +84,25 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
             {
               key: "editorial",
               label: "Editorial",
-              icon: <GiNewspaper />,
+              icon: <FaRegNewspaper />
+              ,
               children: [
                 {
-                  key: "news-articles", label: <Link to="/editorial/articles-news">News & Articles</Link>, icon: <GoDotFill />
+                  key: "news-articles", label: <Link to="/editorial/articles-news">News & Articles</Link>, icon: <GiNewspaper />
+
                 },
                 {
-                  key: "categories", label: <Link to="/editorial/category">Categories</Link>, icon: <GoDotFill />
+                  key: "categories", label: <Link to="/editorial/category">Categories</Link>, icon: <MdOutlineCategory />
+
                 },
                 {
-                  key: "tags", label: <Link to="/editorial/tags">Tags</Link>, icon: <GoDotFill />
+                  key: "tags", label: <Link to="/editorial/tags">Tags</Link>, icon: <IoPricetagsOutline />
+
                 },
                 {
-                  key: "writers", label: <Link to="/editorial/writers">Writers</Link>, icon: <GoDotFill />
+                  key: "writers", label: <Link to="/editorial/writers">Writers</Link>, icon: <TfiWrite />
+
+
                 },
     
               ]
@@ -97,12 +113,18 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               label: "Webmaster",
               icon: <SiWebex />,
               children: [
-                { key: "pages", label: <Link to="/webmaster/pages">Pages</Link>, icon: <GoDotFill /> },
-                { key: "blocks", label: <Link to="/webmaster/blocks">Blocks</Link>, icon: <GoDotFill /> },
-                { key: "manage-stories", label: <Link to="/newsroom/manage-stories">Manage Stories</Link>, icon: <GoDotFill /> },
-                { key: "schedule-posts", label: <Link to="/newsroom/schedule-posts">Schedule Posts</Link>, icon: <GoDotFill /> },
-                { key: "static-content", label: <Link to="/newsroom/static-content">Static Content</Link>, icon: <GoDotFill /> },
-                { key: "election", label: <Link to="/webmaster/election">Election</Link>, icon: <GoDotFill /> },
+                { key: "pages", label: <Link to="/webmaster/pages">Pages</Link>, icon: <MdOutlinePages />
+                },
+                { key: "blocks", label: <Link to="/webmaster/blocks">Blocks</Link>, icon: <SiCodeblocks />
+                },
+                { key: "manage-stories", label: <Link to="/newsroom/manage-stories">Manage Stories</Link>, icon: <MdManageHistory />
+                },
+                { key: "schedule-posts", label: <Link to="/newsroom/schedule-posts">Schedule Posts</Link>, icon: <GrScheduleNew />
+                },
+                { key: "static-content", label: <Link to="/newsroom/static-content">Static Content</Link>, icon: <BiBookContent />
+                },
+                { key: "election", label: <Link to="/webmaster/election">Election</Link>, icon: <GiVote />
+                },
               ],
             },
     
@@ -118,9 +140,12 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               label: "Media",
               icon: <MdOutlineVideoLibrary />,
               children: [
-                { key: "images", label: <Link to="/library/images">Images</Link>, icon: <GoDotFill /> },
-                { key: "videos", label: <Link to="/library/videos">Videos</Link>, icon: <GoDotFill /> },
-                { key: "documents", label: <Link to="/library/documents">Documents</Link>, icon: <GoDotFill /> },
+                { key: "images", label: <Link to="/library/images">Images</Link>, icon: <FaRegImages />
+                },
+                { key: "videos", label: <Link to="/library/videos">Videos</Link>, icon: <MdOutlineVideoSettings />
+                },
+                { key: "documents", label: <Link to="/library/documents">Documents</Link>, icon: <IoDocumentsOutline />
+                },
               ],
             },
           ],
@@ -139,8 +164,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
                 </Tooltip>  
               ),          icon: <GlobalOutlined />,
               children: [
-                { key: "metatags", label: <Link to="/performance/metatags">Metatags</Link>, icon: <GoDotFill /> },
-                { key: "sitemap", label: <Link to="/performance/sitemap">Sitemap</Link>, icon: <GoDotFill /> },
+                { key: "metatags", label: <Link to="/performance/metatags">Metatags</Link>, icon: <LuTags />
+                },
+                { key: "sitemap", label: <Link to="/performance/sitemap">Sitemap</Link>, icon: <TbSitemap />
+                },
               ],
             },
             {
@@ -148,7 +175,8 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               label: "Newsletter",
               icon: <MailOutlined />,
               children: [
-                { key: "subscribers", label: <Link to="/performance/newsletter-subscribers">Subscribers</Link>, icon: <GoDotFill /> },
+                { key: "subscribers", label: <Link to="/performance/newsletter-subscribers">Subscribers</Link>, icon: <MdOutlineSubscriptions />
+                },
                 { key: "create-newsletter", label: <Link to="/performance/create-newsletter">Create Newsletter</Link>, icon: <GoDotFill /> },
                 { key: "manage-newsletter", label: <Link to="/performance/manage-newsletter">Manage Newsletter</Link>, icon: <GoDotFill /> },
                 { key: "send-newsletter", label: <Link to="/performance/send-newsletter">Send Newsletter</Link>, icon: <GoDotFill /> },
@@ -157,7 +185,8 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
             {
               key: "webinar",
               label: "Webinar",
-              icon: <SiWebmoney />,
+              icon: <MdOutlineWebhook />
+              ,
               children: [
                 { key: "webinar-subscribers", label: <Link to="/performance/webinar-subscribers">Subscribers</Link>, icon: <GoDotFill /> },
                 { key: "create-webinar", label: <Link to="/performance/create-webinar">Create Webinar</Link>, icon: <GoDotFill /> },
@@ -208,7 +237,8 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               label: "User Management",
               icon: <UsergroupAddOutlined />,
               children: [
-                { key: "users", label: <Link to="/settings/user-management/users">Users</Link>, icon: <GoDotFill /> },
+                { key: "users", label: <Link to="/settings/user-management/users">Users</Link>, icon: <GrUserManager />
+                },
                 { key: "roles", label: <Link to="/settings/user-management/roles">Roles</Link>, icon: <GoDotFill /> },
                 { key: "modules", label: <Link to="/settings/user-management/modules">Modules</Link>, icon: <GoDotFill /> },
               ],

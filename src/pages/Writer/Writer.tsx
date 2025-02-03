@@ -90,9 +90,36 @@ export default function Writer() {
         handleDrawerClose();
     };
 
+    const handleNext = async () => {
+        try {
+            await form.validateFields(); // Ensures required fields are filled
+            setCurrentStep((prevStep) => prevStep + 1);
+        } catch (error) {
+            console.error("Validation failed:", error);
+        }
+    };
+
     const columns: ColumnsType<Writer> = [
         { title: "#", dataIndex: "key", key: "key", width: 50 },
-        { title: "Name", dataIndex: "name", key: "name", width: 200 },
+        // { title: "Name", dataIndex: "name", key: "name", width: 200 },
+
+        {
+            title: "Name",
+            dataIndex: "name",
+            key: "name",
+            width: 250,
+            render: (text, record) => (
+                <div className="flex items-center gap-3">
+                    <img
+                        src={record.picture || 'https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg'}
+                        alt="User Avatar"
+                        className="w-9 h-9 rounded-md"
+                    />
+                    <span>{text}</span>
+                </div>
+            ),
+        },
+
         { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 250 },
         {
             title: "Status",
@@ -146,18 +173,18 @@ export default function Writer() {
             <Table
                 className="border rounded-md"
                 columns={columns}
-                dataSource={data.filter((item) => item.name.toLowerCase().includes(searchTerm))}
+                dataSource={data.filter((item) => item.name?.toLowerCase().includes(searchTerm.toLowerCase()))}
                 pagination={{ pageSize: 5 }}
             />
 
             {/* Writer Drawer */}
-            <Drawer width="83%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false} destroyOnClose>
+            <Drawer width="70%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false} destroyOnClose>
                 <div className="flex">
                     {/* Left Sidebar - Steps */}
                     <div className="w-1/4 p-4 border-r">
                         <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
                             {steps.map((step, index) => (
-                                <Steps.Step key={index} title={step.title} icon={step.icon} />
+                                <Steps.Step key={index} title={step.title} icon={step.icon} className="border-b border-red-200 mt-3   " />
                             ))}
                         </Steps>
                     </div>
@@ -172,48 +199,66 @@ export default function Writer() {
                         >
                             {/* Step 1: Basic Info */}
                             {currentStep === 0 && (
-                                <div className="grid grid-cols-2  gap-4">
-                                    <Form.Item label=" Name In Hindi" name="hindiName" rules={[{ required: true, message: "Please enter the Hindi name" }]}>
-                                        <Input placeholder="Enter here" />
-                                    </Form.Item>
-                                    <Form.Item label="Name In English" name="name" rules={[{ required: true, message: "Please enter the English name" }]}>
-                                        <Input placeholder="Enter here" />
-                                    </Form.Item>
-                                    <Form.Item label="News Items" name="newsItems" rules={[{ required: true, message: "Please enter the news items" }]}>
-                                        <Input placeholder="Enter here" />
-                                    </Form.Item>
-                                    <Form.Item label="Status" name="status">
-                                        <Select defaultValue="Active" className="w-full">
-                                            <Select.Option value="Active">Active</Select.Option>
-                                            <Select.Option value="Inactive">Inactive</Select.Option>
-                                        </Select>
-                                    </Form.Item>
+                                <div className="">
+                                    <div className="flex gap-6">
 
-                                    <Form.Item className="w-full border flex items-center justify-center h-48">
-                                        <input
-                                            type="file"
-                                            id="category-image"
-                                            accept="image/*"
-                                            style={{ display: "none" }}
-                                            onChange={handleFileChange}
-                                        />
-                                        <label
-                                            htmlFor="category-image"
-                                            className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                                        >
-                                            <PlusOutlined />
-                                            {file ? (
-                                                <span className="text-red-600">File Uploaded: {file.name}</span>
-                                            ) : (
-                                                "Add Writer Image (Optional)"
-                                            )}
-                                        </label>
-                                    </Form.Item>
-                                    <Form.Item className="w-full h-full">
+
+                                        <Form.Item label=" Name In Hindi" name="hindiName" rules={[{ required: true, message: "Please enter the Hindi name" }]}>
+                                            <div className="flex gap-2">
+
+                                                <Input placeholder="First name" />
+                                                <Input placeholder="Last name" />
+                                            </div>
+                                        </Form.Item>
+                                        <Form.Item label="Name In English" name="name" rules={[{ required: true, message: "Please enter the English name" }]}>
+                                            <div className="flex gap-2">
+
+                                                <Input placeholder="First name" />
+                                                <Input placeholder="Last name" />
+                                            </div>
+                                        </Form.Item>
+                                    </div>
+
+                                    <div className="flex gap-6 ">
+
+
+                                        <div className=" w-1/2">
+
+                                            <Form.Item label="News Items" name="newsItems" rules={[{ required: true, message: "Please enter the news items" }]}>
+                                                <Input placeholder="Enter here" />
+                                            </Form.Item>
+                                            <Form.Item label="Status" name="status" valuePropName="checked">
+                                                <Switch defaultChecked />
+                                            </Form.Item>
+                                        </div>
+                                        <Form.Item className="w-1/2 border flex items-center justify-center ">
+                                            <input
+                                                type="file"
+                                                id="category-image"
+                                                accept="image/*"
+                                                style={{ display: "none" }}
+                                                onChange={handleFileChange}
+                                            />
+                                            <label
+                                                htmlFor="category-image"
+                                                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                                            >
+                                                <PlusOutlined />
+                                                {file ? (
+                                                    <span className="text-red-600">File Uploaded: {file.name}</span>
+                                                ) : (
+                                                    "Add  Image (Optional)"
+                                                )}
+                                            </label>
+                                        </Form.Item>
+                                    </div>
+
+                                    <Form.Item label="Description" className="w-full h-[200px]">
+
                                         <ReactQuill
                                             theme="snow"
                                             placeholder="Enter text ..."
-                                            className="h-[126px]"
+                                            className="h-[130px] w-full"
                                         />
                                     </Form.Item>
                                 </div>
@@ -286,27 +331,27 @@ export default function Writer() {
                             )}
 
                             {/* Navigation Buttons */}
-                            <div className="flex justify-between mt-6">
+                            <div className="flex gap-5">
                                 {currentStep > 0 && (
-                                    <button className="btn2" onClick={() => setCurrentStep(currentStep - 1)}>Previous</button>
+                                    <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
+                                        Previous
+                                    </button>
                                 )}
                                 {currentStep < steps.length - 1 ? (
-                                    <button className="btn" onClick={() => setCurrentStep(currentStep + 1)}>Next</button>
+                                    <button className="btn" type="button" onClick={handleNext}>
+                                        Next
+                                    </button>
                                 ) : (
-                                    <button className="btn">Save </button>
+                                    <button className="btn" type="submit">
+                                        Save
+                                    </button>
                                 )}
                             </div>
+
                         </Form>
                     </div>
                 </div>
             </Drawer>
-
-
-
-
-
-
-
 
         </div>
     );

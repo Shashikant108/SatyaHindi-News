@@ -29,15 +29,15 @@ import ResetPassword from "../pages/auth/ResetPassword";
 const router = createBrowserRouter([
 
     {
-        path: "/login",
+        path: "/account/login",
         element: <Login />
     },
     {
-        path: "/forgotpassword",
+        path: "/account/forgot-password",
         element: <ForgotPassword />
     },
     {
-        path: "/resetpassword",
+        path: "/account/reset-password",
         element: <ResetPassword/>
     },
 

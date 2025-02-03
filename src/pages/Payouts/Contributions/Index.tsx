@@ -108,8 +108,10 @@ const Index: React.FC = () => {
     ];
 
     return (
-        <div className="p-5 bg-white rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold text-gray-700 mb-5">Contributors</h2>
+        <div>
+        <h2 className="text-xl font-semibold text-gray-700 mb-5">Contributors</h2>
+        <div className="p-5 bg-white rounded-lg shadow-sm">
+            {/* <h2 className="text-xl font-semibold text-gray-700 mb-5">Contributors</h2> */}
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <div>
                     <Space>
@@ -134,6 +136,7 @@ const Index: React.FC = () => {
                 pagination={{ pageSize: 4 }}
                 loading={loading}
             />
+        </div>
         </div>
     );
 };

@@ -61,6 +61,12 @@ const DeleteRequest: React.FC = () => {
 
 
   const columns: ColumnsType<Module> = [
+    {
+      title: 'S.No.',
+      dataIndex: 'key',
+      key: 'key',
+      render: (_: any, __: any, index: number) => index + 1,
+    },
     { title: <span className="font-semibold text-grey-500 ">Module Name</span>, dataIndex: 'moduleName', key: 'moduleName' },
     { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'entryDate', key: 'entryDate' },
   ];
@@ -70,7 +76,7 @@ const DeleteRequest: React.FC = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
           Module{' '}
-          <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{module.length}</span>
+          {/* <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{module.length}</span> */}
         </h1>
       </div>
       <div className="bg-white rounded-md">

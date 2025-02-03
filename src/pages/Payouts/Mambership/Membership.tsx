@@ -1,5 +1,5 @@
 import React from "react";
-import { Table, Card, Select, DatePicker, Input, Tag, Space } from "antd";
+import { Table, Select, DatePicker, Input, Tag, Space } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
@@ -189,8 +189,9 @@ const columns: ColumnsType<Member> = [
 
 const Membership: React.FC = () => {
     return (
-        <Card title="Membership List" style={{ margin: 0 }}>
-            {/* Filters */}
+        <div>
+            <h2 className="text-xl font-semibold text-gray-700 mb-5">Membership List</h2>
+        <div className="p-5 bg-white rounded-lg shadow-sm">
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <Space>
                     <Input
@@ -235,7 +236,8 @@ const Membership: React.FC = () => {
 
             {/* Table */}
             <Table columns={columns} dataSource={members} pagination={{ pageSize: 5 }} />
-        </Card>
+        </div>
+        </div>
     );
 };
 

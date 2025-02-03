@@ -6,7 +6,6 @@ import {
   DeleteOutlined,
   PlusOutlined,
   SearchOutlined,
-  ReloadOutlined,
   EllipsisOutlined,
   FolderViewOutlined,
 } from '@ant-design/icons';
@@ -17,10 +16,10 @@ import featuredFetch from '../../../utils/featured-fetch';
 
 
 interface Role {
-  roleId: number;
-  roleName: string;
+  roleId: number; // Added roleId for updating the role
   roleFullName: string;
-  trashedOn: number;
+  modules: string[];
+  // trashedOn: number;
 }
 
 interface ApiResult<T> {
@@ -38,7 +37,7 @@ const Index: React.FC = () => {
 
   useEffect(() => {
     fetchRoles()
-  },[])
+  }, [])
 
   const fetchRoles = async () => {
     try {
@@ -53,13 +52,13 @@ const Index: React.FC = () => {
           },
         },
       });
-      console.log(response)
+      console.log(response, "response")
       if (response && response.status === 1) {
         const ListRole: any = response.payload.map((role) => ({
           roleFullName: role.roleFullName,
           roleId: role.roleId,
-          roleName: role.roleName,
-          trashedOn: role.trashedOn,
+          // roleName: role.roleName,
+          // trashedOn: role.trashedOn,
         }));
 
         setRoleslist(ListRole);
@@ -73,7 +72,7 @@ const Index: React.FC = () => {
   };
 
   const handleDelete = async (roleId: number) => {
-    try {  
+    try {
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `role/delete/${roleId}`,
         init: {
@@ -87,7 +86,7 @@ const Index: React.FC = () => {
       });
 
       if (response?.status === 1) {
-        
+        fetchRoles();
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }
@@ -119,6 +118,12 @@ const Index: React.FC = () => {
   // };
 
   const columns: ColumnsType<Role> = [
+    {
+      title: 'S.No.',
+      dataIndex: 'key',
+      key: 'key',
+      render: (_: any, __: any, index: number) => index + 1,
+    },
     { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
     { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdAt', key: 'createdAt' },
     {
@@ -135,29 +140,7 @@ const Index: React.FC = () => {
             >
               Edit
             </Menu.Item>
-            {/* <Menu.Item
-              key="delete"
-              icon={<DeleteOutlined />}
-              danger
-              onClick={() => handleDeleteRole(record.id)}
-            >
-              Delete
-            </Menu.Item> */}
-            {/* <Tooltip title="Delete">
-            <Popconfirm
-              title="Are you sure you want to delete this blog?"
-              onConfirm={() => handleDelete(record.id)}
-              okText="Yes"
-              cancelText="No"
-            >
-              <Button
-                type="link"
-                icon={<DeleteOutlined />}
-                style={{ color: '#FF4D4F' }}
-              />
-            </Popconfirm>
-          </Tooltip> */}
-
+        
             <Tooltip title="Delete">
               <Popconfirm
                 title="Are you sure you want to delete this role?"
@@ -203,12 +186,12 @@ const Index: React.FC = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
           Roles{' '}
-          <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{Roleslist.length}</span>
+          {/* <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{Roleslist.length}</span> */}
         </h1>
         <div className="flex items-center gap-2">
-          <button className="p-2 bg-white rounded hover:bg-gray-200">
+          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
             <ReloadOutlined />
-          </button>
+          </button> */}
         </div>
       </div>
       <div className="bg-white rounded-md">
@@ -243,17 +226,21 @@ const Index: React.FC = () => {
           //       ? 'Edit Role'
           //       : 'View Role'
           // }
-          visible={drawerVisible}
-          onClose={() => setDrawerVisible(false)}
           width={720}
+          onClose={() => setDrawerVisible(false)}
+          open={drawerVisible}
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
-          {drawerContent === 'AddRole' && <AddRole onSubmit={() => { }} />}
-          {drawerContent === 'EditRole' && <EditRole onSubmit={() => { }} />}
-          {drawerContent === 'RoleName' && selectedRole && <RoleName />}
-          {/* {drawerContent === 'RoleName' && selectedRole && <RoleName roleId={selectedRole.roleId} />} */}
+          {drawerContent === 'AddRole' ? (
+            <AddRole onSubmit={() => { }} />
+          ) : drawerContent === 'EditRole' ? (
+            <EditRole onSubmit={() => { }} editData={selectedRole} />
+          ) : (
+            selectedRole && <RoleName roleid={selectedRole.roleId} />
+          )}
         </Drawer>
+
       </div>
     </div>
   );

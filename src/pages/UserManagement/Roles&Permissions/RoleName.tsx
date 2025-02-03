@@ -1,3 +1,80 @@
+
+import React, { useEffect, useState } from "react";
+import { Table, message } from "antd";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+
+const RoleName: React.FC<{ roleid: number }> = ({ roleid }) => {
+  // console.log("roleid",roleid)
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchData(roleid);
+  }, [roleid]);
+
+  const fetchData = async (ID:number) => {
+    setLoading(true);
+    try {
+      const response = await featuredFetch<ApiResult<any> | null>({
+        input: 'role/roleId/modules',
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+          body: JSON.stringify({ roleIds: [ID] }),
+        },
+      });
+      console.log("response",response)
+      
+      if (response?.status === 1) {
+        const modules = response?.payload[0]?.modules.map((mod: any, index: number) => ({
+          key: index + 1,
+          module: mod.moduleName,
+        })) || [];
+        setData(modules);
+      } else {
+        message.error(response?.message || "Failed to fetch data.");
+      }
+    } catch (error) {
+      message.error("Failed to fetch data. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const columns = [
+    {
+      title: "#",
+      dataIndex: "key",
+      key: "key",
+    },
+    {
+      title: "Modules",
+      dataIndex: "module",
+      key: "module",
+      render: (text: string) => <span className="font-medium">{text}</span>,
+    },
+  ];
+
+  return (
+    <div className="p-6 bg-white rounded-lg shadow">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-bold">
+          Role Name: <span className="text-red-500">Admin</span>
+        </h2>
+      </div>
+      <Table dataSource={data} columns={columns} pagination={false} loading={loading} className="ant-table-custom" />
+    </div>
+  );
+};
+
+export default RoleName;
+
+
 // import React, { useState, useEffect } from "react";
 // import { Table, Checkbox, Spin, Alert } from "antd";
 // import featuredFetch from "../../../utils/featured-fetch";
@@ -148,107 +225,72 @@
 
 
 // import React, { useState } from "react";
-import { Table } from "antd";
+// import { Table } from "antd";
 
-const RoleName: React.FC = () => {
-  // console.log("roleId",roleId)
-  // const [allowAllModules, setAllowAllModules] = useState(false);
+// const RoleName: React.FC = () => {
+//   // console.log("roleId",roleId)
+//   // const [allowAllModules, setAllowAllModules] = useState(false);
 
-  const data = [
-    { key: "1", module: "Dashboard", subModule: "Dashboard" },
-    { key: "2", module: "Contacts", subModule: "Contacts" },
-    { key: "3", module: "Companies", subModule: "Companies" },
-    { key: "4", module: "Leads", subModule: "Leads" },
-    { key: "5", module: "Deals", subModule: "Deals" },
-    { key: "6", module: "Pipelines", subModule: "Pipelines" },
-    { key: "7", module: "Campaign", subModule: "Campaign" },
-    { key: "8", module: "Projects", subModule: "Projects" },
-    { key: "9", module: "Tasks", subModule: "Tasks" },
-  ];
+//   const data = [
+//     { key: "1", module: "Dashboard", subModule: "Dashboard" },
+//     { key: "2", module: "Contacts", subModule: "Contacts" },
+//     { key: "3", module: "Companies", subModule: "Companies" },
+//     { key: "4", module: "Leads", subModule: "Leads" },
+//     { key: "5", module: "Deals", subModule: "Deals" },
+//     { key: "6", module: "Pipelines", subModule: "Pipelines" },
+//     { key: "7", module: "Campaign", subModule: "Campaign" },
+//     { key: "8", module: "Projects", subModule: "Projects" },
+//     { key: "9", module: "Tasks", subModule: "Tasks" },
+//   ];
 
-  const columns = [
-    // {
-    //   title: <Checkbox />,
-    //   dataIndex: "select",
-    //   render: () => <Checkbox />,
-    //   width: 50,
-    // },
-    {
-      title: '#',
-      dataIndex: 'key',
-      key: 'key',
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    {
-      title: "Modules",
-      dataIndex: "module",
-      key: "module",
-      render: (text: string) => <span className="font-medium">{text}</span>,
-    },
-    // {
-    //   title: "Sub Modules",
-    //   dataIndex: "subModule",
-    //   key: "subModule",
-    //   render: (text: string) => <span className="text-gray-500">{text}</span>,
-    // },
-    // {
-    //   title: "Create",
-    //   dataIndex: "create",
-    //   key: "create",
-    //   render: () => <Checkbox />,
-    //   width: 100,
-    // },
-    // {
-    //   title: "Edit",
-    //   dataIndex: "edit",
-    //   key: "edit",
-    //   render: () => <Checkbox />,
-    //   width: 100,
-    // },
-    // {
-    //   title: "View",
-    //   dataIndex: "view",
-    //   key: "view",
-    //   render: () => <Checkbox />,
-    //   width: 100,
-    // },
-    // {
-    //   title: "Delete",
-    //   dataIndex: "delete",
-    //   key: "delete",
-    //   render: () => <Checkbox />,
-    //   width: 100,
-    // },
-    // {
-    //   title: "Allow All",
-    //   dataIndex: "allowAll",
-    //   key: "allowAll",
-    //   render: () => <Checkbox />,
-    //   width: 100,
-    // },
-  ];
+//   const columns = [
+//     // {
+//     //   title: <Checkbox />,
+//     //   dataIndex: "select",
+//     //   render: () => <Checkbox />,
+//     //   width: 50,
+//     // },
+//     {
+//       title: '#',
+//       dataIndex: 'key',
+//       key: 'key',
+//       render: (_: any, __: any, index: number) => index + 1,
+//     },
+//     {
+//       title: "Modules",
+//       dataIndex: "module",
+//       key: "module",
+//       render: (text: string) => <span className="font-medium">{text}</span>,
+//     },
+//     // {
+//     //   title: "Sub Modules",
+//     //   dataIndex: "subModule",
+//     //   key: "subModule",
+//     //   render: (text: string) => <span className="text-gray-500">{text}</span>,
+ 
+//   ];
 
-  return (
-    <div className="p-6 bg-white rounded-lg shadow">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-bold">
-          Role Name: <span className="text-red-500">Admin</span>
-        </h2>
-        {/* <Checkbox
-          checked={allowAllModules}
-          onChange={(e) => setAllowAllModules(e.target.checked)}
-        >
-          Allow All Modules
-        </Checkbox> */}
-      </div>
-      <Table
-        dataSource={data}
-        columns={columns}
-        pagination={false}
-        className="ant-table-custom"
-      />
-    </div>
-  );
-};
+//   return (
+//     <div className="p-6 bg-white rounded-lg shadow">
+//       <div className="flex items-center justify-between mb-4">
+//         <h2 className="text-lg font-bold">
+//           Role Name: <span className="text-red-500">Admin</span>
+//         </h2>
+//         {/* <Checkbox
+//           checked={allowAllModules}
+//           onChange={(e) => setAllowAllModules(e.target.checked)}
+//         >
+//           Allow All Modules
+//         </Checkbox> */}
+//       </div>
+//       <Table
+//         dataSource={data}
+//         columns={columns}
+//         pagination={false}
+//         className="ant-table-custom"
+//       />
+//     </div>
+//   );
+// };
 
-export default RoleName;
+// export default RoleName;

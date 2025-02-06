@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import featuredFetch from '../../../utils/featured-fetch'
 import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined,  EllipsisOutlined, } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined,  EllipsisOutlined, } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
@@ -44,6 +44,7 @@ const Index: React.FC = () => {
   const [editTagData, setEditTagData] = useState<User | null>(null);
   console.log(editTagData)
   const [datalist, setDatalist] = useState<User[]>([]);
+  
 
 
   useEffect(() => {
@@ -338,9 +339,9 @@ const Index: React.FC = () => {
             <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' />
           </Space>
           <Space className="mb-2">
-            <button className="btn2" >
-              <ColumnWidthOutlined /> Manage Columns
-            </button>
+            {/* <button className="btn2" >
+              {/* <ColumnWidthOutlined /> Manage Columns */}
+            {/* </button> */} 
             <button className="btn2 " >
               <FilterOutlined />Filter
             </button>
@@ -353,11 +354,11 @@ const Index: React.FC = () => {
           // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
           width="50%"
           onClose={() => setOpen(false)}
-          open={open}
+        open={open}
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
-          {drawerContent === 'AddUser' ? <AddUser /> : <EditUser />}
+          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen}/> : <EditUser Editdata={editTagData}/>}
         </Drawer>
       </div>
     </div>

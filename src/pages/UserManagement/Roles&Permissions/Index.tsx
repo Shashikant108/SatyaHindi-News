@@ -19,6 +19,7 @@ interface Role {
   roleId: number; // Added roleId for updating the role
   roleFullName: string;
   modules: string[];
+  createdOn: number;
   // trashedOn: number;
 }
 
@@ -52,13 +53,11 @@ const Index: React.FC = () => {
           },
         },
       });
-      console.log(response, "response")
       if (response && response.status === 1) {
         const ListRole: any = response.payload.map((role) => ({
           roleFullName: role.roleFullName,
           roleId: role.roleId,
-          // roleName: role.roleName,
-          // trashedOn: role.trashedOn,
+          createdOn: new Date(role.createdOn * 1000).toLocaleDateString() || '-',
         }));
 
         setRoleslist(ListRole);
@@ -125,7 +124,7 @@ const Index: React.FC = () => {
       render: (_: any, __: any, index: number) => index + 1,
     },
     { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
-    { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdAt', key: 'createdAt' },
+    { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdOn', key: 'createdOn' },
     {
       title: 'Action',
       key: 'action',
@@ -237,7 +236,7 @@ const Index: React.FC = () => {
           ) : drawerContent === 'EditRole' ? (
             <EditRole onSubmit={() => { }} editData={selectedRole} />
           ) : (
-            selectedRole && <RoleName roleid={selectedRole.roleId} />
+            selectedRole && <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName}/>
           )}
         </Drawer>
 

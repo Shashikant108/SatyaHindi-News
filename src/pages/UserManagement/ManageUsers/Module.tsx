@@ -1,5 +1,7 @@
-import { Table, Checkbox, Form } from "antd";
-import { useState } from "react";
+import { Table, Checkbox, Form, Spin } from "antd";
+import { useState, useEffect } from "react";
+import featuredFetch from "../../../utils/featured-fetch";
+
 
 type Permissions = {
   [key: string]: {
@@ -7,130 +9,166 @@ type Permissions = {
   };
 };
 
-function Module() {
-  const [selectedPermissions, setSelectedPermissions] = useState<Permissions>(
-    {}
-  );
+interface ModuleProps {
+  roleIds: number[];
+  setIsOpen?: (open: boolean) => void; // Optional function prop
+  Userid: number;
+}
 
-  // Handles checkbox change for a specific key and permission
-  const handleCheckboxChange = (key: string, permission: string) => {
-    setSelectedPermissions((prev) => ({
+const Module = ({ roleIds, setIsOpen, Userid }: ModuleProps) => {
+
+  const [selectedPermissions, setSelectedPermissions] = useState<Permissions>({});
+  const [modules, setModules] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  // const [permission, setPermission] = useState()
+  // console.log("permission",permission)
+
+  useEffect(() => {
+    fetchModules(roleIds);
+  }, [roleIds]);
+
+
+
+
+const fetchModules = async (roleIdsInput: { roleids: number[] } | number[] | undefined) => {
+  try {
+      setLoading(true);
+      const roleIds = Array.isArray(roleIdsInput) ? roleIdsInput : roleIdsInput?.roleids;
+
+      if (!Array.isArray(roleIds) || roleIds.length === 0) {
+          setLoading(false);
+          return;
+      }
+
+      // const queryString = roleIds.map((id) => `roleIds[]=${id}`).join("&");
+      const queryString = roleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Userid}`;
+      const response = await featuredFetch<{ status: number; payload: any[] } | null>({
+          input: `user/role/modules?${queryString}`,
+          init: {
+              method: "GET",
+              headers: {
+                  source: "web-admin",
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+              },
+          },
+      });
+
+      if (response && response.status === 1) {
+          const transformModules = response.payload.map((module: any) => ({
+              key: module.moduleId.toString(),
+              name: module.moduleName,
+              permissions: {
+                  View: module.isView,
+                  Add: module.isAdd,
+                  Edit: module.isEdit,
+                  Delete: module.isDelete,
+              },
+              children: module.children ? module.children.map((child: any) => ({
+                  key: child.moduleId.toString(),
+                  name: child.moduleName,
+                  permissions: {
+                      View: child.isView,
+                      Add: child.isAdd,
+                      Edit: child.isEdit,
+                      Delete: child.isDelete,
+                  },
+              })) : [],
+          }));
+
+          setModules(transformModules);
+
+          // Initialize selectedPermissions state
+          const initialPermissions = transformModules.reduce((acc: any, module: any) => {
+              acc[module.key] = { ...module.permissions };
+              if (module.children) {
+                  module.children.forEach((child: any) => {
+                      acc[child.key] = { ...child.permissions };
+                  });
+              }
+              return acc;
+          }, {});
+
+          setSelectedPermissions(initialPermissions);
+      }
+  } catch (error) {
+      console.error("Error fetching modules:", error);
+  } finally {
+      setLoading(false);
+  }
+};
+
+const handleCheckboxChange = (key: string, permission: string) => {
+  setSelectedPermissions((prev:any) => ({
       ...prev,
       [key]: {
-        ...prev[key],
-        [permission]: !prev[key]?.[permission], // Toggle the permission state
+          ...prev[key],
+          [permission]: prev[key]?.[permission] === 1 ? 0 : 1,  // Toggle between 0 and 1
       },
-    }));
-  };
+  }));
+};
+const handleSubmit = () => {
+  const modulesToSave = Object.keys(selectedPermissions).map((key) => {
+      const modulePermissions = selectedPermissions[key];
+      const module = modules.find((m) => m.key === key); // Find the module by key
 
-  // Handles form submission to log the selected permissions
-  const handleSubmit = () => {
-    console.log("Selected Permissions:", selectedPermissions);
-  };
+      return {
+          moduleId: module?.key,
+          aAdd: modulePermissions?.Add || 0,
+          aEdit: modulePermissions?.Edit || 0,
+          aDelete: modulePermissions?.Delete || 0,
+          aView: modulePermissions?.View || 0,
+          aFull: modulePermissions?.Add && modulePermissions?.Edit && modulePermissions?.Delete && modulePermissions?.View ? 1 : 0, // Set aFull to 1 if all permissions are 1
+          priority: module?.priority || 10, // Default to 10 if no priority is set
+      };
+  });
+  localStorage.setItem("modulePermissions", JSON.stringify(modulesToSave));
+  setIsOpen(false)
+  // setPermission(modulesToSave)
 
-  // Define the table columns
+  console.log("Modules to save:", modulesToSave);
+};
+
+
   const columns = [
     {
-      title: "Name",
-      dataIndex: "name",
-      key: "name",
+        title: "Module Name",
+        dataIndex: "name",
+        key: "name",
     },
     {
-      title: "Permission",
-      dataIndex: "permission",
-      key: "permission",
-      render: (_: any, record: any) => (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}  className='font-semibold text-grey-500'>
-          {["Upload", "Download", "Delete", "Update", "Create", "Read"].map(
-            (perm) => (
-              <Checkbox
-                key={perm}
-                onChange={() => handleCheckboxChange(record.key, perm)} // Update specific permission for the record
-                checked={selectedPermissions[record.key]?.[perm] || false} // Check if permission is selected for this key
-              >
-                {perm}
-              </Checkbox>
-            )
-          )}
-        </div>
-      ),
+        title: "Permissions",
+        key: "permissions",
+        render: (_: any, record: any) => (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                {["View", "Add", "Edit", "Delete"].map((perm) => (
+                    <Checkbox
+                        key={perm}
+                        onChange={() => handleCheckboxChange(record.key, perm)}
+                        checked={selectedPermissions[record.key]?.[perm] === 1} 
+                    >
+                        {perm}
+                    </Checkbox>
+                ))}
+            </div>
+        ),
     },
-  ];
-
-  // Sample data to populate the table
-  const data = [
-    {
-      key: "1",
-      name: "Website Content",
-      permission: "",
-      children: [
-        {
-          key: "1-1",
-          name: "Dashboard",
-          permission: "",
-        },
-        {
-          key: "1-2",
-          name: "Roles",
-          permission: "",
-        },
-        {
-          key: "1-3",
-          name: "Pages",
-          permission: "",
-        },
-      ],
-    },
-    {
-      key: "2",
-      name: "User Management",
-      permission: "",
-      children: [
-        {
-          key: "2-1",
-          name: "Add User",
-          permission: "",
-        },
-        {
-          key: "2-2",
-          name: "Manage Users",
-          permission: "",
-        },
-      ],
-    },
-  ];
-
+];
   return (
     <div>
-      <div className="mt-5">
-        <h3 className="text-lg font-bold mb-4">Module Permissions</h3>
-        <Form
-          name="module-permissions"
-          layout="vertical"
-          onFinish={handleSubmit} // Submit the form
-        >
-          <Table
-            columns={columns}
-            dataSource={data}
-            pagination={false}
-            bordered
-          />
-          <div className="flex justify-end gap-2 mt-4">
-            <button
-              // type="primary"
-              // htmlType="submit"
-              className="btn"
-            >
-              Save
-            </button>
-            {/* <Button htmlType="button" className="h-10">
-              Cancel
-            </Button> */}
-          </div>
-        </Form>
-      </div>
+      <h3 className="text-lg font-bold mb-4">Module Permissions</h3>
+      <Form name="module-permissions" layout="vertical" onFinish={handleSubmit}>
+        {loading ? (
+          <Spin />
+        ) : (
+          <Table columns={columns} dataSource={modules} pagination={false} bordered />
+        )}
+        <div className="flex justify-end gap-2 mt-4">
+          <button className="btn">Save</button>
+        </div>
+      </Form>
     </div>
   );
-}
+};
 
 export default Module;

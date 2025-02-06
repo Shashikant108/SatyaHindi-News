@@ -62,7 +62,7 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole }) => {
       roleFullName: values.name,
       parent: 0,
       // roleFullName: values.name,
-      roleName: 'copy Editor Pro',
+      roleName: values.name,
       moduleId: selectedModuleIds.map(Number),
     };
 

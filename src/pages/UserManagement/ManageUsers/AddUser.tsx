@@ -1,13 +1,149 @@
-import React, { useState } from 'react';
-import {  Form, Input, Switch, Upload, Row, Col, Select, Drawer } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Form, Input, Switch, Upload, Row, Col, Select, Drawer, message } from 'antd';
 import { KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
 import Module from './Module';
+import featuredFetch from '../../../utils/featured-fetch';
+import { ApiResult } from '../../../utils/api-common';
 
-const AddUser: React.FC = () => {
+
+interface Role {
+  roleId: string;
+  roleFullName: string;
+}
+
+interface AddUserProps {
+  setOpen: (open: boolean) => void;
+}
+
+interface FormValues {
+  firstName: string;
+  lastName: string;
+  firstNameLng: string;
+  lastNameLng: string;
+  email: string;
+  phone: string;
+  password: string;
+  status: boolean;
+  role: string[];
+  userImage: string;
+  repeatPassword: string;
+}
+
+const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
-  const onFinish = (values: any) => {
-    console.log('Form Values:', values);
+  const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
+  const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
+  const storedData = localStorage.getItem("modulePermissions");
+  const modulePermissions = storedData ? JSON.parse(storedData) : [];
+  const [fileList, setFileList] = useState<any[]>([]);
+  const [image, setImage] = useState<string>('');
+    // const [isopen, setIsOpen] = useState(false);
+
+  const [form] = Form.useForm();
+
+
+
+  useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        const response = await featuredFetch<ApiResult<Role[]> | null>({
+          input: 'role/list',
+          init: {
+            method: 'GET',
+            headers: {
+              source: 'web-admin',
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            },
+          },
+        });
+
+        if (response && response.status === 1) {
+          const ListRole = response.payload.map((role) => ({
+            roleId: role.roleId,
+            roleFullName: role.roleFullName,
+          }));
+          setRolesList(ListRole);
+        } else {
+          console.error('Failed to fetch roles or invalid status');
+        }
+      } catch (error) {
+        console.error('Error fetching roles:', error);
+      }
+    };
+
+    fetchRoles();
+  }, []);
+
+  const onFinish = async (values: FormValues) => {
+
+    const {
+      firstName,
+      lastName,
+      firstNameLng,
+      lastNameLng,
+      email,
+      phone,
+      password,
+      status,
+      role,
+      userImage,
+    } = values;
+
+    const requestData = {
+      userName: email,
+      password: password,
+      firstName: firstName,
+      lastName: lastName,
+      firstNameLng: firstNameLng,
+      lastNameLng: lastNameLng,
+      phone: phone,
+      userStatus: status ? 1 : 0,
+      userImage: image ? image : userImage,
+      roleIds: role,
+      module: modulePermissions.map((module: any) => ({
+        moduleId: parseInt(module.moduleId,10),
+        aAdd: module.aAdd ? 1 : 0,
+        aEdit: module.aEdit ? 1 : 0,
+        aDelete: module.aDelete ? 1 : 0,
+        aView: module.aView ? 1 : 0,
+        aFull: 0,
+        priority: module.priority || 10,
+      })),
+    };
+ 
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: 'user/add',
+        init: {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
+
+
+      if (response && response.status === 1) {
+       
+        message.success('User added successfully!');
+        localStorage.removeItem('modulePermissions')
+        setOpen(false);
+        window.location.reload();
+
+      } else {
+        message.error('Failed to add user');
+      }
+    } catch (error) {
+      message.error('Error while adding user');
+      console.error('Error:', error);
+    }
   };
+
+
+
   const showDrawer = () => {
     setIsDrawerVisible(true);
   };
@@ -15,192 +151,228 @@ const AddUser: React.FC = () => {
   const closeDrawer = () => {
     setIsDrawerVisible(false);
   };
+
+  const handleUpload = async (info: any) => {
+    const { file } = info;
+    const formData = new FormData();
+    formData.append('imageFile', file);
+
+    try {
+      const token = localStorage.getItem('CMS_TOKEN');
+      if (!token) {
+        message.error('User not authenticated. Please log in.');
+        return;
+      }
+
+      const response: any = await featuredFetch({
+        input: 'upload/media/local',
+        init: {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            // source: 'web-admin',
+            
+          },
+          body: formData,
+        },
+      });
+      if (response.status === 1 && response.payload?.length > 0) {
+        const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
+  
+        setImage(uploadedImageUrl);
+        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl }]);
+        form.setFieldsValue({ userImage: uploadedImageUrl });
+  
+        message.success('Image uploaded successfully.');
+      } else {
+        message.error(response.message || 'Failed to upload image.');
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      message.error('Failed to upload the image.');
+    }
+  };
+
+
+
   return (
-
     <Form onFinish={onFinish} layout="vertical">
-
       <Row gutter={16}>
-        <Col span={24}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        {/* <Col span={24}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <Upload.Dragger
               name="file"
               maxCount={1}
-              // beforeUpload={beforeUpload}
               style={{
                 height: '101px',
                 width: '106px',
-                border: "1px dashed #d9d9d9",
-                borderRadius: "4px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: "#fafafa",
+                border: '1px dashed #d9d9d9',
+                borderRadius: '4px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: '#fafafa',
               }}
             >
-              <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c", height: "67px" }} />
+              <PictureOutlined style={{ fontSize: '32px', color: '#8c8c8c', height: '67px' }} />
             </Upload.Dragger>
-
 
             <div>
               <button
-                // type="primary"
-                // icon={<UploadOutlined />}
                 style={{
-                  backgroundColor: "#F3EDFF",
-                  borderColor: "#722ed1",
-                  fontWeight: "bold",
-                  color: "blueviolet"
+                  backgroundColor: '#F3EDFF',
+                  borderColor: '#722ed1',
+                  fontWeight: 'bold',
+                  color: 'blueviolet',
                 }}
                 className=" bg-#F3EDFF px-4 py-2 rounded-md text-slate-500"
               >
                 <UploadOutlined /> Upload File
               </button>
-              <p style={{ marginTop: "8px", color: "black" }}>
-                JPG, GIF or PNG. Max size of 800K
-              </p>
+              <p style={{ marginTop: '8px', color: 'black' }}>JPG, GIF or PNG. Max size of 800K</p>
             </div>
           </div>
+        </Col> */}
+             <Col span={24}>
+          <Upload
+            name="file"
+            customRequest={({ file }) => handleUpload({ file })}
+            fileList={fileList}
+            onRemove={() => {
+              setImage('');
+              setFileList([]);
+              form.setFieldsValue({ userImage: '' });
+            }}
+            showUploadList={{ showPreviewIcon: false }}
+            listType="picture-card"
+          >
+            {image ? null : (
+              <div>
+                <PictureOutlined style={{ fontSize: '32px', color: '#8c8c8c' }} />
+                <div>Upload</div>
+              </div>
+            )}
+          </Upload>
+          <Form.Item name="userImage" hidden>
+            <Input />
+          </Form.Item>
         </Col>
-
       </Row>
-
 
       <Row gutter={16} className="mt-3">
-        <Col span={12} >
+        <Col span={12}>
           <Form.Item
-            name="name"
             label="Name (Hindi)"
-            className='font-semibold'
+            className="font-semibold"
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1  hover:border-red-600 font-normal " />
-              <Input placeholder="Last name" className="flex-1  hover:border-red-600 font-normal" />
+              <Form.Item name="firstNameLng" noStyle>
+                <Input placeholder="First name" className="flex-1 hover:border-red-600 font-normal" />
+              </Form.Item>
+              <Form.Item name="lastNameLng" noStyle>
+                <Input placeholder="Last name" className="flex-1 hover:border-red-600 font-normal" />
+              </Form.Item>
             </div>
           </Form.Item>
+
         </Col>
 
         <Col span={12}>
           <Form.Item
-            name="nameEnglish"
             label="Name (English)"
-            className='font-semibold text-grey-500 '
+            className="font-semibold text-grey-500"
             rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
-              <Input placeholder="First name" className="flex-1   hover:border-red-600 font-normal" />
-              <Input placeholder="Last name" className="flex-1   hover:border-red-600 font-normal" />
+              <Form.Item name="firstName" noStyle>
+                <Input placeholder="First name" className="flex-1 hover:border-red-600 font-normal" />
+              </Form.Item>
+              <Form.Item name="lastName" noStyle>
+                <Input placeholder="Last name" className="flex-1 hover:border-red-600 font-normal" />
+              </Form.Item>
             </div>
           </Form.Item>
+
         </Col>
       </Row>
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item
-            name="email"
-            label="Email"
-            className='font-semibold text-grey-500'
-            rules={[{ required: true, message: 'Please input your email!' }]}
-          >
-            <Input placeholder="Email" className=" hover:border-red-600 font-normal" />
+          <Form.Item name="email" label="Email" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please input your email!' }]}>
+            <Input placeholder="Email" className="hover:border-red-600 font-normal" />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="phone" label="Phone" className='font-semibold ' >
-            <Input placeholder="Phone" className=" hover:border-red-600 text-grey-500 font-normal" />
+          <Form.Item name="phone" label="Phone" className="font-semibold">
+            <Input placeholder="Phone" className="hover:border-red-600 text-grey-500 font-normal" />
           </Form.Item>
         </Col>
       </Row>
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item
-            name="password"
-            label="Password"
-            className='font-semibold text-grey-500'
-            rules={[{ required: true, message: 'Please input your password!' }]}
-          >
-            <Input.Password placeholder="Password" className=" hover:border-red-600 font-normal" />
+          <Form.Item name="password" label="Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please input your password!' }]}>
+            <Input.Password placeholder="Password" className="hover:border-red-600 font-normal" />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item
-            name="repeatPassword"
-            label="Confirm Password"
-            className='font-semibold text-grey-500'
-            rules={[{ required: true, message: 'Please confirm your password!' }]}
-          >
-            <Input.Password placeholder="Confirm Password" className=" hover:border-red-600 font-normal" />
+          <Form.Item name="repeatPassword" label="Confirm Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please confirm your password!' }]}>
+            <Input.Password placeholder="Confirm Password" className="hover:border-red-600 font-normal" />
           </Form.Item>
         </Col>
       </Row>
 
       <Row gutter={16}>
-
         <Col span={12}>
           <Form.Item
             name="role"
             label="Role"
-            className='font-semibold text-grey-500'
+            className="font-semibold text-grey-500"
             rules={[{ required: true, message: 'Please select at least one role!' }]}
           >
             <Select
-              className=""
-              mode="multiple"
               placeholder="Select Roles"
+              mode="multiple"
               allowClear
+              onChange={(value) => setSelectedRoleIds(value)} // Update state when selecting roles
             >
-              <Select.Option value="admin">Admin</Select.Option>
-              <Select.Option value="editor">Editor</Select.Option>
-              <Select.Option value="viewer">Viewer</Select.Option>
+              {rolesList.map((role) => (
+                <Select.Option key={role.roleId} value={role.roleId}>
+                  {role.roleFullName}
+                </Select.Option>
+              ))}
             </Select>
           </Form.Item>
         </Col>
 
         <Col span={12}>
-          <button  onClick={showDrawer} style={{ marginTop: '30px',color: "blueviolet",  backgroundColor: "#F3EDFF", }} className='text-slate-500 px-2 rounded-md py-2 font-semibold'>
-          <KeyOutlined />  Permission
+          <button onClick={showDrawer} type='button' style={{ marginTop: '30px', color: 'blueviolet', backgroundColor: '#F3EDFF' }} className="text-slate-500 px-2 rounded-md py-2 font-semibold">
+            <KeyOutlined /> Permission
           </button>
         </Col>
       </Row>
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item
-            name="status"
-            label="Status"
-            className='font-semibold text-grey-500'
-            valuePropName="checked"
-          >
-            <Switch className='bg-red-600 font-normal' />
+          <Form.Item name="status" label="Status" className="font-semibold text-grey-500" valuePropName="checked">
+            <Switch className="bg-red-600 font-normal" />
           </Form.Item>
         </Col>
       </Row>
 
-
       <div className="flex justify-end gap-2 mt-4">
-        <button
-          className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md "
-        // onClick={handleSubmit}
-        >
-          Save
-        </button>
-
-        {/* <Button className=" h-10 font-semibold">Cancel</Button> */}
+        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">Save</button >
       </div>
 
-      <Drawer
-        // title="Module Permissions"
-        maskClosable={false}
-        width={800}
-        onClose={closeDrawer}
-        visible={isDrawerVisible}
-      >
-        <Module />
+      <Drawer maskClosable={false} width={800} onClose={closeDrawer} visible={isDrawerVisible}>
+      <Module roleIds={selectedRoleIds} setIsOpen={setIsDrawerVisible} />
+
       </Drawer>
     </Form>
   );
 };
 
 export default AddUser;
+
+

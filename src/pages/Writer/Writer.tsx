@@ -9,7 +9,7 @@
 // import { createQueryString } from "../../utils/helpers";
 
 // interface Writer {
-//     key: string;
+//     ID: string;
 //     EnglishName: string;
 //     HindiName: string;
 //     firstName: string;
@@ -101,7 +101,7 @@
 //        //     console.log("API Response:", response); // Debugging
 //             if (response && response.status === 1) {
 //                 const fetchedData: Writer[] = response.payload.data.map((writer: any) => ({
-//                     key: writer.ID.toString(),
+//                     ID: writer.ID.toString(),
 //                     EnglishName: `${writer.personalDetails.firstName} ${writer.personalDetails.lastName}`,
 //                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
 //                     picture: writer.personalDetails.picture || "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg",
@@ -129,10 +129,10 @@
 //         }
 //     };
 
-//     const handleStatusChange = (key: string) => {
+//     const handleStatusChange = (ID: string) => {
 //         setData((prevData) =>
 //             prevData.map((item) =>
-//                 item.key === key ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item
+//                 item.ID === ID ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item
 //             )
 //         );
 //     };
@@ -242,7 +242,7 @@
 //             let method: "POST" | "PUT" = "POST";
 
 //             if (editInfo) {
-//                 url = `writer/update/${editInfo.key}`;
+//                 url = `writer/update/${editInfo.ID}`;
 //                 method = "PUT";
 //             } else {
 //                 url = "writer/add";
@@ -321,14 +321,14 @@
 //         {
 //             title: "S. No",
 //             dataIndex: "serial",
-//             key: "serial",
+//             ID: "serial",
 //             width: 50,
 //             render: (_: any, __: Writer, index: number) => {
 //                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
 //             },        }, {
 //             title: "Name",
 //             dataIndex: "name",
-//             key: "name",
+//             ID: "name",
 //             width: 250,
 //             render: (_, record) => (
 //                 <div className="flex items-center gap-3">
@@ -345,25 +345,25 @@
 //                 </div>
 //             ),
 //         },
-//         { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 250 },
+//         { title: "News Items", dataIndex: "newsItems", ID: "newsItems", width: 250 },
 //         {
-//             title: "Status", dataIndex: "status", key: "status", width: 100, render: (status, record) => (
-//                 <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.key)} />
+//             title: "Status", dataIndex: "status", ID: "status", width: 100, render: (status, record) => (
+//                 <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.ID)} />
 //             ),
 //         },
 //         {
 //             title: "Action",
-//             key: "action",
+//             ID: "action",
 //             width: 100,
 //             render: (_, record) => (
 //                 <Dropdown
 //                     overlay={
 //                         <Menu>
-//                             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+//                             <Menu.Item ID="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
 //                                 Edit
 //                             </Menu.Item>
-//                             <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() =>
-//                                 setData((prevData) => prevData.filter((item) => item.key !== record.key))
+//                             <Menu.Item ID="delete" icon={<DeleteOutlined />} danger onClick={() =>
+//                                 setData((prevData) => prevData.filter((item) => item.ID !== record.ID))
 //                             }>
 //                                 Delete
 //                             </Menu.Item>
@@ -427,7 +427,7 @@
 
 //                         <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
 //                             {steps.map((step, index) => (
-//                                 <Steps.Step key={index} title={step.title} icon={step.icon} />
+//                                 <Steps.Step ID={index} title={step.title} icon={step.icon} />
 //                             ))}
 //                         </Steps>
 //                     </div>
@@ -622,7 +622,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { createQueryString } from "../../utils/helpers";
 
 interface Writer {
-    key: string;
+    ID: string;
     EnglishName: string;
     HindiName: string;
     firstName: string;
@@ -716,7 +716,7 @@ export default function Writer() {
             //     console.log("API Response:", response); // Debugging
             if (response && response.status === 1) {
                 const fetchedData: Writer[] = response.payload.data.map((writer: any) => ({
-                    key: writer.ID.toString(),
+                    ID: writer.ID.toString(),
                     EnglishName: `${writer.personalDetails.firstName} ${writer.personalDetails.lastName}`,
                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
                     picture: writer.personalDetails.picture || "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg",
@@ -744,10 +744,10 @@ export default function Writer() {
         }
     };
 
-    const handleStatusChange = (key: string) => {
+    const handleStatusChange = (ID: string) => {
         setData((prevData) =>
             prevData.map((item) =>
-                item.key === key ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item
+                item.ID === ID ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item
             )
         );
     };
@@ -920,7 +920,7 @@ export default function Writer() {
             const token = localStorage.getItem("CMS_TOKEN");
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: `writer/details/${writerId.key}`, // Fetch by ID
+                input: `writer/details/${writerId.ID}`, // Fetch by ID
                 init: {
                     method: "GET",
                     headers: {
@@ -998,7 +998,7 @@ export default function Writer() {
         {
             title: "S. No",
             dataIndex: "serial",
-            key: "serial",
+            ID: "serial",
             width: 50,
             render: (_: any, __: Writer, index: number) => {
                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
@@ -1006,7 +1006,7 @@ export default function Writer() {
         }, {
             title: "Name",
             dataIndex: "name",
-            key: "name",
+            ID: "name",
             width: 250,
             render: (_, record) => (
                 <div className="flex items-center gap-3">
@@ -1023,27 +1023,27 @@ export default function Writer() {
                 </div>
             ),
         },
-        { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 250 },
+        { title: "News Items", dataIndex: "newsItems", ID: "newsItems", width: 250 },
         {
-            title: "Status", dataIndex: "status", key: "status", width: 100, render: (status, record) => (
-                <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.key)} />
+            title: "Status", dataIndex: "status", ID: "status", width: 100, render: (status, record) => (
+                <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.ID)} />
 
-                
+
             ),
         },
         {
             title: "Action",
-            key: "action",
+            ID: "action",
             width: 100,
             render: (_, record) => (
                 <Dropdown
                     overlay={
                         <Menu>
-                            <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+                            <Menu.Item ID="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
                                 Edit
                             </Menu.Item>
-                            <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() =>
-                                setData((prevData) => prevData.filter((item) => item.key !== record.key))
+                            <Menu.Item ID="delete" icon={<DeleteOutlined />} danger onClick={() =>
+                                setData((prevData) => prevData.filter((item) => item.ID !== record.ID))
                             }>
                                 Delete
                             </Menu.Item>
@@ -1107,7 +1107,7 @@ export default function Writer() {
 
                         <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
                             {steps.map((step, index) => (
-                                <Steps.Step key={index} title={step.title} icon={step.icon} />
+                                <Steps.Step ID={index} title={step.title} icon={step.icon} />
                             ))}
                         </Steps>
                     </div>

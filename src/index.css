@@ -163,8 +163,11 @@
   /* Ensure the text inside the link is white */
 }
 
-
-
+:where(.css-dev-only-do-not-override-1htoz2s).ant-pagination .ant-pagination-total-text {
+  position: absolute;
+  left: 1%;
+  
+}
 /* form */
 
 .label {
@@ -192,15 +195,37 @@
   color: red;
 }
 
-
-
-
+.ant-steps-item-container{
+  padding-top: 10px !important;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+/* 
+.ant-steps-item-container:focus {
+  background-color: #e5e7eb;
+  border-radius: 5px;
+} */
 :where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-custom>.ant-steps-item-container>.ant-steps-item-icon>.ant-steps-icon {
   font-size: 15px !important;
 
 }
 
 
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps.ant-steps-vertical >.ant-steps-item>.ant-steps-item-container>.ant-steps-item-tail {
+  height: 0px !important;
+  
+}
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish.ant-steps-item-custom .ant-steps-item-icon >.ant-steps-icon {
+  color: red;
+}
+
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon >.ant-steps-icon {
+  color: #1677ff;
+}
 
 
 
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon >.ant-steps-icon {
+  color: black;
+}

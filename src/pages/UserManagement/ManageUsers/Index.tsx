@@ -50,6 +50,9 @@ const Index: React.FC = () => {
     fetchUsers();
   }, []);
 
+
+
+  
   const fetchUsers = async () => {
     try {
       const response = await featuredFetch<ApiResult<User[]> | null>({

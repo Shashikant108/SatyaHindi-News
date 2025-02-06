@@ -23,9 +23,12 @@ import MakePayment from "../pages/Payouts/MakePayment/Index";
 import Membership from "../pages/Payouts/Mambership/Membership";
 import Election from "../pages/Election/Election";
 import ResetPassword from "../pages/auth/ResetPassword";
+import Welcome from "../pages/Welcome/Welcome";
 
 
-
+// const isAuthenticated = () => {
+//     return !!localStorage.getItem("CMS_TOKEN"); // Assuming the token is stored in localStorage
+// };
 const router = createBrowserRouter([
 
     {
@@ -52,8 +55,12 @@ const router = createBrowserRouter([
 
 
             {
+                path: "*",
+                element: <NotFoundPages />
+            },
+            {
                 path: "/",
-                element: <Dashboard/> ,
+                element: <Welcome/> ,
             },
 
             {

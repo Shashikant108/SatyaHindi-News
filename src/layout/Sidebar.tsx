@@ -11,18 +11,18 @@ import {
 } from "@ant-design/icons";
 import { GoDotFill } from "react-icons/go";
 import { GiNewspaper, GiVote } from "react-icons/gi";
-import { MdInsights, MdManageHistory, MdOutlineCategory, MdOutlinePages, MdOutlineSubscriptions, MdOutlineSupportAgent, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineWebhook } from "react-icons/md";
+import { MdInsights, MdManageHistory, MdOutlineCategory, MdOutlineManageHistory, MdOutlinePages, MdOutlineSubscriptions, MdOutlineSupportAgent, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineWebhook, MdSendTimeExtension, MdSubscriptions } from "react-icons/md";
 import { TbReportSearch, TbSitemap } from "react-icons/tb";
 import { FaIndianRupeeSign } from "react-icons/fa6";
 import { LuReceiptIndianRupee, LuTags } from "react-icons/lu";
-import { SiCodeblocks, SiWebex,  } from "react-icons/si";
+import { SiCodeblocks, SiNginxproxymanager, SiWebex,  } from "react-icons/si";
 import { LiaSitemapSolid } from "react-icons/lia";
 import { RiArticleFill } from "react-icons/ri";
 import { FaRegImages, FaRegNewspaper } from "react-icons/fa";
-import { IoDocumentsOutline, IoPricetagsOutline } from "react-icons/io5";
+import { IoCreate, IoCreateOutline, IoDocumentsOutline, IoPricetagsOutline } from "react-icons/io5";
 import { TfiWrite } from "react-icons/tfi";
 import { GrScheduleNew, GrUserManager } from "react-icons/gr";
-import { BiBookContent } from "react-icons/bi";
+import { BiBookContent, BiMailSend } from "react-icons/bi";
 
 const { Sider } = Layout;
 
@@ -177,9 +177,12 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               children: [
                 { key: "subscribers", label: <Link to="/performance/newsletter-subscribers">Subscribers</Link>, icon: <MdOutlineSubscriptions />
                 },
-                { key: "create-newsletter", label: <Link to="/performance/create-newsletter">Create Newsletter</Link>, icon: <GoDotFill /> },
-                { key: "manage-newsletter", label: <Link to="/performance/manage-newsletter">Manage Newsletter</Link>, icon: <GoDotFill /> },
-                { key: "send-newsletter", label: <Link to="/performance/send-newsletter">Send Newsletter</Link>, icon: <GoDotFill /> },
+                { key: "create-newsletter", label: <Link to="/performance/create-newsletter">Create Newsletter</Link>, icon: <IoCreateOutline />
+                },
+                { key: "manage-newsletter", label: <Link to="/performance/manage-newsletter">Manage Newsletter</Link>, icon: <MdOutlineManageHistory />
+                },
+                { key: "send-newsletter", label: <Link to="/performance/send-newsletter">Send Newsletter</Link>, icon: <BiMailSend />
+                },
               ],
             },
             {
@@ -188,10 +191,14 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
               icon: <MdOutlineWebhook />
               ,
               children: [
-                { key: "webinar-subscribers", label: <Link to="/performance/webinar-subscribers">Subscribers</Link>, icon: <GoDotFill /> },
-                { key: "create-webinar", label: <Link to="/performance/create-webinar">Create Webinar</Link>, icon: <GoDotFill /> },
-                { key: "manage-webinar", label: <Link to="/performance/manage-webinar">Manage Webinar</Link>, icon: <GoDotFill /> },
-                { key: "send-invites", label: <Link to="/performance/send-invites">Send Invites</Link>, icon: <GoDotFill /> },
+                { key: "subscribers", label: <Link to="/performance/webinar-subscribers">Subscribers</Link>, icon: <MdSubscriptions />
+                },
+                { key: "create-webinar", label: <Link to="/performance/create-webinar">Create Webinar</Link>, icon: <IoCreate />
+                },
+                { key: "manage-webinar", label: <Link to="/performance/manage-webinar">Manage Webinar</Link>, icon: <SiNginxproxymanager />
+                },
+                { key: "send-invites", label: <Link to="/performance/send-invites">Send Invites</Link>, icon: <MdSendTimeExtension />
+                },
               ],
             },
           ],

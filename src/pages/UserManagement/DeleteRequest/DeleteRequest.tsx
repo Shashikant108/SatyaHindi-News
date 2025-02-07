@@ -4,6 +4,7 @@ import { SearchOutlined} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
+import { parseAsString, useQueryState } from 'nuqs';
 
 interface Module {
   moduleId: number;
@@ -13,15 +14,25 @@ interface Module {
 
 const DeleteRequest: React.FC = () => {
   const [module, setModule] = useState<Module[]>([])
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+  // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
 
   useEffect(() => {
-    fetchModules()
+    fetchModules(searchTerm)
   },[])
 
-  const fetchModules = async () => {
+  useEffect(() => {
+    fetchModules(searchTerm)
+  },[searchTerm])
+
+  // useEffect(() => {
+  //   fetchModules(searchTerm)
+  // },[])
+
+  const fetchModules = async (searchTerm: string) => {
     try {
       const response = await featuredFetch<ApiResult<Module[]> | null>({
-        input: 'modules/list',
+        input: `modules/list?searchKey=${searchTerm}`,
         init: {
           method: 'GET',
           headers: {
@@ -78,6 +89,8 @@ const DeleteRequest: React.FC = () => {
               placeholder="Search here"
               prefix={<SearchOutlined />}
               className="w-[350px] h-10"
+              onBlur={(e) => setSearchTerm(e.target.value)}
+              // onBlur={}
             />
           </Space>
 

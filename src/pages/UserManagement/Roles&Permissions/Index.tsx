@@ -13,6 +13,7 @@ import AddRole from './AddRole';
 import EditRole from './EditRole';
 import RoleName from './RoleName';
 import featuredFetch from '../../../utils/featured-fetch';
+import { parseAsString, useQueryState } from 'nuqs';
 
 
 interface Role {
@@ -30,22 +31,26 @@ interface ApiResult<T> {
 
 
 const Index: React.FC = () => {
-
   const [Roleslist, setRoleslist] = useState<Role[]>([])
   const [drawerVisible, setDrawerVisible] = useState(false);
   console.log(drawerVisible)
   const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [open, setOpen]=useState(false)
+    const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+  
+    // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
 
   useEffect(() => {
-    fetchRoles()
-  }, [])
+    fetchRoles(searchTerm)
+  }, [searchTerm])
 
-  const fetchRoles = async () => {
+
+  const fetchRoles = async (searchTerm: string) => {
     try {
       const response = await featuredFetch<ApiResult<Role[]> | null>({
-        input: 'role/list',
+        // input: `role/list`,
+        input: searchTerm ? `role/list?searchKey=${searchTerm}` : `role/list`,
         init: {
           method: 'GET',
           headers: {
@@ -87,7 +92,7 @@ const Index: React.FC = () => {
       });
 
       if (response?.status === 1) {
-        fetchRoles();
+        fetchRoles(searchTerm);
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }
@@ -113,9 +118,9 @@ const Index: React.FC = () => {
   const handleViewRole = (record: Role) => {
     setDrawerContent('RoleName');
     setSelectedRole(record);
-    setDrawerVisible(true);
+    setOpen(true); // Ensure the drawer is opened
   };
-
+  
   // const handleDeleteRole = (id: string) => {
   //   setRoles((prevRoles) => prevRoles.filter((role) => role.id !== id));
   // };
@@ -205,6 +210,7 @@ const Index: React.FC = () => {
               placeholder="Search Role"
               prefix={<SearchOutlined />}
               className="w-[350px] h-10"
+              onBlur={(e) => setSearchTerm(e.target.value)}
             />
           </Space>
 
@@ -222,27 +228,21 @@ const Index: React.FC = () => {
         <Table columns={columns} dataSource={Roleslist} rowKey="id" className='px-4' />
 
         <Drawer
-          // title={
-          //   drawerContent === 'AddRole'
-          //     ? 'Add Role'
-          //     : drawerContent === 'EditRole'
-          //       ? 'Edit Role'
-          //       : 'View Role'
-          // }
-          width={720}
-          onClose={() => setOpen(false)}
-          open={open}
-          bodyStyle={{ paddingBottom: 80 }}
-          maskClosable={false}
-        >
-          {drawerContent === 'AddRole' ? (
-            <AddRole onSubmit={() => { }} setOpen={setOpen}/>
-          ) : drawerContent === 'EditRole' ? (
-            <EditRole onSubmit={() => { }} editData={selectedRole} setOpen={setOpen}/>
-          ) : (
-            selectedRole && <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName}/>
-          )}
-        </Drawer>
+  width={720}
+  onClose={() => setOpen(false)}
+  open={open}
+  bodyStyle={{ paddingBottom: 80 }}
+  maskClosable={false}
+>
+  {drawerContent === 'AddRole' ? (
+    <AddRole onSubmit={() => { }} setOpen={setOpen} fetchRoles={fetchRoles}/>
+  ) : drawerContent === 'EditRole' ? (
+    <EditRole onSubmit={() => { }} editData={selectedRole} setOpen={setOpen} fetchRoles={fetchRoles}/>
+  ) : drawerContent === 'RoleName' && selectedRole ? (
+    <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName}/>
+  ) : null}
+</Drawer>
+
 
       </div>
     </div>

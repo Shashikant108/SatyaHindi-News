@@ -33,6 +33,7 @@ const Index: React.FC = () => {
 
   const [Roleslist, setRoleslist] = useState<Role[]>([])
   const [drawerVisible, setDrawerVisible] = useState(false);
+  console.log(drawerVisible)
   const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [open, setOpen]=useState(false)

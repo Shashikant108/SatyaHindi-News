@@ -4,7 +4,7 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 
 interface ModuleData {
-  moduleId: string;
+  moduleId: number;
   moduleName: string;
   children?: ModuleData[];
   permission?: boolean; // Assuming this represents permission status

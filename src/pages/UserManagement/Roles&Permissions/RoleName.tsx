@@ -9,11 +9,10 @@ const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, role
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchData(roleid);
+    fetchData();
   }, [roleid]);
 
-  const fetchData = async (ID:number) => {
-    console.log(ID)
+  const fetchData = async () => {
     setLoading(true);
     try {
       const response = await featuredFetch<ApiResult<any> | null>({

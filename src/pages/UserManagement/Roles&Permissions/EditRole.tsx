@@ -18,9 +18,10 @@ interface AddRoleProps {
     modules: string[];
   } | null;
   setOpen: (open: boolean) => void;
+  fetchRoles: any
 }
 
-const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen }) => {
+const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRoles }) => {
   const [form] = Form.useForm();
   const [selectedModules, setSelectedModules] = useState<number[]>([]);
   const [modulesData, setModulesData] = useState<ModuleData[]>([]);
@@ -104,6 +105,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen }) => {
         message.success('Role updated successfully.');
         setOpen(false)
         onSubmit({ name: values.name, modules: selectedModules.map(String) });
+        fetchRoles()
       } else {
         message.error(response?.message || 'Failed to update role.');
       }

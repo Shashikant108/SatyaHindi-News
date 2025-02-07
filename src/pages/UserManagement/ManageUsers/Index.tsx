@@ -6,6 +6,7 @@ import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutline
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
+import { parseAsString, useQueryState } from 'nuqs';
 // import { ApiResult } from '../../../utils/api-common';
 
 interface ApiResult<T> {
@@ -37,23 +38,25 @@ interface User {
 
 
 const Index: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  console.log(searchTerm)
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
   const [datalist, setDatalist] = useState<User[]>([]);
-  
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
 
+  // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [searchTerm]);
+
+
 
   const fetchUsers = async () => {
     try {
+      
       const response = await featuredFetch<ApiResult<User[]> | null>({
-        input: 'user/list',
+        input:  searchTerm ?`user/list?searchKey=${searchTerm}`:`user/list`,
         init: {
           method: 'GET',
           headers: {
@@ -148,6 +151,7 @@ const Index: React.FC = () => {
             src={record.userImage || 'https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg'}
             alt="User Avatar"
             className="w-9 h-9 rounded-md"
+           crossOrigin="anonymous"
           />
           <div className="flex flex-col">
             <span className="font-semibold">{text}</span>
@@ -240,9 +244,7 @@ const Index: React.FC = () => {
     },
   ];
 
-  const handleSearch = (value: string) => {
-    setSearchTerm(value.toLowerCase());
-  };
+
 
   // const filteredData = data.filter(
   //   (user) =>
@@ -298,7 +300,7 @@ const Index: React.FC = () => {
               placeholder="Search User"
               prefix={<SearchOutlined />}
               className="w-[350px] h-10 hover:border-red-600 font-semibold"
-              onChange={(e) => handleSearch(e.target.value)}
+              onBlur={(e) => setSearchTerm(e.target.value)}
             />
           </Space>
 

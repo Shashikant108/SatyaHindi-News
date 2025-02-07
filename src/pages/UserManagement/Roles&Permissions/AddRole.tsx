@@ -7,9 +7,10 @@ interface AddRoleProps {
   onSubmit: (values: { name: string; modules: string[] }) => void;
   editingRole?: { name: string; modules: string[] };
   setOpen: (open: boolean) => void;
+  fetchRoles: any
 }
 
-const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen}) => {
+const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetchRoles}) => {
   const [selectedModules, setSelectedModules] = useState<{ [key: string]: boolean }>({});
   const [modulesData, setModulesData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -84,6 +85,7 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen}) => {
       if (response?.status === 1) {
         message.success("Role added successfully.");
         setOpen(false)
+        fetchRoles()
         onSubmit({ name: values.name, modules: selectedModuleIds });
       } else {
         message.error(response?.message || "Failed to add role.");

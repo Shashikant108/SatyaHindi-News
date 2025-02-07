@@ -3,14 +3,20 @@ import "./App.css";
 import { RouterProvider } from "react-router-dom";
 import router from "./router";
 import UserContextProvider from "./context/AuthContext";
+import { NuqsAdapter } from 'nuqs/adapters/react';
 
 const App: React.FC = () => {
   return (
     <div>
-      <UserContextProvider>
-        <RouterProvider router={router} />
-        
-      </UserContextProvider>
+
+
+
+      <NuqsAdapter>
+        <UserContextProvider>
+          <RouterProvider router={router} />
+
+        </UserContextProvider>
+      </NuqsAdapter>
     </div>
   );
 };

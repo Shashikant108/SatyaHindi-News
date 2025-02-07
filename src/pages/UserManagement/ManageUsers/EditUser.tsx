@@ -119,9 +119,6 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
         priority: module.priority || 10,
       })),
     };
- 
-console.log("requestData",requestData)
-    return
     try {
       const response:any = await featuredFetch<ApiResult<any>>({
         input: `user/update/${Editdata.userId}`,

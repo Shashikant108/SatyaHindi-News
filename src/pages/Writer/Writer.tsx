@@ -123,7 +123,7 @@ export default function Writer() {
                 page,
                 recPerPage: pageSize,
                 q: searchTerm,
-                orderBy: "asc",
+                orderBy: "asc", 
             });
 
             //   console.log("Fetching data with query:", query);  // Debugging

@@ -727,7 +727,7 @@ export default function Writer() {
                                             >
                                                 <PlusOutlined />
                                                 {file ? (
-                                                    <span className="text-red-600">File Uploaded: {file.name}</span>
+                                                    <span className="text-red-600 text-center">File Uploaded: {file.name}</span>
                                                 ) : (
                                                     "Add  Image (Optional)"
                                                 )}

@@ -9,24 +9,31 @@ export default function AddNewPost() {
             <div className="flex justify-between gap-4">
                 <div className="w-3/4">
                     <div className=" ">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Title (In Hindi)</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-3">Title (In Hindi)</label>
                         <ReactQuill className='h-28 mb-14' theme="snow" placeholder="Enter title in Hindi ..." />
                     </div>
 
                     <div className="">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Title (In English)</label>
-                        <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter title in English ..." />
+                        <label className="block text-sm font-medium text-gray-700 mb-3">Title (In English)</label>
+                        {/* <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter title in English ..." /> */}
+                        <input
+                            type="text"
+                            placeholder="Enter title in English ..."
+                            className="w-full border rounded px-3 py-2  mb-3 focus:outline-none hover:border-red-500"
+                        />
+                      
+
                     </div>
 
                     <div className="">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Synopsis</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-3">Synopsis</label>
                         <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter synopsis" />
                     </div>
 
-                    <div className="">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    {/* <div className="">
+                        <label className="block text-sm font-medium text-gray-700 mb-3">Description</label>
                         <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter description" />
-                    </div>
+                    </div> */}
 
 
 
@@ -41,16 +48,7 @@ export default function AddNewPost() {
                             placeholder="Comma separated"
                             className="w-full border rounded px-3 py-2 focus:outline-none hover:border-red-500"
                         />
-                        <div className="flex items-center mt-2">
-                            <input
-                                id="showWriter"
-                                type="checkbox"
-                                className="h-4 w-4    rounded"
-                            />
-                            <label htmlFor="showWriter" className="ml-2 text-sm text-gray-700">
-                                Show Writer On List Pages
-                            </label>
-                        </div>
+                       
                     </div>
 
                     {/* Lead Video URL Section */}
@@ -83,22 +81,7 @@ export default function AddNewPost() {
                                 />
                             </svg>
                         </button>
-                        <button className="flex items-center justify-center w-10 h-10 bg-teal-500 text-white rounded hover:bg-teal-600">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="2"
-                                stroke="currentColor"
-                                className="w-5 h-5"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M9.75 6.75h4.5m-4.5 4.5h4.5m-7.5 4.5h10.5m2.25-10.5v12.75a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 18.75V6a2.25 2.25 0 012.25-2.25h9a2.25 2.25 0 012.25 2.25z"
-                                />
-                            </svg>
-                        </button>
+                        
                     </div>
 
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Form, Input, Switch, Upload, Row, Col, Select, Drawer, message } from 'antd';
-import { KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
+import { KeyOutlined, PictureOutlined} from '@ant-design/icons';
 import Module from './Module';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
@@ -14,7 +14,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
   console.log("Editdata",Editdata.phone)
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
-  const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
+  const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
@@ -32,8 +32,8 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
         lastName: Editdata.name?.split(' ')[1] || '',  // Ensure name is split correctly
         firstNameLng: Editdata.fullName?.split(' ')[0] || '',
         lastNameLng: Editdata.fullName?.split(' ')[1] || '',
-        email: Editdata.email || '', // Email should exist in Editdata
-        phone: Editdata.phone || '', // Phone should exist in Editdata
+        email: Editdata.userName || '', 
+        phone: Editdata.phone || '', 
         userImage: Editdata.userImage || '',
         status: Editdata.userStatus === 1,
         role: Editdata.role ? [Editdata.role] : [],
@@ -55,7 +55,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
   useEffect(() => {
     const fetchRoles = async () => {
       try {
-        const response = await featuredFetch<ApiResult<Role[]> | null>({
+        const response = await featuredFetch<ApiResult<any> | null>({
           input: 'role/list',
           init: {
             method: 'GET',
@@ -68,7 +68,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
         });
 
         if (response && response.status === 1) {
-          const ListRole = response.payload.map((role) => ({
+          const ListRole = response.payload.map((role:any) => ({
             roleId: role.roleId,
             roleFullName: role.roleFullName,
           }));
@@ -116,16 +116,17 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
         aEdit: module.aEdit ? 1 : 0,
         aDelete: module.aDelete ? 1 : 0,
         aView: module.aView ? 1 : 0,
-        aFull: 0,
         priority: module.priority || 10,
       })),
     };
  
+console.log("requestData",requestData)
+    return
     try {
-      const response = await featuredFetch<ApiResult<any>>({
+      const response:any = await featuredFetch<ApiResult<any>>({
         input: `user/update/${Editdata.userId}`,
         init: {
-          method: 'POST',
+          method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
@@ -140,7 +141,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
         message.success('User added successfully!');
         localStorage.removeItem('modulePermissions')
         setOpen(false);
-        window.location.reload();
+        // window.location.reload();
       } else {
         message.error('Failed to add user');
       }

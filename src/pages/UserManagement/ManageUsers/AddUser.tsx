@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Form, Input, Switch, Upload, Row, Col, Select, Drawer, message } from 'antd';
-import { KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
+import { KeyOutlined, PictureOutlined} from '@ant-design/icons';
 import Module from './Module';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
@@ -32,7 +32,7 @@ interface FormValues {
 const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
-  const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
+  const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
@@ -107,7 +107,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
         aEdit: module.aEdit ? 1 : 0,
         aDelete: module.aDelete ? 1 : 0,
         aView: module.aView ? 1 : 0,
-        aFull: 0,
+       
         priority: module.priority || 10,
       })),
     };
@@ -366,7 +366,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
       </div>
 
       <Drawer maskClosable={false} width={800} onClose={closeDrawer} visible={isDrawerVisible}>
-      <Module roleIds={selectedRoleIds} setIsOpen={setIsDrawerVisible} />
+      <Module roleIds={selectedRoleIds} setIsOpen={setIsDrawerVisible} Userid={0} />
 
       </Drawer>
     </Form>

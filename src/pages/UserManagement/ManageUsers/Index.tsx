@@ -42,7 +42,6 @@ const Index: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
-  console.log(editTagData)
   const [datalist, setDatalist] = useState<User[]>([]);
   
 
@@ -167,21 +166,13 @@ const Index: React.FC = () => {
       dataIndex: 'userName',
       key: 'userName',
     },
-    // {
-    //   title: <span className='font-semibold text-grey-500'>Location</span>,
-    //   dataIndex: 'location',
-    //   key: 'location',
-    // },
+   
     {
       title: <span className='font-semibold text-grey-500'>Created</span>,
       dataIndex: 'createdOn',
       key: 'createdOn',
     },
-    // {
-    //   title: <span className='font-semibold text-grey-500'>Last Activity</span>,
-    //   dataIndex: 'lastActivity',
-    //   key: 'lastActivity',
-    // },
+    
     {
       title: <span className='font-semibold text-grey-500'>Status</span>,
       dataIndex: 'userStatus',
@@ -195,7 +186,7 @@ const Index: React.FC = () => {
         >
           <Switch
             // className={twMerge('bg-red-500', value ? 'ant-switch-checked' : '')}
-            className='bg-red-600'
+            // className='bg-red-600'
             checked={value === 1}
           />
         </Popconfirm>
@@ -358,7 +349,7 @@ const Index: React.FC = () => {
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
-          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen}/> : <EditUser Editdata={editTagData}/>}
+          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen}/> : <EditUser Editdata={editTagData} setOpen={setOpen}/>}
         </Drawer>
       </div>
     </div>

@@ -4,8 +4,7 @@ import { Table, message } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 
-const RoleName: React.FC<{ roleid: number }> = ({ roleid, rolename }) => {
-  console.log("roleid",rolename)
+const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, rolename }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
 

@@ -17,9 +17,10 @@ interface AddRoleProps {
     roleFullName: string;
     modules: string[];
   } | null;
+  setOpen: (open: boolean) => void;
 }
 
-const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData }) => {
+const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen }) => {
   const [form] = Form.useForm();
   const [selectedModules, setSelectedModules] = useState<number[]>([]);
   const [modulesData, setModulesData] = useState<ModuleData[]>([]);
@@ -101,6 +102,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData }) => {
 
       if (response?.status === 1) {
         message.success('Role updated successfully.');
+        setOpen(false)
         onSubmit({ name: values.name, modules: selectedModules.map(String) });
       } else {
         message.error(response?.message || 'Failed to update role.');
@@ -133,7 +135,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData }) => {
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="font-semibold text-grey-500">
             <Checkbox
-              checked={selectedModules.includes(Number(record.moduleId))} // Check if the module is selected
+              checked={selectedModules.includes(Number(record.moduleId))} 
               onChange={(e) => handleCheckboxChange(Number(record.moduleId), e.target.checked, record.children?.map((child) => child.moduleId))}
             />
             <span>{record.moduleName}</span>

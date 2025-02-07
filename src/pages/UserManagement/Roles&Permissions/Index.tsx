@@ -35,6 +35,7 @@ const Index: React.FC = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+  const [open, setOpen]=useState(false)
 
   useEffect(() => {
     fetchRoles()
@@ -98,12 +99,14 @@ const Index: React.FC = () => {
     setDrawerContent('AddRole');
     setSelectedRole(null);
     setDrawerVisible(true);
+    setOpen(true)
   };
 
   const handleEditRole = (record: Role) => {
     setDrawerContent('EditRole');
     setSelectedRole(record);
     setDrawerVisible(true);
+    setOpen(true)
   };
 
   const handleViewRole = (record: Role) => {
@@ -226,15 +229,15 @@ const Index: React.FC = () => {
           //       : 'View Role'
           // }
           width={720}
-          onClose={() => setDrawerVisible(false)}
-          open={drawerVisible}
+          onClose={() => setOpen(false)}
+          open={open}
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
           {drawerContent === 'AddRole' ? (
-            <AddRole onSubmit={() => { }} />
+            <AddRole onSubmit={() => { }} setOpen={setOpen}/>
           ) : drawerContent === 'EditRole' ? (
-            <EditRole onSubmit={() => { }} editData={selectedRole} />
+            <EditRole onSubmit={() => { }} editData={selectedRole} setOpen={setOpen}/>
           ) : (
             selectedRole && <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName}/>
           )}

@@ -2,158 +2,184 @@ import { Table, Checkbox, Form, Spin } from "antd";
 import { useState, useEffect } from "react";
 import featuredFetch from "../../../utils/featured-fetch";
 
+// Define interfaces for better type safety
+interface Permission {
+  View: number;
+  Add: number;
+  Edit: number;
+  Delete: number;
+}
 
-type Permissions = {
-  [key: string]: {
-    [permission: string]: boolean;
-  };
-};
+interface Permissions {
+  [key: string]: Permission;
+}
 
 interface ModuleProps {
   roleIds: number[];
-  setIsOpen?: (open: boolean) => void; // Optional function prop
+  setIsOpen?: (open: boolean) => void;
   Userid: number;
 }
 
-const Module = ({ roleIds, setIsOpen, Userid }: ModuleProps) => {
+interface Module {
+  moduleId: number;
+  moduleName: string;
+  isView: number;
+  isAdd: number;
+  isEdit: number;
+  isDelete: number;
+  children?: Module[];
+  priority?: number;
+}
 
+interface TransformedModule {
+  key: string;
+  name: string;
+  permissions: Permission;
+  children?: TransformedModule[];
+  priority?: number;
+}
+
+interface ModuleToSave {
+  moduleId: string | undefined;
+  aAdd: number;
+  aEdit: number;
+  aDelete: number;
+  aView: number;
+  priority: number;
+}
+
+const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
   const [selectedPermissions, setSelectedPermissions] = useState<Permissions>({});
-  const [modules, setModules] = useState<any[]>([]);
+  const [modules, setModules] = useState<TransformedModule[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  // const [permission, setPermission] = useState()
-  // console.log("permission",permission)
 
   useEffect(() => {
     fetchModules(roleIds);
   }, [roleIds]);
 
-
-
-
-const fetchModules = async (roleIdsInput: { roleids: number[] } | number[] | undefined) => {
-  try {
+  const fetchModules = async (roleIdsInput: number[] | { roleids: number[] }) => {
+    try {
       setLoading(true);
-      const roleIds = Array.isArray(roleIdsInput) ? roleIdsInput : roleIdsInput?.roleids;
+      const roleIds = Array.isArray(roleIdsInput) ? roleIdsInput : roleIdsInput.roleids;
 
       if (!Array.isArray(roleIds) || roleIds.length === 0) {
-          setLoading(false);
-          return;
+        setLoading(false);
+        return;
       }
 
-      // const queryString = roleIds.map((id) => `roleIds[]=${id}`).join("&");
       const queryString = roleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Userid}`;
-      const response = await featuredFetch<{ status: number; payload: any[] } | null>({
-          input: `user/role/modules?${queryString}`,
-          init: {
-              method: "GET",
-              headers: {
-                  source: "web-admin",
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-              },
+      const response = await featuredFetch<{ status: number; payload: Module[] }>({
+        input: `user/role/modules?${queryString}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
+        },
       });
 
       if (response && response.status === 1) {
-          const transformModules = response.payload.map((module: any) => ({
-              key: module.moduleId.toString(),
-              name: module.moduleName,
-              permissions: {
-                  View: module.isView,
-                  Add: module.isAdd,
-                  Edit: module.isEdit,
-                  Delete: module.isDelete,
-              },
-              children: module.children ? module.children.map((child: any) => ({
-                  key: child.moduleId.toString(),
-                  name: child.moduleName,
-                  permissions: {
-                      View: child.isView,
-                      Add: child.isAdd,
-                      Edit: child.isEdit,
-                      Delete: child.isDelete,
-                  },
-              })) : [],
-          }));
+        const transformModules = response.payload.map((module: Module): TransformedModule => ({
+          key: module.moduleId.toString(),
+          name: module.moduleName,
+          permissions: {
+            View: module.isView,
+            Add: module.isAdd,
+            Edit: module.isEdit,
+            Delete: module.isDelete,
+          },
+          children: module.children
+            ? module.children.map((child: Module): TransformedModule => ({
+                key: child.moduleId.toString(),
+                name: child.moduleName,
+                permissions: {
+                  View: child.isView,
+                  Add: child.isAdd,
+                  Edit: child.isEdit,
+                  Delete: child.isDelete,
+                },
+              }))
+            : undefined,
+        }));
 
-          setModules(transformModules);
+        setModules(transformModules);
 
-          // Initialize selectedPermissions state
-          const initialPermissions = transformModules.reduce((acc: any, module: any) => {
-              acc[module.key] = { ...module.permissions };
-              if (module.children) {
-                  module.children.forEach((child: any) => {
-                      acc[child.key] = { ...child.permissions };
-                  });
-              }
-              return acc;
-          }, {});
+        const initialPermissions = transformModules.reduce<Permissions>((acc, module) => {
+          acc[module.key] = { ...module.permissions };
+          if (module.children) {
+            module.children.forEach((child) => {
+              acc[child.key] = { ...child.permissions };
+            });
+          }
+          return acc;
+        }, {});
 
-          setSelectedPermissions(initialPermissions);
+        setSelectedPermissions(initialPermissions);
       }
-  } catch (error) {
+    } catch (error) {
       console.error("Error fetching modules:", error);
-  } finally {
+    } finally {
       setLoading(false);
-  }
-};
+    }
+  };
 
-const handleCheckboxChange = (key: string, permission: string) => {
-  setSelectedPermissions((prev:any) => ({
+  const handleCheckboxChange = (key: string, permission: keyof Permission) => {
+    setSelectedPermissions((prev) => ({
       ...prev,
       [key]: {
-          ...prev[key],
-          [permission]: prev[key]?.[permission] === 1 ? 0 : 1,  // Toggle between 0 and 1
+        ...prev[key],
+        [permission]: prev[key]?.[permission] === 1 ? 0 : 1,
       },
-  }));
-};
-const handleSubmit = () => {
-  const modulesToSave = Object.keys(selectedPermissions).map((key) => {
+    }));
+  };
+
+  const handleSubmit = () => {
+    const modulesToSave: ModuleToSave[] = Object.keys(selectedPermissions).map((key) => {
       const modulePermissions = selectedPermissions[key];
-      const module = modules.find((m) => m.key === key); // Find the module by key
+      const module = modules.find((m) => m.key === key);
 
       return {
-          moduleId: module?.key,
-          aAdd: modulePermissions?.Add || 0,
-          aEdit: modulePermissions?.Edit || 0,
-          aDelete: modulePermissions?.Delete || 0,
-          aView: modulePermissions?.View || 0,
-          aFull: modulePermissions?.Add && modulePermissions?.Edit && modulePermissions?.Delete && modulePermissions?.View ? 1 : 0, // Set aFull to 1 if all permissions are 1
-          priority: module?.priority || 10, // Default to 10 if no priority is set
+        moduleId: module?.key,
+        aAdd: modulePermissions?.Add || 0,
+        aEdit: modulePermissions?.Edit || 0,
+        aDelete: modulePermissions?.Delete || 0,
+        aView: modulePermissions?.View || 0,
+        priority: module?.priority || 10,
       };
-  });
-  localStorage.setItem("modulePermissions", JSON.stringify(modulesToSave));
-  setIsOpen(false)
-  // setPermission(modulesToSave)
+    });
 
-  console.log("Modules to save:", modulesToSave);
-};
-
+    localStorage.setItem("modulePermissions", JSON.stringify(modulesToSave));
+    setIsOpen(false);
+    console.log("Modules to save:", modulesToSave);
+  };
 
   const columns = [
     {
-        title: "Module Name",
-        dataIndex: "name",
-        key: "name",
+      title: "Module Name",
+      dataIndex: "name",
+      key: "name",
     },
     {
-        title: "Permissions",
-        key: "permissions",
-        render: (_: any, record: any) => (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                {["View", "Add", "Edit", "Delete"].map((perm) => (
-                    <Checkbox
-                        key={perm}
-                        onChange={() => handleCheckboxChange(record.key, perm)}
-                        checked={selectedPermissions[record.key]?.[perm] === 1} 
-                    >
-                        {perm}
-                    </Checkbox>
-                ))}
-            </div>
-        ),
+      title: "Permissions",
+      key: "permissions",
+      render: (_: unknown, record: TransformedModule) => (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "50px", marginLeft: "10px" }}>
+          {(["View", "Add", "Edit", "Delete"] as const).map((perm) => (
+            <Checkbox
+              key={perm}
+              onChange={() => handleCheckboxChange(record.key, perm)}
+              checked={selectedPermissions[record.key]?.[perm] === 1}
+            >
+              {perm}
+            </Checkbox>
+          ))}
+        </div>
+      ),
     },
-];
+  ];
+
   return (
     <div>
       <h3 className="text-lg font-bold mb-4">Module Permissions</h3>
@@ -164,7 +190,9 @@ const handleSubmit = () => {
           <Table columns={columns} dataSource={modules} pagination={false} bordered />
         )}
         <div className="flex justify-end gap-2 mt-4">
-          <button className="btn">Save</button>
+          <button className="btn" type="submit">
+            Save
+          </button>
         </div>
       </Form>
     </div>

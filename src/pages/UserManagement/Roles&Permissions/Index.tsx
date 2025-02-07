@@ -19,6 +19,7 @@ interface Role {
   roleId: number; // Added roleId for updating the role
   roleFullName: string;
   modules: string[];
+  createdOn: number;
   // trashedOn: number;
 }
 
@@ -34,6 +35,7 @@ const Index: React.FC = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+  const [open, setOpen]=useState(false)
 
   useEffect(() => {
     fetchRoles()
@@ -52,13 +54,11 @@ const Index: React.FC = () => {
           },
         },
       });
-      console.log(response, "response")
       if (response && response.status === 1) {
         const ListRole: any = response.payload.map((role) => ({
           roleFullName: role.roleFullName,
           roleId: role.roleId,
-          // roleName: role.roleName,
-          // trashedOn: role.trashedOn,
+          createdOn: new Date(role.createdOn * 1000).toLocaleDateString() || '-',
         }));
 
         setRoleslist(ListRole);
@@ -99,12 +99,14 @@ const Index: React.FC = () => {
     setDrawerContent('AddRole');
     setSelectedRole(null);
     setDrawerVisible(true);
+    setOpen(true)
   };
 
   const handleEditRole = (record: Role) => {
     setDrawerContent('EditRole');
     setSelectedRole(record);
     setDrawerVisible(true);
+    setOpen(true)
   };
 
   const handleViewRole = (record: Role) => {
@@ -125,7 +127,7 @@ const Index: React.FC = () => {
       render: (_: any, __: any, index: number) => index + 1,
     },
     { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
-    { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdAt', key: 'createdAt' },
+    { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdOn', key: 'createdOn' },
     {
       title: 'Action',
       key: 'action',
@@ -227,17 +229,17 @@ const Index: React.FC = () => {
           //       : 'View Role'
           // }
           width={720}
-          onClose={() => setDrawerVisible(false)}
-          open={drawerVisible}
+          onClose={() => setOpen(false)}
+          open={open}
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
           {drawerContent === 'AddRole' ? (
-            <AddRole onSubmit={() => { }} />
+            <AddRole onSubmit={() => { }} setOpen={setOpen}/>
           ) : drawerContent === 'EditRole' ? (
-            <EditRole onSubmit={() => { }} editData={selectedRole} />
+            <EditRole onSubmit={() => { }} editData={selectedRole} setOpen={setOpen}/>
           ) : (
-            selectedRole && <RoleName roleid={selectedRole.roleId} />
+            selectedRole && <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName}/>
           )}
         </Drawer>
 

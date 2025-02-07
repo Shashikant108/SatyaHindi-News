@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import featuredFetch from '../../../utils/featured-fetch'
 import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, ColumnWidthOutlined,  EllipsisOutlined, } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined,  EllipsisOutlined, } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
@@ -42,8 +42,8 @@ const Index: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
-  console.log(editTagData)
   const [datalist, setDatalist] = useState<User[]>([]);
+  
 
 
   useEffect(() => {
@@ -169,21 +169,13 @@ const Index: React.FC = () => {
       dataIndex: 'userName',
       key: 'userName',
     },
-    // {
-    //   title: <span className='font-semibold text-grey-500'>Location</span>,
-    //   dataIndex: 'location',
-    //   key: 'location',
-    // },
+   
     {
       title: <span className='font-semibold text-grey-500'>Created</span>,
       dataIndex: 'createdOn',
       key: 'createdOn',
     },
-    // {
-    //   title: <span className='font-semibold text-grey-500'>Last Activity</span>,
-    //   dataIndex: 'lastActivity',
-    //   key: 'lastActivity',
-    // },
+    
     {
       title: <span className='font-semibold text-grey-500'>Status</span>,
       dataIndex: 'userStatus',
@@ -197,7 +189,7 @@ const Index: React.FC = () => {
         >
           <Switch
             // className={twMerge('bg-red-500', value ? 'ant-switch-checked' : '')}
-            className='bg-red-600'
+            // className='bg-red-600'
             checked={value === 1}
           />
         </Popconfirm>
@@ -341,9 +333,9 @@ const Index: React.FC = () => {
             <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' />
           </Space>
           <Space className="mb-2">
-            <button className="btn2" >
-              <ColumnWidthOutlined /> Manage Columns
-            </button>
+            {/* <button className="btn2" >
+              {/* <ColumnWidthOutlined /> Manage Columns */}
+            {/* </button> */} 
             <button className="btn2 " >
               <FilterOutlined />Filter
             </button>
@@ -356,11 +348,11 @@ const Index: React.FC = () => {
           // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
           width="50%"
           onClose={() => setOpen(false)}
-          open={open}
+        open={open}
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
-          {drawerContent === 'AddUser' ? <AddUser /> : <EditUser />}
+          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen}/> : <EditUser Editdata={editTagData} setOpen={setOpen}/>}
         </Drawer>
       </div>
     </div>

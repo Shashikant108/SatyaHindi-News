@@ -6,9 +6,10 @@ import { ApiResult } from '../../../utils/api-common';
 interface AddRoleProps {
   onSubmit: (values: { name: string; modules: string[] }) => void;
   editingRole?: { name: string; modules: string[] };
+  setOpen: (open: boolean) => void;
 }
 
-const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole }) => {
+const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen}) => {
   const [selectedModules, setSelectedModules] = useState<{ [key: string]: boolean }>({});
   const [modulesData, setModulesData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -62,7 +63,7 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole }) => {
       roleFullName: values.name,
       parent: 0,
       // roleFullName: values.name,
-      roleName: 'copy Editor Pro',
+      roleName: values.name,
       moduleId: selectedModuleIds.map(Number),
     };
 
@@ -82,6 +83,7 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole }) => {
       
       if (response?.status === 1) {
         message.success("Role added successfully.");
+        setOpen(false)
         onSubmit({ name: values.name, modules: selectedModuleIds });
       } else {
         message.error(response?.message || "Failed to add role.");

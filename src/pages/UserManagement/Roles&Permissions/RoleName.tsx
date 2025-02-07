@@ -4,8 +4,7 @@ import { Table, message } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 
-const RoleName: React.FC<{ roleid: number }> = ({ roleid }) => {
-  // console.log("roleid",roleid)
+const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, rolename }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -14,10 +13,11 @@ const RoleName: React.FC<{ roleid: number }> = ({ roleid }) => {
   }, [roleid]);
 
   const fetchData = async (ID:number) => {
+    console.log(ID)
     setLoading(true);
     try {
       const response = await featuredFetch<ApiResult<any> | null>({
-        input: 'role/roleId/modules',
+        input: `role/roleId/modules?roleIds[]=${roleid}`,
         init: {
           method: 'GET',
           headers: {
@@ -25,7 +25,7 @@ const RoleName: React.FC<{ roleid: number }> = ({ roleid }) => {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
-          body: JSON.stringify({ roleIds: [ID] }),
+          // body: JSON.stringify({ roleIds: [ID] }),
         },
       });
       console.log("response",response)
@@ -64,7 +64,7 @@ const RoleName: React.FC<{ roleid: number }> = ({ roleid }) => {
     <div className="p-6 bg-white rounded-lg shadow">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-bold">
-          Role Name: <span className="text-red-500">Admin</span>
+          Role Name: <span className="text-red-500">{rolename}</span>
         </h2>
       </div>
       <Table dataSource={data} columns={columns} pagination={false} loading={loading} className="ant-table-custom" />

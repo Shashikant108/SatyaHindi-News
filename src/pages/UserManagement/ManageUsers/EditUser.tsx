@@ -318,12 +318,12 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item name="password" label="Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please input your password!' }]}>
+          <Form.Item name="password" label="Password" className="font-semibold text-grey-500" >
             <Input.Password placeholder="Password" className="hover:border-red-600 font-normal" />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="repeatPassword" label="Confirm Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please confirm your password!' }]}>
+          <Form.Item name="repeatPassword" label="Confirm Password" className="font-semibold text-grey-500" >
             <Input.Password placeholder="Confirm Password" className="hover:border-red-600 font-normal" />
           </Form.Item>
         </Col>
@@ -341,7 +341,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
               placeholder="Select Roles"
               mode="multiple"
               allowClear
-              onChange={(value) => setSelectedRoleIds(value)} // Update state when selecting roles
+              onChange={(value) => setSelectedRoleIds(value)} 
             >
               {rolesList.map((role) => (
                 <Select.Option key={role.roleId} value={role.roleId}>

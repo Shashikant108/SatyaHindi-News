@@ -38,6 +38,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
   const [fileList, setFileList] = useState<any[]>([]);
   const [image, setImage] = useState<string>('');
     // const [isopen, setIsOpen] = useState(false);
+    console.log("modulePermissions",modulePermissions)
 
   const [form] = Form.useForm();
 
@@ -125,6 +126,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
         },
       });
 
+      console.log("response",response)
 
       if (response && response.status === 1) {
        

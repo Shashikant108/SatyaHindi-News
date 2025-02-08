@@ -36,10 +36,10 @@ const Index: React.FC = () => {
   console.log(drawerVisible)
   const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-  const [open, setOpen]=useState(false)
-    const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
-  
-    // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [open, setOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+
+  // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
 
   useEffect(() => {
     fetchRoles(searchTerm)
@@ -120,7 +120,7 @@ const Index: React.FC = () => {
     setSelectedRole(record);
     setOpen(true); // Ensure the drawer is opened
   };
-  
+
   // const handleDeleteRole = (id: string) => {
   //   setRoles((prevRoles) => prevRoles.filter((role) => role.id !== id));
   // };
@@ -148,7 +148,7 @@ const Index: React.FC = () => {
             >
               Edit
             </Menu.Item>
-        
+
             <Tooltip title="Delete">
               <Popconfirm
                 title="Are you sure you want to delete this role?"
@@ -228,20 +228,20 @@ const Index: React.FC = () => {
         <Table columns={columns} dataSource={Roleslist} rowKey="id" className='px-4' />
 
         <Drawer
-  width={720}
-  onClose={() => setOpen(false)}
-  open={open}
-  bodyStyle={{ paddingBottom: 80 }}
-  maskClosable={false}
->
-  {drawerContent === 'AddRole' ? (
-    <AddRole onSubmit={() => { }} setOpen={setOpen} fetchRoles={fetchRoles}/>
-  ) : drawerContent === 'EditRole' ? (
-    <EditRole onSubmit={() => { }} editData={selectedRole} setOpen={setOpen} fetchRoles={fetchRoles}/>
-  ) : drawerContent === 'RoleName' && selectedRole ? (
-    <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName}/>
-  ) : null}
-</Drawer>
+          width={720}
+          onClose={() => setOpen(false)}
+          open={open}
+          bodyStyle={{ paddingBottom: 80 }}
+          maskClosable={false}
+        >
+          {drawerContent === 'AddRole' ? (
+            <AddRole onSubmit={() => { }} setOpen={setOpen} fetchRoles={fetchRoles} />
+          ) : drawerContent === 'EditRole' ? (
+            <EditRole onSubmit={() => { }} editData={selectedRole} setOpen={setOpen} fetchRoles={fetchRoles} />
+          ) : drawerContent === 'RoleName' && selectedRole ? (
+            <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName} />
+          ) : null}
+        </Drawer>
 
 
       </div>

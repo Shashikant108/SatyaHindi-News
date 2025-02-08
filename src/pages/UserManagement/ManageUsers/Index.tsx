@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { twMerge } from 'tailwind-merge';
 import featuredFetch from '../../../utils/featured-fetch'
 import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, } from 'antd';
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined,  EllipsisOutlined, } from '@ant-design/icons';
@@ -50,11 +49,6 @@ const Index: React.FC = () => {
     fetchUsers();
   }, [searchTerm]);
 
-
-
-
-
-  
   const fetchUsers = async () => {
     try {
       
@@ -69,6 +63,8 @@ const Index: React.FC = () => {
           },
         },
       });
+
+      console.log("response",response)
      
       if (response && response.status === 1) {
         const userList: any = response.payload.map((user) => ({
@@ -189,11 +185,8 @@ const Index: React.FC = () => {
           title={`Are you sure you want to ${value === 1 ? 'unpublish' : 'publish'} this user?`}
           okText="Yes"
           cancelText="No"
-          className={twMerge('bg-red-500', 'custom-popconfirm-class')}
         >
           <Switch
-            // className={twMerge('bg-red-500', value ? 'ant-switch-checked' : '')}
-            // className='bg-red-600'
             checked={value === 1}
           />
         </Popconfirm>
@@ -246,14 +239,6 @@ const Index: React.FC = () => {
       },
     },
   ];
-
-
-
-  // const filteredData = data.filter(
-  //   (user) =>
-  //     user.name.toLowerCase().includes(searchTerm) ||
-  //     user.email.toLowerCase().includes(searchTerm)
-  // );
 
   const menu = (
     <Menu>

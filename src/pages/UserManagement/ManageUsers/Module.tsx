@@ -23,10 +23,10 @@ interface ModuleProps {
 interface Module {
   moduleId: number;
   moduleName: string;
-  isView: number;
-  isAdd: number;
-  isEdit: number;
-  isDelete: number;
+  aView?: number; // Assuming this might exist
+  aAdd: number;
+  aEdit: number;
+  aDelete: number;
   children?: Module[];
   priority?: number;
 }
@@ -49,9 +49,11 @@ interface ModuleToSave {
 }
 
 const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
+  console.log("Userid",Userid)
   const [selectedPermissions, setSelectedPermissions] = useState<Permissions>({});
   const [modules, setModules] = useState<TransformedModule[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  console.log("roleIds", roleIds);
 
   useEffect(() => {
     fetchModules(roleIds);
@@ -68,7 +70,7 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
       }
 
       const queryString = roleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Userid}`;
-      const response = await featuredFetch<{ status: number; payload: Module[] }>({
+      const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
         input: `user/role/modules?${queryString}`,
         init: {
           method: "GET",
@@ -80,33 +82,37 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
         },
       });
 
-      if (response && response.status === 1) {
-        const transformModules = response.payload.map((module: Module): TransformedModule => ({
+      console.log("res", response);
+
+      if (response && response.status === 1 && response.payload.length > 0) {
+        const modulesData = response.payload[0].modules; // Extract modules from payload
+
+        const transformedModules = modulesData.map((module: Module): TransformedModule => ({
           key: module.moduleId.toString(),
-          name: module.moduleName,
+          name: module.moduleName.trim(), // Trim any extra spaces
           permissions: {
-            View: module.isView,
-            Add: module.isAdd,
-            Edit: module.isEdit,
-            Delete: module.isDelete,
+            View: module.aView ?? 0, // Ensure aView is mapped correctly
+            Add: module.aAdd,
+            Edit: module.aEdit,
+            Delete: module.aDelete,
           },
           children: module.children
             ? module.children.map((child: Module): TransformedModule => ({
                 key: child.moduleId.toString(),
-                name: child.moduleName,
+                name: child.moduleName.trim(),
                 permissions: {
-                  View: child.isView,
-                  Add: child.isAdd,
-                  Edit: child.isEdit,
-                  Delete: child.isDelete,
+                  View: child.aView ?? 0,
+                  Add: child.aAdd,
+                  Edit: child.aEdit,
+                  Delete: child.aDelete,
                 },
               }))
             : undefined,
         }));
 
-        setModules(transformModules);
+        setModules(transformedModules);
 
-        const initialPermissions = transformModules.reduce<Permissions>((acc, module) => {
+        const initialPermissions = transformedModules.reduce<Permissions>((acc, module) => {
           acc[module.key] = { ...module.permissions };
           if (module.children) {
             module.children.forEach((child) => {

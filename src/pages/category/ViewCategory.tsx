@@ -1,323 +1,3 @@
-// import  { useState } from "react";
-// import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select } from "antd";
-// import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
-// import type { ColumnsType } from "antd/es/table";
-// import ReactQuill from "react-quill";
-// import { SiNginxproxymanager } from "react-icons/si";
-
-// interface Category {
-//   key: string;
-//   name: string;
-//   parent: string;
-//   lastModifiedOn: string;
-//   newsItem: string;
-//   status: string;
-
-// }
-
-// export default function ViewCategory() {
-//   const [searchTerm, setSearchTerm] = useState<string>("");
-//   const [data, setData] = useState<Category[]>([
-//     {
-//       key: "1",
-//       name: "Health",
-//       parent: "Lifestyle",
-//       lastModifiedOn: "2025-01-10",
-//       newsItem: "20",
-//       status: "Active",
-//     },
-//     {
-//       key: "2",
-//       name: "Politics",
-//       parent: "Current Affairs",
-//       lastModifiedOn: "2025-01-15",
-//       newsItem: "35",
-//       status: "Inactive",
-//     },
-//   ]);
-
-//   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-//   const [editingCategory,  setEditingCategory] = useState<Category | null>(null);
-//   const [drawerTitle, setDrawerTitle] = useState<string>("");
-
-//   console.log("editingCategory", editingCategory);
-//   // State for input fields
-//   const [nameHindi, setNameHindi] = useState("");
-//   const [nameEnglish, setNameEnglish] = useState("");
-//   const [parentCategory, setParentCategory] = useState("");
-
-//   const handleEdit = (category: Category) => {
-//     setEditingCategory(category);
-//     setDrawerTitle("Edit Category");
-//     setNameHindi(category.name);
-//     setNameEnglish(category.name);
-//     setParentCategory(category.parent);
-//     setIsDrawerOpen(true);
-//   };
-
-//   const handleSEO = (category: Category) => {
-//     setEditingCategory(category);
-//     setDrawerTitle("Manage SEO");
-//     setNameHindi(category.name);
-//     setNameEnglish(category.name);
-//     setParentCategory(category.parent);
-//     setIsDrawerOpen(true);
-//   };
-
-//   const handleAddNewCategory = () => {
-//     setEditingCategory(null);
-//     setDrawerTitle("Add New Category");
-//     setNameHindi("");
-//     setNameEnglish("");
-//     setParentCategory("");
-//     setIsDrawerOpen(true);
-//   };
-
-//   const handleDrawerClose = () => {
-//     setIsDrawerOpen(false);
-//     setEditingCategory(null);
-//     setDrawerTitle("");
-//   };
-
-//   const handleSave = () => {
-//     console.log({
-//       nameHindi,
-//       nameEnglish,
-//       parentCategory,
-//     });
-//     setIsDrawerOpen(false);
-//   };
-
-//   const handleStatusChange = (key: string) => {
-//     setData(data.map(item =>
-//       item.key === key
-//         ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" }
-//         : item
-//     ));
-//   };
-
-//   const columns: ColumnsType<Category> = [
-//     {
-//       title: "#",
-//       dataIndex: "key",
-//       key: "key",
-//       width: 50,
-//     },
-//     {
-//       title: "Name",
-//       dataIndex: "name",
-//       key: "name",
-//       width: 200,
-//     },
-//     {
-//       title: "Parent",
-//       dataIndex: "parent",
-//       key: "parent",
-//       width: 200,
-//     },
-//     {
-//       title: "Last Modified On",
-//       dataIndex: "lastModifiedOn",
-//       key: "lastModifiedOn",
-//       width: 150,
-//     },
-//     {
-//       title: "News Item",
-//       dataIndex: "newsItem",
-//       key: "newsItem",
-//       width: 100,
-//       render: (newsItem) => <span>{newsItem} Items</span>,
-//     },
-//     {
-//       title: "Status",
-//       dataIndex: "status",
-//       key: "status",
-//       width: 100,
-//       render: (status, record) => (
-//         <div className="flex items-center gap-2">
-//           <Switch
-//             checked={status === "Active"}
-//             onChange={() => handleStatusChange(record.key)}
-//           />
-//         </div>
-//       ),
-//     },
-// {
-//   title: "Action",
-//   key: "action",
-//   width: 100,
-//   render: (_, record) => {
-//     const menu = (
-//       <Menu>
-//         <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
-//           Edit
-//         </Menu.Item>
-//         <Menu.Item key="seo" icon={<SiNginxproxymanager />} onClick={() => handleSEO(record)}>
-//           Manage SEO
-//         </Menu.Item>
-//         <Menu.Item
-//           key="delete"
-//           icon={<DeleteOutlined />}
-//           danger
-//           onClick={() => setData(data.filter((item) => item.key !== record.key))}
-//         >
-//           Delete
-//         </Menu.Item>
-//       </Menu>
-//     );
-
-//     return (
-//       <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
-//         <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
-//       </Dropdown>
-//     );
-//   },
-// },
-//   ];
-
-//   return (
-//     <div className="bg-gray-100">
-//       <h1 className="text-lg font-bold mb-4">Categories</h1>
-//       <div className="bg-white p-5 rounded-md shadow-md">
-//         {/* Search and Add Button */}
-//         <div className="flex justify-between items-center mb-4">
-//           <Input
-//             placeholder="Search here"
-//             className="w-full lg:w-1/4 rounded-md"
-//             prefix={<SearchOutlined />}
-//             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
-//           />
-//           <button
-//             className="btn"
-//             onClick={() => handleAddNewCategory()}
-//           >
-//             <PlusOutlined /> 
-//             Add 
-//           </button>
-//         </div>
-
-//         {/* Table */}
-//         <Table
-//           className="border rounded-md"
-//           columns={columns}
-//           dataSource={data.filter((item) => item.name.toLowerCase().includes(searchTerm))}
-//           pagination={{ pageSize: 1 }}
-//           bordered={false}
-
-//         />
-//       </div>
-
-//       {/* Drawer */}
-//       <Drawer
-//         placement="right"
-//         width="83%"
-//         onClose={handleDrawerClose}
-//         visible={isDrawerOpen}
-//         maskClosable={false}    // outside click drawer close off
-//       >
-//         <div>
-//           {/* Drawer Title and Tabs */}
-//           {drawerTitle === "Add New Category" ? (
-//             <button
-//               onClick={() => setDrawerTitle("Add New Category")}
-//               className="py-2 rounded-md mb-8 text-red-600 font-semibold"
-//             >
-//               Add New Category
-//             </button>
-//           ) : (
-//             <div className="flex items-center gap-5 mb-8 font-semibold text-gray-500">
-//               <button
-//                 onClick={() => setDrawerTitle("Edit Category")}
-//                 className={`py-2 rounded-md ${drawerTitle === "Edit Category" ? "text-red-600" : ""}`}
-//               >
-//                 Edit Category
-//               </button>
-
-//               <button
-//                 onClick={() => setDrawerTitle("Manage SEO")}
-//                 className={`py-2 rounded-md ${drawerTitle === "Manage SEO" ? "text-red-600" : ""}`}
-//               >
-//                 Manage SEO
-//               </button>
-//             </div>
-//           )}
-
-//           {/* Conditional Rendering Based on Active Section */}
-//           {drawerTitle === "Edit Category" || drawerTitle === "Manage SEO" || drawerTitle === "Add New Category" ? (
-//             <>
-//               <div className="flex w-full items-center gap-4">
-//                 <div className="w-1/3">
-//                   <label className="label ">
-//                     Category Name (In Hindi)
-//                   </label>
-//                   <Input
-//                     value={nameHindi}
-//                     onChange={(e) => setNameHindi(e.target.value)}
-//                     placeholder="Enter category name in Hindi"
-//                     className="mb-4 hover:border-red-600"
-//                   />
-//                 </div>
-//                 <div className="w-1/3">
-//                   <label className="label ">
-//                     Category Name (In English)
-//                   </label>
-//                   <Input
-//                     value={nameEnglish}
-//                     onChange={(e) => setNameEnglish(e.target.value)}
-//                     placeholder="Enter category name in English"
-//                     className="mb-4 hover:border-red-600"
-//                   />
-//                 </div>
-//                 <div className="w-1/3">
-//                   <label className="label ">
-//                     Parent Category
-//                   </label>
-//                   <Select
-//                     value={parentCategory}
-//                     onChange={(value) => setParentCategory(value)}
-//                     className="w-full mb-4 hover:border-red-600"
-//                     placeholder="Select Parent Category"
-//                   >
-//                     <Select.Option value="Lifestyle">Lifestyle</Select.Option>
-//                     <Select.Option value="Current Affairs">Current Affairs</Select.Option>
-//                   </Select>
-//                 </div>
-//               </div>
-
-//               <div className="flex justify-between items-center gap-4 h-44">
-//                 <div className="w-1/3 border flex items-center justify-center h-full">
-//                   <label
-//                     htmlFor="category-image"
-//                     className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-700 font-semibold hover:text-red-700"
-//                   >
-//                     <PlusOutlined  />
-//                     Add Category Image
-//                   </label>
-//                   <input type="file" id="category-image" className="hidden" />
-//                 </div>
-//                 <div className="w-3/4 h-full">
-//                   <ReactQuill
-//                     theme="snow"
-//                     placeholder="Enter text ..."
-//                     className="h-[134px]"
-//                   />
-//                 </div>
-//               </div>
-
-//               <button
-//                 onClick={handleSave}
-//                 className="btn mt-10 px-4 py-2 rounded-md"
-//               >
-//                 Save 
-//               </button>
-//             </>
-//           ) : null}
-//         </div>
-//       </Drawer>
-//     </div>
-//   );
-// }
-
 
 
 
@@ -326,14 +6,15 @@
 
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form } from "antd";
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form,  notification,  Popconfirm } from "antd";
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined  } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { SiNginxproxymanager } from "react-icons/si";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { createQueryString } from "../../utils/helpers";
+import { IoIosClose } from "react-icons/io";
 
 interface Category {
   ID: number;
@@ -355,10 +36,13 @@ export default function ViewCategory() {
   const [loading, setLoading] = useState<boolean>(false);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const currentPage = 1;
-  const [file, setFile] = useState<File | null>(null);
   const [pageSize, setPageSize] = useState(50);
   const [page, setPage] = useState(4);
+  const [file, setFile] = useState<File | null>(null);
+  console.log("file", file);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+
 
   console.log(imageUrl)
 
@@ -374,6 +58,11 @@ export default function ViewCategory() {
   const [nameEnglish, setNameEnglish] = useState("");
   const [parentCategory, setParentCategory] = useState("");
   const [form] = Form.useForm(); // Ant Design form hook
+
+  console.log("nameHindi", nameHindi);
+  console.log("nameEnglish", nameEnglish);
+  console.log("parentCategory", parentCategory);
+
   const handleSubmit = (values: any) => {
     console.log("Form Submitted:", values);
     //    onSave(values); // Pass the form data to the parent component or API
@@ -399,7 +88,6 @@ export default function ViewCategory() {
   };
 
 
-
   const handleAddNewCategory = () => {
     setEditingCategory(null);
     setDrawerTitle("Add New Category");
@@ -415,20 +103,12 @@ export default function ViewCategory() {
     setDrawerTitle("");
   };
 
-  const handleSave = () => {
-    console.log({
-      nameHindi,
-      nameEnglish,
-      parentCategory,
-    });
-    setIsDrawerOpen(false);
-  };
 
   const fetchCategories = async () => {
     try {
       setLoading(true);
       const query = createQueryString({
-        page:currentPage,
+        page: currentPage,
         recPerPage: pageSize,
         q: searchTerm,
         orderBy: "asc",
@@ -451,8 +131,8 @@ export default function ViewCategory() {
           ID: category.ID,
           EnglishName: category.name || "N/A",
           HindiName: category.nameLng || "N/A",
-          parent: category.parent || "N/A",
-          lastModifiedOn: category.lastModifiedOn || "N/A",
+          parent: category.parent,
+          lastModifiedOn: category.lastModifiedOn,
           newsItems: category.newsItems || 0,
           status: category.status === 1 ? "Active" : "Inactive",
           image: category.media?.thumbnail || "https://via.placeholder.com/100",
@@ -477,10 +157,21 @@ export default function ViewCategory() {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0] || null;
+
     if (selectedFile) {
       setFile(selectedFile);
-      await uploadImage(selectedFile);
+      setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+
+      try {
+        await uploadImage(selectedFile);
+      } catch (error) {
+        console.error("Image upload failed:", error);
+      }
     }
+  };
+  const handleRemove = () => {
+    setFile(null);
+    setPreview(null);
   };
 
   const uploadImage = async (file: File) => {
@@ -517,7 +208,6 @@ export default function ViewCategory() {
     const updatedData = data.map((item) =>
       item.ID === ID ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item
     );
-    // setData(updatedData);
 
     try {
       await featuredFetch({
@@ -536,9 +226,128 @@ export default function ViewCategory() {
     }
   };
 
+
+
+  const handleSave = async () => {
+    try {
+      // Form validation
+      const values = await form.validateFields();
+
+      // Token fetch
+      const token = localStorage.getItem("CMS_TOKEN");
+      if (!token) {
+        notification.error({
+          message: "Authentication failed. Please log in again.",
+          placement: "top",
+        });
+        return;
+      }
+
+      // Request data
+      const requestData = {
+        name: values.nameEnglish, // English Name
+        nameLng: values.nameHindi, // Hindi Name
+        parent: values.parentCategory || null,
+        imageURL: imageUrl || "", // Image
+        body: values.description || "", // Description
+        metaData: {
+          url: values.metaUrl || "",
+          title: values.metaTitle || "",
+          description: values.metaDescription || "",
+          keywords: values.metaKeywords || "",
+        },
+      };
+
+      console.log("📤 Sending Data:", requestData);
+
+      // API call
+      const response = await featuredFetch<ApiResult<any>>({
+        input: "category/add",
+        init: {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
+
+      // console.log("📥 API Response:", response);
+
+      // Success case
+      if (response?.status === 1) {
+        notification.success({
+          message: response.message || "Category added successfully!",
+          placement: "top",
+        });
+
+        // Refresh categories (if needed)
+        fetchCategories();
+
+        // Close form & reset fields
+        handleDrawerClose();
+        form.resetFields();
+        setPreview("");
+      }
+      // Server-side validation errors
+      else {
+        notification.error({
+          message: "Failed to add category",
+          description: response?.message || "Something went wrong. Please try again.",
+          placement: "top",
+        });
+      }
+    } catch (error) {
+      console.error("❌ Error:", error);
+      notification.error({
+        message: "An unexpected error occurred",
+        placement: "top",
+      });
+    }
+  };
+  const handleDelete = async (categoryId: any) => {
+    console.log("✅ Deleting category with ID:", categoryId.ID);
+
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `category/delete/${categoryId.ID}`, // API URL
+        init: {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        setData((prevData) => prevData.filter((item) => item.ID !== categoryId.ID));
+        notification.success({ message: "Category deleted successfully.", placement: "top" });
+      } else {
+        notification.error({ message: "Failed to delete category.", placement: "top" });
+      }
+    } catch (error) {
+      console.error("❌ Error deleting category:", error);
+      notification.error({ message: "An error occurred while deleting the category.", placement: "top" });
+    }
+  }
+
+
   const columns: ColumnsType<Category> = [
-    { title: "#", dataIndex: "ID", key: "ID", width: 50 },
     {
+      title: "#", // Column Title
+      dataIndex: "ID",
+      key: "ID",
+      width: 50,
+      render: (_: any, __: Category, index: number) => {
+        return (currentPage - 1) * pageSize + index + 1; // ✅ Adjust serial number dynamically
+      },
+    }, {
       title: "Name",
       dataIndex: "name",
       key: "name",
@@ -575,14 +384,19 @@ export default function ViewCategory() {
             <Menu.Item key="seo" icon={<SiNginxproxymanager />} onClick={() => handleSEO(record)}>
               Manage SEO
             </Menu.Item>
-            <Menu.Item
-              key="delete"
-              icon={<DeleteOutlined />}
-              danger
-              onClick={() => setData(data.filter((item) => item.ID !== record.ID))}
+
+            <Popconfirm
+              title="Are you sure you want to delete this category?"
+              onConfirm={() => handleDelete(record)} // Corrected parameter
+              okText="Yes"
+              cancelText="No"
+              okButtonProps={{ danger: true }}
             >
-              Delete
-            </Menu.Item>
+              <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
+                Delete
+              </Button>
+            </Popconfirm>
+
           </Menu>
         );
 
@@ -594,6 +408,14 @@ export default function ViewCategory() {
       },
     },
   ];
+
+
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 1000); // Simulate API loading delay
+    return () => clearTimeout(timer);
+  }, [page, pageSize]);
+
 
   return (
     <div className="bg-gray-100">
@@ -620,9 +442,10 @@ export default function ViewCategory() {
           columns={columns}
           dataSource={data}
           loading={loading}
+          
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
-         
+
           pagination={{
             current: page,
             pageSize: pageSize,
@@ -677,10 +500,8 @@ export default function ViewCategory() {
           )}
 
           {/* Conditional Rendering Based on Active Section */}
-          {drawerTitle === "Edit Category" || drawerTitle === "Manage SEO" || drawerTitle === "Add New Category" ? (
+          {drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? (
             <>
-
-
               <Form
                 form={form}
                 layout="vertical"
@@ -716,33 +537,47 @@ export default function ViewCategory() {
                     className="w-1/2"
                   >
                     <Select placeholder="Select Parent Category">
-                      <Select.Option value="Lifestyle">Lifestyle</Select.Option>
-                      <Select.Option value="Current Affairs">Current Affairs</Select.Option>
+                      <Select.Option value="0">0</Select.Option>
+                      <Select.Option value="1">1</Select.Option>
                     </Select>
                   </Form.Item>
 
                   {/* Upload Category Image */}
-                  <Form.Item className="w-1/2 h-32 border flex items-center justify-center ">
+                  <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
+                    {/* Hidden File Input */}
                     <input
                       type="file"
                       id="category-image"
                       accept="image/*"
                       style={{ display: "none" }}
                       onChange={handleFileChange}
+                      className="relative"
                     />
-                    <label
-                      htmlFor="category-image"
-                      className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                    >
-                      <PlusOutlined />
-                      {file ? (
-                        <span className="text-red-600 text-center">File Uploaded: {file.name}</span>
-                      ) : (
-                        "Add  Image "
-                      )}
-                    </label>
-                  </Form.Item>
 
+                    {preview ? (
+                      // Image Preview with Remove Button
+                      <div >
+                        <img
+                          src={preview}
+                          alt="Preview"
+                          className="h-28 w-full object-cover rounded-md shadow-md"
+                        />
+
+                        <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
+                          <IoIosClose size={25} />
+                        </button>
+                      </div>
+                    ) : (
+                      // Upload Prompt
+                      <label
+                        htmlFor="category-image"
+                        className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                      >
+                        <PlusOutlined />
+                        <span>Add Image</span>
+                      </label>
+                    )}
+                  </Form.Item>
                 </div>
 
                 {/* Category Description */}
@@ -760,12 +595,53 @@ export default function ViewCategory() {
                 </Form.Item>
               </Form>
             </>
-          ) : null}
+          )
+
+            :
+
+            <Form
+              form={form}
+              layout="vertical"
+              onFinish={handleSave}
+              initialValues={{
+                standout: "No",
+              }}
+            >
+
+              {/* Page URL */}
+
+              <Form.Item label="Page URL" name="url">
+                <Input placeholder="this-is-a-sample-news-article" />
+              </Form.Item>
+
+              {/* Meta Title */}
+              <Form.Item label="Meta Title" name="metaTitle">
+                <Input placeholder="Enter meta title" />
+              </Form.Item>
+
+              {/* Description */}
+              <Form.Item label="Description" name="metaDescription">
+
+                <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter meta description" />
+
+              </Form.Item>
+
+
+              <Form.Item label="Keywords" name="keywords">
+                <Input placeholder="select" />
+              </Form.Item>
+
+              {/* Save Button */}
+              <Form.Item>
+                <button className="btn" type="button" >
+                  Save
+                </button>
+              </Form.Item>
+            </Form>}
         </div>
       </Drawer>
     </div>
   );
 }
-
 
 

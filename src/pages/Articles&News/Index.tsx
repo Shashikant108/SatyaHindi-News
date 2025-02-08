@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import { useState } from "react";
 import {
   Table,
   Button,
@@ -9,15 +9,17 @@ import {
   Dropdown,
   Menu,
 } from "antd";
-import { 
-  SearchOutlined, 
-  PlusOutlined, 
-  EllipsisOutlined, 
-  EditOutlined, 
-  DeleteOutlined, 
+import {
+  SearchOutlined,
+  PlusOutlined,
+  EllipsisOutlined,
+  EditOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
+import { SiNginxproxymanager } from "react-icons/si";
+
 
 interface Article {
   key: string;
@@ -46,13 +48,16 @@ export default function ArticlesAndNews() {
     },
   ]);
 
+  
+ 
+
   const handleDelete = (key: string) => {
     setData(data.filter((item) => item.key !== key));
   };
 
-  const handleEdit = (title: string) => {
-    alert(`Editing: ${title}`);
-  };
+  // const handleEdit = (title: string) => {
+  //   alert(`Editing: ${title}`);
+  // };
 
   const columns: ColumnsType<Article> = [
     {
@@ -82,11 +87,10 @@ export default function ArticlesAndNews() {
       width: 150,
       render: (status) => (
         <span
-          className={`px-3 py-1 rounded ${
-            status === "Published"
-              ? "bg-blue-100 text-blue-600"
-              : "bg-gray-100 text-gray-600"
-          }`}
+          className={`px-3 py-1 rounded ${status === "Published"
+            ? "bg-blue-100 text-blue-600"
+            : "bg-gray-100 text-gray-600"
+            }`}
         >
           {status}
         </span>
@@ -102,9 +106,16 @@ export default function ArticlesAndNews() {
             <Menu.Item
               key="edit"
               icon={<EditOutlined />}
-              onClick={() => handleEdit(record.title)}
             >
-              Edit
+              <Link to={"/editorial/articles-news/edit-post"}>
+                Edit
+              </Link>
+            </Menu.Item>
+            <Menu.Item key="seo" icon={<SiNginxproxymanager />} >
+            <Link to={"/editorial/articles-news/seo"}>
+
+              Manage SEO
+            </Link>
             </Menu.Item>
             <Menu.Item
               key="delete"
@@ -148,11 +159,13 @@ export default function ArticlesAndNews() {
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
           />
 
+
           <Link to={"/editorial/articles-news/add-new-post"}>
-          <button className="btn ">
-            <PlusOutlined /> Add 
-          </button>
+            <button className="btn ">
+              <PlusOutlined /> Add
+            </button>
           </Link>
+
         </div>
 
         {/* Filters */}
@@ -200,7 +213,7 @@ export default function ArticlesAndNews() {
 
         {/* Table */}
         <Table
-           className="border rounded-md"
+          className="border rounded-md"
           columns={columns}
           dataSource={data.filter((item) =>
             item.title.toLowerCase().includes(searchTerm)
@@ -209,7 +222,6 @@ export default function ArticlesAndNews() {
           scroll={{ x: true }} // Enables horizontal scrolling if content overflows
         />
       </div>
-    </div> 
+    </div>
   );
 }
- 

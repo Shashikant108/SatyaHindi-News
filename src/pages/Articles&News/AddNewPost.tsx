@@ -1,274 +1,262 @@
 
+import { Form, Input, Select,  Checkbox, Dropdown, Menu } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import { IoIosArrowDown, IoMdAdd } from 'react-icons/io';
+import featuredFetch from '../../utils/featured-fetch';
+import { ApiResult } from '../../utils/api-common';
+import { useState } from 'react';
+
+
+
 
 export default function AddNewPost() {
+
+    const [file, setFile] = useState<File | null>(null);
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+    console.log("image", imageUrl)
+
+
+
+    const [form] = Form.useForm();
+
+
+
+    const menu = (
+        <Menu
+            onClick={(e) => console.log("Selected:", e.key)} // Handle actions here
+        >
+            <Menu.Item key="option 1">option 1</Menu.Item>
+            <Menu.Item key="option 2">option 2</Menu.Item>
+        </Menu>
+    );
+
+
+    
+    const addHandler = (
+        <Menu
+            onClick={(e) => console.log("Selected:", e.key)} // Handle actions here
+        >
+            <Menu.Item key="save">Save</Menu.Item>
+            <Menu.Item key="save_exit">Save & Exit</Menu.Item>
+            <Menu.Item key="exit">Exit</Menu.Item>
+        </Menu>
+    );
+    const secondaryCategories = [
+        { label: "#MeToo", value: "meToo" },
+        { label: "अपनी बात", value: "apniBaat" },
+        { label: "अलोकिक विचार", value: "alokikVichar1" },
+        { label: "अलोकिक विचार", value: "alokikVichar2" },
+        { label: "अलोकिक विचार", value: "alokikVichar3" },
+        { label: "अलोकिक विचार", value: "alokikVichar4" },
+        { label: "अलोकिक विचार", value: "alokikVichar5" }
+    ];
+    const handleSubmit = (values: any) => {
+        console.log('Form Values:', values);
+    };
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0] || null;
+        if (selectedFile) {
+            setFile(selectedFile);
+            await uploadImage(selectedFile);
+        }
+    };
+
+
+    const uploadImage = async (file: File) => {
+        try {
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: "upload/media/local",
+                init: {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                    body: formData,
+                },
+            });
+
+            if (response && response.status === 1 && response.payload.length > 0) {
+                setImageUrl(response.payload[0].url); // API response se URL set kar rahe hain
+                console.log(response.payload[0].url, "imageurl");
+            } else {
+                console.error("Image upload failed.");
+            }
+        } catch (error) {
+            console.error("Error uploading image:", error);
+        }
+    };
+
     return (
-        <div className="shadow-md p-4 bg-white rounded-md">
-            <div className="mb-6 font-semibold text-gray-600">Add New Post</div>
-            <div className="flex justify-between gap-4">
-                <div className="w-3/4">
-                    <div className=" ">
-                        <label className="block text-sm font-medium text-gray-700 mb-3">Title (In Hindi)</label>
-                        <ReactQuill className='h-28 mb-14' theme="snow" placeholder="Enter title in Hindi ..." />
-                    </div>
-
-                    <div className="">
-                        <label className="block text-sm font-medium text-gray-700 mb-3">Title (In English)</label>
-                        {/* <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter title in English ..." /> */}
-                        <input
-                            type="text"
-                            placeholder="Enter title in English ..."
-                            className="w-full border rounded px-3 py-2  mb-3 focus:outline-none hover:border-red-500"
-                        />
-                      
-
-                    </div>
-
-                    <div className="">
-                        <label className="block text-sm font-medium text-gray-700 mb-3">Synopsis</label>
-                        <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter synopsis" />
-                    </div>
-
-                    {/* <div className="">
-                        <label className="block text-sm font-medium text-gray-700 mb-3">Description</label>
-                        <ReactQuill theme="snow" className='h-28 mb-14' placeholder="Enter description" />
-                    </div> */}
 
 
+        <div className=" p-4 bg-white rounded-md ">
+            <div className="mb-10 font-semibold text-gray-600">Add New Post</div>
 
-
-                    {/* Writers Section */}
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Writers
-                        </label>
-                        <input
-                            type="text"
-                            placeholder="Comma separated"
-                            className="w-full border rounded px-3 py-2 focus:outline-none hover:border-red-500"
-                        />
-                       
-                    </div>
-
-                    {/* Lead Video URL Section */}
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Lead Video URL
-                        </label>
-                        <input
-                            type="text"
-                            placeholder="Enter video URL from YouTube, Vimeo or DailyMotion"
-                            className="w-full border rounded px-3 py-2 focus:outline-none hover:border-red-500"
-                        />
-                    </div>
-
-                    {/* Buttons */}
-                    <div className="flex gap-4 justify-center">
-                        <button className="flex items-center justify-center w-10 h-10 bg-teal-500 text-white rounded hover:bg-teal-600">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="2"
-                                stroke="currentColor"
-                                className="w-5 h-5"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M12 4.5v15m7.5-7.5h-15"
-                                />
-                            </svg>
-                        </button>
-                        
-                    </div>
-
-
-
-
-
-                </div>
-
-                <div className="w-1/5">
-                    {/* Save Button */}
-                    <div className="mb-4">
-                        <button className="btn">
-                            Save
-                        </button>
-                    </div>
-
-                    {/* Story Type Dropdown */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Story Type</label>
-                        <select
-                            className="w-full border rounded px-3 py-2  focus:outline-none hover:border-red-500 "
-                            defaultValue=""
+            <Form
+                form={form}
+                layout="vertical"
+                onFinish={handleSubmit}
+            >
+                <div className="flex justify-between gap-4">
+                    <div className="w-3/4">
+                        {/* Title in Hindi */}
+                        <Form.Item
+                            label="Title (In Hindi)"
+                            name="titleHindi"
+                            rules={[{ required: true, message: 'Please enter title in Hindi' }]}
+                            className='mb-12'
                         >
-                            <option value="" disabled>Choose...</option>
-                            <option value="type1">Type 1</option>
-                            <option value="type2">Type 2</option>
-                        </select>
-                    </div>
+                            <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
+                        </Form.Item>
 
-                    {/* Primary Category Dropdown */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Primary Category</label>
-                        <select
-                            className="w-full border rounded px-3 py-2 focus:outline-none  hover:border-red-500 "
-                            defaultValue=""
+                        {/* Title in English */}
+                        <Form.Item
+                            label="Title (In English)"
+                            name="titleEnglish"
+                            rules={[{ required: true, message: 'Please enter title in English' }]}
+                            className='mb-4'
+
                         >
-                            <option value="" disabled>Choose...</option>
-                            <option value="category1">Category 1</option>
-                            <option value="category2">Category 2</option>
-                        </select>
-                    </div>
+                            <Input placeholder="Enter title in English..." />
+                        </Form.Item>
 
-                    {/* Secondary Category with Scroll */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Secondary Category</label>
-                        <div
-                            className="max-h-[100px] overflow-y-auto p-2  rounded space-y-1"
+                        {/* Synopsis */}
+                        <Form.Item label="Synopsis" name="synopsis" className='mb-12'
                         >
-                            <label className="block">
-                                <input type="checkbox" value="meToo" className="mr-2" />
-                                #MeToo
-                            </label>
-                            <label className="block">
-                                <input type="checkbox" value="category2" className="mr-2" />
-                                अपनी बात
-                            </label>
-                            <label className="block">
-                                <input type="checkbox" value="category3" className="mr-2" />
-                                अलोकिक विचार
-                            </label>
-                            <label className="block">
-                                <input type="checkbox" value="category3" className="mr-2" />
-                                अलोकिक विचार
-                            </label>
-                            <label className="block">
-                                <input type="checkbox" value="category3" className="mr-2" />
-                                अलोकिक विचार
-                            </label>
-                            <label className="block">
-                                <input type="checkbox" value="category3" className="mr-2" />
-                                अलोकिक विचार
-                            </label>
-                            <label className="block">
-                                <input type="checkbox" value="category3" className="mr-2" />
-                                अलोकिक विचार
-                            </label>
-                            {/* Add more checkboxes as needed */}
-                        </div>
+                            <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
+                        </Form.Item>
+
+                        {/* Writers */}
+                        <Form.Item label="Writers" name="writers">
+                            <Input placeholder="Comma separated" />
+                        </Form.Item>
+
+                        {/* Lead Video URL */}
+                        <Form.Item label="Lead Video URL" name="videoUrl">
+                            <Input placeholder="Enter video URL (YouTube, Vimeo, etc.)" />
+                        </Form.Item>
+
+                        <Form.Item className='flex justify-center '>
+                            <Dropdown overlay={addHandler} trigger={['click']}>
+                                <button className="bg-teal-400  flex items-center text-white font-semibold justify-center py-2 px-3  rounded-md ">
+                                    <IoMdAdd className='size-5 font-bold' />
+                                    <IoIosArrowDown />
+                                </button>
+                            </Dropdown>
+                        </Form.Item>
                     </div>
 
-                    {/* Reporter/Source Dropdown */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Reporter/Source (will appear in byline)</label>
-                        <select
-                            className="w-full border rounded px-3 py-2 focus:outline-none hover:border-red-500"
-                            defaultValue=""
+                    <div className="w-1/5">
+                        {/* Submit Button */}
+                        <Form.Item>
+                            <Dropdown overlay={menu} trigger={['click']}>
+                                <button className="btn ">
+                                    Save <IoIosArrowDown />
+                                </button>
+                            </Dropdown>
+                        </Form.Item>
+                        {/* Story Type */}
+                        <Form.Item label="Story Type" name="storyType">
+                            <Select placeholder="Choose...">
+                                <Select.Option value="type1">Type 1</Select.Option>
+                                <Select.Option value="type2">Type 2</Select.Option>
+                            </Select>
+                        </Form.Item>
+
+                        {/* Primary Category */}
+                        <Form.Item label="Primary Category" name="primaryCategory">
+                            <Select placeholder="Choose...">
+                                <Select.Option value="category1">Category 1</Select.Option>
+                                <Select.Option value="category2">Category 2</Select.Option>
+                            </Select>
+                        </Form.Item>
+
+                        {/* Secondary Category */}
+                        <Form.Item
+                            label="Secondary Category"
+                            name="secondaryCategory"
+                            rules={[{ required: true, message: "Please select at least one category!" }]}
                         >
-                            {/* <option className="" value="" disabled>
-                                Choose...
-                            </option> */}
-                            <option className="hover:bg-red-500" value="source1">
-                                Source 1
-                            </option>
-                            <option className="custom-hover" value="source2">
-                                Source 2
-                            </option>
-                        </select>
-                    </div>
+                            {/* Scrollable container */}
+                            <div className="max-h-[100px] overflow-y-auto p-2  rounded space-y-1">
+                                <Checkbox.Group options={secondaryCategories} />
+                            </div>
+                        </Form.Item>
 
+                        {/* Reporter/Source */}
+                        <Form.Item label="Reporter/Source" name="reporter">
+                            <Select placeholder="Choose...">
+                                <Select.Option value="source1">Source 1</Select.Option>
+                                <Select.Option value="source2">Source 2</Select.Option>
+                            </Select>
+                        </Form.Item>
 
-                    {/* Contribution Amount Input */}
-                    <div className='mb-4'>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Contribution Amount</label>
-                        <input
-                            type="text"
-                            placeholder="Enter amount"
-                            className="w-full border rounded px-3 py-2 focus:outline-none hover:border-red-500"
-                        />
-                    </div>
+                        {/* Contribution Amount */}
+                        <Form.Item label="Contribution Amount" name="contributionAmount">
+                            <Input type="number" placeholder="Enter amount" />
+                        </Form.Item>
 
-
-                        {/* Add Reporter Button */}
-                        <div className="mb-4">
-                            <button className="btn">
+                        <Form.Item>
+                            <button className="btn" type="button">
                                 Add Reporter
                             </button>
-                        </div>
+                        </Form.Item>
 
-                        {/* Translator/Other Dropdown */}
-                        <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Translator/Other
-                            </label>
-                            <p className="text-xs text-gray-500 mb-2">(Will NOT appear anywhere)</p>
-                            <select
-                                className="w-full border rounded px-3 py-2 focus:outline-none  hover:border-red-500"
-                                defaultValue=""
-                            >
-                                <option value="" disabled>
-                                    Choose...
-                                </option>
-                                <option value="translator1">Translator 1</option>
-                                <option value="translator2">Translator 2</option>
-                            </select>
-                        </div>
+                        {/* Translator/Other */}
+                        <Form.Item label="Translator/Other" name="translator">
+                            <Select placeholder="Choose...">
+                                <Select.Option value="translator1">Translator 1</Select.Option>
+                                <Select.Option value="translator2">Translator 2</Select.Option>
+                            </Select>
+                        </Form.Item>
 
                         {/* Translator/Other Amount */}
-                        <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Translator/Other Amount
-                            </label>
+                        <Form.Item label="Translator/Other Amount" name="translatorAmount">
+                            <Input type="number" defaultValue="0" />
+                        </Form.Item>
+
+                        {/* Upload Lead Image */}
+                        <Form.Item className=" h-32 border-dashed border flex items-center justify-center ">
                             <input
-                                type="number"
-                                defaultValue="0"
-                                className="w-full border rounded px-3 py-2 focus:outline-none  hover:border-red-500"
+                                type="file"
+                                id="category-image"
+                                accept="image/*"
+                                style={{ display: "none" }}
+                                onChange={handleFileChange}
                             />
-                        </div>
-
-                        {/* Add Lead Image Section */}
-                        <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Add Lead Image (Optional)
+                            <label
+                                htmlFor="category-image"
+                                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                            >
+                                <PlusOutlined />
+                                {file ? (
+                                    <span className="text-red-600 text-center">File Uploaded: {file.name}</span>
+                                ) : (
+                                    "Add Lead Image "
+                                )}
                             </label>
-                            <div className="w-full h-32 border-dashed border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer">
-                                <span className="text-gray-500 text-lg">+</span>
-                            </div>
-                        </div>
+                        </Form.Item>
 
-                        {/* Photo Credits Input */}
-                        <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Photo Credits
-                            </label>
-                            <input
-                                type="text"
-                                placeholder="Enter photo credits"
-                                className="w-full border rounded px-3 py-2 focus:outline-none  hover:border-red-500"
-                            />
-                        </div>
+                        {/* Photo Credits */}
+                        <Form.Item label="Photo Credits" name="photoCredits">
+                            <Input placeholder="Enter photo credits" />
+                        </Form.Item>
 
-                        {/* Photo Caption Input */}
-                        <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Photo Caption
-                            </label>
-                            <input
-                                type="text"
-                                placeholder="Enter photo caption"
-                                className="w-full border rounded px-3 py-2 focus:outline-none  hover:border-red-500"
-                            />
-                        </div>
-                    
-
-
-
+                        {/* Photo Caption */}
+                        <Form.Item label="Photo Caption" name="photoCaption">
+                            <Input placeholder="Enter photo caption" />
+                        </Form.Item>
+                    </div>
                 </div>
-            </div>
+            </Form>
         </div>
     );
 }
+
+

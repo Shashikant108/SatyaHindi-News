@@ -23,13 +23,13 @@
   color: white;
   /* Optional for better contrast */
 
-  padding-top: 0.60rem;
+  padding-top: 0.40rem;
   /* py-3 */
-  padding-bottom: 0.60rem;
+  padding-bottom: 0.40rem;
   /* py-3 */
-  padding-left: 1rem;
+  padding-left: 0.8rem;
   /* px-4 */
-  padding-right: 1rem;
+  padding-right: 0.8rem;
   /* px-4 */
   font-weight: 600;
   /* font-semibold */

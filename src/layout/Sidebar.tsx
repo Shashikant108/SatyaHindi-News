@@ -29,6 +29,10 @@ import { HiOutlineUsers } from "react-icons/hi";
 const { Sider } = Layout;
 
 const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed: boolean) => void }) => {
+ 
+ 
+ 
+ 
   const menuItems = [
     {
       key: "analysis-reports",

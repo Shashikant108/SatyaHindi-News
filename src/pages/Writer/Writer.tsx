@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, notification, } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, notification, Popconfirm, } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
@@ -529,13 +529,13 @@ export default function Writer() {
             dataIndex: "name",
             key: "name",
             width: 250,
-            
+
             render: (_, record) => {
                 // Ensure full image URL
                 const imageUrl = record.picture?.startsWith("http")
                     ? record.picture
                     : `https://stagev2cmsapi.satyahindi.com${record.picture}`;
-             
+
                 return (
                     <div className="flex items-center gap-3">
                         <img
@@ -558,14 +558,12 @@ export default function Writer() {
                     </div>
                 );
             },
-            
+
         },
         { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 250 },
         {
             title: "Status", dataIndex: "status", key: "status", width: 100, render: (status, record) => (
                 <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.ID)} />
-
-
             ),
         },
         {
@@ -579,9 +577,22 @@ export default function Writer() {
                             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
                                 Edit
                             </Menu.Item>
-                            <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() => handleDelete(record)}>
+                            {/* <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() => handleDelete(record)}>
                                 Delete
-                            </Menu.Item>
+                            </Menu.Item> */}
+
+                            <Popconfirm
+                                title="Are you sure you want to delete this writer?"
+                                onConfirm={() => handleDelete(record)} // Corrected parameter
+                                okText="Yes"
+                                cancelText="No"
+                                okButtonProps={{ danger: true }}
+                            >
+                                <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
+                                    Delete
+                                </Button>
+                            </Popconfirm>
+
 
                         </Menu>
                     }

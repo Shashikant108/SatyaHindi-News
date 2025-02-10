@@ -49,8 +49,6 @@ export default function ArticlesAndNews() {
   ]);
 
   
- 
-
   const handleDelete = (key: string) => {
     setData(data.filter((item) => item.key !== key));
   };

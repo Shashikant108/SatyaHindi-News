@@ -7,6 +7,7 @@ import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import { createQueryString } from "../../utils/helpers";
+import { useSearchParams } from "react-router-dom";
 
 interface Writer {
     ID: Number;
@@ -44,9 +45,16 @@ export default function Writer() {
     const [form] = Form.useForm();
     const [currentStep, setCurrentStep] = useState(0);
 
-    const [pageSize, setPageSize] = useState(50);
-    const [page, setPage] = useState(4);
-    const [description, setDescription] = useState("");  // Local state to hold the description
+    // pagination url m dikhane ke liya
+    const [searchParams, setSearchParams] = useSearchParams();
+    const getPageFromUrl = () => parseInt(searchParams.get("page") ?? "1") || 1;
+    const getSizeFromUrl = () => parseInt(searchParams.get("size") ?? "10") || 10;
+    const [page, setPage] = useState(getPageFromUrl());
+    const [pageSize, setPageSize] = useState(getSizeFromUrl());
+
+    // Local state to hold the description
+    const [description, setDescription] = useState("");
+    
     const [file, setFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState<string | null>(null);
 
@@ -57,6 +65,30 @@ export default function Writer() {
     const [editInfo, setEditInfo] = useState<any>(null); // Store fetched data for editing
 
     // console.log("editInfo,", editInfo)
+
+
+
+    // pagination url m dikhane ke liya
+    useEffect(() => {
+        // ✅ URL change hone par page & size update ho
+        const updatedPage = getPageFromUrl();
+        const updatedSize = getSizeFromUrl();
+
+        setPage(updatedPage);
+        setPageSize(updatedSize);
+
+        // ✅ Fetch data with new pagination
+        fetchWriters();
+    }, [searchParams]); // 🔥 Depend on `searchParams` so it updates when URL changes      
+    const handlePaginationChange = (newPage: any, newPageSize: any) => {
+        setPage(newPage);
+        setPageSize(newPageSize);
+
+        // ✅ Update URL parameters
+        setSearchParams({ page: newPage, size: newPageSize });
+    };
+
+
 
 
     const steps = [
@@ -147,6 +179,7 @@ export default function Writer() {
                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
                     picture: writer.personalDetails.picture || "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg",
                     description: writer.profileDetails.about,
+                    newsItems: writer.profileDetails.newsItems,
                     status: writer.profileDetails.status === 1 ? "Active" : "Inactive",
                 }));
                 setData(fetchedData);
@@ -643,8 +676,12 @@ export default function Writer() {
                             //   console.log("Page changed:", newPage, "PageSize:", newPageSize);  // Debugging
                             setPage(newPage);
                             setPageSize(newPageSize);
+                            handlePaginationChange(newPage, newPageSize);
                         },
                     }}
+
+
+
                 />
 
             </div>

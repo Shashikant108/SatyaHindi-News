@@ -10,8 +10,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 
-
-
 export default function EditPost() {
 
   const [file, setFile] = useState<File | null>(null);
@@ -20,12 +18,7 @@ export default function EditPost() {
   console.log("file", file)
 
   const [preview, setPreview] = useState<string | null>(null);
-
-
-
   const [form] = Form.useForm();
-
-
 
   const menu = (
     <Menu
@@ -35,8 +28,6 @@ export default function EditPost() {
       <Menu.Item key="option 2">option 2</Menu.Item>
     </Menu>
   );
-
-
 
   const addHandler = (
     <Menu

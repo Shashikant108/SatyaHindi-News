@@ -22,7 +22,6 @@ export default function AddNewPost() {
     const [form] = Form.useForm();
 
 
-
     const menu = (
         <Menu
             onClick={(e) => console.log("Selected:", e.key)} // Handle actions here
@@ -31,7 +30,6 @@ export default function AddNewPost() {
             <Menu.Item key="option 2">option 2</Menu.Item>
         </Menu>
     );
-
 
     
     const addHandler = (
@@ -63,7 +61,6 @@ export default function AddNewPost() {
             await uploadImage(selectedFile);
         }
     };
-
 
     const uploadImage = async (file: File) => {
         try {

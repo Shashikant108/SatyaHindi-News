@@ -1,13 +1,8 @@
 
 
-
-
-
-
-
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form,  notification,  Popconfirm } from "antd";
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined  } from "@ant-design/icons";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm } from "antd";
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { SiNginxproxymanager } from "react-icons/si";
@@ -23,11 +18,10 @@ interface Category {
   parent: string | null;
   lastModifiedOn: string;
   newsItems: number;
-  status: "Active" | "Inactive";
+  status: Number;
   image: string;
   description: string;
 }
-
 
 
 export default function ViewCategory() {
@@ -42,26 +36,43 @@ export default function ViewCategory() {
   console.log("file", file);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-
-
-  console.log(imageUrl)
-
-
-
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
-
-  console.log("editingCategory", editingCategory);
   // State for input fields
-  const [nameHindi, setNameHindi] = useState("");
-  const [nameEnglish, setNameEnglish] = useState("");
-  const [parentCategory, setParentCategory] = useState("");
   const [form] = Form.useForm(); // Ant Design form hook
 
-  console.log("nameHindi", nameHindi);
-  console.log("nameEnglish", nameEnglish);
-  console.log("parentCategory", parentCategory);
+  
+
+  const handleDrawerClose = () => {
+    setIsDrawerOpen(false);
+    setEditingCategory(null);
+    setDrawerTitle("");
+    form.resetFields()
+    setPreview( "")
+  };
+
+
+  
+  const handleDrawerTabChange = (tabName: string) => {
+    setDrawerTitle(tabName);
+  
+    if (tabName === "Edit Category") {
+      // Ensure that editing data reloads when switching back
+      if (editingCategory) {
+        handleEdit(editingCategory);
+      }
+    }
+  
+    if (tabName === "Manage SEO") {
+      // form.setFieldsValue({
+      //   url: editingCategory?.seo?.url || "",
+      //   metaTitle: editingCategory?.seo?.title || "",
+      //   metaDescription: editingCategory?.seo?.description || "",
+      //   keywords: editingCategory?.seo?.keywords || "",
+      // });
+    }
+  };    
 
   const handleSubmit = (values: any) => {
     console.log("Form Submitted:", values);
@@ -69,39 +80,123 @@ export default function ViewCategory() {
   };
 
 
-  const handleEdit = (category: Category) => {
-    setEditingCategory(category);
-    setDrawerTitle("Edit Category");
-    setNameHindi(category.HindiName);
-    setNameEnglish(category.EnglishName);
-    setParentCategory(category.parent || ""); // Fix: Ensure it is not null
-    setIsDrawerOpen(true);
-  };
-
   const handleSEO = (category: Category) => {
     setEditingCategory(category);
     setDrawerTitle("Manage SEO");
-    setNameHindi(category.HindiName);
-    setNameEnglish(category.EnglishName);
-    setParentCategory(category.parent || ""); // Fix: Ensure it is not null
     setIsDrawerOpen(true);
   };
 
 
-  const handleAddNewCategory = () => {
-    setEditingCategory(null);
-    setDrawerTitle("Add New Category");
-    setNameHindi("");
-    setNameEnglish("");
-    setParentCategory("");
-    setIsDrawerOpen(true);
-  };
+  // const fetchSEOData = async (categoryId: number) => {
+  //   try {
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `category/update/${categoryId}/seo`,
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //         },
+  //       },
+  //     });
 
-  const handleDrawerClose = () => {
-    setIsDrawerOpen(false);
-    setEditingCategory(null);
-    setDrawerTitle("");
-  };
+  //     if (response && response.status === 1 && response.payload) {
+  //       const { metaData } = response.payload;
+  //       form.setFieldsValue({
+  //         url: metaData.url,
+  //         metaTitle: metaData.title,
+  //         metaDescription: metaData.description,
+  //         keywords: metaData.keywords,
+  //       });
+  //     } else {
+  //       throw new Error("Failed to fetch SEO data");
+  //     }
+  //   } catch (error) {
+  //     notification.error({
+  //       message: "Failed to load SEO data",
+  //       description: error instanceof Error ? error.message : "Something went wrong",
+  //     });
+  //   }
+  // };
+  // useEffect(() => {
+  //   if (editingCategory?.ID) {
+  //     fetchSEOData(editingCategory.ID);
+  //   }
+  // }, [editingCategory]);
+
+  // const SaveSeoData = async () => {
+  //   try {
+  //     const values = await form.validateFields();
+
+  //     const token = localStorage.getItem("CMS_TOKEN");
+  //     if (!token) {
+  //       notification.error({
+  //         message: "Authentication failed. Please log in again.",
+  //         placement: "top",
+  //       });
+  //       return;
+  //     }
+
+  //     if (!editingCategory?.ID) {
+  //       notification.error({
+  //         message: "Category ID is missing",
+  //         placement: "top",
+  //       });
+  //       return;
+  //     }
+
+  //     const requestData = {
+  //       metaData: {
+  //         url: values.url,
+  //         title: values.metaTitle,
+  //         description: values.metaDescription,
+  //         keywords: values.keywords,
+  //       },
+  //     };
+
+  //     console.log("📤 Sending Data:", requestData);
+
+  //     const apiUrl = `category/update/${editingCategory.ID}/seo`;
+
+  //     const response = await featuredFetch<{ status: number; message?: string }>({
+  //       input: apiUrl,
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //           source: "web-admin",
+  //         },
+  //         body: JSON.stringify(requestData),
+  //       },
+  //     });
+
+  //     if (response?.status === 1) {
+  //       notification.success({
+  //         message: "SEO updated successfully!",
+  //         placement: "top",
+  //       });
+
+  //       fetchCategories(); // Refresh category list
+  //       handleDrawerClose();
+  //       // Close drawer after save
+  //       form.resetFields(); // Reset form
+  //     } else {
+  //       notification.error({
+  //         message: "Failed to update SEO",
+  //         description: response?.message || "Something went wrong. Please try again.",
+  //         placement: "top",
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error("❌ Error:", error);
+  //     notification.error({
+  //       message: "An unexpected error occurred",
+  //       placement: "top",
+  //     });
+  //   }
+  // };
 
 
   const fetchCategories = async () => {
@@ -128,11 +223,12 @@ export default function ViewCategory() {
 
       if (response && response.status === 1 && response.payload) {
         const fetchedData: Category[] = response.payload.data.map((category: any) => ({
+
           ID: category.ID,
           EnglishName: category.name || "N/A",
           HindiName: category.nameLng || "N/A",
           parent: category.parent,
-          lastModifiedOn: category.lastModifiedOn,
+          lastModifiedOn: category.updatedOn,
           newsItems: category.newsItems || 0,
           status: category.status === 1 ? "Active" : "Inactive",
           image: category.media?.thumbnail || "https://via.placeholder.com/100",
@@ -151,9 +247,8 @@ export default function ViewCategory() {
     }
 
   };
-  useEffect(() => {
-    fetchCategories();
-  }, [currentPage, searchTerm]);
+
+
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0] || null;
@@ -204,9 +299,10 @@ export default function ViewCategory() {
     }
   };
 
+
   const handleStatusChange = async (ID: number) => {
     const updatedData = data.map((item) =>
-      item.ID === ID ? { ...item, status: item.status === "Active" ? "Inactive" : "Active" } : item
+      item.ID === ID ? { ...item, status: item.status === 1 ? "Active" : "Inactive" } : item
     );
 
     try {
@@ -228,12 +324,44 @@ export default function ViewCategory() {
 
 
 
+
+  const handleEdit = (category: Category) => {
+    setEditingCategory(category);
+    setDrawerTitle("Edit Category");
+    console.log(category, "click edit then open ")
+
+    // Update `formData` with existing category values
+    const updatedFormData = {
+      nameHindi: category.HindiName || "",
+      nameEnglish: category.EnglishName || "",
+      parentCategory: category.parent || "",
+      description: category.description || "",
+      imageURL: category.image || "",
+      status: 1
+    };
+
+    console.log(updatedFormData, " updatedFormData")
+
+    setPreview(category.image || ""); // For image preview
+    setIsDrawerOpen(true); // Open Drawer
+
+    // Fill Form Fields in Ant Design Form
+    form.setFieldsValue(updatedFormData);
+  };
+
+  const handleAddNewCategory = () => {
+    setEditingCategory(null);  // Reset editing category
+    setDrawerTitle("Add New Category");
+    setPreview(""); // Clear image preview
+    form.resetFields(); // Reset Ant Design form fields
+
+    setIsDrawerOpen(true); // Open drawer
+  };
+
   const handleSave = async () => {
     try {
-      // Form validation
       const values = await form.validateFields();
 
-      // Token fetch
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         notification.error({
@@ -243,28 +371,39 @@ export default function ViewCategory() {
         return;
       }
 
-      // Request data
-      const requestData = {
-        name: values.nameEnglish, // English Name
-        nameLng: values.nameHindi, // Hindi Name
+      let requestData: {
+        name: any;
+        nameLng: any;
+        parent: any;
+        imageURL: string;
+        description: any;
+        status?: number;
+      } = {
+        name: values.nameEnglish,
+        nameLng: values.nameHindi,
         parent: values.parentCategory || null,
-        imageURL: imageUrl || "", // Image
-        body: values.description || "", // Description
-        metaData: {
-          url: values.metaUrl || "",
-          title: values.metaTitle || "",
-          description: values.metaDescription || "",
-          keywords: values.metaKeywords || "",
-        },
+        imageURL: editingCategory ? editingCategory.image : imageUrl || "",
+        description: values.description || "",
       };
+
+      if (editingCategory) {
+        requestData.status = values.status || 1; // केवल Edit के समय ही status जोड़ें
+      }
 
       console.log("📤 Sending Data:", requestData);
 
-      // API call
+      let apiUrl = "category/add";
+      let methodType: "POST" | "PUT" = "POST";
+
+      if (editingCategory) {
+        apiUrl = `category/update/${editingCategory.ID}/details`;
+        methodType = "PUT";
+      }
+
       const response = await featuredFetch<ApiResult<any>>({
-        input: "category/add",
+        input: apiUrl,
         init: {
-          method: "POST",
+          method: methodType,
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
@@ -274,27 +413,28 @@ export default function ViewCategory() {
         },
       });
 
-      // console.log("📥 API Response:", response);
-
-      // Success case
       if (response?.status === 1) {
         notification.success({
-          message: response.message || "Category added successfully!",
+          message: response.message || `Category ${editingCategory ? "updated" : "added"} successfully!`,
           placement: "top",
         });
 
-        // Refresh categories (if needed)
-        fetchCategories();
+        if (editingCategory) {
+          setData((prevCategories) =>
+            prevCategories.map((cat) =>
+              cat.ID === editingCategory.ID ? { ...cat, ...requestData } : cat
+            )
+          );
+        }
 
-        // Close form & reset fields
+        fetchCategories();
         handleDrawerClose();
         form.resetFields();
         setPreview("");
-      }
-      // Server-side validation errors
-      else {
+        setEditingCategory(null);
+      } else {
         notification.error({
-          message: "Failed to add category",
+          message: `Failed to ${editingCategory ? "update" : "add"} category`,
           description: response?.message || "Something went wrong. Please try again.",
           placement: "top",
         });
@@ -306,7 +446,9 @@ export default function ViewCategory() {
         placement: "top",
       });
     }
+
   };
+
   const handleDelete = async (categoryId: any) => {
     console.log("✅ Deleting category with ID:", categoryId.ID);
 
@@ -336,6 +478,9 @@ export default function ViewCategory() {
       notification.error({ message: "An error occurred while deleting the category.", placement: "top" });
     }
   }
+  useEffect(() => {
+    fetchCategories();
+  }, [currentPage, searchTerm]);
 
 
   const columns: ColumnsType<Category> = [
@@ -442,7 +587,7 @@ export default function ViewCategory() {
           columns={columns}
           dataSource={data}
           loading={loading}
-          
+
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
 
@@ -484,14 +629,14 @@ export default function ViewCategory() {
           ) : (
             <div className="flex items-center gap-5 mb-8 font-semibold text-gray-500">
               <button
-                onClick={() => setDrawerTitle("Edit Category")}
+                onClick={() => handleDrawerTabChange("Edit Category")}
                 className={`py-2 rounded-md ${drawerTitle === "Edit Category" ? "text-red-600" : ""}`}
               >
                 Edit Category
               </button>
 
               <button
-                onClick={() => setDrawerTitle("Manage SEO")}
+                onClick={() => handleDrawerTabChange("Manage SEO")}
                 className={`py-2 rounded-md ${drawerTitle === "Manage SEO" ? "text-red-600" : ""}`}
               >
                 Manage SEO
@@ -561,6 +706,7 @@ export default function ViewCategory() {
                           src={preview}
                           alt="Preview"
                           className="h-28 w-full object-cover rounded-md shadow-md"
+                          crossOrigin="anonymous"
                         />
 
                         <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
@@ -602,7 +748,7 @@ export default function ViewCategory() {
             <Form
               form={form}
               layout="vertical"
-              onFinish={handleSave}
+              // onFinish={SaveSeoData}
               initialValues={{
                 standout: "No",
               }}

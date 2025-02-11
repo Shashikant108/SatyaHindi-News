@@ -168,6 +168,18 @@ const Index: React.FC = () => {
             // Merge the date fields and table data
             Object.assign(sheet, dataSheet);
 
+            // let sheet = XLSX.utils.aoa_to_sheet([
+            //     ['Date From:', dateFrom],
+            //     ['Date To:', dateTo],
+            //     [], // Empty row for spacing
+            // ]);
+
+            // // Convert JSON data to worksheet and append it
+            // let dataSheet = XLSX.utils.json_to_sheet(updatedDetails, { origin: 3 });
+
+            // // Merge the date fields and table data
+            // Object.assign(sheet, dataSheet);
+
             // Apply bold formatting to the header row
             const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1');
             for (let col = range.s.c; col <= range.e.c; col++) {

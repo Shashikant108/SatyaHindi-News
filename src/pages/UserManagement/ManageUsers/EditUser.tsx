@@ -118,15 +118,25 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
       userStatus: status ? 1 : 0,
       userImage: image ? image : userImage,
       roleIds: role,
+      // module: modulePermissions.map((module: any) => ({
+      //   moduleId: parseInt(module.moduleId, 10),
+      //   aAdd: module.Add ?? 0,  // Ensure default value if undefined
+      //   aEdit: module.Edit ?? 0,
+      //   aDelete: module.Delete ?? 0,
+      //   aView: module.View ?? 0,
+      //   priority: module.priority ?? 10,
+      // })),
       module: modulePermissions.map((module: any) => ({
-        moduleId: parseInt(module.moduleId, 10),
-        aAdd: module.Add ?? 0,  // Ensure default value if undefined
-        aEdit: module.Edit ?? 0,
-        aDelete: module.Delete ?? 0,
-        aView: module.View ?? 0,
-        priority: module.priority ?? 10,
+        moduleId: parseInt(module.moduleId,10),
+        aAdd: module.aAdd ? 1 : 0,
+        aEdit: module.aEdit ? 1 : 0,
+        aDelete: module.aDelete ? 1 : 0,
+        aView: module.aView ? 1 : 0,
+       
+        priority: module.priority || 10,
       })),
     };
+
   
     try {
       const response: any = await featuredFetch<ApiResult<any>>({

@@ -33,7 +33,6 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
           },
         },
       });
-      console.log( "response",response);
       if (response?.status === 1) {
         setModulesData(response?.payload || []);
       } else {

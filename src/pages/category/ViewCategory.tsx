@@ -10,6 +10,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { createQueryString } from "../../utils/helpers";
 import { IoIosClose } from "react-icons/io";
+import { useQueryState } from "nuqs";
 
 interface Category {
   ID: number;
@@ -25,13 +26,16 @@ interface Category {
 
 
 export default function ViewCategory() {
-  const [searchTerm, setSearchTerm] = useState<string>("");
+
+  const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
+  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+
   const [data, setData] = useState<Category[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const currentPage = 1;
-  const [pageSize, setPageSize] = useState(50);
-  const [page, setPage] = useState(4);
+
   const [file, setFile] = useState<File | null>(null);
   console.log("file", file);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -42,28 +46,28 @@ export default function ViewCategory() {
   // State for input fields
   const [form] = Form.useForm(); // Ant Design form hook
 
-  
+
 
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
     setEditingCategory(null);
     setDrawerTitle("");
     form.resetFields()
-    setPreview( "")
+    setPreview("")
   };
 
 
-  
+
   const handleDrawerTabChange = (tabName: string) => {
     setDrawerTitle(tabName);
-  
+
     if (tabName === "Edit Category") {
       // Ensure that editing data reloads when switching back
       if (editingCategory) {
         handleEdit(editingCategory);
       }
     }
-  
+
     if (tabName === "Manage SEO") {
       // form.setFieldsValue({
       //   url: editingCategory?.seo?.url || "",
@@ -72,7 +76,7 @@ export default function ViewCategory() {
       //   keywords: editingCategory?.seo?.keywords || "",
       // });
     }
-  };    
+  };
 
   const handleSubmit = (values: any) => {
     console.log("Form Submitted:", values);
@@ -205,7 +209,7 @@ export default function ViewCategory() {
       const query = createQueryString({
         page: currentPage,
         recPerPage: pageSize,
-        q: searchTerm,
+        q: search,
         orderBy: "asc",
       });
 
@@ -247,7 +251,6 @@ export default function ViewCategory() {
     }
 
   };
-
 
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -299,7 +302,6 @@ export default function ViewCategory() {
     }
   };
 
-
   const handleStatusChange = async (ID: number) => {
     const updatedData = data.map((item) =>
       item.ID === ID ? { ...item, status: item.status === 1 ? "Active" : "Inactive" } : item
@@ -321,8 +323,6 @@ export default function ViewCategory() {
       console.error("Error updating status:", error);
     }
   };
-
-
 
 
   const handleEdit = (category: Category) => {
@@ -382,7 +382,7 @@ export default function ViewCategory() {
         name: values.nameEnglish,
         nameLng: values.nameHindi,
         parent: values.parentCategory || null,
-        imageURL: editingCategory ? editingCategory.image : imageUrl || "",
+        imageURL: imageUrl || (editingCategory ? editingCategory.image : ""), // ✅ FIXED
         description: values.description || "",
       };
 
@@ -480,7 +480,7 @@ export default function ViewCategory() {
   }
   useEffect(() => {
     fetchCategories();
-  }, [currentPage, searchTerm]);
+  }, [currentPage, search]);
 
 
   const columns: ColumnsType<Category> = [
@@ -571,7 +571,8 @@ export default function ViewCategory() {
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
-            onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+            value={search}
+            onChange={(e) => setSearch(e.target.value.toLowerCase())}
           />
           <button
             className="btn"
@@ -599,12 +600,13 @@ export default function ViewCategory() {
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
-            onChange: (newPage, newPageSize) => {
-              //   console.log("Page changed:", newPage, "PageSize:", newPageSize);  // Debugging
+            onChange: (newPage, newSize) => {
               setPage(newPage);
-              setPageSize(newPageSize);
+              setPageSize(newSize);
             },
           }}
+          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+
           bordered={false}
         />
       </div>

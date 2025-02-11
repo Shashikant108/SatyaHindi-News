@@ -1,4 +1,5 @@
 
+
 import { useEffect, useState } from "react";
 import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, notification, Popconfirm, } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined } from "@ant-design/icons";
@@ -7,7 +8,7 @@ import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import { createQueryString } from "../../utils/helpers";
-import { useSearchParams } from "react-router-dom";
+import { useQueryState } from "nuqs";
 
 interface Writer {
     ID: Number;
@@ -36,7 +37,6 @@ interface Writer {
     picture?: string;
 }
 export default function Writer() {
-    const [searchTerm, setSearchTerm] = useState<string>("");
     // const [debouncedSearch, setDebouncedSearch] = useState("");
     const [data, setData] = useState<Writer[]>([]);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -46,15 +46,14 @@ export default function Writer() {
     const [currentStep, setCurrentStep] = useState(0);
 
     // pagination url m dikhane ke liya
-    const [searchParams, setSearchParams] = useSearchParams();
-    const getPageFromUrl = () => parseInt(searchParams.get("page") ?? "1") || 1;
-    const getSizeFromUrl = () => parseInt(searchParams.get("size") ?? "10") || 10;
-    const [page, setPage] = useState(getPageFromUrl());
-    const [pageSize, setPageSize] = useState(getSizeFromUrl());
+    const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
+    const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+    const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+
 
     // Local state to hold the description
     const [description, setDescription] = useState("");
-    
+
     const [file, setFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState<string | null>(null);
 
@@ -68,25 +67,6 @@ export default function Writer() {
 
 
 
-    // pagination url m dikhane ke liya
-    useEffect(() => {
-        // ✅ URL change hone par page & size update ho
-        const updatedPage = getPageFromUrl();
-        const updatedSize = getSizeFromUrl();
-
-        setPage(updatedPage);
-        setPageSize(updatedSize);
-
-        // ✅ Fetch data with new pagination
-        fetchWriters();
-    }, [searchParams]); // 🔥 Depend on `searchParams` so it updates when URL changes      
-    const handlePaginationChange = (newPage: any, newPageSize: any) => {
-        setPage(newPage);
-        setPageSize(newPageSize);
-
-        // ✅ Update URL parameters
-        setSearchParams({ page: newPage, size: newPageSize });
-    };
 
 
 
@@ -146,7 +126,7 @@ export default function Writer() {
 
     useEffect(() => {
         fetchWriters();
-    }, [page, pageSize, searchTerm]);
+    }, [page, pageSize, search]);
     const fetchWriters = async () => {
         try {
             setLoading(true);
@@ -154,7 +134,7 @@ export default function Writer() {
             const query = createQueryString({
                 page,
                 recPerPage: pageSize,
-                q: searchTerm,
+                q: search,
                 orderBy: "asc",
             });
 
@@ -648,7 +628,8 @@ export default function Writer() {
                         placeholder="Search here"
                         className="w-full lg:w-1/4 rounded-md"
                         prefix={<SearchOutlined />}
-                        onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value.toLowerCase())}
                     />
                     <button className="btn" onClick={handleAddNew}>
                         <PlusOutlined />
@@ -672,13 +653,12 @@ export default function Writer() {
                         pageSizeOptions: ["10", "20", "50", "100"],
                         showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
-                        onChange: (newPage, newPageSize) => {
-                            //   console.log("Page changed:", newPage, "PageSize:", newPageSize);  // Debugging
+                        onChange: (newPage, newSize) => {
                             setPage(newPage);
-                            setPageSize(newPageSize);
-                            handlePaginationChange(newPage, newPageSize);
+                            setPageSize(newSize);
                         },
                     }}
+                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
 
 
 

@@ -23,13 +23,13 @@
   color: white;
   /* Optional for better contrast */
 
-  padding-top: 0.40rem;
+  padding-top: 0.30rem;
   /* py-3 */
-  padding-bottom: 0.40rem;
+  padding-bottom: 0.30rem;
   /* py-3 */
-  padding-left: 0.8rem;
+  padding-left: 0.7rem;
   /* px-4 */
-  padding-right: 0.8rem;
+  padding-right: 0.7rem;
   /* px-4 */
   font-weight: 600;
   /* font-semibold */
@@ -48,13 +48,13 @@
 }
 
 .btn2 {
-  padding-top: 0.60rem;
+  padding-top: 0.50rem;
   /* py-3 */
-  padding-bottom: 0.60rem;
+  padding-bottom: 0.50rem;
   /* py-3 */
-  padding-left: 1rem;
+  padding-left: 0.8rem;
   /* px-4 */
-  padding-right: 1rem;
+  padding-right: 0.8rem;
   /* px-4 */
   font-weight: 600;
   /* font-semibold */

@@ -1,65 +1,262 @@
-import  { useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Modal } from "antd";
+
+
+
+
+
+
+import { useState, useEffect } from "react";
+import { Table, Button, Input, Dropdown, Menu, Modal, notification, Form, Popconfirm } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
+import { ApiResult } from "../../utils/api-common";
+import featuredFetch from "../../utils/featured-fetch";
+import { createQueryString } from "../../utils/helpers";
+import { useQueryState } from "nuqs";
 
-interface Category {
-  key: string;
-  tags: string;
-  count: string;
+// Type definition for Tag
+interface Tag {
+  ID: number;
+  name: string;
+  nameLng: string;
 }
 
 export default function Tags() {
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [data, setData] = useState<Category[]>([
-    {
-      key: "1",
-      tags: "Health",
-      count: "20",
-    },
-    {
-      key: "2",
-      tags: "Politics",
-      count: "35",
-    },
-  ]);
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  
+  const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
+  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
-  const handleEdit = (category: Category) => {
-    setEditingCategory(category);
+
+  const [data, setData] = useState<Tag[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [editingTag, setEditingTag] = useState<Tag | null>(null);
+  const [totalRecords, setTotalRecords] = useState<number>(0);
+  console.log(setPage, setPageSize, setTotalRecords)
+  const [form] = Form.useForm();
+
+  const currentPage = 1;
+
+  // ✅ API Fetch Function Using featuredFetch
+  const fetchTags = async () => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      if (!token) {
+        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        return;
+      }
+
+      const query = createQueryString({
+        page: currentPage,
+        recPerPage: pageSize,
+        q: search,
+        orderBy: "asc",
+      });
+
+      setLoading(true);
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `tags/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response) {
+        console.log("🔍 Fetch Tags Response:", response.payload?.data);
+
+        if (response.status === 1 && response.payload?.data?.length > 0) {
+          const formattedData = response.payload.data.map((tag: { ID: number; name: string; nameLng: string }) => ({
+            ID: tag.ID, // ✅ Ensure correct ID mapping
+            name: tag.name,
+            // nameLng: tag.nameLng,
+          }));
+
+          setData(formattedData);
+          setTotalRecords(response.payload.total || 0); // ✅ Total records set karo
+        } else {
+          notification.warning({
+            message: "No tags found",
+            description: "No data available at the moment.",
+            placement: "top",
+          });
+          setData([]); // ✅ No data toh empty set karo
+        }
+      } else {
+        throw new Error("Response is null");
+      }
+    } catch (error) {
+      console.error("❌ Error fetching tags:", error);
+      notification.error({ message: "Failed to fetch tags. Please try again.", placement: "top" });
+    } finally {
+      setLoading(false);
+    }
+  };
+  // Fetch tags on component mount & when searchTerm changes
+  useEffect(() => {
+    fetchTags();
+  }, [search]);
+
+
+  const handleEdit = (tag: Tag) => {
+    console.log("Editing Tag Data:", tag);
+    setEditingTag({ ID: tag.ID, name: tag.name, nameLng: tag.nameLng });
+    form.setFieldsValue({
+      name: tag.name,
+      // nameLng: tag.nameLng,
+    });
     setIsModalVisible(true);
   };
 
+  const handleDelete = async (tagId: number) => {
+    console.log("✅ Deleting tag with ID:", tagId);
+
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      if (!token) {
+        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        return;
+      }
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `tags/delete/${tagId}`, // API Endpoint
+        init: {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        // ✅ Remove tag from UI
+        setData((prevData) => prevData.filter((item) => item.ID !== tagId));
+
+        notification.success({ message: "Tag deleted successfully.", placement: "top" });
+      } else {
+        notification.error({ message: "Failed to delete tag.", placement: "top" });
+      }
+    } catch (error) {
+      console.error("❌ Error deleting tag:", error);
+      notification.error({ message: "An error occurred while deleting the tag.", placement: "top" });
+    }
+  };
+
+
+  // ✅ Close Modal
   const handleModalClose = () => {
     setIsModalVisible(false);
-    setEditingCategory(null);
+    setEditingTag(null);
+    form.resetFields();
   };
 
-  const handleSave = () => {
-    console.log("Saving Category:", editingCategory);
-    setIsModalVisible(false);
+
+
+
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields();
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      if (!token) {
+        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        return;
+      }
+
+      if (!editingTag || !editingTag.ID) {
+        notification.error({ message: "No valid tag selected for editing", placement: "top" });
+        return;
+      }
+
+      const requestData = {
+        name: values.name,
+     //   nameLng: values.nameLng,  // ✅ Make sure this is being correctly assigned
+        status: values.status || 1
+      };
+
+      console.log("📤 Sending Update Request:", requestData); // ✅ Debugging ke liye
+
+      const apiUrl = `tags/update/${editingTag.ID}`;
+      const response = await featuredFetch<ApiResult<any>>({
+        input: apiUrl,
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
+
+      console.log("🛠️ Update Response:", response);
+
+      if (response?.status === 1) {
+        notification.success({ message: "Tag updated successfully!", placement: "top" });
+
+        setData((prevTags) =>
+          prevTags.map((tag) =>
+            tag.ID === editingTag.ID ? { ...tag, ...requestData } : tag
+          )
+        );
+
+        fetchTags();
+        handleModalClose();
+      } else {
+        notification.error({
+          message: "Failed to update tag",
+          description: response?.message || "Something went wrong. Please try again.",
+          placement: "top",
+        });
+      }
+    } catch (error) {
+      console.error("❌ Error:", error);
+      notification.error({ message: "An unexpected error occurred", placement: "top" });
+    }
   };
 
-  const columns: ColumnsType<Category> = [
+
+
+
+  const columns: ColumnsType<Tag> = [
     {
-      title: "#",
-      dataIndex: "key",
-      key: "key",
+      title: "#", // Column Title
+      dataIndex: "ID",
+      key: "ID",
       width: 50,
+      render: (_: any, __: Tag, index: number) => {
+        return (currentPage - 1) * pageSize + index + 1; // ✅ Adjust serial number dynamically
+      }
     },
     {
       title: "Tags",
       dataIndex: "tags",
       key: "tags",
       width: 200,
+      render: (_, record) => (
+        <div>
+          <div className="text-gray-600">{record.nameLng}</div> {/* Hindi Name */}
+          <div className="font-semibold">{record.name}</div> {/* English Name */}
+        </div>
+      ),
     },
+
     {
       title: "Count",
       dataIndex: "count",
       key: "count",
       width: 100,
-      render: (newsItem) => <span>{newsItem} Items</span>,
+      render: (newsItem) => <span>{newsItem || null}</span>,
     },
     {
       title: "Action",
@@ -71,14 +268,17 @@ export default function Tags() {
             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
               Edit
             </Menu.Item>
-            <Menu.Item
-              key="delete"
-              icon={<DeleteOutlined />}
-              danger
-              onClick={() => setData(data.filter((item) => item.key !== record.key))}
+            <Popconfirm
+              title="Are you sure you want to delete this category?"
+              onConfirm={() => handleDelete(record.ID)} // Use record.ID instead of record
+              okText="Yes"
+              cancelText="No"
+              okButtonProps={{ danger: true }}
             >
-              Delete
-            </Menu.Item>
+              <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
+                Delete
+              </Button>
+            </Popconfirm>
           </Menu>
         );
 
@@ -97,55 +297,84 @@ export default function Tags() {
       <div className="bg-white p-5 rounded-md shadow-md">
         {/* Search Bar */}
         <div className="flex justify-between items-center mb-4">
-          <Input
+          {/* <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+          /> */}
+
+          <Input
+            placeholder="Search here"
+            className="w-full lg:w-1/4 rounded-md"
+            prefix={<SearchOutlined />}
+            value={search}
+            onChange={(e) => setSearch(e.target.value.toLowerCase())}
           />
+
         </div>
 
         {/* Table */}
+
         <Table
-          className="border rounded-md  "
+          className="border rounded-md"
           columns={columns}
-          dataSource={data.filter((item) => item.tags.toLowerCase().includes(searchTerm))}
-          pagination={{ pageSize: 1 }}
-          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")} // Alternate row colors
+          dataSource={data}
+          loading={loading}
+          rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+          pagination={{
+            current: page,
+            pageSize: pageSize,
+            total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50", "100"],
+            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+
+            onChange: (newPage, newSize) => {
+              setPage(newPage);
+              setPageSize(newSize);
+            },
+          }}
+          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+          bordered={false}
         />
 
       </div>
 
+
       {/* Modal */}
-      <Modal
-        title="Edit Tag"
-        visible={isModalVisible}
-        onCancel={handleModalClose}
-        footer={null}
-        maskClosable={false} // Prevent modal close on outside click
-      >
-        <div className="mb-4">
-          <label className="block mb-2 font-semibold text-gray-700">Tag Name</label>
-          <Input
-            value={editingCategory?.tags || ""}
-            onChange={(e) =>
-              setEditingCategory((prev) => (prev ? { ...prev, name: e.target.value } : null))
-            }
-            placeholder="Enter tag name"
-            className="hover:border-red-500"
-          />
-        </div>
+      <Modal title="Edit Tag" open={isModalVisible} onCancel={handleModalClose} footer={null} maskClosable={false}>
+        <Form form={form} layout="vertical">
 
-        <div className="flex justify-end gap-4">
-          <button className="btn2" onClick={handleModalClose}>
-            Cancel
-          </button>
-          <button className="btn " onClick={handleSave}>
-            Update
-          </button>
-        </div>
+          <div className="">
+            <Form.Item
+              label="Tag Name (English)"
+              name="name"
+              rules={[{ required: true, message: "Please enter the English name" }]}
+            >
+              <Input placeholder="Enter tag name" />
+            </Form.Item>
+{/* 
+            <Form.Item
+              label="Tag Name (Hindi)"
+              name="nameLng"
+              rules={[{ required: true, message: "Please enter the Hindi name" }]}
+            >
+              <Input placeholder="Enter tag name (Hindi)" />
+            </Form.Item> */}
+          </div>
+
+          <div className="flex justify-end gap-4">
+
+            <button className="btn2" onClick={handleModalClose}>
+              Cancel
+            </button>
+            <button className="btn" onClick={handleSave}>
+              Update
+            </button>
+          </div>
+        </Form>
       </Modal>
-
     </div>
   );
 }

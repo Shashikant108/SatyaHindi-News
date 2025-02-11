@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import featuredFetch from '../../../utils/featured-fetch'
-import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, } from 'antd';
+import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, message, } from 'antd';
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined,  EllipsisOutlined, } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
@@ -32,7 +32,9 @@ interface User {
   userId: number;
   userImage: string;
   userName: string;
-  userStatus: number
+  userStatus: number;
+  roles: [];
+
 }
 
 
@@ -41,6 +43,7 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
   const [datalist, setDatalist] = useState<User[]>([]);
+  console.log("datalist",datalist)
   const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
 
   // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
@@ -52,7 +55,7 @@ const Index: React.FC = () => {
   const fetchUsers = async () => {
     try {
       
-      const response = await featuredFetch<ApiResult<User[]> | null>({
+      const response = await featuredFetch<ApiResult<{data:User[]}> | null>({
         input:  searchTerm ?`user/list?searchKey=${searchTerm}`:`user/list`,
         init: {
           method: 'GET',
@@ -64,10 +67,9 @@ const Index: React.FC = () => {
         },
       });
 
-      console.log("response",response)
      
       if (response && response.status === 1) {
-        const userList: any = response.payload.map((user) => ({
+        const userList: any = response.payload.data.map((user:User) => ({
           // key: user.id || '',
           userId: user.userId,
           name: `${user.firstName} ${user.lastName}` || '',
@@ -82,6 +84,9 @@ const Index: React.FC = () => {
           userImage: user.userImage || '',
           userName: user.userName || '',
           userStatus: user.userStatus,
+          roleIds: user.roles ? user.roles.map((role:any) => role.roleId) : [],
+          // roleIds: user.roles ? user.roles.map((role) => role.roleId).join(', ') : '',
+          roleNames: user.roles ? user.roles.map((role:any) => role.roleName) : [],
 
         }));
 
@@ -118,6 +123,55 @@ const Index: React.FC = () => {
       console.error('Error deleting user:', error);
     }
   };
+
+  const PinnedToggleStatus = async (userId: number, currentStatus: number) => {
+    try {
+      // Optimistically update UI
+      setDatalist((prev) =>
+        prev.map((user) =>
+          user.userId === userId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
+        )
+      );
+  
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/user/status/${userId}`,
+        init: {
+          method: 'PUT',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+          body: JSON.stringify({
+            status: currentStatus === 1 ? 0 : 1, // Toggle status
+          }),
+        },
+      });
+  
+      if (response?.status === 1) {
+        message.success('User status updated successfully.');
+      } else {
+        message.error(response?.payload?.message || 'Failed to update user status.');
+        // Revert local state on failure
+        setDatalist((prev) =>
+          prev.map((user) =>
+            user.userId === userId ? { ...user, userStatus: currentStatus } : user
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Error updating user status:', error);
+      message.error('Failed to update user status.');
+  
+      // Revert local state on error
+      setDatalist((prev) =>
+        prev.map((user) =>
+          user.userId === userId ? { ...user, userStatus: currentStatus } : user
+        )
+      );
+    }
+  };
+  
 
 
   const handleDrawerOpen = (content: 'AddUser' | 'EditUser', record?: User) => {
@@ -180,19 +234,18 @@ const Index: React.FC = () => {
       title: <span className='font-semibold text-grey-500'>Status</span>,
       dataIndex: 'userStatus',
       key: 'userStatus',
-      render: (value: number) => (
+      render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${value === 1 ? 'unpublish' : 'publish'} this user?`}
+          title={`Are you sure you want to ${value === 1 ? 'deactivate' : 'activate'} this user?`}
           okText="Yes"
           cancelText="No"
+          onConfirm={() => PinnedToggleStatus(record.userId, value)}
         >
-          <Switch
-            checked={value === 1}
-          />
+          <Switch checked={value === 1} />
         </Popconfirm>
       ),
     },
-
+    
     {
       title: "Action",
       key: "action",
@@ -339,7 +392,7 @@ const Index: React.FC = () => {
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
-          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen}/> : <EditUser Editdata={editTagData} setOpen={setOpen}/>}
+          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen} fetchUsers={fetchUsers}/> : <EditUser Editdata={editTagData} setOpen={setOpen} fetchUsers={fetchUsers}/>}
         </Drawer>
       </div>
     </div>

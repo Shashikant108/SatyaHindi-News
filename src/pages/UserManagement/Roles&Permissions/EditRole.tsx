@@ -70,6 +70,8 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
         },
       });
 
+      console.log("response",response)
+
       if (response?.status === 1) {
         const modules = response.payload || [];
         const processedModules = processModulePermissions(modules);

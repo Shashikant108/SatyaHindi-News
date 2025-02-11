@@ -13,6 +13,7 @@ interface Role {
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
+  fetchUsers: any
 }
 
 interface FormValues {
@@ -29,7 +30,7 @@ interface FormValues {
   repeatPassword: string;
 }
 
-const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
+const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
@@ -47,7 +48,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
   useEffect(() => {
     const fetchRoles = async () => {
       try {
-        const response = await featuredFetch<ApiResult<Role[]> | null>({
+        const response = await featuredFetch<ApiResult<{data:Role[]}> | null>({
           input: 'role/list',
           init: {
             method: 'GET',
@@ -60,7 +61,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
         });
 
         if (response && response.status === 1) {
-          const ListRole = response.payload.map((role) => ({
+          const ListRole = response.payload.data.map((role) => ({
             roleId: role.roleId,
             roleFullName: role.roleFullName,
           }));
@@ -112,6 +113,8 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
         priority: module.priority || 10,
       })),
     };
+
+    console.log("fgh",requestData)
  
     try {
       const response = await featuredFetch<ApiResult<any>>({
@@ -126,17 +129,17 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
         },
       });
 
-      console.log("response",response)
+      console.log("Adddata",response)
 
       if (response && response.status === 1) {
        
         message.success('User added successfully!');
         localStorage.removeItem('modulePermissions')
         setOpen(false);
-        window.location.reload();
+        fetchUsers();
 
       } else {
-        message.error('Failed to add user');
+         message.error(response?.message || 'Failed to add user');
       }
     } catch (error) {
       message.error('Error while adding user');
@@ -358,7 +361,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen }) => {
       <Row gutter={16}>
         <Col span={12}>
           <Form.Item name="status" label="Status" className="font-semibold text-grey-500" valuePropName="checked">
-            <Switch className="bg-red-600 font-normal" />
+            <Switch />
           </Form.Item>
         </Col>
       </Row>

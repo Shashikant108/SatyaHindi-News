@@ -31,7 +31,7 @@ const DeleteRequest: React.FC = () => {
 
   const fetchModules = async (searchTerm: string) => {
     try {
-      const response = await featuredFetch<ApiResult<Module[]> | null>({
+      const response = await featuredFetch<ApiResult<{data:Module[]}> | null>({
         input: `modules/list?searchKey=${searchTerm}`,
         init: {
           method: 'GET',
@@ -42,8 +42,9 @@ const DeleteRequest: React.FC = () => {
           },
         },
       });
+      console.log("response",response)
       if (response && response.status === 1) {
-        const Listmodule: any = response.payload.map((role) => ({
+        const Listmodule: any = response.payload.data.map((role) => ({
           moduleName: role.moduleName,
           moduleId: role.moduleId,
           entryDate: new Date(role.entryDate * 1000).toLocaleDateString() || '-',

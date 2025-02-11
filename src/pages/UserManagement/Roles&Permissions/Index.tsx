@@ -48,7 +48,7 @@ const Index: React.FC = () => {
 
   const fetchRoles = async (searchTerm: string) => {
     try {
-      const response = await featuredFetch<ApiResult<Role[]> | null>({
+      const response = await featuredFetch<ApiResult<{data:Role[]}> | null>({
         // input: `role/list`,
         input: searchTerm ? `role/list?searchKey=${searchTerm}` : `role/list`,
         init: {
@@ -61,7 +61,7 @@ const Index: React.FC = () => {
         },
       });
       if (response && response.status === 1) {
-        const ListRole: any = response.payload.map((role) => ({
+        const ListRole: any = response.payload.data.map((role) => ({
           roleFullName: role.roleFullName,
           roleId: role.roleId,
           createdOn: new Date(role.createdOn * 1000).toLocaleDateString() || '-',

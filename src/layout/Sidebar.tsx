@@ -445,7 +445,7 @@ const transformMenuItems = (modules: any[]): any[] => {
   });
 };
 
-const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
+const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed: boolean) => void }) => {
   const [menuItems, setMenuItems] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 

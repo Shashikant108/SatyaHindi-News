@@ -273,59 +273,11 @@ interface ModuleToSave {
 const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
   const [selectedPermissions, setSelectedPermissions] = useState<Permissions>({});
   const [modules, setModules] = useState<TransformedModule[]>([]);
-  const [selectedModules, setSelectedModules] = useState<{ [key: string]: boolean }>({});
   const [loading, setLoading] = useState<boolean>(false);
-  console.log("roleIds",roleIds)
-  console.log("Userid",Userid)
 
   useEffect(() => {
     fetchModules(roleIds);
   }, [roleIds]);
-
-  // const fetchModules = async (roleIdsInput: number[]) => {
-  //   try {
-  //     setLoading(true);
-  //     if (!Array.isArray(roleIdsInput) || roleIdsInput.length === 0) {
-  //       setLoading(false);
-  //       return;
-  //     }
-  //     const queryString = roleIdsInput.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Userid}`;
-  //     console.log("queryString",queryString)
-  //     const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
-  //       input: `user/role/modules?${queryString}`,
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //         },
-  //       },
-  //     });
-
-  //     console.log("shashi",response)
-      
-  //     if (response && response.status === 1 && response.payload.length > 0) {
-  //       const modulesData = response.payload[0].modules;
-  //       const transformedModules = modulesData.map((module) => ({
-  //         key: module.moduleId.toString(),
-  //         name: module.moduleName.trim(),
-  //         permissions: {
-  //           View: module.aView ?? 0,
-  //           Add: module.aAdd,
-  //           Edit: module.aEdit,
-  //           Delete: module.aDelete,
-  //         },
-  //       }));
-
-  //       setModules(transformedModules);
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching modules:", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const fetchModules = async (roleIdsInput: number[]) => {
     try {
@@ -334,10 +286,9 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
         setLoading(false);
         return;
       }
-      
+
       const queryString = roleIdsInput.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Userid}`;
-      console.log("queryString", queryString);
-  
+
       const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
         input: `user/role/modules?${queryString}`,
         init: {
@@ -349,18 +300,12 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
           },
         },
       });
-  
-      console.log("shashi", response);
-  
+
       if (response && response.status === 1 && response.payload.length > 0) {
-        // Collect all modules from the payload
         const modulesData: Module[] = response.payload
-          .flatMap((item) => item.modules) // Flatten all modules from different roleIds
-          .filter((module, index, self) => 
-            index === self.findIndex((m) => m.moduleId === module.moduleId) // Remove duplicates
-          );
-  
-        // Transform fetched modules
+          .flatMap((item) => item.modules)
+          .filter((module, index, self) => index === self.findIndex((m) => m.moduleId === module.moduleId));
+
         const transformedModules = modulesData.map((module) => ({
           key: module.moduleId.toString(),
           name: module.moduleName.trim(),
@@ -372,10 +317,21 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
           },
           priority: module.priority || 10,
         }));
-  
+
         setModules(transformedModules);
+
+        // Auto-select modules where at least one permission is set
+        const preSelectedPermissions: Permissions = {};
+        transformedModules.forEach((module) => {
+          const hasPermission = Object.values(module.permissions).some((value) => value === 1);
+          if (hasPermission) {
+            preSelectedPermissions[module.key] = module.permissions;
+          }
+        });
+
+        setSelectedPermissions(preSelectedPermissions);
       } else {
-        setModules([]); // Reset modules if no data is found
+        setModules([]);
       }
     } catch (error) {
       console.error("Error fetching modules:", error);
@@ -383,72 +339,68 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
       setLoading(false);
     }
   };
-  
-  const handleModuleCheckboxChange = (key: string) => {
-    setSelectedModules((prev) => {
-      const newSelectedModules = { ...prev, [key]: !prev[key] };
-      if (!newSelectedModules[key]) {
-        setSelectedPermissions((prevPermissions) => {
-          const newPermissions = { ...prevPermissions };
-          delete newPermissions[key];
-          return newPermissions;
-        });
-      } else {
-        setSelectedPermissions((prevPermissions) => ({
-          ...prevPermissions,
-          [key]: modules.find((m) => m.key === key)?.permissions || { View: 0, Add: 0, Edit: 0, Delete: 0 },
-        }));
+
+  const handleCheckboxChange = (key: string, permission: keyof Permission) => {
+    setSelectedPermissions((prev) => {
+      const updatedPermissions = {
+        ...prev,
+        [key]: {
+          ...prev[key],
+          [permission]: prev[key]?.[permission] === 1 ? 0 : 1,
+        },
+      };
+
+      // Check if any permission is enabled, and auto-check module
+      const hasAnyPermission = Object.values(updatedPermissions[key]).some((val) => val === 1);
+      if (!hasAnyPermission) {
+        delete updatedPermissions[key];
       }
-      return newSelectedModules;
+
+      return updatedPermissions;
     });
   };
 
-  const handleCheckboxChange = (key: string, permission: keyof Permission) => {
-    if (!selectedModules[key]) return;
-    setSelectedPermissions((prev) => ({
-      ...prev,
-      [key]: {
-        ...prev[key],
-        [permission]: prev[key]?.[permission] === 1 ? 0 : 1,
-      },
-    }));
+  const handleModuleCheckboxChange = (key: string) => {
+    setSelectedPermissions((prev) => {
+      const newPermissions = { ...prev };
+
+      if (newPermissions[key]) {
+        delete newPermissions[key]; // Uncheck module and remove permissions
+      } else {
+        const module = modules.find((m) => m.key === key);
+        if (module) {
+          newPermissions[key] = { ...module.permissions }; // Check module and add permissions
+        }
+      }
+
+      return newPermissions;
+    });
   };
+
   const handleSubmit = () => {
     const modulesToSave: ModuleToSave[] = Object.keys(selectedPermissions).map((key) => ({
       moduleId: key,
-      aView: selectedPermissions[key].View,  // Mapping View -> aView
-      aAdd: selectedPermissions[key].Add,    // Mapping Add -> aAdd
-      aEdit: selectedPermissions[key].Edit,  // Mapping Edit -> aEdit
-      aDelete: selectedPermissions[key].Delete, // Mapping Delete -> aDelete
+      aView: selectedPermissions[key].View,
+      aAdd: selectedPermissions[key].Add,
+      aEdit: selectedPermissions[key].Edit,
+      aDelete: selectedPermissions[key].Delete,
       priority: modules.find((m) => m.key === key)?.priority || 10,
     }));
-  
+
     localStorage.setItem("modulePermissions", JSON.stringify(modulesToSave));
     setIsOpen(false);
     console.log("Modules to save:", modulesToSave);
   };
-  
-  // const handleSubmit = () => {
-  //   const modulesToSave: ModuleToSave[] = Object.keys(selectedPermissions).map((key) => ({
-  //     moduleId: key,
-  //     ...selectedPermissions[key],
-  //     priority: modules.find((m) => m.key === key)?.priority || 10,
-  //   }));
-    
-  //   localStorage.setItem("modulePermissions", JSON.stringify(modulesToSave));
-  //   setIsOpen(false);
-  //   console.log("Modules to save:", modulesToSave);
-  // };
 
   const columns = [
     {
       title: "Module Name",
       dataIndex: "name",
       key: "name",
-      render: (text:any, record:any) => (
+      render: (text: any, record: any) => (
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <Checkbox
-            checked={!!selectedModules[record.key]}
+            checked={!!selectedPermissions[record.key]}
             onChange={() => handleModuleCheckboxChange(record.key)}
           />
           {text}
@@ -465,7 +417,6 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
               key={perm}
               onChange={() => handleCheckboxChange(record.key, perm)}
               checked={selectedPermissions[record.key]?.[perm] === 1}
-              disabled={!selectedModules[record.key]}
             >
               {perm}
             </Checkbox>
@@ -482,7 +433,9 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
         {loading ? (
           <Spin />
         ) : (
-          <Table columns={columns} dataSource={modules} pagination={false} bordered />
+          <Table columns={columns} dataSource={modules} pagination={false} bordered
+          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+          />
         )}
         <div className="flex justify-end gap-2 mt-4">
           <button className="btn" type="submit">

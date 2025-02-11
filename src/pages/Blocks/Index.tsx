@@ -168,7 +168,9 @@ const Index: React.FC = () => {
         </button>
       </div>
 
-      <Table columns={columns} dataSource={filteredData} loading={loading} pagination={{ pageSize: 10 }} />
+      <Table columns={columns} dataSource={filteredData} loading={loading} pagination={{ pageSize: 10 }} 
+      rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+      />
 
       <Drawer  width="83%" onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
         {drawerContent === "AddBlock" ? <AddBlock /> : <EditBlock />}

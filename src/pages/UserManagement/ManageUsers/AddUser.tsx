@@ -39,7 +39,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   const [fileList, setFileList] = useState<any[]>([]);
   const [image, setImage] = useState<string>('');
     // const [isopen, setIsOpen] = useState(false);
-    console.log("modulePermissions",modulePermissions)
+  
 
   const [form] = Form.useForm();
 
@@ -114,8 +114,6 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
       })),
     };
 
-    console.log("fgh",requestData)
- 
     try {
       const response = await featuredFetch<ApiResult<any>>({
         input: 'user/add',
@@ -128,8 +126,6 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
           body: JSON.stringify(requestData),
         },
       });
-
-      console.log("Adddata",response)
 
       if (response && response.status === 1) {
        
@@ -182,10 +178,10 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
         },
       });
       if (response.status === 1 && response.payload?.length > 0) {
-        const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
+        const uploadedImageUrl = response.payload[0].url;
   
         setImage(uploadedImageUrl);
-        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl }]);
+        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl, crossOrigin: 'anonymous', }]);
         form.setFieldsValue({ userImage: uploadedImageUrl });
   
         message.success('Image uploaded successfully.');

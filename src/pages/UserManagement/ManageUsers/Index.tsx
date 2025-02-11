@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import featuredFetch from '../../../utils/featured-fetch'
 import { Table, Button, Input, Space, DatePicker, Switch, Popconfirm, Drawer, Dropdown, Menu, Tooltip, message, } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined,  EllipsisOutlined, } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutlined, FilterOutlined, ExportOutlined, FilePdfOutlined, FileExcelOutlined, EllipsisOutlined, } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
-import { parseAsString, useQueryState } from 'nuqs';
+import { useQueryState } from 'nuqs';
 // import { ApiResult } from '../../../utils/api-common';
 
 interface ApiResult<T> {
@@ -43,20 +43,26 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
   const [datalist, setDatalist] = useState<User[]>([]);
-  console.log("datalist",datalist)
-  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+  const [totalRecords, setTotalRecords] = useState(0);
+  // const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+  const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
+  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
   // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
 
   useEffect(() => {
     fetchUsers();
-  }, [searchTerm]);
+  }, [searchTerm, page]);
 
   const fetchUsers = async () => {
+
     try {
-      
-      const response = await featuredFetch<ApiResult<{data:User[]}> | null>({
-        input:  searchTerm ?`user/list?searchKey=${searchTerm}`:`user/list`,
+
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any; data: User[]
+      }> | null>({
+        input: searchTerm ? `user/list?searchKey=${searchTerm}` : `user/list`,
         init: {
           method: 'GET',
           headers: {
@@ -67,9 +73,9 @@ const Index: React.FC = () => {
         },
       });
 
-     
+
       if (response && response.status === 1) {
-        const userList: any = response.payload.data.map((user:User) => ({
+        const userList: any = response.payload.data.map((user: User) => ({
           // key: user.id || '',
           userId: user.userId,
           name: `${user.firstName} ${user.lastName}` || '',
@@ -84,13 +90,20 @@ const Index: React.FC = () => {
           userImage: user.userImage || '',
           userName: user.userName || '',
           userStatus: user.userStatus,
-          roleIds: user.roles ? user.roles.map((role:any) => role.roleId) : [],
+          roleIds: user.roles ? user.roles.map((role: any) => role.roleId) : [],
           // roleIds: user.roles ? user.roles.map((role) => role.roleId).join(', ') : '',
-          roleNames: user.roles ? user.roles.map((role:any) => role.roleName) : [],
+          roleNames: user.roles ? user.roles.map((role: any) => role.roleName) : [],
 
         }));
 
         setDatalist(userList);
+        const total = response.payload.paginationInfo?.total;
+        if (total !== undefined) {
+          setTotalRecords(total);
+          //             console.log("Total Records Set:", total); // Debugging
+        } else {
+          console.error("Error: `paginationInfo.total` is missing in API response");
+        }
       } else {
         console.error('Failed to fetch users or invalid status');
       }
@@ -132,7 +145,7 @@ const Index: React.FC = () => {
           user.userId === userId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
         )
       );
-  
+
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `/user/status/${userId}`,
         init: {
@@ -147,7 +160,7 @@ const Index: React.FC = () => {
           }),
         },
       });
-  
+
       if (response?.status === 1) {
         message.success('User status updated successfully.');
       } else {
@@ -162,7 +175,7 @@ const Index: React.FC = () => {
     } catch (error) {
       console.error('Error updating user status:', error);
       message.error('Failed to update user status.');
-  
+
       // Revert local state on error
       setDatalist((prev) =>
         prev.map((user) =>
@@ -171,7 +184,7 @@ const Index: React.FC = () => {
       );
     }
   };
-  
+
 
 
   const handleDrawerOpen = (content: 'AddUser' | 'EditUser', record?: User) => {
@@ -204,7 +217,7 @@ const Index: React.FC = () => {
             src={record.userImage || 'https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg'}
             alt="User Avatar"
             className="w-9 h-9 rounded-md"
-           crossOrigin="anonymous"
+            crossOrigin="anonymous"
           />
           <div className="flex flex-col">
             <span className="font-semibold">{text}</span>
@@ -223,13 +236,13 @@ const Index: React.FC = () => {
       dataIndex: 'userName',
       key: 'userName',
     },
-   
+
     {
       title: <span className='font-semibold text-grey-500'>Created</span>,
       dataIndex: 'createdOn',
       key: 'createdOn',
     },
-    
+
     {
       title: <span className='font-semibold text-grey-500'>Status</span>,
       dataIndex: 'userStatus',
@@ -245,7 +258,7 @@ const Index: React.FC = () => {
         </Popconfirm>
       ),
     },
-    
+
     {
       title: "Action",
       key: "action",
@@ -353,7 +366,7 @@ const Index: React.FC = () => {
               </button>
             </Dropdown>
             <button
-              className="btn"
+              className="btn h-10"
 
               onClick={() => handleDrawerOpen('AddUser')}
             >
@@ -375,24 +388,39 @@ const Index: React.FC = () => {
           <Space className="mb-2">
             {/* <button className="btn2" >
               {/* <ColumnWidthOutlined /> Manage Columns */}
-            {/* </button> */} 
+            {/* </button> */}
             <button className="btn2 " >
               <FilterOutlined />Filter
             </button>
           </Space>
         </div>
 
-        <Table columns={columns} dataSource={datalist} pagination={{ pageSize: 10 }} className='px-4' />
+        <Table columns={columns} dataSource={datalist} className='px-4'
+          pagination={{
+            current: page,
+            pageSize: pageSize,
+            total: totalRecords,
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50", "100"],
+            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+            onChange: (newPage, newSize) => {
+              setPage(newPage);
+              setPageSize(newSize);
+            },
+          }}
+          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+        />
 
         <Drawer
           // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
           width="50%"
           onClose={() => setOpen(false)}
-        open={open}
+          open={open}
           bodyStyle={{ paddingBottom: 80 }}
           maskClosable={false}
         >
-          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen} fetchUsers={fetchUsers}/> : <EditUser Editdata={editTagData} setOpen={setOpen} fetchUsers={fetchUsers}/>}
+          {drawerContent === 'AddUser' ? <AddUser setOpen={setOpen} fetchUsers={fetchUsers} /> : <EditUser Editdata={editTagData} setOpen={setOpen} fetchUsers={fetchUsers} />}
         </Drawer>
       </div>
     </div>

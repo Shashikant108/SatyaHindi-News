@@ -45,7 +45,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
 
       // Set the image preview
       setImage(Editdata.userImage || '');
-      setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage }]);
+      setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage, crossOrigin: 'anonymous', }]);
 
       // if (Editdata.role) {
       //   setSelectedRoleIds([Editdata.role]);
@@ -204,7 +204,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
         const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
 
         setImage(uploadedImageUrl);
-        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl }]);
+        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl,  crossOrigin: 'anonymous', }]);
         form.setFieldsValue({ userImage: uploadedImageUrl });
 
         message.success('Image uploaded successfully.');

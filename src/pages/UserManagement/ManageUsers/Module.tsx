@@ -433,7 +433,9 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
         {loading ? (
           <Spin />
         ) : (
-          <Table columns={columns} dataSource={modules} pagination={false} bordered />
+          <Table columns={columns} dataSource={modules} pagination={false} bordered
+          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+          />
         )}
         <div className="flex justify-end gap-2 mt-4">
           <button className="btn" type="submit">

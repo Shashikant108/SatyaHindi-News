@@ -280,7 +280,7 @@ const Index: React.FC = () => {
             <div className="p-5 bg-white rounded-lg shadow-sm">
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
                     <Space>
-                        <button className='btn' onClick={handleDownload}>
+                        <button className='btn h-10' onClick={handleDownload}>
                             <DownloadOutlined /> Download Contribution Report
 
                         </button>
@@ -311,6 +311,7 @@ const Index: React.FC = () => {
                     dataSource={dataa}
                     pagination={{ pageSize: 10 }}
                     loading={loading}
+                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
                 />
             </div>
         </div>

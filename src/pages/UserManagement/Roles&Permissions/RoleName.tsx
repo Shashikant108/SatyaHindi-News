@@ -24,7 +24,7 @@ const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, role
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
-          // body: JSON.stringify({ roleIds: [ID] }),
+
         },
       });
       console.log("response",response)

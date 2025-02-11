@@ -97,8 +97,10 @@ const Index: React.FC = () => {
   ];
 
   return (
+    <div>
+      <h2 className="text-xl font-semibold text-gray-700 mb-5">Payment Details</h2>
     <Card style={{ padding: '4px', maxWidth: '100%', margin: '0 auto', height: '100%' }}>
-      <Card title="Upload Payment Details" className='w-96'>
+      <Card title="Upload Payment" className='w-96'>
         <Form
           form={form}
           layout="vertical"
@@ -138,6 +140,7 @@ const Index: React.FC = () => {
         <Table columns={columns} dataSource={uploadHistory} pagination={false} rowKey="key" />
       </div>
     </Card>
+    </div>
   );
 };
 

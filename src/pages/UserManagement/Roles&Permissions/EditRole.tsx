@@ -6,8 +6,9 @@ import { ApiResult } from '../../../utils/api-common';
 interface ModuleData {
   moduleId: number;
   moduleName: string;
+  isSystem: number;
   children?: ModuleData[];
-  permission?: boolean; // Assuming this represents permission status
+  permission?: boolean;
 }
 
 interface AddRoleProps {
@@ -18,7 +19,8 @@ interface AddRoleProps {
     modules: string[];
   } | null;
   setOpen: (open: boolean) => void;
-  fetchRoles: any
+  // fetchRoles: () => void;
+  fetchRoles: any;
 }
 
 const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRoles }) => {
@@ -27,12 +29,10 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
   const [modulesData, setModulesData] = useState<ModuleData[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Fetch modules on mount
   useEffect(() => {
     fetchModules();
   }, []);
 
-  // Set form values and selected modules when editData is available
   useEffect(() => {
     if (editData) {
       form.setFieldsValue({
@@ -40,6 +40,20 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
       });
     }
   }, [editData, form]);
+
+  const processModulePermissions = (modules: ModuleData[]): ModuleData[] => {
+    return modules.map(module => {
+      const hasPermission = module.permission === true || module.isSystem === 1;
+      if (hasPermission) {
+        setSelectedModules(prev => [...new Set([...prev, module.moduleId])]);
+      }
+      return {
+        ...module,
+        permission: hasPermission,
+        children: module.children ? processModulePermissions(module.children) : [],
+      };
+    });
+  };
 
   const fetchModules = async () => {
     setLoading(true);
@@ -56,19 +70,12 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
         },
       });
 
+      console.log("response",response)
+
       if (response?.status === 1) {
         const modules = response.payload || [];
-
-        // Auto-check modules with at least one permission set to true
-        const initialSelectedModules = modules.reduce((acc, module) => {
-          if (module.permission) {
-            acc.push(Number(module.moduleId));
-          }
-          return acc;
-        }, [] as number[]);
-
-        setModulesData(modules);
-        setSelectedModules(initialSelectedModules);
+        const processedModules = processModulePermissions(modules);
+        setModulesData(processedModules);
       } else {
         message.error(response?.message || 'Failed to fetch modules.');
       }
@@ -103,9 +110,9 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
 
       if (response?.status === 1) {
         message.success('Role updated successfully.');
-        setOpen(false)
+        setOpen(false);
         onSubmit({ name: values.name, modules: selectedModules.map(String) });
-        fetchRoles()
+        fetchRoles();
       } else {
         message.error(response?.message || 'Failed to update role.');
       }
@@ -114,18 +121,36 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
     }
   };
 
-  const handleCheckboxChange = (moduleId: number, isChecked: boolean, childModules?: number[]) => {
-    setSelectedModules((prevSelected = []) => {
-      if (!Array.isArray(prevSelected)) {
-        return [];
-      }
-
+  const handleCheckboxChange = (moduleId: number, isChecked: boolean, childModules?: ModuleData[]) => {
+    setSelectedModules(prevSelected => {
+      const childIds = getChildModuleIds(childModules || []);
+      let updatedSelected;
       if (isChecked) {
-        return [...new Set([...prevSelected, moduleId, ...(childModules || [])])];
+        updatedSelected = [...new Set([...prevSelected, moduleId, ...childIds])];
       } else {
-        return prevSelected.filter((id) => id !== moduleId && (!childModules || !childModules.includes(id)));
+        updatedSelected = prevSelected.filter(id => id !== moduleId && !childIds.includes(id));
       }
+      setModulesData(prevModules => updateModulePermissions(prevModules, updatedSelected));
+      return updatedSelected;
     });
+  };
+
+  const updateModulePermissions = (modules: ModuleData[], selectedIds: number[]): ModuleData[] => {
+    return modules.map(module => ({
+      ...module,
+      permission: selectedIds.includes(module.moduleId),
+      children: module.children ? updateModulePermissions(module.children, selectedIds) : [],
+    }));
+  };
+
+  const getChildModuleIds = (modules: ModuleData[]): number[] => {
+    return modules.reduce((acc: number[], module) => {
+      acc.push(module.moduleId);
+      if (module.children && module.children.length > 0) {
+        acc.push(...getChildModuleIds(module.children));
+      }
+      return acc;
+    }, []);
   };
 
   const columns = [
@@ -133,17 +158,15 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
       title: 'Module',
       dataIndex: 'moduleName',
       key: 'moduleId',
-      render: (_: any, record: ModuleData) => {
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="font-semibold text-grey-500">
-            <Checkbox
-              checked={selectedModules.includes(Number(record.moduleId))} 
-              onChange={(e) => handleCheckboxChange(Number(record.moduleId), e.target.checked, record.children?.map((child) => child.moduleId))}
-            />
-            <span>{record.moduleName}</span>
-          </div>
-        );
-      },
+      render: (_: any, record: ModuleData) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="font-semibold text-grey-500">
+          <Checkbox
+            checked={record.permission === true}
+            onChange={(e) => handleCheckboxChange(record.moduleId, e.target.checked, record.children)}
+          />
+          <span>{record.moduleName}</span>
+        </div>
+      ),
     },
   ];
 
@@ -159,7 +182,14 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
           <Input placeholder="Enter role name" className="font-normal" />
         </Form.Item>
 
-        <Table columns={columns} dataSource={modulesData} pagination={false} bordered rowKey="moduleId" loading={loading} />
+        <Table 
+          columns={columns} 
+          dataSource={modulesData} 
+          pagination={false} 
+          bordered 
+          rowKey="moduleId" 
+          loading={loading} 
+        />
 
         <div className="flex justify-end gap-2 mt-4">
           <button

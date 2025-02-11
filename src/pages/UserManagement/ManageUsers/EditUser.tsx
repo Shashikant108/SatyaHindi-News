@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Form, Input, Switch, Upload, Row, Col, Select, Drawer, message } from 'antd';
-import { KeyOutlined, PictureOutlined} from '@ant-design/icons';
+import { KeyOutlined, PictureOutlined } from '@ant-design/icons';
 import Module from './Module';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
-  Editdata: any; // Editdata should be passed as a prop
+  Editdata: any;
+  fetchUsers: any
 }
 
-const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
-  console.log("Editdata",Editdata.phone)
+const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => {
+  console.log("Editdata", Editdata)
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
@@ -19,12 +20,13 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
   const [image, setImage] = useState<string>('');
-    // const [isopen, setIsOpen] = useState(false);
+  // const [isopen, setIsOpen] = useState(false);
+  console.log("modulePermissions",modulePermissions)
 
   const [form] = Form.useForm();
 
-   // Set initial data in the form based on Editdata
-   useEffect(() => {
+  // Set initial data in the form based on Editdata
+  useEffect(() => {
     if (Editdata) {
       console.log('Editdata', Editdata); // Check if all required fields exist
       form.setFieldsValue({
@@ -32,23 +34,29 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
         lastName: Editdata.name?.split(' ')[1] || '',  // Ensure name is split correctly
         firstNameLng: Editdata.fullName?.split(' ')[0] || '',
         lastNameLng: Editdata.fullName?.split(' ')[1] || '',
-        email: Editdata.userName || '', 
-        phone: Editdata.phone || '', 
+        email: Editdata.userName || '',
+        phone: Editdata.phone || '',
+        roleNames: Editdata.roleNames,
         userImage: Editdata.userImage || '',
         status: Editdata.userStatus === 1,
-        role: Editdata.role ? [Editdata.role] : [],
+        roleIds: Editdata.roleIds || [],
+        role: Editdata.roleIds || []
       });
-  
+
       // Set the image preview
       setImage(Editdata.userImage || '');
       setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage }]);
-  
-      if (Editdata.role) {
-        setSelectedRoleIds([Editdata.role]);
-      }
+
+      // if (Editdata.role) {
+      //   setSelectedRoleIds([Editdata.role]);
+      // }
+      setSelectedRoleIds(
+        Array.isArray(Editdata.roleIds) ? Editdata.roleIds : Editdata.roleIds ? [Editdata.roleIds] : []
+      );
+
     }
   }, [Editdata, form]);
-  
+
 
 
 
@@ -68,7 +76,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
         });
 
         if (response && response.status === 1) {
-          const ListRole = response.payload.map((role:any) => ({
+          const ListRole = response.payload.data.map((role: any) => ({
             roleId: role.roleId,
             roleFullName: role.roleFullName,
           }));
@@ -111,16 +119,17 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
       userImage: image ? image : userImage,
       roleIds: role,
       module: modulePermissions.map((module: any) => ({
-        moduleId: parseInt(module.moduleId,10),
-        aAdd: module.aAdd ? 1 : 0,
-        aEdit: module.aEdit ? 1 : 0,
-        aDelete: module.aDelete ? 1 : 0,
-        aView: module.aView ? 1 : 0,
-        priority: module.priority || 10,
+        moduleId: parseInt(module.moduleId, 10),
+        aAdd: module.Add ?? 0,  // Ensure default value if undefined
+        aEdit: module.Edit ?? 0,
+        aDelete: module.Delete ?? 0,
+        aView: module.View ?? 0,
+        priority: module.priority ?? 10,
       })),
     };
+  
     try {
-      const response:any = await featuredFetch<ApiResult<any>>({
+      const response: any = await featuredFetch<ApiResult<any>>({
         input: `user/update/${Editdata.userId}`,
         init: {
           method: 'PUT',
@@ -131,16 +140,15 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
           body: JSON.stringify(requestData),
         },
       });
-
-
+   
       if (response && response.status === 1) {
-       
-        message.success('User added successfully!');
+
+        message.success('User update successfully!');
         localStorage.removeItem('modulePermissions')
         setOpen(false);
-        // window.location.reload();
+        fetchUsers();
       } else {
-        message.error('Failed to add user');
+        message.error(response?.message || 'Failed to update user');
       }
     } catch (error) {
       message.error('Error while adding user');
@@ -177,18 +185,18 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
             // source: 'web-admin',
-            
+
           },
           body: formData,
         },
       });
       if (response.status === 1 && response.payload?.length > 0) {
         const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
-  
+
         setImage(uploadedImageUrl);
         setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl }]);
         form.setFieldsValue({ userImage: uploadedImageUrl });
-  
+
         message.success('Image uploaded successfully.');
       } else {
         message.error(response.message || 'Failed to upload image.');
@@ -239,7 +247,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
             </div>
           </div>
         </Col> */}
-             <Col span={24}>
+        <Col span={24}>
           <Upload
             name="file"
             customRequest={({ file }) => handleUpload({ file })}
@@ -318,12 +326,12 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item name="password" label="Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please input your password!' }]}>
+          <Form.Item name="password" label="Password" className="font-semibold text-grey-500" >
             <Input.Password placeholder="Password" className="hover:border-red-600 font-normal" />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="repeatPassword" label="Confirm Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please confirm your password!' }]}>
+          <Form.Item name="repeatPassword" label="Confirm Password" className="font-semibold text-grey-500" >
             <Input.Password placeholder="Confirm Password" className="hover:border-red-600 font-normal" />
           </Form.Item>
         </Col>
@@ -341,7 +349,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
               placeholder="Select Roles"
               mode="multiple"
               allowClear
-              onChange={(value) => setSelectedRoleIds(value)} // Update state when selecting roles
+              onChange={(value) => setSelectedRoleIds(value)} 
             >
               {rolesList.map((role) => (
                 <Select.Option key={role.roleId} value={role.roleId}>
@@ -350,6 +358,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
               ))}
             </Select>
           </Form.Item>
+
         </Col>
 
         <Col span={12}>
@@ -362,7 +371,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
       <Row gutter={16}>
         <Col span={12}>
           <Form.Item name="status" label="Status" className="font-semibold text-grey-500" valuePropName="checked">
-            <Switch className="bg-red-600 font-normal" />
+            <Switch />
           </Form.Item>
         </Col>
       </Row>
@@ -372,7 +381,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata }) => {
       </div>
 
       <Drawer maskClosable={false} width={800} onClose={closeDrawer} visible={isDrawerVisible}>
-      <Module roleIds={selectedRoleIds} setIsOpen={setIsDrawerVisible} Userid={Editdata.userId}/>
+        <Module roleIds={selectedRoleIds} setIsOpen={setIsDrawerVisible} Userid={Editdata.userId} />
 
       </Drawer>
     </Form>

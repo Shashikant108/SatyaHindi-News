@@ -31,7 +31,7 @@ const Index: React.FC = () => {
   const fetchBlocks = async () => {
     setLoading(true);
     try {
-      const response = await featuredFetch<ApiResult<BlockData[]> | null>({
+      const response = await featuredFetch<ApiResult<{data:BlockData[]}> | null>({
         input: 'block/list',
         init: {
           method: 'GET',
@@ -44,7 +44,7 @@ const Index: React.FC = () => {
       });
       console.log("response",response)
       if (response && response.status === 1) {
-        const formattedData = response.payload.map((block: any) => ({
+        const formattedData = response.payload.data.map((block: any) => ({
           key: block.uniqueId,
           blockNameHindi: block.blockNameLng,
           blockNameEnglish: block.blockName,
@@ -149,8 +149,11 @@ const Index: React.FC = () => {
   ];
 
   return (
-    <div className="p-5 bg-white rounded-lg shadow-md">
-      <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
+    <div>
+       <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
+   
+    <div className="p-5 bg-white rounded-lg shadow-sm">
+     
 
       <div className="flex space-x-3 justify-between mb-4">
         <Input
@@ -167,9 +170,10 @@ const Index: React.FC = () => {
 
       <Table columns={columns} dataSource={filteredData} loading={loading} pagination={{ pageSize: 10 }} />
 
-      <Drawer  width="73%" onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
+      <Drawer  width="83%" onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
         {drawerContent === "AddBlock" ? <AddBlock /> : <EditBlock />}
       </Drawer>
+    </div>
     </div>
   );
 };

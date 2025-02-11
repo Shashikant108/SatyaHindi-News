@@ -88,7 +88,8 @@ const MainLayout = () => {
             © {new Date().getFullYear()} - Camword Private Limited
           </p>
           <p>
-            Powered by page engine
+            Powered by
+            <span className="font-bold ml-1">Page Engine</span> 
           </p>
         </Footer>
       </Layout>

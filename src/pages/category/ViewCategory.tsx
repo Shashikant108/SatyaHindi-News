@@ -83,12 +83,104 @@ export default function ViewCategory() {
     //    onSave(values); // Pass the form data to the parent component or API
   };
 
-
   const handleSEO = (category: Category) => {
     setEditingCategory(category);
     setDrawerTitle("Manage SEO");
     setIsDrawerOpen(true);
+
+
+    console.log("📝 Selected Category for SEO:", category);
+
+    // ✅ Check if category has SEO metadata
+    const seoData = (category as any).seo || {};
+
+    // ✅ Update form fields with existing SEO data
+    form.setFieldsValue({
+      url: seoData.url || "",
+      metaTitle: seoData.title || "",
+      metaDescription: seoData.description || "",
+      keywords: seoData.keywords || "",
+    });
+
+    console.log("📌 Form Updated with SEO Data:", seoData);
   };
+
+  const handleSaveSEO = async () => {
+    try {
+      const values = await form.validateFields();
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      if (!token) {
+        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        return;
+      }
+
+      if (!editingCategory || !editingCategory.ID) {
+        notification.error({ message: "No valid category selected for SEO update", placement: "top" });
+        return;
+      }
+
+      // ✅ Prepare request data
+      const requestData = {
+        metaData: {
+          url: values.url,
+          title: values.metaTitle,
+          description: values.metaDescription,
+          keywords: values.keywords,
+        }
+      };
+
+      console.log("📤 Sending SEO Update Request:", requestData);
+
+      const apiUrl = `category/update/${editingCategory.ID}/seo`; // ✅ Correct SEO API Endpoint
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: apiUrl,
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
+
+      console.log("🛠️ SEO Update Response:", response);
+
+      if (response?.status === 1) {
+        notification.success({
+          message: response.message || "SEO data updated successfully!",
+          placement: "top",
+        });
+
+        // ✅ Update state only if response has payload with metaData
+        if (response.payload && 'metaData' in response.payload) {
+          setData((prevCategories) =>
+            prevCategories.map((cat) =>
+              cat.ID === editingCategory.ID ? { ...cat, ...response.payload.metaData } : cat
+            )
+          );
+        }
+
+        fetchCategories(); // ✅ Refresh Category List
+        setIsDrawerOpen(false); // ✅ Close Drawer
+        form.resetFields(); // ✅ Clear Form
+      } else {
+        notification.error({
+          message: "Failed to update SEO data",
+          description: response?.message || "Something went wrong. Please try again.",
+          placement: "top",
+        });
+      }
+    } catch (error) {
+      console.error("❌ Error:", error);
+      notification.error({ message: "An unexpected error occurred", placement: "top" });
+    }
+  };
+
+
 
 
   // const fetchSEOData = async (categoryId: number) => {
@@ -705,6 +797,7 @@ export default function ViewCategory() {
                       // Image Preview with Remove Button
                       <div >
                         <img
+                        
                           src={preview}
                           alt="Preview"
                           className="h-28 w-full object-cover rounded-md shadow-md"
@@ -750,7 +843,7 @@ export default function ViewCategory() {
             <Form
               form={form}
               layout="vertical"
-              // onFinish={SaveSeoData}
+              onFinish={handleSubmit}
               initialValues={{
                 standout: "No",
               }}
@@ -781,11 +874,12 @@ export default function ViewCategory() {
 
               {/* Save Button */}
               <Form.Item>
-                <button className="btn" type="button" >
+                <button className="btn" type="button" onClick={handleSaveSEO} >
                   Save
                 </button>
               </Form.Item>
-            </Form>}
+            </Form>
+          }
         </div>
       </Drawer>
     </div>

@@ -3,10 +3,10 @@ import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
 import ManageUsers from "../pages/UserManagement/ManageUsers/Index";
 import RolesAndPermissions from "../pages/UserManagement/Roles&Permissions/Index";
-import DeleteRequest from "../pages/UserManagement/DeleteRequest/DeleteRequest";   
+import DeleteRequest from "../pages/UserManagement/DeleteRequest/DeleteRequest";
 import Login from "../pages/auth/Login";
 import ForgotPassword from "../pages/auth/ForgotPassword";
-import ArticlesAndNews from "../pages/Articles&News/ArticlesAndNews";
+import ArticlesAndNews from "../pages/Articles&News/Index";
 import AddNewPost from "../pages/Articles&News/AddNewPost";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
 import ViewCategory from "../pages/category/ViewCategory";
@@ -23,6 +23,8 @@ import Membership from "../pages/Payouts/Mambership/Membership";
 import Election from "../pages/Election/Election";
 import ResetPassword from "../pages/auth/ResetPassword";
 import Welcome from "../pages/Welcome/Welcome";
+import EditPost from "../pages/Articles&News/EditPost";
+import ManageSeo from "../pages/Articles&News/ManageSeo";
 
 
 // const isAuthenticated = () => {
@@ -40,7 +42,7 @@ const router = createBrowserRouter([
     },
     {
         path: "/account/reset-password",
-        element: <ResetPassword/>
+        element: <ResetPassword />
     },
 
     {
@@ -59,22 +61,22 @@ const router = createBrowserRouter([
             },
             {
                 path: "/",
-                element: <Welcome/> ,
+                element: <Welcome />,
             },
 
             {
                 path: "dashboard/site-traffic",
-                element: <SiteTraffic/>  ,
+                element: <SiteTraffic />,
             },
 
             {
                 path: "dashboard/article-performance",
-                element: <ArticlePerformance/> ,
+                element: <ArticlePerformance />,
             },
 
             {
                 path: "dashboard/audience-insights",
-                element: <AudienceInsights/> ,
+                element: <AudienceInsights />,
             },
             {
                 path: "settings/user-management/users",
@@ -100,20 +102,28 @@ const router = createBrowserRouter([
                 element: <AddNewPost />,
             },
             {
+                path: "editorial/articles-news/edit-post",
+                element: <EditPost />,
+            },
+            {
+                path: "editorial/articles-news/seo",
+                element: <ManageSeo/>,
+            },
+            {
                 path: "editorial/category",
                 element: <ViewCategory />,
             },
             {
                 path: "editorial/tags",
-                element: <Tags/>,
+                element: <Tags />,
             },
             {
                 path: "editorial/writers",
-                element: <Writer/>,
+                element: <Writer />,
             },
             {
                 path: "webmaster/pages",
-                element: <Page/>,
+                element: <Page />,
             },
 
             {
@@ -121,22 +131,22 @@ const router = createBrowserRouter([
                 element: <Block />
             },
 
-           {
-            path: "payouts/contributions",
-            element: <Contribution/>
-           },
-           {
-            path: "payouts/makepayment",
-            element: <MakePayment/>
+            {
+                path: "payouts/contributions",
+                element: <Contribution />
+            },
+            {
+                path: "payouts/makepayment",
+                element: <MakePayment />
             },
             {
                 path: "webmaster/election",
-                element: <Election/>
+                element: <Election />
             },
             {
                 path: "monetization/membership",
-                element: <Membership/>
-            } 
+                element: <Membership />
+            }
 
 
         ],

@@ -1,12 +1,14 @@
 
+
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, notification, } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, notification, Popconfirm, } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import { createQueryString } from "../../utils/helpers";
+import { useQueryState } from "nuqs";
 
 interface Writer {
     ID: Number;
@@ -35,7 +37,6 @@ interface Writer {
     picture?: string;
 }
 export default function Writer() {
-    const [searchTerm, setSearchTerm] = useState<string>("");
     // const [debouncedSearch, setDebouncedSearch] = useState("");
     const [data, setData] = useState<Writer[]>([]);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -44,9 +45,15 @@ export default function Writer() {
     const [form] = Form.useForm();
     const [currentStep, setCurrentStep] = useState(0);
 
-    const [pageSize, setPageSize] = useState(50);
-    const [page, setPage] = useState(4);
-    const [description, setDescription] = useState("");  // Local state to hold the description
+    // pagination url m dikhane ke liya
+    const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
+    const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+    const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+
+
+    // Local state to hold the description
+    const [description, setDescription] = useState("");
+
     const [file, setFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState<string | null>(null);
 
@@ -57,6 +64,11 @@ export default function Writer() {
     const [editInfo, setEditInfo] = useState<any>(null); // Store fetched data for editing
 
     // console.log("editInfo,", editInfo)
+
+
+
+
+
 
 
     const steps = [
@@ -114,7 +126,7 @@ export default function Writer() {
 
     useEffect(() => {
         fetchWriters();
-    }, [page, pageSize, searchTerm]);
+    }, [page, pageSize, search]);
     const fetchWriters = async () => {
         try {
             setLoading(true);
@@ -122,8 +134,8 @@ export default function Writer() {
             const query = createQueryString({
                 page,
                 recPerPage: pageSize,
-                q: searchTerm,
-                orderBy: "asc", 
+                q: search,
+                orderBy: "asc",
             });
 
             //   console.log("Fetching data with query:", query);  // Debugging
@@ -147,6 +159,7 @@ export default function Writer() {
                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
                     picture: writer.personalDetails.picture || "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg",
                     description: writer.profileDetails.about,
+                    newsItems: writer.profileDetails.newsItems,
                     status: writer.profileDetails.status === 1 ? "Active" : "Inactive",
                 }));
                 setData(fetchedData);
@@ -529,13 +542,13 @@ export default function Writer() {
             dataIndex: "name",
             key: "name",
             width: 250,
-            
+
             render: (_, record) => {
                 // Ensure full image URL
                 const imageUrl = record.picture?.startsWith("http")
                     ? record.picture
                     : `https://stagev2cmsapi.satyahindi.com${record.picture}`;
-             
+
                 return (
                     <div className="flex items-center gap-3">
                         <img
@@ -558,14 +571,12 @@ export default function Writer() {
                     </div>
                 );
             },
-            
+
         },
         { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 250 },
         {
             title: "Status", dataIndex: "status", key: "status", width: 100, render: (status, record) => (
                 <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.ID)} />
-
-
             ),
         },
         {
@@ -579,9 +590,22 @@ export default function Writer() {
                             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
                                 Edit
                             </Menu.Item>
-                            <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() => handleDelete(record)}>
+                            {/* <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() => handleDelete(record)}>
                                 Delete
-                            </Menu.Item>
+                            </Menu.Item> */}
+
+                            <Popconfirm
+                                title="Are you sure you want to delete this writer?"
+                                onConfirm={() => handleDelete(record)} // Corrected parameter
+                                okText="Yes"
+                                cancelText="No"
+                                okButtonProps={{ danger: true }}
+                            >
+                                <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
+                                    Delete
+                                </Button>
+                            </Popconfirm>
+
 
                         </Menu>
                     }
@@ -604,7 +628,8 @@ export default function Writer() {
                         placeholder="Search here"
                         className="w-full lg:w-1/4 rounded-md"
                         prefix={<SearchOutlined />}
-                        onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value.toLowerCase())}
                     />
                     <button className="btn" onClick={handleAddNew}>
                         <PlusOutlined />
@@ -628,12 +653,15 @@ export default function Writer() {
                         pageSizeOptions: ["10", "20", "50", "100"],
                         showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
-                        onChange: (newPage, newPageSize) => {
-                            //   console.log("Page changed:", newPage, "PageSize:", newPageSize);  // Debugging
+                        onChange: (newPage, newSize) => {
                             setPage(newPage);
-                            setPageSize(newPageSize);
+                            setPageSize(newSize);
                         },
                     }}
+                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+
+
+
                 />
 
             </div>

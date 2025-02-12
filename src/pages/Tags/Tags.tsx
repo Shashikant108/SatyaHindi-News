@@ -195,7 +195,7 @@ export default function Tags() {
             Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
-          body: JSON.stringify(requestData),
+          body: JSON.stringify(requestData), 
         },
       });
 

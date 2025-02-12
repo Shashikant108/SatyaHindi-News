@@ -168,6 +168,18 @@ const Index: React.FC = () => {
             // Merge the date fields and table data
             Object.assign(sheet, dataSheet);
 
+            // let sheet = XLSX.utils.aoa_to_sheet([
+            //     ['Date From:', dateFrom],
+            //     ['Date To:', dateTo],
+            //     [], // Empty row for spacing
+            // ]);
+
+            // // Convert JSON data to worksheet and append it
+            // let dataSheet = XLSX.utils.json_to_sheet(updatedDetails, { origin: 3 });
+
+            // // Merge the date fields and table data
+            // Object.assign(sheet, dataSheet);
+
             // Apply bold formatting to the header row
             const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1');
             for (let col = range.s.c; col <= range.e.c; col++) {
@@ -268,7 +280,7 @@ const Index: React.FC = () => {
             <div className="p-5 bg-white rounded-lg shadow-sm">
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
                     <Space>
-                        <button className='btn' onClick={handleDownload}>
+                        <button className='btn h-10' onClick={handleDownload}>
                             <DownloadOutlined /> Download Contribution Report
 
                         </button>
@@ -299,6 +311,7 @@ const Index: React.FC = () => {
                     dataSource={dataa}
                     pagination={{ pageSize: 10 }}
                     loading={loading}
+                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
                 />
             </div>
         </div>

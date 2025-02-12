@@ -99,7 +99,9 @@ const DeleteRequest: React.FC = () => {
          
         </div>
 
-        <Table columns={columns} dataSource={module} rowKey="id" className="px-4" />
+        <Table columns={columns} dataSource={module} rowKey="id" className="px-4" 
+         rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+        />
       </div>
     </div>
   );

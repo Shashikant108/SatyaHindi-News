@@ -45,7 +45,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
 
       // Set the image preview
       setImage(Editdata.userImage || '');
-      setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage }]);
+      setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage, crossOrigin: 'anonymous', }]);
 
       // if (Editdata.role) {
       //   setSelectedRoleIds([Editdata.role]);
@@ -118,15 +118,25 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
       userStatus: status ? 1 : 0,
       userImage: image ? image : userImage,
       roleIds: role,
+      // module: modulePermissions.map((module: any) => ({
+      //   moduleId: parseInt(module.moduleId, 10),
+      //   aAdd: module.Add ?? 0,  // Ensure default value if undefined
+      //   aEdit: module.Edit ?? 0,
+      //   aDelete: module.Delete ?? 0,
+      //   aView: module.View ?? 0,
+      //   priority: module.priority ?? 10,
+      // })),
       module: modulePermissions.map((module: any) => ({
-        moduleId: parseInt(module.moduleId, 10),
-        aAdd: module.Add ?? 0,  // Ensure default value if undefined
-        aEdit: module.Edit ?? 0,
-        aDelete: module.Delete ?? 0,
-        aView: module.View ?? 0,
-        priority: module.priority ?? 10,
+        moduleId: parseInt(module.moduleId,10),
+        aAdd: module.aAdd ? 1 : 0,
+        aEdit: module.aEdit ? 1 : 0,
+        aDelete: module.aDelete ? 1 : 0,
+        aView: module.aView ? 1 : 0,
+       
+        priority: module.priority || 10,
       })),
     };
+
   
     try {
       const response: any = await featuredFetch<ApiResult<any>>({
@@ -194,7 +204,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
         const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
 
         setImage(uploadedImageUrl);
-        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl }]);
+        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl,  crossOrigin: 'anonymous', }]);
         form.setFieldsValue({ userImage: uploadedImageUrl });
 
         message.success('Image uploaded successfully.');

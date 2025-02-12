@@ -309,7 +309,7 @@ export default function Writer() {
 
             // Check if we're editing an existing writer
             if (editInfo && editInfo.ID) {
-                url = `writer/update/${editInfo.ID}`; // Set the correct URL for PUT request
+                url = `writer/${editInfo.ID}/update`; // Set the correct URL for PUT request
                 method = "PUT"; // Use PUT for updating the existing writer
                 console.log("Attempting to edit writer with ID:", editInfo.ID);
             } else {
@@ -411,7 +411,7 @@ export default function Writer() {
 
             // Call the Delete API
             const response = await featuredFetch<ApiResult<any>>({
-                input: `writer/delete/${writerId.ID}`, // Use writer's ID to delete
+                input: `writer/${writerId.ID}/delete`, // Use writer's ID to delete
                 init: {
                     method: "DELETE", // Use DELETE method
                     headers: {
@@ -453,7 +453,7 @@ export default function Writer() {
             const token = localStorage.getItem("CMS_TOKEN");
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: `writer/details/${writerId.ID}`, // Fetch by ID
+                input: `writer/${writerId.ID}/details`, // Fetch by ID
                 init: {
                     method: "GET",
                     headers: {

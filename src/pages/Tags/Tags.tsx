@@ -126,7 +126,7 @@ export default function Tags() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `tags/delete/${tagId}`, // API Endpoint
+        input: `tags/${tagId}/delete`, // API Endpoint
         init: {
           method: "DELETE",
           headers: {
@@ -185,7 +185,7 @@ export default function Tags() {
 
       console.log("📤 Sending Update Request:", requestData); // ✅ Debugging ke liye
 
-      const apiUrl = `tags/update/${editingTag.ID}`;
+      const apiUrl = `tags/${editingTag.ID}/update`;
       const response = await featuredFetch<ApiResult<any>>({
         input: apiUrl,
         init: {

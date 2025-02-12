@@ -132,7 +132,7 @@ export default function ViewCategory() {
 
       console.log("📤 Sending SEO Update Request:", requestData);
 
-      const apiUrl = `category/update/${editingCategory.ID}/seo`; // ✅ Correct SEO API Endpoint
+      const apiUrl = `category/${editingCategory.ID}/update/seo`; // ✅ Correct SEO API Endpoint
 
       const response = await featuredFetch<ApiResult<any>>({
         input: apiUrl,
@@ -325,12 +325,14 @@ export default function ViewCategory() {
           HindiName: category.nameLng || "N/A",
           parent: category.parent,
           lastModifiedOn: category.updatedOn,
-          newsItems: category.newsItems || 0,
+          newsItems: category.newsItems ,
           status: category.status === 1 ? "Active" : "Inactive",
           image: category.media?.thumbnail || "https://via.placeholder.com/100",
           description: category.description || "No Description",
         }));
 
+
+        console.log(fetchedData, "sbhuydhnx")
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       } else {
@@ -488,7 +490,7 @@ export default function ViewCategory() {
       let methodType: "POST" | "PUT" = "POST";
 
       if (editingCategory) {
-        apiUrl = `category/update/${editingCategory.ID}/details`;
+        apiUrl = `category/${editingCategory.ID}/update/details`;
         methodType = "PUT";
       }
 
@@ -548,7 +550,7 @@ export default function ViewCategory() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `category/delete/${categoryId.ID}`, // API URL
+        input: `category/${categoryId.ID}/delete`, // API URL
         init: {
           method: "DELETE",
           headers: {
@@ -588,7 +590,7 @@ export default function ViewCategory() {
       title: "Name",
       dataIndex: "name",
       key: "name",
-      width: 250,
+      width: 200,
       render: (_, record) => (
         <div>
           <div className="text-gray-600">{record.HindiName}</div>
@@ -596,9 +598,9 @@ export default function ViewCategory() {
         </div>
       ),
     },
-    { title: "Parent", dataIndex: "parent", key: "parent", width: 200 },
+    { title: "Parent", dataIndex: "parent", key: "parent", width: 150 },
     { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: 150 },
-    { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, render: (newsItems) => <span>{newsItems} Items</span> },
+    { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, render: (newsItems) => <span>{newsItems} </span> },
     {
       title: "Status",
       dataIndex: "status",

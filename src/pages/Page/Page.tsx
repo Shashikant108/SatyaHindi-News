@@ -52,7 +52,7 @@ const Page: React.FC = () => {
 
   const fetchPages = async () => {
     try {
-      const response = await featuredFetch<ApiResult<Page[]> | null>({
+      const response = await featuredFetch<ApiResult<{data:Page[]}> | null>({
         input: 'page/list',
         init: {
           method: 'GET',
@@ -66,7 +66,7 @@ const Page: React.FC = () => {
       console.log("response",response)
 
       if (response && response.status === 1) {
-        const fetchedData:any = response.payload.map((item: any) => ({
+        const fetchedData:any = response.payload.data.map((item: any) => ({
           key: item.uniqueId,
           pages: item.pageName,
           pageslug: item.pageSlug,

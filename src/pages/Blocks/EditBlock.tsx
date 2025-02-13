@@ -234,195 +234,172 @@
 // export default EditBlock;
 
 
-import {  useState } from "react";
-import { Input, Switch,Select, Form, Steps, notification, Checkbox, } from "antd";
-import {  UserOutlined, ShareAltOutlined,  TabletOutlined } from "@ant-design/icons";
+import { SetStateAction, useEffect, useState } from "react";
+import { Input, Switch, Select, Form, Steps, notification, Checkbox, message } from "antd";
+import { UserOutlined, ShareAltOutlined, TabletOutlined } from "@ant-design/icons";
 import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import TextArea from "antd/es/input/TextArea";
-
-
-export default function EditBlock() {
-    // const [searchTerm, setSearchTerm] = useState<string>("");
-    // const [debouncedSearch, setDebouncedSearch] = useState("");
-    // const [data, setData] = useState<Writer[]>([]);
-    // const [loading, setLoading] = useState(false);
-    // const [totalRecords, setTotalRecords] = useState(0);
+interface Category {
+  ID: number;
+  name: string;
+  nameLng: string;
+  slug: string;
+  status: number;
+}
+interface AddUserProps {
+    setOpen: (open: boolean) => void;
+    Editdata: any;
+    Index: any
+  }
+  const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) =>  {
+    console.log("Editdata",Editdata)
     const [form] = Form.useForm();
     const [currentStep, setCurrentStep] = useState(0);
-
-    // const [pageSize, setPageSize] = useState(50);
-    // const [page, setPage] = useState(4);
- // Local state to hold the description
-
-
-
-    const [editInfo, setEditInfo] = useState<any>(null); // Store fetched data for editing
-
-    // console.log("editInfo,", editInfo)
-
-
+    const [editInfo, setEditInfo] = useState<any>(null);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [storyTypes, setStory] = useState<Category[]>([])
+    const [templete, setTemplete] = useState<Category[]>([])
+    // const [loading, setLoading] = useState(true);
     const steps = [
         { title: "Basic Info", icon: <UserOutlined /> },
         { title: "Data Source", icon: <ShareAltOutlined /> },
         { title: "Template & Preview", icon: <TabletOutlined /> },
-        // { title: "Bank Details", icon: <BankOutlined /> }
     ];
+    const Count =[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,
+        26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]
 
-    const storyTypes = [
-        { label: 'Regular', value: 'regular' },
-        { label: 'Analysis', value: 'analysis' },
-        { label: 'Article', value: 'article' },
-        { label: 'Video', value: 'video' },
-        { label: 'Photo', value: 'photo' },
-        { label: 'Ticker', value: 'ticker' },
-    ];
+    useEffect(() => {
+        fetchData('master-data/list/categories', setCategories);
+        fetchData('master-data/list/story-type', setStory);
+        fetchTemp();
+    }, []);
 
-    const dataSources = [
-        { hindi: 'अपनी बात', english: 'My World' },
-        { hindi: 'अयोध्या विवाद', english: 'Ayodhya Special' },
-        { hindi: 'अरुणाचल प्रदेश', english: 'Arunachal Pradesh' },
-        { hindi: 'अर्थतंत्र', english: 'Indian Economy' },
-        // { hindi: 'असत्य', english: 'Fake News Expose' },
-    ];
-
-
-    const [formData, setFormData] = useState({
-        personalDetails: {},
-        profileDetails: {},
-        socialMedia: {},
-        // financialDetails: {},
-    });
-
-    const handleDrawerClose = () => {
-       
-        setEditInfo(null);
-        form.resetFields();
-    };
-
-    const getStepData = (values: any) => ({
-        ...(currentStep === 0 && {
-            personalDetails: {
-                firstName: values.firstName || editInfo?.personalDetails?.firstName || "",
-                lastName: values.lastName || editInfo?.personalDetails?.lastName || "",
-                firstNameLng: values.firstNameLng || editInfo?.personalDetails?.firstNameLng || "",
-                lastNameLng: values.lastNameLng || editInfo?.personalDetails?.lastNameLng || "",
-                email: values.email || editInfo?.personalDetails?.email || "",
-                // picture: imageUrl ? imageUrl : editInfo?.personalDetails?.picture || "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg",
-            },
-            profileDetails: {
-                about: values.description || editInfo?.profileDetails?.about || "",
-            },
-        }),
-        ...(currentStep === 1 && {
-            socialMedia: {
-                twitter: values.twitter || editInfo?.socialMedia?.twitter || "",
-                facebook: values.facebook || editInfo?.socialMedia?.facebook || "",
-                linkedin: values.linkedin || editInfo?.socialMedia?.linkedin || "",
-            },
-        }),
-        ...(currentStep === 2 && {
-            financialDetails: {
-                 // Keep existing financial data intact
-                unit: typeof values.unit === "number" ? values.unit : Number(values.unit) || editInfo?.financialDetails?.unit || 0,
-                amount: values.amount || editInfo?.financialDetails?.amount || "",
-                PAN: values.pan || editInfo?.financialDetails?.PAN || "",
-                tds: values.tds || editInfo?.financialDetails?.tds || "",
-            },
-        }),
-        ...(currentStep === 3 && {
-            bankDetails: {
-                IFSC: values.ifsc || editInfo?.bankDetails?.IFSC || "",
-                bankName: values.bankName || editInfo?.bankDetails?.bankName || "",
-                branchName: values.branchName || editInfo?.bankDetails?.branchName || "",
-                accountNumber: values.accountNumber || editInfo?.bankDetails?.accountNumber || "",
-                beneficiary: values.beneficiaryName || editInfo?.bankDetails?.beneficiary || "",
-            },
-        }),
-    });
-
-
-
-
-    const handleSave = async () => {
-        try {
-            // Validate the form values before saving
-            const values = await form.validateFields();
-            const finalData = { ...formData, ...getStepData(values) }; // Combine existing formData with new values
-
-
-            // Log the final data being sent to the server for better debugging
-            console.log("✅ Final Data to Save:", finalData);
-
-            // Update state to prevent form reset on save
-            setFormData(finalData);
-            form.setFieldsValue(finalData); // Prevent form reset
-
-            // Get the authentication token
-            const token = localStorage.getItem("CMS_TOKEN");
-            if (!token) {
-                notification.error({
-                    message: "Missing authentication token. Please log in again.",
-                    placement: "top",
+    useEffect(() => {
+        if (Editdata) {
+            try {
+                // Parse categories from JSON string
+                const parsedCategories = Editdata.categories ? JSON.parse(Editdata.categories).map((cat: any) => cat.termTypeId) : [];
+                const parsedStoryType = Editdata.storyType ? Editdata.storyType.split(',').map(Number) : [];
+    
+                form.setFieldsValue({
+                    blockNameHindi: Editdata.blockNameHindi || "",
+                    blockNameEnglish: Editdata.blockNameEnglish || "",
+                    description: Editdata.description || "",
+                    codeText: Editdata.codeText || "",
+                    linkUrl: Editdata.linkURL || "",
+                    visibility: Editdata.visibility,
+                    status: Editdata.status==="Active" ? 1 :0,
+                    storyType: parsedStoryType,
+                    categories: parsedCategories,
+                    template: Editdata.templateId || undefined,
+                    contentCount: Editdata.contentCount || undefined,
+                    displayLogic: Editdata.displayLogic || undefined,
+                    paged: Editdata.isPaged || undefined,
                 });
-                return;
+    
+                setEditInfo(Editdata);
+            } catch (error) {
+                console.error("Error parsing Editdata:", error);
             }
+        }
+    }, [Editdata, form]);
+    
 
-            let url = "";
-            let method: "POST" | "PUT" = "POST"; // Default to POST for adding new writer
-
-            // Check if we're editing an existing writer
-            if (editInfo && editInfo.ID) {
-                url = `writer/update/${editInfo.ID}`; // Set the correct URL for PUT request
-                method = "PUT"; // Use PUT for updating the existing writer
-                console.log("Attempting to edit writer with ID:", editInfo.ID);
-            } else {
-                url = "writer/add"; // Use POST for adding new writer
-                console.log("Adding new writer.");
-            }
-
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: url,
+    const fetchData = async (endpoint: string, setData: { (value: SetStateAction<Category[]>): void; (value: SetStateAction<Category[]>): void; (arg0: Category[]): void; }) => {
+        // setLoading(true);
+        try {
+            const response = await featuredFetch<ApiResult<{ data: Category[] }>>({
+                input: endpoint,
                 init: {
-                    method,
+                    method: 'GET',
                     headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`, // Add token for authentication
-                        source: "web-admin", // Custom header for web-admin
+                        source: 'web-admin',
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
                     },
-                    body: JSON.stringify(finalData), // Sending data as JSON
                 },
             });
-
-            // Handle the response from the API
-            if (response && response.status === 1) {
-                // If the response is successful, refresh the writers list and close the form
-                notification.success({
-                    message: `Writer ${method === "PUT" ? "updated" : "added"} successfully.`,
-                    placement: "top",
-                });
-                handleDrawerClose(); // Close the form on success
-                setEditInfo(null); // Clear edit info after saving
+            if (response?.status === 1 && response.payload.data) {
+                setData(response.payload.data);
             } else {
-                // Log the error response for debugging
-                console.error("❌ Error response from API:", response);
                 notification.error({
-                    message: "Failed to save writer data. Please try again.",
-                    description: response?.message || "Unknown error.",
+                    message: `Failed to fetch data from ${endpoint}`,
                     placement: "top",
                 });
             }
         } catch (error) {
-            // Log and handle any errors that occur during the process
-            console.error("❌ Error saving writer:", error);
+            console.error(`Error fetching data from ${endpoint}:`, error);
             notification.error({
-                message: "An error occurred while saving the writer.",
+                message: `An error occurred while fetching data from ${endpoint}`,
                 placement: "top",
             });
+        } finally {
+            // setLoading(false);
         }
     };
+
+    const fetchTemp = async () => {
+        try {
+          const response = await featuredFetch<ApiResult<{data:Category[]}> | null>({
+            input: 'templates/list',
+            init: {
+              method: 'GET',
+              headers: {
+                source: 'web-admin',
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+              },
+            },
+          });
+
+          if (response && response.status === 1) {
+            setTemplete(response.payload.data)
+          } else {
+            console.error('Failed to fetch pages or invalid status');
+          }
+        } catch (error) {
+          console.error('Error fetching pages:', error);
+        }
+      };
+      const [formData, setFormData] = useState({
+        personalDetails: {},
+        dataSource: {},
+        template: {},
+    });
+    console.log("formData",formData)
+
+    const getStepData = (values: any) => ({
+        ...(currentStep === 0 && {
+            personalDetails: {
+                blockName: values.blockNameHindi || editInfo?.personalDetails?.blockNameHindi || "",
+                blockNameLng: values.blockNameEnglish || editInfo?.personalDetails?.blockNameEnglish || "",
+                description: values.description || editInfo?.personalDetails?.description || "",
+                codeText: values.codeText || editInfo?.personalDetails?.codeText || "",
+                linkURL: values.linkUrl || editInfo?.personalDetails?.linkUrl || "",
+                visibility: values.visibility || editInfo?.personalDetails?.visibility || 0,
+                status: values.status || editInfo?.personalDetails?.status || false,
+                isForSideBar: 0,
+                blockType:1,  
+            },
+        }),
+        ...(currentStep === 1 && {
+            dataSource: {
+                storyType: values.storyType || editInfo?.dataSource?.storyType || [],
+               
+                categories: values.categories || editInfo?.dataSource?.categories || [],
+            },
+        }),
+        ...(currentStep === 2 && {
+            template: {
+                templateId: values.template || editInfo?.template?.templateType || "",
+                contentCount: values.contentCount || editInfo?.template?.contentCount || "",
+                displayLogic: values.displayLogic || editInfo?.template?.displayLogic || 0,
+                isPaged: values.paged || editInfo?.template?.paged || 0,
+            },
+        }),
+    });
 
     const handleNext = async () => {
         try {
@@ -437,200 +414,637 @@ export default function EditBlock() {
         }
     };
 
-    return (
-        <div className=" ">
-            <div className="flex">
-                <div className="w-1/4 p-4 border-r">
+    const handleSave = async () => {
+        try {
+            const values = await form.validateFields();
+            const finalData = {
+                ...formData,
+                ...getStepData(values),
+            };
 
-                    <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
+            console.log("🚀 Final Payload:", finalData);
+
+            const response = await featuredFetch<ApiResult>({
+                input: `block/update?uniqueId=${Editdata.uniqueId}`,
+                init: {
+                    method: "PUT",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                    body: JSON.stringify(finalData),
+                },
+            });
+
+            if (response?.status === 1) {
+                message.success('User update successfully!');
+                setOpen(false);
+                Index();
+               
+            } else {
+                message.error(response?.message || 'Failed to update user');
+            }
+        } catch (error) {
+            console.error("Error saving block:", error);
+             message.error('Error while adding block');
+            // notification.error({ message: "⚠️ An error occurred while saving the block", placement: "top" });
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gray-50">
+            <div className="flex">
+                <div className="w-1/4 p-4 border-r bg-white">
+                    <Steps 
+                        direction="vertical" 
+                        current={currentStep} 
+                        onChange={setCurrentStep}
+                    >
                         {steps.map((step, index) => (
                             <Steps.Step key={index} title={step.title} icon={step.icon} />
                         ))}
                     </Steps>
-
-
                 </div>
 
-                <div className="w-3/4 p-6">
+                <div className="w-3/4 p-6 bg-white">
                     <Form form={form} layout="vertical">
                         {currentStep === 0 && (
                             <div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <Form.Item
-                                        label="Block Name ( Hindi)"
-                                        className='font-semibold'
+                                        label="Block Name (Hindi)"
+                                        className="font-semibold"
                                         name="blockNameHindi"
-                                        rules={[{ required: true, message: 'Please enter block name ' }]}
+                                        rules={[{ required: true, message: 'Please enter block name' }]}
                                     >
-                                        <Input placeholder="Enter block name" className='font-normal' />
+                                        <Input placeholder="Enter block name" className="font-normal" />
                                     </Form.Item>
 
                                     <Form.Item
-                                        label="Block Name ( English)"
+                                        label="Block Name (English)"
                                         name="blockNameEnglish"
-                                        className='font-semibold'
-                                        rules={[{ required: true, message: 'Please enter block name ' }]}
+                                        className="font-semibold"
+                                        rules={[{ required: true, message: 'Please enter block name' }]}
                                     >
-                                        <Input placeholder="Enter block name" className='font-normal' />
+                                        <Input placeholder="Enter block name" className="font-normal" />
                                     </Form.Item>
-
                                 </div>
 
-                                <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
-
-                                    <Form.Item label="Description" name="description "
-                                        className='font-semibold text-gray-700'
-                                        rules={[{ required: true, message: 'Please Enter Bio' }]}>
-
-                                        <ReactQuill theme="snow" style={{ height: '100px', marginBottom: '45px' }} placeholder="Enter Details..." />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <Form.Item 
+                                        label="Description" 
+                                        name="description"
+                                        className="font-semibold text-gray-700"
+                                        rules={[{ required: true, message: 'Please Enter Description' }]}
+                                    >
+                                        <ReactQuill 
+                                            theme="snow" 
+                                            style={{ height: '100px', marginBottom: '45px' }} 
+                                            placeholder="Enter Details..." 
+                                        />
                                     </Form.Item>
 
-                                    <Form.Item label="Code Text (Ad Code)" name="codeText" className='font-semibold'>
+                                    <Form.Item 
+                                        label="Code Text (Ad Code)" 
+                                        name="codeText" 
+                                        className="font-semibold"
+                                    >
                                         <TextArea
                                             placeholder="Enter code here (Optional)"
                                             autoSize={{ minRows: 6 }}
-                                            className='font-normal'
+                                            className="font-normal"
                                         />
                                     </Form.Item>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                               
-                                    <Form.Item label="Link URL" name="linkUrl" className='font-semibold'>
-                                    <Input placeholder="Enter link URL" className='font-normal' />
-                                </Form.Item>
+                                    <Form.Item 
+                                        label="Link URL" 
+                                        name="linkUrl" 
+                                        className="font-semibold"
+                                    >
+                                        <Input placeholder="Enter link URL" className="font-normal" />
+                                    </Form.Item>
 
-                                    <Form.Item label="Visibility" name="visibility" className='font-semibold'>
+                                    <Form.Item 
+                                        label="Visibility" 
+                                        name="visibility" 
+                                        className="font-semibold"
+                                    >
                                         <Select placeholder="Visible">
-                                            <option value="visible">Visible</option>
-                                            <option value="hidden">Hidden</option>
+                                            <Select.Option value={1}>Visible</Select.Option>
+                                            <Select.Option value={0}>Hidden</Select.Option>
                                         </Select>
                                     </Form.Item>
                                 </div>
 
                                 <Form.Item
-                                        name="status"
-                                        label="Status"
-                                        className='font-semibold text-grey-500'
-                                        valuePropName="checked"
-                                    >
-                                        <Switch />
-                                    </Form.Item>
+                                    name="status"
+                                    label="Status"
+                                    className="font-semibold text-grey-500"
+                                    valuePropName="checked"
+                                >
+                                    <Switch />
+                                </Form.Item>
                             </div>
-
                         )}
 
                         {currentStep === 1 && (
-                            <div className=" gap-4">
-
-                                <div>
-                                    <Form.Item
-                                        label="Story Type"
-                                        name="storyType"
-                                        className='font-semibold'
-                                        rules={[{ required: true, message: 'Please select at least one story type' }]}
-                                    >
-                                        <div className="flex items-center gap-14">
-                                            {storyTypes.map(type => (
-                                                <Checkbox key={type.value} value={type.value}>
-                                                    {type.label}
-                                                </Checkbox>
-                                            ))}
-                                        </div>
-                                    </Form.Item>
-
-                                    <Form.Item
-                                        label="Data Source"
-                                        name="dataSources"
-                                        className='font-semibold'
-                                        rules={[{ required: true, message: 'Please select at least one data source' }]}
-                                    >
-                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                            {dataSources.map((source, index) => (
-                                                <Checkbox key={index} value={source.hindi}>
-                                                    <div className="space-y-1">
-                                                        <div className="font-medium">{source.hindi}</div>
-                                                        <div className="text-gray-500 text-sm">{source.english}</div>
-                                                    </div>
-                                                </Checkbox>
-                                            ))}
-                                        </div>
-                                    </Form.Item>
-                                </div>
-                            </div>
-
+                         <div className="space-y-6">
+                         {/* Story Type Selection */}
+                         <Form.Item
+                             label="Story Type"
+                             name="storyType"
+                             className="font-semibold"
+                             rules={[{ required: true, message: 'Please select at least one story type' }]}
+                         >
+                             <Checkbox.Group>
+                                 <div className="flex flex-wrap gap-6">
+                                     {storyTypes.map(type => (
+                                         <Checkbox key={type.ID} value={type.ID}>
+                                             {type.name}
+                                         </Checkbox>
+                                     ))}
+                                 </div>
+                             </Checkbox.Group>
+                         </Form.Item>
+                     
+                         {/* Categories Selection */}
+                         <Form.Item
+                             label="Categories"
+                             name="categories"
+                             className="font-semibold"
+                             rules={[{ required: true, message: 'Please select at least one category' }]}
+                         >
+                             <Checkbox.Group>
+                                 <div  className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                     {categories.map(category => (
+                                         <Checkbox key={category.ID} value={category.ID}>
+                                             <div className="space-y-1">
+                                                 <div className="font-medium">{category.nameLng}</div>
+                                                 {category.nameLng && (
+                                                     <div className="text-gray-500 text-sm">
+                                                         {category.name.replace(/<br>/g, '')}
+                                                     </div>
+                                                 )}
+                                             </div>
+                                         </Checkbox>
+                                     ))}
+                                 </div>
+                             </Checkbox.Group>
+                         </Form.Item>
+                     </div>
                         )}
 
                         {currentStep === 2 && (
-                            <div className="">
-
+                            <div className="space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <Form.Item label="Template" name="template" className='font-semibold'>
-                                        <Select placeholder="Choose one">
-                                            <option value="template1">Template 1</option>
-                                            <option value="template2">Template 2</option>
-                                        </Select>
-                                    </Form.Item>
+                                <Form.Item 
+    label="Template" 
+    name="template" 
+    className="font-semibold"
+>
+<Select placeholder="Select a template">
+    {templete.map((temp) => (
+        <Select.Option key={temp.ID} value={temp.ID}>
+            {temp.name} ({temp.nameLng})
+        </Select.Option>
+    ))}
+</Select>
+</Form.Item>
 
-                                    <Form.Item label="Content Count" name="contentCount" className='font-semibold'>
-                                        <Select placeholder="1">
-                                            <option value="1">1</option>
-                                            <option value="2">2</option>
-                                            <option value="3">3</option>
-                                        </Select>
-                                    </Form.Item>
+
+                                    <Form.Item 
+    label="Content Count" 
+    name="contentCount" 
+    className="font-semibold"
+>
+    <Select placeholder="Select count">
+        {Count.map((count) => (
+            <Select.Option key={count} value={count}>
+                {count}
+            </Select.Option>
+        ))}
+    </Select>
+</Form.Item>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <Form.Item label="Display Logic" name="displayLogic" className='font-semibold'>
-                                        <Select placeholder="Manual">
-                                            <option value="manual">Manual</option>
-                                            <option value="automatic">Automatic</option>
-                                        </Select>
-                                    </Form.Item>
+                                <Form.Item label="Display Logic" name="displayLogic" className="font-semibold">
+    <Select placeholder="Manual">
+        <Select.Option value={0}>Manual</Select.Option>
+        <Select.Option value={1}>Automatic</Select.Option>
+    </Select>
+</Form.Item>
 
-                                    <Form.Item label="Paged" name="paged" className='font-semibold'>
-                                        <Select placeholder="Yes">
-                                            <option value="yes">Yes</option>
-                                            <option value="no">No</option>
-                                        </Select>
-                                    </Form.Item>
+<Form.Item label="Paged" name="paged" className="font-semibold">
+    <Select placeholder="Yes">
+        <Select.Option value={1}>Yes</Select.Option>
+        <Select.Option value={0}>No</Select.Option>
+    </Select>
+</Form.Item>
+
                                 </div>
                             </div>
-
                         )}
 
-                        {/* {currentStep === 3 && (
-                            <div className="grid grid-cols-3 gap-4">
-                           
-                            </div>
-                        )} */}
-
-                        <div className="flex gap-5 mt-4">
-                            {/* Previous Button (Hamesha Allowed) */}
+                        <div className="flex gap-4 mt-6">
                             {currentStep > 0 && (
-                                <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
+                                <button 
+                                    className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+                                    type="button" 
+                                    onClick={() => setCurrentStep(currentStep - 1)}
+                                >
                                     Previous
                                 </button>
                             )}
 
-                            {/* Next Button (Always Enabled, Validation ke through control hoga) */}
                             {currentStep < steps.length - 1 ? (
-                                <button className="btn" type="button" onClick={handleNext}>
+                                <button 
+                                    className="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700"
+                                    type="button" 
+                                    onClick={handleNext}
+                                >
                                     Next
                                 </button>
                             ) : (
-                                <button className="btn" type="button" onClick={handleSave}>
+                                <button 
+                                    className="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700"
+                                    type="button" 
+                                    onClick={handleSave}
+                                >
                                     Save
                                 </button>
                             )}
                         </div>
-
                     </Form>
                 </div>
-            </div >
-
-        </div >
+            </div>
+        </div>
     );
 }
 
+export default EditBlock;
+
+
+// import { SetStateAction, useEffect, useState } from "react";
+// import { Input, Switch, Select, Form, Steps, notification, Checkbox } from "antd";
+// import { UserOutlined, ShareAltOutlined, TabletOutlined } from "@ant-design/icons";
+// import ReactQuill from "react-quill";
+// import { ApiResult } from "../../utils/api-common";
+// import featuredFetch from "../../utils/featured-fetch";
+// import TextArea from "antd/es/input/TextArea";
+// interface Category {
+//   ID: number;
+//   name: string;
+//   nameLng: string;
+//   slug: string;
+//   status: number;
+// }
+// export default function EditBlock() {
+//     const [form] = Form.useForm();
+//     const [currentStep, setCurrentStep] = useState(0);
+//     const [editInfo, setEditInfo] = useState<any>(null);
+//     const [categories, setCategories] = useState<Category[]>([]);
+//     const [storyTypes, setStory] = useState<Category[]>([])
+//     const [loading, setLoading] = useState(true);
+
+//     const steps = [
+//         { title: "Basic Info", icon: <UserOutlined /> },
+//         { title: "Data Source", icon: <ShareAltOutlined /> },
+//         { title: "Template & Preview", icon: <TabletOutlined /> },
+//     ];
+//     const Count =[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]
+
+//     useEffect(() => {
+//         fetchData('master-data/list/categories', setCategories);
+//         fetchData('master-data/list/story-type', setStory);
+//     }, []);
+
+//     const fetchData = async (endpoint: string, setData: { (value: SetStateAction<Category[]>): void; (value: SetStateAction<Category[]>): void; (arg0: Category[]): void; }) => {
+//         setLoading(true);
+//         try {
+//             const response = await featuredFetch<ApiResult<{ data: Category[] }>>({
+//                 input: endpoint,
+//                 init: {
+//                     method: 'GET',
+//                     headers: {
+//                         source: 'web-admin',
+//                         'Content-Type': 'application/json',
+//                         Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+//                     },
+//                 },
+//             });
+//             if (response?.status === 1 && response.payload.data) {
+//                 setData(response.payload.data);
+//             } else {
+//                 notification.error({
+//                     message: `Failed to fetch data from ${endpoint}`,
+//                     placement: "top",
+//                 });
+//             }
+//         } catch (error) {
+//             console.error(`Error fetching data from ${endpoint}:`, error);
+//             notification.error({
+//                 message: `An error occurred while fetching data from ${endpoint}`,
+//                 placement: "top",
+//             });
+//         } finally {
+//             setLoading(false);
+//         }
+//     };
+//     const [formData, setFormData] = useState({
+//         personalDetails: {},
+//         profileDetails: {},
+//         socialMedia: {},
+//     });
+
+//     const getStepData = (values: any) => ({
+//         ...(currentStep === 0 && {
+//             personalDetails: {
+//                 blockNameHindi: values.blockNameHindi || editInfo?.personalDetails?.blockNameHindi || "",
+//                 blockNameEnglish: values.blockNameEnglish || editInfo?.personalDetails?.blockNameEnglish || "",
+//                 description: values.description || editInfo?.personalDetails?.description || "",
+//                 codeText: values.codeText || editInfo?.personalDetails?.codeText || "",
+//                 linkUrl: values.linkUrl || editInfo?.personalDetails?.linkUrl || "",
+//                 visibility: values.visibility || editInfo?.personalDetails?.visibility || "",
+//                 status: values.status || editInfo?.personalDetails?.status || false,
+//             },
+//         }),
+//         ...(currentStep === 1 && {
+//             dataSource: {
+//                 storyType: values.storyType || editInfo?.dataSource?.storyType || [],
+//                 categories: values.categories || editInfo?.dataSource?.categories || [],
+//             },
+//         }),
+//         ...(currentStep === 2 && {
+//             template: {
+//                 templateType: values.template || editInfo?.template?.templateType || "",
+//                 contentCount: values.contentCount || editInfo?.template?.contentCount || "",
+//                 displayLogic: values.displayLogic || editInfo?.template?.displayLogic || "",
+//                 paged: values.paged || editInfo?.template?.paged || "",
+//             },
+//         }),
+//     });
+
+//     const handleSave = async () => {
+//         try {
+//             const values = await form.validateFields();
+//             const finalData = { ...formData, ...getStepData(values) };
+//             setFormData(finalData);
+//             notification.success({
+//                 message: "Block saved successfully",
+//                 placement: "top",
+//             });
+//         } catch (error) {
+//             console.error("Error saving block:", error);
+//             notification.error({
+//                 message: "An error occurred while saving the block",
+//                 placement: "top",
+//             });
+//         }
+//     };
+
+//     const handleNext = async () => {
+//         try {
+//             const values = await form.validateFields();
+//             setFormData((prevData) => ({
+//                 ...prevData,
+//                 ...getStepData(values),
+//             }));
+//             setCurrentStep((prev) => prev + 1);
+//         } catch (error) {
+//             console.error("Validation failed:", error);
+//         }
+//     };
+
+//     return (
+//         <div className="min-h-screen bg-gray-50">
+//             <div className="flex">
+//                 <div className="w-1/4 p-4 border-r bg-white">
+//                     <Steps 
+//                         direction="vertical" 
+//                         current={currentStep} 
+//                         onChange={setCurrentStep}
+//                     >
+//                         {steps.map((step, index) => (
+//                             <Steps.Step key={index} title={step.title} icon={step.icon} />
+//                         ))}
+//                     </Steps>
+//                 </div>
+
+//                 <div className="w-3/4 p-6 bg-white">
+//                     <Form form={form} layout="vertical">
+//                         {currentStep === 0 && (
+//                             <div>
+//                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+//                                     <Form.Item
+//                                         label="Block Name (Hindi)"
+//                                         className="font-semibold"
+//                                         name="blockNameHindi"
+//                                         rules={[{ required: true, message: 'Please enter block name' }]}
+//                                     >
+//                                         <Input placeholder="Enter block name" className="font-normal" />
+//                                     </Form.Item>
+
+//                                     <Form.Item
+//                                         label="Block Name (English)"
+//                                         name="blockNameEnglish"
+//                                         className="font-semibold"
+//                                         rules={[{ required: true, message: 'Please enter block name' }]}
+//                                     >
+//                                         <Input placeholder="Enter block name" className="font-normal" />
+//                                     </Form.Item>
+//                                 </div>
+
+//                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+//                                     <Form.Item 
+//                                         label="Description" 
+//                                         name="description"
+//                                         className="font-semibold text-gray-700"
+//                                         rules={[{ required: true, message: 'Please Enter Description' }]}
+//                                     >
+//                                         <ReactQuill 
+//                                             theme="snow" 
+//                                             style={{ height: '100px', marginBottom: '45px' }} 
+//                                             placeholder="Enter Details..." 
+//                                         />
+//                                     </Form.Item>
+
+//                                     <Form.Item 
+//                                         label="Code Text (Ad Code)" 
+//                                         name="codeText" 
+//                                         className="font-semibold"
+//                                     >
+//                                         <TextArea
+//                                             placeholder="Enter code here (Optional)"
+//                                             autoSize={{ minRows: 6 }}
+//                                             className="font-normal"
+//                                         />
+//                                     </Form.Item>
+//                                 </div>
+
+//                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+//                                     <Form.Item 
+//                                         label="Link URL" 
+//                                         name="linkUrl" 
+//                                         className="font-semibold"
+//                                     >
+//                                         <Input placeholder="Enter link URL" className="font-normal" />
+//                                     </Form.Item>
+
+//                                     <Form.Item 
+//                                         label="Visibility" 
+//                                         name="visibility" 
+//                                         className="font-semibold"
+//                                     >
+//                                         <Select placeholder="Visible">
+//                                             <Select.Option value="visible">Visible</Select.Option>
+//                                             <Select.Option value="hidden">Hidden</Select.Option>
+//                                         </Select>
+//                                     </Form.Item>
+//                                 </div>
+
+//                                 <Form.Item
+//                                     name="status"
+//                                     label="Status"
+//                                     className="font-semibold text-grey-500"
+//                                     valuePropName="checked"
+//                                 >
+//                                     <Switch />
+//                                 </Form.Item>
+//                             </div>
+//                         )}
+
+//                         {currentStep === 1 && (
+//                             <div className="space-y-6">
+//                                 <Form.Item
+//                                     label="Story Type"
+//                                     name="storyType"
+//                                     className="font-semibold"
+//                                     rules={[{ required: true, message: 'Please select at least one story type' }]}
+//                                 >
+//                                     <div className="flex flex-wrap gap-6">
+//                                         {storyTypes.map(type => (
+//                                             <Checkbox key={type.name} value={type.name}>
+//                                                 {type.name}
+//                                             </Checkbox>
+//                                         ))}
+//                                     </div>
+//                                 </Form.Item>
+
+//                                 <Form.Item
+//                                     label="Categories"
+//                                     name="categories"
+//                                     className="font-semibold"
+//                                     rules={[{ required: true, message: 'Please select at least one category' }]}
+//                                 >
+//                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+//                                         {categories.map((category) => (
+//                                             <Checkbox key={category.ID} value={category.ID}>
+//                                                 <div className="space-y-1">
+//                                                     <div className="font-medium">{category.name}</div>
+//                                                     {category.nameLng && (
+//                                                         <div className="text-gray-500 text-sm">
+//                                                             {category.nameLng.replace(/<br>/g, '')}
+//                                                         </div>
+//                                                     )}
+//                                                 </div>
+//                                             </Checkbox>
+//                                         ))}
+//                                     </div>
+//                                 </Form.Item>
+//                             </div>
+//                         )}
+
+//                         {currentStep === 2 && (
+//                             <div className="space-y-6">
+//                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+//                                     <Form.Item 
+//                                         label="Template" 
+//                                         name="template" 
+//                                         className="font-semibold"
+//                                     >
+//                                         <Select placeholder="Choose one">
+//                                             <Select.Option value="template1">Template 1</Select.Option>
+//                                             <Select.Option value="template2">Template 2</Select.Option>
+//                                         </Select>
+//                                     </Form.Item>
+
+//                                     <Form.Item 
+//     label="Content Count" 
+//     name="contentCount" 
+//     className="font-semibold"
+// >
+//     <Select placeholder="Select count">
+//         {Count.map((count) => (
+//             <Select.Option key={count} value={count}>
+//                 {count}
+//             </Select.Option>
+//         ))}
+//     </Select>
+// </Form.Item>
+//                                 </div>
+
+//                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+//                                     <Form.Item 
+//                                         label="Display Logic" 
+//                                         name="displayLogic" 
+//                                         className="font-semibold"
+//                                     >
+//                                         <Select placeholder="Manual">
+//                                             <Select.Option value="manual">Manual</Select.Option>
+//                                             <Select.Option value="automatic">Automatic</Select.Option>
+//                                         </Select>
+//                                     </Form.Item>
+
+//                                     <Form.Item 
+//                                         label="Paged" 
+//                                         name="paged" 
+//                                         className="font-semibold"
+//                                     >
+//                                         <Select placeholder="Yes">
+//                                             <Select.Option value="yes">Yes</Select.Option>
+//                                             <Select.Option value="no">No</Select.Option>
+//                                         </Select>
+//                                     </Form.Item>
+//                                 </div>
+//                             </div>
+//                         )}
+
+//                         <div className="flex gap-4 mt-6">
+//                             {currentStep > 0 && (
+//                                 <button 
+//                                     className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+//                                     type="button" 
+//                                     onClick={() => setCurrentStep(currentStep - 1)}
+//                                 >
+//                                     Previous
+//                                 </button>
+//                             )}
+
+//                             {currentStep < steps.length - 1 ? (
+//                                 <button 
+//                                     className="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700"
+//                                     type="button" 
+//                                     onClick={handleNext}
+//                                 >
+//                                     Next
+//                                 </button>
+//                             ) : (
+//                                 <button 
+//                                     className="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700"
+//                                     type="button" 
+//                                     onClick={handleSave}
+//                                 >
+//                                     Save
+//                                 </button>
+//                             )}
+//                         </div>
+//                     </Form>
+//                 </div>
+//             </div>
+//         </div>
+//     );
+// }

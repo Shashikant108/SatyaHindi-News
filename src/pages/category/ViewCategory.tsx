@@ -687,7 +687,7 @@ export default function ViewCategory() {
           pagination={{
             current: page,
             pageSize: pageSize,
-            total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
+            total: totalRecords,  
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line

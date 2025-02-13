@@ -25,6 +25,10 @@ import ResetPassword from "../pages/auth/ResetPassword";
 import Welcome from "../pages/Welcome/Welcome";
 import EditPost from "../pages/Articles&News/EditPost";
 import ManageSeo from "../pages/Articles&News/ManageSeo";
+import UserAccess from "../pages/Logs/UserAccess";
+import NewAndArticles from "../pages/Logs/NewAndArticles";
+import UpdateParty from "../pages/Election/UpdateParty";
+import UpdateCandidate from "../pages/Election/UpdateCandidate";
 
 
 // const isAuthenticated = () => {
@@ -144,9 +148,28 @@ const router = createBrowserRouter([
                 element: <Election />
             },
             {
+                path: "webmaster/election/update-party",
+                element: <UpdateParty/>
+            },
+            {
+                path: "webmaster/election/update-candidate",
+                element: <UpdateCandidate/>
+            },
+
+
+            {
                 path: "monetization/membership",
                 element: <Membership />
+            },
+            {
+                path: "settings/logs/user-access",
+                element: <UserAccess/>
+            },
+            {
+                path: "settings/logs/news-articles",
+                element: <NewAndArticles/>
             }
+
 
 
         ],

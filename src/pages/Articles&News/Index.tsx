@@ -78,7 +78,7 @@ export default function ArticlesAndNews() {
         </div>
       ),
     },
-    {
+    { 
       title: "Status",
       dataIndex: "status",
       key: "status",

@@ -5,8 +5,8 @@
 
 
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Modal, notification, Form, Popconfirm } from "antd";
-import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
+import { Table, Button, Input, Dropdown, Menu, Modal, notification, Form, Popconfirm, Spin } from "antd";
+import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
@@ -28,7 +28,10 @@ export default function Tags() {
 
 
   const [data, setData] = useState<Tag[]>([]);
+  
   const [loading, setLoading] = useState<boolean>(false);
+  const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingTag, setEditingTag] = useState<Tag | null>(null);
   const [totalRecords, setTotalRecords] = useState<number>(0);
@@ -297,13 +300,7 @@ export default function Tags() {
       <div className="bg-white p-5 rounded-md shadow-md">
         {/* Search Bar */}
         <div className="flex justify-between items-center mb-4">
-          {/* <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
-          /> */}
-
+          
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
@@ -315,12 +312,13 @@ export default function Tags() {
         </div>
 
         {/* Table */}
-
+ 
         <Table
           className="border rounded-md"
           columns={columns}
           dataSource={data}
-          loading={loading}
+          loading={{ spinning: loading,
+            indicator: <Spin indicator={redLoaderIcon} />, }}
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
           pagination={{
             current: page,

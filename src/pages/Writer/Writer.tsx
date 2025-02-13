@@ -1,14 +1,15 @@
 
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, notification, Popconfirm, } from "antd";
-import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined } from "@ant-design/icons";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, notification, Popconfirm, Spin, } from "antd";
+import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import { createQueryString } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
+import { IoIosClose } from "react-icons/io";
 
 interface Writer {
     ID: Number;
@@ -40,10 +41,15 @@ export default function Writer() {
     // const [debouncedSearch, setDebouncedSearch] = useState("");
     const [data, setData] = useState<Writer[]>([]);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    
     const [loading, setLoading] = useState(false);
+    const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+
     const [totalRecords, setTotalRecords] = useState(0);
     const [form] = Form.useForm();
     const [currentStep, setCurrentStep] = useState(0);
+    const [preview, setPreview] = useState<string | null>(null);
+
 
     // pagination url m dikhane ke liya
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
@@ -55,6 +61,8 @@ export default function Writer() {
     const [description, setDescription] = useState("");
 
     const [file, setFile] = useState<File | null>(null);
+    console.log("file", file);
+
     const [imageUrl, setImageUrl] = useState<string | null>(null);
 
     const handleDescriptionChange = (value: string) => {
@@ -67,7 +75,10 @@ export default function Writer() {
 
 
 
-
+    const handleRemove = () => {
+        setFile(null);
+        setPreview(null);
+    };
 
 
 
@@ -194,16 +205,34 @@ export default function Writer() {
         setIsDrawerOpen(false);
         setEditInfo(null);
         form.resetFields();
+        setPreview("")
+
     };
+
+    // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const selectedFile = e.target.files?.[0] || null;
+    //     if (selectedFile) {
+    //         setFile(selectedFile);
+    //         await uploadImage(selectedFile);
+    //     }
+    // };
+
+
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0] || null;
+
         if (selectedFile) {
             setFile(selectedFile);
-            await uploadImage(selectedFile);
+            setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+
+            try {
+                await uploadImage(selectedFile);
+            } catch (error) {
+                console.error("Image upload failed:", error);
+            }
         }
     };
-
     // Upload Image to API using featuredFetch
     const uploadImage = async (file: File) => {
         try {
@@ -343,6 +372,7 @@ export default function Writer() {
                     placement: "top",
                 });
                 fetchWriters(); // Refresh the list after saving
+                setPreview("")
                 handleDrawerClose(); // Close the form on success
                 setEditInfo(null); // Clear edit info after saving
             } else {
@@ -491,6 +521,8 @@ export default function Writer() {
                     accountNumber: response.payload.bankDetails.accountNumber,
                     beneficiaryName: response.payload.bankDetails.beneficiary,
                 });
+
+                setPreview(response.payload.personalDetails.picture || "");
                 setIsDrawerOpen(true); // Open the drawer for editing
             } else {
                 notification.error({
@@ -517,6 +549,7 @@ export default function Writer() {
     // In your `handleAddNew`, reset the form and open the drawer for a new writer
     const handleAddNew = () => {
         setEditInfo(null); // Reset the editing writer to null (creating a new one)
+        setPreview("");
         form.resetFields(); // Reset the form fields
         setIsDrawerOpen(true); // Open the drawer
     };
@@ -556,7 +589,7 @@ export default function Writer() {
                             src={imageUrl}
                             crossOrigin="anonymous"
                             alt="User Avatar"
-                            className="w-9 h-9 rounded-md object-cover"
+                            className="w-10 h-10 rounded-md object-cover"
                             loading="lazy"
                             onError={(e) => {
                                 console.error("Image failed to load:", imageUrl);
@@ -564,9 +597,8 @@ export default function Writer() {
                             }}
                         />
                         <div>
-                            <span>{record.HindiName}</span>
-                            <br />
-                            <span>{record.EnglishName}</span>
+                            <div  className=" font-semibold text-gray-600">{record.HindiName}</div>
+                            <div  className="  text-gray-600">{record.EnglishName}</div>
                         </div>
                     </div>
                 );
@@ -642,7 +674,10 @@ export default function Writer() {
                     className="border rounded-md"
                     columns={columns}
                     dataSource={data}
-                    loading={loading}
+                    // loading={loading}
+                    loading={{ spinning: loading,
+                        indicator: <Spin indicator={redLoaderIcon} />, }}
+            
                     rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
                     pagination={{
@@ -741,7 +776,7 @@ export default function Writer() {
                                                 <Switch defaultChecked />
                                             </Form.Item>
                                         </div>
-                                        <Form.Item className="w-1/2 border flex items-center justify-center ">
+                                        {/* <Form.Item className="w-1/2 border flex items-center justify-center ">
                                             <input
                                                 type="file"
                                                 id="category-image"
@@ -760,7 +795,48 @@ export default function Writer() {
                                                     "Add  Image (Optional)"
                                                 )}
                                             </label>
+                                        </Form.Item> */}
+
+
+                                        <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
+                                            {/* Hidden File Input */}
+                                            <input
+                                                type="file"
+                                                id="writer-image"
+                                                accept="image/*"
+                                                style={{ display: "none" }}
+                                                onChange={handleFileChange}
+                                                className="relative"
+                                            />
+
+                                            {preview ? (
+                                                // Image Preview with Remove Button
+                                                <div >
+                                                    <img
+
+                                                        src={preview}
+                                                        alt="Preview"
+                                                        className="h-28 w-full object-cover rounded-md shadow-md"
+                                                        crossOrigin="anonymous"
+                                                    />
+
+                                                    <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
+                                                        <IoIosClose size={25} />
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                // Upload Prompt
+                                                <label
+                                                    htmlFor="writer-image"
+                                                    className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                                                >
+                                                    <PlusOutlined />
+                                                    <span>Add Image</span>
+                                                </label>
+                                            )}
                                         </Form.Item>
+
+
                                     </div>
 
                                     {/* <Form.Item label="Description" className="w-full h-[200px]">

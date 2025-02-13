@@ -1,8 +1,8 @@
 
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm } from "antd";
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from "@ant-design/icons";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm, Spin } from "antd";
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { SiNginxproxymanager } from "react-icons/si";
@@ -32,7 +32,10 @@ export default function ViewCategory() {
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
   const [data, setData] = useState<Category[]>([]);
+  
   const [loading, setLoading] = useState<boolean>(false);
+  const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const currentPage = 1;
 
@@ -57,52 +60,73 @@ export default function ViewCategory() {
   };
 
 
+  const handleSubmit = (values: any) => {
+    console.log("Form Submitted:", values);
+    //    onSave(values); // Pass the form data to the parent component or API
+  };
 
   const handleDrawerTabChange = (tabName: string) => {
     setDrawerTitle(tabName);
-
     if (tabName === "Edit Category") {
       // Ensure that editing data reloads when switching back
       if (editingCategory) {
         handleEdit(editingCategory);
       }
     }
-
     if (tabName === "Manage SEO") {
-      // form.setFieldsValue({
-      //   url: editingCategory?.seo?.url || "",
-      //   metaTitle: editingCategory?.seo?.title || "",
-      //   metaDescription: editingCategory?.seo?.description || "",
-      //   keywords: editingCategory?.seo?.keywords || "",
-      // });
+      if (editingCategory) {
+        handleSEO(editingCategory);
+      }
     }
   };
 
-  const handleSubmit = (values: any) => {
-    console.log("Form Submitted:", values);
-    //    onSave(values); // Pass the form data to the parent component or API
-  };
-
-  const handleSEO = (category: Category) => {
+  const handleSEO = async (category: Category) => {
     setEditingCategory(category);
     setDrawerTitle("Manage SEO");
     setIsDrawerOpen(true);
 
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `category/${category.ID}/details/seo`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
 
-    console.log("📝 Selected Category for SEO:", category);
+      console.log("🔍 API Response:", response);
 
-    // ✅ Check if category has SEO metadata
-    const seoData = (category as any).seo || {};
+      if (response?.status === 1 && response?.payload) {
+        const seoData = response.payload;
 
-    // ✅ Update form fields with existing SEO data
-    form.setFieldsValue({
-      url: seoData.url || "",
-      metaTitle: seoData.title || "",
-      metaDescription: seoData.description || "",
-      keywords: seoData.keywords || "",
-    });
+        form.setFieldsValue({
+          url: seoData.url !== null ? seoData.url : "",
+          metaTitle: seoData.title || "",
+          keywords: seoData.keywords || "",
+          metaDescription: seoData.description || ""
 
-    console.log("📌 Form Updated with SEO Data:", seoData);
+        });
+
+        // setDescription( || ""); // ✅ ReactQuill ke liye state update
+
+        console.log("📌 Form Updated with API SEO Data:", seoData);
+      } else {
+        form.setFieldsValue({
+          url: "",
+          metaTitle: "",
+          keywords: "",
+        });
+
+
+        console.warn("⚠️ No SEO Data Found, Keeping Form Empty");
+      }
+    } catch (error) {
+      console.error("❌ Error fetching SEO data:", error);
+    }
   };
 
   const handleSaveSEO = async () => {
@@ -180,121 +204,6 @@ export default function ViewCategory() {
     }
   };
 
-
-
-
-  // const fetchSEOData = async (categoryId: number) => {
-  //   try {
-  //     const response = await featuredFetch<ApiResult<any>>({
-  //       input: `category/update/${categoryId}/seo`,
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //         },
-  //       },
-  //     });
-
-  //     if (response && response.status === 1 && response.payload) {
-  //       const { metaData } = response.payload;
-  //       form.setFieldsValue({
-  //         url: metaData.url,
-  //         metaTitle: metaData.title,
-  //         metaDescription: metaData.description,
-  //         keywords: metaData.keywords,
-  //       });
-  //     } else {
-  //       throw new Error("Failed to fetch SEO data");
-  //     }
-  //   } catch (error) {
-  //     notification.error({
-  //       message: "Failed to load SEO data",
-  //       description: error instanceof Error ? error.message : "Something went wrong",
-  //     });
-  //   }
-  // };
-  // useEffect(() => {
-  //   if (editingCategory?.ID) {
-  //     fetchSEOData(editingCategory.ID);
-  //   }
-  // }, [editingCategory]);
-
-  // const SaveSeoData = async () => {
-  //   try {
-  //     const values = await form.validateFields();
-
-  //     const token = localStorage.getItem("CMS_TOKEN");
-  //     if (!token) {
-  //       notification.error({
-  //         message: "Authentication failed. Please log in again.",
-  //         placement: "top",
-  //       });
-  //       return;
-  //     }
-
-  //     if (!editingCategory?.ID) {
-  //       notification.error({
-  //         message: "Category ID is missing",
-  //         placement: "top",
-  //       });
-  //       return;
-  //     }
-
-  //     const requestData = {
-  //       metaData: {
-  //         url: values.url,
-  //         title: values.metaTitle,
-  //         description: values.metaDescription,
-  //         keywords: values.keywords,
-  //       },
-  //     };
-
-  //     console.log("📤 Sending Data:", requestData);
-
-  //     const apiUrl = `category/update/${editingCategory.ID}/seo`;
-
-  //     const response = await featuredFetch<{ status: number; message?: string }>({
-  //       input: apiUrl,
-  //       init: {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //           source: "web-admin",
-  //         },
-  //         body: JSON.stringify(requestData),
-  //       },
-  //     });
-
-  //     if (response?.status === 1) {
-  //       notification.success({
-  //         message: "SEO updated successfully!",
-  //         placement: "top",
-  //       });
-
-  //       fetchCategories(); // Refresh category list
-  //       handleDrawerClose();
-  //       // Close drawer after save
-  //       form.resetFields(); // Reset form
-  //     } else {
-  //       notification.error({
-  //         message: "Failed to update SEO",
-  //         description: response?.message || "Something went wrong. Please try again.",
-  //         placement: "top",
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error("❌ Error:", error);
-  //     notification.error({
-  //       message: "An unexpected error occurred",
-  //       placement: "top",
-  //     });
-  //   }
-  // };
-
-
   const fetchCategories = async () => {
     try {
       setLoading(true);
@@ -325,7 +234,7 @@ export default function ViewCategory() {
           HindiName: category.nameLng || "N/A",
           parent: category.parent,
           lastModifiedOn: category.updatedOn,
-          newsItems: category.newsItems ,
+          newsItems: category.newsItems,
           status: category.status === 1 ? "Active" : "Inactive",
           image: category.media?.thumbnail || "https://via.placeholder.com/100",
           description: category.description || "No Description",
@@ -593,8 +502,8 @@ export default function ViewCategory() {
       width: 200,
       render: (_, record) => (
         <div>
-          <div className="text-gray-600">{record.HindiName}</div>
-          <div className="font-semibold">{record.EnglishName}</div>
+          <div  className=" font-semibold text-gray-600">{record.HindiName}</div>
+          <div  className="  text-gray-600">{record.EnglishName}</div>
         </div>
       ),
     },
@@ -613,7 +522,7 @@ export default function ViewCategory() {
     {
       title: "Action",
       key: "action",
-      width: 100,
+      width: 80,
       render: (_, record) => {
         const menu = (
           <Menu>
@@ -681,7 +590,8 @@ export default function ViewCategory() {
           className="border rounded-md"
           columns={columns}
           dataSource={data}
-          loading={loading}
+          loading={{ spinning: loading,
+            indicator: <Spin indicator={redLoaderIcon} />, }}
 
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
@@ -799,7 +709,7 @@ export default function ViewCategory() {
                       // Image Preview with Remove Button
                       <div >
                         <img
-                        
+
                           src={preview}
                           alt="Preview"
                           className="h-28 w-full object-cover rounded-md shadow-md"
@@ -864,9 +774,7 @@ export default function ViewCategory() {
 
               {/* Description */}
               <Form.Item label="Description" name="metaDescription">
-
                 <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter meta description" />
-
               </Form.Item>
 
 

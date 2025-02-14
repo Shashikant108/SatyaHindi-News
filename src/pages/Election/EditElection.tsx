@@ -6,6 +6,8 @@ export default function EditElection(electionData:any) {
     const [form] = Form.useForm();
     const { Option } = Select;
 
+    console.log(electionData)
+
     const handleFinish = (values: any) => {
         console.log("Form Submitted: ", values);
     };

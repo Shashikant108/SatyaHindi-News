@@ -16,11 +16,16 @@ interface PartyResult {
 }
 
 export default function UpdateParty(partyData: any) {
+
+  console.log(partyData)
   const [data, setData] = useState<PartyResult[]>([
     { key: "1", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party A", lead: 20, won: 10 },
     { key: "2", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party B", lead: 15, won: 8 },
     { key: "3", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party C", lead: 12, won: 6 },
   ]);
+
+
+
 
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
@@ -29,11 +34,13 @@ export default function UpdateParty(partyData: any) {
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [totalRecords, setTotalRecords] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [editingParty, setEditingParty] = useState<PartyResult | null>(null);
+  // const [editingParty, setEditingParty] = useState<PartyResult | null>(null);
   const [isEdit, setIsEdit] = useState<Boolean>(false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  console.log(setTotalRecords ,file, imageUrl)
 
 
   const [form] = Form.useForm();
@@ -105,6 +112,11 @@ export default function UpdateParty(partyData: any) {
     setPreview(null);
   };
 
+  const handleEdit = (partyID: any) => {
+    console.log(partyID)
+
+
+  }
 
   const handleInputChange = (key: string, field: keyof PartyResult, value: number) => {
     setData((prevData) =>
@@ -162,17 +174,18 @@ export default function UpdateParty(partyData: any) {
       title: "Action",
       key: "action",
       width: 100,
-      render: (_, record) => (
+      render: (_: any, record) => (
+
         <Dropdown
           overlay={
             <Menu>
-              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => { openDrawer(), setIsEdit(true) }}>
+              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => { openDrawer(), setIsEdit(true), handleEdit(record) }}>
                 Edit
               </Menu.Item>
 
               <Popconfirm
-                title="Are you sure you want to delete this writer?"
-                // onConfirm={() => handleDelete(record)} // Corrected parameter
+                title="Are you sure you want to delete this party?"
+                // onConfirm={() => handleDelete(record.key)}
                 okText="Yes"
                 cancelText="No"
                 okButtonProps={{ danger: true }}

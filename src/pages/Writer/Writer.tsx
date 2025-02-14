@@ -41,7 +41,7 @@ export default function Writer() {
     // const [debouncedSearch, setDebouncedSearch] = useState("");
     const [data, setData] = useState<Writer[]>([]);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-    
+
     const [loading, setLoading] = useState(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
 
@@ -141,6 +141,8 @@ export default function Writer() {
     const fetchWriters = async () => {
         try {
             setLoading(true);
+            setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
 
             const query = createQueryString({
                 page,
@@ -471,6 +473,7 @@ export default function Writer() {
                 message: "An error occurred while deleting the writer.",
                 placement: "top",
             });
+            fetchWriters()
         }
     };
 
@@ -597,8 +600,8 @@ export default function Writer() {
                             }}
                         />
                         <div>
-                            <div  className=" font-semibold text-gray-600">{record.HindiName}</div>
-                            <div  className="  text-gray-600">{record.EnglishName}</div>
+                            <div className=" font-semibold text-gray-600">{record.HindiName}</div>
+                            <div className="  text-gray-600">{record.EnglishName}</div>
                         </div>
                     </div>
                 );
@@ -633,9 +636,9 @@ export default function Writer() {
                                 cancelText="No"
                                 okButtonProps={{ danger: true }}
                             >
-                                <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
-                                    Delete
-                                </Button>
+                                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                                    <DeleteOutlined />   Delete
+                                </button>
                             </Popconfirm>
 
 
@@ -675,9 +678,11 @@ export default function Writer() {
                     columns={columns}
                     dataSource={data}
                     // loading={loading}
-                    loading={{ spinning: loading,
-                        indicator: <Spin indicator={redLoaderIcon} />, }}
-            
+                    loading={{
+                        spinning: loading,
+                        indicator: <Spin indicator={redLoaderIcon} />,
+                    }}
+
                     rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
                     pagination={{
@@ -689,6 +694,8 @@ export default function Writer() {
                         showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
                         onChange: (newPage, newSize) => {
+                            setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
                             setPage(newPage);
                             setPageSize(newSize);
                         },

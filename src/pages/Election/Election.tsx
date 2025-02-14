@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
@@ -35,10 +35,19 @@ export default function Election() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState<JSX.Element | null>(null);
 
+  const openDrawer = (_title: string, content: JSX.Element) => {
+    setDrawerContent(content);
+    setIsDrawerOpen(true);
+  };
+
   const fetchElections = async () => {
     setLoading(true);
+    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
     try {
-      const query = createQueryString({ page, recPerPage: pageSize, q: search });
+      const query = createQueryString({
+        page, recPerPage: pageSize, q: search, orderBy: "asc",
+      });
       const response = await featuredFetch<ApiResult<{ data: Election[]; paginationInfo: { total: number } }>>({
         input: `election/list?${query}`,
         init: {
@@ -77,13 +86,63 @@ export default function Election() {
     fetchElections();
   }, [page, search, pageSize]);
 
-  const openDrawer = (_title: string, content: JSX.Element) => {
-    setDrawerContent(content);
-    setIsDrawerOpen(true);
+
+
+  const handleDeleteElection = async (electionId: number) => {
+    // console.log("✅ Deleting election with ID:", electionId);
+
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      // Call the Delete API
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `election/${electionId}/delete`, // Use election's ID to delete
+        init: {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        // Successfully deleted, update the table data
+        setData((prevData) => prevData.filter((item) => item.ID !== electionId));
+        notification.success({
+          message: "Election deleted successfully.",
+          placement: "top",
+        });
+      } else {
+        notification.error({
+          message: "Failed to delete election.",
+          placement: "top",
+        });
+      }
+    } catch (error) {
+      console.error("❌ Error deleting election:", error);
+      notification.error({
+        message: "An error occurred while deleting the election.",
+        placement: "top",
+      });
+      fetchElections();
+
+    }
   };
 
+
+
+
   const columns: ColumnsType<Election> = [
-    { title: "#", dataIndex: "ID", key: "ID", width: 50 },
+    {
+      title: "S. No",
+       dataIndex: "ID", key: "ID", width: 50,
+      render: (_: any, __: Election, index: number) => {
+        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+      },
+    },
+
     {
       title: "Title",
       dataIndex: "title",
@@ -126,17 +185,24 @@ export default function Election() {
                 Edit
               </Menu.Item>
 
-              <Menu.Item key="update-party" icon={<FaUsersGear />}>
-                <Link to={`/webmaster/election/update-party`} state={{ partyData: record }}>Update Party</Link>
+              <Menu.Item key="party-results" icon={<FaUsersGear />}>
+                <Link to={`/webmaster/election/party-results`} state={{ partyData: record }}>Party Results</Link>
               </Menu.Item>
 
-              <Menu.Item key="candidate" icon={<FaUserEdit />}>
-                <Link to={`/webmaster/election/update-candidate`} state={{ candidateData: record }}>Update Candidate</Link>
+              <Menu.Item key="candidate-results" icon={<FaUserEdit />}>
+                <Link to={`/webmaster/election/candidate-results`} state={{ candidateData: record }}>Candidate Results</Link>
               </Menu.Item>
-              <Popconfirm title="Are you sure you want to delete this election?" okText="Yes" cancelText="No">
-                <Button type="link" icon={<DeleteOutlined />} style={{ color: "#FF4D4F" }}>
-                  Delete
-                </Button>
+              <Popconfirm
+                title="Are you sure you want to delete this election?"
+                okText="Yes"
+                cancelText="No"
+                onConfirm={() => handleDeleteElection(record.ID)}
+                okButtonProps={{ danger: true }}
+
+              >
+                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                  <DeleteOutlined />   Delete
+                </button>
               </Popconfirm>
             </Menu>
           }
@@ -184,6 +250,8 @@ export default function Election() {
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Display correct count
             onChange: (newPage, newSize) => {
+              setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
               setPage(newPage);
               setPageSize(newSize || 50);
             },

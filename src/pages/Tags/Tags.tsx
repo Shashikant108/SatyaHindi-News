@@ -21,14 +21,14 @@ interface Tag {
 }
 
 export default function Tags() {
-  
+
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
 
   const [data, setData] = useState<Tag[]>([]);
-  
+
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
 
@@ -38,7 +38,6 @@ export default function Tags() {
   console.log(setPage, setPageSize, setTotalRecords)
   const [form] = Form.useForm();
 
-  const currentPage = 1;
 
   // ✅ API Fetch Function Using featuredFetch
   const fetchTags = async () => {
@@ -51,13 +50,15 @@ export default function Tags() {
       }
 
       const query = createQueryString({
-        page: currentPage,
+        page,
         recPerPage: pageSize,
         q: search,
         orderBy: "asc",
       });
 
       setLoading(true);
+      setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `tags/list?${query}`,
@@ -104,7 +105,7 @@ export default function Tags() {
   // Fetch tags on component mount & when searchTerm changes
   useEffect(() => {
     fetchTags();
-  }, [search]);
+  }, [page, pageSize, search]);
 
 
   const handleEdit = (tag: Tag) => {
@@ -152,6 +153,7 @@ export default function Tags() {
       console.error("❌ Error deleting tag:", error);
       notification.error({ message: "An error occurred while deleting the tag.", placement: "top" });
     }
+    fetchTags()       
   };
 
 
@@ -182,7 +184,7 @@ export default function Tags() {
 
       const requestData = {
         name: values.name,
-     //   nameLng: values.nameLng,  // ✅ Make sure this is being correctly assigned
+        //   nameLng: values.nameLng,  // ✅ Make sure this is being correctly assigned
         status: values.status || 1
       };
 
@@ -198,7 +200,7 @@ export default function Tags() {
             Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
-          body: JSON.stringify(requestData), 
+          body: JSON.stringify(requestData),
         },
       });
 
@@ -233,12 +235,13 @@ export default function Tags() {
 
   const columns: ColumnsType<Tag> = [
     {
-      title: "#", // Column Title
+      
+      title: "S. No",
       dataIndex: "ID",
       key: "ID",
       width: 50,
       render: (_: any, __: Tag, index: number) => {
-        return (currentPage - 1) * pageSize + index + 1; // ✅ Adjust serial number dynamically
+        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       }
     },
     {
@@ -278,9 +281,9 @@ export default function Tags() {
               cancelText="No"
               okButtonProps={{ danger: true }}
             >
-              <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
-                Delete
-              </Button>
+              <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                <DeleteOutlined />   Delete
+              </button>
             </Popconfirm>
           </Menu>
         );
@@ -300,7 +303,7 @@ export default function Tags() {
       <div className="bg-white p-5 rounded-md shadow-md">
         {/* Search Bar */}
         <div className="flex justify-between items-center mb-4">
-          
+
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
@@ -312,13 +315,15 @@ export default function Tags() {
         </div>
 
         {/* Table */}
- 
+
         <Table
           className="border rounded-md"
           columns={columns}
           dataSource={data}
-          loading={{ spinning: loading,
-            indicator: <Spin indicator={redLoaderIcon} />, }}
+          loading={{
+            spinning: loading,
+            indicator: <Spin indicator={redLoaderIcon} />,
+          }}
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
           pagination={{
             current: page,
@@ -329,6 +334,8 @@ export default function Tags() {
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
             onChange: (newPage, newSize) => {
+              setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
               setPage(newPage);
               setPageSize(newSize);
             },
@@ -352,7 +359,7 @@ export default function Tags() {
             >
               <Input placeholder="Enter tag name" />
             </Form.Item>
-{/* 
+            {/* 
             <Form.Item
               label="Tag Name (Hindi)"
               name="nameLng"

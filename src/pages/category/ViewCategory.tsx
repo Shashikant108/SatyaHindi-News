@@ -32,12 +32,12 @@ export default function ViewCategory() {
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
   const [data, setData] = useState<Category[]>([]);
-  
+
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  const currentPage = 1;
+  // const currentPage = 1;
 
   const [file, setFile] = useState<File | null>(null);
   console.log("file", file);
@@ -46,6 +46,8 @@ export default function ViewCategory() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
+  const [parentCategories, setParentCategories] = useState<{ parentID: number; parentName: string; }[]>([]);
+
   // State for input fields
   const [form] = Form.useForm(); // Ant Design form hook
 
@@ -207,8 +209,10 @@ export default function ViewCategory() {
   const fetchCategories = async () => {
     try {
       setLoading(true);
+      setData([]);
+
       const query = createQueryString({
-        page: currentPage,
+        page,
         recPerPage: pageSize,
         q: search,
         orderBy: "asc",
@@ -254,6 +258,51 @@ export default function ViewCategory() {
     }
 
   };
+
+  const fetchParentCategory = async () => {
+    try {
+      setLoading(true);
+
+      const query = createQueryString({
+        page,
+        recPerPage: 500,
+        // q: search,
+        orderBy: "asc",
+      });
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `master-data/list/categories?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log(response, "pareant")
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedParentData = response.payload.data.map((category: any) => ({
+          parentID: category.ID,
+          parentName: category.name,
+        }));
+
+        setParentCategories(fetchedParentData)
+      } else {
+        console.error("Failed to fetch parentcategories.");
+      }
+    } catch (error) {
+      console.error("Error fetching parentcategories:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+
 
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -384,7 +433,7 @@ export default function ViewCategory() {
       } = {
         name: values.nameEnglish,
         nameLng: values.nameHindi,
-        parent: values.parentCategory || null,
+        parent: values.parentCategory ,
         imageURL: imageUrl || (editingCategory ? editingCategory.image : ""), // ✅ FIXED
         description: values.description || "",
       };
@@ -480,20 +529,26 @@ export default function ViewCategory() {
       console.error("❌ Error deleting category:", error);
       notification.error({ message: "An error occurred while deleting the category.", placement: "top" });
     }
+    fetchCategories();
   }
   useEffect(() => {
+    setLoading(true);
     fetchCategories();
-  }, [currentPage, search]);
+  }, [page, pageSize, search]);
+
+  useEffect(() => {
+    fetchParentCategory()
+  }, [isDrawerOpen]);
 
 
   const columns: ColumnsType<Category> = [
     {
-      title: "#", // Column Title
+      title: "S. No",
       dataIndex: "ID",
       key: "ID",
       width: 50,
       render: (_: any, __: Category, index: number) => {
-        return (currentPage - 1) * pageSize + index + 1; // ✅ Adjust serial number dynamically
+        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
     }, {
       title: "Name",
@@ -502,12 +557,13 @@ export default function ViewCategory() {
       width: 200,
       render: (_, record) => (
         <div>
-          <div  className=" font-semibold text-gray-600">{record.HindiName}</div>
-          <div  className="  text-gray-600">{record.EnglishName}</div>
+          <div className=" font-semibold text-gray-600">{record.HindiName}</div>
+          <div className="  text-gray-600">{record.EnglishName}</div>
         </div>
       ),
     },
-    { title: "Parent", dataIndex: "parent", key: "parent", width: 150 },
+    { title: "Parent", dataIndex: "parent", key: "parent", width: 150  },
+
     { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: 150 },
     { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, render: (newsItems) => <span>{newsItems} </span> },
     {
@@ -540,9 +596,9 @@ export default function ViewCategory() {
               cancelText="No"
               okButtonProps={{ danger: true }}
             >
-              <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
-                Delete
-              </Button>
+              <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                <DeleteOutlined />   Delete
+              </button>
             </Popconfirm>
 
           </Menu>
@@ -557,12 +613,6 @@ export default function ViewCategory() {
     },
   ];
 
-
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 1000); // Simulate API loading delay
-    return () => clearTimeout(timer);
-  }, [page, pageSize]);
 
 
   return (
@@ -590,8 +640,10 @@ export default function ViewCategory() {
           className="border rounded-md"
           columns={columns}
           dataSource={data}
-          loading={{ spinning: loading,
-            indicator: <Spin indicator={redLoaderIcon} />, }}
+          loading={{
+            spinning: loading,
+            indicator: <Spin indicator={redLoaderIcon} />,
+          }}
 
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
@@ -599,14 +651,17 @@ export default function ViewCategory() {
           pagination={{
             current: page,
             pageSize: pageSize,
-            total: totalRecords,  
+            total: totalRecords,
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
             onChange: (newPage, newSize) => {
+              setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
               setPage(newPage);
               setPageSize(newSize);
+
             },
           }}
           rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
@@ -682,7 +737,7 @@ export default function ViewCategory() {
 
                 <div className="flex justify-between gap-4">
                   {/* Parent Category */}
-                  <Form.Item
+                  {/* <Form.Item
                     label="Parent Category"
                     name="parentCategory"
                     className="w-1/2"
@@ -691,7 +746,22 @@ export default function ViewCategory() {
                       <Select.Option value="0">0</Select.Option>
                       <Select.Option value="1">1</Select.Option>
                     </Select>
+                  </Form.Item> */}
+
+                  <Form.Item
+                    label="Parent Category"
+                    name="parentCategory"
+                    className="w-1/2"
+                  >
+                    <Select placeholder="Select Parent Category">
+                      {parentCategories.map((category) => (
+                        <Select.Option key={category.parentID} value={category.parentID}>
+                          {category.parentName}
+                        </Select.Option>
+                      ))}
+                    </Select>
                   </Form.Item>
+
 
                   {/* Upload Category Image */}
                   <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">

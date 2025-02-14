@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer } from "antd";
+import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EllipsisOutlined, LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { FaUserEdit } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 interface PartyResult {
   key: string;
@@ -15,7 +17,7 @@ interface PartyResult {
   won: number;
 }
 
-export default function UpdateParty(partyData: any) {
+export default function PartyResults(partyData: any) {
 
   console.log(partyData)
   const [data, setData] = useState<PartyResult[]>([
@@ -40,7 +42,7 @@ export default function UpdateParty(partyData: any) {
   const [preview, setPreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
 
-  console.log(setTotalRecords ,file, imageUrl)
+  console.log(setTotalRecords, file, imageUrl)
 
 
   const [form] = Form.useForm();
@@ -182,6 +184,9 @@ export default function UpdateParty(partyData: any) {
               <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => { openDrawer(), setIsEdit(true), handleEdit(record) }}>
                 Edit
               </Menu.Item>
+              <Menu.Item key="candidate-results" icon={<FaUserEdit />}>
+                <Link to={`/webmaster/election/candidate-results`} >Candidate Results</Link>
+              </Menu.Item>
 
               <Popconfirm
                 title="Are you sure you want to delete this party?"
@@ -190,9 +195,9 @@ export default function UpdateParty(partyData: any) {
                 cancelText="No"
                 okButtonProps={{ danger: true }}
               >
-                <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
-                  Delete
-                </Button>
+                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                  <DeleteOutlined />   Delete
+                </button>
               </Popconfirm>
 
 
@@ -277,14 +282,20 @@ export default function UpdateParty(partyData: any) {
                 <Input placeholder="Candidate name in English" />
               </Form.Item>
 
-              <Form.Item name="partyName" label="Party Name" rules={[{ required: true, message: "Please enter the party name" }]}>
-                <Input placeholder="Party name" />
+              <Form.Item name="color " label="Color (Hexadecimal)" rules={[{ required: true, message: "Please enter the party name" }]}>
+                <Input placeholder="Party color hexadecimal value" />
               </Form.Item>
             </div>
             <div className="grid grid-cols-3 gap-4">
-
-              <Form.Item name="constituency" label="Constituency" rules={[{ required: true, message: "Please enter the constituency name" }]}>
-                <Input placeholder="Constituency name" />
+              <Form.Item
+                label="Level"
+                name="level"
+                className=""
+              >
+                <Select placeholder="Level">
+                  <Select.Option value="0">0</Select.Option>
+                  <Select.Option value="1">1</Select.Option>
+                </Select>
               </Form.Item>
 
               <Form.Item name="sequence" label="Sequence" rules={[{ required: true, message: "Please enter the sequence number" }]}>
@@ -292,11 +303,6 @@ export default function UpdateParty(partyData: any) {
               </Form.Item>
             </div>
 
-            {/* <Form.Item name="photo" label="Upload Image" valuePropName="fileList">
-            <Upload beforeUpload={() => false} listType="picture">
-              <Button icon={<UploadOutlined />}>Browse files (165x165 pixels)</Button>
-            </Upload>
-          </Form.Item> */}
 
             <Form.Item className="h-32  border-dashed border flex items-center justify-center flex-col gap-3 p-4">
               {/* Hidden File Input */}

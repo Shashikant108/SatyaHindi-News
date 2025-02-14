@@ -27,8 +27,8 @@ import EditPost from "../pages/Articles&News/EditPost";
 import ManageSeo from "../pages/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
 import NewAndArticles from "../pages/Logs/NewAndArticles";
-import UpdateParty from "../pages/Election/UpdateParty";
-import UpdateCandidate from "../pages/Election/UpdateCandidate";
+import UpdateParty from "../pages/Election/PartyResults";
+import UpdateCandidate from "../pages/Election/CandidateResults";
 
 
 // const isAuthenticated = () => {
@@ -147,12 +147,13 @@ const router = createBrowserRouter([
                 path: "webmaster/election",
                 element: <Election />
             },
+            
             {
-                path: "webmaster/election/update-party",
+                path: "webmaster/election/party-results",
                 element: <UpdateParty/>
             },
             {
-                path: "webmaster/election/update-candidate",
+                path: "webmaster/election/candidate-results",
                 element: <UpdateCandidate/>
             },
 

@@ -38,8 +38,12 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
       } else {
         message.error(response?.message || "Failed to fetch modules.");
       }
-    } catch (error) {
-      message.error("Failed to fetch modules. Please try again.");
+    } catch (error:any) {
+       error
+              ?.split(",")
+              .map((e: string) => e.trim())
+              .forEach((err: string) => message.error(err));
+              console.log(error)
     } finally {
       setLoading(false);
     }

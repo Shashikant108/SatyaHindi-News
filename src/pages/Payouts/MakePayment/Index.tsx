@@ -266,23 +266,28 @@ const Index: React.FC = () => {
         return;
       }
 
-      const fileUrl = uploadResponse.payload[0].url; // Get the uploaded file URL
+      const fileUrl = uploadResponse.payload[0].url; 
+
+      console.log("fileUrl",fileUrl)
 
       // Step 2: Send the file URL to the payment API
       const paymentResponse: any = await featuredFetch({
         input: 'contributor/payment/upload-payment',
         init: {
-          method: 'POST',
+          method: 'PUT',
           headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ fileUrl }),
+          body: JSON.stringify({fileUrl} ),
         },
       });
 
-      if (paymentResponse.status !== 1) {
-        message.error(paymentResponse.message || 'Failed to process payment file.');
+      if (paymentResponse) {
+        message.success(paymentResponse.message );
+        setFileList([]); 
+        form.resetFields();
+        
         return;
       }
 
@@ -312,7 +317,7 @@ const Index: React.FC = () => {
       title: 'S.No.',
       dataIndex: 'sno',
       key: 'sno',
-      render: (_: any, __: any, index: number) => index + 1, // Dynamically generate S.No.
+      render: (_: any, __: any, index: number) => index + 1,
     },
     {
       title: 'Name',

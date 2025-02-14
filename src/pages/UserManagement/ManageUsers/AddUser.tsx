@@ -1,10 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { Form, Input, Switch, Upload, Row, Col, Select, Drawer, message } from 'antd';
-import { KeyOutlined, PictureOutlined} from '@ant-design/icons';
-import Module from './Module';
-import featuredFetch from '../../../utils/featured-fetch';
-import { ApiResult } from '../../../utils/api-common';
-
+import React, { useState, useEffect } from "react";
+import {
+  Form,
+  Input,
+  Switch,
+  Upload,
+  Row,
+  Col,
+  Select,
+  Drawer,
+  message,
+} from "antd";
+import { KeyOutlined, PictureOutlined } from "@ant-design/icons";
+import Module from "./Module";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
 
 interface Role {
   roleId: string;
@@ -13,7 +22,7 @@ interface Role {
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
-  fetchUsers: any
+  fetchUsers: any;
 }
 
 interface FormValues {
@@ -32,30 +41,31 @@ interface FormValues {
 
 const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
-  const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
+  const [rolesList, setRolesList] = useState<
+    { roleId: string; roleFullName: string }[]
+  >([]);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
-  const [image, setImage] = useState<string>('');
-    // const [isopen, setIsOpen] = useState(false);
-  
+  const [image, setImage] = useState<string>("");
+  // const [isopen, setIsOpen] = useState(false);
 
   const [form] = Form.useForm();
-
-
 
   useEffect(() => {
     const fetchRoles = async () => {
       try {
-        const response = await featuredFetch<ApiResult<{data:Role[]}> | null>({
-          input: 'role/list',
+        const response = await featuredFetch<ApiResult<{
+          data: Role[];
+        }> | null>({
+          input: "role/list",
           init: {
-            method: 'GET',
+            method: "GET",
             headers: {
-              source: 'web-admin',
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+              source: "web-admin",
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
             },
           },
         });
@@ -67,10 +77,10 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
           }));
           setRolesList(ListRole);
         } else {
-          console.error('Failed to fetch roles or invalid status');
+          console.error("Failed to fetch roles or invalid status");
         }
       } catch (error) {
-        console.error('Error fetching roles:', error);
+        console.error("Error fetching roles:", error);
       }
     };
 
@@ -78,7 +88,6 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   }, []);
 
   const onFinish = async (values: FormValues) => {
-
     const {
       firstName,
       lastName,
@@ -104,46 +113,45 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
       userImage: image ? image : userImage,
       roleIds: role,
       module: modulePermissions.map((module: any) => ({
-        moduleId: parseInt(module.moduleId,10),
+        moduleId: parseInt(module.moduleId, 10),
         aAdd: module.aAdd ? 1 : 0,
         aEdit: module.aEdit ? 1 : 0,
         aDelete: module.aDelete ? 1 : 0,
         aView: module.aView ? 1 : 0,
-       
+
         priority: module.priority || 10,
       })),
     };
 
     try {
       const response = await featuredFetch<ApiResult<any>>({
-        input: 'user/add',
+        input: "user/add",
         init: {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
           body: JSON.stringify(requestData),
         },
       });
-
       if (response && response.status === 1) {
-       
-        message.success('User added successfully!');
-        localStorage.removeItem('modulePermissions')
+        message.success("User added successfully!");
+        localStorage.removeItem("modulePermissions");
         setOpen(false);
         fetchUsers();
-
       } else {
-         message.error(response?.message || 'Failed to add user');
+        message.error(response?.message || "Failed to add user");
       }
-    } catch (error) {
-      message.error('Error while adding user');
-      console.error('Error:', error);
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+        console.log(error)
+        
     }
   };
-
-
 
   const showDrawer = () => {
     setIsDrawerVisible(true);
@@ -156,45 +164,50 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   const handleUpload = async (info: any) => {
     const { file } = info;
     const formData = new FormData();
-    formData.append('imageFile', file);
+    formData.append("imageFile", file);
 
     try {
-      const token = localStorage.getItem('CMS_TOKEN');
+      const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
-        message.error('User not authenticated. Please log in.');
+        message.error("User not authenticated. Please log in.");
         return;
       }
 
       const response: any = await featuredFetch({
-        input: 'upload/media/local',
+        input: "upload/media/local",
         init: {
-          method: 'POST',
+          method: "POST",
           headers: {
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
             // source: 'web-admin',
-            
           },
           body: formData,
         },
       });
       if (response.status === 1 && response.payload?.length > 0) {
         const uploadedImageUrl = response.payload[0].url;
-  
+
         setImage(uploadedImageUrl);
-        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl, crossOrigin: 'anonymous', }]);
+        setFileList([
+          {
+            uid: "-1",
+            name: file.name,
+            status: "done",
+            url: uploadedImageUrl,
+            crossOrigin: "anonymous",
+          },
+        ]);
         form.setFieldsValue({ userImage: uploadedImageUrl });
-  
-        message.success('Image uploaded successfully.');
+
+        message.success("Image uploaded successfully.");
       } else {
-        message.error(response.message || 'Failed to upload image.');
+        message.error(response.message || "Failed to upload image.");
       }
     } catch (error) {
-      console.error('Upload error:', error);
-      message.error('Failed to upload the image.');
+      console.error("Upload error:", error);
+      message.error("Failed to upload the image.");
     }
   };
-
-
 
   return (
     <Form onFinish={onFinish} layout="vertical">
@@ -234,22 +247,24 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
             </div>
           </div>
         </Col> */}
-             <Col span={24}>
+        <Col span={24}>
           <Upload
             name="file"
             customRequest={({ file }) => handleUpload({ file })}
             fileList={fileList}
             onRemove={() => {
-              setImage('');
+              setImage("");
               setFileList([]);
-              form.setFieldsValue({ userImage: '' });
+              form.setFieldsValue({ userImage: "" });
             }}
             showUploadList={{ showPreviewIcon: false }}
             listType="picture-card"
           >
             {image ? null : (
               <div>
-                <PictureOutlined style={{ fontSize: '32px', color: '#8c8c8c' }} />
+                <PictureOutlined
+                  style={{ fontSize: "32px", color: "#8c8c8c" }}
+                />
                 <div>Upload</div>
               </div>
             )}
@@ -263,63 +278,106 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
       <Row gutter={16} className="mt-3">
         <Col span={12}>
           <Form.Item
-            label="Name (Hindi)"
+            // label="Name (Hindi)"
             className="font-semibold"
-            rules={[{ required: true, message: 'Please input your name!' }]}
+            // rules={[{ required: true, message: "Please input User name!" }]}
+            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>Name (Hindi) </span>}
           >
             <div className="flex gap-2">
-              <Form.Item name="firstNameLng" noStyle>
-                <Input placeholder="First name" className="flex-1 hover:border-red-600 font-normal" />
+              <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please input User name!" }]} noStyle>
+                <Input
+                  placeholder="First name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
               <Form.Item name="lastNameLng" noStyle>
-                <Input placeholder="Last name" className="flex-1 hover:border-red-600 font-normal" />
+                <Input
+                  placeholder="Last name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
             </div>
           </Form.Item>
-
         </Col>
 
         <Col span={12}>
           <Form.Item
-            label="Name (English)"
+            // label="Name (English)"
+            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>Name (English) </span>}
             className="font-semibold text-grey-500"
-            rules={[{ required: true, message: 'Please input your name!' }]}
+            rules={[{ required: true, message: "Please input User name!" }]}
           >
             <div className="flex gap-2">
-              <Form.Item name="firstName" noStyle>
-                <Input placeholder="First name" className="flex-1 hover:border-red-600 font-normal" />
+              <Form.Item name="firstName" rules={[{ required: true, message: "Please input User name!" }]} noStyle>
+                <Input
+                  placeholder="First name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
               <Form.Item name="lastName" noStyle>
-                <Input placeholder="Last name" className="flex-1 hover:border-red-600 font-normal" />
+                <Input
+                  placeholder="Last name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
             </div>
           </Form.Item>
-
         </Col>
       </Row>
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item name="email" label="Email" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please input your email!' }]}>
-            <Input placeholder="Email" className="hover:border-red-600 font-normal" />
+          <Form.Item
+            name="email"
+            label="Email"
+            className="font-semibold text-grey-500"
+            rules={[{ required: true, message: "Please input User email!" }]}
+          >
+            <Input
+              placeholder="Email"
+              className="hover:border-red-600 font-normal"
+            />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="phone" label="Phone" className="font-semibold">
-            <Input placeholder="Phone" className="hover:border-red-600 text-grey-500 font-normal" />
+          <Form.Item name="phone" label="Phone" className="font-semibold"
+          rules={[{ required: true, message: "Please input User Phone" }]}
+          >
+            <Input
+              placeholder="Phone"
+              className="hover:border-red-600 text-grey-500 font-normal"
+            />
           </Form.Item>
         </Col>
       </Row>
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item name="password" label="Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please input your password!' }]}>
-            <Input.Password placeholder="Password" className="hover:border-red-600 font-normal" />
+          <Form.Item
+            name="password"
+            label="Password"
+            className="font-semibold text-grey-500"
+            rules={[{ required: true, message: "Please input User password!" }]}
+          >
+            <Input.Password
+              placeholder="Password"
+              className="hover:border-red-600 font-normal"
+            />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="repeatPassword" label="Confirm Password" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please confirm your password!' }]}>
-            <Input.Password placeholder="Confirm Password" className="hover:border-red-600 font-normal" />
+          <Form.Item
+            name="repeatPassword"
+            label="Confirm Password"
+            className="font-semibold text-grey-500"
+            rules={[
+              { required: true, message: "Please confirm your password!" },
+            ]}
+          >
+            <Input.Password
+              placeholder="Confirm Password"
+              className="hover:border-red-600 font-normal"
+            />
           </Form.Item>
         </Col>
       </Row>
@@ -330,13 +388,15 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
             name="role"
             label="Role"
             className="font-semibold text-grey-500"
-            rules={[{ required: true, message: 'Please select at least one role!' }]}
+            rules={[
+              { required: true, message: "Please select at least one role!" },
+            ]}
           >
             <Select
               placeholder="Select Roles"
               mode="multiple"
               allowClear
-              onChange={(value) => setSelectedRoleIds(value)} // Update state when selecting roles
+              onChange={(value) => setSelectedRoleIds(value)} 
             >
               {rolesList.map((role) => (
                 <Select.Option key={role.roleId} value={role.roleId}>
@@ -348,7 +408,16 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
         </Col>
 
         <Col span={12}>
-          <button onClick={showDrawer} type='button' style={{ marginTop: '30px', color: 'blueviolet', backgroundColor: '#F3EDFF' }} className="text-slate-500 px-2 rounded-md py-2 font-semibold">
+          <button
+            onClick={showDrawer}
+            type="button"
+            style={{
+              marginTop: "30px",
+              color: "blueviolet",
+              backgroundColor: "#F3EDFF",
+            }}
+            className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+          >
             <KeyOutlined /> Permission
           </button>
         </Col>
@@ -356,24 +425,37 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item name="status" label="Status" className="font-semibold text-grey-500" valuePropName="checked">
+          <Form.Item
+            name="status"
+            label="Status"
+            className="font-semibold text-grey-500"
+            valuePropName="checked"
+          >
             <Switch />
           </Form.Item>
         </Col>
       </Row>
 
       <div className="flex justify-end gap-2 mt-4">
-        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">Save</button >
+        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">
+          Save
+        </button>
       </div>
 
-      <Drawer maskClosable={false} width={800} onClose={closeDrawer} visible={isDrawerVisible}>
-      <Module roleIds={selectedRoleIds} setIsOpen={setIsDrawerVisible} Userid={0} />
-
+      <Drawer
+        maskClosable={false}
+        width={800}
+        onClose={closeDrawer}
+        visible={isDrawerVisible}
+      >
+        <Module
+          roleIds={selectedRoleIds}
+          setIsOpen={setIsDrawerVisible}
+          Userid={0}
+        />
       </Drawer>
     </Form>
   );
 };
 
 export default AddUser;
-
-

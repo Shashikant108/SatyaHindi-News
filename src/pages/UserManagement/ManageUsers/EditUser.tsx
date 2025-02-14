@@ -12,7 +12,6 @@ interface AddUserProps {
 }
 
 const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => {
-  console.log("Editdata", Editdata)
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
@@ -20,7 +19,6 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
   const [image, setImage] = useState<string>('');
-  // const [isopen, setIsOpen] = useState(false);
   console.log("modulePermissions",modulePermissions)
 
   const [form] = Form.useForm();
@@ -160,8 +158,12 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
       } else {
         message.error(response?.message || 'Failed to update user');
       }
-    } catch (error) {
-      message.error('Error while adding user');
+    } catch (error:any) {
+       error
+              ?.split(",")
+              .map((e: string) => e.trim())
+              .forEach((err: string) => message.error(err));
+              console.log(error)
       console.error('Error:', error);
     }
   };
@@ -286,9 +288,10 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
       <Row gutter={16} className="mt-3">
         <Col span={12}>
           <Form.Item
-            label="Name (Hindi)"
+            // label="Name (Hindi)"
+            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>Name (Hindi) </span>}
             className="font-semibold"
-            rules={[{ required: true, message: 'Please input your name!' }]}
+            // rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
               <Form.Item name="firstNameLng" noStyle>
@@ -304,7 +307,8 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
 
         <Col span={12}>
           <Form.Item
-            label="Name (English)"
+            // label="Name (English)"
+            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>English (Hindi) </span>}
             className="font-semibold text-grey-500"
             rules={[{ required: true, message: 'Please input your name!' }]}
           >

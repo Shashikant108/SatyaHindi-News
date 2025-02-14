@@ -1,10 +1,25 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Drawer, Popconfirm, Switch, message } from "antd";
-import { SearchOutlined, EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  Table,
+  Input,
+  Drawer,
+  Popconfirm,
+  Switch,
+  message,
+  Button,
+  Tooltip,
+} from "antd";
+import {
+  SearchOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 import AddBlock from "./AddBlock";
 import EditBlock from "./EditBlock";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { useQueryState } from "nuqs";
 
 interface BlockData {
   key: number;
@@ -15,34 +30,53 @@ interface BlockData {
 }
 
 const Index: React.FC = () => {
-  const [searchText, setSearchText] = useState<string>("");
+  // const [searchText, setSearchText] = useState<string>("");
+  const [searchText, setSearchText] = useQueryState("search", {
+    history: "push",
+    defaultValue: "",
+  });
+  const [page, setPage] = useQueryState("page", {
+    history: "push",
+    defaultValue: 1,
+    parse: Number,
+  });
+  const [pageSize, setPageSize] = useQueryState("pageSize", {
+    history: "push",
+    defaultValue: 50,
+    parse: Number,
+  });
+  const [totalRecords, setTotalRecords] = useState<number>(0);
   const [data, setData] = useState<BlockData[]>([]);
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
-  const [drawerContent, setDrawerContent] = useState<"AddBlock" | "EditBlock" | "">("");
+  
+  const [drawerContent, setDrawerContent] = useState<
+    "AddBlock" | "EditBlock" | ""
+  >("");
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
-  console.log(selectedBlock)
+  const [open, setOpen] = useState(false);
+
   const [loading, setLoading] = useState<boolean>(false);
 
- 
   useEffect(() => {
     fetchBlocks();
-  }, []);
+  }, [page,searchText]);
 
   const fetchBlocks = async () => {
     setLoading(true);
     try {
-      const response = await featuredFetch<ApiResult<{data:BlockData[]}> | null>({
-        input: 'block/list',
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any;
+        data: BlockData[];
+      }> | null>({
+        input: "block/list",
         init: {
-          method: 'GET',
+          method: "GET",
           headers: {
-            source: 'web-admin',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
         },
       });
-      console.log("response",response)
       if (response && response.status === 1) {
         const formattedData = response.payload.data.map((block: any) => ({
           key: block.uniqueId,
@@ -50,9 +84,23 @@ const Index: React.FC = () => {
           blockNameEnglish: block.blockName,
           lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
           status: block.status === 1 ? "Active" : "Inactive",
+          codeText: block.codeText,
+          contentCount: block.contentCount,
+          description: block.description,
+          displayLogic: block.displayLogic,
+          isForSideBar: block.isForSideBar,
+          isPaged: block.isPaged,
+          linkURL: block.linkURL,
+          templateId: block.templateId,
+          uniqueId: block.uniqueId,
+          visibility: block.visibility,
+          updatedOn: block.updatedOn,
+          categories: block.categories,
+          storyType: block.storyType,
         }));
 
         setData(formattedData);
+        setTotalRecords(response.payload.paginationInfo?.total || 0);
       } else {
         message.error("Failed to fetch data.");
       }
@@ -64,10 +112,13 @@ const Index: React.FC = () => {
     }
   };
 
-  const handleDrawerOpen = (content: "AddBlock" | "EditBlock", record?: BlockData) => {
+  const handleDrawerOpen = (
+    content: "AddBlock" | "EditBlock",
+    record?: BlockData
+  ) => {
     setDrawerContent(content);
     setSelectedBlock(record || null);
-    setDrawerOpen(true);
+    setOpen(true);
   };
 
   const handleDelete = async (blockId: number) => {
@@ -75,11 +126,11 @@ const Index: React.FC = () => {
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `block/delete/${blockId}`,
         init: {
-          method: 'DELETE',
+          method: "DELETE",
           headers: {
-            source: 'web-admin',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
         },
       });
@@ -87,10 +138,10 @@ const Index: React.FC = () => {
       if (response?.status === 1) {
         fetchBlocks();
       } else {
-        console.error('Failed to delete user:', response?.payload?.message);
+        console.error("Failed to delete user:", response?.payload?.message);
       }
     } catch (error) {
-      console.error('Error deleting user:', error);
+      console.error("Error deleting user:", error);
     }
   };
 
@@ -102,9 +153,9 @@ const Index: React.FC = () => {
 
   const columns = [
     {
-      title: 'S.No.',
-      dataIndex: 'key',
-      key: 'key',
+      title: "S.No.",
+      dataIndex: "key",
+      key: "key",
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
@@ -125,14 +176,13 @@ const Index: React.FC = () => {
       key: "status",
       render: (value: string) => (
         <Popconfirm
-          title={`Are you sure you want to ${value === "Active" ? "deactivate" : "activate"} this block?`}
+          title={`Are you sure you want to ${
+            value === "Active" ? "deactivate" : "activate"
+          } this block?`}
           okText="Yes"
           cancelText="No"
         >
-          <Switch
-            checked={value === "Active"}
-            className="custom-switch"
-          />
+          <Switch checked={value === "Active"} className="custom-switch" />
         </Popconfirm>
       ),
     },
@@ -141,8 +191,27 @@ const Index: React.FC = () => {
       key: "action",
       render: (_: any, record: BlockData) => (
         <div className="flex space-x-3">
-          <EditOutlined className="text-xl text-gray-600 hover:text-blue-600 cursor-pointer" onClick={() => handleDrawerOpen("EditBlock", record)} />
-          <DeleteOutlined className="text-xl text-red-500 hover:text-red-700 cursor-pointer" onClick={() => handleDelete(record.key)} />
+          <EditOutlined
+            className="text-xl text-gray-600 hover:text-blue-600 cursor-pointer"
+            onClick={() => handleDrawerOpen("EditBlock", record)}
+          />
+          {/* <DeleteOutlined className="text-xl text-red-500 hover:text-red-700 cursor-pointer" onClick={() => handleDelete(record.key)} /> */}
+          <Tooltip>
+            <Popconfirm
+              title="Are you sure you want to delete this role?"
+              onConfirm={() => handleDelete(record.key)}
+              okText="Yes"
+              cancelText="No"
+            >
+              <Button
+                type="link"
+                icon={<DeleteOutlined />}
+                style={{ color: "#FF4D4F" }}
+              >
+                Delete
+              </Button>
+            </Popconfirm>
+          </Tooltip>
         </div>
       ),
     },
@@ -150,32 +219,62 @@ const Index: React.FC = () => {
 
   return (
     <div>
-       <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
-   
-    <div className="p-5 bg-white rounded-lg shadow-sm">
-     
+      <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
 
-      <div className="flex space-x-3 justify-between mb-4">
-        <Input
-          placeholder="Search"
-          prefix={<SearchOutlined />}
-          className="w-80 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
+      <div className="p-5 bg-white rounded-lg shadow-sm">
+        <div className="flex space-x-3 justify-between mb-4">
+          <Input
+            placeholder="Search"
+            prefix={<SearchOutlined />}
+            className="w-80 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+          <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
+            <PlusOutlined /> Add New Block
+          </button>
+        </div>
+
+        <Table
+          columns={columns}
+          dataSource={filteredData}
+          loading={loading}
+          pagination={{
+            current: page,
+            pageSize: pageSize,
+            total: totalRecords,
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50", "100"],
+            showTotal: (total, range) =>
+              `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Add this line
+
+            onChange: (newPage, newSize) => {
+              setPage(newPage);
+              setPageSize(newSize);
+            },
+          }}
+          rowClassName={(_, index) =>
+            index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+          }
         />
-        <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
-          <PlusOutlined /> Add New Block
-        </button>
+
+        <Drawer
+          width="83%"
+          onClose={() => setOpen(false)}
+          open={open}
+          maskClosable={false}
+        >
+          {drawerContent === "AddBlock" ? (
+            <AddBlock setOpen={setOpen} Index={fetchBlocks} />
+          ) : (
+            <EditBlock
+              Editdata={selectedBlock}
+              Index={fetchBlocks}
+              setOpen={setOpen}
+            />
+          )}
+        </Drawer>
       </div>
-
-      <Table columns={columns} dataSource={filteredData} loading={loading} pagination={{ pageSize: 10 }} 
-      rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-      />
-
-      <Drawer  width="83%" onClose={() => setDrawerOpen(false)} open={drawerOpen} maskClosable={false}>
-        {drawerContent === "AddBlock" ? <AddBlock /> : <EditBlock />}
-      </Drawer>
-    </div>
     </div>
   );
 };

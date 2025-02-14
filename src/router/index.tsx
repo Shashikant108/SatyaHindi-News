@@ -25,6 +25,7 @@ import ResetPassword from "../pages/auth/ResetPassword";
 import Welcome from "../pages/Welcome/Welcome";
 import EditPost from "../pages/Articles&News/EditPost";
 import ManageSeo from "../pages/Articles&News/ManageSeo";
+import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 
 
 // const isAuthenticated = () => {
@@ -146,6 +147,12 @@ const router = createBrowserRouter([
             {
                 path: "monetization/membership",
                 element: <Membership />
+            },
+
+            {
+                path: "newsletter/create-newsletter",
+                element: <Newsletter/>
+
             }
 
 

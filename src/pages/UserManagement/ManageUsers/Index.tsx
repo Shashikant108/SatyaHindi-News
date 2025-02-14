@@ -5,7 +5,8 @@ import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutline
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
-import { useQueryState } from 'nuqs';
+import { parseAsString, useQueryState } from 'nuqs';
+import dayjs from 'dayjs';
 // import { ApiResult } from '../../../utils/api-common';
 
 interface ApiResult<T> {
@@ -44,25 +45,57 @@ const Index: React.FC = () => {
   const [editTagData, setEditTagData] = useState<User | null>(null);
   const [datalist, setDatalist] = useState<User[]>([]);
   const [totalRecords, setTotalRecords] = useState(0);
+   const [queryParams, setQueryParams] = useState('');
+   console.log("queryParams",queryParams)
   // const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
   const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
   // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [dateFrom, setDateFrom] = useQueryState('dateFrom', parseAsString.withDefault('2025-01-01'));
+  const [dateTo, setDateTo] = useQueryState('dateTo', parseAsString.withDefault('2025-12-31'));
+  
+  // Convert query state values to dayjs objects for DatePicker
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
+      dayjs(dateFrom),
+      dayjs(dateTo),
+  ]);
+  
+  // Handle DatePicker change and update query state
+  const handleDateChange = (dates:any) => {
+      if (dates && dates[0] && dates[1]) {
+          setDateRange([dates[0], dates[1]]);
+          setDateFrom(dates[0].format('YYYY-MM-DD'));
+          setDateTo(dates[1].format('YYYY-MM-DD'));
+      } else {
+          // setDateRange(null);
+      }
+  };
 
   useEffect(() => {
     fetchUsers();
-  }, [searchTerm, page]);
+  }, [searchTerm, page, queryParams ]);
 
   const fetchUsers = async () => {
+    const queryStr = new URLSearchParams({
+      searchKey: searchTerm,
+      // page: page,
+      startDate: dateRange[0].format('DD-MM-YYYY'),
+      endDate: dateRange[1].format('DD-MM-YYYYY'),  
+  }).toString();
+
+  setQueryParams(queryStr)
 
     try {
 
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any; data: User[]
       }> | null>({
-        input: searchTerm ? `user/list?searchKey=${searchTerm}` : `user/list`,
+        // input: searchTerm ? `user/list?searchKey=${searchTerm}&page=${page}` : `user/list`,
+        // input: page ? `user/list?page=${page}` : `user/list`,
+        //  input:  `user/list?searchKey=${searchTerm}&page=${page}`,
+        input: queryParams ? `user/list?${queryParams}` : `user/list`,
         init: {
           method: 'GET',
           headers: {
@@ -195,11 +228,14 @@ const Index: React.FC = () => {
 
   const columns: ColumnsType<User> = [
     {
-      title: '#',
-      dataIndex: 'key',
-      key: 'key',
-      render: (_: any, __: any, index: number) => index + 1,
-    },
+      title: "S. No",
+      dataIndex: "serial",
+      key: "serial",
+      width: 50,
+      render: (_: any, __: User, index: number) => {
+          return (page - 1) * pageSize + index + 1; 
+      }},
+
     // {
     //   title: <Checkbox />,
     //   key: 'select',
@@ -380,10 +416,17 @@ const Index: React.FC = () => {
 
         <div className="flex justify-between items-center px-5 py-2">
           <Space>
-            <Dropdown trigger={['click']}>
+            {/* <Dropdown trigger={['click']}>
               <button className="btn2"> <DownOutlined />Sort </button>
-            </Dropdown>
-            <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' />
+            </Dropdown> */}
+            {/* <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' /> */}
+               <DatePicker.RangePicker
+                                className="h-10 hover:border-red-600 w-60 mb-3"
+                                value={dateRange}
+                                format="DD/MM/YYYY" 
+                                // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
+                                onChange={handleDateChange}
+                            />
           </Space>
           <Space className="mb-2">
             {/* <button className="btn2" >

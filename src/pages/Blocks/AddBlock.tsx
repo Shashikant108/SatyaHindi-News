@@ -189,7 +189,6 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
         ...getStepData(values),
       };
 
-      console.log("🚀 Final Payload:", finalData);
 
       const response = await featuredFetch<ApiResult>({
         input: "block/add",

@@ -208,7 +208,6 @@ const Index: React.FC = () => {
                 icon={<DeleteOutlined />}
                 style={{ color: "#FF4D4F" }}
               >
-                Delete
               </Button>
             </Popconfirm>
           </Tooltip>
@@ -246,7 +245,7 @@ const Index: React.FC = () => {
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Add this line
+              `Showing ${range[0]}-${range[1]} of ${total} records`,
 
             onChange: (newPage, newSize) => {
               setPage(newPage);

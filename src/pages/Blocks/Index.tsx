@@ -58,7 +58,7 @@ const Index: React.FC = () => {
 
   useEffect(() => {
     fetchBlocks();
-  }, []);
+  }, [page,searchText]);
 
   const fetchBlocks = async () => {
     setLoading(true);

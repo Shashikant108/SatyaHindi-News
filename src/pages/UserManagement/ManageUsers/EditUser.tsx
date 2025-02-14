@@ -19,7 +19,6 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
   const [image, setImage] = useState<string>('');
-  // const [isopen, setIsOpen] = useState(false);
   console.log("modulePermissions",modulePermissions)
 
   const [form] = Form.useForm();

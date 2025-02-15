@@ -43,13 +43,13 @@ const Index = () => {
 
   useEffect(() => {
     fetchNewsletters();
-  }, [page]);
+  }, [page,searchText ]);
 
   const fetchNewsletters = async () => {
     setLoading(true);
     try {
       const response = await featuredFetch<ApiResult<{ paginationInfo: any; data: Newsletter[] }> | null>({
-        input: `newsletter/list?page=${page}`,
+        input: `newsletter/list?page=${page}&searchKey=${searchText}`,
         init: {
           method: 'GET',
           headers: {
@@ -130,7 +130,7 @@ const handleDelete = async (NewsId: number) => {
         title: "S. No",
         dataIndex: "serial",
         key: "serial",
-        width: 50,
+        width: '6%',
         render: (_: any, __: Newsletter, index: number) => {
             return (page - 1) * pageSize + index + 1; 
         }},
@@ -193,11 +193,12 @@ const handleDelete = async (NewsId: number) => {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-gray-700 mb-5">Newsletter</h2>
+      <h1 className="text-lg font-bold mb-4">Newsletter</h1>
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex justify-between items-center mb-6">
-          <Input placeholder="Search" prefix={<SearchOutlined className="text-gray-400" />} className="w-64" />
+          <Input placeholder="Search" prefix={<SearchOutlined className="text-gray-400" />} className="w-64" onChange={(e)=>setSearchText(e.target.value)}/>
+          
           <button className="btn" onClick={() => handleDrawerOpen('AddNews')}>
             Add Newsletter
           </button>
@@ -226,8 +227,8 @@ const handleDelete = async (NewsId: number) => {
       {/* Drawer Component */}
       <Drawer placement="right" width={720}  onClose={() => setOpen(false)}
           open={open}>
-        {drawerContent === 'AddNews' && <AddNews Index={Index} setOpen={setOpen} />}
-        {drawerContent === 'EditNews' && <EditNews Index={Index} setOpen={setOpen} editData={editTagData}/>}
+        {drawerContent === 'AddNews' && <AddNews Index={fetchNewsletters} setOpen={setOpen} />}
+        {drawerContent === 'EditNews' && <EditNews Index={fetchNewsletters} setOpen={setOpen} editData={editTagData}/>}
         {drawerContent === 'ViewsNews' && <ViewsNews />}
       </Drawer>
     </div>

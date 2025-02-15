@@ -4,7 +4,7 @@ import { SearchOutlined} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
-import { parseAsString, useQueryState } from 'nuqs';
+import { useQueryState } from 'nuqs';
 
 interface Module {
   moduleId: number;
@@ -14,25 +14,27 @@ interface Module {
 
 const DeleteRequest: React.FC = () => {
   const [module, setModule] = useState<Module[]>([])
-  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
-  // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+      const [totalRecords, setTotalRecords] = useState(0);
+      //  const [queryParams, setQueryParams] = useState('');
+      const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
+      const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+      const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+
 
   useEffect(() => {
-    fetchModules(searchTerm)
-  },[])
-
-  useEffect(() => {
-    fetchModules(searchTerm)
-  },[searchTerm])
+    fetchModules()
+  },[searchTerm, page])
 
   // useEffect(() => {
   //   fetchModules(searchTerm)
   // },[])
 
-  const fetchModules = async (searchTerm: string) => {
+  const fetchModules = async () => {
     try {
-      const response = await featuredFetch<ApiResult<{data:Module[]}> | null>({
-        input: `modules/list?searchKey=${searchTerm}`,
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any;data:Module[]
+}> | null>({
+        input: `modules/list?searchKey=${searchTerm}&page=${page}`,
         init: {
           method: 'GET',
           headers: {
@@ -53,6 +55,7 @@ const DeleteRequest: React.FC = () => {
         }));
 
         setModule(Listmodule);
+        setTotalRecords(response.payload.paginationInfo.total);
       } else {
         console.error('Failed to fetch users or invalid status');
       }
@@ -68,6 +71,7 @@ const DeleteRequest: React.FC = () => {
       title: 'S.No.',
       dataIndex: 'key',
       key: 'key',
+      width: 70,
       render: (_: any, __: any, index: number) => index + 1,
     },
     { title: <span className="font-semibold text-grey-500 ">Module Name</span>, dataIndex: 'moduleName', key: 'moduleName' },
@@ -89,8 +93,8 @@ const DeleteRequest: React.FC = () => {
             <Input
               placeholder="Search here"
               prefix={<SearchOutlined />}
-              className="w-[350px] h-10"
-              onBlur={(e) => setSearchTerm(e.target.value)}
+              className="w-[300px]"
+              onChange={(e) => setSearchTerm(e.target.value)}
               // onBlur={}
             />
           </Space>
@@ -100,6 +104,19 @@ const DeleteRequest: React.FC = () => {
         </div>
 
         <Table columns={columns} dataSource={module} rowKey="id" className="px-4" 
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+    
+                onChange: (newPage, newSize) => {
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }}
          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
         />
       </div>

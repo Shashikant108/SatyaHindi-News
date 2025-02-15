@@ -20,6 +20,7 @@ import EditBlock from "./EditBlock";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { useQueryState } from "nuqs";
+import { createQueryString } from "../../utils/helpers";
 
 interface BlockData {
   key: number;
@@ -53,7 +54,7 @@ const Index: React.FC = () => {
   >("");
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   const [open, setOpen] = useState(false);
-
+    const [queryParams, setQueryParams] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
@@ -62,12 +63,24 @@ const Index: React.FC = () => {
 
   const fetchBlocks = async () => {
     setLoading(true);
+  //   const queryStr = new URLSearchParams({
+  //     searchKey: searchText,
+  //     page: String(page), 
+  // }).toString();
+
+  // setQueryParams(queryStr)
+      const query = createQueryString({
+              page: page,
+              recPerPage: pageSize,
+              searchKey: searchText,
+              // orderBy: "asc",
+            });
     try {
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any;
         data: BlockData[];
       }> | null>({
-        input: "block/list",
+        input: `block/list?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -80,8 +93,8 @@ const Index: React.FC = () => {
       if (response && response.status === 1) {
         const formattedData = response.payload.data.map((block: any) => ({
           key: block.uniqueId,
-          blockNameHindi: block.blockNameLng,
-          blockNameEnglish: block.blockName,
+          blockNameHindi: block.blockName,
+          blockNameEnglish: block.blockNameLng,
           lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
           status: block.status === 1 ? "Active" : "Inactive",
           codeText: block.codeText,
@@ -156,15 +169,16 @@ const Index: React.FC = () => {
       title: "S.No.",
       dataIndex: "key",
       key: "key",
+      width: 70,
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
       title: "Block Name",
       dataIndex: "blockNameHindi",
       key: "blockNameHindi",
-      render: (text: string, record: BlockData) => (
+      render: (_text: string, record: BlockData) => (
         <div>
-          <div className="font-semibold text-gray-800">{text}</div>
+          <div className="font-semibold text-gray-500">{record.blockNameHindi}</div>
           <div className="text-sm text-gray-500">{record.blockNameEnglish}</div>
         </div>
       ),
@@ -184,6 +198,7 @@ const Index: React.FC = () => {
         >
           <Switch checked={value === "Active"} className="custom-switch" />
         </Popconfirm>
+        // <Switch checked={value === "Active"} className="custom-switch" />
       ),
     },
     {
@@ -225,7 +240,7 @@ const Index: React.FC = () => {
           <Input
             placeholder="Search"
             prefix={<SearchOutlined />}
-            className="w-80 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
+            className="w-72 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />

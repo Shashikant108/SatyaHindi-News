@@ -46,7 +46,6 @@ const Index: React.FC = () => {
   const [datalist, setDatalist] = useState<User[]>([]);
   const [totalRecords, setTotalRecords] = useState(0);
    const [queryParams, setQueryParams] = useState('');
-   console.log("queryParams",queryParams)
   // const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
   const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
@@ -75,14 +74,14 @@ const Index: React.FC = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [searchTerm, page, queryParams ]);
+  }, [searchTerm, queryParams, page ]);
 
   const fetchUsers = async () => {
     const queryStr = new URLSearchParams({
       searchKey: searchTerm,
-      // page: page,
-      startDate: dateRange[0].format('DD-MM-YYYY'),
-      endDate: dateRange[1].format('DD-MM-YYYYY'),  
+      page: String(page),
+      // startDate: dateRange[0].format('DD-MM-YYYY'),
+      // endDate: dateRange[1].format('DD-MM-YYYYY'),  
   }).toString();
 
   setQueryParams(queryStr)
@@ -93,9 +92,8 @@ const Index: React.FC = () => {
         paginationInfo: any; data: User[]
       }> | null>({
         // input: searchTerm ? `user/list?searchKey=${searchTerm}&page=${page}` : `user/list`,
-        // input: page ? `user/list?page=${page}` : `user/list`,
         //  input:  `user/list?searchKey=${searchTerm}&page=${page}`,
-        input: queryParams ? `user/list?${queryParams}` : `user/list`,
+        input: `user/list?${queryParams}`,
         init: {
           method: 'GET',
           headers: {
@@ -120,7 +118,7 @@ const Index: React.FC = () => {
           createdOn: new Date(user.createdOn * 1000).toLocaleDateString() || '-',
           // createdAt: user.createdOn || '', 
           lastActivity: user.lastActivity || '',
-          userImage: user.userImage || '',
+          userImage: user.userImage || 'https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid',
           userName: user.userName || '',
           userStatus: user.userStatus,
           roleIds: user.roles ? user.roles.map((role: any) => role.roleId) : [],
@@ -189,7 +187,7 @@ const Index: React.FC = () => {
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
           body: JSON.stringify({
-            status: currentStatus === 1 ? 0 : 1, // Toggle status
+            status: currentStatus === 1 ? 0 : 1, 
           }),
         },
       });
@@ -231,7 +229,7 @@ const Index: React.FC = () => {
       title: "S. No",
       dataIndex: "serial",
       key: "serial",
-      width: 50,
+      width: 70,
       render: (_: any, __: User, index: number) => {
           return (page - 1) * pageSize + index + 1; 
       }},
@@ -343,7 +341,7 @@ const Index: React.FC = () => {
   ];
 
   const menu = (
-    <Menu>
+    <Menu >
       <Menu.Item key="pdf" icon={<FilePdfOutlined />}>
         Export as PDF
       </Menu.Item>
@@ -355,8 +353,9 @@ const Index: React.FC = () => {
 
   return (
     <div className="bg-#F9F9FC">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-lg font-bold">User</h1>
+       <h1 className="text-lg font-bold mb-4">User</h1>
+      <div className="flex justify-between items-center ">
+       
         <div className="flex items-center gap-2">
           {/* Refresh Button */}
           {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
@@ -389,20 +388,20 @@ const Index: React.FC = () => {
             <Input
               placeholder="Search User"
               prefix={<SearchOutlined />}
-              className="w-[350px] h-10 hover:border-red-600 font-semibold"
-              onBlur={(e) => setSearchTerm(e.target.value)}
+              className="w-[300px]  hover:border-red-600 font-semibold"
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </Space>
 
           {/* Actions */}
           <Space>
-            <Dropdown className='h-10 hover:border-red-600 font-semibold' overlay={menu} trigger={['click']}>
+            <Dropdown className=' hover:border-red-600 font-semibold h-8' overlay={menu} trigger={['click']}>
               <button className='btn2' >
                 < ExportOutlined />  Export <DownOutlined />
               </button>
             </Dropdown>
             <button
-              className="btn h-10"
+              className="btn "
 
               onClick={() => handleDrawerOpen('AddUser')}
             >
@@ -421,7 +420,7 @@ const Index: React.FC = () => {
             </Dropdown> */}
             {/* <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' /> */}
                <DatePicker.RangePicker
-                                className="h-10 hover:border-red-600 w-60 mb-3"
+                                className=" hover:border-red-600 w-60 mb-3"
                                 value={dateRange}
                                 format="DD/MM/YYYY" 
                                 // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
@@ -432,7 +431,7 @@ const Index: React.FC = () => {
             {/* <button className="btn2" >
               {/* <ColumnWidthOutlined /> Manage Columns */}
             {/* </button> */}
-            <button className="btn2 " >
+            <button className="btn2 h-8" >
               <FilterOutlined />Filter
             </button>
           </Space>

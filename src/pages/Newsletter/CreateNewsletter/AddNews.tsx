@@ -18,6 +18,8 @@ const onFinish = async (values: any) => {
     const formattedData = {
       newsletterName: values.newsletterName,
       scheduledFor: dayjs(values.scheduledFor).format('YYYY-MM-DD'),
+      // scheduledFor: dayjs(values.scheduledFor).format('YYYY-MM-DD hh:mm:ss A'),
+
       subjectLine: values.subjectLine,
       newsletterData: {
         titles: [values.title1, values.title2, values.title3, values.title4].filter(Boolean),
@@ -40,8 +42,8 @@ const onFinish = async (values: any) => {
   
       if (response.status === 1) {
         message.success('Newsletter added successfully');
-        Index()
         setOpen(false)
+        Index()
       } else {
         message.error(response.message || 'Failed to add newsletter');
       }

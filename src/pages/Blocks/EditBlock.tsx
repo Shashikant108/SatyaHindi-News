@@ -438,7 +438,7 @@ interface AddUserProps {
             });
 
             if (response?.status === 1) {
-                message.success('User update successfully!');
+                message.success('Block update successfully!');
                 setOpen(false);
                 Index();
                
@@ -502,6 +502,7 @@ interface AddUserProps {
                                             theme="snow" 
                                             style={{ height: '100px', marginBottom: '45px' }} 
                                             placeholder="Enter Details..." 
+                                            className="font-normal"
                                         />
                                     </Form.Item>
 

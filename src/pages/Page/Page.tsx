@@ -122,6 +122,7 @@ const Page: React.FC = () => {
       title: 'S.No.',
       dataIndex: 'key',
       key: 'key',
+      width: 70,
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
@@ -220,13 +221,13 @@ const Page: React.FC = () => {
             <Input
               placeholder="Search Page"
               prefix={<SearchOutlined />}
-              className="w-[350px] h-10 hover:border-red-600 font-semibold"
+              className=""
               onChange={(e) => handleSearch(e.target.value)}
             />
           </Space>
           <Space>
             <button
-              className="h-10 btn px-4 py-2 rounded-md hover:border-red-600 font-semibold"
+              className=" btn px-4 py-2 rounded-md hover:border-red-600 font-semibold"
               onClick={() => handleDrawerOpen('AddPage')}
             >
               <PlusOutlined /> Add Page

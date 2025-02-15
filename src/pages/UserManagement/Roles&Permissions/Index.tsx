@@ -13,7 +13,7 @@ import AddRole from './AddRole';
 import EditRole from './EditRole';
 import RoleName from './RoleName';
 import featuredFetch from '../../../utils/featured-fetch';
-import { parseAsString, useQueryState } from 'nuqs';
+import { useQueryState } from 'nuqs';
 
 
 interface Role {
@@ -37,9 +37,11 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [open, setOpen] = useState(false)
-  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
-
-  // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+    const [totalRecords, setTotalRecords] = useState(0);
+    //  const [queryParams, setQueryParams] = useState('');
+    const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
+    const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+    const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
   useEffect(() => {
     fetchRoles(searchTerm)
@@ -48,7 +50,9 @@ const Index: React.FC = () => {
 
   const fetchRoles = async (searchTerm: string) => {
     try {
-      const response = await featuredFetch<ApiResult<{data:Role[]}> | null>({
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any;data:Role[]
+}> | null>({
         // input: `role/list`,
         input: searchTerm ? `role/list?searchKey=${searchTerm}` : `role/list`,
         init: {
@@ -65,9 +69,11 @@ const Index: React.FC = () => {
           roleFullName: role.roleFullName,
           roleId: role.roleId,
           createdOn: new Date(role.createdOn * 1000).toLocaleDateString() || '-',
+        
         }));
 
         setRoleslist(ListRole);
+        setTotalRecords(response.payload.paginationInfo.total);
       } else {
         console.error('Failed to fetch users or invalid status');
       }
@@ -121,15 +127,13 @@ const Index: React.FC = () => {
     setOpen(true); // Ensure the drawer is opened
   };
 
-  // const handleDeleteRole = (id: string) => {
-  //   setRoles((prevRoles) => prevRoles.filter((role) => role.id !== id));
-  // };
-
+ 
   const columns: ColumnsType<Role> = [
     {
       title: 'S.No.',
       dataIndex: 'key',
       key: 'key',
+      width: 60,
       render: (_: any, __: any, index: number) => index + 1,
     },
     { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
@@ -191,15 +195,12 @@ const Index: React.FC = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-lg font-bold">
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-lg font-bold ">
           Roles{' '}
           {/* <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{Roleslist.length}</span> */}
         </h1>
         <div className="flex items-center gap-2">
-          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
-            <ReloadOutlined />
-          </button> */}
         </div>
       </div>
       <div className="bg-white rounded-md">
@@ -209,15 +210,15 @@ const Index: React.FC = () => {
             <Input
               placeholder="Search Role"
               prefix={<SearchOutlined />}
-              className="w-[350px] h-10"
-              onBlur={(e) => setSearchTerm(e.target.value)}
+              className="w-[300px] "
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </Space>
 
           {/* Actions */}
           <Space>
             <button
-              className="h-10 btn px-4 py-2 rounded-md bg-green-500 text-white font-semibold"
+              className=" btn px-4 py-2 rounded-md bg-green-500 text-white font-semibold"
               onClick={handleAddNewRole}
             >
               <PlusOutlined /> Add New Role
@@ -226,6 +227,19 @@ const Index: React.FC = () => {
         </div>
 
         <Table columns={columns} dataSource={Roleslist} rowKey="id" className='px-4'
+                  pagination={{
+                    current: page,
+                    pageSize: pageSize,
+                    total: totalRecords,
+                    showSizeChanger: true,
+                    pageSizeOptions: ["10", "20", "50", "100"],
+                    showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+        
+                    onChange: (newPage, newSize) => {
+                      setPage(newPage);
+                      setPageSize(newSize);
+                    },
+                  }}
          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
          />
 

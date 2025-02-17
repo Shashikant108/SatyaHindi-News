@@ -27,7 +27,7 @@ const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, role
 
         },
       });
-      console.log("response",response)
+
       
       if (response?.status === 1) {
         const modules = response?.payload[0]?.modules.map((mod: any, index: number) => ({

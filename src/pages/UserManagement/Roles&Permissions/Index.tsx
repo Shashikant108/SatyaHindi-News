@@ -18,7 +18,7 @@ import { createQueryString } from '../../../utils/helpers';
 
 
 interface Role {
-  roleId: number; // Added roleId for updating the role
+  roleId: number; 
   roleFullName: string;
   modules: string[];
   createdOn: number;
@@ -129,7 +129,7 @@ const Index: React.FC = () => {
   const handleViewRole = (record: Role) => {
     setDrawerContent('RoleName');
     setSelectedRole(record);
-    setOpen(true); // Ensure the drawer is opened
+    setOpen(true); 
   };
 
  
@@ -143,7 +143,19 @@ const Index: React.FC = () => {
         return (page - 1) * pageSize + index + 1; 
     }},
 
-    { title: <span className="text-gray-500">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
+    // { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
+    {
+      title: "Role Name",
+      dataIndex: "roleFullName",
+      key: "roleFullName",
+      // width: 200,
+      render: (_, record) => (
+        <div>
+          <div className="text-gray-600 font-semibold">{record.roleFullName}</div>
+          {/* <div className="font-semibold">{record.name}</div> English Name */}
+        </div>
+      ),
+    },
     { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdOn', key: 'createdOn' },
     {
       title: 'Action',

@@ -237,6 +237,7 @@ const Index: React.FC = () => {
       title: <span className='font-semibold text-grey-500'> Name</span>,
       dataIndex: 'name',
       key: 'name',
+      width: '350px',
       render: (text, record) => (
         <div className="flex items-center gap-4">
           {/* <p><StarOutlined /></p> */}
@@ -247,8 +248,9 @@ const Index: React.FC = () => {
             crossOrigin="anonymous"
           />
           <div className="flex flex-col">
-            <span className="font-semibold">{text}</span>
-            <span className="text-gray-500">{record.role}</span>
+          <span className="text-gray-500 font-semibold">{record.fullName}</span>
+            <span className="text-gray-500">{text}</span>
+           
           </div>
         </div>
       ),
@@ -257,11 +259,13 @@ const Index: React.FC = () => {
       title: <span className='font-semibold text-grey-500'>Phone</span>,
       dataIndex: 'phone',
       key: 'phone',
+      width: '180px'
     },
     {
       title: <span className='font-semibold text-grey-500'>Email</span>,
       dataIndex: 'userName',
       key: 'userName',
+      width: '150px'
     },
 
     {

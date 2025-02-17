@@ -146,24 +146,32 @@
 
 // export default Index;
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Form, Upload, message, Card, Table } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import type { RcFile } from 'antd/es/upload';
 import dayjs from 'dayjs';
 import featuredFetch from '../../../utils/featured-fetch';
+import { ApiResult } from '../../../utils/api-common';
 
 const { Dragger } = Upload;
+
+interface list {
+  map(arg0: (list: list, index: number) => { key: number; sno: number; name: string; filename: string; date: string; }): unknown;
+  fileName: string;
+  userName: string;
+  date: string;
+  sno: string;
+}
 
 const Index: React.FC = () => {
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  console.log("fileList",fileList )
   // const [image, setImage] = useState<string>('');
-  const [uploadHistory, setUploadHistory] = useState<{ key: number; sno?: number; name: string; filename: string; date: string }[]>([
-    { key: 1, sno: 1, name: 'Sumit', filename: 'Sample.xlsx', date: '2024-01-01 12:00:00' }, // Static entry
-  ]);
-
+  const [uploadHistory, setUploadHistory] = useState([])
+ 
   // Validate file before upload
   const beforeUpload = (file: RcFile) => {
     const isExcel = file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
@@ -246,8 +254,10 @@ const Index: React.FC = () => {
         return;
       }
 
+      const file = fileList[0] as RcFile;
       const formData = new FormData();
-      formData.append('file', fileList[0] as RcFile); // Append the file
+      formData.append('file', file);
+      formData.append('fileName', file.name); 
 
       // Step 1: Upload the file and get the URL
       const uploadResponse: any = await featuredFetch({
@@ -268,8 +278,6 @@ const Index: React.FC = () => {
 
       const fileUrl = uploadResponse.payload[0].url; 
 
-      console.log("fileUrl",fileUrl)
-
       // Step 2: Send the file URL to the payment API
       const paymentResponse: any = await featuredFetch({
         input: 'contributor/payment/upload-payment',
@@ -279,12 +287,14 @@ const Index: React.FC = () => {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({fileUrl} ),
+          // body: JSON.stringify({fileUrl, fileName: "peyment list "} ),
+          body: JSON.stringify({ fileUrl, fileName: file.name }),
         },
       });
 
       if (paymentResponse) {
         message.success(paymentResponse.message );
+        fetchlist()
         setFileList([]); 
         form.resetFields();
         
@@ -292,16 +302,16 @@ const Index: React.FC = () => {
       }
 
       // Step 3: Update upload history
-      const uploadedFileName = fileList[0].name;
-      const newEntry = {
-        key: uploadHistory.length + 1,
-        sno: uploadHistory.length + 1,
-        name: 'New User',
-        filename: uploadedFileName,
-        date: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      };
+      // const uploadedFileName = fileList[0].name;
+      // const newEntry = {
+      //   key: uploadHistory.length + 1,
+      //   sno: uploadHistory.length + 1,
+      //   name: 'New User',
+      //   filename: uploadedFileName,
+      //   date: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+      // };
 
-      setUploadHistory([...uploadHistory, newEntry]);
+      // setUploadHistory([...uploadHistory, newEntry]);
 
       message.success('Payment details uploaded successfully!');
       form.resetFields();
@@ -309,6 +319,43 @@ const Index: React.FC = () => {
     } catch (error) {
       console.error('Upload error:', error);
       message.error('Failed to upload payment details.');
+    }
+  };
+
+  useEffect(()=>{
+    fetchlist()
+  },[])
+
+  const fetchlist = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<{data:list}> | null>({
+        input: `contributor/payment/logs`,
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+        },
+      });
+   
+      if (response?.status === 1) {
+        const formdata: any = response.payload.data.map((list: list, index: number) => ({
+          key: index + 1,
+          sno: index + 1,
+          name: list.userName,
+          filename: list.fileName,
+          date: dayjs(list.date).format('YYYY-MM-DD'),
+        }));
+  
+        setUploadHistory(formdata);
+      } else {
+        message.error(response?.message || 'Failed to fetch data.');
+      }
+    } catch (error) {
+      console.error('Fetch error:', error);
+      message.error('Failed to fetch data. Please try again.');
     }
   };
 

@@ -19,7 +19,8 @@ import AddBlock from "./AddBlock";
 import EditBlock from "./EditBlock";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { useQueryState } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { createQueryString } from "../../utils/helpers";
 
 interface BlockData {
   key: number;
@@ -30,22 +31,10 @@ interface BlockData {
 }
 
 const Index: React.FC = () => {
-  // const [searchText, setSearchText] = useState<string>("");
-  const [searchText, setSearchText] = useQueryState("search", {
-    history: "push",
-    defaultValue: "",
-  });
-  const [page, setPage] = useQueryState("page", {
-    history: "push",
-    defaultValue: 1,
-    parse: Number,
-  });
-  const [pageSize, setPageSize] = useQueryState("pageSize", {
-    history: "push",
-    defaultValue: 50,
-    parse: Number,
-  });
-  const [totalRecords, setTotalRecords] = useState<number>(0);
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
   const [data, setData] = useState<BlockData[]>([]);
   
   const [drawerContent, setDrawerContent] = useState<
@@ -53,21 +42,27 @@ const Index: React.FC = () => {
   >("");
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   const [open, setOpen] = useState(false);
-
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     fetchBlocks();
-  }, [page,searchText]);
+  }, [page, searchTerm, pageSize]);
 
   const fetchBlocks = async () => {
     setLoading(true);
+
+      const query = createQueryString({
+              page: page,
+              recPerPage: pageSize,
+              searchKey: searchTerm,
+              // orderBy: "asc",
+            });
     try {
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any;
         data: BlockData[];
       }> | null>({
-        input: "block/list",
+        input: `block/list?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -77,11 +72,12 @@ const Index: React.FC = () => {
           },
         },
       });
+ 
       if (response && response.status === 1) {
         const formattedData = response.payload.data.map((block: any) => ({
           key: block.uniqueId,
-          blockNameHindi: block.blockNameLng,
-          blockNameEnglish: block.blockName,
+          blockNameHindi: block.blockName,
+          blockNameEnglish: block.blockNameLng,
           lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
           status: block.status === 1 ? "Active" : "Inactive",
           codeText: block.codeText,
@@ -100,7 +96,7 @@ const Index: React.FC = () => {
         }));
 
         setData(formattedData);
-        setTotalRecords(response.payload.paginationInfo?.total || 0);
+        setTotalRecords(response.payload.paginationInfo?.total);
       } else {
         message.error("Failed to fetch data.");
       }
@@ -145,26 +141,27 @@ const Index: React.FC = () => {
     }
   };
 
-  const filteredData = data.filter(
-    (item) =>
-      item.blockNameHindi.includes(searchText) ||
-      item.blockNameEnglish.toLowerCase().includes(searchText.toLowerCase())
-  );
+  // const filteredData = data.filter(
+  //   (item) =>
+  //     item.blockNameHindi.includes(searchText) ||
+  //     item.blockNameEnglish.toLowerCase().includes(searchText.toLowerCase())
+  // );
 
   const columns = [
     {
       title: "S.No.",
       dataIndex: "key",
       key: "key",
+      width: 70,
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
       title: "Block Name",
       dataIndex: "blockNameHindi",
       key: "blockNameHindi",
-      render: (text: string, record: BlockData) => (
+      render: (_text: string, record: BlockData) => (
         <div>
-          <div className="font-semibold text-gray-800">{text}</div>
+          <div className="font-semibold text-gray-500">{record.blockNameHindi}</div>
           <div className="text-sm text-gray-500">{record.blockNameEnglish}</div>
         </div>
       ),
@@ -184,6 +181,7 @@ const Index: React.FC = () => {
         >
           <Switch checked={value === "Active"} className="custom-switch" />
         </Popconfirm>
+        // <Switch checked={value === "Active"} className="custom-switch" />
       ),
     },
     {
@@ -208,7 +206,6 @@ const Index: React.FC = () => {
                 icon={<DeleteOutlined />}
                 style={{ color: "#FF4D4F" }}
               >
-                Delete
               </Button>
             </Popconfirm>
           </Tooltip>
@@ -226,9 +223,9 @@ const Index: React.FC = () => {
           <Input
             placeholder="Search"
             prefix={<SearchOutlined />}
-            className="w-80 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            className="w-72 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
           <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
             <PlusOutlined /> Add New Block
@@ -237,7 +234,7 @@ const Index: React.FC = () => {
 
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={data}
           loading={loading}
           pagination={{
             current: page,
@@ -246,7 +243,7 @@ const Index: React.FC = () => {
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Add this line
+              `Showing ${range[0]}-${range[1]} of ${total} records`,
 
             onChange: (newPage, newSize) => {
               setPage(newPage);

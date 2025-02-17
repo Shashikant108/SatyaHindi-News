@@ -5,7 +5,9 @@ import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutline
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
-import { useQueryState } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
+import dayjs from 'dayjs';
+import { createQueryString } from '../../../utils/helpers';
 // import { ApiResult } from '../../../utils/api-common';
 
 interface ApiResult<T> {
@@ -43,26 +45,49 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
   const [datalist, setDatalist] = useState<User[]>([]);
-  const [totalRecords, setTotalRecords] = useState(0);
-  // const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
-  const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
-  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-
-  // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
+  const [dateFrom, setDateFrom] = useQueryState('dateFrom', parseAsString.withDefault('2025-01-01'));
+  const [dateTo, setDateTo] = useQueryState('dateTo', parseAsString.withDefault('2025-12-31'));
+  
+  // Convert query state values to dayjs objects for DatePicker
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
+      dayjs(dateFrom),
+      dayjs(dateTo),
+  ]);
+  
+  // Handle DatePicker change and update query state
+  const handleDateChange = (dates:any) => {
+      if (dates && dates[0] && dates[1]) {
+          setDateRange([dates[0], dates[1]]);
+          setDateFrom(dates[0].format('YYYY-MM-DD'));
+          setDateTo(dates[1].format('YYYY-MM-DD'));
+      } else {
+          // setDateRange(null);
+      }
+  };
 
   useEffect(() => {
     fetchUsers();
-  }, [searchTerm, page]);
+  }, [searchTerm, page, pageSize ]);
 
   const fetchUsers = async () => {
+ const query = createQueryString({
+          page: page,
+          recPerPage: pageSize,
+          searchKey: searchTerm,
+        });
 
     try {
 
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any; data: User[]
       }> | null>({
-        input: searchTerm ? `user/list?searchKey=${searchTerm}` : `user/list`,
+        // input: searchTerm ? `user/list?searchKey=${searchTerm}&page=${page}` : `user/list`,
+        //  input:  `user/list?searchKey=${searchTerm}&page=${page}`,
+        input: `user/list?${query}`,
         init: {
           method: 'GET',
           headers: {
@@ -87,7 +112,7 @@ const Index: React.FC = () => {
           createdOn: new Date(user.createdOn * 1000).toLocaleDateString() || '-',
           // createdAt: user.createdOn || '', 
           lastActivity: user.lastActivity || '',
-          userImage: user.userImage || '',
+          userImage: user.userImage || 'https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid',
           userName: user.userName || '',
           userStatus: user.userStatus,
           roleIds: user.roles ? user.roles.map((role: any) => role.roleId) : [],
@@ -100,7 +125,6 @@ const Index: React.FC = () => {
         const total = response.payload.paginationInfo?.total;
         if (total !== undefined) {
           setTotalRecords(total);
-          //             console.log("Total Records Set:", total); // Debugging
         } else {
           console.error("Error: `paginationInfo.total` is missing in API response");
         }
@@ -156,7 +180,7 @@ const Index: React.FC = () => {
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
           body: JSON.stringify({
-            status: currentStatus === 1 ? 0 : 1, // Toggle status
+            status: currentStatus === 1 ? 0 : 1, 
           }),
         },
       });
@@ -195,11 +219,14 @@ const Index: React.FC = () => {
 
   const columns: ColumnsType<User> = [
     {
-      title: '#',
-      dataIndex: 'key',
-      key: 'key',
-      render: (_: any, __: any, index: number) => index + 1,
-    },
+      title: "S. No",
+      dataIndex: "serial",
+      key: "serial",
+      width: 70,
+      render: (_: any, __: User, index: number) => {
+          return (page - 1) * pageSize + index + 1; 
+      }},
+
     // {
     //   title: <Checkbox />,
     //   key: 'select',
@@ -307,7 +334,7 @@ const Index: React.FC = () => {
   ];
 
   const menu = (
-    <Menu>
+    <Menu >
       <Menu.Item key="pdf" icon={<FilePdfOutlined />}>
         Export as PDF
       </Menu.Item>
@@ -319,8 +346,9 @@ const Index: React.FC = () => {
 
   return (
     <div className="bg-#F9F9FC">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-lg font-bold">User</h1>
+       <h1 className="text-lg font-bold mb-4">User</h1>
+      <div className="flex justify-between items-center ">
+       
         <div className="flex items-center gap-2">
           {/* Refresh Button */}
           {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
@@ -353,20 +381,20 @@ const Index: React.FC = () => {
             <Input
               placeholder="Search User"
               prefix={<SearchOutlined />}
-              className="w-[350px] h-10 hover:border-red-600 font-semibold"
-              onBlur={(e) => setSearchTerm(e.target.value)}
+              className="w-[300px]  hover:border-red-600 font-semibold"
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </Space>
 
           {/* Actions */}
           <Space>
-            <Dropdown className='h-10 hover:border-red-600 font-semibold' overlay={menu} trigger={['click']}>
+            <Dropdown className=' hover:border-red-600 font-semibold h-8' overlay={menu} trigger={['click']}>
               <button className='btn2' >
                 < ExportOutlined />  Export <DownOutlined />
               </button>
             </Dropdown>
             <button
-              className="btn h-10"
+              className="btn "
 
               onClick={() => handleDrawerOpen('AddUser')}
             >
@@ -380,16 +408,23 @@ const Index: React.FC = () => {
 
         <div className="flex justify-between items-center px-5 py-2">
           <Space>
-            <Dropdown trigger={['click']}>
+            {/* <Dropdown trigger={['click']}>
               <button className="btn2"> <DownOutlined />Sort </button>
-            </Dropdown>
-            <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' />
+            </Dropdown> */}
+            {/* <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' /> */}
+               <DatePicker.RangePicker
+                                className=" hover:border-red-600 w-60 mb-3"
+                                value={dateRange}
+                                format="DD/MM/YYYY" 
+                                // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
+                                onChange={handleDateChange}
+                            />
           </Space>
           <Space className="mb-2">
             {/* <button className="btn2" >
               {/* <ColumnWidthOutlined /> Manage Columns */}
             {/* </button> */}
-            <button className="btn2 " >
+            <button className="btn2 h-8" >
               <FilterOutlined />Filter
             </button>
           </Space>

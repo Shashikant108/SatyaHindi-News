@@ -7,7 +7,12 @@ import { ApiResult } from '../../utils/api-common';
 
 const { Option } = Select;
 
-const AddContent: React.FC = () => {
+interface AddUserProps {
+  setOpen: (open: boolean) => void;
+  fetchPages: any;
+}
+
+const AddContent: React.FC<AddUserProps> = ({fetchPages, setOpen}) => {
   const [formData, setFormData] = useState({
     pageNameHindi: '',
     pageNameEnglish: '',
@@ -22,7 +27,6 @@ const AddContent: React.FC = () => {
   };
 
   const handleSubmit = async (values: any) => {
-   console.log("values", values)
     const payload = {
       pageName: values.pageNameEnglish, 
       pageNameLng: values.pageNameHindi,
@@ -50,15 +54,19 @@ const AddContent: React.FC = () => {
 
       if (response && response.status === 1) {
         message.success('Page added successfully!');
-        // setOpen(false);
-        window.location.reload();
+        setOpen(false);
+        fetchPages();
       } else {
         message.error(response.message || 'Failed to add blog.');
       }
-    } catch (error) {
-      console.error('Error adding page:', error);
-      message.error('An error occurred while adding the page');
-    }
+    } catch (error: any) {
+              error
+                ?.split(",")
+                .map((e: string) => e.trim())
+                .forEach((err: string) => message.error(err));
+                console.log(error)
+                
+            }
   };
 
   return (

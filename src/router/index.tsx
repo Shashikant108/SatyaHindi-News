@@ -36,6 +36,7 @@ const isAuthenticated = () => {
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return isAuthenticated() ? children : <Navigate to="/account/login" />;
 };
+import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 
 
 const router = createBrowserRouter([
@@ -59,8 +60,8 @@ const router = createBrowserRouter([
     {
         // path: "/",
         element: (<ProtectedRoute>
-                    <MainLayout />
-                  </ProtectedRoute>),
+            <MainLayout />
+        </ProtectedRoute>),
         children: [
 
 
@@ -166,6 +167,12 @@ const router = createBrowserRouter([
             {
                 path: "settings/logs/news-articles",
                 element: <NewAndArticles />
+            },
+
+            {
+                path: "newsletter/create-newsletter",
+                element: <Newsletter />
+
             }
 
 

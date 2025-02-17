@@ -128,6 +128,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
   });
 
   const getStepData = (values: any) => ({
+   
     ...(currentStep === 0 && {
       personalDetails: {
         blockName:
@@ -144,7 +145,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
         linkURL: values.linkUrl || editInfo?.personalDetails?.linkUrl || "",
         visibility:
           values.visibility || editInfo?.personalDetails?.visibility || 0,
-        status: values.status || editInfo?.personalDetails?.status || false,
+        status: values.status ? 1 : 0 || editInfo?.personalDetails?.status,
         isForSideBar: 0,
         blockType: 1,
       },
@@ -189,7 +190,6 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
         ...getStepData(values),
       };
 
-      console.log("🚀 Final Payload:", finalData);
 
       const response = await featuredFetch<ApiResult>({
         input: "block/add",
@@ -211,13 +211,15 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
       } else {
        message.error(response?.message || 'Failed to add user');
       }
-    } catch (error) {
-      console.error("Error saving block:", error);
-      notification.error({
-        message: "⚠️ An error occurred while saving the block",
-        placement: "top",
-      });
-    }
+    }catch (error: any) {
+      console.log("error", error)
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err));
+            console.log(error)
+            
+        }
   };
 
   return (
@@ -280,7 +282,8 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
                   >
                     <ReactQuill
                       theme="snow"
-                      style={{ height: "100px", marginBottom: "45px" }}
+                      className="font-normal"
+                      style={{ height: "100px", marginBottom: "45px " }}
                       placeholder="Enter Details..."
                     />
                   </Form.Item>

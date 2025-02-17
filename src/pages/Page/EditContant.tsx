@@ -8,12 +8,16 @@ import { ApiResult } from '../../utils/api-common';
 const { Option } = Select;
 const { TabPane } = Tabs;
 
+
+
 interface EditContentProps {
   Editdata: any;
+  setOpen: (open: boolean) => void;
+  fetchPages: any;
 }
 
-const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
-  console.log("Editdata", Editdata)
+  const EditContant: React.FC<EditContentProps> = ({ Editdata, setOpen, fetchPages }) => {
+
   const [activeTabKey, setActiveTabKey] = useState('editPage');
   const [form] = Form.useForm(); // Initialize form instance
 
@@ -43,8 +47,8 @@ const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
     console.log('Form Submitted:', values);
 
     const payload = {
-      pageNameLng: values.pageNameEnglish,
-      pageName: values.pageNameHindi,
+      pageNameLng: values.pageNameHindi,
+      pageName: values.pageNameEnglish,
       description: values.description,
       redirectURL: values.redirectionUrl,
       // isFrontPage: values.status ? 1 : 0,
@@ -69,14 +73,19 @@ const EditContant: React.FC<EditContentProps> = ({ Editdata }) => {
 
       if (response.status === 1) {
         message.success('Page updated successfully!');
-        window.location.reload();
+        fetchPages();
+        setOpen(false);
       } else {
         message.error(response.message || 'Failed to update page.');
       }
-    } catch (error) {
-      console.error('Error updating page:', error);
-      message.error('An error occurred while updating the page');
-    }
+    }catch (error: any) {
+              error
+                ?.split(",")
+                .map((e: string) => e.trim())
+                .forEach((err: string) => message.error(err));
+                console.log(error)
+                
+            }
   };
 
   return (

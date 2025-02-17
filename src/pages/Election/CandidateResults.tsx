@@ -7,8 +7,7 @@ import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { Link } from "react-router-dom";
-import { FaUsersGear } from "react-icons/fa6";
+
 
 interface PartyResult {
   key: string;
@@ -19,7 +18,7 @@ interface PartyResult {
 }
 
 export default function CandidateResults(candidateData: any) {
-
+ 
   console.log(candidateData)
 
   // ]);

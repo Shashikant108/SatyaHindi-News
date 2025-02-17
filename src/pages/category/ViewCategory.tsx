@@ -391,7 +391,6 @@ export default function ViewCategory() {
       imageURL: category.image || "",
       status: 1
     };
-
     console.log(updatedFormData, " updatedFormData")
 
     setPreview(category.image || ""); // For image preview

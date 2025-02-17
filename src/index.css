@@ -139,7 +139,7 @@
 
 :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-cell, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>th, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>td, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>th, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>td  {
   position: relative;
-  padding: 10px 10px;
+  padding: 15px 15px;
   overflow-wrap: break-word;
 }
 
@@ -230,3 +230,4 @@
 :where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon >.ant-steps-icon {
   color: black;
 }
+

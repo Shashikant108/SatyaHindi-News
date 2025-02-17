@@ -6,8 +6,6 @@ import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { FaUserEdit } from "react-icons/fa";
-import { Link } from "react-router-dom";
 
 interface PartyResult {
   key: string;
@@ -184,9 +182,7 @@ export default function PartyResults(partyData: any) {
               <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => { openDrawer(), setIsEdit(true), handleEdit(record) }}>
                 Edit
               </Menu.Item>
-              <Menu.Item key="candidate-results" icon={<FaUserEdit />}>
-                <Link to={`/webmaster/election/candidate-results`} >Candidate Results</Link>
-              </Menu.Item>
+              
 
               <Popconfirm
                 title="Are you sure you want to delete this party?"
@@ -213,10 +209,10 @@ export default function PartyResults(partyData: any) {
   ];
 
   return (
-    <div className="bg-gray-100 ">
+    <div className="">
       <h1 className="text-lg font-bold mb-4">Party Results</h1>
 
-      <div className="bg-white p-5 rounded-md shadow-md">
+      <div className="bg-gray-100 p-5 rounded-md shadow-md">
         {/* Search Input & Buttons */}
         <div className="flex justify-between items-center mb-4">
           <Input

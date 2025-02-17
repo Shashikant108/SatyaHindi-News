@@ -19,7 +19,7 @@ import AddBlock from "./AddBlock";
 import EditBlock from "./EditBlock";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { useQueryState } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../utils/helpers";
 
 interface BlockData {
@@ -31,22 +31,10 @@ interface BlockData {
 }
 
 const Index: React.FC = () => {
-  // const [searchText, setSearchText] = useState<string>("");
-  const [searchText, setSearchText] = useQueryState("search", {
-    history: "push",
-    defaultValue: "",
-  });
-  const [page, setPage] = useQueryState("page", {
-    history: "push",
-    defaultValue: 1,
-    parse: Number,
-  });
-  const [pageSize, setPageSize] = useQueryState("pageSize", {
-    history: "push",
-    defaultValue: 50,
-    parse: Number,
-  });
-  const [totalRecords, setTotalRecords] = useState<number>(0);
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
   const [data, setData] = useState<BlockData[]>([]);
   
   const [drawerContent, setDrawerContent] = useState<
@@ -54,25 +42,19 @@ const Index: React.FC = () => {
   >("");
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   const [open, setOpen] = useState(false);
-    const [queryParams, setQueryParams] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     fetchBlocks();
-  }, [page,searchText]);
+  }, [page, searchTerm, pageSize]);
 
   const fetchBlocks = async () => {
     setLoading(true);
-  //   const queryStr = new URLSearchParams({
-  //     searchKey: searchText,
-  //     page: String(page), 
-  // }).toString();
 
-  // setQueryParams(queryStr)
       const query = createQueryString({
               page: page,
               recPerPage: pageSize,
-              searchKey: searchText,
+              searchKey: searchTerm,
               // orderBy: "asc",
             });
     try {
@@ -90,6 +72,7 @@ const Index: React.FC = () => {
           },
         },
       });
+ 
       if (response && response.status === 1) {
         const formattedData = response.payload.data.map((block: any) => ({
           key: block.uniqueId,
@@ -113,7 +96,7 @@ const Index: React.FC = () => {
         }));
 
         setData(formattedData);
-        setTotalRecords(response.payload.paginationInfo?.total || 0);
+        setTotalRecords(response.payload.paginationInfo?.total);
       } else {
         message.error("Failed to fetch data.");
       }
@@ -158,11 +141,11 @@ const Index: React.FC = () => {
     }
   };
 
-  const filteredData = data.filter(
-    (item) =>
-      item.blockNameHindi.includes(searchText) ||
-      item.blockNameEnglish.toLowerCase().includes(searchText.toLowerCase())
-  );
+  // const filteredData = data.filter(
+  //   (item) =>
+  //     item.blockNameHindi.includes(searchText) ||
+  //     item.blockNameEnglish.toLowerCase().includes(searchText.toLowerCase())
+  // );
 
   const columns = [
     {
@@ -241,8 +224,8 @@ const Index: React.FC = () => {
             placeholder="Search"
             prefix={<SearchOutlined />}
             className="w-72 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
           <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
             <PlusOutlined /> Add New Block
@@ -251,7 +234,7 @@ const Index: React.FC = () => {
 
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={data}
           loading={loading}
           pagination={{
             current: page,

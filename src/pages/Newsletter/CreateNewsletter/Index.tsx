@@ -7,7 +7,8 @@ import EditNews from './EditNews';
 import ViewsNews from './ViewsNews';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
-import { useQueryState } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
+import { createQueryString } from '../../../utils/helpers';
 
 interface Newsletter {
   key: string;
@@ -25,31 +26,25 @@ const Index = () => {
   const [data, setData] = useState<Newsletter[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen]=useState(false)
-  const [searchText, setSearchText] = useQueryState("search", {
-    history: "push",
-    defaultValue: "",
-  });
-  const [page, setPage] = useQueryState("page", {
-    history: "push",
-    defaultValue: 1,
-    parse: Number,
-  });
-  const [pageSize, setPageSize] = useQueryState("pageSize", {
-    history: "push",
-    defaultValue: 50,
-    parse: Number,
-  });
-  const [totalRecords, setTotalRecords] = useState<number>(0);
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
 
   useEffect(() => {
     fetchNewsletters();
-  }, [page,searchText ]);
+  }, [page, searchTerm, pageSize ]);
 
   const fetchNewsletters = async () => {
     setLoading(true);
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      serchKey: searchTerm
+    })
     try {
       const response = await featuredFetch<ApiResult<{ paginationInfo: any; data: Newsletter[] }> | null>({
-        input: `newsletter/list?page=${page}&searchKey=${searchText}`,
+        input: `newsletter/list?${query}`,
         init: {
           method: 'GET',
           headers: {
@@ -89,12 +84,6 @@ const Index = () => {
     setOpen(true)
   };
 
-
-
-//   const handleDelete = (id: number) => {
-//     console.log('Deleting item with id:', id);
-    
-//   };
 const handleDelete = async (NewsId: number) => {
     try {
       const response = await featuredFetch<ApiResult<{ message: string }>>({
@@ -197,7 +186,7 @@ const handleDelete = async (NewsId: number) => {
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex justify-between items-center mb-6">
-          <Input placeholder="Search" prefix={<SearchOutlined className="text-gray-400" />} className="w-64" onChange={(e)=>setSearchText(e.target.value)}/>
+          <Input placeholder="Search" prefix={<SearchOutlined  />} className="w-64" onChange={(e)=>setSearchTerm(e.target.value)}/>
           
           <button className="btn" onClick={() => handleDrawerOpen('AddNews')}>
             Add Newsletter

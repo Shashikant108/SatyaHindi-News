@@ -3,7 +3,7 @@
 function ViewsNews() {
   return (
     <div>
-      vbnm
+      Nothing
     </div>
   )
 }

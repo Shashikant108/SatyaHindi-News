@@ -49,6 +49,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
+  console.log(fileList)
   const [image, setImage] = useState<string>("");
   // const [isopen, setIsOpen] = useState(false);
 

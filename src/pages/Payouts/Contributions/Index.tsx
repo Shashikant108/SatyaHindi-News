@@ -37,7 +37,6 @@ interface SummaryItem {
 const Index: React.FC = () => {
   const [dataa, setData] = useState<ContributorData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-//   const [queryParams, setQueryParams] = useState("");
   const [searchTerm, setSearchTerm] = useQueryState(
     "search",
     parseAsString.withDefault("")
@@ -77,24 +76,16 @@ const Index: React.FC = () => {
 
   useEffect(() => {
     fetchContributors();
-  }, [searchTerm, page]);
+  }, [searchTerm, page, pageSize]);
 
   const fetchContributors = async () => {
     setLoading(true);
-
-    // const queryStr = new URLSearchParams({
-    //   searchKey: searchTerm,
-    //   page: String(page),
-    //   recPerPage: String(pageSize),
-    // //   dateFrom: dateRange[0].format("YYYY-MM-DD"),
-    // //   dateTo: dateRange[1].format("YYYY-MM-DD"),
-    // }).toString();
-
-    // setQueryParams(queryStr);
        const query = createQueryString({
             page: page,
             recPerPage: pageSize,
             searchKey: searchTerm,
+            // dateFrom: dateRange[0].format("YYYY-MM-DD"),
+            // dateTo: dateRange[1].format("YYYY-MM-DD"),
             // orderBy: "asc",
           });
 
@@ -104,9 +95,6 @@ const Index: React.FC = () => {
         data: ContributorData[];
       }> | null>({
         input:  `contributor/list?${query}&reportType=summary`,
-        // input: queryParams
-        //   ? `contributor/list?reportType=summary&${queryParams}`
-        //   : `contributor/list?reportType=summary`,
         init: {
           method: "GET",
           headers: {
@@ -421,12 +409,13 @@ const Index: React.FC = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </Space>
-          <Space>
+          <Space >
           <button className="btn" onClick={handleDownload}>
               <DownloadOutlined /> Download Contribution Report
             </button>
           </Space>
         </div>
+        <div className="flex justify-end">
         <DatePicker.RangePicker
           className=" hover:border-red-600 w-60 mb-3"
           value={dateRange}
@@ -434,6 +423,8 @@ const Index: React.FC = () => {
           // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
           onChange={handleDateChange}
         />
+        </div>
+     
 
         {/* <DatePicker.RangePicker className='h-10 hover:border-red-600 w-60 mb-3' /> */}
         <Table
@@ -447,7 +438,7 @@ const Index: React.FC = () => {
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Add this line
+              `Showing ${range[0]}-${range[1]} of ${total} records`, 
 
             onChange: (newPage, newSize) => {
               setPage(newPage);

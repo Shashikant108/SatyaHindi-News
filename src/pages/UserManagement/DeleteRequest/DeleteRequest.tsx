@@ -4,7 +4,8 @@ import { SearchOutlined} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
-import { useQueryState } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
+import { createQueryString } from '../../../utils/helpers';
 
 interface Module {
   moduleId: number;
@@ -14,27 +15,28 @@ interface Module {
 
 const DeleteRequest: React.FC = () => {
   const [module, setModule] = useState<Module[]>([])
-      const [totalRecords, setTotalRecords] = useState(0);
-      //  const [queryParams, setQueryParams] = useState('');
-      const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
-      const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-      const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
 
 
   useEffect(() => {
     fetchModules()
-  },[searchTerm, page])
-
-  // useEffect(() => {
-  //   fetchModules(searchTerm)
-  // },[])
+  },[searchTerm, page, pageSize])
 
   const fetchModules = async () => {
+     const query = createQueryString({
+              page: page,
+              recPerPage: pageSize,
+              searchKey: searchTerm,
+            });
     try {
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any;data:Module[]
 }> | null>({
-        input: `modules/list?searchKey=${searchTerm}&page=${page}`,
+        // input: `modules/list?searchKey=${searchTerm}&page=${page}`,
+        input: `modules/list?${query}`,
         init: {
           method: 'GET',
           headers: {

@@ -5,8 +5,9 @@ import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, DownOutline
 import type { ColumnsType } from 'antd/es/table';
 import AddUser from './AddUser';
 import EditUser from './EditUser';
-import { parseAsString, useQueryState } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 import dayjs from 'dayjs';
+import { createQueryString } from '../../../utils/helpers';
 // import { ApiResult } from '../../../utils/api-common';
 
 interface ApiResult<T> {
@@ -44,14 +45,10 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState('');
   const [editTagData, setEditTagData] = useState<User | null>(null);
   const [datalist, setDatalist] = useState<User[]>([]);
-  const [totalRecords, setTotalRecords] = useState(0);
-   const [queryParams, setQueryParams] = useState('');
-  // const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
-  const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
-  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-
-  // const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
   const [dateFrom, setDateFrom] = useQueryState('dateFrom', parseAsString.withDefault('2025-01-01'));
   const [dateTo, setDateTo] = useQueryState('dateTo', parseAsString.withDefault('2025-12-31'));
   
@@ -74,17 +71,14 @@ const Index: React.FC = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [searchTerm, queryParams, page ]);
+  }, [searchTerm, page, pageSize ]);
 
   const fetchUsers = async () => {
-    const queryStr = new URLSearchParams({
-      searchKey: searchTerm,
-      page: String(page),
-      // startDate: dateRange[0].format('DD-MM-YYYY'),
-      // endDate: dateRange[1].format('DD-MM-YYYYY'),  
-  }).toString();
-
-  setQueryParams(queryStr)
+ const query = createQueryString({
+          page: page,
+          recPerPage: pageSize,
+          searchKey: searchTerm,
+        });
 
     try {
 
@@ -93,7 +87,7 @@ const Index: React.FC = () => {
       }> | null>({
         // input: searchTerm ? `user/list?searchKey=${searchTerm}&page=${page}` : `user/list`,
         //  input:  `user/list?searchKey=${searchTerm}&page=${page}`,
-        input: `user/list?${queryParams}`,
+        input: `user/list?${query}`,
         init: {
           method: 'GET',
           headers: {
@@ -131,7 +125,6 @@ const Index: React.FC = () => {
         const total = response.payload.paginationInfo?.total;
         if (total !== undefined) {
           setTotalRecords(total);
-          //             console.log("Total Records Set:", total); // Debugging
         } else {
           console.error("Error: `paginationInfo.total` is missing in API response");
         }

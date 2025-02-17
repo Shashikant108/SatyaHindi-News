@@ -47,10 +47,14 @@ const onFinish = async (values: any) => {
       } else {
         message.error(response.message || 'Failed to add newsletter');
       }
-    } catch (error) {
-      console.error('Error adding newsletter:', error);
-      message.error('Something went wrong!');
-    }
+    }catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err));
+            console.log(error)
+            
+        }
   };
   
 

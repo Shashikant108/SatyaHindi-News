@@ -26,6 +26,8 @@ import EditPage from './EditContant';
 import ManageSeo from './ManageSeo'; // Import ManageSeo component
 import featuredFetch from '../../utils/featured-fetch';
 import { ApiResult } from '../../utils/api-common';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
+import { createQueryString } from '../../utils/helpers';
 
 interface Page {
   key: string;
@@ -38,22 +40,33 @@ interface Page {
 }
 
 const Page: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  console.log(searchTerm)
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
+
+  // Define separate state variables for start and end dates
+  // const [startDate, setStartDate] = useQueryState('from', parseAsString.withDefault(''));
+  // const [endDate, setEndDate] = useQueryState('to', parseAsString.withDefault(''));
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState<string>('');
   const [editTagData, setEditTagData] = useState<Page | null>(null);
-  console.log("editTagData", editTagData)
   const [rolesList, setRoleslist] = useState<Page[]>([]); // State for roles data
 
   useEffect(() => {
     fetchPages();
-  }, []);
+  }, [page, pageSize, searchTerm]);
 
   const fetchPages = async () => {
+    const query = createQueryString({
+      page,
+      recPerPage: pageSize,
+      searchKey: searchTerm,
+    });
     try {
-      const response = await featuredFetch<ApiResult<{data:Page[]}> | null>({
-        input: 'page/list',
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any;data:Page[]}> | null>({
+        input: `page/list?${query}`,
         init: {
           method: 'GET',
           headers: {
@@ -63,8 +76,6 @@ const Page: React.FC = () => {
           },
         },
       });
-      console.log("response",response)
-
       if (response && response.status === 1) {
         const fetchedData:any = response.payload.data.map((item: any) => ({
           key: item.uniqueId,
@@ -79,6 +90,7 @@ const Page: React.FC = () => {
           modified: new Date(item.updatedOn * 1000).toLocaleDateString(),
         }));
         setRoleslist(fetchedData);
+        setTotalRecords( response.payload.paginationInfo?.total)
       } else {
         console.error('Failed to fetch pages or invalid status');
       }
@@ -131,8 +143,8 @@ const Page: React.FC = () => {
       key: 'pageNameHindi',
       render: (_: string, record: Page) => (
         <div>
-          <p className="font-medium text-gray-900">{record.pageNameHindi}</p>
-          <p className="text-gray-500 text-sm">{record.pageNameEnglish}</p>
+          <p className="font-semibold text-gray-500">{record.pageNameHindi}</p>
+          <p  className="text-sm text-gray-500">{record.pageNameEnglish}</p>
         </div>
       ),
     },
@@ -221,7 +233,7 @@ const Page: React.FC = () => {
             <Input
               placeholder="Search Page"
               prefix={<SearchOutlined />}
-              className=""
+              className="w-64"
               onChange={(e) => handleSearch(e.target.value)}
             />
           </Space>
@@ -237,7 +249,21 @@ const Page: React.FC = () => {
 
         <Divider className="my-0" />
 
-        <Table columns={columns} dataSource={rolesList} pagination={{ pageSize: 5 }} className="px-4" />
+        <Table columns={columns} dataSource={rolesList} 
+           pagination={{
+            current: page,
+            pageSize: pageSize,
+            total: totalRecords,
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50", "100"],
+            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+            onChange: (newPage, newSize) => {
+              setPage(newPage);
+              setPageSize(newSize);
+            },
+          }}
+         className="px-4" />
 
         <Drawer
           title={drawerContent === 'AddPage' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}
@@ -248,9 +274,9 @@ const Page: React.FC = () => {
           maskClosable={false}
         >
           {drawerContent === 'AddPage' ? (
-            <AddPage />
+            <AddPage fetchPages={fetchPages} setOpen={setOpen}/>
           ) : drawerContent === 'EditPage' ? (
-            <EditPage Editdata={editTagData}/>
+            <EditPage Editdata={editTagData} fetchPages={fetchPages} setOpen={setOpen}/>
           ) : (
             <ManageSeo />
           )}

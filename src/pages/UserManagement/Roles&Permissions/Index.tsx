@@ -13,7 +13,8 @@ import AddRole from './AddRole';
 import EditRole from './EditRole';
 import RoleName from './RoleName';
 import featuredFetch from '../../../utils/featured-fetch';
-import { useQueryState } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
+import { createQueryString } from '../../../utils/helpers';
 
 
 interface Role {
@@ -37,24 +38,28 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState<'AddRole' | 'EditRole' | 'RoleName' | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [open, setOpen] = useState(false)
-    const [totalRecords, setTotalRecords] = useState(0);
-    //  const [queryParams, setQueryParams] = useState('');
-    const [searchTerm, setSearchTerm] = useQueryState("search", { history: "push", defaultValue: "" });
-    const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-    const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+   const [totalRecords, setTotalRecords] = useState(0);
 
   useEffect(() => {
-    fetchRoles(searchTerm)
-  }, [searchTerm])
+    fetchRoles()
+  }, [searchTerm, page, pageSize])
 
 
-  const fetchRoles = async (searchTerm: string) => {
+  const fetchRoles = async () => {
+     const query = createQueryString({
+          page: page,
+          recPerPage: pageSize,
+          searchKey: searchTerm,
+        });
     try {
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any;data:Role[]
 }> | null>({
-        // input: `role/list`,
-        input: searchTerm ? `role/list?searchKey=${searchTerm}` : `role/list`,
+        input: `role/list?${query}`,
+        // input: searchTerm ? `role/list?searchKey=${searchTerm}` : `role/list`,
         init: {
           method: 'GET',
           headers: {
@@ -98,7 +103,7 @@ const Index: React.FC = () => {
       });
 
       if (response?.status === 1) {
-        fetchRoles(searchTerm);
+        fetchRoles();
       } else {
         console.error('Failed to delete user:', response?.payload?.message);
       }
@@ -134,9 +139,11 @@ const Index: React.FC = () => {
       dataIndex: 'key',
       key: 'key',
       width: 60,
-      render: (_: any, __: any, index: number) => index + 1,
-    },
-    { title: <span className="font-semibold text-grey-500 ">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
+      render: (_: any, __: Role, index: number) => {
+        return (page - 1) * pageSize + index + 1; 
+    }},
+
+    { title: <span className="text-gray-500">Role Name</span>, dataIndex: 'roleFullName', key: 'roleFullName' },
     { title: <span className="font-semibold text-grey-500">Created</span>, dataIndex: 'createdOn', key: 'createdOn' },
     {
       title: 'Action',

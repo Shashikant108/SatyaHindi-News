@@ -1,5 +1,5 @@
 
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
 import ManageUsers from "../pages/UserManagement/ManageUsers/Index";
 import RolesAndPermissions from "../pages/UserManagement/Roles&Permissions/Index";
@@ -27,15 +27,18 @@ import EditPost from "../pages/Articles&News/EditPost";
 import ManageSeo from "../pages/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
 import NewAndArticles from "../pages/Logs/NewAndArticles";
-import UpdateParty from "../pages/Election/PartyResults";
-import UpdateCandidate from "../pages/Election/CandidateResults";
 
 
-// const isAuthenticated = () => {
-//     return !!localStorage.getItem("CMS_TOKEN"); // Assuming the token is stored in localStorage
-// };
+const isAuthenticated = () => {
+    return !!localStorage.getItem("CMS_TOKEN"); // Check if token exists
+};
+
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+    return isAuthenticated() ? children : <Navigate to="/account/login" />;
+};
+
+
 const router = createBrowserRouter([
-
     {
         path: "/account/login",
         element: <Login />
@@ -55,7 +58,9 @@ const router = createBrowserRouter([
     },
     {
         // path: "/",
-        element: <MainLayout />,
+        element: (<ProtectedRoute>
+                    <MainLayout />
+                  </ProtectedRoute>),
         children: [
 
 
@@ -63,6 +68,7 @@ const router = createBrowserRouter([
                 path: "*",
                 element: <NotFoundPages />
             },
+
             {
                 path: "/",
                 element: <Welcome />,
@@ -111,7 +117,7 @@ const router = createBrowserRouter([
             },
             {
                 path: "editorial/articles-news/seo",
-                element: <ManageSeo/>,
+                element: <ManageSeo />,
             },
             {
                 path: "editorial/category",
@@ -147,15 +153,6 @@ const router = createBrowserRouter([
                 path: "webmaster/election",
                 element: <Election />
             },
-            
-            {
-                path: "webmaster/election/party-results",
-                element: <UpdateParty/>
-            },
-            {
-                path: "webmaster/election/candidate-results",
-                element: <UpdateCandidate/>
-            },
 
 
             {
@@ -164,11 +161,11 @@ const router = createBrowserRouter([
             },
             {
                 path: "settings/logs/user-access",
-                element: <UserAccess/>
+                element: <UserAccess />
             },
             {
                 path: "settings/logs/news-articles",
-                element: <NewAndArticles/>
+                element: <NewAndArticles />
             }
 
 
@@ -178,3 +175,5 @@ const router = createBrowserRouter([
 ]);
 
 export default router;
+
+

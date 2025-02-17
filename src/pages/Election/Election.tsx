@@ -11,7 +11,9 @@ import AddElection from "./AddElection";
 import { FaUserEdit } from "react-icons/fa";
 import { FaUsersGear } from "react-icons/fa6";
 import { useQueryState } from "nuqs";
-import { Link } from "react-router-dom";
+// import { Link } from "react-router-dom";
+import CandidateResults from "./CandidateResults";
+import PartyResults from "./PartyResults";
 
 interface Election {
   ID: number;
@@ -34,11 +36,52 @@ export default function Election() {
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState<JSX.Element | null>(null);
+  const [drawerWidth, setDrawerWidth] = useState<string | number>("50%"); // ✅ Drawer width state
 
-  const openDrawer = (_title: string, content: JSX.Element) => {
-    setDrawerContent(content);
+
+
+  // const openDrawer = (_title: string, content: JSX.Element, width?: string | number) => {
+  //   setDrawerContent(content);
+  //   setIsDrawerOpen(true);
+  //   setDrawerWidth(width || "50%"); // Default width 50%, but can be overridden
+  // };
+
+
+  const openDrawer = (title: string, content: JSX.Element) => {
+    if (title === "Add Election") {
+      // ✅ "Add Election" drawer without sidebar & 60% width
+      setDrawerContent(content);
+      setDrawerWidth("60%");
+    } else {
+      // ✅ Baaki (Edit, Candidate, Party) drawer with sidebar & 83% width
+      setDrawerContent(
+        <div className="flex h-full">
+          {/* Left Sidebar for Navigation */}
+          <div className="w-1/5 border-r-2 flex pr-6 pt-2 flex-col gap-2 ">
+            <Button type="text" className=" font-semibold " onClick={() => openDrawer("Edit Election", <EditElection electionData={content.props.electionData} onClose={() => setIsDrawerOpen(false)} />)}>
+              Edit Election
+            </Button>
+            <Button type="text" className=" font-semibold" onClick={() => openDrawer("Candidate Results", <CandidateResults candidateData={content.props.electionData} onClose={() => setIsDrawerOpen(false)} />)}>
+              Candidate Results
+            </Button>
+            <Button type="text" className=" font-semibold" onClick={() => openDrawer("Party Results", <PartyResults partyData={content.props.electionData} onClose={() => setIsDrawerOpen(false)} />)}>
+              Party Results
+            </Button>
+          </div>
+
+          {/* Main Drawer Content */}
+          <div className="w-full p-4 overflow-auto">
+            {content}
+          </div>
+        </div>
+      );
+      setDrawerWidth("83%");
+    }
+
     setIsDrawerOpen(true);
   };
+
+
 
   const fetchElections = async () => {
     setLoading(true);
@@ -69,7 +112,8 @@ export default function Election() {
             StateName: e.state.name,
             StateNameLng: e.state.nameLng,
             ElectionType: e.electionType,
-            lastModifiedOn: e.timestamps.updatedOn,
+                 lastModifiedOn: e.timestamps.updatedOn === 0 ? e.timestamps.createdOn : e.timestamps.updatedOn,
+
             status: e.status,
           }))
         );
@@ -137,7 +181,7 @@ export default function Election() {
   const columns: ColumnsType<Election> = [
     {
       title: "S. No",
-       dataIndex: "ID", key: "ID", width: 50,
+      dataIndex: "ID", key: "ID", width: 50,
       render: (_: any, __: Election, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
@@ -159,12 +203,14 @@ export default function Election() {
             <div className="font-semibold text-gray-600">{record.TitleLng}</div>
             <div className="text-gray-600">{record.Title}</div>
             {details && <div className="text-gray-600">{details}</div>} {/* ✅ Agar details hoga tabhi dikhega */}
+            <div className="text-gray-900 mt-2">{record.lastModifiedOn}</div>
+
           </div>
         );
       },
     },
 
-    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: 50 },
+    // { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: 50 },
     {
       title: "Status",
       dataIndex: "status",
@@ -181,17 +227,54 @@ export default function Election() {
         <Dropdown
           overlay={
             <Menu>
+
+              {/* 
+              <Menu.Item key="party-results" icon={<FaUsersGear />}>
+                <Link to={`/webmaster/election/party-results`} state={{ partyData: record }}>Party</Link>
+              </Menu.Item> */}
+
+
               <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => openDrawer("Edit Election", <EditElection electionData={record} onClose={() => setIsDrawerOpen(false)} />)}>
                 Edit
               </Menu.Item>
 
-              <Menu.Item key="party-results" icon={<FaUsersGear />}>
-                <Link to={`/webmaster/election/party-results`} state={{ partyData: record }}>Party Results</Link>
+
+              <Menu.Item
+                key="candidate-results"
+                icon={<FaUserEdit />}
+                onClick={() =>
+                  openDrawer("Candidate Results", <CandidateResults candidateData={record} onClose={() => setIsDrawerOpen(false)} />, )
+                }
+              >
+                Candidate
+              </Menu.Item>
+              <Menu.Item
+                key="party-results"
+                icon={<FaUsersGear />}
+                onClick={() =>
+                  openDrawer("Party Results", <PartyResults partyData={record} onClose={() => setIsDrawerOpen(false)} />)
+                }
+              >
+                Party
               </Menu.Item>
 
-              <Menu.Item key="candidate-results" icon={<FaUserEdit />}>
-                <Link to={`/webmaster/election/candidate-results`} state={{ candidateData: record }}>Candidate Results</Link>
+
+
+
+
+              {/* <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => openDrawer("Edit Election", record, "edit")}>
+                Edit
               </Menu.Item>
+
+              <Menu.Item key="candidate-results" icon={<FaUserEdit />} onClick={() => openDrawer("Candidate Results", record, "candidate")}>
+                Candidate
+              </Menu.Item>
+
+              <Menu.Item key="party-results" icon={<FaUsersGear />} onClick={() => openDrawer("Party Results", record, "party")}>
+                Party
+              </Menu.Item> */}
+
+
               <Popconfirm
                 title="Are you sure you want to delete this election?"
                 okText="Yes"
@@ -228,7 +311,7 @@ export default function Election() {
             onChange={(e) => setSearch(e.target.value)}
             allowClear
           />
-          <button className="btn" onClick={() => openDrawer("Add Election", <AddElection />)}>
+            <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
             <PlusOutlined /> Add
           </button>
         </div>
@@ -260,10 +343,18 @@ export default function Election() {
         />
 
 
-        <Drawer placement="right" width="50%" maskClosable={false} onClose={() => setIsDrawerOpen(false)} open={isDrawerOpen}>
+        <Drawer placement="right" width={drawerWidth}
+          maskClosable={false} onClose={() => setIsDrawerOpen(false)} open={isDrawerOpen}>
           {drawerContent}
         </Drawer>
       </div>
     </div>
   );
 }
+
+
+
+
+
+
+

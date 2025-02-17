@@ -21,10 +21,7 @@ interface PartyResult {
 export default function CandidateResults(candidateData: any) {
 
   console.log(candidateData)
-  // const [data, setData] = useState<PartyResult[]>([
-  //   { key: "1", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party A", lead: 20, margin: 10 },
-  //   { key: "2", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party B", lead: 15, margin: 8 },
-  //   { key: "3", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party C", lead: 12, margin: 6 },
+
   // ]);
 
   const [data, setData] = useState<PartyResult[]>([
@@ -190,15 +187,13 @@ export default function CandidateResults(candidateData: any) {
       width: 100,
       render: (_: any, record) => (
 
-        <Dropdown 
+        <Dropdown
           overlay={
             <Menu>
               <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => { openDrawer(), setIsEdit(true), handleEdit(record) }}>
                 Edit
               </Menu.Item>
-              <Menu.Item key="party-results" icon={<FaUsersGear />}>
-                <Link to={`/webmaster/election/party-results`} >Party Results</Link>
-              </Menu.Item>
+
 
 
               <Popconfirm
@@ -225,12 +220,12 @@ export default function CandidateResults(candidateData: any) {
     },
   ];
 
-  
-  return (
-    <div className="bg-gray-100 ">
-      <h1 className="text-lg font-bold mb-4">Candidate Results</h1>
 
-      <div className="bg-white p-5 rounded-md shadow-md">
+  return (
+    <div className=" ">
+      <h1 className=" text-lg font-bold mb-4">Candidate Results</h1>
+
+      <div className="bg-gray-100 p-5 rounded-md shadow-md">
         {/* Search Input & Buttons */}
         <div className="flex justify-between items-center mb-4">
           <Input
@@ -243,7 +238,7 @@ export default function CandidateResults(candidateData: any) {
           />
           <div className="flex gap-4">
             <button className="btn">Update Result</button>
-            <button className="btn" onClick={() => { openDrawer(), setIsEdit(false) }}>Add A Party</button>
+            <button className="btn" onClick={() => { openDrawer(), setIsEdit(false) }}>Add A Candidate</button>
           </div>
         </div>
 
@@ -281,7 +276,7 @@ export default function CandidateResults(candidateData: any) {
       <Drawer width="50%" onClose={closeDrawer} open={drawerVisible} maskClosable={false}>
 
         <div>
-          <h2 className="py-2  mb-8 text-red-600 font-semibold">{isEdit ? "Edit Party" : "Add Party"}</h2>
+          <h2 className="py-2  mb-8 text-red-600 font-semibold">{isEdit ? "Edit Candidate" : "Add Candidate"}</h2>
 
           <Form form={form} layout="vertical" >
 

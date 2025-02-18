@@ -327,12 +327,7 @@ export default function Writer() {
                 ...formData,
                 ...getStepData(values),
             };
-            // console.log(getStepData(values),"wsdfiugckhjn")
-
-            // Ensure picture is removed from finalData before saving
-            // if (imageUrl === null && finalData.personalDetails && 'picture' in finalData.personalDetails) {
-            //     finalData.personalDetails.picture = null;
-            // }
+            
 
             // Log the final data being sent to the server for better debugging
             console.log("✅ Final Data to Save:", finalData);

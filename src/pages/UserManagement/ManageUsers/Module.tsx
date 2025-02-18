@@ -273,6 +273,7 @@ interface ModuleToSave {
 const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
   const [selectedPermissions, setSelectedPermissions] = useState<Permissions>({});
   const [modules, setModules] = useState<TransformedModule[]>([]);
+  console.log("modules",modules)
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {

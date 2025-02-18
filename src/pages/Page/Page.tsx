@@ -215,7 +215,7 @@ const Page: React.FC = () => {
     <div className="bg-#F9F9FC">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
-          Page{' '}
+          Pages{' '}
           {/* <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">
             {rolesList.length}
           </span> */}
@@ -235,6 +235,7 @@ const Page: React.FC = () => {
               prefix={<SearchOutlined />}
               className="w-64"
               onChange={(e) => handleSearch(e.target.value)}
+              allowClear
             />
           </Space>
           <Space>

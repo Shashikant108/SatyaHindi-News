@@ -226,6 +226,7 @@ const Index: React.FC = () => {
             className="w-72 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            allowClear
           />
           <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
             <PlusOutlined /> Add New Block

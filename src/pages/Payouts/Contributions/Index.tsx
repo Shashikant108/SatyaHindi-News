@@ -407,6 +407,7 @@ const Index: React.FC = () => {
               className="w-[250px]  hover:border-red-600 font-semibold"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              allowClear
             />
           </Space>
           <Space >

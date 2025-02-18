@@ -16,36 +16,70 @@ interface EditContentProps {
   fetchPages: any;
 }
 
+interface pages {
+  pageNameLng?: string;
+  pageName?: string;
+  description?: string;
+  redirectURL?: string;
+  status?: boolean;
+  visibility?: number;
+  pageurl?: string;
+  seoMetaTitle?: string;
+  seoMetaDescription?: string;
+  seoKeywords?: string;
+}
+
+
   const EditContant: React.FC<EditContentProps> = ({ Editdata, setOpen, fetchPages }) => {
 
   const [activeTabKey, setActiveTabKey] = useState('editPage');
   const [form] = Form.useForm(); // Initialize form instance
 
-  useEffect(() => {
-    if (Editdata) {
-      form.setFieldsValue({
-        pageNameHindi: Editdata.pageNameHindi || '',
-        pageNameEnglish: Editdata.pageNameEnglish || '',
-        description: Editdata.description || '',
-        redirectionUrl: Editdata.redirectURL || '',
-        // status: Editdata.status=== 1 ? 'Active' : 'Inactive',
-        status: Editdata.status === "Active",
-        visibility: Editdata.visibility === 'Visible' ? 'Visible' : 'Hidden', 
-        pageurl: Editdata.pageurl || '',
-        seoMetaTitle: Editdata.seoMetaTitle || '',
-        seoMetaDescription: Editdata.seoMetaDescription || '',
-        seoKeywords: Editdata.seoKeywords || '',
+  useEffect(()=>{
+    fetchNews()
+  }, [Editdata.key])
+
+  const fetchNews = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<pages[]> | null>({
+        input: `page/details-list?pageId=${Editdata.key}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
       });
-    }
-  }, [Editdata, form]);
+
+      if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
+        const data = response.payload[0]; 
+        form.setFieldsValue({
+          pageNameHindi: data.pageNameLng || '',
+          pageNameEnglish: data.pageName || '',
+          description: data.description || '',
+          redirectionUrl: data.redirectURL || '',
+          // status: Editdata.status=== 1 ? 'Active' : 'Inactive',
+          status: data.status ,
+          visibility: data.visibility === 1 ? 'Visible' : 'Hidden', 
+          pageurl: data.pageurl || '',
+          seoMetaTitle: data.seoMetaTitle || '',
+          seoMetaDescription: data.seoMetaDescription || '',
+          seoKeywords: data.seoKeywords || '', 
+        });
+      } else {
+        console.error("Failed to fetch newsletter details or invalid status");
+      }
+    } catch (error) {
+      console.error("Error fetching newsletter details:", error);
+    }}
 
   const handleTabChange = (key: string) => {
     setActiveTabKey(key);
   };
 
   const handleSubmit = async (values: any) => {
-    console.log('Form Submitted:', values);
-
     const payload = {
       pageNameLng: values.pageNameHindi,
       pageName: values.pageNameEnglish,

@@ -11,29 +11,64 @@ interface AddUserProps {
     editData: any
   }
 
+  interface NewsletterData {
+    titles: string[];
+    storyids: string[];
+  }
+  
+  interface NewsletterResponse {
+    newsletterName: string;
+    subjectLine: string;
+    scheduledFor: number;
+    newsletterData: NewsletterData;
+  }
+
 const EditNews: React.FC<AddUserProps> = ({ setOpen, Index, editData }) =>  {
   const [form] = Form.useForm();
   
-  
-  useEffect(() => {
-    if (editData) {
-      form.setFieldsValue({
-        newsletterName: editData.name,
-        subjectLine: editData.title,
-        scheduledFor: dayjs(editData.scheduledFor, 'M/D/YYYY, h:mm:ss A'), // Convert to dayjs
-        title1: editData?.newsletterData?.titles?.[0] || '',
-        title2: editData?.newsletterData?.titles?.[1] || '',
-        title3: editData?.newsletterData?.titles?.[2] || '',
-        title4: editData?.newsletterData?.titles?.[3] || '',
-        storyId1: editData?.newsletterData?.storyids?.[0] || '',
-        storyId2: editData?.newsletterData?.storyids?.[1] || '',
-        storyId3: editData?.newsletterData?.storyids?.[2] || '',
-        storyId4: editData?.newsletterData?.storyids?.[3] || '',
-        storyId5: editData?.newsletterData?.storyids?.[4] || '',
-        storyId6: editData?.newsletterData?.storyids?.[5] || '',
+
+  useEffect(()=>{
+    fetchNews()
+  }, [editData.id])
+
+  const fetchNews = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<NewsletterResponse[]> | null>({
+        input: `newsletter/details-list?ID=${editData.id}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
       });
-    }
-  }, [editData, form]);
+
+      if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
+        const data = response.payload[0]; 
+
+        form.setFieldsValue({
+          newsletterName: data.newsletterName || "",
+          subjectLine: data.subjectLine || "",
+          scheduledFor: dayjs.unix(data.scheduledFor), // Convert timestamp to dayjs
+          title1: data.newsletterData?.titles?.[0] || "",
+          title2: data.newsletterData?.titles?.[1] || "",
+          title3: data.newsletterData?.titles?.[2] || "",
+          title4: data.newsletterData?.titles?.[3] || "",
+          storyId1: data.newsletterData?.storyids?.[0] || "",
+          storyId2: data.newsletterData?.storyids?.[1] || "",
+          storyId3: data.newsletterData?.storyids?.[2] || "",
+          storyId4: data.newsletterData?.storyids?.[3] || "",
+          storyId5: data.newsletterData?.storyids?.[4] || "",
+          storyId6: data.newsletterData?.storyids?.[5] || "",
+        });
+      } else {
+        console.error("Failed to fetch newsletter details or invalid status");
+      }
+    } catch (error) {
+      console.error("Error fetching newsletter details:", error);
+    }}
 
 
 

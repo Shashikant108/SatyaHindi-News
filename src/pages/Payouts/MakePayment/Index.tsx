@@ -161,7 +161,7 @@ interface list {
   map(arg0: (list: list, index: number) => { key: number; sno: number; name: string; filename: string; date: string; }): unknown;
   fileName: string;
   userName: string;
-  date: string;
+  createdOn: number;
   sno: string;
 }
 
@@ -288,7 +288,7 @@ const Index: React.FC = () => {
             'Content-Type': 'application/json',
           },
           // body: JSON.stringify({fileUrl, fileName: "peyment list "} ),
-          body: JSON.stringify({ fileUrl, fileName: file.name }),
+          body: JSON.stringify({ fileUrl, fileName: file.name, uploadDate: dayjs().toISOString(), }),
         },
       });
 
@@ -316,10 +316,19 @@ const Index: React.FC = () => {
       message.success('Payment details uploaded successfully!');
       form.resetFields();
       setFileList([]);
-    } catch (error) {
-      console.error('Upload error:', error);
-      message.error('Failed to upload payment details.');
-    }
+    // } catch (error) {
+    //   console.log(error)
+    //   console.error('Upload error:', error);
+    //   message.error('Failed to upload payment details.');
+    // }
+    }catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err));
+            console.log(error)
+            
+        }
   };
 
   useEffect(()=>{
@@ -346,7 +355,9 @@ const Index: React.FC = () => {
           sno: index + 1,
           name: list.userName,
           filename: list.fileName,
-          date: dayjs(list.date).format('YYYY-MM-DD'),
+          date: new Date(list.createdOn * 1000).toLocaleDateString() || "-",
+          // date: dayjs(list.date).format('YYYY-MM-DD'),
+          // date: list.date ? dayjs(list.date).format('YYYY-MM-DD HH:mm:ss') : dayjs().format('YYYY-MM-DD HH:mm:ss'),
         }));
   
         setUploadHistory(formdata);

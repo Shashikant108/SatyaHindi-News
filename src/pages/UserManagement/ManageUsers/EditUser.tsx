@@ -55,7 +55,54 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
     }
   }, [Editdata, form]);
 
+  // useEffect(()=>{
+  //   fetchPermissions()
+  // },[Editdata.userId])
 
+  // const fetchPermissions = async () => {
+  //   try {
+  //     const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
+  //     const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
+  //       input: `user/role/modules?${queryString}`,
+  //       init: {
+  //         method: 'GET',
+  //         headers: {
+  //           source: 'web-admin',
+  //           'Content-Type': 'application/json',
+  //           Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+  //         },
+  //       },
+  //     });
+
+  //     if (response && response.status === 1 && response.payload.length > 0) {
+  //       const modulesData = response.payload.flatMap((item) => item.modules);
+  //       const transformedModules = modulesData.map((module) => ({
+  //         key: module.moduleId.toString(),
+  //         name: module.moduleName.trim(),
+  //         permissions: {
+  //           View: module.aView ?? 0,
+  //           Add: module.aAdd,
+  //           Edit: module.aEdit,
+  //           Delete: module.aDelete,
+  //         },
+  //         priority: module.priority || 10,
+  //       }));
+
+  //       const preSelectedPermissions: any = {};
+  //       transformedModules.forEach((module) => {
+  //         const hasPermission = Object.values(module.permissions).some((value) => value === 1);
+  //         if (hasPermission) {
+  //           preSelectedPermissions[module.key] = module.permissions;
+  //         }
+  //       });
+  //        console.log("preSelectedPermissions",preSelectedPermissions)
+  //       // setSelectedPermissions(preSelectedPermissions);
+  //       // localStorage.setItem("modulePermissions", JSON.stringify(preSelectedPermissions));
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching permissions:', error);
+  //   }
+  // };
 
 
   useEffect(() => {

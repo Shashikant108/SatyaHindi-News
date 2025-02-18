@@ -30,11 +30,11 @@ const DeleteRequest: React.FC = () => {
     fetchModules();
   }, [searchTerm, page, pageSize]);
 
-  const handleClearSearch = () => {
-    setSearchTerm("");
-    setPage(1);
-    fetchModules();
-  };
+  // const handleClearSearch = () => {
+  //   setSearchTerm("");
+  //   setPage(1);
+  //   fetchModules();
+  // };
 
   const fetchModules = async () => {
     const query = createQueryString({
@@ -117,15 +117,16 @@ const DeleteRequest: React.FC = () => {
               className="w-[300px]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              allowClear
               // onBlur={}
             />
-            <button
+            {/* <button
               className="btn"
               onClick={handleClearSearch}
               disabled={!searchTerm}
             >
               Clear
-            </button>
+            </button> */}
           </Space>
 
           {/* Actions */}

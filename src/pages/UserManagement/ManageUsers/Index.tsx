@@ -350,7 +350,7 @@ const Index: React.FC = () => {
 
   return (
     <div className="bg-#F9F9FC">
-       <h1 className="text-lg font-bold mb-4">User</h1>
+       <h1 className="text-lg font-bold mb-4">Users</h1>
       <div className="flex justify-between items-center ">
        
         <div className="flex items-center gap-2">
@@ -387,6 +387,7 @@ const Index: React.FC = () => {
               prefix={<SearchOutlined />}
               className="w-[300px]  hover:border-red-600 font-semibold"
               onChange={(e) => setSearchTerm(e.target.value)}
+              allowClear
             />
           </Space>
 

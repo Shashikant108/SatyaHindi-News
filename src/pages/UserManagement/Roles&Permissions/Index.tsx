@@ -231,6 +231,7 @@ const Index: React.FC = () => {
               prefix={<SearchOutlined />}
               className="w-[300px] "
               onChange={(e) => setSearchTerm(e.target.value)}
+              allowClear
             />
           </Space>
 

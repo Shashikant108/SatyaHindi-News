@@ -182,11 +182,11 @@ const handleDelete = async (NewsId: number) => {
 
   return (
     <div>
-      <h1 className="text-lg font-bold mb-4">Newsletter</h1>
+      <h1 className="text-lg font-bold mb-4">Newsletters</h1>
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex justify-between items-center mb-6">
-          <Input placeholder="Search" prefix={<SearchOutlined  />} className="w-64" onChange={(e)=>setSearchTerm(e.target.value)}/>
+          <Input placeholder="Search" prefix={<SearchOutlined  />} className="w-64" onChange={(e)=>setSearchTerm(e.target.value)} allowClear/>
           
           <button className="btn" onClick={() => handleDrawerOpen('AddNews')}>
             Add Newsletter

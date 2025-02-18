@@ -207,7 +207,7 @@ export default function UserAccess() {
                 page: page,
                 recPerPage: pageSize,
                 q: search,
-                orderBy: "asc",
+                orderBy: "desc",
             });
 
             setLoading(true);
@@ -289,6 +289,7 @@ export default function UserAccess() {
                         prefix={<SearchOutlined />}
                         value={search}
                         onChange={(e) => setSearch(e.target.value.toLowerCase())}
+                        allowClear
                     />
                 </div>
 

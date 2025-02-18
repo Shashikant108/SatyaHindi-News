@@ -27,6 +27,9 @@ import EditPost from "../pages/Articles&News/EditPost";
 import ManageSeo from "../pages/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
 import NewAndArticles from "../pages/Logs/NewAndArticles";
+import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
+
+
 
 
 const isAuthenticated = () => {
@@ -36,7 +39,6 @@ const isAuthenticated = () => {
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return isAuthenticated() ? children : <Navigate to="/account/login" />;
 };
-import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 
 
 const router = createBrowserRouter([
@@ -44,6 +46,7 @@ const router = createBrowserRouter([
         path: "/account/login",
         element: <Login />
     },
+    
     {
         path: "/account/forgot-password",
         element: <ForgotPassword />

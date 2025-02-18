@@ -1,7 +1,7 @@
 
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm, Spin } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm, Spin, message } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
@@ -239,7 +239,7 @@ export default function ViewCategory() {
           parent: category.parent,
           lastModifiedOn: category.updatedOn,
           newsItems: category.newsItems,
-          status: category.status === 1 ? "Active" : "Inactive",
+          status: category.status,
           image: category.media?.thumbnail || "https://via.placeholder.com/100",
           description: category.description || "No Description",
         }));
@@ -354,27 +354,56 @@ export default function ViewCategory() {
     }
   };
 
-  const handleStatusChange = async (ID: number) => {
-    const updatedData = data.map((item) =>
-      item.ID === ID ? { ...item, status: item.status === 1 ? "Active" : "Inactive" } : item
-    );
 
+  const PinnedToggleStatus = async (categoryId: number, currentStatus: number) => {
     try {
-      await featuredFetch({
-        input: `category/update-status/${ID}`,
+      // Optimistically update UI
+      setData((prev) =>
+        prev.map((user) =>
+          user.ID === categoryId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
+        )
+      );
+
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `category/${categoryId}/update/status`,
         init: {
-          method: "PUT",
+          method: 'PUT',
           headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
-          body: JSON.stringify({ status: updatedData.find((item) => item.ID === ID)?.status === "Active" ? 1 : 0 }),
+          body: JSON.stringify({
+            status: currentStatus === 1 ? 0 : 1,
+          }),
         },
       });
+
+      if (response?.status === 1) {
+        message.success('Category status updated successfully.');
+      } else {
+        message.error(response?.payload?.message || 'Failed to update category status.');
+        // Revert local state on failure
+        setData((prev) =>
+          prev.map((user) =>
+            user.ID === categoryId ? { ...user, userStatus: currentStatus } : user
+          )
+        );
+      }
     } catch (error) {
-      console.error("Error updating status:", error);
+      console.error('Error updating category status:', error);
+      message.error('Failed to update category status.');
+
+      // Revert local state on error
+      setData((prev) =>
+        prev.map((user) =>
+          user.ID === categoryId ? { ...user, userStatus: currentStatus } : user
+        )
+      );
     }
+    fetchCategories()
   };
+
 
 
   const handleEdit = (category: Category) => {
@@ -432,7 +461,7 @@ export default function ViewCategory() {
       } = {
         name: values.nameEnglish,
         nameLng: values.nameHindi,
-        parent: values.parentCategory ,
+        parent: values.parentCategory,
         imageURL: imageUrl || (editingCategory ? editingCategory.image : ""), // ✅ FIXED
         description: values.description || "",
       };
@@ -545,7 +574,7 @@ export default function ViewCategory() {
       title: "S. No",
       dataIndex: "ID",
       key: "ID",
-      width: 50,
+      width: "10%",
       render: (_: any, __: Category, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
@@ -553,7 +582,7 @@ export default function ViewCategory() {
       title: "Name",
       dataIndex: "name",
       key: "name",
-      width: 200,
+      width: "20%",
       render: (_, record) => (
         <div>
           <div className=" font-semibold text-gray-600">{record.HindiName}</div>
@@ -561,19 +590,31 @@ export default function ViewCategory() {
         </div>
       ),
     },
-    { title: "Parent", dataIndex: "parent", key: "parent", width: 150  },
+    { title: "Parent", dataIndex: "parent", key: "parent", width: "15%", align: "center" },
 
-    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: 150 },
-    { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, render: (newsItems) => <span>{newsItems} </span> },
+    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "15%" },
+    { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, align: "center", render: (newsItems) => <span>{newsItems} </span> },
+
+
     {
-      title: "Status",
+      title: <span className='font-semibold text-grey-500'>Status</span>,
       dataIndex: "status",
       key: "status",
       width: 100,
-      render: (status, record) => (
-        <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.ID)} />
-      )
+      render: (value: number, record) => (
+        <Popconfirm
+          title={`Are you sure you want to ${value === 1 ? 'deactivate' : 'activate'} this category?`}
+          okText="Yes"
+          cancelText="No"
+          onConfirm={() => PinnedToggleStatus(record.ID, value)}
+          okButtonProps={{ danger: true }}
+
+        >
+          <Switch checked={value === 1} />
+        </Popconfirm>
+      ),
     },
+
     {
       title: "Action",
       key: "action",
@@ -625,6 +666,7 @@ export default function ViewCategory() {
             prefix={<SearchOutlined />}
             value={search}
             onChange={(e) => setSearch(e.target.value.toLowerCase())}
+            allowClear
           />
           <button
             className="btn"

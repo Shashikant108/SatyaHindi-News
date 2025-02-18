@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EllipsisOutlined, LoadingOutlined, SearchOutlined } from "@ant-design/icons";
@@ -6,26 +6,21 @@ import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { createQueryString } from "../../utils/helpers";
 
 interface PartyResult {
-  key: string;
-  photo: string;
-  title: string;
-  lead: number;
-  won: number;
+  ID: string;
+  Photo: string;
+  Title: string;
+  TitleLng: string;
+  Lead: number;
+  Won: number;
 }
 
 export default function PartyResults(partyData: any) {
 
   console.log(partyData)
-  const [data, setData] = useState<PartyResult[]>([
-    { key: "1", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party A", lead: 20, won: 10 },
-    { key: "2", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party B", lead: 15, won: 8 },
-    { key: "3", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party C", lead: 12, won: 6 },
-  ]);
-
-
-
+  const [data, setData] = useState<PartyResult[]>([]);
 
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
@@ -34,17 +29,72 @@ export default function PartyResults(partyData: any) {
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [totalRecords, setTotalRecords] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  // const [editingParty, setEditingParty] = useState<PartyResult | null>(null);
   const [isEdit, setIsEdit] = useState<Boolean>(false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [form] = Form.useForm();
 
   console.log(setTotalRecords, file, imageUrl)
 
 
-  const [form] = Form.useForm();
 
+
+
+
+  const fetchPartyList = async () => {
+    setLoading(true);
+    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+    try {
+      const query = createQueryString({
+        page, recPerPage: pageSize, q: search, orderBy: "asc",
+      });
+
+      const response = await featuredFetch<ApiResult<{ data: PartyResult[]; paginationInfo: { total: number } }>>({
+        input: `master-data/list/political-party?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload?.data) {
+        setData(
+          response.payload.data.map((party: any) => {
+            // Parsing the description string to object
+            const description = party.description ? JSON.parse(party.description) : {};
+
+            return {
+              ID: party.ID,
+              TitleLng: party.nameLng,
+              Title: party.name,
+              Photo: description.icon || "",
+              Lead: party.lead || 0,
+              Won: party.won || 0
+              ,
+            };
+          })
+        );
+
+        setTotalRecords(response.payload.paginationInfo.total); // ✅ Correct total count
+      } else {
+        console.error("No data found or invalid response structure");
+      }
+    } catch (error) {
+      console.error("Error fetching elections:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPartyList()
+  }, [page, search, pageSize])
 
 
   const openDrawer = () => {
@@ -121,13 +171,12 @@ export default function PartyResults(partyData: any) {
   const handleInputChange = (key: string, field: keyof PartyResult, value: number) => {
     setData((prevData) =>
       prevData.map((item) =>
-        item.key === key ? { ...item, [field]: value } : item
+        item.ID === key ? { ...item, [field]: value } : item
       )
     );
   };
 
   const columns: ColumnsType<PartyResult> = [
-    // { title: "#", dataIndex: "key", key: "key", width: 50 },
     {
       title: "S. No",
       dataIndex: "serial",
@@ -143,7 +192,18 @@ export default function PartyResults(partyData: any) {
       key: "photo",
       render: (text) => <img src={text} alt="" className="w-10 h-10 rounded-md object-cover" />
     },
-    { title: "Title", dataIndex: "title", key: "title" },
+    {
+      title: "Title", dataIndex: "title", key: "title", width: "10%",
+
+      render: (_, record) => (
+        <div>
+          <div className=" font-semibold text-gray-600">{record.TitleLng}</div>
+          <div className="  text-gray-600">{record.Title}</div>
+        </div>
+      ),
+
+    },
+
     {
       title: "Lead",
       dataIndex: "lead",
@@ -151,9 +211,9 @@ export default function PartyResults(partyData: any) {
       render: (_, record) => (
         <Input
           type="number"
-          value={record.lead}
+          value={record.Lead}
           className="w-20"
-          onChange={(e) => handleInputChange(record.key, "lead", Number(e.target.value))}
+          onChange={(e) => handleInputChange(record.ID, "Lead", Number(e.target.value))}
         />
       ),
     },
@@ -164,9 +224,9 @@ export default function PartyResults(partyData: any) {
       render: (_, record) => (
         <Input
           type="number"
-          value={record.won}
+          value={record.Won}
           className="w-20"
-          onChange={(e) => handleInputChange(record.key, "won", Number(e.target.value))}
+          onChange={(e) => handleInputChange(record.ID, "Won", Number(e.target.value))}
         />
       ),
     },
@@ -182,7 +242,7 @@ export default function PartyResults(partyData: any) {
               <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => { openDrawer(), setIsEdit(true), handleEdit(record) }}>
                 Edit
               </Menu.Item>
-              
+
 
               <Popconfirm
                 title="Are you sure you want to delete this party?"

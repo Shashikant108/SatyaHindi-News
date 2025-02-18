@@ -310,6 +310,7 @@ export default function Tags() {
             prefix={<SearchOutlined />}
             value={search}
             onChange={(e) => setSearch(e.target.value.toLowerCase())}
+            allowClear
           />
 
         </div>

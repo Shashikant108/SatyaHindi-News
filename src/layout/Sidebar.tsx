@@ -423,10 +423,10 @@ const iconMap: Record<string, JSX.Element> = {
   QuestionCircleOutlined: <QuestionCircleOutlined />,
   TiNews: <TiNews />,
   FaUserLock: <FaUserLock />,
-  MdOutlineSupportAgent:<MdOutlineSupportAgent />,
-  MdReportProblem:<MdReportProblem />,
-  RiContactsBookLine:<RiContactsBookLine />,
-  FaRegFileAlt:<FaRegFileAlt />,
+  MdOutlineSupportAgent: <MdOutlineSupportAgent />,
+  MdReportProblem: <MdReportProblem />,
+  RiContactsBookLine: <RiContactsBookLine />,
+  FaRegFileAlt: <FaRegFileAlt />,
 };
 
 
@@ -442,6 +442,8 @@ const transformMenuItems = (modules: any[]): any[] => {
         children: module.children?.map((child: any) => ({
           key: child.moduleId,
           label: child.moduleName,
+          // label: child.modulePath ? <Link to={child.modulePath.trim()}>{child.moduleName}</Link> : child.moduleName,
+
           icon: iconMap[child.moduleIcon] || <DashboardOutlined />,
           children: child.children && child.children.length > 0 ? transformMenuItems(child.children) : undefined,
         })),
@@ -466,8 +468,11 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
 
   useEffect(() => {
     const fetchSidebarModules = async () => {
+
+
       try {
         const userInfo = localStorage.getItem("CMS_USERINFO");
+
         if (!userInfo) {
           console.error("User info not found in localStorage");
           return;
@@ -487,6 +492,8 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
           },
         });
 
+        localStorage.setItem("Module", JSON.stringify(response?.payload));
+
         if (response?.status !== 1 || !response.payload) {
           console.warn("Invalid response format", response);
           return;
@@ -502,9 +509,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
       }
     };
 
+
     fetchSidebarModules();
   }, []);
- 
+
   return (
     <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={220}>
       <Link to="/">

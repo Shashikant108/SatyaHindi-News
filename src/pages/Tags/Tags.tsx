@@ -18,6 +18,7 @@ interface Tag {
   ID: number;
   name: string;
   nameLng: string;
+  counts: number
 }
 
 export default function Tags() {
@@ -76,11 +77,13 @@ export default function Tags() {
         console.log("🔍 Fetch Tags Response:", response.payload?.data);
 
         if (response.status === 1 && response.payload?.data?.length > 0) {
-          const formattedData = response.payload.data.map((tag: { ID: number; name: string; nameLng: string }) => ({
+          const formattedData = response.payload.data.map((tag: any) => ({
             ID: tag.ID, // ✅ Ensure correct ID mapping
             name: tag.name,
             // nameLng: tag.nameLng,
+            counts: tag.totalCounts
           }));
+          console.log()
 
           setData(formattedData);
           setTotalRecords(response.payload.total || 0); // ✅ Total records set karo
@@ -110,7 +113,8 @@ export default function Tags() {
 
   const handleEdit = (tag: Tag) => {
     console.log("Editing Tag Data:", tag);
-    setEditingTag({ ID: tag.ID, name: tag.name, nameLng: tag.nameLng });
+    setEditingTag({
+      ID: tag.ID, name: tag.name, nameLng: tag.nameLng, counts: tag.counts });
     form.setFieldsValue({
       name: tag.name,
       // nameLng: tag.nameLng,
@@ -132,14 +136,14 @@ export default function Tags() {
       const response = await featuredFetch<ApiResult<any>>({
         input: `tags/${tagId}/delete`, // API Endpoint
         init: {
-          method: "DELETE",
-          headers: {
+
+          method: "DELETE", headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
-        },
-      });
+
+        },      });
 
       if (response && response.status === 1) {
         // ✅ Remove tag from UI
@@ -153,7 +157,7 @@ export default function Tags() {
       console.error("❌ Error deleting tag:", error);
       notification.error({ message: "An error occurred while deleting the tag.", placement: "top" });
     }
-    fetchTags()       
+    fetchTags()
   };
 
 
@@ -235,7 +239,7 @@ export default function Tags() {
 
   const columns: ColumnsType<Tag> = [
     {
-      
+
       title: "S. No",
       dataIndex: "ID",
       key: "ID",
@@ -248,7 +252,7 @@ export default function Tags() {
       title: "Tags",
       dataIndex: "tags",
       key: "tags",
-      width: 200,
+      width: "20%",
       render: (_, record) => (
         <div>
           <div className="text-gray-600">{record.nameLng}</div> {/* Hindi Name */}
@@ -257,17 +261,26 @@ export default function Tags() {
       ),
     },
 
+    // {
+    //   title: "Count",
+    //   dataIndex: "count",
+    //   key: "count",
+    //   width: 100,
+    //   render: (totalCounts) => <span>{totalCounts}</span>,
+    // },
     {
       title: "Count",
-      dataIndex: "count",
-      key: "count",
+      dataIndex: "counts", // ✅ Corrected from "count" to "counts"
+      key: "counts",
       width: 100,
-      render: (newsItem) => <span>{newsItem || null}</span>,
+      align:"center",
+      render: (counts) => <span>{counts}</span>, // ✅ Ensure it references "counts"
     },
     {
       title: "Action",
       key: "action",
       width: 100,
+      align:"center",
       render: (_, record) => {
         const menu = (
           <Menu>

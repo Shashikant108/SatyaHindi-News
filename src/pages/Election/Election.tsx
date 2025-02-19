@@ -63,7 +63,7 @@ export default function Election() {
             <Button type="text" className="font-semibold" onClick={() => openDrawer("Candidate Results", <CandidateResults candidateData={selectedElection} onClose={() => setIsDrawerOpen(false)} />)}>
               Candidate
             </Button>
-            <Button type="text" className="font-semibold" onClick={() => openDrawer("Party Results", <PartyResults partyData={selectedElection} onClose={() => setIsDrawerOpen(false)} />)}>
+            <Button type="text" className="font-semibold" onClick={() => openDrawer("Party Results", <PartyResults onClose={() => setIsDrawerOpen(false)} />)}>
               Party
             </Button>
           </div>

@@ -67,7 +67,7 @@ const Profile = () => {
       >
         <Avatar
           size="large"
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD_qFV8xAq4hSf0Tj_JCR6xRbZJpVBR3PXIQ&s"
+          src="https://static.vecteezy.com/system/resources/thumbnails/053/547/120/small_2x/generic-user-profile-avatar-for-online-platforms-and-social-media-vector.jpg"
           alt="Avatar"
           className="cursor-pointer bg-red-500"
         />

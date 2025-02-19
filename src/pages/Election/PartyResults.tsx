@@ -17,9 +17,9 @@ interface PartyResult {
   Won: number;
 }
 
-export default function PartyResults(partyData: any) {
-
+export default function PartyResults(partyData:any) {
   console.log(partyData)
+
   const [data, setData] = useState<PartyResult[]>([]);
 
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
@@ -36,9 +36,6 @@ export default function PartyResults(partyData: any) {
   const [form] = Form.useForm();
 
   console.log(setTotalRecords, file, imageUrl)
-
-
-
 
 
 
@@ -164,8 +161,6 @@ export default function PartyResults(partyData: any) {
 
   const handleEdit = (partyID: any) => {
     console.log(partyID)
-
-
   }
 
   const handleInputChange = (key: string, field: keyof PartyResult, value: number) => {

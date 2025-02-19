@@ -17,6 +17,7 @@ interface Category {
   EnglishName: string;
   HindiName: string;
   parent: string | null;
+  parentLng: string | null;
   lastModifiedOn: string;
   newsItems: number;
   status: Number;
@@ -237,7 +238,8 @@ export default function ViewCategory() {
           EnglishName: category.name || "N/A",
           HindiName: category.nameLng || "N/A",
           parent: category.parent,
-          lastModifiedOn: category.updatedOn,
+          parentLng: category.parentLng,
+          lastModifiedOn: category.updatedOn === 0 ? category.createdOn : category.updatedOn,
           newsItems: category.newsItems,
           status: category.status,
           image: category.media?.thumbnail || "https://via.placeholder.com/100",
@@ -262,16 +264,8 @@ export default function ViewCategory() {
   const fetchParentCategory = async () => {
     try {
       setLoading(true);
-
-      const query = createQueryString({
-        page,
-        recPerPage: 500,
-        // q: search,
-        orderBy: "asc",
-      });
-
       const response = await featuredFetch<ApiResult<any>>({
-        input: `master-data/list/categories?${query}`,
+        input: `category/list/basic`,
         init: {
           method: "GET",
           headers: {
@@ -282,10 +276,10 @@ export default function ViewCategory() {
         },
       });
 
-      console.log(response, "pareant")
+      // console.log(response, "pareant")
 
       if (response && response.status === 1 && response.payload) {
-        const fetchedParentData = response.payload.data.map((category: any) => ({
+        const fetchedParentData = response.payload.map((category: any) => ({
           parentID: category.ID,
           parentName: category.name,
         }));
@@ -417,12 +411,12 @@ export default function ViewCategory() {
       nameEnglish: category.EnglishName || "",
       parentCategory: category.parent || "",
       description: category.description || "",
-      imageURL: category.image || "",
+      imageURL: category.image || null,
       status: 1
     };
     console.log(updatedFormData, " updatedFormData")
 
-    setPreview(category.image || ""); // For image preview
+    setPreview(category.image || null); // For image preview
     setIsDrawerOpen(true); // Open Drawer
 
     // Fill Form Fields in Ant Design Form
@@ -455,14 +449,14 @@ export default function ViewCategory() {
         name: any;
         nameLng: any;
         parent: any;
-        imageURL: string;
+        imageURL: any;
         description: any;
         status?: number;
       } = {
         name: values.nameEnglish,
         nameLng: values.nameHindi,
         parent: values.parentCategory,
-        imageURL: imageUrl || (editingCategory ? editingCategory.image : ""), // ✅ FIXED
+        imageURL: imageUrl || (editingCategory ? editingCategory.image : null), // ✅ FIXED
         description: values.description || "",
       };
 
@@ -527,8 +521,8 @@ export default function ViewCategory() {
       });
     }
 
-  };
 
+  };
   const handleDelete = async (categoryId: any) => {
     console.log("✅ Deleting category with ID:", categoryId.ID);
 
@@ -590,9 +584,17 @@ export default function ViewCategory() {
         </div>
       ),
     },
-    { title: "Parent", dataIndex: "parent", key: "parent", width: "15%", align: "center" },
+    {
+      title: "Parent", dataIndex: "parent", key: "parent", width: "20%", align: "center",
+      render: (_, record) => (
+        <div>
+          <div className=" font-semibold text-gray-600">{record.parentLng}</div>
+          <div className="  text-gray-600">{record.parent}</div>
+        </div>
+      ),
+    },
 
-    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "15%" },
+    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "15%", align: "center" },
     { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, align: "center", render: (newsItems) => <span>{newsItems} </span> },
 
 
@@ -652,7 +654,6 @@ export default function ViewCategory() {
       },
     },
   ];
-
 
 
   return (

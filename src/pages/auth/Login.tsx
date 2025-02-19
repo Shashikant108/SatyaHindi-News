@@ -195,13 +195,13 @@
 // export default Login;
 
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FiMail } from "react-icons/fi";
-import { Link, useNavigate } from "react-router-dom";
-import { useUserContext } from "../../context/AuthContext"; 
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useUserContext } from "../../context/AuthContext";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { notification } from "antd";
+import { message } from "antd";
 
 
 const Login = () => {
@@ -213,8 +213,31 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);  // Add rememberMe state
 
-  const { login } = useUserContext(); 
+  const { login } = useUserContext();
   const navigate = useNavigate();
+
+  const location = useLocation();
+  const loginMessage = location.state?.message;
+
+  useEffect(() => {
+    if (loginMessage) {
+      // message.warning(loginMessage); // Show warning message
+      message.open({
+        content: loginMessage,
+        type: "warning", // Can be "success", "error", "info", "warning"
+        duration: 3, // Message disappears after 3 seconds
+        style: {
+          color: "#faad14", // Warning color
+          fontWeight: "semibold",
+          fontSize: "18px",
+          textAlign: "center",
+        },
+      });
+
+
+    }
+  }, [loginMessage]);
+
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -257,22 +280,31 @@ const Login = () => {
         },
       });
 
-      if (!result) throw new Error("No response received");
-
-      if (result.status === 1 && result.payload.token) {
-    //    console.log("Remember Me login:", rememberMe);  // Log here to verify rememberMe value
-        login(result.payload.userDetails, result.payload.token, rememberMe);  // Pass rememberMe to login
-
-        navigate("/"); 
-      } else {
-        alert(result.message || "Login failed");
+      // if (!result) throw new Error("No response received");
+    
+      if (result) {
+        if (result.status === 1 && result.payload.token) {
+          //    console.log("Remember Me login:", rememberMe);  // Log here to verify rememberMe value
+          login(result.payload.userDetails, result.payload.token, rememberMe);  // Pass rememberMe to login
+          message.open({
+            type: "success",
+            content: result.message,
+            duration: 3, // Increase duration to 5 seconds                 
+          });
+          navigate("/");
+          
+        } else {
+          message.error(result.message || "Login failed");
+        }
       }
-    } catch (error) {
-      console.error("Login error:", error);
-      notification.error({ 
-        message: "An error occurred while logging in.", 
-        placement: "top",
+    }
+    catch (error: any) {
+      message.open({
+        type: "error",
+        content: error,
+        duration: 3, // Increase duration to 5 seconds                 
       });
+
     } finally {
       setLoading(false);
     }
@@ -357,9 +389,8 @@ const Login = () => {
                 {/* Login Button */}
                 <button
                   onClick={handleLogin}
-                  className={`mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg ${
-                    loading ? "opacity-50 cursor-not-allowed" : "hover:bg-red-700"
-                  } transition-all duration-300 flex items-center justify-center focus:outline-none`}
+                  className={`mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-red-700"
+                    } transition-all duration-300 flex items-center justify-center focus:outline-none`}
                   disabled={loading}
                 >
                   {loading ? "Signing in..." : "Sign in"}

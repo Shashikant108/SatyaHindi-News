@@ -155,6 +155,7 @@ export default function ArticlesAndNews() {
             className="w-full lg:w-1/4 rounded-md   "
             prefix={<SearchOutlined />}
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+            allowClear
           />
 
 

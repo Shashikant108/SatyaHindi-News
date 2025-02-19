@@ -21,7 +21,6 @@ export default function CandidateResults(candidateData: any) {
  
   console.log(candidateData)
 
-  // ]);
 
   const [data, setData] = useState<PartyResult[]>([
     { key: "1", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party A", margin: 10, status: "pending" },

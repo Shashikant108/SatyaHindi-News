@@ -33,7 +33,7 @@ class CustomError extends Error {
 }
 
 const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
-  const { input, init, interceptorCb = () => {}, tokenValidation = true } = props;
+  const { input, init, interceptorCb = () => { }, tokenValidation = true } = props;
 
   const token = localStorage.getItem(CMS_TOKEN);
   const baseUrl = import.meta.env.VITE_BASE_API_URL;
@@ -51,7 +51,7 @@ const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
   interceptorCb && interceptorCb();
 
   try {
-    const response = await fetch(`${baseUrl}/${input}`, {
+    const response: any = await fetch(`${baseUrl}/${input}`, {
       method: init?.method,
       body: init?.body,
       headers: {
@@ -64,7 +64,8 @@ const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
       localStorage.removeItem(CMS_USERINFO);
       localStorage.removeItem(CMS_TOKEN);
       // window.location.href = '/auth/login';
-      return null;
+      return await response.json();
+
     }
 
     const responseData = await response.json();

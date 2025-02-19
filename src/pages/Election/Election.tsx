@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification, Select } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
@@ -11,7 +11,6 @@ import AddElection from "./AddElection";
 import { FaUserEdit } from "react-icons/fa";
 import { FaUsersGear } from "react-icons/fa6";
 import { useQueryState } from "nuqs";
-// import { Link } from "react-router-dom";
 import CandidateResults from "./CandidateResults";
 import PartyResults from "./PartyResults";
 
@@ -37,39 +36,39 @@ export default function Election() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState<JSX.Element | null>(null);
   const [drawerWidth, setDrawerWidth] = useState<string | number>("50%"); // ✅ Drawer width state
+  const [selectedElection, setSelectedElection] = useState<Election | null>(null);
+  const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
 
 
 
-  // const openDrawer = (_title: string, content: JSX.Element, width?: string | number) => {
-  //   setDrawerContent(content);
-  //   setIsDrawerOpen(true);
-  //   setDrawerWidth(width || "50%"); // Default width 50%, but can be overridden
-  // };
+  const openDrawer = (title: string, content: JSX.Element, electionData?: Election) => {
+    if (title === "Edit Election" && electionData) {
+      setSelectedElection(electionData);  // ✅ Store selected election
+    }
+    if (electionData?.ID) {
+      localStorage.setItem("selectedElectionId", electionData.ID.toString());
+    }
 
-
-  const openDrawer = (title: string, content: JSX.Element) => {
     if (title === "Add Election") {
-      // ✅ "Add Election" drawer without sidebar & 60% width
       setDrawerContent(content);
       setDrawerWidth("60%");
     } else {
-      // ✅ Baaki (Edit, Candidate, Party) drawer with sidebar & 83% width
       setDrawerContent(
         <div className="flex h-full">
-          {/* Left Sidebar for Navigation */}
-          <div className="w-1/5 border-r-2 flex pr-6 pt-2 flex-col gap-2 ">
-            <Button type="text" className=" font-semibold " onClick={() => openDrawer("Edit Election", <EditElection electionData={content.props.electionData} onClose={() => setIsDrawerOpen(false)} />)}>
+          {/* Sidebar */}
+          <div className="w-1/5 border-r-2 flex pr-6 pt-2 flex-col gap-2">
+            <Button type="text" className="font-semibold" onClick={() => openDrawer("Edit Election", <EditElection electionData={selectedElection} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />, selectedElection!)}>
               Edit Election
             </Button>
-            <Button type="text" className=" font-semibold" onClick={() => openDrawer("Candidate Results", <CandidateResults candidateData={content.props.electionData} onClose={() => setIsDrawerOpen(false)} />)}>
-              Candidate Results
+            <Button type="text" className="font-semibold" onClick={() => openDrawer("Candidate Results", <CandidateResults candidateData={selectedElection} onClose={() => setIsDrawerOpen(false)} />)}>
+              Candidate
             </Button>
-            <Button type="text" className=" font-semibold" onClick={() => openDrawer("Party Results", <PartyResults partyData={content.props.electionData} onClose={() => setIsDrawerOpen(false)} />)}>
-              Party Results
+            <Button type="text" className="font-semibold" onClick={() => openDrawer("Party Results", <PartyResults onClose={() => setIsDrawerOpen(false)} />)}>
+              Party
             </Button>
           </div>
 
-          {/* Main Drawer Content */}
+          {/* Main Content */}
           <div className="w-full p-4 overflow-auto">
             {content}
           </div>
@@ -80,7 +79,6 @@ export default function Election() {
 
     setIsDrawerOpen(true);
   };
-
 
 
   const fetchElections = async () => {
@@ -112,7 +110,7 @@ export default function Election() {
             StateName: e.state.name,
             StateNameLng: e.state.nameLng,
             ElectionType: e.electionType,
-                 lastModifiedOn: e.timestamps.updatedOn === 0 ? e.timestamps.createdOn : e.timestamps.updatedOn,
+            lastModifiedOn: e.timestamps.updatedOn === 0 ? e.timestamps.createdOn : e.timestamps.updatedOn,
 
             status: e.status,
           }))
@@ -176,6 +174,62 @@ export default function Election() {
   };
 
 
+  const fetchStatus = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `election/status`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchStatusData = response.payload.map((status: any) => ({
+          statusID: status.key,
+          statusName: status.label,
+        }));
+
+        setStatus(fetchStatusData);
+      } else {
+        console.error("Failed to fetch status.");
+      }
+    } catch (error) {
+      console.error("Error fetching status:", error);
+    }
+  };
+
+  // useEffect(() => {
+  //   fetchStatus();
+  // }, []);
+
+  const handleStatusChange = async (electionID: number, newStatus: number) => {
+    try {
+      await featuredFetch({
+        input: `election/${electionID}/update/status`,
+
+        init: {
+          method: "PUT",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify({ status: newStatus }),
+        },
+      });
+
+      // ✅ Update Table Data After Status Change
+      fetchElections(); 
+    } catch (error) {
+      console.error("Error updating status:", error);
+    }
+  };
+
 
 
   const columns: ColumnsType<Election> = [
@@ -211,13 +265,34 @@ export default function Election() {
     },
 
     // { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: 50 },
+
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
       width: 100,
       align: "center",
+      render: (_, record) => (
+
+        <Select
+          value={record.status}
+          className="w-32"
+          onChange={(value) => handleStatusChange(record.ID, Number(value))}
+          onDropdownVisibleChange={(open) => {
+            if (open) {
+              fetchStatus(); // ✅ Jab dropdown open hoga, tabhi call hoga
+            }
+          }}
+        >
+          {status.map((status) => (
+            <Select.Option key={status.statusID} value={status.statusID}>
+              {status.statusName}
+            </Select.Option>
+          ))}
+        </Select>
+      ),
     },
+
     {
       title: "Action",
       key: "action",
@@ -227,23 +302,14 @@ export default function Election() {
         <Dropdown
           overlay={
             <Menu>
-
-              {/* 
-              <Menu.Item key="party-results" icon={<FaUsersGear />}>
-                <Link to={`/webmaster/election/party-results`} state={{ partyData: record }}>Party</Link>
-              </Menu.Item> */}
-
-
-              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => openDrawer("Edit Election", <EditElection electionData={record} onClose={() => setIsDrawerOpen(false)} />)}>
+              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => openDrawer("Edit Election", <EditElection electionData={record} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
                 Edit
               </Menu.Item>
-
-
               <Menu.Item
                 key="candidate-results"
                 icon={<FaUserEdit />}
                 onClick={() =>
-                  openDrawer("Candidate Results", <CandidateResults candidateData={record} onClose={() => setIsDrawerOpen(false)} />, )
+                  openDrawer("Candidate Results", <CandidateResults candidateData={record}  onClose={() => setIsDrawerOpen(false)} />,)
                 }
               >
                 Candidate
@@ -262,17 +328,6 @@ export default function Election() {
 
 
 
-              {/* <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => openDrawer("Edit Election", record, "edit")}>
-                Edit
-              </Menu.Item>
-
-              <Menu.Item key="candidate-results" icon={<FaUserEdit />} onClick={() => openDrawer("Candidate Results", record, "candidate")}>
-                Candidate
-              </Menu.Item>
-
-              <Menu.Item key="party-results" icon={<FaUsersGear />} onClick={() => openDrawer("Party Results", record, "party")}>
-                Party
-              </Menu.Item> */}
 
 
               <Popconfirm
@@ -303,6 +358,9 @@ export default function Election() {
 
       <div className="bg-white p-5 rounded-md shadow-md">
         <div className="flex justify-between items-center mb-4">
+
+
+
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
@@ -310,8 +368,10 @@ export default function Election() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             allowClear
+
           />
-            <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
+
+          <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
             <PlusOutlined /> Add
           </button>
         </div>
@@ -328,12 +388,12 @@ export default function Election() {
           pagination={{
             current: page,
             pageSize: pageSize,
-            total: totalRecords, // ✅ Fix: Use correct total count
+            total: totalRecords,
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Display correct count
             onChange: (newPage, newSize) => {
-              setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+              setData([]);
 
               setPage(newPage);
               setPageSize(newSize || 50);
@@ -344,7 +404,7 @@ export default function Election() {
 
 
         <Drawer placement="right" width={drawerWidth}
-          maskClosable={false} onClose={() => setIsDrawerOpen(false)} open={isDrawerOpen}>
+          maskClosable={false} onClose={() => { setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
           {drawerContent}
         </Drawer>
       </div>

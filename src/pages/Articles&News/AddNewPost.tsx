@@ -112,7 +112,17 @@ export default function AddNewPost() {
                             <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
                         </Form.Item>
 
-                        {/* Title in English */}
+                        <Form.Item
+                            label="Short Title (In Hindi)"
+                            name="titleEnglish"
+                            rules={[{ required: true, message: 'Please enter short title in Hindi' }]}
+                            className='mb-4'
+                            
+                            >
+                            <Input placeholder="Enter title in English..." />
+                        </Form.Item>
+
+                            {/* Title in English */}
                         <Form.Item
                             label="Title (In English)"
                             name="titleEnglish"
@@ -241,9 +251,9 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Photo Credits */}
-                        <Form.Item label="Photo Credits" name="photoCredits">
+                        {/* <Form.Item label="Photo Credits" name="photoCredits">
                             <Input placeholder="Enter photo credits" />
-                        </Form.Item>
+                        </Form.Item> */}
 
                         {/* Photo Caption */}
                         <Form.Item label="Photo Caption" name="photoCaption">

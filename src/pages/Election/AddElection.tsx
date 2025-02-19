@@ -25,7 +25,9 @@ export default function AddElection({ setIsDrawerOpen, fetchElections }: AddElec
 
     // Handle Save button click
     const handleSave = async () => {
+        
         try {
+
             // Validate form fields
             const values = await form.validateFields();
 
@@ -43,7 +45,7 @@ export default function AddElection({ setIsDrawerOpen, fetchElections }: AddElec
             let requestData = {
                 title: values.electionNameEnglish, // Election title in English
                 titleLng: values.electionNameHindi, // Election title in Hindi
-                type: values.electionType,// Type of election (Vidhaan Sabha, Lok Sabha)
+                electionType: values.electionType,// Type of election (Vidhaan Sabha, Lok Sabha)
                 year: values.year, // Year of election
                 totalSeats: values.totalSeats, // Total number of seats
                 majoritySeats: values.majorityMark, // Number of seats required for majority

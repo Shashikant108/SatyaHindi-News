@@ -196,6 +196,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     localStorage.removeItem(CMS_USERINFO);
     localStorage.removeItem(CMS_TOKEN);
     localStorage.removeItem(CMS_TOKEN_EXPIRATION);
+    localStorage.removeItem("Module")
     window.location.href = '/account/login'; // Redirect to login page
   };
 

@@ -57,7 +57,7 @@ const DeleteRequest: React.FC = () => {
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
         },
-      });
+      }); 
       console.log("response", response);
       if (response && response.status === 1) {
         const Listmodule: any = response.payload.data.map((role:any) => ({

@@ -304,8 +304,8 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
 
       if (response && response.status === 1 && response.payload.length > 0) {
         const modulesData: Module[] = response.payload
-          .flatMap((item) => item.modules)
-          .filter((module, index, self) => index === self.findIndex((m) => m.moduleId === module.moduleId));
+          .flatMap((item:any) => item.modules)
+          .filter((module:any, index:any, self:any) => index === self.findIndex((m:any) => m.moduleId === module.moduleId));
 
         const transformedModules = modulesData.map((module) => ({
           key: module.moduleId.toString(),

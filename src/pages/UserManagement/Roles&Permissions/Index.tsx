@@ -70,7 +70,7 @@ const Index: React.FC = () => {
         },
       });
       if (response && response.status === 1) {
-        const ListRole: any = response.payload.data.map((role) => ({
+        const ListRole: any = response.payload.data.map((role:any) => ({
           roleFullName: role.roleFullName,
           roleId: role.roleId,
           createdOn: new Date(role.createdOn * 1000).toLocaleDateString() || '-',

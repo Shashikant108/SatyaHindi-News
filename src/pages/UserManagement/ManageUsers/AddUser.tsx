@@ -73,7 +73,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
         });
 
         if (response && response.status === 1) {
-          const ListRole = response.payload.data.map((role) => ({
+          const ListRole = response.payload.data.map((role:any) => ({
             roleId: role.roleId,
             roleFullName: role.roleFullName,
           }));

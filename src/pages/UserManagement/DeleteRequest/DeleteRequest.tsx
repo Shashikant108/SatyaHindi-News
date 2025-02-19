@@ -60,7 +60,7 @@ const DeleteRequest: React.FC = () => {
       });
       console.log("response", response);
       if (response && response.status === 1) {
-        const Listmodule: any = response.payload.data.map((role) => ({
+        const Listmodule: any = response.payload.data.map((role:any) => ({
           moduleName: role.moduleName,
           moduleId: role.moduleId,
           entryDate:

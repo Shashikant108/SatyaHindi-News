@@ -11,6 +11,7 @@ import {
   Menu,
   Divider,
   Tooltip,
+  Checkbox,
 } from 'antd';
 import {
   SearchOutlined,
@@ -153,6 +154,16 @@ const Page: React.FC = () => {
       dataIndex: 'modified',
       key: 'modified',
     },
+
+    {
+      title: 'is HomePage',
+      dataIndex: 'homepage',
+      key: 'homepage',
+      render: () => (
+        <Checkbox  />
+      ),
+    },
+
     {
       title: 'Status',
       dataIndex: 'status',

@@ -23,10 +23,63 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
 
   const [form] = Form.useForm();
 
+  // useEffect(()=>{
+  //   fetchDetails()
+  // }, [Editdata.userId])
+
+  // const fetchDetails = async () => {
+  //   try {
+  //     const response = await featuredFetch<ApiResult<any> | null>({
+  //       input: `user/details-list?userId==${Editdata.userId}`,
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //         },
+  //       },
+  //     });
+
+  //     console.log("respon12",response)
+
+  //     if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
+  //       const data = response.payload[0]; 
+  //       form.setFieldsValue({
+  //         firstName: data.name?.split(' ')[0] || '', 
+  //         lastName: data.name?.split(' ')[1] || '',  
+  //         firstNameLng: Editdata.fullName?.split(' ')[0] || '',
+  //         lastNameLng: Editdata.fullName?.split(' ')[1] || '',
+  //         email: Editdata.userName || '',
+  //         phone: Editdata.phone || '',
+  //         roleNames: Editdata.roleNames,
+  //         userImage: Editdata.userImage || '',
+  //         status: Editdata.userStatus === 1,
+  //         roleIds: Editdata.roleIds || [],
+  //         role: Editdata.roleIds || []
+  //       });
+  
+  //       // Set the image preview
+  //       setImage(Editdata.userImage || '');
+  //       setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage, crossOrigin: 'anonymous', }]);
+  
+  //       // if (Editdata.role) {
+  //       //   setSelectedRoleIds([Editdata.role]);
+  //       // }
+  //       setSelectedRoleIds(
+  //         Array.isArray(Editdata.roleIds) ? Editdata.roleIds : Editdata.roleIds ? [Editdata.roleIds] : []
+  //       );
+  //     } else {
+  //       console.error("Failed to fetch Roles details or invalid status");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching Roles details:", error);
+  //   }}
+
   // Set initial data in the form based on Editdata
   useEffect(() => {
     if (Editdata) {
-      console.log('Editdata', Editdata); // Check if all required fields exist
+      console.log('Editdata', Editdata); 
       form.setFieldsValue({
         firstName: Editdata.name?.split(' ')[0] || '', 
         lastName: Editdata.name?.split(' ')[1] || '',  
@@ -57,11 +110,19 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
 
   // useEffect(()=>{
   //   fetchPermissions()
-  // },[Editdata.userId])
+  // },[selectedRoleIds])
 
   // const fetchPermissions = async () => {
   //   try {
+  //     // setLoading(true);
+  //     // if (!Array.isArray(roleIdsInput) || roleIdsInput.length === 0) {
+  //     //   setLoading(false);
+  //     //   return;
+  //     // }
+
   //     const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
+  //     // const queryString = roleIdsInput.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
+  //     console.log("queryString",queryString)
   //     const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
   //       input: `user/role/modules?${queryString}`,
   //       init: {
@@ -97,7 +158,7 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
   //       });
   //        console.log("preSelectedPermissions",preSelectedPermissions)
   //       // setSelectedPermissions(preSelectedPermissions);
-  //       // localStorage.setItem("modulePermissions", JSON.stringify(preSelectedPermissions));
+  //       localStorage.setItem("modulePermissions", JSON.stringify(preSelectedPermissions));
   //     }
   //   } catch (error) {
   //     console.error('Error fetching permissions:', error);

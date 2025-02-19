@@ -31,15 +31,37 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
 
   useEffect(() => {
     fetchModules();
-  }, []);
+  }, [editData?.roleId]);
 
-  useEffect(() => {
-    if (editData) {
-      form.setFieldsValue({
-        name: editData.roleFullName,
+  useEffect(()=>{
+    fetchDetails()
+  }, [editData?.roleId])
+
+  const fetchDetails = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any> | null>({
+        input: `role/details-list?roleId=${editData?.roleId}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
       });
-    }
-  }, [editData, form]);
+
+      if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
+        const data = response.payload[0]; 
+        form.setFieldsValue({
+                name: data.roleFullName,
+              });
+      } else {
+        console.error("Failed to fetch Roles details or invalid status");
+      }
+    } catch (error) {
+      console.error("Error fetching Roles details:", error);
+    }}
 
   const processModulePermissions = (modules: ModuleData[]): ModuleData[] => {
     return modules.map(module => {
@@ -69,8 +91,6 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
           },
         },
       });
-
-      console.log("response",response)
 
       if (response?.status === 1) {
         const modules = response.payload || [];
@@ -118,7 +138,6 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
       }
     }catch (error: any) {
               error
-                ?.split(",")
                 .map((e: string) => e.trim())
                 .forEach((err: string) => message.error(err));
                 console.log(error)

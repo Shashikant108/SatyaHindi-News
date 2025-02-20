@@ -1,4 +1,6 @@
 
+
+
 // import { createBrowserRouter, Navigate } from "react-router-dom";
 // import MainLayout from "../layout/MainLayout";
 // import ManageUsers from "../pages/UserManagement/ManageUsers/Index";
@@ -37,8 +39,9 @@
 // };
 
 // const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-//     return isAuthenticated() ? children : <Navigate to="/account/login" />;
+//     return isAuthenticated() ? children : <Navigate to="/account/login" state={{ message: "Please Login First" }}  />;
 // };
+
 
 
 // const router = createBrowserRouter([
@@ -46,7 +49,6 @@
 //         path: "/account/login",
 //         element: <Login />
 //     },
-
 //     {
 //         path: "/account/forgot-password",
 //         element: <ForgotPassword />
@@ -55,39 +57,24 @@
 //         path: "/account/reset-password",
 //         element: <ResetPassword />
 //     },
-
 //     {
-//         path: "*",
-//         element: <NotFoundPages />
-//     },
-//     {
-//         // path: "/",
+//         // Protected Routes
 //         element: (<ProtectedRoute>
 //             <MainLayout />
 //         </ProtectedRoute>),
 //         children: [
-
-
-//             {
-//                 path: "*",
-//                 element: <NotFoundPages />
-//             },
-
 //             {
 //                 path: "/",
 //                 element: <Welcome />,
 //             },
-
 //             {
 //                 path: "dashboard/site-traffic",
 //                 element: <SiteTraffic />,
 //             },
-
 //             {
 //                 path: "dashboard/article-performance",
 //                 element: <ArticlePerformance />,
 //             },
-
 //             {
 //                 path: "dashboard/audience-insights",
 //                 element: <AudienceInsights />,
@@ -104,9 +91,6 @@
 //                 path: "settings/user-management/modules",
 //                 element: <DeleteRequest />,
 //             },
-
-
-
 //             {
 //                 path: "editorial/articles-news",
 //                 element: <ArticlesAndNews />,
@@ -139,12 +123,10 @@
 //                 path: "webmaster/pages",
 //                 element: <Page />,
 //             },
-
 //             {
 //                 path: "webmaster/blocks",
 //                 element: <Block />
 //             },
-
 //             {
 //                 path: "payouts/contributions",
 //                 element: <Contribution />
@@ -157,8 +139,6 @@
 //                 path: "webmaster/election",
 //                 element: <Election />
 //             },
-
-
 //             {
 //                 path: "monetization/membership",
 //                 element: <Membership />
@@ -171,20 +151,22 @@
 //                 path: "settings/logs/news-articles",
 //                 element: <NewAndArticles />
 //             },
-
 //             {
 //                 path: "newsletter/create-newsletter",
 //                 element: <Newsletter />
-
+//             },
+//             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**
+//             {
+//                 path: "*",
+//                 element: <NotFoundPages />
 //             }
-
-
-
 //         ],
-//     },
+//     }
 // ]);
 
 // export default router;
+
+
 
 
 
@@ -229,8 +211,10 @@ const isAuthenticated = () => {
 };
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-    return isAuthenticated() ? children : <Navigate to="/account/login" state={{ message: "Please Login First" }}  />;
+    return isAuthenticated() ? children : <Navigate to="/account/login" state={{ message: "Please Login First" }} />;
 };
+
+
 
 const router = createBrowserRouter([
     {
@@ -248,8 +232,8 @@ const router = createBrowserRouter([
     {
         // Protected Routes
         element: (<ProtectedRoute>
-            <MainLayout />
-        </ProtectedRoute>),
+                    <MainLayout />
+                  </ProtectedRoute>),
         children: [
             {
                 path: "/",

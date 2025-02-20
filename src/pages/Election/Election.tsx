@@ -5,7 +5,7 @@ import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOut
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { createQueryString } from "../../utils/helpers";
+import { checkPermission, createQueryString } from "../../utils/helpers";
 import EditElection from "./EditElection";
 import AddElection from "./AddElection";
 import { FaUserEdit } from "react-icons/fa";
@@ -13,6 +13,7 @@ import { FaUsersGear } from "react-icons/fa6";
 import { useQueryState } from "nuqs";
 import CandidateResults from "./CandidateResults";
 import PartyResults from "./PartyResults";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 interface Election {
   ID: number;
@@ -56,16 +57,19 @@ export default function Election() {
       setDrawerContent(
         <div className="flex h-full">
           {/* Sidebar */}
-          <div className="w-1/5 border-r-2 flex pr-6 pt-2 flex-col gap-2">
-            <Button type="text" className="font-semibold" onClick={() => openDrawer("Edit Election", <EditElection electionData={selectedElection} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />, selectedElection!)}>
-              Edit Election
-            </Button>
-            <Button type="text" className="font-semibold" onClick={() => openDrawer("Candidate Results", <CandidateResults candidateData={selectedElection} onClose={() => setIsDrawerOpen(false)} />)}>
-              Candidate
-            </Button>
-            <Button type="text" className="font-semibold" onClick={() => openDrawer("Party Results", <PartyResults onClose={() => setIsDrawerOpen(false)} />)}>
-              Party
-            </Button>
+          <div className="w-1/5 border-r-2 flex flex-col pr-6 pt-2  gap-2 justify-start  items-start ">
+
+            {checkPermission(1000046, "aEdit") && (
+              <button  className=" pl-3 flex justify-start gap-4 font-semibold w-full  py-1 rounded-md bg-gray-50" onClick={() => openDrawer("Edit Election", <EditElection electionData={selectedElection} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />, selectedElection!)}>
+             <EditOutlined />   Edit Election
+              </button>
+            )}
+            <button  className=" pl-3 flex justify-start gap-4 font-semibold w-full  py-1 rounded-md bg-gray-50" onClick={() => openDrawer("Candidate Results", <CandidateResults candidateData={selectedElection} onClose={() => setIsDrawerOpen(false)} />)}>
+            <FaUserEdit />  Candidate
+            </button>
+            <button  className="flex  pl-3 justify-start gap-4 font-semibold w-full  py-1 rounded-md bg-gray-50" onClick={() => openDrawer("Party Results", <PartyResults partyData = {selectedElection} onClose={() => setIsDrawerOpen(false)} />)}>
+            <FaUsersGear />   Party
+            </button>
           </div>
 
           {/* Main Content */}
@@ -224,7 +228,7 @@ export default function Election() {
       });
 
       // ✅ Update Table Data After Status Change
-      fetchElections(); 
+      fetchElections();
     } catch (error) {
       console.error("Error updating status:", error);
     }
@@ -298,37 +302,39 @@ export default function Election() {
       key: "action",
       align: "center",
       width: 100,
-      render: (_, record) => (
-        <Dropdown
-          overlay={
-            <Menu>
+      render: (_, record) => {
+
+        const canEdit = checkPermission(1000046, "aEdit");
+        const canDelete = checkPermission(1000046, "aDelete");
+
+        const menu = (
+          <Menu>
+            {canEdit && (
+
               <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => openDrawer("Edit Election", <EditElection electionData={record} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
                 Edit
               </Menu.Item>
-              <Menu.Item
-                key="candidate-results"
-                icon={<FaUserEdit />}
-                onClick={() =>
-                  openDrawer("Candidate Results", <CandidateResults candidateData={record}  onClose={() => setIsDrawerOpen(false)} />,)
-                }
-              >
-                Candidate
-              </Menu.Item>
-              <Menu.Item
-                key="party-results"
-                icon={<FaUsersGear />}
-                onClick={() =>
-                  openDrawer("Party Results", <PartyResults partyData={record} onClose={() => setIsDrawerOpen(false)} />)
-                }
-              >
-                Party
-              </Menu.Item>
+            )}
+            <Menu.Item
+              key="candidate-results"
+              icon={<FaUserEdit />}
+              onClick={() =>
+                openDrawer("Candidate Results", <CandidateResults candidateData={record} onClose={() => setIsDrawerOpen(false)} />,)
+              }
+            >
+              Candidate
+            </Menu.Item>
+            <Menu.Item
+              key="party-results"
+              icon={<FaUsersGear />}
+              onClick={() =>
+                openDrawer("Party Results", <PartyResults partyData={record} onClose={() => setIsDrawerOpen(false)} />)
+              }
+            >
+              Party
+            </Menu.Item>
 
-
-
-
-
-
+            {canDelete && (
 
               <Popconfirm
                 title="Are you sure you want to delete this election?"
@@ -342,73 +348,91 @@ export default function Election() {
                   <DeleteOutlined />   Delete
                 </button>
               </Popconfirm>
-            </Menu>
-          }
-          trigger={["click"]}
-        >
-          <Button type="text" className="bg-gray-200" icon={<EllipsisOutlined rotate={90} />} />
-        </Dropdown>
-      ),
+            )}
+          </Menu>
+        )
+        return (
+          <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
+            <Button type="text" className="bg-gray-200" icon={<EllipsisOutlined rotate={90} />} />
+          </Dropdown>
+        );
+      }
     },
   ];
 
   return (
-    <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Election</h1>
+    <>
+      {checkPermission(1000046, "aView") ? (
+        <>
 
-      <div className="bg-white p-5 rounded-md shadow-md">
-        <div className="flex justify-between items-center mb-4">
+          <div className="bg-gray-100">
+            <h1 className="text-lg font-bold mb-4">Election</h1>
+
+            <div className="bg-white p-5 rounded-md shadow-md">
+              <div className="flex justify-between items-center mb-4">
 
 
 
-          <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            allowClear
+                <Input
+                  placeholder="Search here"
+                  className="w-full lg:w-1/4 rounded-md"
+                  prefix={<SearchOutlined />}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  allowClear
 
-          />
+                />
+                {checkPermission(1000046, "aAdd") && (
 
-          <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
-            <PlusOutlined /> Add
-          </button>
+                <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
+                  <PlusOutlined /> Add
+                </button>
+                )}
+
+              </div>
+
+              <Table
+                className="border rounded-md"
+                columns={columns}
+                dataSource={data}
+                loading={{
+                  spinning: loading,
+                  indicator: <Spin indicator={<LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />} />,
+                }}
+                rowKey="ID"
+                pagination={{
+                  current: page,
+                  pageSize: pageSize,
+                  total: totalRecords,
+                  showSizeChanger: true,
+                  pageSizeOptions: ["10", "20", "50", "100"],
+                  showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Display correct count
+                  onChange: (newPage, newSize) => {
+                    setData([]);
+
+                    setPage(newPage);
+                    setPageSize(newSize || 50);
+                  },
+                }}
+                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+              />
+
+
+              <Drawer placement="right" width={drawerWidth}
+                maskClosable={false} onClose={() => { setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
+                {drawerContent}
+              </Drawer>
+            </div>
+          </div>
+
+        </>
+      ) : (
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
         </div>
+      )}
 
-        <Table
-          className="border rounded-md"
-          columns={columns}
-          dataSource={data}
-          loading={{
-            spinning: loading,
-            indicator: <Spin indicator={<LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />} />,
-          }}
-          rowKey="ID"
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Display correct count
-            onChange: (newPage, newSize) => {
-              setData([]);
-
-              setPage(newPage);
-              setPageSize(newSize || 50);
-            },
-          }}
-          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-        />
-
-
-        <Drawer placement="right" width={drawerWidth}
-          maskClosable={false} onClose={() => { setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
-          {drawerContent}
-        </Drawer>
-      </div>
-    </div>
+    </>
   );
 }
 

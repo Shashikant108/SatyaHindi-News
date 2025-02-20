@@ -181,11 +181,12 @@ export default function PartyResults(partyData: any) {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
     },
+    
     {
       title: "Photo",
       dataIndex: "photo",
       key: "photo",
-      render: (record) => <img src={record.Photo} alt="" className="w-10 h-10 rounded-md object-cover" crossOrigin="anonymous" />
+      render: (_, record) => <img src={record?.Photo} alt="" className="w-10 h-10 rounded-md object-cover" crossOrigin="anonymous" />
     },
     {
       title: "Title", dataIndex: "title", key: "title", width: "10%",

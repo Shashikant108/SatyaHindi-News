@@ -959,9 +959,10 @@ import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
-import { createQueryString } from "../../utils/helpers";
+import { checkPermission, createQueryString } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 interface Writer {
     ID: Number;
@@ -1007,16 +1008,16 @@ export default function Writer() {
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-    const [query, setQuery] = useState(""); 
+    const [query, setQuery] = useState("");
     const handleSearch = () => {
-        setSearch(query); 
+        setSearch(query);
     };
 
 
 
     const handleClear = () => {
-        setQuery(""); 
-        setSearch(""); 
+        setQuery("");
+        setSearch("");
     };
 
     // Local state to hold the description
@@ -1032,6 +1033,33 @@ export default function Writer() {
         form.setFieldsValue({ description: value });  // Update the form value
     };
     const [editInfo, setEditInfo] = useState<any>(null); // Store fetched data for editing
+
+
+
+
+    // const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+    // const checkPermission = (
+    //     moduleId: number,
+    //     permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+    // ): boolean => {
+    //     const findModule = (modules: any[]): any | null => {
+    //         for (const mod of modules) {
+    //             if (mod.moduleId === moduleId) {
+    //                 return mod;
+    //             }
+    //             if (mod.children && mod.children.length > 0) {
+    //                 const foundInChildren = findModule(mod.children);
+    //                 if (foundInChildren) {
+    //                     return foundInChildren;
+    //                 }
+    //             }
+    //         }
+    //         return null;
+    //     };
+
+    //     const module = findModule(storedPermissions);
+    //     return module ? module[permissionType] === 1 : false;
+    // };
 
     const steps = [
         { title: "Basic Info", icon: <UserOutlined /> },
@@ -1063,7 +1091,7 @@ export default function Writer() {
                 page,
                 recPerPage: pageSize,
                 q: search,
-                orderBy: "asc",
+                // orderBy: "asc",
             });
 
             const response = await featuredFetch<ApiResult<any>>({
@@ -1366,7 +1394,7 @@ export default function Writer() {
 
     };
 
-   
+
     const handleNext = async () => {
 
         try {
@@ -1601,13 +1629,21 @@ export default function Writer() {
             title: "Action",
             key: "action",
             width: 100,
-            render: (_, record) => (
-                <Dropdown
-                    overlay={
-                        <Menu>
+            render: (_, record) => {
+
+                const canEdit = checkPermission(1000032, "aEdit");
+                const canDelete = checkPermission(1000032, "aDelete");
+
+
+                const menu = (
+                    <Menu>
+
+                        {canEdit && (
                             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
                                 Edit
                             </Menu.Item>
+                        )}
+                        {canDelete && (
 
                             <Popconfirm
                                 title="Are you sure you want to delete this writer?"
@@ -1620,280 +1656,302 @@ export default function Writer() {
                                     <DeleteOutlined />   Delete
                                 </button>
                             </Popconfirm>
+                        )}
+                    </Menu>
+                )
 
 
-                        </Menu>
-                    }
-                    trigger={["click"]}
-                    placement="bottomRight"
-                >
-                    <Button type="text" className="bg-gray-200" icon={<EllipsisOutlined rotate={90} />} />
-                </Dropdown>
-            ),
+
+                return (
+                    <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+                        <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
+                    </Dropdown>
+                );
+            }
         },
     ];
     return (
-        <div className="bg-gray-100 ">
-            <h1 className="text-lg font-bold mb-4">Writers</h1>
-            <div className="bg-white p-5 rounded-md shadow-md">
 
-                {/* Search & Add Button */}
-                <div className="flex justify-between items-center mb-4">
-                    <Input
-                        placeholder="Search here"
-                        className="w-full lg:w-1/4 rounded-md"
-                        prefix={<SearchOutlined />}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                        onPressEnter={handleSearch} 
-                        onClear={handleClear} 
-                        allowClear
-                    />
-                    <button className="btn" onClick={handleAddNew}>
-                        <PlusOutlined />
-                        Add
-                    </button>
-                </div>
+        <>
+            {checkPermission(1000032, "aView") ? (
+                <>
+                    <div className="bg-gray-100 ">
+                        <h1 className="text-lg font-bold mb-4">Writers</h1>
+                        <div className="bg-white p-5 rounded-md shadow-md">
 
-                {/* Writers Table */}
-                <Table
-                    className="border rounded-md"
-                    columns={columns}
-                    dataSource={data}
-                    // loading={loading}
-                    loading={{
-                        spinning: loading,
-                        indicator: <Spin indicator={redLoaderIcon} />,
-                    }}
+                            {/* Search & Add Button */}
+                            <div className="flex justify-between items-center mb-4">
+                                <Input
+                                    placeholder="Search here"
+                                    className="w-full lg:w-1/4 rounded-md"
+                                    prefix={<SearchOutlined />}
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                    onPressEnter={handleSearch}
+                                    onClear={handleClear}
+                                    allowClear
+                                />
+                                {checkPermission(1000032, "aAdd") && (
 
-                    rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
-
-                    pagination={{
-                        current: page,
-                        pageSize: pageSize,
-                        total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
-                        showSizeChanger: true,
-                        pageSizeOptions: ["10", "20", "50", "100"],
-                        showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
-
-                        onChange: (newPage, newSize) => {
-                            setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
-                            setPage(newPage);
-                            setPageSize(newSize);
-                        },
-                    }}
-                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-
-                />
-
-            </div>
-
-            {/* Writer Drawer */}
-            <Drawer width="70%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false}>
-                <div className="flex">
-                    <div className="w-1/4 p-4 border-r">
-
-                        {/* <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
-                            {steps.map((step, index) => (
-                                <Steps.Step key={index} title={step.title} icon={step.icon} />
-                            ))} 
-                        </Steps> */}
-                        <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
-                            {steps.map((step, index) => (
-                                <Steps.Step key={index} title={step.title} icon={step.icon} />
-                            ))}
-                        </Steps>
-
-                    </div>
-
-                    <div className="w-3/4 p-6">
-                        <Form form={form} layout="vertical">
-                            {currentStep === 0 && (
-                                <div className="">
-                                    <div className="flex gap-6">
-                                        {/* Name In Hindi */}
-                                        <div>
-                                            <Form.Item
-                                                label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span> Name (In Hindi) </span>}
-                                            >
-                                                <div className="flex gap-4">
-                                                    <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please enter first name in Hindi" }]} noStyle>
-                                                        <Input placeholder="First name" />
-                                                    </Form.Item>
-                                                    <Form.Item name="lastNameLng" rules={[{ required: true, message: "Please enter last name in Hindi" }]} noStyle>
-                                                        <Input placeholder="Last name" />
-                                                    </Form.Item>
-                                                </div>
-                                            </Form.Item>
-                                        </div>
-
-                                        {/* Name In English */}
-                                        <div>
-                                            <Form.Item
-                                                label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500">*</span> Name (In English) </span>}
-                                            >
-                                                <div className="flex gap-4">
-                                                    <Form.Item name="firstName" rules={[{ required: true, message: "Please enter first name in English" }]} noStyle>
-                                                        <Input placeholder="First name" />
-                                                    </Form.Item>
-                                                    <Form.Item name="lastName" rules={[{ required: true, message: "Please enter last name in English" }]} noStyle>
-                                                        <Input placeholder="Last name" />
-                                                    </Form.Item>
-                                                </div>
-                                            </Form.Item>
-                                        </div>
-                                    </div>
-
-
-                                    <div className="flex gap-6 ">
-                                        <div className=" w-1/2">
-
-                                            <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
-                                                <Input placeholder="Enter here" />
-                                            </Form.Item>
-                                            {/* <Form.Item label="Status" name="status" valuePropName="checked">
-                                                <Switch defaultChecked />
-                                            </Form.Item> */}
-                                        </div>
-
-
-                                        <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
-                                            {/* Hidden File Input */}
-                                            <input
-                                                type="file"
-                                                id="writer-image"
-                                                accept="image/*"
-                                                style={{ display: "none" }}
-                                                onChange={handleFileChange}
-                                                className="relative"
-                                            />
-
-                                            {preview ? (
-                                                // Image Preview with Remove Button
-                                                <div >
-                                                    <img
-
-                                                        src={preview}
-                                                        // alt=""
-                                                        className="h-28 w-full object-cover rounded-md shadow-md"
-                                                        crossOrigin="anonymous"
-                                                    />
-
-                                                    <button onClick={handleImageRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
-                                                        <IoIosClose size={25} />
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                // Upload Prompt
-                                                <label
-                                                    htmlFor="writer-image"
-                                                    className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                                                >
-                                                    <PlusOutlined />
-                                                    <span>Add Image</span>
-                                                </label>
-                                            )}
-                                        </Form.Item>
-
-
-                                    </div>
-
-
-                                    <Form.Item
-                                        label="Description"
-                                        name="description"
-                                        className="w-full h-[200px]"
-                                    >
-                                        <ReactQuill
-                                            theme="snow"
-                                            placeholder="Enter text ..."
-                                            className="h-[130px] w-full"
-                                            value={description}
-                                            onChange={handleDescriptionChange}  // Attach the handler to the onChange event
-                                        />
-                                    </Form.Item>
-                                </div>
-                            )}
-
-                            {currentStep === 1 && (
-                                <div className="grid grid-cols-3 gap-4">
-                                    <Form.Item label="Twitter Handle" name="twitter">
-                                        <Input placeholder="Enter Twitter Handle" />
-                                    </Form.Item>
-                                    <Form.Item label="Facebook Page" name="facebook">
-                                        <Input placeholder="Enter Facebook URL" />
-                                    </Form.Item>
-                                    <Form.Item label="LinkedIn" name="linkedin">
-                                        <Input placeholder="Enter LinkedIn Profile" />
-                                    </Form.Item>
-                                </div>
-                            )}
-
-                            {currentStep === 2 && (
-                                <div className="grid grid-cols-2 gap-4">
-                                    <Form.Item label="Amount" name="amount" >
-                                        <Input placeholder="Enter Amount" />
-                                    </Form.Item>
-                                    <Form.Item label="Unit" name="unit" >
-                                        <Select>
-                                            <Select.Option value={0}>0</Select.Option>
-                                            <Select.Option value={1}>1</Select.Option>
-                                        </Select>
-                                    </Form.Item>
-                                    <Form.Item label="PAN" name="pan" >
-                                        <Input placeholder="Enter PAN" />
-                                    </Form.Item>
-                                    <Form.Item label="TDS (%)" name="tds" >
-                                        <Input placeholder="Enter TDS Percentage" />
-                                    </Form.Item>
-                                </div>
-                            )}
-
-                            {currentStep === 3 && (
-                                <div className="grid grid-cols-3 gap-4">
-                                    <Form.Item label="Branch Name" name="branchName" >
-                                        <Input placeholder="Enter Branch Name" />
-                                    </Form.Item>
-                                    <Form.Item label="Bank Name" name="bankName" >
-                                        <Input placeholder="Enter Bank Name" />
-                                    </Form.Item>
-                                    <Form.Item label="Bank Account Number" name="accountNumber" >
-                                        <Input placeholder="Enter Bank Account Number" />
-                                    </Form.Item>
-                                    <Form.Item label="IFSC Code" name="ifsc" >
-                                        <Input placeholder="Enter IFSC Code" />
-                                    </Form.Item>
-                                    <Form.Item label="Beneficiary Name" name="beneficiaryName" >
-                                        <Input placeholder="Enter Beneficiary Name" />
-                                    </Form.Item>
-                                </div>
-                            )}
-
-                            <div className="flex gap-5 mt-4">
-                                {/* Previous Button (Hamesha Allowed) */}
-                                {currentStep > 0 && (
-                                    <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
-                                        Previous
-                                    </button>
-                                )}
-
-                                {currentStep < steps.length - 1 ? (
-                                    <button className="btn" type="button" onClick={handleNext}>
-                                        Save & Next
-                                    </button>
-                                ) : (
-                                    <button className="btn" type="button" onClick={handleSave}>
-                                        Save
+                                    <button className="btn" onClick={handleAddNew}>
+                                        <PlusOutlined />
+                                        Add
                                     </button>
                                 )}
                             </div>
 
-                        </Form>
-                    </div>
-                </div >
-            </Drawer >
-        </div >
+                            {/* Writers Table */}
+                            <Table
+                                className="border rounded-md"
+                                columns={columns}
+                                dataSource={data}
+                                // loading={loading}
+                                loading={{
+                                    spinning: loading,
+                                    indicator: <Spin indicator={redLoaderIcon} />,
+                                }}
+
+                                rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+
+                                pagination={{
+                                    current: page,
+                                    pageSize: pageSize,
+                                    total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
+                                    showSizeChanger: true,
+                                    pageSizeOptions: ["10", "20", "50", "100"],
+                                    showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+
+                                    onChange: (newPage, newSize) => {
+                                        setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+                                        setPage(newPage);
+                                        setPageSize(newSize);
+                                    },
+                                }}
+                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+
+                            />
+
+                        </div>
+
+                        {/* Writer Drawer */}
+                        <Drawer width="70%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false}>
+                            <div className="flex">
+                                <div className="w-1/4 p-4 border-r">
+
+                                    {/* <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
+                            {steps.map((step, index) => (
+                                <Steps.Step key={index} title={step.title} icon={step.icon} />
+                            ))} 
+                        </Steps> */}
+                                    <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
+                                        {steps.map((step, index) => (
+                                            <Steps.Step key={index} title={step.title} icon={step.icon} />
+                                        ))}
+                                    </Steps>
+
+                                </div>
+
+                                <div className="w-3/4 p-6">
+                                    <Form form={form} layout="vertical">
+                                        {currentStep === 0 && (
+                                            <div className="">
+                                                <div className="flex gap-6">
+                                                    {/* Name In Hindi */}
+                                                    <div>
+                                                        <Form.Item
+                                                            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span> Name (In Hindi) </span>}
+                                                        >
+                                                            <div className="flex gap-4">
+                                                                <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please enter first name in Hindi" }]} noStyle>
+                                                                    <Input placeholder="First name" />
+                                                                </Form.Item>
+                                                                <Form.Item name="lastNameLng" rules={[{ required: true, message: "Please enter last name in Hindi" }]} noStyle>
+                                                                    <Input placeholder="Last name" />
+                                                                </Form.Item>
+                                                            </div>
+                                                        </Form.Item>
+                                                    </div>
+
+                                                    {/* Name In English */}
+                                                    <div>
+                                                        <Form.Item
+                                                            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500">*</span> Name (In English) </span>}
+                                                        >
+                                                            <div className="flex gap-4">
+                                                                <Form.Item name="firstName" rules={[{ required: true, message: "Please enter first name in English" }]} noStyle>
+                                                                    <Input placeholder="First name" />
+                                                                </Form.Item>
+                                                                <Form.Item name="lastName" rules={[{ required: true, message: "Please enter last name in English" }]} noStyle>
+                                                                    <Input placeholder="Last name" />
+                                                                </Form.Item>
+                                                            </div>
+                                                        </Form.Item>
+                                                    </div>
+                                                </div>
+
+
+                                                <div className="flex gap-6 ">
+                                                    <div className=" w-1/2">
+
+                                                        <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
+                                                            <Input placeholder="Enter here" />
+                                                        </Form.Item>
+                                                        {/* <Form.Item label="Status" name="status" valuePropName="checked">
+                                                <Switch defaultChecked />
+                                            </Form.Item> */}
+                                                    </div>
+
+
+                                                    <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
+                                                        {/* Hidden File Input */}
+                                                        <input
+                                                            type="file"
+                                                            id="writer-image"
+                                                            accept="image/*"
+                                                            style={{ display: "none" }}
+                                                            onChange={handleFileChange}
+                                                            className="relative"
+                                                        />
+
+                                                        {preview ? (
+                                                            // Image Preview with Remove Button
+                                                            <div >
+                                                                <img
+
+                                                                    src={preview}
+                                                                    // alt=""
+                                                                    className="h-28 w-full object-cover rounded-md shadow-md"
+                                                                    crossOrigin="anonymous"
+                                                                />
+
+                                                                <button onClick={handleImageRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
+                                                                    <IoIosClose size={25} />
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            // Upload Prompt
+                                                            <label
+                                                                htmlFor="writer-image"
+                                                                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                                                            >
+                                                                <PlusOutlined />
+                                                                <span>Add Image</span>
+                                                            </label>
+                                                        )}
+                                                    </Form.Item>
+
+
+                                                </div>
+
+
+                                                <Form.Item
+                                                    label="Description"
+                                                    name="description"
+                                                    className="w-full h-[200px]"
+                                                >
+                                                    <ReactQuill
+                                                        theme="snow"
+                                                        placeholder="Enter text ..."
+                                                        className="h-[130px] w-full"
+                                                        value={description}
+                                                        onChange={handleDescriptionChange}  // Attach the handler to the onChange event
+                                                    />
+                                                </Form.Item>
+                                            </div>
+                                        )}
+
+                                        {currentStep === 1 && (
+                                            <div className="grid grid-cols-3 gap-4">
+                                                <Form.Item label="Twitter Handle" name="twitter">
+                                                    <Input placeholder="Enter Twitter Handle" />
+                                                </Form.Item>
+                                                <Form.Item label="Facebook Page" name="facebook">
+                                                    <Input placeholder="Enter Facebook URL" />
+                                                </Form.Item>
+                                                <Form.Item label="LinkedIn" name="linkedin">
+                                                    <Input placeholder="Enter LinkedIn Profile" />
+                                                </Form.Item>
+                                            </div>
+                                        )}
+
+                                        {currentStep === 2 && (
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <Form.Item label="Amount" name="amount" >
+                                                    <Input placeholder="Enter Amount" />
+                                                </Form.Item>
+                                                <Form.Item label="Unit" name="unit" >
+                                                    <Select>
+                                                        <Select.Option value={0}>0</Select.Option>
+                                                        <Select.Option value={1}>1</Select.Option>
+                                                    </Select>
+                                                </Form.Item>
+                                                <Form.Item label="PAN" name="pan" >
+                                                    <Input placeholder="Enter PAN" />
+                                                </Form.Item>
+                                                <Form.Item label="TDS (%)" name="tds" >
+                                                    <Input placeholder="Enter TDS Percentage" />
+                                                </Form.Item>
+                                            </div>
+                                        )}
+
+                                        {currentStep === 3 && (
+                                            <div className="grid grid-cols-3 gap-4">
+                                                <Form.Item label="Branch Name" name="branchName" >
+                                                    <Input placeholder="Enter Branch Name" />
+                                                </Form.Item>
+                                                <Form.Item label="Bank Name" name="bankName" >
+                                                    <Input placeholder="Enter Bank Name" />
+                                                </Form.Item>
+                                                <Form.Item label="Bank Account Number" name="accountNumber" >
+                                                    <Input placeholder="Enter Bank Account Number" />
+                                                </Form.Item>
+                                                <Form.Item label="IFSC Code" name="ifsc" >
+                                                    <Input placeholder="Enter IFSC Code" />
+                                                </Form.Item>
+                                                <Form.Item label="Beneficiary Name" name="beneficiaryName" >
+                                                    <Input placeholder="Enter Beneficiary Name" />
+                                                </Form.Item>
+                                            </div>
+                                        )}
+
+                                        <div className="flex gap-5 mt-4">
+                                            {/* Previous Button (Hamesha Allowed) */}
+                                            {currentStep > 0 && (
+                                                <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
+                                                    Previous
+                                                </button>
+                                            )}
+
+                                            {currentStep < steps.length - 1 ? (
+                                                <button className="btn" type="button" onClick={handleNext}>
+                                                    Save & Next
+                                                </button>
+                                            ) : (
+                                                <button className="btn" type="button" onClick={handleSave}>
+                                                    Save
+                                                </button>
+                                            )}
+                                        </div>
+
+                                    </Form>
+                                </div>
+                            </div >
+                        </Drawer >
+                    </div >
+
+                </>
+
+            ) : (
+                <div className="h-full flex justify-center items-center">
+                    <Permissiondenied />
+                </div>
+            )}
+
+        </>
+
+
+
     );
 }
 

@@ -235,7 +235,7 @@ export default function Election() {
   const columns: ColumnsType<Election> = [
     {
       title: "S. No",
-      dataIndex: "ID", key: "ID", width: 50,
+      dataIndex: "ID", key: "ID", width: "7%",
       render: (_: any, __: Election, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },

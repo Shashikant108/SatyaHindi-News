@@ -1,4 +1,5 @@
 
+
 // import { useEffect, useState } from "react";
 // import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, message, Popconfirm, Spin, } from "antd";
 // import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
@@ -47,6 +48,7 @@
 //     const [form] = Form.useForm();
 //     const [currentStep, setCurrentStep] = useState(0);
 //     const [preview, setPreview] = useState<string | null>(null);
+//     const [savedSteps, setSavedSteps] = useState(new Set()); // Track saved steps
 
 
 //     // pagination url m dikhane ke liya
@@ -58,7 +60,7 @@
 //         setSearch(query); // ✅ Enter press pe query update karega
 //     };
 
-     
+
 
 //     const handleClear = () => {
 //         setQuery(""); // ✅ Input clear karega
@@ -130,7 +132,7 @@
 //                     ID: writer.ID.toString(),
 //                     EnglishName: `${writer.personalDetails.firstName} ${writer.personalDetails.lastName}`,
 //                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
-//                     picture: writer.personalDetails.picture || "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg",
+//                     picture: writer.personalDetails.picture || "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png",
 //                     description: writer.profileDetails.about,
 //                     newsItems: writer.profileDetails.newsItems,
 //                     status: writer.profileDetails.status,
@@ -162,7 +164,8 @@
 //         form.resetFields();
 //         setPreview("")
 //         setImageUrl("")
-
+//         setCurrentStep(0);
+//         setSavedSteps(new Set());
 //     };
 
 
@@ -240,8 +243,8 @@
 //                 lastName: values.lastName || editInfo?.personalDetails?.lastName || "",
 //                 firstNameLng: values.firstNameLng || editInfo?.personalDetails?.firstNameLng || "",
 //                 lastNameLng: values.lastNameLng || editInfo?.personalDetails?.lastNameLng || "",
-//                 email: values.email || editInfo?.personalDetails?.email || "",
-//                 picture: imageUrl || "",
+//                 email: values.email || editInfo?.personalDetails?.email ,
+//                 picture: imageUrl || null,
 //             },
 //             profileDetails: {
 //                 about: values.description || editInfo?.profileDetails?.about || "",
@@ -258,18 +261,18 @@
 //             financialDetails: {
 //                 ...formData.financialDetails, // Keep existing financial data intact
 //                 unit: typeof values.unit === "number" ? values.unit : Number(values.unit) || editInfo?.financialDetails?.unit || 0,
-//                 amount: values.amount || editInfo?.financialDetails?.amount || "",
-//                 PAN: values.pan || editInfo?.financialDetails?.PAN || "",
-//                 tds: values.tds || editInfo?.financialDetails?.tds || "",
+//                 amount: values.amount || editInfo?.financialDetails?.amount || 0 ,
+//                 PAN: values.pan || editInfo?.financialDetails?.PAN || null,
+//                 tds: values.tds || editInfo?.financialDetails?.tds || 0,
 //             },
 //         }),
 //         ...(currentStep === 3 && {
 //             bankDetails: {
-//                 IFSC: values.ifsc || editInfo?.bankDetails?.IFSC || "",
-//                 bankName: values.bankName || editInfo?.bankDetails?.bankName || "",
-//                 branchName: values.branchName || editInfo?.bankDetails?.branchName || "",
-//                 accountNumber: values.accountNumber || editInfo?.bankDetails?.accountNumber || "",
-//                 beneficiary: values.beneficiaryName || editInfo?.bankDetails?.beneficiary || "",
+//                 IFSC: values.ifsc || editInfo?.bankDetails?.IFSC || null,
+//                 bankName: values.bankName || editInfo?.bankDetails?.bankName || null,
+//                 branchName: values.branchName || editInfo?.bankDetails?.branchName || null,
+//                 accountNumber: values.accountNumber || editInfo?.bankDetails?.accountNumber || null,
+//                 beneficiary: values.beneficiaryName || editInfo?.bankDetails?.beneficiary || null,
 //             },
 //         }),
 //     });
@@ -394,13 +397,7 @@
 //                 // Log the error response for debugging
 //                 message.error(response?.message || "Unknown error.");
 //             }
-//         // } catch (error: any) {
-//         //     error
-//         //         .map((e: string) => e.trim())
-//         //         .forEach((err: string) => message.error(err));
-//         //     console.error('Error:', error);
 
-//         // }
 //         }
 //         catch (error: any) {
 //             error
@@ -412,25 +409,59 @@
 //                         duration: 5, // Increase duration to 5 seconds                 
 //                     });
 //                 });
-        
+
 //             console.error("Error:", error);
 //         }
-        
+
 //     };
 
 //     const handleNext = async () => {
+
 //         try {
 //             const values = await form.validateFields();
 //             setFormData((prevData) => ({
 //                 ...prevData,
 //                 ...getStepData(values),
 //             }));
+
+//             // Step ko save kar do taaki future me access ho sake
+//             setSavedSteps((prev) => new Set([...prev, currentStep]));
+
 //             setCurrentStep((prev) => prev + 1);
 //         } catch (error) {
 //             console.error("Validation failed:", error);
 //         }
 //     };
 
+
+
+//     const handleStepChange = async (step: any) => {
+//         try {
+//             // Pehle current step ka data validate aur save karein
+//             const values = await form.validateFields();
+//             setFormData((prevData) => ({
+//                 ...prevData,
+//                 ...getStepData(values),
+//             }));
+
+//             // ✅ Edit mode me saare steps unlock hone chahiye
+//             if (editInfo) {
+//                 const totalSteps = 5; // Total steps set karein
+//                 setSavedSteps(new Set([...Array(totalSteps).keys()])); // Unlock all steps
+//             } else {
+//                 // ✅ Normal mode: Jo steps user ne complete kiye hain sirf wahi access ho
+//                 setSavedSteps((prev) => new Set([...prev, currentStep]));
+//             }
+
+//             // ✅ Agar step unlocked hai ya previous step hai toh allow karein
+//             if (savedSteps.has(step) || step < currentStep) {
+//                 setCurrentStep(step);
+//             }
+//         } catch (error) {
+//             console.error("Validation failed:", error);
+//             message.error("Please complete the information before moving forward.");
+//         }
+//     };
 
 //     const handleDelete = async (writerId: any) => {
 //         // Delete writer using the writerId
@@ -470,14 +501,15 @@
 //     };
 
 
+
+
 //     const handleEdit = async (writerId: any) => {
-//         // Fetch writer details using the ID
 //         console.log("✅ Editing writer with ID:", writerId);
 //         try {
 //             const token = localStorage.getItem("CMS_TOKEN");
 
 //             const response = await featuredFetch<ApiResult<any>>({
-//                 input: `writer/${writerId.ID}/details`, // Fetch by ID
+//                 input: `writer/${writerId.ID}/details`,
 //                 init: {
 //                     method: "GET",
 //                     headers: {
@@ -490,12 +522,11 @@
 
 //             if (response && response.status === 1) {
 //                 console.log("✅ Fetched Writer Data:", response.payload);
-//                 setEditInfo(response.payload); // Store fetched data into the state
-//                 setCurrentStep(0); // Reset to the first step
+//                 setEditInfo(response.payload); 
+//                 setCurrentStep(0); // Start from first step
 //                 setImageUrl(response.payload.personalDetails.picture);
 
 //                 form.setFieldsValue({
-//                     // Pre-fill the form with the writer's data
 //                     firstName: response.payload.personalDetails.firstName,
 //                     lastName: response.payload.personalDetails.lastName,
 //                     firstNameLng: response.payload.personalDetails.firstNameLng,
@@ -518,10 +549,14 @@
 //                     beneficiaryName: response.payload.bankDetails.beneficiary,
 //                 });
 
-//                 // console.log(response.payload.personalDetails.picture,"egdiuehdsnioluej123456789")
-
 //                 setPreview(response.payload.personalDetails.picture);
-//                 setIsDrawerOpen(true); // Open the drawer for editing
+//                 setIsDrawerOpen(true); 
+
+//                 // ✅ Unlock all steps
+//                 const totalSteps = 5; // Yahan apne total steps ka number daaliye
+//                 const allSteps = new Set([...Array(totalSteps).keys()]);
+//                 setSavedSteps(allSteps); 
+
 //             } else {
 //                 message.error("Failed to fetch writer data.");
 //             }
@@ -540,16 +575,14 @@
 //         form.resetFields(); // Reset the form fields
 //         setIsDrawerOpen(true); // Open the drawer
 //         setCurrentStep(0); // Reset step to start from first step
-
 //     };
-
-
+// 6
 //     const columns: ColumnsType<Writer> = [
 //         {
 //             title: "S. No",
 //             dataIndex: "serial",
 //             key: "serial",
-//             width: "10%",
+//             width: "7%",
 //             render: (_: any, __: Writer, index: number) => {
 //                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
 //             },
@@ -576,7 +609,7 @@
 //                             loading="lazy"
 //                             onError={(e) => {
 //                                 console.error("Image failed to load:", imageUrl);
-//                                 e.currentTarget.src = "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"; // Fallback image
+//                                 e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
 //                             }}
 //                         />
 //                         <div>
@@ -588,13 +621,7 @@
 //             },
 
 //         },
-//         { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: "20%", align: "center" },
-//         // {
-//         //     title: "Status", dataIndex: "status", key: "status", width: "20%", render: (status, record) => (
-//         //         <Switch checked={status === "Active"} onChange={() => handleStatusChange(record.ID)} />
-//         //     ),
-//         // },
-
+//     { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: "20%", align: "center" },
 
 
 //         {
@@ -715,11 +742,16 @@
 //                 <div className="flex">
 //                     <div className="w-1/4 p-4 border-r">
 
-//                         <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
+//                         {/* <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
 //                             {steps.map((step, index) => (
 //                                 <Steps.Step key={index} title={step.title} icon={step.icon} />
 //                             ))} 
-//                         </Steps>
+//                         </Steps> */}
+//                         <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
+//                 {steps.map((step, index) => (
+//                     <Steps.Step key={index} title={step.title} icon={step.icon} />
+//                 ))}
+//             </Steps>
 
 //                     </div>
 
@@ -768,9 +800,9 @@
 //                                             <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
 //                                                 <Input placeholder="Enter here" />
 //                                             </Form.Item>
-//                                             <Form.Item label="Status" name="status" valuePropName="checked">
+//                                             {/* <Form.Item label="Status" name="status" valuePropName="checked">
 //                                                 <Switch defaultChecked />
-//                                             </Form.Item>
+//                                             </Form.Item> */}
 //                                         </div>
 
 
@@ -894,7 +926,6 @@
 //                                     </button>
 //                                 )}
 
-//                                 {/* Next Button (Always Enabled, Validation ke through control hoga) */}
 //                                 {currentStep < steps.length - 1 ? (
 //                                     <button className="btn" type="button" onClick={handleNext}>
 //                                        Save & Next
@@ -913,6 +944,9 @@
 //         </div >
 //     );
 // }
+
+
+
 
 
 
@@ -978,7 +1012,7 @@ export default function Writer() {
         setSearch(query); // ✅ Enter press pe query update karega
     };
 
-     
+
 
     const handleClear = () => {
         setQuery(""); // ✅ Input clear karega
@@ -998,7 +1032,6 @@ export default function Writer() {
         form.setFieldsValue({ description: value });  // Update the form value
     };
     const [editInfo, setEditInfo] = useState<any>(null); // Store fetched data for editing
-
 
     const steps = [
         { title: "Basic Info", icon: <UserOutlined /> },
@@ -1161,7 +1194,7 @@ export default function Writer() {
                 lastName: values.lastName || editInfo?.personalDetails?.lastName || "",
                 firstNameLng: values.firstNameLng || editInfo?.personalDetails?.firstNameLng || "",
                 lastNameLng: values.lastNameLng || editInfo?.personalDetails?.lastNameLng || "",
-                email: values.email || editInfo?.personalDetails?.email || "",
+                email: values.email || editInfo?.personalDetails?.email,
                 picture: imageUrl || null,
             },
             profileDetails: {
@@ -1179,18 +1212,18 @@ export default function Writer() {
             financialDetails: {
                 ...formData.financialDetails, // Keep existing financial data intact
                 unit: typeof values.unit === "number" ? values.unit : Number(values.unit) || editInfo?.financialDetails?.unit || 0,
-                amount: values.amount || editInfo?.financialDetails?.amount || "",
-                PAN: values.pan || editInfo?.financialDetails?.PAN || "",
-                tds: values.tds || editInfo?.financialDetails?.tds || "",
+                amount: values.amount || editInfo?.financialDetails?.amount || 0,
+                PAN: values.pan || editInfo?.financialDetails?.PAN || null,
+                tds: values.tds || editInfo?.financialDetails?.tds || 0,
             },
         }),
         ...(currentStep === 3 && {
             bankDetails: {
-                IFSC: values.ifsc || editInfo?.bankDetails?.IFSC || "",
-                bankName: values.bankName || editInfo?.bankDetails?.bankName || "",
-                branchName: values.branchName || editInfo?.bankDetails?.branchName || "",
-                accountNumber: values.accountNumber || editInfo?.bankDetails?.accountNumber || "",
-                beneficiary: values.beneficiaryName || editInfo?.bankDetails?.beneficiary || "",
+                IFSC: values.ifsc || editInfo?.bankDetails?.IFSC || null,
+                bankName: values.bankName || editInfo?.bankDetails?.bankName || null,
+                branchName: values.branchName || editInfo?.bankDetails?.branchName || null,
+                accountNumber: values.accountNumber || editInfo?.bankDetails?.accountNumber || null,
+                beneficiary: values.beneficiaryName || editInfo?.bankDetails?.beneficiary || null,
             },
         }),
     });
@@ -1305,11 +1338,11 @@ export default function Writer() {
             // Handle the response from the API
             if (response && response.status === 1) {
                 // If the response is successful, refresh the writers list and close the form
-                message.success(`Writer ${method === "PUT" ? "updated" : "added"} successfully.`);
+                message.success(response.message);
                 fetchWriters(); // Refresh the list after saving
                 setPreview("")
 
-                handleDrawerClose(); // Close the form on success
+                // handleDrawerClose(); // Close the form on success
                 setEditInfo(null); // Clear edit info after saving
             } else {
                 // Log the error response for debugging
@@ -1327,20 +1360,24 @@ export default function Writer() {
                         duration: 5, // Increase duration to 5 seconds                 
                     });
                 });
-        
+
             console.error("Error:", error);
         }
-        
+
     };
 
+   
     const handleNext = async () => {
-        
+
         try {
             const values = await form.validateFields();
             setFormData((prevData) => ({
                 ...prevData,
                 ...getStepData(values),
             }));
+
+            // await handleSave();
+
 
             // Step ko save kar do taaki future me access ho sake
             setSavedSteps((prev) => new Set([...prev, currentStep]));
@@ -1351,7 +1388,7 @@ export default function Writer() {
         }
     };
 
-    
+
 
     const handleStepChange = async (step: any) => {
         try {
@@ -1361,7 +1398,7 @@ export default function Writer() {
                 ...prevData,
                 ...getStepData(values),
             }));
-    
+
             // ✅ Edit mode me saare steps unlock hone chahiye
             if (editInfo) {
                 const totalSteps = 5; // Total steps set karein
@@ -1370,17 +1407,17 @@ export default function Writer() {
                 // ✅ Normal mode: Jo steps user ne complete kiye hain sirf wahi access ho
                 setSavedSteps((prev) => new Set([...prev, currentStep]));
             }
-    
+
             // ✅ Agar step unlocked hai ya previous step hai toh allow karein
             if (savedSteps.has(step) || step < currentStep) {
                 setCurrentStep(step);
             }
         } catch (error) {
             console.error("Validation failed:", error);
-            message.error("Please complete the current step before moving forward.");
+            message.error("Please complete the information before moving forward.");
         }
     };
-    
+
     const handleDelete = async (writerId: any) => {
         // Delete writer using the writerId
         console.log("✅ Deleting writer with ID:", writerId.ID);
@@ -1419,77 +1456,13 @@ export default function Writer() {
     };
 
 
-    // const handleEdit = async (writerId: any) => {
-    //     // Fetch writer details using the ID
-    //     console.log("✅ Editing writer with ID:", writerId);
-    //     try {
-    //         const token = localStorage.getItem("CMS_TOKEN");
-
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: `writer/${writerId.ID}/details`, // Fetch by ID
-    //             init: {
-    //                 method: "GET",
-    //                 headers: {
-    //                     "Content-Type": "application/json",
-    //                     Authorization: `Bearer ${token}`,
-    //                     source: "web-admin",
-    //                 },
-    //             },
-    //         });
-
-    //         if (response && response.status === 1) {
-    //             console.log("✅ Fetched Writer Data:", response.payload);
-    //             setEditInfo(response.payload); // Store fetched data into the state
-    //             setCurrentStep(0); // Reset to the first step
-    //             setImageUrl(response.payload.personalDetails.picture);
-
-    //             form.setFieldsValue({
-    //                 // Pre-fill the form with the writer's data
-    //                 firstName: response.payload.personalDetails.firstName,
-    //                 lastName: response.payload.personalDetails.lastName,
-    //                 firstNameLng: response.payload.personalDetails.firstNameLng,
-    //                 lastNameLng: response.payload.personalDetails.lastNameLng,
-    //                 email: response.payload.personalDetails.email,
-    //                 picture: response.payload.personalDetails.picture,
-    //                 description: response.payload.profileDetails.about,
-    //                 status: response.payload.profileDetails.status,
-    //                 twitter: response.payload.socialMedia.twitter,
-    //                 facebook: response.payload.socialMedia.facebook,
-    //                 linkedin: response.payload.socialMedia.linkedin,
-    //                 unit: response.payload.financialDetails.unit,
-    //                 amount: response.payload.financialDetails.amount,
-    //                 pan: response.payload.financialDetails.PAN,
-    //                 tds: response.payload.financialDetails.TDS,
-    //                 ifsc: response.payload.bankDetails.IFSC,
-    //                 bankName: response.payload.bankDetails.bankName,
-    //                 branchName: response.payload.bankDetails.branchName,
-    //                 accountNumber: response.payload.bankDetails.accountNumber,
-    //                 beneficiaryName: response.payload.bankDetails.beneficiary,
-    //             });
-
-    //             // console.log(response.payload.personalDetails.picture,"egdiuehdsnioluej123456789")
-
-    //             setPreview(response.payload.personalDetails.picture);
-    //             setIsDrawerOpen(true); // Open the drawer for editing
-    //         } else {
-    //             message.error("Failed to fetch writer data.");
-    //         }
-    //     } catch (error: any) {
-    //         error
-    //             ?.split(",")
-    //             .map((e: string) => e.trim())
-    //             .forEach((err: string) => message.error(err));
-    //         console.error('Error:', error);
-    //     }
-    // };
-
 
 
     const handleEdit = async (writerId: any) => {
         console.log("✅ Editing writer with ID:", writerId);
         try {
             const token = localStorage.getItem("CMS_TOKEN");
-    
+
             const response = await featuredFetch<ApiResult<any>>({
                 input: `writer/${writerId.ID}/details`,
                 init: {
@@ -1501,13 +1474,13 @@ export default function Writer() {
                     },
                 },
             });
-    
+
             if (response && response.status === 1) {
                 console.log("✅ Fetched Writer Data:", response.payload);
-                setEditInfo(response.payload); 
+                setEditInfo(response.payload);
                 setCurrentStep(0); // Start from first step
                 setImageUrl(response.payload.personalDetails.picture);
-    
+
                 form.setFieldsValue({
                     firstName: response.payload.personalDetails.firstName,
                     lastName: response.payload.personalDetails.lastName,
@@ -1530,15 +1503,15 @@ export default function Writer() {
                     accountNumber: response.payload.bankDetails.accountNumber,
                     beneficiaryName: response.payload.bankDetails.beneficiary,
                 });
-    
+
                 setPreview(response.payload.personalDetails.picture);
-                setIsDrawerOpen(true); 
-    
+                setIsDrawerOpen(true);
+
                 // ✅ Unlock all steps
                 const totalSteps = 5; // Yahan apne total steps ka number daaliye
                 const allSteps = new Set([...Array(totalSteps).keys()]);
-                setSavedSteps(allSteps); 
-    
+                setSavedSteps(allSteps);
+
             } else {
                 message.error("Failed to fetch writer data.");
             }
@@ -1550,7 +1523,7 @@ export default function Writer() {
             console.error('Error:', error);
         }
     };
-    
+
     const handleAddNew = () => {
         setEditInfo(null); // Reset the editing writer to null (creating a new one)
         setPreview("");
@@ -1558,13 +1531,13 @@ export default function Writer() {
         setIsDrawerOpen(true); // Open the drawer
         setCurrentStep(0); // Reset step to start from first step
     };
-6
+    6
     const columns: ColumnsType<Writer> = [
         {
             title: "S. No",
             dataIndex: "serial",
             key: "serial",
-            width: "10%",
+            width: "7%",
             render: (_: any, __: Writer, index: number) => {
                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
             },
@@ -1603,8 +1576,8 @@ export default function Writer() {
             },
 
         },
-    { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: "20%", align: "center" },
-        
+        { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: "20%", align: "center" },
+
 
         {
             title: <span className='font-semibold text-grey-500'>Status</span>,
@@ -1635,9 +1608,6 @@ export default function Writer() {
                             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
                                 Edit
                             </Menu.Item>
-                            {/* <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() => handleDelete(record)}>
-                                Delete
-                            </Menu.Item> */}
 
                             <Popconfirm
                                 title="Are you sure you want to delete this writer?"
@@ -1730,10 +1700,10 @@ export default function Writer() {
                             ))} 
                         </Steps> */}
                         <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
-                {steps.map((step, index) => (
-                    <Steps.Step key={index} title={step.title} icon={step.icon} />
-                ))}
-            </Steps>
+                            {steps.map((step, index) => (
+                                <Steps.Step key={index} title={step.title} icon={step.icon} />
+                            ))}
+                        </Steps>
 
                     </div>
 
@@ -1782,9 +1752,9 @@ export default function Writer() {
                                             <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
                                                 <Input placeholder="Enter here" />
                                             </Form.Item>
-                                            <Form.Item label="Status" name="status" valuePropName="checked">
+                                            {/* <Form.Item label="Status" name="status" valuePropName="checked">
                                                 <Switch defaultChecked />
-                                            </Form.Item>
+                                            </Form.Item> */}
                                         </div>
 
 
@@ -1908,10 +1878,9 @@ export default function Writer() {
                                     </button>
                                 )}
 
-                                {/* Next Button (Always Enabled, Validation ke through control hoga) */}
                                 {currentStep < steps.length - 1 ? (
                                     <button className="btn" type="button" onClick={handleNext}>
-                                       Save & Next
+                                        Save & Next
                                     </button>
                                 ) : (
                                     <button className="btn" type="button" onClick={handleSave}>

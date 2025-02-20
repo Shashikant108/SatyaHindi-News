@@ -53,7 +53,6 @@ export default function ViewCategory() {
   const [form] = Form.useForm(); // Ant Design form hook
 
 
-
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
     setEditingCategory(null);
@@ -101,22 +100,22 @@ export default function ViewCategory() {
         },
       });
 
-      console.log("🔍 API Response:", response);
+      // console.log("🔍 API Response:", response);
 
       if (response?.status === 1 && response?.payload) {
         const seoData = response.payload;
 
         form.setFieldsValue({
-          url: seoData.url !== null ? seoData.url : "",
-          metaTitle: seoData.title || "",
-          keywords: seoData.keywords || "",
-          metaDescription: seoData.description || ""
+          url: seoData.url !== null ? seoData.url : null,
+          metaTitle: seoData.title || null,
+          keywords: seoData.keywords || null,
+          metaDescription: seoData.description || null
 
         });
 
         // setDescription( || ""); // ✅ ReactQuill ke liye state update
 
-        console.log("📌 Form Updated with API SEO Data:", seoData);
+        // console.log("📌 Form Updated with API SEO Data:", seoData);
       } else {
         form.setFieldsValue({
           url: "",
@@ -125,10 +124,14 @@ export default function ViewCategory() {
         });
 
 
-        console.warn("⚠️ No SEO Data Found, Keeping Form Empty");
+        // console.warn("⚠️ No SEO Data Found, Keeping Form Empty");
       }
-    } catch (error) {
-      console.error("❌ Error fetching SEO data:", error);
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.error('Error:', error);
     }
   };
 
@@ -138,12 +141,12 @@ export default function ViewCategory() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       if (!token) {
-        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        message.error( "Authentication failed. Please log in again.");
         return;
       }
 
       if (!editingCategory || !editingCategory.ID) {
-        notification.error({ message: "No valid category selected for SEO update", placement: "top" });
+        message.error( "No valid category selected for SEO update");
         return;
       }
 
@@ -177,10 +180,7 @@ export default function ViewCategory() {
       console.log("🛠️ SEO Update Response:", response);
 
       if (response?.status === 1) {
-        notification.success({
-          message: response.message || "SEO data updated successfully!",
-          placement: "top",
-        });
+        message.success( response.message || "SEO data updated successfully!");
 
         // ✅ Update state only if response has payload with metaData
         if (response.payload && 'metaData' in response.payload) {
@@ -201,9 +201,11 @@ export default function ViewCategory() {
           placement: "top",
         });
       }
-    } catch (error) {
-      console.error("❌ Error:", error);
-      notification.error({ message: "An unexpected error occurred", placement: "top" });
+    } catch (error: any) {
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.error('Error:', error);
     }
   };
 
@@ -216,7 +218,7 @@ export default function ViewCategory() {
         page,
         recPerPage: pageSize,
         q: search,
-        orderBy: "asc",
+        // orderBy: "asc",
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -235,14 +237,14 @@ export default function ViewCategory() {
         const fetchedData: Category[] = response.payload.data.map((category: any) => ({
 
           ID: category.ID,
-          EnglishName: category.name || "N/A",
-          HindiName: category.nameLng || "N/A",
+          EnglishName: category.name,
+          HindiName: category.nameLng,
           parent: category.parent,
           parentLng: category.parentLng,
           lastModifiedOn: category.updatedOn === 0 ? category.createdOn : category.updatedOn,
           newsItems: category.newsItems,
           status: category.status,
-          image: category.media?.thumbnail || "https://via.placeholder.com/100",
+          image: category.media?.thumbnail ,
           description: category.description || "No Description",
         }));
 
@@ -254,7 +256,8 @@ export default function ViewCategory() {
         console.error("Failed to fetch categories.");
       }
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      message.error("Error fetching categories data")
+      // console.error("Error fetching categories:", error);
     } finally {
       setLoading(false);
     }
@@ -409,7 +412,7 @@ export default function ViewCategory() {
     const updatedFormData = {
       nameHindi: category.HindiName || "",
       nameEnglish: category.EnglishName || "",
-      parentCategory: category.parent || "",
+      parentCategory: category.parent || null,
       description: category.description || "",
       imageURL: category.image || null,
       status: 1
@@ -455,7 +458,7 @@ export default function ViewCategory() {
       } = {
         name: values.nameEnglish,
         nameLng: values.nameHindi,
-        parent: values.parentCategory,
+        parent: values.parentCategory || null,
         imageURL: imageUrl || (editingCategory ? editingCategory.image : null), // ✅ FIXED
         description: values.description || "",
       };
@@ -513,14 +516,12 @@ export default function ViewCategory() {
           placement: "top",
         });
       }
-    } catch (error) {
-      console.error("❌ Error:", error);
-      notification.error({
-        message: "An unexpected error occurred",
-        placement: "top",
-      });
+    } catch (error: any) {
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.error('Error:', error);
     }
-
 
   };
   const handleDelete = async (categoryId: any) => {
@@ -543,13 +544,12 @@ export default function ViewCategory() {
 
       if (response && response.status === 1) {
         setData((prevData) => prevData.filter((item) => item.ID !== categoryId.ID));
-        notification.success({ message: "Category deleted successfully.", placement: "top" });
+        message.success( "Category deleted successfully.");
       } else {
-        notification.error({ message: "Failed to delete category.", placement: "top" });
+        message.error( "Failed to delete category.");
       }
     } catch (error) {
-      console.error("❌ Error deleting category:", error);
-      notification.error({ message: "An error occurred while deleting the category.", placement: "top" });
+      message.error( "An error occurred while deleting the category.");
     }
     fetchCategories();
   }
@@ -568,7 +568,7 @@ export default function ViewCategory() {
       title: "S. No",
       dataIndex: "ID",
       key: "ID",
-      width: "10%",
+      width: "7%",
       render: (_: any, __: Category, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
@@ -585,7 +585,7 @@ export default function ViewCategory() {
       ),
     },
     {
-      title: "Parent", dataIndex: "parent", key: "parent", width: "20%", align: "center",
+      title: "Parent", dataIndex: "parent", key: "parent", width: "15%", 
       render: (_, record) => (
         <div>
           <div className=" font-semibold text-gray-600">{record.parentLng}</div>
@@ -594,7 +594,7 @@ export default function ViewCategory() {
       ),
     },
 
-    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "15%", align: "center" },
+    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
     { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, align: "center", render: (newsItems) => <span>{newsItems} </span> },
 
 

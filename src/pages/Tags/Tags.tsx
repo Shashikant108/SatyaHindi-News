@@ -1,11 +1,6 @@
 
-
-
-
-
-
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Modal, notification, Form, Popconfirm, Spin } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Modal, Form, Popconfirm, Spin, message } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { ApiResult } from "../../utils/api-common";
@@ -36,7 +31,6 @@ export default function Tags() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingTag, setEditingTag] = useState<Tag | null>(null);
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  console.log(setPage, setPageSize, setTotalRecords)
   const [form] = Form.useForm();
 
 
@@ -46,7 +40,7 @@ export default function Tags() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       if (!token) {
-        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        message.error( "Authentication failed. Please log in again.");
         return;
       }
 
@@ -74,7 +68,6 @@ export default function Tags() {
       });
 
       if (response) {
-        console.log("🔍 Fetch Tags Response:", response.payload?.data);
 
         if (response.status === 1 && response.payload?.data?.length > 0) {
           const formattedData = response.payload.data.map((tag: any) => ({
@@ -86,21 +79,16 @@ export default function Tags() {
           console.log()
 
           setData(formattedData);
-          setTotalRecords(response.payload.total || 0); // ✅ Total records set karo
+          setTotalRecords(response.payload.paginationInfo.total); // ✅ Total records set karo
         } else {
-          notification.warning({
-            message: "No tags found",
-            description: "No data available at the moment.",
-            placement: "top",
-          });
+          message.warning("No tags found");
           setData([]); // ✅ No data toh empty set karo
         }
       } else {
         throw new Error("Response is null");
       }
     } catch (error) {
-      console.error("❌ Error fetching tags:", error);
-      notification.error({ message: "Failed to fetch tags. Please try again.", placement: "top" });
+      message.error("Failed to fetch tags data")
     } finally {
       setLoading(false);
     }
@@ -110,11 +98,16 @@ export default function Tags() {
     fetchTags();
   }, [page, pageSize, search]);
 
+  useEffect(() => {
+    console.log("📊 Updated Total Records in State:", totalRecords);
+  }, [totalRecords]); // ✅ Debugging ke liye
+
 
   const handleEdit = (tag: Tag) => {
     console.log("Editing Tag Data:", tag);
     setEditingTag({
-      ID: tag.ID, name: tag.name, nameLng: tag.nameLng, counts: tag.counts });
+      ID: tag.ID, name: tag.name, nameLng: tag.nameLng, counts: tag.counts
+    });
     form.setFieldsValue({
       name: tag.name,
       // nameLng: tag.nameLng,
@@ -129,7 +122,7 @@ export default function Tags() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       if (!token) {
-        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        message .error( "Authentication failed. Please log in again.");
         return;
       }
 
@@ -143,19 +136,19 @@ export default function Tags() {
             source: "web-admin",
           },
 
-        },      });
+        },
+      });
 
       if (response && response.status === 1) {
         // ✅ Remove tag from UI
         setData((prevData) => prevData.filter((item) => item.ID !== tagId));
 
-        notification.success({ message: "Tag deleted successfully.", placement: "top" });
+        message.success( "Tag deleted successfully.");
       } else {
-        notification.error({ message: "Failed to delete tag.", placement: "top" });
+        message.error("Failed to delete tag.");
       }
     } catch (error) {
-      console.error("❌ Error deleting tag:", error);
-      notification.error({ message: "An error occurred while deleting the tag.", placement: "top" });
+      message.error( "An error occurred while deleting the tag.");
     }
     fetchTags()
   };
@@ -177,12 +170,12 @@ export default function Tags() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       if (!token) {
-        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        message.error("Authentication failed. Please log in again");
         return;
       }
 
       if (!editingTag || !editingTag.ID) {
-        notification.error({ message: "No valid tag selected for editing", placement: "top" });
+        message.error("No valid tag selected for editing");
         return;
       }
 
@@ -192,7 +185,7 @@ export default function Tags() {
         status: values.status || 1
       };
 
-      console.log("📤 Sending Update Request:", requestData); // ✅ Debugging ke liye
+      // console.log("📤 Sending Update Request:", requestData); // ✅ Debugging ke liye
 
       const apiUrl = `tags/${editingTag.ID}/update`;
       const response = await featuredFetch<ApiResult<any>>({
@@ -208,10 +201,10 @@ export default function Tags() {
         },
       });
 
-      console.log("🛠️ Update Response:", response);
+      // console.log("🛠️ Update Response:", response);
 
       if (response?.status === 1) {
-        notification.success({ message: "Tag updated successfully!", placement: "top" });
+        message.success("Tag updated successfully!");
 
         setData((prevTags) =>
           prevTags.map((tag) =>
@@ -222,15 +215,15 @@ export default function Tags() {
         fetchTags();
         handleModalClose();
       } else {
-        notification.error({
-          message: "Failed to update tag",
-          description: response?.message || "Something went wrong. Please try again.",
-          placement: "top",
-        });
+        
+
+        message.error(response?.message ||"Something went wrong. Please try again")
       }
-    } catch (error) {
-      console.error("❌ Error:", error);
-      notification.error({ message: "An unexpected error occurred", placement: "top" });
+    } catch (error: any) {
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.error('Error:', error);
     }
   };
 
@@ -243,7 +236,7 @@ export default function Tags() {
       title: "S. No",
       dataIndex: "ID",
       key: "ID",
-      width: 50,
+      width: "7%",
       render: (_: any, __: Tag, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       }
@@ -273,14 +266,14 @@ export default function Tags() {
       dataIndex: "counts", // ✅ Corrected from "count" to "counts"
       key: "counts",
       width: 100,
-      align:"center",
+      align: "center",
       render: (counts) => <span>{counts}</span>, // ✅ Ensure it references "counts"
     },
     {
       title: "Action",
       key: "action",
       width: 100,
-      align:"center",
+      align: "center",
       render: (_, record) => {
         const menu = (
           <Menu>

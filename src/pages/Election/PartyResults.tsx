@@ -17,7 +17,7 @@ interface PartyResult {
   Won: number;
 }
 
-export default function PartyResults(partyData:any) {
+export default function PartyResults(partyData: any) {
   console.log(partyData)
 
   const [data, setData] = useState<PartyResult[]>([]);
@@ -185,7 +185,7 @@ export default function PartyResults(partyData:any) {
       title: "Photo",
       dataIndex: "photo",
       key: "photo",
-      render: (text) => <img src={text} alt="" className="w-10 h-10 rounded-md object-cover" />
+      render: (record) => <img src={record.Photo} alt="" className="w-10 h-10 rounded-md object-cover" crossOrigin="anonymous" />
     },
     {
       title: "Title", dataIndex: "title", key: "title", width: "10%",

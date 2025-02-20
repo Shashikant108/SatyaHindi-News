@@ -31,6 +31,32 @@ const Index = () => {
   const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
    const [totalRecords, setTotalRecords] = useState(0);
 
+   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+
+   const checkPermission = (
+     moduleId: number,
+     permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+   ): boolean => {
+     const findModule = (modules: any[]): any | null => {
+       for (const mod of modules) {
+         if (mod.moduleId === moduleId) {
+           return mod; 
+         }
+         if (mod.children && mod.children.length > 0) {
+           const foundInChildren = findModule(mod.children);
+           if (foundInChildren) {
+             return foundInChildren;
+           }
+         }
+       }
+       return null; 
+     };
+ 
+     const module = findModule(storedPermissions);
+     return module ? module[permissionType] === 1 : false;
+   };
+
+
   useEffect(() => {
     fetchNewsletters();
   }, [page, searchTerm, pageSize ]);
@@ -152,14 +178,19 @@ const handleDelete = async (NewsId: number) => {
       key: 'action',
       width: 100,
       render: (_, record) => {
+        const canEdit = checkPermission(1000070, "aEdit"); 
+        const canDelete = checkPermission(1000070, "aDelete");
         const menu = (
           <Menu>
             <Menu.Item key="view" icon={<EyeOutlined />} onClick={() => handleDrawerOpen('ViewsNews', record)}>
               View
             </Menu.Item>
+            {canEdit &&(
             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleDrawerOpen('EditNews', record)}>
               Edit
             </Menu.Item>
+            )}
+            {canDelete &&(
             <Menu.Item key="delete">
               <Popconfirm title="Are you sure you want to delete this newsletter?" onConfirm={() => handleDelete(record.id)} okText="Yes" cancelText="No">
                 <div className="flex items-center text-red-500">
@@ -168,6 +199,7 @@ const handleDelete = async (NewsId: number) => {
                 </div>
               </Popconfirm>
             </Menu.Item>
+            )}
           </Menu>
         );
 
@@ -182,16 +214,22 @@ const handleDelete = async (NewsId: number) => {
 
   return (
     <div>
+       {checkPermission(1000070, "aView") ? (
+        <>
       <h1 className="text-lg font-bold mb-4">Newsletter</h1>
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex justify-between items-center mb-6">
           <Input placeholder="Search" prefix={<SearchOutlined  />} className="w-64" onChange={(e)=>setSearchTerm(e.target.value)}/>
           
-          <button className="btn" onClick={() => handleDrawerOpen('AddNews')}>
+          <button className="btn" onClick={() => handleDrawerOpen('AddNews')}
+           disabled={!checkPermission(1000070, "aAdd")}
+            >
             Add Newsletter
           </button>
+          
         </div>
+
         <Table
           columns={columns}
           dataSource={data}
@@ -220,6 +258,10 @@ const handleDelete = async (NewsId: number) => {
         {drawerContent === 'EditNews' && <EditNews Index={fetchNewsletters} setOpen={setOpen} editData={editTagData}/>}
         {drawerContent === 'ViewsNews' && <ViewsNews />}
       </Drawer>
+      </>
+      ) : (
+        <p>You do not have permission to view this page.</p>
+      )}
     </div>
   );
 };

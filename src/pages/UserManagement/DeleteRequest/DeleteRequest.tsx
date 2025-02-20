@@ -6,6 +6,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../../utils/helpers";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 interface Module {
   moduleId: number;
@@ -26,6 +27,15 @@ const DeleteRequest: React.FC = () => {
   );
   const [totalRecords, setTotalRecords] = useState(0);
 
+  const [search, setSearch] = useState(""); 
+  const handleSearch = () => {
+    setSearchTerm(search); 
+  };
+  // const handleClear = () => {
+  //   setSearch(""); 
+  //     setSearchTerm(""); 
+  // };
+
   useEffect(() => {
     fetchModules();
   }, [searchTerm, page, pageSize]);
@@ -35,6 +45,31 @@ const DeleteRequest: React.FC = () => {
   //   setPage(1);
   //   fetchModules();
   // };
+
+  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+
+  const checkPermission = (
+    moduleId: number,
+    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  ): boolean => {
+    const findModule = (modules: any[]): any | null => {
+      for (const mod of modules) {
+        if (mod.moduleId === moduleId) {
+          return mod; 
+        }
+        if (mod.children && mod.children.length > 0) {
+          const foundInChildren = findModule(mod.children);
+          if (foundInChildren) {
+            return foundInChildren;
+          }
+        }
+      }
+      return null; 
+    };
+
+    const module = findModule(storedPermissions);
+    return module ? module[permissionType] === 1 : false;
+  };
 
   const fetchModules = async () => {
     const query = createQueryString({
@@ -100,63 +135,54 @@ const DeleteRequest: React.FC = () => {
   ];
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-lg font-bold">
-          Modules{" "}
-          {/* <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">{module.length}</span> */}
-        </h1>
-      </div>
-      <div className="bg-white rounded-md">
-        <div className="flex justify-between items-center p-5">
-          {/* Search */}
-          <Space>
-            <Input
-              placeholder="Search here"
-              prefix={<SearchOutlined />}
-              className="w-[300px]"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              allowClear
-              // onBlur={}
+   <>
+      {checkPermission(1000102, "aView") ? (
+        <>
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-lg font-bold">Modules</h1>
+          </div>
+          <div className="bg-white rounded-md">
+            <div className="flex justify-between items-center p-5">
+              <Space>
+                <Input
+                  placeholder="Search here"
+                  prefix={<SearchOutlined />}
+                  className="w-[300px]"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value.toLowerCase())}
+                  onPressEnter={handleSearch}
+                  allowClear
+                />
+              </Space>
+            </div>
+
+            <Table
+              columns={columns}
+              dataSource={module}
+              rowKey="moduleId"
+              className="px-4"
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                onChange: (newPage, newSize) => {
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }}
+              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
             />
-            {/* <button
-              className="btn"
-              onClick={handleClearSearch}
-              disabled={!searchTerm}
-            >
-              Clear
-            </button> */}
-          </Space>
-
-          {/* Actions */}
-        </div>
-
-        <Table
-          columns={columns}
-          dataSource={module}
-          rowKey="id"
-          className="px-4"
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} records`,
-
-            onChange: (newPage, newSize) => {
-              setPage(newPage);
-              setPageSize(newSize);
-            },
-          }}
-          rowClassName={(_, index) =>
-            index % 2 !== 0 ? "bg-gray-100" : "bg-white"
-          }
-        />
-      </div>
-    </div>
+          </div>
+        </>
+      ) : (
+         <div className="h-full flex justify-center items-center">
+                <Permissiondenied/>
+                </div>
+      )}
+    </>
   );
 };
 

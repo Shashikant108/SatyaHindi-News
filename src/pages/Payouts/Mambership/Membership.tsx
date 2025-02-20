@@ -29,46 +29,6 @@ interface Member {
     paidDate: string;
 }
 
-// const members: Member[] = [
-//   {
-//     key: 1,
-//     name: "Sameer",
-//     mobile: "9507638217",
-//     email: "syed.sh@bytesbrick.com",
-//     place: "Bihar",
-//     invoice: "MSI/24-25/0001",
-//     amount: "₹500.00",
-//     certificateDate: "01 Jan, 1970 05:30AM",
-//     invoiceDate: "01 Jan, 1970 05:30AM",
-//     paidDate: "03 Aug, 2024 05:31PM",
-//   },
-//   {
-//     key: 2,
-//     name: "Harjeet Singh Randhawa",
-//     mobile: "0017172446",
-//     email: "Swtl1992@gmail.com",
-//     place: "USA",
-//     invoice: "MSI/21-22/0023",
-//     amount: "$100.00",
-//     certificateDate: "12 Dec, 2021 08:55PM",
-//     invoiceDate: "12 Dec, 2021 08:55PM",
-//     paidDate: "12 Dec, 2021 08:50PM",
-//   },
-//   {
-//     key: 3,
-//     name: "Jagrut Bhatt",
-//     mobile: "9427202721",
-//     email: "realtechsynergy@gmail.com",
-//     place: "Gujarat",
-//     invoice: "MSI/21-22/1060",
-//     amount: "₹500.00",
-//     certificateDate: "12 Dec, 2021 02:45PM",
-//     invoiceDate: "12 Dec, 2021 02:45PM",
-//     paidDate: "12 Dec, 2021 02:40PM",
-//   },
-// ];
-
-// Table Columns
 
 const members: Member[] = [
     {

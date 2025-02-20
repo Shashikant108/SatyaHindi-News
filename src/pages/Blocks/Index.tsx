@@ -31,12 +31,18 @@ interface BlockData {
 }
 
 const Index: React.FC = () => {
-  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
-  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
-   const [totalRecords, setTotalRecords] = useState(0);
+  const [pageSize, setPageSize] = useQueryState(
+    "pageSize",
+    parseAsInteger.withDefault(50)
+  );
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState(
+    "search",
+    parseAsString.withDefault("")
+  );
+  const [totalRecords, setTotalRecords] = useState(0);
   const [data, setData] = useState<BlockData[]>([]);
-  
+
   const [drawerContent, setDrawerContent] = useState<
     "AddBlock" | "EditBlock" | ""
   >("");
@@ -51,12 +57,12 @@ const Index: React.FC = () => {
   const fetchBlocks = async () => {
     setLoading(true);
 
-      const query = createQueryString({
-              page: page,
-              recPerPage: pageSize,
-              searchKey: searchTerm,
-              // orderBy: "asc",
-            });
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      searchKey: searchTerm,
+      // orderBy: "asc",
+    });
     try {
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any;
@@ -72,7 +78,7 @@ const Index: React.FC = () => {
           },
         },
       });
- 
+
       if (response && response.status === 1) {
         const formattedData = response.payload.data.map((block: any) => ({
           key: block.uniqueId,
@@ -161,7 +167,9 @@ const Index: React.FC = () => {
       key: "blockNameHindi",
       render: (_text: string, record: BlockData) => (
         <div>
-          <div className="font-semibold text-gray-500">{record.blockNameHindi}</div>
+          <div className="font-semibold text-gray-500">
+            {record.blockNameHindi}
+          </div>
           <div className="text-sm text-gray-500">{record.blockNameEnglish}</div>
         </div>
       ),
@@ -205,8 +213,7 @@ const Index: React.FC = () => {
                 type="link"
                 icon={<DeleteOutlined />}
                 style={{ color: "#FF4D4F" }}
-              >
-              </Button>
+              ></Button>
             </Popconfirm>
           </Tooltip>
         </div>
@@ -237,6 +244,7 @@ const Index: React.FC = () => {
           columns={columns}
           dataSource={data}
           loading={loading}
+          className="border rounded-md"
           pagination={{
             current: page,
             pageSize: pageSize,

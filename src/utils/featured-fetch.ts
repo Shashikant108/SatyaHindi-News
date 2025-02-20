@@ -6,7 +6,7 @@
  * @param interceptor : Interceptor function
  */
 
-import { CMS_TOKEN, CMS_USERINFO } from '../utils/constants';
+import { CMS_TOKEN, CMS_TEMP_TOKEN, CMS_USERINFO } from '../utils/constants';
 
 type CustomRequestInit = RequestInit & {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -16,6 +16,7 @@ type FeaturedFetchType = {
   input: RequestInfo | URL;
   init?: CustomRequestInit | undefined;
   tokenValidation?: boolean;
+  tempToken?: boolean;
   interceptorCb?: () => void;
 };
 
@@ -33,9 +34,9 @@ class CustomError extends Error {
 }
 
 const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
-  const { input, init, interceptorCb = () => { }, tokenValidation = true } = props;
+  const { input, init, interceptorCb = () => { }, tokenValidation = true, tempToken = false } = props;
 
-  const token = localStorage.getItem(CMS_TOKEN);
+  const token = tempToken ? localStorage.getItem(CMS_TEMP_TOKEN) : localStorage.getItem(CMS_TOKEN)
   const baseUrl = import.meta.env.VITE_BASE_API_URL;
 
   const header: HeadersInit = {};

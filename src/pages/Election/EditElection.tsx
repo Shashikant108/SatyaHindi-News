@@ -725,9 +725,6 @@ export default function EditElection({ setIsDrawerOpen, fetchElections, election
             if (response && response.status === 1) {
                 const data = response.payload;
                 // console.log("✅ Fetched Election Data:", data);
-                console.log("✅ Fetched state Data id:", data.state.stateId);
-                console.log("✅ Fetched elction Data id:", data.election.typeId);
-                console.log("✅ Fetched status Data id:", data.status.statusId);
                 setStateId(data.state.stateId)
                 setElectionTypesId(data.election.typeId)
                 setStatusId(data.status.statusId)

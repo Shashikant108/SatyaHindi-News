@@ -30,3 +30,28 @@ export const getFileTypeFromUrl = (url: string): string => {
       return '';
   }
 };
+
+
+const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+export const checkPermission = (
+  moduleId: number,
+  permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+): boolean => {
+  const findModule = (modules: any[]): any | null => {
+    for (const mod of modules) {
+      if (mod.moduleId === moduleId) {
+        return mod;
+      }
+      if (mod.children && mod.children.length > 0) {
+        const foundInChildren = findModule(mod.children);
+        if (foundInChildren) {
+          return foundInChildren;
+        }
+      }
+    }
+    return null;
+  };
+
+  const module = findModule(storedPermissions);
+  return module ? module[permissionType] === 1 : false;
+};

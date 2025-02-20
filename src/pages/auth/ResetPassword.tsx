@@ -323,9 +323,9 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { notification } from "antd";
+import { message, notification } from "antd";
 import featuredFetch from "../../utils/featured-fetch";
-import { CMS_TOKEN } from "../../utils/constants";
+import { CMS_TEMP_TOKEN } from "../../utils/constants";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const ResetPassword = () => {
@@ -353,15 +353,16 @@ const ResetPassword = () => {
     }
 
     const validateToken = async () => {
-      localStorage.setItem(CMS_TOKEN, token);
+      localStorage.setItem(CMS_TEMP_TOKEN, token);
       try {
         const result = await featuredFetch({
           input: `auth/reset-password/verify`,
+          tempToken: true,
           init: {
             headers: { source: "web-admin" },
             method: "POST",
           },
-        })as { status: number; message?: string };
+        }) as { status: number; message?: string };
 
         if (result?.status === 1) {
           setIsTokenValid(true);
@@ -374,8 +375,8 @@ const ResetPassword = () => {
         }
       } catch (error) {
         console.error("Token validation error:", error);
-        notification.error({ 
-          message: "Something went wrong", 
+        notification.error({
+          message: "Something went wrong",
           placement: "top",
         });
         navigate("/account/forgot-password");
@@ -417,20 +418,28 @@ const ResetPassword = () => {
         },
       }) as { status: number; message?: string };
 
+
       if (result?.status === 1) {
-        notification.success({ message: "Password reset successful",             placement: "top",
+        notification.success({
+          message: "Password reset successful", placement: "top",
         });
+        localStorage.removeItem(CMS_TEMP_TOKEN)
         navigate("/account/login");
       } else {
         notification.error({ message: result?.message || "Failed to reset password" });
       }
-    } catch (error) {
-      console.error("Reset Password error:", error);
-      notification.error({ message: "Something went wrong" });
-    } finally {
+    } catch (error: any) {
+
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      // console.error('Error:', error);
+    }
+    finally {
       setLoading(false);
     }
   };
+
 
   if (isTokenValid === null) {
     return <p className="text-center mt-10">Validating reset link...</p>;
@@ -443,22 +452,22 @@ const ResetPassword = () => {
           <div className="flex justify-center items-center gap-5">
             <img src="/images/logofull.png" alt="Logo" />
           </div>
-          <div className="mt-7">
+          <div className="mt-8">
             <h1 className="text-2xl font-semibold">Reset Password</h1>
-            <span className="text-gray-500">Please enter your new password.</span>
+            {/* <span className="text-gray-500">Please enter your new password.</span> */}
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="w-full flex-1 mt-5">
+            <div className="w-full flex-1 mt-4">
               <div className="container mx-auto relative">
                 {/* Password Input */}
                 <div className="relative mt-5">
-                  <label>New Password</label>
+                  {/* <label>Enter New Password</label> */}
                   <div className="relative">
                     <input
                       className="w-full px-5 py-3 mt-2 rounded-lg font-medium border border-gray-500 focus:outline-red-400 text-sm pr-10"
                       type={showPassword ? "text" : "password"}
-                      placeholder="New Password"
+                      placeholder="Enter New Password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
@@ -476,12 +485,12 @@ const ResetPassword = () => {
 
                 {/* Confirm Password Input */}
                 <div className="relative mt-5">
-                  <label>Confirm Password</label>
+                  {/* <label>Enter Confirm Password</label> */}
                   <div className="relative">
                     <input
                       className="w-full px-5 py-3 mt-2 rounded-lg font-medium border border-gray-500 focus:outline-red-400 text-sm pr-10"
                       type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirm Password"
+                      placeholder="Enter Confirm Password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                     />
@@ -490,7 +499,7 @@ const ResetPassword = () => {
                       className="absolute right-3 top-1/2 transform -translate-y-1/2"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     >
-                      {showConfirmPassword ? <FaEyeSlash />   : <FaEye />
+                      {showConfirmPassword ? <FaEyeSlash /> : <FaEye />
                       }
                     </button>
                   </div>

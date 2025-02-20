@@ -1,17 +1,13 @@
 
-
-
-
-
-
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Modal, notification, Form, Popconfirm, Spin } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Modal, Form, Popconfirm, Spin, message } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
-import { createQueryString } from "../../utils/helpers";
+import { checkPermission, createQueryString } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 // Type definition for Tag
 interface Tag {
@@ -36,7 +32,6 @@ export default function Tags() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingTag, setEditingTag] = useState<Tag | null>(null);
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  console.log(setPage, setPageSize, setTotalRecords)
   const [form] = Form.useForm();
 
 
@@ -46,7 +41,7 @@ export default function Tags() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       if (!token) {
-        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        message.error("Authentication failed. Please log in again.");
         return;
       }
 
@@ -74,7 +69,6 @@ export default function Tags() {
       });
 
       if (response) {
-        console.log("🔍 Fetch Tags Response:", response.payload?.data);
 
         if (response.status === 1 && response.payload?.data?.length > 0) {
           const formattedData = response.payload.data.map((tag: any) => ({
@@ -86,21 +80,16 @@ export default function Tags() {
           console.log()
 
           setData(formattedData);
-          setTotalRecords(response.payload.total || 0); // ✅ Total records set karo
+          setTotalRecords(response.payload.paginationInfo.total); // ✅ Total records set karo
         } else {
-          notification.warning({
-            message: "No tags found",
-            description: "No data available at the moment.",
-            placement: "top",
-          });
+          message.warning("No tags found");
           setData([]); // ✅ No data toh empty set karo
         }
       } else {
         throw new Error("Response is null");
       }
     } catch (error) {
-      console.error("❌ Error fetching tags:", error);
-      notification.error({ message: "Failed to fetch tags. Please try again.", placement: "top" });
+      message.error("Failed to fetch tags data")
     } finally {
       setLoading(false);
     }
@@ -110,11 +99,16 @@ export default function Tags() {
     fetchTags();
   }, [page, pageSize, search]);
 
+  useEffect(() => {
+    console.log("📊 Updated Total Records in State:", totalRecords);
+  }, [totalRecords]); // ✅ Debugging ke liye
+
 
   const handleEdit = (tag: Tag) => {
     console.log("Editing Tag Data:", tag);
     setEditingTag({
-      ID: tag.ID, name: tag.name, nameLng: tag.nameLng, counts: tag.counts });
+      ID: tag.ID, name: tag.name, nameLng: tag.nameLng, counts: tag.counts
+    });
     form.setFieldsValue({
       name: tag.name,
       // nameLng: tag.nameLng,
@@ -129,7 +123,7 @@ export default function Tags() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       if (!token) {
-        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        message.error("Authentication failed. Please log in again.");
         return;
       }
 
@@ -143,19 +137,19 @@ export default function Tags() {
             source: "web-admin",
           },
 
-        },      });
+        },
+      });
 
       if (response && response.status === 1) {
         // ✅ Remove tag from UI
         setData((prevData) => prevData.filter((item) => item.ID !== tagId));
 
-        notification.success({ message: "Tag deleted successfully.", placement: "top" });
+        message.success("Tag deleted successfully.");
       } else {
-        notification.error({ message: "Failed to delete tag.", placement: "top" });
+        message.error("Failed to delete tag.");
       }
     } catch (error) {
-      console.error("❌ Error deleting tag:", error);
-      notification.error({ message: "An error occurred while deleting the tag.", placement: "top" });
+      message.error("An error occurred while deleting the tag.");
     }
     fetchTags()
   };
@@ -177,12 +171,12 @@ export default function Tags() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       if (!token) {
-        notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+        message.error("Authentication failed. Please log in again");
         return;
       }
 
       if (!editingTag || !editingTag.ID) {
-        notification.error({ message: "No valid tag selected for editing", placement: "top" });
+        message.error("No valid tag selected for editing");
         return;
       }
 
@@ -192,7 +186,7 @@ export default function Tags() {
         status: values.status || 1
       };
 
-      console.log("📤 Sending Update Request:", requestData); // ✅ Debugging ke liye
+      // console.log("📤 Sending Update Request:", requestData); // ✅ Debugging ke liye
 
       const apiUrl = `tags/${editingTag.ID}/update`;
       const response = await featuredFetch<ApiResult<any>>({
@@ -208,10 +202,10 @@ export default function Tags() {
         },
       });
 
-      console.log("🛠️ Update Response:", response);
+      // console.log("🛠️ Update Response:", response);
 
       if (response?.status === 1) {
-        notification.success({ message: "Tag updated successfully!", placement: "top" });
+        message.success("Tag updated successfully!");
 
         setData((prevTags) =>
           prevTags.map((tag) =>
@@ -222,20 +216,17 @@ export default function Tags() {
         fetchTags();
         handleModalClose();
       } else {
-        notification.error({
-          message: "Failed to update tag",
-          description: response?.message || "Something went wrong. Please try again.",
-          placement: "top",
-        });
+
+
+        message.error(response?.message || "Something went wrong. Please try again")
       }
-    } catch (error) {
-      console.error("❌ Error:", error);
-      notification.error({ message: "An unexpected error occurred", placement: "top" });
+    } catch (error: any) {
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.error('Error:', error);
     }
   };
-
-
-
 
   const columns: ColumnsType<Tag> = [
     {
@@ -243,7 +234,7 @@ export default function Tags() {
       title: "S. No",
       dataIndex: "ID",
       key: "ID",
-      width: 50,
+      width: "7%",
       render: (_: any, __: Tag, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       }
@@ -273,31 +264,39 @@ export default function Tags() {
       dataIndex: "counts", // ✅ Corrected from "count" to "counts"
       key: "counts",
       width: 100,
-      align:"center",
+      align: "center",
       render: (counts) => <span>{counts}</span>, // ✅ Ensure it references "counts"
     },
     {
       title: "Action",
       key: "action",
       width: 100,
-      align:"center",
+      align: "center",
       render: (_, record) => {
+        const canEdit = checkPermission(1000031, "aEdit");
+        const canDelete = checkPermission(1000031, "aDelete");
+        
         const menu = (
           <Menu>
-            <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
-              Edit
-            </Menu.Item>
-            <Popconfirm
-              title="Are you sure you want to delete this category?"
-              onConfirm={() => handleDelete(record.ID)} // Use record.ID instead of record
-              okText="Yes"
-              cancelText="No"
-              okButtonProps={{ danger: true }}
-            >
-              <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
-                <DeleteOutlined />   Delete
-              </button>
-            </Popconfirm>
+            {canEdit && (
+
+              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+                Edit
+              </Menu.Item>
+            )}
+            {canDelete && (
+              <Popconfirm
+                title="Are you sure you want to delete this category?"
+                onConfirm={() => handleDelete(record.ID)} // Use record.ID instead of record
+                okText="Yes"
+                cancelText="No"
+                okButtonProps={{ danger: true }}
+              >
+                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                  <DeleteOutlined />   Delete
+                </button>
+              </Popconfirm>
+            )}
           </Menu>
         );
 
@@ -311,69 +310,74 @@ export default function Tags() {
   ];
 
   return (
-    <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Tags</h1>
-      <div className="bg-white p-5 rounded-md shadow-md">
-        {/* Search Bar */}
-        <div className="flex justify-between items-center mb-4">
 
-          <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            value={search}
-            onChange={(e) => setSearch(e.target.value.toLowerCase())}
-            allowClear
-          />
+    <>
+      {checkPermission(1000031, "aView") ? (
+        <>
 
-        </div>
+          <div className="bg-gray-100">
+            <h1 className="text-lg font-bold mb-4">Tags</h1>
+            <div className="bg-white p-5 rounded-md shadow-md">
+              {/* Search Bar */}
+              <div className="flex justify-between items-center mb-4">
 
-        {/* Table */}
+                <Input
+                  placeholder="Search here"
+                  className="w-full lg:w-1/4 rounded-md"
+                  prefix={<SearchOutlined />}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value.toLowerCase())}
+                  allowClear
+                />
 
-        <Table
-          className="border rounded-md"
-          columns={columns}
-          dataSource={data}
-          loading={{
-            spinning: loading,
-            indicator: <Spin indicator={redLoaderIcon} />,
-          }}
-          rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+              </div>
 
-            onChange: (newPage, newSize) => {
-              setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+              {/* Table */}
 
-              setPage(newPage);
-              setPageSize(newSize);
-            },
-          }}
-          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-          bordered={false}
-        />
+              <Table
+                className="border rounded-md"
+                columns={columns}
+                dataSource={data}
+                loading={{
+                  spinning: loading,
+                  indicator: <Spin indicator={redLoaderIcon} />,
+                }}
+                rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+                pagination={{
+                  current: page,
+                  pageSize: pageSize,
+                  total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
+                  showSizeChanger: true,
+                  pageSizeOptions: ["10", "20", "50", "100"],
+                  showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
-      </div>
+                  onChange: (newPage, newSize) => {
+                    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+                    setPage(newPage);
+                    setPageSize(newSize);
+                  },
+                }}
+                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                bordered={false}
+              />
+
+            </div>
 
 
-      {/* Modal */}
-      <Modal title="Edit Tag" open={isModalVisible} onCancel={handleModalClose} footer={null} maskClosable={false}>
-        <Form form={form} layout="vertical">
+            {/* Modal */}
+            <Modal title="Edit Tag" open={isModalVisible} onCancel={handleModalClose} footer={null} maskClosable={false}>
+              <Form form={form} layout="vertical">
 
-          <div className="">
-            <Form.Item
-              label="Tag Name (English)"
-              name="name"
-              rules={[{ required: true, message: "Please enter the English name" }]}
-            >
-              <Input placeholder="Enter tag name" />
-            </Form.Item>
-            {/* 
+                <div className="">
+                  <Form.Item
+                    label="Tag Name (English)"
+                    name="name"
+                    rules={[{ required: true, message: "Please enter the English name" }]}
+                  >
+                    <Input placeholder="Enter tag name" />
+                  </Form.Item>
+                  {/* 
             <Form.Item
               label="Tag Name (Hindi)"
               name="nameLng"
@@ -381,19 +385,28 @@ export default function Tags() {
             >
               <Input placeholder="Enter tag name (Hindi)" />
             </Form.Item> */}
+                </div>
+
+                <div className="flex justify-end gap-4">
+
+                  <button className="btn2" onClick={handleModalClose}>
+                    Cancel
+                  </button>
+                  <button className="btn" onClick={handleSave}>
+                    Update
+                  </button>
+                </div>
+              </Form>
+            </Modal>
           </div>
 
-          <div className="flex justify-end gap-4">
+        </>
+      ) : (
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
+        </div>
+      )}
 
-            <button className="btn2" onClick={handleModalClose}>
-              Cancel
-            </button>
-            <button className="btn" onClick={handleSave}>
-              Update
-            </button>
-          </div>
-        </Form>
-      </Modal>
-    </div>
+    </>
   );
 }

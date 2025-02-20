@@ -71,7 +71,7 @@ export default function Election() {
             <FaUsersGear />   Party
             </button>
           </div>
-
+ 
           {/* Main Content */}
           <div className="w-full p-4 overflow-auto">
             {content}

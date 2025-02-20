@@ -29,6 +29,7 @@ import featuredFetch from '../../utils/featured-fetch';
 import { ApiResult } from '../../utils/api-common';
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 import { createQueryString } from '../../utils/helpers';
+import Permissiondenied from '../notFound/Permissiondenied';
 
 interface Page {
   key: string;
@@ -208,8 +209,8 @@ const Page: React.FC = () => {
       key: 'action',
       render: ( record) => {
 
-        const canEdit = checkPermission(1000102, "aEdit"); 
-        const canDelete = checkPermission(1000102, "aDelete");
+        const canEdit = checkPermission(1000041, "aEdit"); 
+        const canDelete = checkPermission(1000041, "aDelete");
         const menu = (
           <Menu>
             {canEdit &&(
@@ -236,9 +237,11 @@ const Page: React.FC = () => {
               </Popconfirm>
             </Tooltip>
             )}
+            {canEdit &&(
             <Menu.Item key="seo" icon={<TagOutlined />} onClick={() => handleDrawerOpen('ManageSeo', record)}>
               Manage SEO
             </Menu.Item>
+            )}
           </Menu>
         );
         return (
@@ -256,7 +259,9 @@ const Page: React.FC = () => {
 
 
   return (
-    <div className="bg-#F9F9FC">
+    <>
+    {checkPermission(1000041, "aView") ? (
+   <>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
           Pages{' '}
@@ -277,12 +282,22 @@ const Page: React.FC = () => {
             />
           </Space>
           <Space>
-            <button
+            {/* <button
               className=" btn px-4 py-2 rounded-md hover:border-red-600 font-semibold"
               onClick={() => handleDrawerOpen('AddPage')}
             >
               <PlusOutlined /> Add Page
-            </button>
+            </button> */}
+                {checkPermission(1000041, "aAdd") &&(
+                           <button
+                           className="btn"
+                           onClick={() => handleDrawerOpen('AddPage')}
+                          //  disabled={!checkPermission(1000102, "aAdd")}
+                         >
+                           <PlusOutlined /> Add User
+                         </button> 
+                        )
+                        }
           </Space>
         </div>
 
@@ -321,7 +336,15 @@ const Page: React.FC = () => {
           )}
         </Drawer>
       </div>
-    </div>
+      </>
+         ) :  (
+           // <p>You do not have permission to view this page.</p>
+           <div className="h-full flex justify-center items-center">
+           <Permissiondenied/>
+           </div>
+         )}
+       </>
+    
   );
 };
 

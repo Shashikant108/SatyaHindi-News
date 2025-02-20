@@ -7,13 +7,15 @@ import {
   Switch,
   message,
   Button,
-  Tooltip,
+  Menu,
+  Dropdown,
 } from "antd";
 import {
   SearchOutlined,
   EditOutlined,
   DeleteOutlined,
   PlusOutlined,
+  MoreOutlined,
 } from "@ant-design/icons";
 import AddBlock from "./AddBlock";
 import EditBlock from "./EditBlock";
@@ -21,6 +23,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../utils/helpers";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 interface BlockData {
   key: number;
@@ -49,6 +52,30 @@ const Index: React.FC = () => {
   const [selectedBlock, setSelectedBlock] = useState<BlockData | null>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+
+  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+  const checkPermission = (
+    moduleId: number,
+    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  ): boolean => {
+    const findModule = (modules: any[]): any | null => {
+      for (const mod of modules) {
+        if (mod.moduleId === moduleId) {
+          return mod; 
+        }
+        if (mod.children && mod.children.length > 0) {
+          const foundInChildren = findModule(mod.children);
+          if (foundInChildren) {
+            return foundInChildren;
+          }
+        }
+      }
+      return null; 
+    };
+
+    const module = findModule(storedPermissions);
+    return module ? module[permissionType] === 1 : false;
+  };
 
   useEffect(() => {
     fetchBlocks();
@@ -147,11 +174,6 @@ const Index: React.FC = () => {
     }
   };
 
-  // const filteredData = data.filter(
-  //   (item) =>
-  //     item.blockNameHindi.includes(searchText) ||
-  //     item.blockNameEnglish.toLowerCase().includes(searchText.toLowerCase())
-  // );
 
   const columns = [
     {
@@ -192,37 +214,50 @@ const Index: React.FC = () => {
         // <Switch checked={value === "Active"} className="custom-switch" />
       ),
     },
+
     {
       title: "Action",
       key: "action",
-      render: (_: any, record: BlockData) => (
-        <div className="flex space-x-3">
-          <EditOutlined
-            className="text-xl text-gray-600 hover:text-blue-600 cursor-pointer"
-            onClick={() => handleDrawerOpen("EditBlock", record)}
-          />
-          {/* <DeleteOutlined className="text-xl text-red-500 hover:text-red-700 cursor-pointer" onClick={() => handleDelete(record.key)} /> */}
-          <Tooltip>
-            <Popconfirm
-              title="Are you sure you want to delete this role?"
-              onConfirm={() => handleDelete(record.key)}
-              okText="Yes"
-              cancelText="No"
-            >
-              <Button
-                type="link"
-                icon={<DeleteOutlined />}
-                style={{ color: "#FF4D4F" }}
-              ></Button>
-            </Popconfirm>
-          </Tooltip>
-        </div>
-      ),
-    },
+      render: (_: any, record: BlockData) => {
+        const canEdit = checkPermission(1000042, "aEdit"); 
+        const canDelete = checkPermission(1000042, "aDelete");
+        const menu = (
+          <Menu>
+            {canEdit &&(
+            <Menu.Item key="edit" onClick={() => handleDrawerOpen("EditBlock", record)}>
+              <EditOutlined className="text-blue-600" /> Edit
+            </Menu.Item>
+            )}
+            {canDelete &&(
+            <Menu.Item key="delete">
+              <Popconfirm
+                title="Are you sure you want to delete this role?"
+                onConfirm={() => handleDelete(record.key)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <DeleteOutlined className="text-red-500" /> Delete
+              </Popconfirm>
+            </Menu.Item>
+            )}
+          </Menu>
+        );
+    
+        return (
+          <Dropdown overlay={menu} trigger={["click"]}>
+            <Button type="text">
+              <MoreOutlined className="text-xl text-gray-600 hover:text-black cursor-pointer" />
+            </Button>
+          </Dropdown>
+        );
+      },
+    }
   ];
 
   return (
     <div>
+       {checkPermission(1000042, "aView") ? (
+        <>
       <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
@@ -235,9 +270,15 @@ const Index: React.FC = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
             allowClear
           />
-          <button className="btn" onClick={() => handleDrawerOpen("AddBlock")}>
-            <PlusOutlined /> Add New Block
-          </button>
+             {checkPermission(1000042, "aAdd") &&(
+                         <button
+                         className="btn"
+                         onClick={() => handleDrawerOpen("AddBlock")}
+                       >
+                         <PlusOutlined /> Add User
+                       </button> 
+                      )
+                      }
         </div>
 
         <Table
@@ -281,6 +322,11 @@ const Index: React.FC = () => {
           )}
         </Drawer>
       </div>
+        </>
+            ) : (
+              // <p>You do not have permission to view this page.</p>
+              <Permissiondenied/>
+            )}
     </div>
   );
 };

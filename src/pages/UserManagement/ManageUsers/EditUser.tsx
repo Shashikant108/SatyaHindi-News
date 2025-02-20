@@ -1,31 +1,53 @@
-import React, { useState, useEffect } from 'react';
-import { Form, Input, Switch, Upload, Row, Col, Select, Drawer, message, Button } from 'antd';
-import { DeleteOutlined, KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
-import Module from './Module';
-import featuredFetch from '../../../utils/featured-fetch';
-import { ApiResult } from '../../../utils/api-common';
+import React, { useState, useEffect } from "react";
+import {
+  Form,
+  Input,
+  Switch,
+  Upload,
+  Row,
+  Col,
+  Select,
+  Drawer,
+  message,
+  Button,
+} from "antd";
+import {
+  DeleteOutlined,
+  KeyOutlined,
+  PictureOutlined,
+  UploadOutlined,
+} from "@ant-design/icons";
+import Module from "./Module";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
   Editdata: any;
-  fetchUsers: any
+  fetchUsers: any;
 }
 
-const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => {
+const EditUser: React.FC<AddUserProps> = ({
+  setOpen,
+  Editdata,
+  fetchUsers,
+}) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
-  const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
+  const [rolesList, setRolesList] = useState<
+    { roleId: string; roleFullName: string }[]
+  >([]);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
-  console.log(fileList)
-  const [image, setImage] = useState<string>('');
+  console.log(fileList);
+  const [image, setImage] = useState<string>("");
 
   const [form] = Form.useForm();
 
-  useEffect(()=>{
-    fetchDetails()
-  }, [Editdata.userId])
+  useEffect(() => {
+    fetchDetails();
+  }, [Editdata.userId]);
 
   const fetchDetails = async () => {
     try {
@@ -41,48 +63,66 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
         },
       });
 
-      console.log("respon12",response)
+      console.log("respon12", response);
 
-      if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
-        const data = response.payload[0]; 
+      if (
+        response &&
+        response.status === 1 &&
+        Array.isArray(response.payload) &&
+        response.payload.length > 0
+      ) {
+        const data = response.payload[0];
         form.setFieldsValue({
-          firstName: data.fullName?.split(' ')[0] || '', 
-          lastName: data.fullName?.split(' ')[1] || '',  
-          firstNameLng: Editdata.fullName?.split(' ')[0] || '',
-          lastNameLng: Editdata.fullName?.split(' ')[1] || '',
-          email: Editdata.userName || '',
-          phone: Editdata.phone || '',
+          firstName: data.fullName?.split(" ")[0] || "",
+          lastName: data.fullName?.split(" ")[1] || "",
+          firstNameLng: Editdata.fullName?.split(" ")[0] || "",
+          lastNameLng: Editdata.fullName?.split(" ")[1] || "",
+          email: Editdata.userName || "",
+          phone: Editdata.phone || "",
           roleNames: Editdata.roleNames,
-          userImage: Editdata.userImage || '',
+          userImage: Editdata.userImage || "",
           status: Editdata.userStatus === 1,
           roleIds: Editdata.roleIds || [],
-          role: Editdata.roleIds || []
+          role: Editdata.roleIds || [],
         });
-  
+
         // Set the image preview
-        setImage(Editdata.userImage || '');
-        setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage, crossOrigin: 'anonymous', }]);
-  
+        setImage(Editdata.userImage || "");
+        setFileList([
+          {
+            uid: "-1",
+            name: "Uploaded Image",
+            status: "done",
+            url: Editdata.userImage,
+            crossOrigin: "anonymous",
+          },
+        ]);
+
         // if (Editdata.role) {
         //   setSelectedRoleIds([Editdata.role]);
         // }
         setSelectedRoleIds(
-          Array.isArray(Editdata.roleIds) ? Editdata.roleIds : Editdata.roleIds ? [Editdata.roleIds] : []
+          Array.isArray(Editdata.roleIds)
+            ? Editdata.roleIds
+            : Editdata.roleIds
+            ? [Editdata.roleIds]
+            : []
         );
       } else {
         console.error("Failed to fetch Roles details or invalid status");
       }
     } catch (error) {
       console.error("Error fetching Roles details:", error);
-    }}
+    }
+  };
 
   // Set initial data in the form based on Editdata
   // useEffect(() => {
   //   if (Editdata) {
-  //     console.log('Editdata', Editdata); 
+  //     console.log('Editdata', Editdata);
   //     form.setFieldsValue({
-  //       firstName: Editdata.name?.split(' ')[0] || '', 
-  //       lastName: Editdata.name?.split(' ')[1] || '',  
+  //       firstName: Editdata.name?.split(' ')[0] || '',
+  //       lastName: Editdata.name?.split(' ')[1] || '',
   //       firstNameLng: Editdata.fullName?.split(' ')[0] || '',
   //       lastNameLng: Editdata.fullName?.split(' ')[1] || '',
   //       email: Editdata.userName || '',
@@ -165,18 +205,17 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
   //   }
   // };
 
-
   useEffect(() => {
     const fetchRoles = async () => {
       try {
         const response = await featuredFetch<ApiResult<any> | null>({
-          input: 'role/list',
+          input: "role/list",
           init: {
-            method: 'GET',
+            method: "GET",
             headers: {
-              source: 'web-admin',
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+              source: "web-admin",
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
             },
           },
         });
@@ -188,16 +227,17 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
           }));
           setRolesList(ListRole);
         } else {
-          console.error('Failed to fetch roles or invalid status');
+          console.error("Failed to fetch roles or invalid status");
         }
       } catch (error) {
-        console.error('Error fetching roles:', error);
+        console.error("Error fetching roles:", error);
       }
     };
 
     fetchRoles();
   }, []);
-  const defaultImage = "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+  const defaultImage =
+    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
 
   const onFinish = async (values: any) => {
     console.log("values", values);
@@ -225,52 +265,49 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
       userStatus: status ? 1 : 0,
       userImage: image ? image : userImage || defaultImage,
       roleIds: role,
-  
+
       module: modulePermissions.map((module: any) => ({
-        moduleId: parseInt(module.moduleId,10),
+        moduleId: parseInt(module.moduleId, 10),
         aAdd: module.aAdd ? 1 : 0,
         aEdit: module.aEdit ? 1 : 0,
         aDelete: module.aDelete ? 1 : 0,
         aView: module.aView ? 1 : 0,
-       
+
         priority: module.priority || 10,
       })),
     };
 
-  
     try {
       const response: any = await featuredFetch<ApiResult<any>>({
         input: `user/update/${Editdata.userId}`,
         init: {
-          method: 'PUT',
+          method: "PUT",
           headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
           body: JSON.stringify(requestData),
         },
       });
-   
-      if (response && response.status === 1) {
 
-        message.success('User update successfully!');
-        localStorage.removeItem('modulePermissions')
+      if (response && response.status === 1) {
+        message.success("User update successfully!");
+        form.resetFields();
+        localStorage.removeItem("modulePermissions");
         setOpen(false);
         fetchUsers();
       } else {
-        message.error(response?.message || 'Failed to update user');
+        message.error(response?.message || "Failed to update user");
       }
-    } catch (error:any) {
-       error
-              ?.split(",")
-              .map((e: string) => e.trim())
-              .forEach((err: string) => message.error(err));
-              console.log(error)
-      console.error('Error:', error);
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.log(error);
+      console.error("Error:", error);
     }
   };
-
-
 
   const showDrawer = () => {
     setIsDrawerVisible(true);
@@ -279,28 +316,26 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
   const closeDrawer = () => {
     setIsDrawerVisible(false);
   };
-  
 
   const handleUpload = async (info: any) => {
     const { file } = info;
     const formData = new FormData();
-    formData.append('imageFile', file);
+    formData.append("imageFile", file);
 
     try {
-      const token = localStorage.getItem('CMS_TOKEN');
+      const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
-        message.error('User not authenticated. Please log in.');
+        message.error("User not authenticated. Please log in.");
         return;
       }
 
       const response: any = await featuredFetch({
-        input: 'upload/media/local',
+        input: "upload/media/local",
         init: {
-          method: 'POST',
+          method: "POST",
           headers: {
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
             // source: 'web-admin',
-
           },
           body: formData,
         },
@@ -309,96 +344,109 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
         const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
 
         setImage(uploadedImageUrl);
-        setFileList([{ uid: '-1', name: file.name, status: 'done', url: uploadedImageUrl,  crossOrigin: 'anonymous', }]);
+        setFileList([
+          {
+            uid: "-1",
+            name: file.name,
+            status: "done",
+            url: uploadedImageUrl,
+            crossOrigin: "anonymous",
+          },
+        ]);
         form.setFieldsValue({ userImage: uploadedImageUrl });
 
-        message.success('Image uploaded successfully.');
+        message.success("Image uploaded successfully.");
       } else {
-        message.error(response.message || 'Failed to upload image.');
+        message.error(response.message || "Failed to upload image.");
       }
     } catch (error) {
-      console.error('Upload error:', error);
-      message.error('Failed to upload the image.');
+      console.error("Upload error:", error);
+      message.error("Failed to upload the image.");
     }
   };
 
-
-
   return (
-    <Form onFinish={onFinish} layout="vertical" form={form} name="addArtistForm">
+    <Form
+      onFinish={onFinish}
+      layout="vertical"
+      form={form}
+      name="addArtistForm"
+    >
       <Row gutter={16}>
-      <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-      {/* Image Preview Div */}
-      <div
-        style={{
-          height: "101px",
-          width: "106px",
-          border: "1px dashed #d9d9d9",
-          borderRadius: "4px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#fafafa",
-          overflow: "hidden",
-          position: "relative",
-        }}
-      >
-        {image ? (
-          <>
-            <img
-              src={image}
-              alt="uploaded"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: "4px",
-              }}
-              crossOrigin=""
-            />
-            {/* Delete button with inline function */}
-            <Button
-              shape="circle"
-              icon={<DeleteOutlined />}
-              size="small"
-              onClick={() => setImage("")} 
-              style={{
-                position: "absolute",
-                top: "5px",
-                right: "5px",
-                backgroundColor: "rgba(0, 0, 0, 0.5)",
-                color: "white",
-                border: "none",
-              }}
-            />
-          </>
-        ) : (
-          <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
-        )}
-      </div>
-
-      {/* Upload Button */}
-      <div>
-        <Upload
-          customRequest={handleUpload}
-          showUploadList={false}
-          accept="image/png, image/jpeg, image/gif"
-        >
-          <Button
-            icon={<UploadOutlined />}
+        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          {/* Image Preview Div */}
+          <div
             style={{
-              backgroundColor: "#F3EDFF",
-              borderColor: "#722ed1",
-              fontWeight: "bold",
-              color: "blueviolet",
+              height: "101px",
+              width: "106px",
+              border: "1px dashed #d9d9d9",
+              borderRadius: "4px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: "#fafafa",
+              overflow: "hidden",
+              position: "relative",
             }}
           >
-            Upload File
-          </Button>
-        </Upload>
-        <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
-      </div>
-    </div>
+            {image ? (
+              <>
+                <img
+                  src={image}
+                  alt="uploaded"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    borderRadius: "4px",
+                  }}
+                  crossOrigin=""
+                />
+                {/* Delete button with inline function */}
+                <Button
+                  shape="circle"
+                  icon={<DeleteOutlined />}
+                  size="small"
+                  onClick={() => setImage("")}
+                  style={{
+                    position: "absolute",
+                    top: "5px",
+                    right: "5px",
+                    backgroundColor: "rgba(0, 0, 0, 0.5)",
+                    color: "white",
+                    border: "none",
+                  }}
+                />
+              </>
+            ) : (
+              <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
+            )}
+          </div>
+
+          {/* Upload Button */}
+          <div>
+            <Upload
+              customRequest={handleUpload}
+              showUploadList={false}
+              accept="image/png, image/jpeg, image/gif"
+            >
+              <Button
+                icon={<UploadOutlined />}
+                style={{
+                  backgroundColor: "#F3EDFF",
+                  borderColor: "#722ed1",
+                  fontWeight: "bold",
+                  color: "blueviolet",
+                }}
+              >
+                Upload File
+              </Button>
+            </Upload>
+            <p style={{ marginTop: "8px", color: "black" }}>
+              JPG, GIF, or PNG. Max size of 800K
+            </p>
+          </div>
+        </div>
 
         {/* <Col span={24}>
           <Upload
@@ -430,95 +478,140 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
         <Col span={12}>
           <Form.Item
             // label="Name (Hindi)"
-            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>Name (Hindi) </span>}
+            label={
+              <span className="text-sm font-medium text-gray-600">
+                <span className="text-red-500 ">*</span>Name (Hindi){" "}
+              </span>
+            }
             className="font-semibold"
             // rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
               <Form.Item name="firstNameLng" noStyle>
-                <Input placeholder="First name" className="flex-1 hover:border-red-600 font-normal" />
+                <Input
+                  placeholder="First name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
               <Form.Item name="lastNameLng" noStyle>
-                <Input placeholder="Last name" className="flex-1 hover:border-red-600 font-normal" />
+                <Input
+                  placeholder="Last name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
             </div>
           </Form.Item>
-
         </Col>
 
         <Col span={12}>
           <Form.Item
             // label="Name (English)"
-            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>English (Hindi) </span>}
+            label={
+              <span className="text-sm font-medium text-gray-600">
+                <span className="text-red-500 ">*</span>English (Hindi){" "}
+              </span>
+            }
             className="font-semibold text-grey-500"
-            rules={[{ required: true, message: 'Please input your name!' }]}
+            rules={[{ required: true, message: "Please input your name!" }]}
           >
             <div className="flex gap-2">
               <Form.Item name="firstName" noStyle>
-                <Input placeholder="First name" className="flex-1 hover:border-red-600 font-normal" />
+                <Input
+                  placeholder="First name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
               <Form.Item name="lastName" noStyle>
-                <Input placeholder="Last name" className="flex-1 hover:border-red-600 font-normal" />
+                <Input
+                  placeholder="Last name"
+                  className="flex-1 hover:border-red-600 font-normal"
+                />
               </Form.Item>
             </div>
           </Form.Item>
-
         </Col>
       </Row>
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item name="email" label="Email" className="font-semibold text-grey-500" rules={[{ required: true, message: 'Please input your email!' }]}>
-            <Input placeholder="Email" className="hover:border-red-600 font-normal" />
+          <Form.Item
+            name="email"
+            label="Email"
+            className="font-semibold text-grey-500"
+            rules={[{ required: true, message: "Please input your email!" }]}
+          >
+            <Input
+              placeholder="Email"
+              className="hover:border-red-600 font-normal"
+            />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="phone" label="Phone" className="font-semibold">
-            <Input placeholder="Phone" className="hover:border-red-600 text-grey-500 font-normal" />
+          <Form.Item
+            name="phone"
+            label="Phone"
+            className="font-semibold"
+            rules={[
+              { required: true, message: "Please input User Phone" },
+              {
+                pattern: /^[0-9]{10}$/,
+                message: "Phone must be exactly 10 digits",
+              },
+            ]}
+          >
+            <Input
+              placeholder="Phone"
+              className="hover:border-red-600 text-grey-500 font-normal"
+              maxLength={10} // Prevents more than 10 digits
+              onChange={(e) => {
+                const onlyNums = e.target.value.replace(/\D/g, ""); // Removes non-numeric characters
+                e.target.value = onlyNums;
+              }}
+            />
           </Form.Item>
         </Col>
       </Row>
 
       <Row gutter={16}>
-         <Col span={12}>
-           <Form.Item
-             name="password"
-             label="Password"
-             className="font-semibold text-grey-500"
+        <Col span={12}>
+          <Form.Item
+            name="password"
+            label="Password"
+            className="font-semibold text-grey-500"
             //  rules={[{ required: true, message: "Please input User password!" }]}
-           >
-             <Input.Password
-               placeholder="Password"
-               className="hover:border-red-600 font-normal"
-             />
-           </Form.Item>
-         </Col>
-   
-         <Col span={12}>
-           <Form.Item
-             name="repeatPassword"
-             label="Confirm Password"
-             className="font-semibold text-grey-500"
-             dependencies={["password"]}
-             rules={[
+          >
+            <Input.Password
+              placeholder="Password"
+              className="hover:border-red-600 font-normal"
+            />
+          </Form.Item>
+        </Col>
+
+        <Col span={12}>
+          <Form.Item
+            name="repeatPassword"
+            label="Confirm Password"
+            className="font-semibold text-grey-500"
+            dependencies={["password"]}
+            rules={[
               //  { required: true, message: "Please confirm your password!" },
-               ({ getFieldValue }) => ({
-                 validator(_, value) {
-                   if (!value || getFieldValue("password") === value) {
-                     return Promise.resolve();
-                   }
-                   return Promise.reject(new Error("Passwords do not match!"));
-                 },
-               }),
-             ]}
-           >
-             <Input.Password
-               placeholder="Confirm Password"
-               className="hover:border-red-600 font-normal"
-             />
-           </Form.Item>
-         </Col>
-       </Row>
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue("password") === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error("Passwords do not match!"));
+                },
+              }),
+            ]}
+          >
+            <Input.Password
+              placeholder="Confirm Password"
+              className="hover:border-red-600 font-normal"
+            />
+          </Form.Item>
+        </Col>
+      </Row>
 
       <Row gutter={16}>
         <Col span={12}>
@@ -526,13 +619,15 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
             name="role"
             label="Role"
             className="font-semibold text-grey-500"
-            rules={[{ required: true, message: 'Please select at least one role!' }]}
+            rules={[
+              { required: true, message: "Please select at least one role!" },
+            ]}
           >
             <Select
               placeholder="Select Roles"
               mode="multiple"
               allowClear
-              onChange={(value) => setSelectedRoleIds(value)} 
+              onChange={(value) => setSelectedRoleIds(value)}
             >
               {rolesList.map((role) => (
                 <Select.Option key={role.roleId} value={role.roleId}>
@@ -541,11 +636,19 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
               ))}
             </Select>
           </Form.Item>
-
         </Col>
 
         <Col span={12}>
-          <button onClick={showDrawer} type='button' style={{ marginTop: '30px', color: 'blueviolet', backgroundColor: '#F3EDFF' }} className="text-slate-500 px-2 rounded-md py-2 font-semibold">
+          <button
+            onClick={showDrawer}
+            type="button"
+            style={{
+              marginTop: "30px",
+              color: "blueviolet",
+              backgroundColor: "#F3EDFF",
+            }}
+            className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+          >
             <KeyOutlined /> Permission
           </button>
         </Col>
@@ -553,30 +656,40 @@ const EditUser: React.FC<AddUserProps> = ({ setOpen, Editdata, fetchUsers }) => 
 
       <Row gutter={16}>
         <Col span={12}>
-          <Form.Item name="status" label="Status" className="font-semibold text-grey-500" valuePropName="checked">
+          <Form.Item
+            name="status"
+            label="Status"
+            className="font-semibold text-grey-500"
+            valuePropName="checked"
+          >
             <Switch />
           </Form.Item>
         </Col>
       </Row>
 
       <div className="flex justify-end gap-2 mt-4">
-        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">Save</button >
+        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">
+          Save
+        </button>
       </div>
 
-      <Drawer maskClosable={false} width={800} onClose={closeDrawer} visible={isDrawerVisible}>
-        <Module roleIds={selectedRoleIds} setIsOpen={setIsDrawerVisible} Userid={Editdata.userId} />
-
+      <Drawer
+        maskClosable={false}
+        width={800}
+        onClose={closeDrawer}
+        visible={isDrawerVisible}
+      >
+        <Module
+          roleIds={selectedRoleIds}
+          setIsOpen={setIsDrawerVisible}
+          Userid={Editdata.userId}
+        />
       </Drawer>
     </Form>
   );
 };
 
 export default EditUser;
-
-
-
-
-
 
 // import React, { useState } from 'react';
 // import { Form, Input, Switch, Upload, Row, Col, Select, Drawer } from 'antd';
@@ -642,7 +755,6 @@ export default EditUser;
 //         </Col>
 
 //       </Row>
-
 
 //       <Row gutter={16} className="mt-3">
 //         <Col span={12}>
@@ -756,7 +868,6 @@ export default EditUser;
 //           </Form.Item>
 //         </Col>
 //       </Row>
-
 
 //       <div className="flex justify-end gap-2 mt-4">
 //         <button

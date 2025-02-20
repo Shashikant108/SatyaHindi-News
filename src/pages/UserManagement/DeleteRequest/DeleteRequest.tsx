@@ -136,7 +136,7 @@ const DeleteRequest: React.FC = () => {
 
   return (
    <>
-      {checkPermission(1000102, "aView") ? (
+      {checkPermission(1000104, "aView") ? (
         <>
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-lg font-bold">Modules</h1>

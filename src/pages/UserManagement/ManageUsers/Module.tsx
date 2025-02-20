@@ -435,6 +435,7 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
           <Spin />
         ) : (
           <Table columns={columns} dataSource={modules} pagination={false} bordered
+           className="border rounded-md "
           rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
           />
         )}

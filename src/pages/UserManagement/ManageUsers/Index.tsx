@@ -457,17 +457,17 @@ const Index: React.FC = () => {
   return (
     <>
        {checkPermission(1000102, "aView") ? (
-      <>
-      <h2 className="text-xl font-semibold text-gray-700 mb-5">Users</h2>
+      < >
+      <h2 className="text-lg font-bold mb-4">Users</h2>
 
-      <div className="p-5 bg-white rounded-lg shadow-sm">
-        <div className="flex justify-between items-center p-4">
+      <div className="bg-white px-5 rounded-md shadow-md">
+        <div className="flex justify-between items-center py-4">
           {/* Search */}
           <Space>
             <Input
               placeholder="Search User"
               prefix={<SearchOutlined />}
-              className="w-[300px]  hover:border-red-600 font-semibold"
+              className="w-[280px]  hover:border-red-600 font-semibold"
               onChange={(e) => setSearchTerm(e.target.value)}
               allowClear
             />
@@ -484,12 +484,6 @@ const Index: React.FC = () => {
                 <ExportOutlined /> Export <DownOutlined />
               </button>
             </Dropdown>
-            {/* <button
-              className="btn "
-              onClick={() => handleDrawerOpen("AddUser")}
-            >
-              <PlusOutlined /> Add User
-            </button> */}
             {checkPermission(1000102, "aAdd") &&(
                <button
                className="btn"
@@ -500,24 +494,11 @@ const Index: React.FC = () => {
              </button> 
             )
             }
-            {/* <button
-              className="btn"
-              onClick={() => handleDrawerOpen("AddUser")}
-              disabled={!checkPermission(1000102, "aAdd")}
-            >
-              <PlusOutlined /> Add User
-            </button> */}
           </Space>
         </div>
 
-        {/* <Divider className="my-0" /> */}
-
-        <div className="flex justify-between items-center px-5 py-2">
+        <div className="flex justify-between items-center">
           <Space>
-            {/* <Dropdown trigger={['click']}>
-              <button className="btn2"> <DownOutlined />Sort </button>
-            </Dropdown> */}
-            {/* <DatePicker.RangePicker className='h-10 hover:border-red-600 w-56' /> */}
             <DatePicker.RangePicker
               className=" hover:border-red-600 w-60 mb-3"
               value={dateRange}
@@ -530,17 +511,19 @@ const Index: React.FC = () => {
             {/* <button className="btn2" >
               {/* <ColumnWidthOutlined /> Manage Columns */}
             {/* </button> */}
-            <button className="btn2 h-8">
+            <button className="btn2 ">
               <FilterOutlined />
               Filter
             </button>
           </Space>
         </div>
-
+        
+        
+        
         <Table
           columns={columns}
           dataSource={datalist}
-           className="border rounded-md px-4"
+           className="border rounded-md "
           // className="px-4"
           pagination={{
             current: page,
@@ -559,8 +542,9 @@ const Index: React.FC = () => {
           rowClassName={(_, index) =>
             index % 2 !== 0 ? "bg-gray-100" : "bg-white"
           }
+          bordered={false}
         />
-
+       </div>
         <Drawer
           // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
           width="50%"
@@ -579,7 +563,7 @@ const Index: React.FC = () => {
             />
           )}
         </Drawer>
-      </div>
+     
       </>
       ) :  (
         // <p>You do not have permission to view this page.</p>

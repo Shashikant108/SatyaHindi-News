@@ -9,6 +9,7 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 import { createQueryString } from '../../../utils/helpers';
+import Permissiondenied from '../../notFound/Permissiondenied';
 
 interface Newsletter {
   key: string;
@@ -260,7 +261,8 @@ const handleDelete = async (NewsId: number) => {
       </Drawer>
       </>
       ) : (
-        <p>You do not have permission to view this page.</p>
+        // <p>You do not have permission to view this page.</p>
+        <Permissiondenied/>
       )}
     </div>
   );

@@ -11,7 +11,12 @@ import {
   message,
   Button,
 } from "antd";
-import { DeleteOutlined, KeyOutlined, PictureOutlined, UploadOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  KeyOutlined,
+  PictureOutlined,
+  UploadOutlined,
+} from "@ant-design/icons";
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -49,7 +54,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
-  console.log(fileList)
+  console.log(fileList);
   const [image, setImage] = useState<string>("");
   // const [isopen, setIsOpen] = useState(false);
 
@@ -73,7 +78,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
         });
 
         if (response && response.status === 1) {
-          const ListRole = response.payload.data.map((role:any) => ({
+          const ListRole = response.payload.data.map((role: any) => ({
             roleId: role.roleId,
             roleFullName: role.roleFullName,
           }));
@@ -88,7 +93,8 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
 
     fetchRoles();
   }, []);
-  const defaultImage = "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+  const defaultImage =
+    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
 
   const onFinish = async (values: FormValues) => {
     const {
@@ -144,7 +150,6 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
         localStorage.removeItem("modulePermissions");
         setOpen(false);
         fetchUsers();
-       
       } else {
         message.error(response?.message || "Failed to add user");
       }
@@ -153,8 +158,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-        console.log(error)
-        
+      console.log(error);
     }
   };
 
@@ -217,80 +221,81 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   return (
     <Form onFinish={onFinish} layout="vertical">
       <Row gutter={16}>
-        <Col span={24}>
-        </Col>
+        <Col span={24}></Col>
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-      {/* Image Preview Div */}
-      <div
-        style={{
-          height: "101px",
-          width: "106px",
-          border: "1px dashed #d9d9d9",
-          borderRadius: "4px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#fafafa",
-          overflow: "hidden",
-          position: "relative",
-        }}
-      >
-        {image ? (
-          <>
-            <img
-              src={image}
-              alt="uploaded"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: "4px",
-              }}
-              crossOrigin=""
-            />
-            {/* Delete button with inline function */}
-            <Button
-              shape="circle"
-              icon={<DeleteOutlined />}
-              size="small"
-              onClick={() => setImage("")} // Inline function to remove image
-              style={{
-                position: "absolute",
-                top: "5px",
-                right: "5px",
-                backgroundColor: "rgba(0, 0, 0, 0.5)",
-                color: "white",
-                border: "none",
-              }}
-            />
-          </>
-        ) : (
-          <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
-        )}
-      </div>
-
-      {/* Upload Button */}
-      <div>
-        <Upload
-          customRequest={handleUpload}
-          showUploadList={false}
-          accept="image/png, image/jpeg, image/gif"
-        >
-          <Button
-            icon={<UploadOutlined />}
+          {/* Image Preview Div */}
+          <div
             style={{
-              backgroundColor: "#F3EDFF",
-              borderColor: "#722ed1",
-              fontWeight: "bold",
-              color: "blueviolet",
+              height: "101px",
+              width: "106px",
+              border: "1px dashed #d9d9d9",
+              borderRadius: "4px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: "#fafafa",
+              overflow: "hidden",
+              position: "relative",
             }}
           >
-            Upload File
-          </Button>
-        </Upload>
-        <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
-      </div>
-    </div>
+            {image ? (
+              <>
+                <img
+                  src={image}
+                  alt="uploaded"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    borderRadius: "4px",
+                  }}
+                  crossOrigin=""
+                />
+                {/* Delete button with inline function */}
+                <Button
+                  shape="circle"
+                  icon={<DeleteOutlined />}
+                  size="small"
+                  onClick={() => setImage("")} // Inline function to remove image
+                  style={{
+                    position: "absolute",
+                    top: "5px",
+                    right: "5px",
+                    backgroundColor: "rgba(0, 0, 0, 0.5)",
+                    color: "white",
+                    border: "none",
+                  }}
+                />
+              </>
+            ) : (
+              <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
+            )}
+          </div>
+
+          {/* Upload Button */}
+          <div>
+            <Upload
+              customRequest={handleUpload}
+              showUploadList={false}
+              accept="image/png, image/jpeg, image/gif"
+            >
+              <Button
+                icon={<UploadOutlined />}
+                style={{
+                  backgroundColor: "#F3EDFF",
+                  borderColor: "#722ed1",
+                  fontWeight: "bold",
+                  color: "blueviolet",
+                }}
+              >
+                Upload File
+              </Button>
+            </Upload>
+            <p style={{ marginTop: "8px", color: "black" }}>
+              JPG, GIF, or PNG. Max size of 800K
+            </p>
+          </div>
+        </div>
         {/* <Col span={24}>
           <Upload
             name="file"
@@ -325,10 +330,18 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
             // label="Name (Hindi)"
             className="font-semibold"
             // rules={[{ required: true, message: "Please input User name!" }]}
-            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>Name (Hindi) </span>}
+            label={
+              <span className="text-sm font-medium text-gray-600">
+                <span className="text-red-500 ">*</span>Name (Hindi){" "}
+              </span>
+            }
           >
             <div className="flex gap-2">
-              <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please input User name!" }]} noStyle>
+              <Form.Item
+                name="firstNameLng"
+                rules={[{ required: true, message: "Please input User name!" }]}
+                noStyle
+              >
                 <Input
                   placeholder="First name"
                   className="flex-1 hover:border-red-600 font-normal"
@@ -347,12 +360,20 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
         <Col span={12}>
           <Form.Item
             // label="Name (English)"
-            label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span>Name (English) </span>}
+            label={
+              <span className="text-sm font-medium text-gray-600">
+                <span className="text-red-500 ">*</span>Name (English){" "}
+              </span>
+            }
             className="font-semibold text-grey-500"
             rules={[{ required: true, message: "Please input User name!" }]}
           >
             <div className="flex gap-2">
-              <Form.Item name="firstName" rules={[{ required: true, message: "Please input User name!" }]} noStyle>
+              <Form.Item
+                name="firstName"
+                rules={[{ required: true, message: "Please input User name!" }]}
+                noStyle
+              >
                 <Input
                   placeholder="First name"
                   className="flex-1 hover:border-red-600 font-normal"
@@ -384,57 +405,71 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item name="phone" label="Phone" className="font-semibold"
-          rules={[{ required: true, message: "Please input User Phone" }]}
+          <Form.Item
+            name="phone"
+            label="Phone"
+            className="font-semibold"
+            rules={[
+              { required: true, message: "Please input User Phone" },
+              {
+                pattern: /^[0-9]{10}$/,
+                message: "Phone must be exactly 10 digits",
+              },
+            ]}
           >
             <Input
               placeholder="Phone"
               className="hover:border-red-600 text-grey-500 font-normal"
+              maxLength={10} // Prevents more than 10 digits
+              onChange={(e) => {
+                const onlyNums = e.target.value.replace(/\D/g, ""); // Removes non-numeric characters
+                e.target.value = onlyNums;
+              }}
             />
           </Form.Item>
         </Col>
       </Row>
 
       <Row gutter={16}>
-      <Col span={12}>
-        <Form.Item
-          name="password"
-          label="Password"
-          className="font-semibold text-grey-500"
-          rules={[{ required: true, message: "Please input User password!" }]}
-        >
-          <Input.Password
-            placeholder="Password"
-            className="hover:border-red-600 font-normal"
-          />
-        </Form.Item>
-      </Col>
+        <Col span={12}>
+          <Form.Item
+            name="password"
+            label="Password"
+            className="font-semibold text-grey-500"
+            rules={[{ required: true, message: "Please input User password!" }]}
+          >
+            <Input.Password
+              placeholder="Password"
+              className="hover:border-red-600 font-normal"
+            />
+          </Form.Item>
+        </Col>
 
-      <Col span={12}>
-        <Form.Item
-          name="repeatPassword"
-          label="Confirm Password"
-          className="font-semibold text-grey-500"
-          dependencies={["password"]}
-          rules={[
-            { required: true, message: "Please confirm your password!" },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!value || getFieldValue("password") === value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(new Error("Passwords do not match!"));
-              },
-            }),
-          ]}
-        >
-          <Input.Password
-            placeholder="Confirm Password"
-            className="hover:border-red-600 font-normal"
-          />
-        </Form.Item>
-      </Col>
-    </Row>
+        <Col span={12}>
+          <Form.Item
+            name="repeatPassword"
+            label="Confirm Password"
+            className="font-semibold text-grey-500"
+            dependencies={["password"]}
+            rules={[
+              { required: true, message: "Please confirm your password!" },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue("password") === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error("Passwords do not match!"));
+                },
+              }),
+            ]}
+          >
+            <Input.Password
+              placeholder="Confirm Password"
+              className="hover:border-red-600 font-normal"
+            />
+          </Form.Item>
+        </Col>
+      </Row>
 
       <Row gutter={16}>
         <Col span={12}>
@@ -450,7 +485,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
               placeholder="Select Roles"
               mode="multiple"
               allowClear
-              onChange={(value) => setSelectedRoleIds(value)} 
+              onChange={(value) => setSelectedRoleIds(value)}
             >
               {rolesList.map((role) => (
                 <Select.Option key={role.roleId} value={role.roleId}>

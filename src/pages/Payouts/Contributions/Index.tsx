@@ -8,6 +8,7 @@ import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 import { createQueryString } from "../../../utils/helpers";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 interface ContributorData {
   key: string;
@@ -414,7 +415,7 @@ const Index: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000102, "aView") ? (
+      {checkPermission(1000086, "aView") ? (
         <>
       <h2 className="text-xl font-semibold text-gray-700 mb-5">Contributors</h2>
       <div className="p-5 bg-white rounded-lg shadow-sm">
@@ -451,9 +452,7 @@ const Index: React.FC = () => {
           onChange={handleDateChange}
         />
         </div>
-     
 
-        {/* <DatePicker.RangePicker className='h-10 hover:border-red-600 w-60 mb-3' /> */}
         <Table
           columns={columns}
           dataSource={dataa}
@@ -480,7 +479,8 @@ const Index: React.FC = () => {
       </div>
       </>
       ) : (
-        <p>You do not have permission to view this page.</p>
+        // <p>You do not have permission to view this page.</p>
+        <Permissiondenied/>
       )}
     </div>
   );

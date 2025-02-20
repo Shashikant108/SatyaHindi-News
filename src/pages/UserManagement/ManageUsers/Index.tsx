@@ -11,7 +11,6 @@ import {
   Drawer,
   Dropdown,
   Menu,
-  Tooltip,
   message,
 } from "antd";
 import {
@@ -32,6 +31,7 @@ import EditUser from "./EditUser";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import dayjs from "dayjs";
 import { createQueryString } from "../../../utils/helpers";
+import Permissiondenied from "../../notFound/Permissiondenied";
 // import { ApiResult } from '../../../utils/api-common';
 
 interface ApiResult<T> {
@@ -85,6 +85,30 @@ const Index: React.FC = () => {
     parseAsString.withDefault("2025-12-31")
   );
 
+  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+  const checkPermission = (
+    moduleId: number,
+    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  ): boolean => {
+    const findModule = (modules: any[]): any | null => {
+      for (const mod of modules) {
+        if (mod.moduleId === moduleId) {
+          return mod; 
+        }
+        if (mod.children && mod.children.length > 0) {
+          const foundInChildren = findModule(mod.children);
+          if (foundInChildren) {
+            return foundInChildren;
+          }
+        }
+      }
+      return null; 
+    };
+
+    const module = findModule(storedPermissions);
+    return module ? module[permissionType] === 1 : false;
+  };
+
   // Convert query state values to dayjs objects for DatePicker
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
     dayjs(dateFrom),
@@ -118,8 +142,6 @@ const Index: React.FC = () => {
         paginationInfo: any;
         data: User[];
       }> | null>({
-        // input: searchTerm ? `user/list?searchKey=${searchTerm}&page=${page}` : `user/list`,
-        //  input:  `user/list?searchKey=${searchTerm}&page=${page}`,
         input: `user/list?${query}`,
         init: {
           method: "GET",
@@ -269,12 +291,6 @@ const Index: React.FC = () => {
       },
     },
 
-    // {
-    //   title: <Checkbox />,
-    //   key: 'select',
-
-    //   render: () => <Checkbox />,
-    // },
     {
       title: <span className="font-semibold text-grey-500"> Name</span>,
       dataIndex: "name",
@@ -342,19 +358,64 @@ const Index: React.FC = () => {
       title: "Action",
       key: "action",
       width: 100,
+      // render: (_, record) => {
+      //   const menu = (
+      //     <Menu>
+      //       <Menu.Item
+      //         key="edit"
+      //         icon={<EditOutlined />}
+      //         // onClick={() => handleEdit(record.title)}
+      //         onClick={() => handleDrawerOpen("EditUser", record)}
+      //       >
+      //         Edit
+      //       </Menu.Item>
+      //       <Tooltip title="Delete">
+      //         <Popconfirm
+      //           title="Are you sure you want to delete this role?"
+      //           onConfirm={() => handleDelete(record.userId)}
+      //           okText="Yes"
+      //           cancelText="No"
+      //         >
+      //           <Button
+      //             type="link"
+      //             icon={<DeleteOutlined />}
+      //             style={{ color: "#FF4D4F" }}
+      //           >
+      //             Delete
+      //           </Button>
+      //         </Popconfirm>
+      //       </Tooltip>
+      //     </Menu>
+      //   );
+
+      //   return (
+      //     <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+      //       <Button
+      //         type="text"
+      //         icon={<EllipsisOutlined rotate={90} />}
+      //         className="bg-gray-100 hover:bg-gray-200"
+      //       />
+      //     </Dropdown>
+      //   );
+      // },
       render: (_, record) => {
+        const canEdit = checkPermission(1000102, "aEdit"); 
+        const canDelete = checkPermission(1000102, "aDelete");
+
         const menu = (
           <Menu>
-            <Menu.Item
-              key="edit"
-              icon={<EditOutlined />}
-              // onClick={() => handleEdit(record.title)}
-              onClick={() => handleDrawerOpen("EditUser", record)}
-            >
-              Edit
-            </Menu.Item>
-            <Tooltip title="Delete">
-              <Popconfirm
+            {canEdit && (
+                 <Menu.Item
+                         key="edit"
+                         icon={<EditOutlined />}
+                         // onClick={() => handleEdit(record.title)}
+                         onClick={() => handleDrawerOpen("EditUser", record)}
+                       >
+                         Edit
+                       </Menu.Item>
+            )}
+            {canDelete && (
+               <Popconfirm
                 title="Are you sure you want to delete this role?"
                 onConfirm={() => handleDelete(record.userId)}
                 okText="Yes"
@@ -368,17 +429,14 @@ const Index: React.FC = () => {
                   Delete
                 </Button>
               </Popconfirm>
-            </Tooltip>
+
+            )}
           </Menu>
         );
 
         return (
           <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-            <Button
-              type="text"
-              icon={<EllipsisOutlined rotate={90} />}
-              className="bg-gray-100 hover:bg-gray-200"
-            />
+            <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
           </Dropdown>
         );
       },
@@ -397,35 +455,12 @@ const Index: React.FC = () => {
   );
 
   return (
-    <div className="bg-#F9F9FC">
-      <h1 className="text-lg font-bold mb-4">Users</h1>
-      <div className="flex justify-between items-center ">
-        <div className="flex items-center gap-2">
-          {/* Refresh Button */}
-          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
-            <ReloadOutlined />
-          </button> */}
+    <>
+       {checkPermission(1000102, "aView") ? (
+      <>
+      <h2 className="text-xl font-semibold text-gray-700 mb-5">Users</h2>
 
-          {/* Collapse Button */}
-          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
-            <span role="img" aria-label="collapse" className="anticon">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="w-4 h-4 text-gray-600"
-              >
-                <path
-                  d="M12 8l6 6H6z"
-                  fill="currentColor"
-                />
-              </svg>
-            </span>
-          </button> */}
-        </div>
-      </div>
-
-      <div className="bg-white rounded-md">
+      <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex justify-between items-center p-4">
           {/* Search */}
           <Space>
@@ -449,12 +484,29 @@ const Index: React.FC = () => {
                 <ExportOutlined /> Export <DownOutlined />
               </button>
             </Dropdown>
-            <button
+            {/* <button
               className="btn "
               onClick={() => handleDrawerOpen("AddUser")}
             >
               <PlusOutlined /> Add User
-            </button>
+            </button> */}
+            {checkPermission(1000102, "aAdd") &&(
+               <button
+               className="btn"
+               onClick={() => handleDrawerOpen("AddUser")}
+              //  disabled={!checkPermission(1000102, "aAdd")}
+             >
+               <PlusOutlined /> Add User
+             </button> 
+            )
+            }
+            {/* <button
+              className="btn"
+              onClick={() => handleDrawerOpen("AddUser")}
+              disabled={!checkPermission(1000102, "aAdd")}
+            >
+              <PlusOutlined /> Add User
+            </button> */}
           </Space>
         </div>
 
@@ -488,7 +540,8 @@ const Index: React.FC = () => {
         <Table
           columns={columns}
           dataSource={datalist}
-          className="px-4"
+           className="border rounded-md px-4"
+          // className="px-4"
           pagination={{
             current: page,
             pageSize: pageSize,
@@ -527,7 +580,14 @@ const Index: React.FC = () => {
           )}
         </Drawer>
       </div>
-    </div>
+      </>
+      ) :  (
+        // <p>You do not have permission to view this page.</p>
+        <div className="h-full flex justify-center items-center">
+        <Permissiondenied/>
+        </div>
+      )}
+    </>
   );
 };
 

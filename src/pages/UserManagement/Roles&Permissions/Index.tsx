@@ -15,6 +15,7 @@ import RoleName from './RoleName';
 import featuredFetch from '../../../utils/featured-fetch';
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 import { createQueryString } from '../../../utils/helpers';
+import Permissiondenied from '../../notFound/Permissiondenied';
 
 
 interface Role {
@@ -42,6 +43,30 @@ const Index: React.FC = () => {
   const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
   const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
    const [totalRecords, setTotalRecords] = useState(0);
+
+   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+   const checkPermission = (
+     moduleId: number,
+     permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+   ): boolean => {
+     const findModule = (modules: any[]): any | null => {
+       for (const mod of modules) {
+         if (mod.moduleId === moduleId) {
+           return mod; 
+         }
+         if (mod.children && mod.children.length > 0) {
+           const foundInChildren = findModule(mod.children);
+           if (foundInChildren) {
+             return foundInChildren;
+           }
+         }
+       }
+       return null; 
+     };
+ 
+     const module = findModule(storedPermissions);
+     return module ? module[permissionType] === 1 : false;
+   };
 
   useEffect(() => {
     fetchRoles()
@@ -162,8 +187,11 @@ const Index: React.FC = () => {
       key: 'action',
       width: 100,
       render: (_, record) => {
+        const canEdit = checkPermission(1000103, "aEdit"); 
+        const canDelete = checkPermission(1000103, "aDelete");
         const menu = (
           <Menu>
+            {canEdit &&(
             <Menu.Item
               key="edit"
               icon={<EditOutlined />}
@@ -171,7 +199,8 @@ const Index: React.FC = () => {
             >
               Edit
             </Menu.Item>
-
+            )}
+             {canDelete &&(
             <Tooltip title="Delete">
               <Popconfirm
                 title="Are you sure you want to delete this role?"
@@ -188,6 +217,7 @@ const Index: React.FC = () => {
                 </Button>
               </Popconfirm>
             </Tooltip>
+             )}
 
             <Menu.Item
               key="module"
@@ -213,7 +243,9 @@ const Index: React.FC = () => {
   ];
 
   return (
-    <div>
+    <>
+       {checkPermission(1000103, "aView") ? (
+      <>
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-lg font-bold ">
           Roles{' '}
@@ -237,12 +269,23 @@ const Index: React.FC = () => {
 
           {/* Actions */}
           <Space>
-            <button
+            {/* <button
               className=" btn px-4 py-2 rounded-md bg-green-500 text-white font-semibold"
               onClick={handleAddNewRole}
+              disabled={!checkPermission(1000103, "aAdd")}
             >
               <PlusOutlined /> Add New Role
-            </button>
+            </button> */}
+               {checkPermission(1000102, "aAdd") &&(
+                           <button
+                           className="btn"
+                           onClick={handleAddNewRole}
+                          //  disabled={!checkPermission(1000102, "aAdd")}
+                         >
+                           <PlusOutlined /> Add User
+                         </button> 
+                        )
+                        }
           </Space>
         </div>
 
@@ -278,10 +321,15 @@ const Index: React.FC = () => {
             <RoleName roleid={selectedRole.roleId} rolename={selectedRole.roleFullName} />
           ) : null}
         </Drawer>
-
-
       </div>
-    </div>
+      </>
+       ) :  (
+              // <p>You do not have permission to view this page.</p>
+              <div className="h-full flex justify-center items-center">
+              <Permissiondenied/>
+              </div>
+            )}
+    </>
   );
 };
 

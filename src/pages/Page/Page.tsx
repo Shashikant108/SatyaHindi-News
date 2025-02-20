@@ -52,7 +52,32 @@ const Page: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState<string>('');
   const [editTagData, setEditTagData] = useState<Page | null>(null);
-  const [rolesList, setRoleslist] = useState<Page[]>([]); // State for roles data
+  const [rolesList, setRoleslist] = useState<Page[]>([]);
+
+  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+
+  const checkPermission = (
+    moduleId: number,
+    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  ): boolean => {
+    const findModule = (modules: any[]): any | null => {
+      for (const mod of modules) {
+        if (mod.moduleId === moduleId) {
+          return mod; 
+        }
+        if (mod.children && mod.children.length > 0) {
+          const foundInChildren = findModule(mod.children);
+          if (foundInChildren) {
+            return foundInChildren;
+          }
+        }
+      }
+      return null; 
+    };
+
+    const module = findModule(storedPermissions);
+    return module ? module[permissionType] === 1 : false;
+  };
 
   useEffect(() => {
     fetchPages();
@@ -182,8 +207,12 @@ const Page: React.FC = () => {
       title: 'Action',
       key: 'action',
       render: ( record) => {
+
+        const canEdit = checkPermission(1000102, "aEdit"); 
+        const canDelete = checkPermission(1000102, "aDelete");
         const menu = (
           <Menu>
+            {canEdit &&(
             <Menu.Item
               key="edit"
               icon={<EditOutlined />}
@@ -191,6 +220,9 @@ const Page: React.FC = () => {
             >
               Edit
             </Menu.Item>
+            )}
+
+            {canDelete &&(
             <Tooltip title="Delete">
               <Popconfirm
                 title="Are you sure you want to delete this page?"
@@ -203,6 +235,7 @@ const Page: React.FC = () => {
                 </Button>
               </Popconfirm>
             </Tooltip>
+            )}
             <Menu.Item key="seo" icon={<TagOutlined />} onClick={() => handleDrawerOpen('ManageSeo', record)}>
               Manage SEO
             </Menu.Item>
@@ -227,14 +260,8 @@ const Page: React.FC = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-lg font-bold">
           Pages{' '}
-          {/* <span className="bg-purple-200 text-purple-600 px-2 py-1 rounded-full text-sm">
-            {rolesList.length}
-          </span> */}
         </h1>
         <div className="flex items-center gap-2">
-          {/* <button className="p-2 bg-white rounded hover:bg-gray-200">
-            <ReloadOutlined />
-          </button> */}
         </div>
       </div>
 

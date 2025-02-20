@@ -973,16 +973,13 @@ export default function Writer() {
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-    const [query, setQuery] = useState(""); // Temporary input state
+    const [query, setQuery] = useState(""); 
     const handleSearch = () => {
-        setSearch(query); // ✅ Enter press pe query update karega
+        setSearch(query); 
     };
-
-     
-
     const handleClear = () => {
-        setQuery(""); // ✅ Input clear karega
-        setSearch(""); // ✅ URL se search query hata dega
+        setQuery(""); 
+        setSearch(""); 
     };
 
     // Local state to hold the description
@@ -1675,8 +1672,8 @@ export default function Writer() {
                         prefix={<SearchOutlined />}
                         value={query}
                         onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                        onPressEnter={handleSearch} // ✅ Sirf Enter dabane par search hoga
-                        onClear={handleClear} // ✅ Clear button click hone par reset karega
+                        onPressEnter={handleSearch} 
+                        onClear={handleClear} 
                         allowClear
                     />
                     <button className="btn" onClick={handleAddNew}>

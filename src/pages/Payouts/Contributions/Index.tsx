@@ -57,6 +57,30 @@ const Index: React.FC = () => {
     parseAsString.withDefault("2025-12-31")
   );
 
+  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+  const checkPermission = (
+    moduleId: number,
+    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  ): boolean => {
+    const findModule = (modules: any[]): any | null => {
+      for (const mod of modules) {
+        if (mod.moduleId === moduleId) {
+          return mod; 
+        }
+        if (mod.children && mod.children.length > 0) {
+          const foundInChildren = findModule(mod.children);
+          if (foundInChildren) {
+            return foundInChildren;
+          }
+        }
+      }
+      return null; 
+    };
+
+    const module = findModule(storedPermissions);
+    return module ? module[permissionType] === 1 : false;
+  };
+
   // Convert query state values to dayjs objects for DatePicker
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
     dayjs(dateFrom),
@@ -390,6 +414,8 @@ const Index: React.FC = () => {
 
   return (
     <div>
+      {checkPermission(1000102, "aView") ? (
+        <>
       <h2 className="text-xl font-semibold text-gray-700 mb-5">Contributors</h2>
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div
@@ -452,6 +478,10 @@ const Index: React.FC = () => {
           }
         />
       </div>
+      </>
+      ) : (
+        <p>You do not have permission to view this page.</p>
+      )}
     </div>
   );
 };

@@ -140,9 +140,11 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
       });
       if (response && response.status === 1) {
         message.success("User added successfully!");
+        form.resetFields();
         localStorage.removeItem("modulePermissions");
         setOpen(false);
         fetchUsers();
+       
       } else {
         message.error(response?.message || "Failed to add user");
       }

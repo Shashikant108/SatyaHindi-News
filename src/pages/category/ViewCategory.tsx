@@ -11,7 +11,6 @@ import { ApiResult } from "../../utils/api-common";
 import { checkPermission, createQueryString } from "../../utils/helpers";
 import { IoIosClose } from "react-icons/io";
 import { useQueryState } from "nuqs";
-import Permissiondenied from "../notFound/Permissiondenied";
 
 interface Category {
   ID: number;

@@ -7,7 +7,6 @@ import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import { checkPermission, createQueryString } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
-import Permissiondenied from "../notFound/Permissiondenied";
 
 // Type definition for Tag
 interface Tag {

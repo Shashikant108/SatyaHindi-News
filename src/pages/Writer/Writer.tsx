@@ -962,7 +962,6 @@ import featuredFetch from "../../utils/featured-fetch";
 import { checkPermission, createQueryString } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
-import Permissiondenied from "../notFound/Permissiondenied";
 
 interface Writer {
     ID: Number;

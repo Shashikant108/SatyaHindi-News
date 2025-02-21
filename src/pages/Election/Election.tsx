@@ -13,7 +13,6 @@ import { FaUsersGear } from "react-icons/fa6";
 import { useQueryState } from "nuqs";
 import CandidateResults from "./CandidateResults";
 import PartyResults from "./PartyResults";
-import Permissiondenied from "../notFound/Permissiondenied";
 
 interface Election {
   ID: number;

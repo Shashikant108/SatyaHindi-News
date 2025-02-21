@@ -200,7 +200,7 @@ import Welcome from "../pages/Welcome/Welcome";
 import EditPost from "../pages/Articles&News/EditPost";
 import ManageSeo from "../pages/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
-import NewAndArticles from "../pages/Logs/NewAndArticles";
+// import NewAndArticles from "../pages/Logs/NewAndArticles";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 
 

@@ -3,7 +3,7 @@ import { Table, Select, DatePicker, Input, Tag, Space, Button } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
-const { RangePicker } = DatePicker;
+// const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 const getPlanDetails = (amount: any) => {

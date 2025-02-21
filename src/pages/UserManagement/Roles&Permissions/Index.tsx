@@ -25,7 +25,7 @@ import RoleName from "./RoleName";
 import featuredFetch from "../../../utils/featured-fetch";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../../utils/helpers";
-import Permissiondenied from "../../notFound/Permissiondenied";
+// import Permissiondenied from "../../notFound/Permissiondenied";
 
 interface Role {
   roleId: number;
@@ -265,7 +265,7 @@ const Index: React.FC = () => {
 
   return (
     <>
-      {checkPermission(1000103, "aView") ? (
+      {/* {checkPermission(1000103, "aView") ? ( */}
         <div className="bg-gray-100">
          
             <h1 className="text-lg font-bold mb-4">Roles </h1>
@@ -350,12 +350,12 @@ const Index: React.FC = () => {
             </Drawer>
           
         </div>
-      ) : (
+      {/* ) : (
         // <p>You do not have permission to view this page.</p>
         <div className="h-full flex justify-center items-center">
           <Permissiondenied />
         </div>
-      )}
+      )} */}
     </>
   );
 };

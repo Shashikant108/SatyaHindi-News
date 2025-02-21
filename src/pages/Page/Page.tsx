@@ -260,7 +260,7 @@ const Page: React.FC = () => {
 
   return (
     <>
-    {checkPermission(1000041, "aView") ? (
+    {/* {checkPermission(1000041, "aView") ? ( */}
    <div className="bg-gray-100">
         <h1 className="text-lg font-bold mb-4">
           Pages
@@ -332,12 +332,12 @@ const Page: React.FC = () => {
           )}
         </Drawer>
       </div>
-         ) :  (
+         {/* ) :  (
            // <p>You do not have permission to view this page.</p>
            <div className="h-full flex justify-center items-center">
            <Permissiondenied/>
            </div>
-         )}
+         )} */}
        </>
     
   );

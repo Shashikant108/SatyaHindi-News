@@ -136,7 +136,7 @@ const DeleteRequest: React.FC = () => {
 
   return (
    <>
-      {checkPermission(1000104, "aView") ? (
+      {/* {checkPermission(1000104, "aView") ? ( */}
         <div className="bg-gray-100">
             <h1 className="text-lg font-bold mb-4">Modules</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
@@ -175,11 +175,11 @@ const DeleteRequest: React.FC = () => {
             />
           </div>
         </div>
-      ) : (
+      {/* ) : (
          <div className="h-full flex justify-center items-center">
                 <Permissiondenied/>
                 </div>
-      )}
+      )} */}
     </>
   );
 };

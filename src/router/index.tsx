@@ -319,10 +319,10 @@ const router = createBrowserRouter([
                 path: "settings/logs/user-access",
                 element: <UserAccess />
             },
-            {
-                path: "settings/logs/news-articles",
-                element: <NewAndArticles />
-            },
+            // {
+            //     path: "settings/logs/news-articles",
+            //     element: <NewAndArticles />
+            // },
             {
                 path: "newsletter/create-newsletter",
                 element: <Newsletter />

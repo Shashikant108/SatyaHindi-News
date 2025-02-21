@@ -5,7 +5,7 @@ import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, Loading
 import type { ColumnsType } from "antd/es/table";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
-import { checkPermission, createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 
 // Type definition for Tag
@@ -32,6 +32,7 @@ export default function Tags() {
   const [editingTag, setEditingTag] = useState<Tag | null>(null);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [form] = Form.useForm();
+  const { checkPermission } = usePermissions();
 
 
   // ✅ API Fetch Function Using featuredFetch

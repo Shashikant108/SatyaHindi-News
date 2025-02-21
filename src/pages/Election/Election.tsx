@@ -5,7 +5,7 @@ import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOut
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { checkPermission, createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import EditElection from "./EditElection";
 import AddElection from "./AddElection";
 import { FaUserEdit } from "react-icons/fa";
@@ -38,6 +38,7 @@ export default function Election() {
   const [drawerWidth, setDrawerWidth] = useState<string | number>("50%"); // ✅ Drawer width state
   const [selectedElection, setSelectedElection] = useState<Election | null>(null);
   const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
+  const { checkPermission } = usePermissions();
 
 
 

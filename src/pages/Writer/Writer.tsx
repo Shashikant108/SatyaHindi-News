@@ -959,7 +959,7 @@ import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
-import { checkPermission, createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 
@@ -1001,6 +1001,7 @@ export default function Writer() {
     const [currentStep, setCurrentStep] = useState(0);
     const [preview, setPreview] = useState<string | null>(null);
     const [savedSteps, setSavedSteps] = useState(new Set()); // Track saved steps
+    const { checkPermission } = usePermissions();
 
 
     // pagination url m dikhane ke liya

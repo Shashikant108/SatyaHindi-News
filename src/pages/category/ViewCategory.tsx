@@ -8,7 +8,7 @@ import ReactQuill from "react-quill";
 import { SiNginxproxymanager } from "react-icons/si";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { checkPermission, createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import { IoIosClose } from "react-icons/io";
 import { useQueryState } from "nuqs";
 
@@ -38,7 +38,6 @@ export default function ViewCategory() {
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  // const currentPage = 1;
 
   const [file, setFile] = useState<File | null>(null);
   console.log("file", file);
@@ -51,6 +50,7 @@ export default function ViewCategory() {
 
   // State for input fields
   const [form] = Form.useForm(); // Ant Design form hook
+  const { checkPermission } = usePermissions();
 
 
   const handleDrawerClose = () => {
@@ -60,6 +60,13 @@ export default function ViewCategory() {
     form.resetFields()
     setPreview("")
   };
+
+
+  useEffect(() => {
+
+
+  }, [])
+
 
 
   const handleSubmit = (values: any) => {
@@ -556,7 +563,9 @@ export default function ViewCategory() {
   useEffect(() => {
     setLoading(true);
     fetchCategories();
+    
   }, [page, pageSize, search]);
+
 
   useEffect(() => {
     fetchParentCategory()

@@ -23,7 +23,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../utils/helpers";
-import Permissiondenied from "../notFound/Permissiondenied";
+// import Permissiondenied from "../notFound/Permissiondenied";
 
 interface BlockData {
   key: number;
@@ -256,9 +256,9 @@ const Index: React.FC = () => {
 
   return (
     <div>
-       {checkPermission(1000042, "aView") ? (
+       {/* {checkPermission(1000042, "aView") ? ( */}
         <>
-      <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
+      <h1 className="text-lg font-bold mb-4">Blocks</h1>
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex space-x-3 justify-between mb-4">
@@ -323,10 +323,10 @@ const Index: React.FC = () => {
         </Drawer>
       </div>
         </>
-            ) : (
+            {/* ) : (
               // <p>You do not have permission to view this page.</p>
               <Permissiondenied/>
-            )}
+            )} */}
     </div>
   );
 };

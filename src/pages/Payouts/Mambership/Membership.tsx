@@ -1,9 +1,9 @@
 import React from "react";
-import { Table, Select, DatePicker, Input, Tag, Space } from "antd";
+import { Table, Select, DatePicker, Input, Tag, Space, Button } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
-const { RangePicker } = DatePicker;
+// const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 const getPlanDetails = (amount: any) => {
@@ -149,15 +149,16 @@ const columns: ColumnsType<Member> = [
 
 const Membership: React.FC = () => {
     return (
-        <div>
-            <h2 className="text-xl font-semibold text-gray-700 mb-5">Membership List</h2>
-        <div className="p-5 bg-white rounded-lg shadow-sm">
+        <div className="bg-gray-100">
+            <h1 className="text-lg font-bold mb-4">Membership List</h1>
+        <div className=" bg-white p-5 rounded-md shadow-md">
+            <div className="mb-4">
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <Space>
                     <Input
                         placeholder="Search here"
                         prefix={<SearchOutlined />}
-                        className="w-[250px] h-10 hover:border-red-600 font-semibold"
+                        className="w-[250px]  hover:border-red-600 font-semibold"
                     //   onChange={(e) => handleSearch(e.target.value)}
                     />
                 </Space>
@@ -172,30 +173,43 @@ const Membership: React.FC = () => {
 
 
             </div>
-            <div className="flex gap-24 mb-4">
-
-                <Select placeholder="All" style={{ width: 120, height: 40 }}>
+            <div className="flex justify-between">
+            <div className="flex gap-5 mb-4">
+                <Select placeholder="All" style={{ width: 150 }}>
                     <Option value="all">All</Option>
                     <Option value="all">Indian</Option>
                     <Option value="all">NRI</Option>
                 </Select>
-                <Select placeholder="Choose Place" style={{ width: 190, height: 40 }}>
+                <Select placeholder="Choose Place" style={{ width: 150}}>
                     <Option value="bihar">Bihar</Option>
                     <Option value="gujarat">Gujarat</Option>
                     <Option value="usa">USA</Option>
                 </Select>
-                <Select placeholder="All Status" style={{ width: 150, height: 40 }}>
+                <Select placeholder="All Status" style={{ width: 150}}>
                     <Option value="active">All Status</Option>
                     <Option value="inactive">Paid</Option>
                     <Option value="inactive">Unpaid</Option>
                     <Option value="inactive">Trashed</Option>
                 </Select>
-                <RangePicker className="btn2 " />
-                <button className="btn2">Clear</button>
+                </div>
+                <div className="flex">
+                    <div>
+                   <DatePicker.RangePicker
+                              className=" hover:border-red-600 w-60 mb-3"
+                            //   value={dateRange}
+                              format="DD/MM/YYYY"
+                              // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
+                            //   onChange={handleDateChange}
+                            />
+                            </div>
+                <Button className="">Clear</Button>
+                </div>
+                </div>
             </div>
+            
 
             {/* Table */}
-            <Table columns={columns} dataSource={members} pagination={{ pageSize: 5 }} />
+            <Table columns={columns} dataSource={members} pagination={{ pageSize: 5 }} className="border rounded-md " />
         </div>
         </div>
     );

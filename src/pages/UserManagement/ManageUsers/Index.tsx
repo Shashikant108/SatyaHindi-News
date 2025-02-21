@@ -31,7 +31,7 @@ import EditUser from "./EditUser";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import dayjs from "dayjs";
 import { createQueryString } from "../../../utils/helpers";
-import Permissiondenied from "../../notFound/Permissiondenied";
+// import Permissiondenied from "../../notFound/Permissiondenied";
 // import { ApiResult } from '../../../utils/api-common';
 
 interface ApiResult<T> {
@@ -456,12 +456,12 @@ const Index: React.FC = () => {
 
   return (
     <>
-       {checkPermission(1000102, "aView") ? (
-      < >
-      <h2 className="text-lg font-bold mb-4">Users</h2>
+       {/* {checkPermission(1000102, "aView") ? ( */}
+      <div className="bg-gray-100">
+      <h1 className="text-lg font-bold mb-4">Users</h1>
 
-      <div className="bg-white px-5 rounded-md shadow-md">
-        <div className="flex justify-between items-center py-4">
+      <div className="bg-white p-5 rounded-md shadow-md">
+        <div className="flex justify-between items-center mb-4">
           {/* Search */}
           <Space>
             <Input
@@ -518,8 +518,6 @@ const Index: React.FC = () => {
           </Space>
         </div>
         
-        
-        
         <Table
           columns={columns}
           dataSource={datalist}
@@ -564,13 +562,13 @@ const Index: React.FC = () => {
           )}
         </Drawer>
      
-      </>
-      ) :  (
+      </div>
+      {/* ) :  (
         // <p>You do not have permission to view this page.</p>
         <div className="h-full flex justify-center items-center">
         <Permissiondenied/>
         </div>
-      )}
+      )} */}
     </>
   );
 };

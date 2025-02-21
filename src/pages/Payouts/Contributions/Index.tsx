@@ -8,7 +8,7 @@ import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 import { createQueryString } from "../../../utils/helpers";
-import Permissiondenied from "../../notFound/Permissiondenied";
+// import Permissiondenied from "../../notFound/Permissiondenied";
 
 interface ContributorData {
   key: string;
@@ -58,29 +58,29 @@ const Index: React.FC = () => {
     parseAsString.withDefault("2025-12-31")
   );
 
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod; 
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null; 
-    };
+  // const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+  // const checkPermission = (
+  //   moduleId: number,
+  //   permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  // ): boolean => {
+  //   const findModule = (modules: any[]): any | null => {
+  //     for (const mod of modules) {
+  //       if (mod.moduleId === moduleId) {
+  //         return mod; 
+  //       }
+  //       if (mod.children && mod.children.length > 0) {
+  //         const foundInChildren = findModule(mod.children);
+  //         if (foundInChildren) {
+  //           return foundInChildren;
+  //         }
+  //       }
+  //     }
+  //     return null; 
+  //   };
 
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
+  //   const module = findModule(storedPermissions);
+  //   return module ? module[permissionType] === 1 : false;
+  // };
 
   // Convert query state values to dayjs objects for DatePicker
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
@@ -415,10 +415,11 @@ const Index: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000086, "aView") ? (
-        <>
-      <h2 className="text-xl font-semibold text-gray-700 mb-5">Contributors</h2>
-      <div className="p-5 bg-white rounded-lg shadow-sm">
+      {/* {checkPermission(1000086, "aView") ? ( */}
+        <div className="bg-gray-100">
+      <h1 className="text-lg font-bold mb-4">Contributors</h1>
+      <div className="bg-white p-5 rounded-md shadow-md">
+        <div>
         <div
           style={{
             display: "flex",
@@ -426,8 +427,8 @@ const Index: React.FC = () => {
             marginBottom: "16px",
           }}
         >
-          <Space>
-           
+           <div className="">
+          <Space className="mr-4">
             <Input
               placeholder="Search here"
               prefix={<SearchOutlined />}
@@ -437,13 +438,8 @@ const Index: React.FC = () => {
               allowClear
             />
           </Space>
-          <Space >
-          <button className="btn" onClick={handleDownload}>
-              <DownloadOutlined /> Download Contribution Report
-            </button>
-          </Space>
-        </div>
-        <div className="flex justify-end">
+
+         <Space>
         <DatePicker.RangePicker
           className=" hover:border-red-600 w-60 mb-3"
           value={dateRange}
@@ -451,11 +447,29 @@ const Index: React.FC = () => {
           // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
           onChange={handleDateChange}
         />
+        </Space>
+        </div>
+          <Space >
+          <button className="btn" onClick={handleDownload}>
+              <DownloadOutlined /> Download Contribution Report
+            </button>
+          </Space>
+        </div>
+        {/* <div className="flex justify-end">
+        <DatePicker.RangePicker
+          className=" hover:border-red-600 w-60 mb-3"
+          value={dateRange}
+          format="DD/MM/YYYY"
+          // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
+          onChange={handleDateChange}
+        />
+        </div> */}
         </div>
 
         <Table
           columns={columns}
           dataSource={dataa}
+          className="border rounded-md "
           // pagination={{ pageSize: 10 }}
           pagination={{
             current: page,
@@ -477,11 +491,11 @@ const Index: React.FC = () => {
           }
         />
       </div>
-      </>
-      ) : (
+      </div>
+      {/* ) : (
         // <p>You do not have permission to view this page.</p>
         <Permissiondenied/>
-      )}
+      )} */}
     </div>
   );
 };

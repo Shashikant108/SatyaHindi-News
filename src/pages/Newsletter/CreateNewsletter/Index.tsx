@@ -146,7 +146,7 @@ const handleDelete = async (NewsId: number) => {
         title: "S. No",
         dataIndex: "serial",
         key: "serial",
-        width: '10%',
+        width: "7%",
         render: (_: any, __: Newsletter, index: number) => {
             return (page - 1) * pageSize + index + 1; 
         }},

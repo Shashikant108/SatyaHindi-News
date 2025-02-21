@@ -13,6 +13,7 @@ import { FaUsersGear } from "react-icons/fa6";
 import { useQueryState } from "nuqs";
 import CandidateResults from "./CandidateResults";
 import PartyResults from "./PartyResults";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 interface Election {
   ID: number;
@@ -363,67 +364,74 @@ export default function Election() {
   return (
 
 
-    <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Election</h1>
+    <>
+      {checkPermission(1000046, "aView") ? (
+        <div className="bg-gray-100">
+          <h1 className="text-lg font-bold mb-4">Election</h1>
 
-      <div className="bg-white p-5 rounded-md shadow-md">
-        <div className="flex justify-between items-center mb-4">
+          <div className="bg-white p-5 rounded-md shadow-md">
+            <div className="flex justify-between items-center mb-4">
 
 
 
-          <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            allowClear
+              <Input
+                placeholder="Search here"
+                className="w-full lg:w-1/4 rounded-md"
+                prefix={<SearchOutlined />}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                allowClear
 
-          />
-          {checkPermission(1000046, "aAdd") && (
+              />
+              {checkPermission(1000046, "aAdd") && (
 
-            <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
-              <PlusOutlined /> Add
-            </button>
-          )}
+                <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
+                  <PlusOutlined /> Add
+                </button>
+              )}
 
+            </div>
+
+            <Table
+              className="border rounded-md"
+              columns={columns}
+              dataSource={data}
+              loading={{
+                spinning: loading,
+                indicator: <Spin indicator={<LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />} />,
+              }}
+              rowKey="ID"
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Display correct count
+                onChange: (newPage, newSize) => {
+                  setData([]);
+
+                  setPage(newPage);
+                  setPageSize(newSize || 50);
+                },
+              }}
+              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+            />
+
+
+            <Drawer placement="right" width={drawerWidth}
+              maskClosable={false} onClose={() => { setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
+              {drawerContent}
+            </Drawer>
+          </div>
         </div>
 
-        <Table
-          className="border rounded-md"
-          columns={columns}
-          dataSource={data}
-          loading={{
-            spinning: loading,
-            indicator: <Spin indicator={<LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />} />,
-          }}
-          rowKey="ID"
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Display correct count
-            onChange: (newPage, newSize) => {
-              setData([]);
-
-              setPage(newPage);
-              setPageSize(newSize || 50);
-            },
-          }}
-          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-        />
-
-
-        <Drawer placement="right" width={drawerWidth}
-          maskClosable={false} onClose={() => { setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
-          {drawerContent}
-        </Drawer>
-      </div>
-    </div>
-
-
+      ) : (
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
+        </div>
+      )}
+    </>
   );
 }
 

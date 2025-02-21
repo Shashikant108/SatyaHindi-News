@@ -50,6 +50,7 @@ const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, role
       title: "#",
       dataIndex: "key",
       key: "key",
+      width: "7%",
     },
     {
       title: "Modules",
@@ -66,7 +67,7 @@ const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, role
           Role Name: <span className="text-red-500">{rolename}</span>
         </h2>
       </div>
-      <Table dataSource={data} columns={columns} pagination={false} loading={loading} className="ant-table-custom" 
+      <Table dataSource={data} columns={columns} pagination={false} loading={loading}  className="border rounded-md " 
       rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
       />
     </div>

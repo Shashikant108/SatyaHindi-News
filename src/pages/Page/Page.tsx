@@ -9,7 +9,6 @@ import {
   Drawer,
   Dropdown,
   Menu,
-  Divider,
   Tooltip,
   Checkbox,
 } from 'antd';
@@ -161,7 +160,7 @@ const Page: React.FC = () => {
       title: 'S.No.',
       dataIndex: 'key',
       key: 'key',
-      width: 70,
+      width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
@@ -261,17 +260,12 @@ const Page: React.FC = () => {
   return (
     <>
     {checkPermission(1000041, "aView") ? (
-   <>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-lg font-bold">
-          Pages{' '}
+   <div className="bg-gray-100">
+        <h1 className="text-lg font-bold mb-4">
+          Pages
         </h1>
-        <div className="flex items-center gap-2">
-        </div>
-      </div>
-
-      <div className="bg-white rounded-md">
-        <div className="flex justify-between items-center p-5">
+      <div className="bg-white p-5 rounded-md shadow-md">
+        <div className="flex justify-between items-center mb-4 ">
           <Space>
             <Input
               placeholder="Search Page"
@@ -301,9 +295,8 @@ const Page: React.FC = () => {
           </Space>
         </div>
 
-        <Divider className="my-0" />
-
         <Table columns={columns} dataSource={rolesList} 
+        
            pagination={{
             current: page,
             pageSize: pageSize,
@@ -317,9 +310,11 @@ const Page: React.FC = () => {
               setPageSize(newSize);
             },
           }}
-         className="px-4" />
+          className="border rounded-md "/>
 
-        <Drawer
+      
+      </div>
+      <Drawer
           title={drawerContent === 'AddPage' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}
           width={720}
           onClose={() => setOpen(false)}
@@ -336,7 +331,6 @@ const Page: React.FC = () => {
           )}
         </Drawer>
       </div>
-      </>
          ) :  (
            // <p>You do not have permission to view this page.</p>
            <div className="h-full flex justify-center items-center">

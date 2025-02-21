@@ -11,6 +11,7 @@ import { ApiResult } from "../../utils/api-common";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import { IoIosClose } from "react-icons/io";
 import { useQueryState } from "nuqs";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 interface Category {
   ID: number;
@@ -563,7 +564,7 @@ export default function ViewCategory() {
   useEffect(() => {
     setLoading(true);
     fetchCategories();
-    
+
   }, [page, pageSize, search]);
 
 
@@ -682,133 +683,134 @@ export default function ViewCategory() {
 
   return (
 
+    <>
+      {checkPermission(1000030, "aView") ? (
+        <div className="bg-gray-100">
+          <h1 className="text-lg font-bold mb-4">Categories</h1>
+          <div className="bg-white p-5 rounded-md shadow-md">
+            <div className="flex justify-between items-center mb-4">
+              <Input
+                placeholder="Search here"
+                className="w-full lg:w-1/4 rounded-md"
+                prefix={<SearchOutlined />}
+                value={search}
+                onChange={(e) => setSearch(e.target.value.toLowerCase())}
+                allowClear
+              />
+              {checkPermission(1000030, "aAdd") && (
 
-    <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Categories</h1>
-      <div className="bg-white p-5 rounded-md shadow-md">
-        <div className="flex justify-between items-center mb-4">
-          <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            value={search}
-            onChange={(e) => setSearch(e.target.value.toLowerCase())}
-            allowClear
-          />
-          {checkPermission(1000030, "aAdd") && (
-
-            <button
-              className="btn"
-              onClick={() => handleAddNewCategory()}
-            >
-              <PlusOutlined />
-              Add
-            </button>
-          )}
-        </div>
-
-        <Table
-          className="border rounded-md"
-          columns={columns}
-          dataSource={data}
-          loading={{
-            spinning: loading,
-            indicator: <Spin indicator={redLoaderIcon} />,
-          }}
-
-          rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
-
-
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
-
-            onChange: (newPage, newSize) => {
-              setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
-              setPage(newPage);
-              setPageSize(newSize);
-
-            },
-          }}
-          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-
-          bordered={false}
-        />
-      </div>
-
-      {/* Drawer */}
-      <Drawer
-        placement="right"
-        width="50%"
-        onClose={handleDrawerClose}
-        open={isDrawerOpen}
-        maskClosable={false}    // outside click drawer close off
-      >
-        <div>
-          {/* Drawer Title and Tabs */}
-          {drawerTitle === "Add New Category" ? (
-            <button
-              onClick={() => setDrawerTitle("Add New Category")}
-              className="py-2 rounded-md mb-8 text-red-600 font-semibold"
-            >
-              Add New Category
-            </button>
-          ) : (
-            <div className="flex items-center gap-5 mb-8 font-semibold text-gray-500">
-              <button
-                onClick={() => handleDrawerTabChange("Edit Category")}
-                className={`py-2 rounded-md ${drawerTitle === "Edit Category" ? "text-red-600" : ""}`}
-              >
-                Edit Category
-              </button>
-
-              <button
-                onClick={() => handleDrawerTabChange("Manage SEO")}
-                className={`py-2 rounded-md ${drawerTitle === "Manage SEO" ? "text-red-600" : ""}`}
-              >
-                Manage SEO
-              </button>
+                <button
+                  className="btn"
+                  onClick={() => handleAddNewCategory()}
+                >
+                  <PlusOutlined />
+                  Add
+                </button>
+              )}
             </div>
-          )}
 
-          {/* Conditional Rendering Based on Active Section */}
-          {drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? (
-            <>
-              <Form
-                form={form}
-                layout="vertical"
-                onFinish={handleSubmit}
-              >
-                <div className="flex gap-4">
-                  {/* Name (Hindi) */}
-                  <Form.Item
-                    label="Name (In Hindi)"
-                    name="nameHindi"
-                    rules={[{ required: true, message: "Please enter category name in Hindi" }]}
-                    className="w-1/2"
-                  >
-                    <Input placeholder="Enter here" />
-                  </Form.Item>
+            <Table
+              className="border rounded-md"
+              columns={columns}
+              dataSource={data}
+              loading={{
+                spinning: loading,
+                indicator: <Spin indicator={redLoaderIcon} />,
+              }}
 
-                  {/* Name (English) */}
-                  <Form.Item
-                    label="Name (In English)"
-                    name="nameEnglish"
-                    rules={[{ required: true, message: "Please enter category name in English" }]}
-                    className="w-1/2"
+              rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+
+
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+
+                onChange: (newPage, newSize) => {
+                  setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+                  setPage(newPage);
+                  setPageSize(newSize);
+
+                },
+              }}
+              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+
+              bordered={false}
+            />
+          </div>
+
+          {/* Drawer */}
+          <Drawer
+            placement="right"
+            width="50%"
+            onClose={handleDrawerClose}
+            open={isDrawerOpen}
+            maskClosable={false}    // outside click drawer close off
+          >
+            <div>
+              {/* Drawer Title and Tabs */}
+              {drawerTitle === "Add New Category" ? (
+                <button
+                  onClick={() => setDrawerTitle("Add New Category")}
+                  className="py-2 rounded-md mb-8 text-red-600 font-semibold"
+                >
+                  Add New Category
+                </button>
+              ) : (
+                <div className="flex items-center gap-5 mb-8 font-semibold text-gray-500">
+                  <button
+                    onClick={() => handleDrawerTabChange("Edit Category")}
+                    className={`py-2 rounded-md ${drawerTitle === "Edit Category" ? "text-red-600" : ""}`}
                   >
-                    <Input placeholder="Enter here" />
-                  </Form.Item>
+                    Edit Category
+                  </button>
+
+                  <button
+                    onClick={() => handleDrawerTabChange("Manage SEO")}
+                    className={`py-2 rounded-md ${drawerTitle === "Manage SEO" ? "text-red-600" : ""}`}
+                  >
+                    Manage SEO
+                  </button>
                 </div>
+              )}
 
-                <div className="flex justify-between gap-4">
-                  {/* Parent Category */}
-                  {/* <Form.Item
+              {/* Conditional Rendering Based on Active Section */}
+              {drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? (
+                <>
+                  <Form
+                    form={form}
+                    layout="vertical"
+                    onFinish={handleSubmit}
+                  >
+                    <div className="flex gap-4">
+                      {/* Name (Hindi) */}
+                      <Form.Item
+                        label="Name (In Hindi)"
+                        name="nameHindi"
+                        rules={[{ required: true, message: "Please enter category name in Hindi" }]}
+                        className="w-1/2"
+                      >
+                        <Input placeholder="Enter here" />
+                      </Form.Item>
+
+                      {/* Name (English) */}
+                      <Form.Item
+                        label="Name (In English)"
+                        name="nameEnglish"
+                        rules={[{ required: true, message: "Please enter category name in English" }]}
+                        className="w-1/2"
+                      >
+                        <Input placeholder="Enter here" />
+                      </Form.Item>
+                    </div>
+
+                    <div className="flex justify-between gap-4">
+                      {/* Parent Category */}
+                      {/* <Form.Item
                     label="Parent Category"
                     name="parentCategory"
                     className="w-1/2"
@@ -819,122 +821,127 @@ export default function ViewCategory() {
                     </Select>
                   </Form.Item> */}
 
-                  <Form.Item
-                    label="Parent Category"
-                    name="parentCategory"
-                    className="w-1/2"
-                  >
-                    <Select placeholder="Select Parent Category">
-                      {parentCategories.map((category) => (
-                        <Select.Option key={category.parentID} value={category.parentID}>
-                          {category.parentName}
-                        </Select.Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
+                      <Form.Item
+                        label="Parent Category"
+                        name="parentCategory"
+                        className="w-1/2"
+                      >
+                        <Select placeholder="Select Parent Category">
+                          {parentCategories.map((category) => (
+                            <Select.Option key={category.parentID} value={category.parentID}>
+                              {category.parentName}
+                            </Select.Option>
+                          ))}
+                        </Select>
+                      </Form.Item>
 
 
-                  {/* Upload Category Image */}
-                  <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
-                    {/* Hidden File Input */}
-                    <input
-                      type="file"
-                      id="category-image"
-                      accept="image/*"
-                      style={{ display: "none" }}
-                      onChange={handleFileChange}
-                      className="relative"
-                    />
-
-                    {preview ? (
-                      // Image Preview with Remove Button
-                      <div >
-                        <img
-
-                          src={preview}
-                          alt="Preview"
-                          className="h-28 w-full object-cover rounded-md shadow-md"
-                          crossOrigin="anonymous"
+                      {/* Upload Category Image */}
+                      <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
+                        {/* Hidden File Input */}
+                        <input
+                          type="file"
+                          id="category-image"
+                          accept="image/*"
+                          style={{ display: "none" }}
+                          onChange={handleFileChange}
+                          className="relative"
                         />
 
-                        <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
-                          <IoIosClose size={25} />
-                        </button>
-                      </div>
-                    ) : (
-                      // Upload Prompt
-                      <label
-                        htmlFor="category-image"
-                        className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                      >
-                        <PlusOutlined />
-                        <span>Add Image</span>
-                      </label>
-                    )}
+                        {preview ? (
+                          // Image Preview with Remove Button
+                          <div >
+                            <img
+
+                              src={preview}
+                              alt="Preview"
+                              className="h-28 w-full object-cover rounded-md shadow-md"
+                              crossOrigin="anonymous"
+                            />
+
+                            <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
+                              <IoIosClose size={25} />
+                            </button>
+                          </div>
+                        ) : (
+                          // Upload Prompt
+                          <label
+                            htmlFor="category-image"
+                            className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                          >
+                            <PlusOutlined />
+                            <span>Add Image</span>
+                          </label>
+                        )}
+                      </Form.Item>
+                    </div>
+
+                    {/* Category Description */}
+                    <Form.Item label="Description" className="w-full h-[200px]"
+                      name="description">
+                      <ReactQuill theme="snow" className="h-[130px] w-full"
+                        placeholder="Enter description..." />
+                    </Form.Item>
+
+                    {/* Submit Button */}
+                    <Form.Item>
+                      <button className="btn" type="button" onClick={handleSave}>
+                        Save
+                      </button>
+                    </Form.Item>
+                  </Form>
+                </>
+              )
+
+                :
+
+                <Form
+                  form={form}
+                  layout="vertical"
+                  onFinish={handleSubmit}
+                  initialValues={{
+                    standout: "No",
+                  }}
+                >
+
+                  {/* Page URL */}
+
+                  <Form.Item label="Page URL" name="url">
+                    <Input placeholder="this-is-a-sample-news-article" />
                   </Form.Item>
-                </div>
 
-                {/* Category Description */}
-                <Form.Item label="Description" className="w-full h-[200px]"
-                  name="description">
-                  <ReactQuill theme="snow" className="h-[130px] w-full"
-                    placeholder="Enter description..." />
-                </Form.Item>
+                  {/* Meta Title */}
+                  <Form.Item label="Meta Title" name="metaTitle">
+                    <Input placeholder="Enter meta title" />
+                  </Form.Item>
 
-                {/* Submit Button */}
-                <Form.Item>
-                  <button className="btn" type="button" onClick={handleSave}>
-                    Save
-                  </button>
-                </Form.Item>
-              </Form>
-            </>
-          )
-
-            :
-
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={handleSubmit}
-              initialValues={{
-                standout: "No",
-              }}
-            >
-
-              {/* Page URL */}
-
-              <Form.Item label="Page URL" name="url">
-                <Input placeholder="this-is-a-sample-news-article" />
-              </Form.Item>
-
-              {/* Meta Title */}
-              <Form.Item label="Meta Title" name="metaTitle">
-                <Input placeholder="Enter meta title" />
-              </Form.Item>
-
-              {/* Description */}
-              <Form.Item label="Description" name="metaDescription">
-                <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter meta description" />
-              </Form.Item>
+                  {/* Description */}
+                  <Form.Item label="Description" name="metaDescription">
+                    <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter meta description" />
+                  </Form.Item>
 
 
-              <Form.Item label="Keywords" name="keywords">
-                <Input placeholder="select" />
-              </Form.Item>
+                  <Form.Item label="Keywords" name="keywords">
+                    <Input placeholder="select" />
+                  </Form.Item>
 
-              {/* Save Button */}
-              <Form.Item>
-                <button className="btn" type="button" onClick={handleSaveSEO} >
-                  Save
-                </button>
-              </Form.Item>
-            </Form>
-          }
+                  {/* Save Button */}
+                  <Form.Item>
+                    <button className="btn" type="button" onClick={handleSaveSEO} >
+                      Save
+                    </button>
+                  </Form.Item>
+                </Form>
+              }
+            </div>
+          </Drawer>
         </div>
-      </Drawer>
-    </div>
-
+      ) : (
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
+        </div>
+      )}
+    </>
   );
 }
 

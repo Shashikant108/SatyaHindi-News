@@ -180,7 +180,7 @@ const Index: React.FC = () => {
       title: "S.No.",
       dataIndex: "key",
       key: "key",
-      width: 70,
+      width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
@@ -258,7 +258,7 @@ const Index: React.FC = () => {
     <div>
        {checkPermission(1000042, "aView") ? (
         <>
-      <h2 className="text-xl font-semibold text-gray-700 mb-5">Blocks</h2>
+      <h1 className="text-lg font-bold mb-4">Blocks</h1>
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex space-x-3 justify-between mb-4">

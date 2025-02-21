@@ -375,6 +375,7 @@ const Index: React.FC = () => {
       title: 'S.No.',
       dataIndex: 'sno',
       key: 'sno',
+      width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
@@ -398,11 +399,11 @@ const Index: React.FC = () => {
     <div>
       <h2 className="text-xl font-semibold text-gray-700 mb-5">Payment Details</h2>
       <Card style={{ padding: '4px', maxWidth: '100%', margin: '0 auto', height: '100%' }}>
-        <Card title="Upload Payment" className='w-96'>
+        <Card title="Upload Payment" style={{width: '600px'}}>
           <Form form={form} layout="vertical" onFinish={handleSubmit}>
             <Form.Item
               name="paymentFile"
-              label="Payment File"
+              // label="Payment File"
               className='font-semibold'
               required
               tooltip="Upload Excel file with payment details"
@@ -419,7 +420,7 @@ const Index: React.FC = () => {
             </Form.Item>
 
             <Form.Item>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: '', gap: '8px' }}>
                 <button className='btn'>
                   Upload Details
                 </button>
@@ -432,7 +433,7 @@ const Index: React.FC = () => {
           <div className='flex justify-center'>
             <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Upload History</h3>
           </div>
-          <Table columns={columns} dataSource={uploadHistory} pagination={false} rowKey="key" />
+          <Table columns={columns} dataSource={uploadHistory} pagination={false} rowKey="key" className="border rounded-md "/>
         </div>
       </Card>
     </div>

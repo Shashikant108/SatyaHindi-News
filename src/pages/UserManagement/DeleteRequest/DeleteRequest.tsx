@@ -119,7 +119,7 @@ const DeleteRequest: React.FC = () => {
       title: "S.No.",
       dataIndex: "key",
       key: "key",
-      width: 70,
+      width: '7%',
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
@@ -137,17 +137,15 @@ const DeleteRequest: React.FC = () => {
   return (
    <>
       {checkPermission(1000104, "aView") ? (
-        <>
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-lg font-bold">Modules</h1>
-          </div>
-          <div className="bg-white rounded-md">
-            <div className="flex justify-between items-center p-5">
+        <div className="bg-gray-100">
+            <h1 className="text-lg font-bold mb-4">Modules</h1>
+          <div className="bg-white p-5 rounded-md shadow-md">
+            <div className="flex justify-between items-center mb-4">
               <Space>
                 <Input
                   placeholder="Search here"
                   prefix={<SearchOutlined />}
-                  className="w-[300px]"
+                  className="w-[280px]"
                   value={search}
                   onChange={(e) => setSearch(e.target.value.toLowerCase())}
                   onPressEnter={handleSearch}
@@ -160,7 +158,7 @@ const DeleteRequest: React.FC = () => {
               columns={columns}
               dataSource={module}
               rowKey="moduleId"
-              className="px-4"
+              className="border rounded-md "
               pagination={{
                 current: page,
                 pageSize: pageSize,
@@ -176,7 +174,7 @@ const DeleteRequest: React.FC = () => {
               rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
             />
           </div>
-        </>
+        </div>
       ) : (
          <div className="h-full flex justify-center items-center">
                 <Permissiondenied/>

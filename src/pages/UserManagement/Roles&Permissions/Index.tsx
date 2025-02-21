@@ -266,12 +266,12 @@ const Index: React.FC = () => {
   return (
     <>
       {checkPermission(1000103, "aView") ? (
-        <>
-          <div className="mb-2">
-            <h1 className="text-lg font-bold ">Roles </h1>
-          </div>
-          <div className="bg-white rounded-md">
-            <div className="flex justify-between items-center p-5">
+        <div className="bg-gray-100">
+         
+            <h1 className="text-lg font-bold mb-4">Roles </h1>
+         
+          <div className="bg-white p-5 rounded-md shadow-md">
+            <div className="flex justify-between items-center mb-4 ">
               {/* Search */}
               <Space>
                 <Input
@@ -294,8 +294,9 @@ const Index: React.FC = () => {
                   </button>
                 )}
               </Space>
+            
             </div>
-            <div className="px-5 ">
+          
               <Table
                 columns={columns}
                 dataSource={Roleslist}
@@ -347,8 +348,8 @@ const Index: React.FC = () => {
                 />
               ) : null}
             </Drawer>
-          </div>
-        </>
+          
+        </div>
       ) : (
         // <p>You do not have permission to view this page.</p>
         <div className="h-full flex justify-center items-center">

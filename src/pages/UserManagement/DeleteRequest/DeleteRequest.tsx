@@ -6,7 +6,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../../utils/helpers";
-// import Permissiondenied from "../../notFound/Permissiondenied";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 interface Module {
   moduleId: number;
@@ -46,30 +46,30 @@ const DeleteRequest: React.FC = () => {
   //   fetchModules();
   // };
 
-  // const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
 
-  // const checkPermission = (
-  //   moduleId: number,
-  //   permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  // ): boolean => {
-  //   const findModule = (modules: any[]): any | null => {
-  //     for (const mod of modules) {
-  //       if (mod.moduleId === moduleId) {
-  //         return mod; 
-  //       }
-  //       if (mod.children && mod.children.length > 0) {
-  //         const foundInChildren = findModule(mod.children);
-  //         if (foundInChildren) {
-  //           return foundInChildren;
-  //         }
-  //       }
-  //     }
-  //     return null; 
-  //   };
+  const checkPermission = (
+    moduleId: number,
+    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  ): boolean => {
+    const findModule = (modules: any[]): any | null => {
+      for (const mod of modules) {
+        if (mod.moduleId === moduleId) {
+          return mod; 
+        }
+        if (mod.children && mod.children.length > 0) {
+          const foundInChildren = findModule(mod.children);
+          if (foundInChildren) {
+            return foundInChildren;
+          }
+        }
+      }
+      return null; 
+    };
 
-  //   const module = findModule(storedPermissions);
-  //   return module ? module[permissionType] === 1 : false;
-  // };
+    const module = findModule(storedPermissions);
+    return module ? module[permissionType] === 1 : false;
+  };
 
   const fetchModules = async () => {
     const query = createQueryString({
@@ -119,7 +119,7 @@ const DeleteRequest: React.FC = () => {
       title: "S.No.",
       dataIndex: "key",
       key: "key",
-      width: 70,
+      width: '7%',
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
@@ -136,7 +136,7 @@ const DeleteRequest: React.FC = () => {
 
   return (
    <>
-      {/* {checkPermission(1000104, "aView") ? ( */}
+      {checkPermission(1000104, "aView") ? (
         <div className="bg-gray-100">
             <h1 className="text-lg font-bold mb-4">Modules</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
@@ -175,11 +175,11 @@ const DeleteRequest: React.FC = () => {
             />
           </div>
         </div>
-      {/* ) : (
+      ) : (
          <div className="h-full flex justify-center items-center">
                 <Permissiondenied/>
                 </div>
-      )} */}
+      )}
     </>
   );
 };

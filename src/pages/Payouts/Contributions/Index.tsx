@@ -8,7 +8,7 @@ import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 import { createQueryString } from "../../../utils/helpers";
-// import Permissiondenied from "../../notFound/Permissiondenied";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 interface ContributorData {
   key: string;
@@ -58,29 +58,29 @@ const Index: React.FC = () => {
     parseAsString.withDefault("2025-12-31")
   );
 
-  // const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  // const checkPermission = (
-  //   moduleId: number,
-  //   permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  // ): boolean => {
-  //   const findModule = (modules: any[]): any | null => {
-  //     for (const mod of modules) {
-  //       if (mod.moduleId === moduleId) {
-  //         return mod; 
-  //       }
-  //       if (mod.children && mod.children.length > 0) {
-  //         const foundInChildren = findModule(mod.children);
-  //         if (foundInChildren) {
-  //           return foundInChildren;
-  //         }
-  //       }
-  //     }
-  //     return null; 
-  //   };
+  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+  const checkPermission = (
+    moduleId: number,
+    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
+  ): boolean => {
+    const findModule = (modules: any[]): any | null => {
+      for (const mod of modules) {
+        if (mod.moduleId === moduleId) {
+          return mod; 
+        }
+        if (mod.children && mod.children.length > 0) {
+          const foundInChildren = findModule(mod.children);
+          if (foundInChildren) {
+            return foundInChildren;
+          }
+        }
+      }
+      return null; 
+    };
 
-  //   const module = findModule(storedPermissions);
-  //   return module ? module[permissionType] === 1 : false;
-  // };
+    const module = findModule(storedPermissions);
+    return module ? module[permissionType] === 1 : false;
+  };
 
   // Convert query state values to dayjs objects for DatePicker
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
@@ -357,7 +357,7 @@ const Index: React.FC = () => {
     {
       title: "#",
       dataIndex: "key",
-      width: 70,
+      width: "7%",
     },
     {
       title: "Name / Bank Details",
@@ -415,7 +415,7 @@ const Index: React.FC = () => {
 
   return (
     <div>
-      {/* {checkPermission(1000086, "aView") ? ( */}
+      {checkPermission(1000086, "aView") ? (
         <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4">Contributors</h1>
       <div className="bg-white p-5 rounded-md shadow-md">
@@ -492,10 +492,10 @@ const Index: React.FC = () => {
         />
       </div>
       </div>
-      {/* ) : (
+      ) : (
         // <p>You do not have permission to view this page.</p>
         <Permissiondenied/>
-      )} */}
+      )}
     </div>
   );
 };

@@ -74,6 +74,7 @@ const columns: ColumnsType<Member> = [
         title: "#",
         dataIndex: "key",
         key: "key",
+        width: "7%",
     },
     {
         // title: "name",

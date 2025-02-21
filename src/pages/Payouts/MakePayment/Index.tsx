@@ -375,7 +375,7 @@ const Index: React.FC = () => {
       title: 'S.No.',
       dataIndex: 'sno',
       key: 'sno',
-      width: '50px',
+      width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
     {

@@ -50,7 +50,7 @@ const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, role
       title: "#",
       dataIndex: "key",
       key: "key",
-      width: '30px'
+      width: "7%",
     },
     {
       title: "Modules",

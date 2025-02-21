@@ -9,7 +9,7 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 import { createQueryString } from '../../../utils/helpers';
-// import Permissiondenied from '../../notFound/Permissiondenied';
+import Permissiondenied from '../../notFound/Permissiondenied';
 
 interface Newsletter {
   key: string;
@@ -146,7 +146,7 @@ const handleDelete = async (NewsId: number) => {
         title: "S. No",
         dataIndex: "serial",
         key: "serial",
-        width: '10%',
+        width: "7%",
         render: (_: any, __: Newsletter, index: number) => {
             return (page - 1) * pageSize + index + 1; 
         }},
@@ -215,7 +215,7 @@ const handleDelete = async (NewsId: number) => {
 
   return (
     <div>
-       {/* {checkPermission(1000070, "aView") ? ( */}
+       {checkPermission(1000070, "aView") ? (
         <>
       <h1 className="text-lg font-bold mb-4">Newsletter</h1>
 
@@ -260,10 +260,10 @@ const handleDelete = async (NewsId: number) => {
         {drawerContent === 'ViewsNews' && <ViewsNews />}
       </Drawer>
       </>
-      {/* ) : (
+      ) : (
         // <p>You do not have permission to view this page.</p>
         <Permissiondenied/>
-      )} */}
+      )}
     </div>
   );
 };

@@ -36,14 +36,81 @@ const EditUser: React.FC<AddUserProps> = ({
   const [rolesList, setRolesList] = useState<
     { roleId: string; roleFullName: string }[]
   >([]);
+  
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
+  
+  
+  useEffect(() => {
+    if (Editdata.userId && selectedRoleIds.length > 0) {
+      fetchPermissions();
+    }
+  }, [selectedRoleIds, Editdata.userId]);
+
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
+  console.log("shashi",modulePermissions)
   const [fileList, setFileList] = useState<any[]>([]);
   console.log(fileList);
   const [image, setImage] = useState<string>("");
 
   const [form] = Form.useForm();
+
+  const fetchPermissions = async () => {
+    try {
+      // Check if we have any selected roles
+      if (!selectedRoleIds || selectedRoleIds.length === 0) {
+        localStorage.removeItem("modulePermissions");
+        return;
+      }
+  
+      const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
+      console.log("queryString", queryString);
+      
+      const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
+        input: `user/role/modules?${queryString}`,
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+        },
+      });
+  
+      if (response && response.status === 1 && response.payload.length > 0) {
+        const modulesData = response.payload.flatMap((item:any) => item.modules);
+        
+        // Transform the data as you were doing before
+        const transformedModules = modulesData.map((module:any) => ({
+          moduleId: module.moduleId.toString(),
+          moduleName: module.moduleName.trim(),
+          aView: module.aView === 1 ? 1 : 0,
+          aAdd: module.aAdd === 1 ? 1 : 0,
+          aEdit: module.aEdit === 1 ? 1 : 0,
+          aDelete: module.aDelete === 1 ? 1 : 0,
+          priority: module.priority || 10,
+        }));
+        
+        // Filter out modules without any permissions
+        const modulesWithPermissions = transformedModules.filter((module:any) => 
+          module.aView === 1 || module.aAdd === 1 || module.aEdit === 1 || module.aDelete === 1
+        );
+        
+        console.log("Saving modules with permissions:", modulesWithPermissions);
+        
+        // Save directly as an array to localStorage
+        localStorage.setItem("modulePermissions", JSON.stringify(modulesWithPermissions));
+      } else {
+        localStorage.removeItem("modulePermissions");
+      }
+    } catch (error) {
+      console.error('Error fetching permissions:', error);
+    }
+  };
+  
+  // Make sure to call this when roles change
+
 
   useEffect(() => {
     fetchDetails();
@@ -292,10 +359,10 @@ const EditUser: React.FC<AddUserProps> = ({
 
       if (response && response.status === 1) {
         message.success("User update successfully!");
-        form.resetFields();
+        // form.resetFields();
         localStorage.removeItem("modulePermissions");
-        setOpen(false);
         fetchUsers();
+        setOpen(false);
       } else {
         message.error(response?.message || "Failed to update user");
       }

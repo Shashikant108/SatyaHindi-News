@@ -11,6 +11,7 @@ import {
   Menu,
   Tooltip,
   Checkbox,
+  message,
 } from 'antd';
 import {
   SearchOutlined,
@@ -31,7 +32,7 @@ import { createQueryString } from '../../utils/helpers';
 import Permissiondenied from '../notFound/Permissiondenied';
 
 interface Page {
-  key: string;
+  key: number;
   pages: string;
   pageslug: string;
   status: 'Active' | 'Inactive';
@@ -107,7 +108,8 @@ const Page: React.FC = () => {
           key: item.uniqueId,
           pages: item.pageName,
           pageslug: item.pageSlug,
-          status: item.status === 1 ? 'Active' : 'Inactive',
+          // status: item.status === 1 ? 'Active' : 'Inactive',
+          status: item.status,
           visibility: item.status=== 1 ? 'Visible': 'Hidden',
           pageNameHindi: item.pageNameLng,
           pageNameEnglish: item.pageName,
@@ -146,6 +148,56 @@ const Page: React.FC = () => {
       }
     } catch (error) {
       console.error('Error deleting user:', error);
+    }
+  };
+
+  const PinnedToggleStatus = async (pageId: number, currentStatus: number) => {
+    try {
+      // Optimistically update UI
+      setRoleslist((prev) =>
+        prev.map((user) =>
+          user.key === pageId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
+        )
+      );
+  
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/page/status/${pageId}`,
+        init: {
+          method: "PUT",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify({
+            status: currentStatus === 1 ? 0 : 1,
+          }),
+        },
+      });
+  
+      console.log("API Response:", response);
+  
+      if (response?.status === 1) {
+        message.success("Page status updated successfully.");
+        fetchPages()
+      } else {
+        message.error(response?.payload?.message || "Failed to update user status.");
+        // Revert local state on failure
+        setRoleslist((prev) =>
+          prev.map((user) =>
+            user.key === pageId ? { ...user, userStatus: currentStatus } : user
+          )
+        );
+      }
+    } catch (error) {
+      console.error("Error updating user status:", error);
+      message.error("Failed to update user status.");
+      // Revert local state on error
+      setRoleslist((prev) =>
+        prev.map((user) =>
+          user.key === pageId ? { ...user, userStatus: currentStatus } : user
+        )
+      );
     }
   };
 
@@ -190,16 +242,19 @@ const Page: React.FC = () => {
     },
 
     {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: (value: string) => (
+      title: "Status",
+      dataIndex: "status", 
+      key: "status",
+      render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${value === 'Active' ? 'deactivate' : 'activate'} this page?`}
+          title={`Are you sure you want to ${
+            value === 1 ? "deactivate" : "activate"
+          } this user?`}
           okText="Yes"
           cancelText="No"
+          onConfirm={() => PinnedToggleStatus(record.key, value)}
         >
-          <Switch checked={value === 'Active'} className="custom-switch" />
+          <Switch checked={value === 1} />
         </Popconfirm>
       ),
     }, 
@@ -238,7 +293,7 @@ const Page: React.FC = () => {
             )}
             {canEdit &&(
             <Menu.Item key="seo" icon={<TagOutlined />} onClick={() => handleDrawerOpen('ManageSeo', record)}>
-              Manage SEO
+              Manage Block
             </Menu.Item>
             )}
           </Menu>

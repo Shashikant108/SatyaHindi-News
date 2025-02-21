@@ -49,14 +49,33 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
     }
   };
 
-  const handleCheckboxChange = (key: string, checked: boolean, childrenKeys?: string[]) => {
-    setSelectedModules((prev) => {
-      const updatedModules = { ...prev, [key]: checked };
-      if (childrenKeys && childrenKeys.length > 0) {
-        childrenKeys.forEach((childKey) => {
-          updatedModules[childKey] = checked;
+  // Recursive function to get all child module IDs
+  const getAllChildrenIds = (moduleData: any[]): string[] => {
+    let childrenIds: string[] = [];
+    moduleData.forEach(module => {
+      childrenIds.push(module.moduleId);
+      if (module.children && module.children.length > 0) {
+        childrenIds = [...childrenIds, ...getAllChildrenIds(module.children)];
+      }
+    });
+    return childrenIds;
+  };
+
+  const handleCheckboxChange = (moduleId: string, checked: boolean, currentModule: any) => {
+    setSelectedModules(prev => {
+      const updatedModules = { ...prev };
+      
+      // Update the current module
+      updatedModules[moduleId] = checked;
+
+      // Recursively update all children
+      if (currentModule.children && currentModule.children.length > 0) {
+        const allChildrenIds = getAllChildrenIds(currentModule.children);
+        allChildrenIds.forEach(childId => {
+          updatedModules[childId] = checked;
         });
       }
+
       return updatedModules;
     });
   };
@@ -66,7 +85,6 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
     const payload = {
       roleFullName: values.name,
       parent: 0,
-      // roleFullName: values.name,
       roleName: values.name,
       moduleId: selectedModuleIds.map(Number),
     };
@@ -87,14 +105,18 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
       
       if (response?.status === 1) {
         message.success("Role added successfully.");
-        setOpen(false)
         fetchRoles()
+        setOpen(false)
         onSubmit({ name: values.name, modules: selectedModuleIds });
       } else {
         message.error(response?.message || "Failed to add role.");
       }
-    } catch (error) {
-      message.error("Failed to add role. Please try again.");
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.log(error);
     }
   };
 
@@ -107,13 +129,7 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className='font-semibold text-grey-500'>
           <Checkbox
             checked={selectedModules[record.moduleId] || false}
-            onChange={(e) =>
-              handleCheckboxChange(
-                record.moduleId,
-                e.target.checked,
-                record.children?.map((child: any) => child.moduleId)
-              )
-            }
+            onChange={(e) => handleCheckboxChange(record.moduleId, e.target.checked, record)}
           />
           <span>{record.moduleName}</span>
         </div>
@@ -156,9 +172,6 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
           >
             Save
           </button>
-          {/* <Button className="h-10 font-semibold" onClick={() => console.log('Cancel')}>
-            Cancel
-          </Button> */}
         </div>
       </Form>
     </div>

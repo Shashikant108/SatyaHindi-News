@@ -193,7 +193,7 @@ const handleDelete = async (NewsId: number) => {
             )}
             {canDelete &&(
             <Menu.Item key="delete">
-              <Popconfirm title="Are you sure you want to delete this newsletter?" onConfirm={() => handleDelete(record.id)} okText="Yes" cancelText="No">
+              <Popconfirm title="Are you sure you want to delete this newsletter?" onConfirm={() => handleDelete(record.id)}  okButtonProps={{ danger: true }} cancelText="No">
                 <div className="flex items-center text-red-500">
                   <DeleteOutlined className="mr-2" />
                   Delete
@@ -221,7 +221,7 @@ const handleDelete = async (NewsId: number) => {
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex justify-between items-center mb-6">
-          <Input placeholder="Search" prefix={<SearchOutlined  />} className="w-64" onChange={(e)=>setSearchTerm(e.target.value)}/>
+          <Input placeholder="Search" prefix={<SearchOutlined  />} className="w-[290px]" onChange={(e)=>setSearchTerm(e.target.value)}/>
           
           <button className="btn" onClick={() => handleDrawerOpen('AddNews')}
            disabled={!checkPermission(1000070, "aAdd")}

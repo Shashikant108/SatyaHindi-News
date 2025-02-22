@@ -226,7 +226,7 @@ const Index: React.FC = () => {
                 <Popconfirm
                   title="Are you sure you want to delete this role?"
                   onConfirm={() => handleDelete(record.roleId)}
-                  okText="Yes"
+                  okButtonProps={{ danger: true }}
                   cancelText="No"
                 >
                   <Button
@@ -277,7 +277,7 @@ const Index: React.FC = () => {
                 <Input
                   placeholder="Search Role"
                   prefix={<SearchOutlined />}
-                  className="w-[280px] "
+                  className="w-[290px] "
                   onChange={(e) => setSearchTerm(e.target.value)}
                   allowClear
                 />

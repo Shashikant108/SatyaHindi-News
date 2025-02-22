@@ -273,7 +273,7 @@ const Index: React.FC = () => {
                title={`Are you sure you want to ${
                  value === 1 ? "deactivate" : "activate"
                } this user?`}
-               okText="Yes"
+               okButtonProps={{ danger: true }}
                cancelText="No"
                onConfirm={() => PinnedToggleStatus(record.key, value)}
              >
@@ -300,7 +300,7 @@ const Index: React.FC = () => {
               <Popconfirm
                 title="Are you sure you want to delete this role?"
                 onConfirm={() => handleDelete(record.key)}
-                okText="Yes"
+                okButtonProps={{ danger: true }}
                 cancelText="No"
               >
                 <DeleteOutlined className="text-red-500" /> Delete
@@ -332,7 +332,7 @@ const Index: React.FC = () => {
           <Input
             placeholder="Search"
             prefix={<SearchOutlined />}
-            className="w-72 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
+            className="w-[290px]"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             allowClear

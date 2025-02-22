@@ -18,24 +18,23 @@ const EditUser: React.FC<AddUserProps> = ({
 }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
-  
+  // const storedData = localStorage.getItem("modulePermissions");
+  // const modulePermissions = storedData ? JSON.parse(storedData) : [];
+  // console.log("shashi",modulePermissions)
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
 
-  
   useEffect(() => {
     fetchDetails();
   }, [Editdata.userId]);
   
   
   useEffect(() => {
-    if (Editdata.userId && selectedRoleIds.length > 0) {
+    if (Editdata.userId ) {
       fetchPermissions();
     }
-  }, [selectedRoleIds, Editdata.userId]);
+  }, [ Editdata.userId, selectedRoleIds]);
 
-  const storedData = localStorage.getItem("modulePermissions");
-  const modulePermissions = storedData ? JSON.parse(storedData) : [];
-  console.log("shashi",modulePermissions)
+
   const [fileList, setFileList] = useState<any[]>([]);
   console.log(fileList);
   const [image, setImage] = useState<string>("");
@@ -45,14 +44,12 @@ const EditUser: React.FC<AddUserProps> = ({
   const fetchPermissions = async () => {
     try {
       // Check if we have any selected roles
-      if (!selectedRoleIds || selectedRoleIds.length === 0) {
-        localStorage.removeItem("modulePermissions");
-        return;
-      }
+      // if (!selectedRoleIds || selectedRoleIds.length === 0) {
+      //   localStorage.removeItem("modulePermissions");
+      //   return;
+      // }
   
-      const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
-      console.log("queryString", queryString);
-      
+      const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;  
       const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
         input: `user/role/modules?${queryString}`,
         init: {
@@ -64,7 +61,7 @@ const EditUser: React.FC<AddUserProps> = ({
           },
         },
       });
-  
+
       if (response && response.status === 1 && response.payload.length > 0) {
         const modulesData = response.payload.flatMap((item:any) => item.modules);
         
@@ -111,8 +108,6 @@ const EditUser: React.FC<AddUserProps> = ({
           },
         },
       });
-
-      console.log("respon12", response);
 
       if (
         response &&
@@ -199,7 +194,8 @@ const EditUser: React.FC<AddUserProps> = ({
     "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
 
   const onFinish = async (values: any) => {
-    console.log("values", values);
+    const storedPermissions = localStorage.getItem("modulePermissions");
+    const modulePermissions = storedPermissions ? JSON.parse(storedPermissions) : [];
     const {
       firstName,
       lastName,
@@ -263,7 +259,6 @@ const EditUser: React.FC<AddUserProps> = ({
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.log(error);
       console.error("Error:", error);
     }
   };

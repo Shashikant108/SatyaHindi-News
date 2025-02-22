@@ -250,7 +250,7 @@ const Page: React.FC = () => {
           title={`Are you sure you want to ${
             value === 1 ? "deactivate" : "activate"
           } this user?`}
-          okText="Yes"
+          okButtonProps={{ danger: true }}
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.key, value)}
         >
@@ -282,7 +282,7 @@ const Page: React.FC = () => {
               <Popconfirm
                 title="Are you sure you want to delete this page?"
                 onConfirm={() => handleDelete(record.key)}
-                okText="Yes"
+                okButtonProps={{ danger: true }}
                 cancelText="No"
               >
                 <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
@@ -293,7 +293,7 @@ const Page: React.FC = () => {
             )}
             {canEdit &&(
             <Menu.Item key="seo" icon={<TagOutlined />} onClick={() => handleDrawerOpen('ManageSeo', record)}>
-              Manage Block
+              Manage Seo
             </Menu.Item>
             )}
           </Menu>
@@ -325,7 +325,7 @@ const Page: React.FC = () => {
             <Input
               placeholder="Search Page"
               prefix={<SearchOutlined />}
-              className="w-64"
+              className="w-[290px]"
               onChange={(e) => handleSearch(e.target.value)}
               allowClear
             />

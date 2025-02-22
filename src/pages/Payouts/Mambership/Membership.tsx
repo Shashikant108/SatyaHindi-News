@@ -159,7 +159,7 @@ const Membership: React.FC = () => {
                     <Input
                         placeholder="Search here"
                         prefix={<SearchOutlined />}
-                        className="w-[250px]  hover:border-red-600 font-semibold"
+                        className="w-[280px]  hover:border-red-600 font-semibold"
                     //   onChange={(e) => handleSearch(e.target.value)}
                     />
                 </Space>

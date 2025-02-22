@@ -1,22 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  Form,
-  Input,
-  Switch,
-  Upload,
-  Row,
-  Col,
-  Select,
-  Drawer,
-  message,
-  Button,
-} from "antd";
-import {
-  DeleteOutlined,
-  KeyOutlined,
-  PictureOutlined,
-  UploadOutlined,
-} from "@ant-design/icons";
+import { Form,Input,Switch,Upload,Row,Col,Select,Drawer,message,Button,} from "antd";
+import {DeleteOutlined,KeyOutlined,PictureOutlined,UploadOutlined,} from "@ant-design/icons";
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -33,11 +17,14 @@ const EditUser: React.FC<AddUserProps> = ({
   fetchUsers,
 }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
-  const [rolesList, setRolesList] = useState<
-    { roleId: string; roleFullName: string }[]
-  >([]);
+  const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
   
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
+
+  
+  useEffect(() => {
+    fetchDetails();
+  }, [Editdata.userId]);
   
   
   useEffect(() => {
@@ -109,12 +96,7 @@ const EditUser: React.FC<AddUserProps> = ({
     }
   };
   
-  // Make sure to call this when roles change
 
-
-  useEffect(() => {
-    fetchDetails();
-  }, [Editdata.userId]);
 
   const fetchDetails = async () => {
     try {
@@ -182,96 +164,6 @@ const EditUser: React.FC<AddUserProps> = ({
       console.error("Error fetching Roles details:", error);
     }
   };
-
-  // Set initial data in the form based on Editdata
-  // useEffect(() => {
-  //   if (Editdata) {
-  //     console.log('Editdata', Editdata);
-  //     form.setFieldsValue({
-  //       firstName: Editdata.name?.split(' ')[0] || '',
-  //       lastName: Editdata.name?.split(' ')[1] || '',
-  //       firstNameLng: Editdata.fullName?.split(' ')[0] || '',
-  //       lastNameLng: Editdata.fullName?.split(' ')[1] || '',
-  //       email: Editdata.userName || '',
-  //       phone: Editdata.phone || '',
-  //       roleNames: Editdata.roleNames,
-  //       userImage: Editdata.userImage || '',
-  //       status: Editdata.userStatus === 1,
-  //       roleIds: Editdata.roleIds || [],
-  //       role: Editdata.roleIds || []
-  //     });
-
-  //     // Set the image preview
-  //     setImage(Editdata.userImage || '');
-  //     setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage, crossOrigin: 'anonymous', }]);
-
-  //     // if (Editdata.role) {
-  //     //   setSelectedRoleIds([Editdata.role]);
-  //     // }
-  //     setSelectedRoleIds(
-  //       Array.isArray(Editdata.roleIds) ? Editdata.roleIds : Editdata.roleIds ? [Editdata.roleIds] : []
-  //     );
-
-  //   }
-  // }, [Editdata, form]);
-
-  // useEffect(()=>{
-  //   fetchPermissions()
-  // },[selectedRoleIds])
-
-  // const fetchPermissions = async () => {
-  //   try {
-  //     // setLoading(true);
-  //     // if (!Array.isArray(roleIdsInput) || roleIdsInput.length === 0) {
-  //     //   setLoading(false);
-  //     //   return;
-  //     // }
-
-  //     const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
-  //     // const queryString = roleIdsInput.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
-  //     console.log("queryString",queryString)
-  //     const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
-  //       input: `user/role/modules?${queryString}`,
-  //       init: {
-  //         method: 'GET',
-  //         headers: {
-  //           source: 'web-admin',
-  //           'Content-Type': 'application/json',
-  //           Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
-  //         },
-  //       },
-  //     });
-
-  //     if (response && response.status === 1 && response.payload.length > 0) {
-  //       const modulesData = response.payload.flatMap((item) => item.modules);
-  //       const transformedModules = modulesData.map((module) => ({
-  //         key: module.moduleId.toString(),
-  //         name: module.moduleName.trim(),
-  //         permissions: {
-  //           View: module.aView ?? 0,
-  //           Add: module.aAdd,
-  //           Edit: module.aEdit,
-  //           Delete: module.aDelete,
-  //         },
-  //         priority: module.priority || 10,
-  //       }));
-
-  //       const preSelectedPermissions: any = {};
-  //       transformedModules.forEach((module) => {
-  //         const hasPermission = Object.values(module.permissions).some((value) => value === 1);
-  //         if (hasPermission) {
-  //           preSelectedPermissions[module.key] = module.permissions;
-  //         }
-  //       });
-  //        console.log("preSelectedPermissions",preSelectedPermissions)
-  //       // setSelectedPermissions(preSelectedPermissions);
-  //       localStorage.setItem("modulePermissions", JSON.stringify(preSelectedPermissions));
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching permissions:', error);
-  //   }
-  // };
-
   useEffect(() => {
     const fetchRoles = async () => {
       try {
@@ -514,31 +406,6 @@ const EditUser: React.FC<AddUserProps> = ({
             </p>
           </div>
         </div>
-
-        {/* <Col span={24}>
-          <Upload
-            name="file"
-            customRequest={({ file }) => handleUpload({ file })}
-            fileList={fileList}
-            onRemove={() => {
-              setImage('');
-              setFileList([]);
-              form.setFieldsValue({ userImage: '' });
-            }}
-            showUploadList={{ showPreviewIcon: false }}
-            listType="picture-card"
-          >
-            {image ? null : (
-              <div>
-                <PictureOutlined style={{ fontSize: '32px', color: '#8c8c8c' }} />
-                <div>Upload</div>
-              </div>
-            )}
-          </Upload>
-          <Form.Item name="userImage" hidden>
-            <Input />
-          </Form.Item>
-        </Col> */}
       </Row>
 
       <Row gutter={16} className="mt-3">

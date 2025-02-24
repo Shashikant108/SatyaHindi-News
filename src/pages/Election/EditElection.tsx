@@ -610,7 +610,7 @@ export default function EditElection({ setIsDrawerOpen, fetchElections, election
 
 
     const [form] = Form.useForm();
-
+    
     const handleFinish = (values: any) => {
         console.log("Form Submitted: ", values);
     };
@@ -760,7 +760,7 @@ export default function EditElection({ setIsDrawerOpen, fetchElections, election
             fetchElectionDetails(Number(electionIdFromLocalStorage));
         } else if (electionData?.ID) {
             // Fallback to electionData if no ID in localStorage
-            localStorage.setItem("electionID", electionData.ID);
+            // localStorage.setItem("electionID", electionData.ID);
             fetchElectionDetails(electionData.ID);
         }
     }, [electionData]);

@@ -336,7 +336,7 @@
 
 
 import { Link } from "react-router-dom";
-import { Layout, Menu, Spin } from "antd";
+import { Layout, Menu, Spin, Tooltip } from "antd";
 import { useEffect, useState } from "react";
 import {
   DashboardOutlined,
@@ -348,7 +348,7 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 import { GiNewspaper, GiVote } from "react-icons/gi";
-import { RiAdvertisementLine, RiArticleFill, RiContactsBookLine, RiUserSearchLine, RiUserSettingsLine } from "react-icons/ri";
+import { RiAdvertisementLine, RiArticleFill, RiContactsBookLine, RiPagesLine, RiUserSearchLine, RiUserSettingsLine } from "react-icons/ri";
 import { LiaSitemapSolid } from "react-icons/lia";
 import { MdArticle, MdOutlineWebhook, MdInsights, MdOutlineCategory, MdOutlinePages, MdManageHistory, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineSubscriptions, MdOutlineManageHistory, MdSubscriptions, MdSendTimeExtension, MdCampaign, MdPayment, MdOutlineSupportAgent, MdReportProblem } from "react-icons/md";
 import { HiOutlineUsers } from "react-icons/hi";
@@ -365,6 +365,8 @@ import { GrScheduleNew, GrUserManager } from "react-icons/gr";
 import { AiOutlineGift } from "react-icons/ai";
 import { TiNews } from "react-icons/ti";
 import { FaRegFileAlt } from "react-icons/fa";
+import { SlPeople } from "react-icons/sl";
+import { CgMenuGridO } from "react-icons/cg";
 
 const { Sider } = Layout;
 
@@ -427,6 +429,9 @@ const iconMap: Record<string, JSX.Element> = {
   MdReportProblem: <MdReportProblem />,
   RiContactsBookLine: <RiContactsBookLine />,
   FaRegFileAlt: <FaRegFileAlt />,
+  SlPeople:<SlPeople/>,
+  CgMenuGridO:<CgMenuGridO/>,
+  RiPagesLine:<RiPagesLine/>
 };
 
 
@@ -441,10 +446,20 @@ const transformMenuItems = (modules: any[]): any[] => {
         type: "group",
         children: module.children?.map((child: any) => ({
           key: child.moduleId,
-          label: child.moduleName,
           // label: child.modulePath ? <Link to={child.modulePath.trim()}>{child.moduleName}</Link> : child.moduleName,
+          label: (
+            < Tooltip title={child.moduleName} >
+              {child.moduleName}
+            </ Tooltip >
+          ),
 
-          icon: iconMap[child.moduleIcon] || <DashboardOutlined />,
+
+          icon:
+            (
+              < Tooltip title={child.moduleName} >
+                {iconMap[child.moduleIcon]}
+              </ Tooltip >
+            ),
           children: child.children && child.children.length > 0 ? transformMenuItems(child.children) : undefined,
         })),
       };
@@ -452,8 +467,23 @@ const transformMenuItems = (modules: any[]): any[] => {
       // 📌 Normal clickable menu items
       return {
         key: module.moduleId,
-        label: module.modulePath ? <Link to={module.modulePath.trim()}>{module.moduleName}</Link> : module.moduleName,
-        icon: iconMap[module.moduleIcon] || <DashboardOutlined />,
+        label:
+          (
+            < Tooltip title={module.moduleName} >
+              {
+                module.modulePath ? <Link to={module.modulePath.trim()}>{module.moduleName}</Link> : module.moduleName
+              }
+            </ Tooltip >
+          ),
+
+        icon:
+          (
+            < Tooltip title={module.moduleName} >
+              {
+                iconMap[module.moduleIcon]
+              }
+            </ Tooltip >
+          ),
         children: module.children && module.children.length > 0 ? transformMenuItems(module.children) : undefined,
       };
     }

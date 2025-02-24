@@ -1,36 +1,27 @@
 
-import { useState } from "react";
-import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select } from "antd";
+import { useEffect, useState } from "react";
+import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EllipsisOutlined, LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { createQueryString } from "../../utils/helpers";
 
-
-interface PartyResult {
-  key: string;
+interface CandidateResult {
+  ID: string;
   photo: string;
   title: string;
+  titleLng: string;
   status: string;
   margin: number;
 }
 
 export default function CandidateResults(candidateData: any) {
- 
-  console.log(candidateData)
 
 
-  const [data, setData] = useState<PartyResult[]>([
-    { key: "1", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party A", margin: 10, status: "pending" },
-    { key: "2", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party B", margin: 8, status: "in_progress" },
-    { key: "3", photo: "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg", title: "Party C", margin: 6, status: "completed" },
-  ]);
-
-
-
-
+  const [data, setData] = useState<CandidateResult[]>([]);
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
@@ -38,14 +29,15 @@ export default function CandidateResults(candidateData: any) {
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [totalRecords, setTotalRecords] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  // const [editingParty, setEditingParty] = useState<PartyResult | null>(null);
+  // const [editingParty, setEditingParty] = useState<CandidateResult | null>(null);
   const [isEdit, setIsEdit] = useState<Boolean>(false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
 
-  console.log(setTotalRecords, file, imageUrl)
-
+  console.log(file)
+  const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
+  const [editPartyID, setEditPartyID] = useState<string | null>(null);
 
   const [form] = Form.useForm();
 
@@ -53,20 +45,73 @@ export default function CandidateResults(candidateData: any) {
 
   const openDrawer = () => {
     setDrawerVisible(true);
-
   };
 
+  
   const closeDrawer = () => {
     setDrawerVisible(false);
     form.resetFields();
+    setPreview("")
+
+
   };
 
-  const handleSave = () => {
-    form.validateFields().then((values) => {
-      console.log("Saved values:", values);
-      closeDrawer();
-    });
+
+
+  const fetchCandidateList = async () => {
+    setLoading(true);
+    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+    try {
+      const query = createQueryString({
+        page, recPerPage: pageSize, q: search, orderBy: "asc", electionId: localStorage.getItem('electionID'),
+      });
+
+      const response = await featuredFetch<ApiResult<{ data: CandidateResult[]; paginationInfo: { total: number } }>>({
+        input: `election/list/candidate?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      // console.log(response , "bhgtfdcfgvhjk")
+
+      if (response && response.status === 1 && response.payload?.data) {
+        setData(
+          response.payload.data.map((data: any) => {
+            return {
+              ID: data.ID,
+              title: data.candidate.name,
+              titleLng: data.candidate.nameLng,
+              photo: data.media.thumbnail,
+              status: data.candidate.statusId,
+              margin: data.margin
+              ,
+            };
+          })
+        );
+
+        setTotalRecords(response.payload.paginationInfo.total); // ✅ Correct total count
+      }
+    } catch (error) {
+      console.error("Error fetching elections:", error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetchCandidateList()
+    fetchStatus()
+  }, [page, search, pageSize, candidateData])
+
+
+
 
   const uploadImage = async (file: File) => {
     try {
@@ -114,54 +159,315 @@ export default function CandidateResults(candidateData: any) {
   const handleRemove = () => {
     setFile(null);
     setPreview(null);
+    setImageUrl(null)
   };
 
-  const handleEdit = (partyID: any) => {
-    console.log(partyID)
 
 
-  }
+  
+//   const handleImageRemove = () => {
+//     setFile(null);
+//     setPreview(null);
+//     setImageUrl(null);
 
-  const handleInputChange = (key: string, field: keyof PartyResult, value: any) => {
+//     // Update formData state to ensure picture is removed
+//     setFormData((prev) => ({
+//         ...prev,
+//         personalDetails: {
+//             ...prev.personalDetails,
+//             picture: "", // Ensure picture is removed from formData
+//         },
+//     }));
+
+//     // Also reset in form fields to prevent UI issues
+//     form.setFieldsValue({
+//         picture: "",
+//     });
+// };
+
+  const handleDeleteCandidate = async (candidateId: number) => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+      if (!token) {
+        message.error("Authentication failed. Please log in again.");
+        return;
+      }
+
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `election/${candidateId}/delete/candidate`,
+
+
+        init: {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        message.success(response?.message || "Party deleted successfully.",
+        );
+        // Refresh the party list after successful deletion
+        fetchCandidateList();
+      }
+    } catch (error) {
+      message.error("An error occurred while deleting the party.");
+    }
+  };
+
+
+  const handleEdit = async (candidateID: any) => {
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `election/${candidateID.ID}/details/candidate`,
+        init: {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      console.log(response, "htdfxcgvhjfxcv")
+      
+
+      if (response && response.status === 1) {
+        const data = response.payload;
+        setEditPartyID(candidateID.ID);
+        setPreview(data.media.thumbnail)
+
+        form.setFieldsValue({
+          nameEnglish: data.candidate.name,
+          nameHindi: data.candidate.nameLng,
+          partyImage: data.media.thumbnail,
+          constituency: data.constituency,
+          sequence: data.sequence,
+          partyName: data.partyName,
+        });
+      } else {
+        message.error(response.message || "Failed to fetch election data.");
+      }
+    } catch (error) {
+      message.error("An error occurred while fetching election data.");
+    }
+  };
+
+
+
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields();
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      if (!token) {
+        message.error("Authentication failed. Please log in again.");
+        return;
+      }
+
+      const electionID = localStorage.getItem("electionID");
+
+      if (!isEdit && !electionID) {
+        message.error("Election ID not found. Please select an election first.");
+        return;
+      }
+
+      let requestData: any = {
+        candidateName: values.nameEnglish,
+        candidateNameLng: values.nameHindi,
+        candidateImage: imageUrl,
+        constituency: values.constituency,
+        sequence: values.sequence,
+        partyName: values.partyName,
+      };
+
+      console.log(requestData)
+
+      if (!isEdit) {
+        requestData.electionId = electionID;
+      }
+
+      const endpoint = isEdit
+        ? `election/${editPartyID}/update/candidate`
+        : "election/add/candidate";
+      const method = isEdit ? "PUT" : "POST";
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: endpoint,
+        init: {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
+
+      if (response?.status === 1) {
+        message.success(
+          response.message || (isEdit ? "Candidate updated successfully!" : "Candidate added successfully!"),
+        );
+
+        form.resetFields();
+      } else {
+        message.error(
+          response?.message || (isEdit ? "Failed to update election" : "Failed to add election"),
+        );
+      }
+    } catch (error: any) {
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.error("Error:", error);
+    }
+
+    form.resetFields()
+    setDrawerVisible(false);
+    fetchCandidateList();
+  };
+
+  const handleInputChange = (key: string, field: keyof CandidateResult, value: any) => {
     setData((prevData) =>
       prevData.map((item) =>
-        item.key === key ? { ...item, [field]: value } : item
+        item.ID === key ? { ...item, [field]: value } : item
       )
     );
   };
 
-  const columns: ColumnsType<PartyResult> = [
+
+
+
+  const fetchStatus = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `election/candidate/status`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchStatusData = response.payload.map((status: any) => ({
+          statusID: status.key,
+          statusName: status.label,
+        }));
+
+        setStatus(fetchStatusData);
+      } else {
+        console.error("Failed to fetch status.");
+      }
+    } catch (error) {
+      console.error("Error fetching status:", error);
+    }
+  };
+
+  const handleStatusChange = (id: any, newStatus: any) => {
+    setData((prevData) =>
+      prevData.map((item) =>
+        item.ID === id ? { ...item, status: newStatus } : item
+      )
+    );
+  };
+
+
+  const handleBulkUpdate = async () => {
+    const requestData = data.map((candidate) => {
+      return ({
+        ID: candidate.ID,
+        candidateStatus: candidate.status,
+        margin: candidate.margin,
+      })
+    });
+
+    console.log(requestData, "jhgfdxcgvbn")
+
+    if (requestData && requestData.length) {
+      try {
+        const response = await featuredFetch<ApiResult<any>>({
+          input: `election/update/candidate/results`,
+          init: {
+            method: "PUT",
+            headers: {
+              source: "web-admin",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ data: requestData })
+          },
+        });
+
+        if (response && response.status === 1) {
+          message.success(response.message || "Party results updated successfully!");
+        }
+        fetchCandidateList()
+
+
+      } catch (error: any) {
+        message.error(error);
+        console.error("Error:", error);
+      }
+
+    }
+  }
+
+  const columns: ColumnsType<CandidateResult> = [
     {
       title: "S. No",
       dataIndex: "serial",
       key: "serial",
-      width: 100,
-      render: (_: any, __: PartyResult, index: number) => {
+      width: "10%",
+      render: (_: any, __: CandidateResult, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
     },
+
     {
       title: "Photo",
       dataIndex: "photo",
       key: "photo",
-      render: (text) => <img src={text} alt="" className="w-10 h-10 rounded-md object-cover" />
+      render: (_, record) => <img src={record?.photo || "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"} alt="" className="w-10 h-10 rounded-md object-cover" crossOrigin="anonymous" />
     },
-    { title: "Title", dataIndex: "title", key: "title" },
+
+    {
+      title: "Title", dataIndex: "title", key: "title", width: "25%",
+      render: (_, record) => (
+        <div>
+          <div className=" font-semibold text-gray-600">{record.titleLng}</div>
+          <div className="  text-gray-600">{record.title}</div>
+        </div>
+      ),
+
+    },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
+      align: "center",
       render: (_, record) => (
         <Select
           value={record.status}
           className="w-32"
-          onChange={(value) => handleInputChange(record.key, "status", value)}
-          options={[
-            { label: "Pending", value: "pending" },
-            { label: "In Progress", value: "in_progress" },
-            { label: "Completed", value: "completed" },
-          ]}
-        />
+          onChange={(value) => handleStatusChange(record.ID, value)}
+
+        >
+          {status.map((status) => (
+            <Select.Option key={status.statusID} value={status.statusID}>
+              {status.statusName}
+            </Select.Option>
+          ))}
+
+        </Select>
       ),
     },
 
@@ -169,13 +475,18 @@ export default function CandidateResults(candidateData: any) {
       title: "Margin",
       dataIndex: "margin",
       key: "margin",
+      align: "center",
       render: (_, record) => (
         <Input
           type="number"
           value={record.margin}
           className="w-20"
+          onChange={(e) => {
+            const value = Math.max(0, Number(e.target.value)); // Ensure value is non-negative
+            handleInputChange(record.ID, "margin", value)
+          }}
+          min={0}
 
-          onChange={(e) => handleInputChange(record.key, "margin", Number(e.target.value))}
         />
       ),
     },
@@ -196,7 +507,7 @@ export default function CandidateResults(candidateData: any) {
 
               <Popconfirm
                 title="Are you sure you want to delete this party?"
-                // onConfirm={() => handleDelete(record.key)}
+                onConfirm={() => handleDeleteCandidate(Number(record.ID))}
                 okText="Yes"
                 cancelText="No"
                 okButtonProps={{ danger: true }}
@@ -235,7 +546,7 @@ export default function CandidateResults(candidateData: any) {
             allowClear
           />
           <div className="flex gap-4">
-            <button className="btn">Update Result</button>
+            <button className="btn" onClick={handleBulkUpdate}>Update Result</button>
             <button className="btn" onClick={() => { openDrawer(), setIsEdit(false) }}>Add A Candidate</button>
           </div>
         </div>
@@ -299,8 +610,18 @@ export default function CandidateResults(candidateData: any) {
                 <Input placeholder="Constituency name" />
               </Form.Item>
 
-              <Form.Item name="sequence" label="Sequence" rules={[{ required: true, message: "Please enter the sequence number" }]}>
-                <Input type="number" placeholder="0" />
+              <Form.Item name="sequence" label="Sequence" rules={[{ required: true, message: "Please enter the sequence number" }]}
+
+              >
+                <Input type="number" placeholder="0"
+
+                  min="0" // Prevents negative values
+                  onChange={(e) => {
+                    const value = Number(e.target.value);
+                    if (value < 0) {
+                      e.target.value = "0"; // Reset to 0 if negative
+                    }
+                  }} />
               </Form.Item>
             </div>
 

@@ -129,6 +129,12 @@ export default function Election() {
     }
   };
 
+
+  // const handleDrawerClose = () => {
+  //   setIsDrawerOpen(false);
+  //   fetchElections()
+  // };
+
   useEffect(() => {
     fetchElections();
   }, [page, search, pageSize]);
@@ -136,7 +142,6 @@ export default function Election() {
 
 
   const handleDeleteElection = async (electionId: number) => {
-    // console.log("✅ Deleting election with ID:", electionId);
 
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -212,6 +217,7 @@ export default function Election() {
   //   fetchStatus();
   // }, []);
 
+
   const handleStatusChange = async (electionID: number, newStatus: number) => {
     try {
       await featuredFetch({
@@ -269,8 +275,6 @@ export default function Election() {
       },
     },
 
-    // { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: 50 },
-
     {
       title: "Status",
       dataIndex: "status",
@@ -289,11 +293,39 @@ export default function Election() {
             }
           }}
         >
-          {status.map((status) => (
+          {/* {status.map((status) => (
             <Select.Option key={status.statusID} value={status.statusID}>
               {status.statusName}
             </Select.Option>
-          ))}
+          ))} */}
+
+
+          {status.map((status) => {
+            let color = "";
+            switch (status.statusName.toLowerCase()) {
+              case "live":
+                color = "green";
+                break;
+              case "offline":
+                color = "red";
+                break;
+              case "preview":
+                color = "orange";
+                break;
+              default:
+                color = "gray";
+            }
+
+            return (
+              <Select.Option
+                key={status.statusID}
+                value={status.statusID}
+                style={{ color }}
+              >
+                {status.statusName}
+              </Select.Option>
+            );
+          })}
         </Select>
       ),
     },
@@ -312,15 +344,26 @@ export default function Election() {
           <Menu>
             {canEdit && (
 
-              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => openDrawer("Edit Election", <EditElection electionData={record} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
+              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => {
+
+                localStorage.setItem("electionID", record.ID.toString());  // Election ID स्टोर करें
+
+                openDrawer("Edit Election", <EditElection electionData={record} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)
+              }
+              }
+              >
                 Edit
               </Menu.Item>
             )}
             <Menu.Item
               key="candidate-results"
               icon={<FaUserEdit />}
-              onClick={() =>
+
+              onClick={() => {
+                localStorage.setItem("electionID", record.ID.toString());  // Election ID स्टोर करें
+
                 openDrawer("Candidate Results", <CandidateResults candidateData={record} onClose={() => setIsDrawerOpen(false)} />,)
+              }
               }
             >
               Candidate
@@ -328,8 +371,11 @@ export default function Election() {
             <Menu.Item
               key="party-results"
               icon={<FaUsersGear />}
-              onClick={() =>
-                openDrawer("Party Results", <PartyResults partyData={record} onClose={() => setIsDrawerOpen(false)} />)
+              onClick={() => {
+                localStorage.setItem("electionID", record.ID.toString());  // Election ID स्टोर करें
+
+                openDrawer("Party Results", <PartyResults partyData={record}  onClose={() => setIsDrawerOpen(false)} />)
+              }
               }
             >
               Party
@@ -420,7 +466,7 @@ export default function Election() {
 
 
             <Drawer placement="right" width={drawerWidth}
-              maskClosable={false} onClose={() => { setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
+              maskClosable={false} onClose={() => { fetchElections(), setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
               {drawerContent}
             </Drawer>
           </div>

@@ -78,16 +78,16 @@ export default function Tags() {
             // nameLng: tag.nameLng,
             counts: tag.totalCounts
           }));
-          console.log()
 
           setData(formattedData);
           setTotalRecords(response.payload.paginationInfo.total); // ✅ Total records set karo
+          // message.success(response.message)
+
         } else {
-          message.warning("No tags found");
+          message.error(response?.message)
+          // message.warning("No tags found");
           setData([]); // ✅ No data toh empty set karo
         }
-      } else {
-        throw new Error("Response is null");
       }
     } catch (error) {
       message.error("Failed to fetch tags data")

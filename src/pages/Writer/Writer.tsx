@@ -1,5 +1,4 @@
 
-
 // import { useEffect, useState } from "react";
 // import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, message, Popconfirm, Spin, } from "antd";
 // import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
@@ -7,9 +6,10 @@
 // import ReactQuill from "react-quill";
 // import { ApiResult } from "../../utils/api-common";
 // import featuredFetch from "../../utils/featured-fetch";
-// import { createQueryString } from "../../utils/helpers";
+// import { createQueryString, usePermissions } from "../../utils/helpers";
 // import { useQueryState } from "nuqs";
 // import { IoIosClose } from "react-icons/io";
+// import Permissiondenied from "../notFound/Permissiondenied";
 
 // interface Writer {
 //     ID: Number;
@@ -49,22 +49,23 @@
 //     const [currentStep, setCurrentStep] = useState(0);
 //     const [preview, setPreview] = useState<string | null>(null);
 //     const [savedSteps, setSavedSteps] = useState(new Set()); // Track saved steps
+//     const { checkPermission } = usePermissions();
 
 
 //     // pagination url m dikhane ke liya
 //     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
 //     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
 //     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-//     const [query, setQuery] = useState(""); // Temporary input state
+//     const [query, setQuery] = useState("");
 //     const handleSearch = () => {
-//         setSearch(query); // ✅ Enter press pe query update karega
+//         setSearch(query);
 //     };
 
 
 
 //     const handleClear = () => {
-//         setQuery(""); // ✅ Input clear karega
-//         setSearch(""); // ✅ URL se search query hata dega
+//         setQuery("");
+//         setSearch("");
 //     };
 
 //     // Local state to hold the description
@@ -80,6 +81,9 @@
 //         form.setFieldsValue({ description: value });  // Update the form value
 //     };
 //     const [editInfo, setEditInfo] = useState<any>(null); // Store fetched data for editing
+
+
+
 
 
 //     const steps = [
@@ -112,7 +116,7 @@
 //                 page,
 //                 recPerPage: pageSize,
 //                 q: search,
-//                 orderBy: "asc",
+//                 // orderBy: "asc",
 //             });
 
 //             const response = await featuredFetch<ApiResult<any>>({
@@ -138,6 +142,7 @@
 //                     status: writer.profileDetails.status,
 //                 }));
 //                 setData(fetchedData);
+//                 // message.success(response.message)
 
 //                 // ✅ Set total records correctly
 //                 const total = response.payload.paginationInfo?.total;
@@ -148,9 +153,10 @@
 //                     console.error("Error: `paginationInfo.total` is missing in API response");
 //                 }
 //             } else {
-//                 console.error("Failed to fetch writers.");
+//                 message.error(response?.message)
 //             }
 //         } catch (error) {
+
 //             console.error("Error fetching writers:", error);
 //         } finally {
 //             setLoading(false);
@@ -243,7 +249,7 @@
 //                 lastName: values.lastName || editInfo?.personalDetails?.lastName || "",
 //                 firstNameLng: values.firstNameLng || editInfo?.personalDetails?.firstNameLng || "",
 //                 lastNameLng: values.lastNameLng || editInfo?.personalDetails?.lastNameLng || "",
-//                 email: values.email || editInfo?.personalDetails?.email ,
+//                 email: values.email || editInfo?.personalDetails?.email,
 //                 picture: imageUrl || null,
 //             },
 //             profileDetails: {
@@ -260,8 +266,8 @@
 //         ...(currentStep === 2 && {
 //             financialDetails: {
 //                 ...formData.financialDetails, // Keep existing financial data intact
-//                 unit: typeof values.unit === "number" ? values.unit : Number(values.unit) || editInfo?.financialDetails?.unit || 0,
-//                 amount: values.amount || editInfo?.financialDetails?.amount || 0 ,
+//                 unit: typeof values.unit === "number" ? values.unit : Number(values.unit) || editInfo?.financialDetails?.unit || null,
+//                 amount: values.amount || editInfo?.financialDetails?.amount || 0,
 //                 PAN: values.pan || editInfo?.financialDetails?.PAN || null,
 //                 tds: values.tds || editInfo?.financialDetails?.tds || 0,
 //             },
@@ -343,7 +349,7 @@
 
 
 //             // Log the final data being sent to the server for better debugging
-//             console.log("✅ Final Data to Save:", finalData);
+//             // console.log("✅ Final Data to Save:", finalData);
 
 //             // Update state to prevent form reset on save
 //             setFormData(finalData);
@@ -387,11 +393,17 @@
 //             // Handle the response from the API
 //             if (response && response.status === 1) {
 //                 // If the response is successful, refresh the writers list and close the form
-//                 message.success(`Writer ${method === "PUT" ? "updated" : "added"} successfully.`);
+//                 message.success(response.message);
+//                 console.log(response, "writr id")
+
+//                 // if (method === "POST") {
+//                 //     handleEdit( response.payload )
+//                 // }
+
 //                 fetchWriters(); // Refresh the list after saving
 //                 setPreview("")
 
-//                 handleDrawerClose(); // Close the form on success
+//                 // handleDrawerClose(); // Close the form on success
 //                 setEditInfo(null); // Clear edit info after saving
 //             } else {
 //                 // Log the error response for debugging
@@ -410,10 +422,10 @@
 //                     });
 //                 });
 
-//             console.error("Error:", error);
 //         }
 
 //     };
+
 
 //     const handleNext = async () => {
 
@@ -423,6 +435,9 @@
 //                 ...prevData,
 //                 ...getStepData(values),
 //             }));
+
+//             await handleSave();
+
 
 //             // Step ko save kar do taaki future me access ho sake
 //             setSavedSteps((prev) => new Set([...prev, currentStep]));
@@ -504,7 +519,7 @@
 
 
 //     const handleEdit = async (writerId: any) => {
-//         console.log("✅ Editing writer with ID:", writerId);
+//         // console.log("✅ Editing writer with ID:", writerId);
 //         try {
 //             const token = localStorage.getItem("CMS_TOKEN");
 
@@ -520,9 +535,10 @@
 //                 },
 //             });
 
+
 //             if (response && response.status === 1) {
 //                 console.log("✅ Fetched Writer Data:", response.payload);
-//                 setEditInfo(response.payload); 
+//                 setEditInfo(response.payload);
 //                 setCurrentStep(0); // Start from first step
 //                 setImageUrl(response.payload.personalDetails.picture);
 
@@ -550,12 +566,12 @@
 //                 });
 
 //                 setPreview(response.payload.personalDetails.picture);
-//                 setIsDrawerOpen(true); 
+//                 setIsDrawerOpen(true);
 
 //                 // ✅ Unlock all steps
 //                 const totalSteps = 5; // Yahan apne total steps ka number daaliye
 //                 const allSteps = new Set([...Array(totalSteps).keys()]);
-//                 setSavedSteps(allSteps); 
+//                 setSavedSteps(allSteps);
 
 //             } else {
 //                 message.error("Failed to fetch writer data.");
@@ -576,7 +592,10 @@
 //         setIsDrawerOpen(true); // Open the drawer
 //         setCurrentStep(0); // Reset step to start from first step
 //     };
-// 6
+
+
+
+
 //     const columns: ColumnsType<Writer> = [
 //         {
 //             title: "S. No",
@@ -621,7 +640,7 @@
 //             },
 
 //         },
-//     { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: "20%", align: "center" },
+//         { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: "20%", align: "center" },
 
 
 //         {
@@ -646,16 +665,21 @@
 //             title: "Action",
 //             key: "action",
 //             width: 100,
-//             render: (_, record) => (
-//                 <Dropdown
-//                     overlay={
-//                         <Menu>
+//             render: (_, record) => {
+
+//                 const canEdit = checkPermission(1000032, "aEdit");
+//                 const canDelete = checkPermission(1000032, "aDelete");
+
+
+//                 const menu = (
+//                     <Menu>
+
+//                         {canEdit && (
 //                             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
 //                                 Edit
 //                             </Menu.Item>
-//                             {/* <Menu.Item key="delete" icon={<DeleteOutlined />} danger onClick={() => handleDelete(record)}>
-//                                 Delete
-//                             </Menu.Item> */}
+//                         )}
+//                         {canDelete && (
 
 //                             <Popconfirm
 //                                 title="Are you sure you want to delete this writer?"
@@ -668,285 +692,301 @@
 //                                     <DeleteOutlined />   Delete
 //                                 </button>
 //                             </Popconfirm>
+//                         )}
+//                     </Menu>
+//                 )
 
 
-//                         </Menu>
-//                     }
-//                     trigger={["click"]}
-//                     placement="bottomRight"
-//                 >
-//                     <Button type="text" className="bg-gray-200" icon={<EllipsisOutlined rotate={90} />} />
-//                 </Dropdown>
-//             ),
+
+//                 return (
+//                     <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+//                         <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
+//                     </Dropdown>
+//                 );
+//             }
 //         },
 //     ];
 //     return (
-//         <div className="bg-gray-100 ">
-//             <h1 className="text-lg font-bold mb-4">Writers</h1>
-//             <div className="bg-white p-5 rounded-md shadow-md">
 
-//                 {/* Search & Add Button */}
-//                 <div className="flex justify-between items-center mb-4">
-//                     <Input
-//                         placeholder="Search here"
-//                         className="w-full lg:w-1/4 rounded-md"
-//                         prefix={<SearchOutlined />}
-//                         value={query}
-//                         onChange={(e) => setQuery(e.target.value.toLowerCase())}
-//                         onPressEnter={handleSearch} // ✅ Sirf Enter dabane par search hoga
-//                         onClear={handleClear} // ✅ Clear button click hone par reset karega
-//                         allowClear
-//                     />
-//                     <button className="btn" onClick={handleAddNew}>
-//                         <PlusOutlined />
-//                         Add
-//                     </button>
-//                 </div>
+//         <>
+//             {checkPermission(1000032, "aView") ? (
+//                 <div className="bg-gray-100 ">
+//                     <h1 className="text-lg font-bold mb-4">Writers</h1>
+//                     <div className="bg-white p-5 rounded-md shadow-md">
 
-//                 {/* Writers Table */}
-//                 <Table
-//                     className="border rounded-md"
-//                     columns={columns}
-//                     dataSource={data}
-//                     // loading={loading}
-//                     loading={{
-//                         spinning: loading,
-//                         indicator: <Spin indicator={redLoaderIcon} />,
-//                     }}
+//                         {/* Search & Add Button */}
+//                         <div className="flex justify-between items-center mb-4">
+//                             <Input
+//                                 placeholder="Search here"
+//                                 className="w-full lg:w-1/4 rounded-md"
+//                                 prefix={<SearchOutlined />}
+//                                 value={query}
+//                                 onChange={(e) => setQuery(e.target.value.toLowerCase())}
+//                                 onPressEnter={handleSearch}
+//                                 onClear={handleClear}
+//                                 allowClear
+//                             />
+//                             {checkPermission(1000032, "aAdd") && (
 
-//                     rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+//                                 <button className="btn" onClick={handleAddNew}>
+//                                     <PlusOutlined />
+//                                     Add
+//                                 </button>
+//                             )}
+//                         </div>
 
-//                     pagination={{
-//                         current: page,
-//                         pageSize: pageSize,
-//                         total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
-//                         showSizeChanger: true,
-//                         pageSizeOptions: ["10", "20", "50", "100"],
-//                         showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+//                         {/* Writers Table */}
+//                         <Table
+//                             className="border rounded-md"
+//                             columns={columns}
+//                             dataSource={data}
+//                             // loading={loading}
+//                             loading={{
+//                                 spinning: loading,
+//                                 indicator: <Spin indicator={redLoaderIcon} />,
+//                             }}
 
-//                         onChange: (newPage, newSize) => {
-//                             setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+//                             rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
-//                             setPage(newPage);
-//                             setPageSize(newSize);
-//                         },
-//                     }}
-//                     rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+//                             pagination={{
+//                                 current: page,
+//                                 pageSize: pageSize,
+//                                 total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
+//                                 showSizeChanger: true,
+//                                 pageSizeOptions: ["10", "20", "50", "100"],
+//                                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
-//                 />
+//                                 onChange: (newPage, newSize) => {
+//                                     setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
 
-//             </div>
+//                                     setPage(newPage);
+//                                     setPageSize(newSize);
+//                                 },
+//                             }}
+//                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
 
-//             {/* Writer Drawer */}
-//             <Drawer width="70%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false}>
-//                 <div className="flex">
-//                     <div className="w-1/4 p-4 border-r">
+//                         />
 
-//                         {/* <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
+//                     </div>
+
+//                     {/* Writer Drawer */}
+//                     <Drawer width="70%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false}>
+//                         <div className="flex">
+//                             <div className="w-1/4 p-4 border-r">
+
+//                                 {/* <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
 //                             {steps.map((step, index) => (
 //                                 <Steps.Step key={index} title={step.title} icon={step.icon} />
 //                             ))} 
 //                         </Steps> */}
-//                         <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
-//                 {steps.map((step, index) => (
-//                     <Steps.Step key={index} title={step.title} icon={step.icon} />
-//                 ))}
-//             </Steps>
+//                                 <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
+//                                     {steps.map((step, index) => (
+//                                         <Steps.Step key={index} title={step.title} icon={step.icon} />
+//                                     ))}
+//                                 </Steps>
 
-//                     </div>
-
-//                     <div className="w-3/4 p-6">
-//                         <Form form={form} layout="vertical">
-//                             {currentStep === 0 && (
-//                                 <div className="">
-//                                     <div className="flex gap-6">
-//                                         {/* Name In Hindi */}
-//                                         <div>
-//                                             <Form.Item
-//                                                 label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span> Name (In Hindi) </span>}
-//                                             >
-//                                                 <div className="flex gap-4">
-//                                                     <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please enter first name in Hindi" }]} noStyle>
-//                                                         <Input placeholder="First name" />
-//                                                     </Form.Item>
-//                                                     <Form.Item name="lastNameLng" rules={[{ required: true, message: "Please enter last name in Hindi" }]} noStyle>
-//                                                         <Input placeholder="Last name" />
-//                                                     </Form.Item>
-//                                                 </div>
-//                                             </Form.Item>
-//                                         </div>
-
-//                                         {/* Name In English */}
-//                                         <div>
-//                                             <Form.Item
-//                                                 label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500">*</span> Name (In English) </span>}
-//                                             >
-//                                                 <div className="flex gap-4">
-//                                                     <Form.Item name="firstName" rules={[{ required: true, message: "Please enter first name in English" }]} noStyle>
-//                                                         <Input placeholder="First name" />
-//                                                     </Form.Item>
-//                                                     <Form.Item name="lastName" rules={[{ required: true, message: "Please enter last name in English" }]} noStyle>
-//                                                         <Input placeholder="Last name" />
-//                                                     </Form.Item>
-//                                                 </div>
-//                                             </Form.Item>
-//                                         </div>
-//                                     </div>
-
-
-//                                     <div className="flex gap-6 ">
-//                                         <div className=" w-1/2">
-
-//                                             <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
-//                                                 <Input placeholder="Enter here" />
-//                                             </Form.Item>
-//                                             {/* <Form.Item label="Status" name="status" valuePropName="checked">
-//                                                 <Switch defaultChecked />
-//                                             </Form.Item> */}
-//                                         </div>
-
-
-//                                         <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
-//                                             {/* Hidden File Input */}
-//                                             <input
-//                                                 type="file"
-//                                                 id="writer-image"
-//                                                 accept="image/*"
-//                                                 style={{ display: "none" }}
-//                                                 onChange={handleFileChange}
-//                                                 className="relative"
-//                                             />
-
-//                                             {preview ? (
-//                                                 // Image Preview with Remove Button
-//                                                 <div >
-//                                                     <img
-
-//                                                         src={preview}
-//                                                         // alt=""
-//                                                         className="h-28 w-full object-cover rounded-md shadow-md"
-//                                                         crossOrigin="anonymous"
-//                                                     />
-
-//                                                     <button onClick={handleImageRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
-//                                                         <IoIosClose size={25} />
-//                                                     </button>
-//                                                 </div>
-//                                             ) : (
-//                                                 // Upload Prompt
-//                                                 <label
-//                                                     htmlFor="writer-image"
-//                                                     className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-//                                                 >
-//                                                     <PlusOutlined />
-//                                                     <span>Add Image</span>
-//                                                 </label>
-//                                             )}
-//                                         </Form.Item>
-
-
-//                                     </div>
-
-
-//                                     <Form.Item
-//                                         label="Description"
-//                                         name="description"
-//                                         className="w-full h-[200px]"
-//                                     >
-//                                         <ReactQuill
-//                                             theme="snow"
-//                                             placeholder="Enter text ..."
-//                                             className="h-[130px] w-full"
-//                                             value={description}
-//                                             onChange={handleDescriptionChange}  // Attach the handler to the onChange event
-//                                         />
-//                                     </Form.Item>
-//                                 </div>
-//                             )}
-
-//                             {currentStep === 1 && (
-//                                 <div className="grid grid-cols-3 gap-4">
-//                                     <Form.Item label="Twitter Handle" name="twitter">
-//                                         <Input placeholder="Enter Twitter Handle" />
-//                                     </Form.Item>
-//                                     <Form.Item label="Facebook Page" name="facebook">
-//                                         <Input placeholder="Enter Facebook URL" />
-//                                     </Form.Item>
-//                                     <Form.Item label="LinkedIn" name="linkedin">
-//                                         <Input placeholder="Enter LinkedIn Profile" />
-//                                     </Form.Item>
-//                                 </div>
-//                             )}
-
-//                             {currentStep === 2 && (
-//                                 <div className="grid grid-cols-2 gap-4">
-//                                     <Form.Item label="Amount" name="amount" >
-//                                         <Input placeholder="Enter Amount" />
-//                                     </Form.Item>
-//                                     <Form.Item label="Unit" name="unit" >
-//                                         <Select>
-//                                             <Select.Option value={0}>0</Select.Option>
-//                                             <Select.Option value={1}>1</Select.Option>
-//                                         </Select>
-//                                     </Form.Item>
-//                                     <Form.Item label="PAN" name="pan" >
-//                                         <Input placeholder="Enter PAN" />
-//                                     </Form.Item>
-//                                     <Form.Item label="TDS (%)" name="tds" >
-//                                         <Input placeholder="Enter TDS Percentage" />
-//                                     </Form.Item>
-//                                 </div>
-//                             )}
-
-//                             {currentStep === 3 && (
-//                                 <div className="grid grid-cols-3 gap-4">
-//                                     <Form.Item label="Branch Name" name="branchName" >
-//                                         <Input placeholder="Enter Branch Name" />
-//                                     </Form.Item>
-//                                     <Form.Item label="Bank Name" name="bankName" >
-//                                         <Input placeholder="Enter Bank Name" />
-//                                     </Form.Item>
-//                                     <Form.Item label="Bank Account Number" name="accountNumber" >
-//                                         <Input placeholder="Enter Bank Account Number" />
-//                                     </Form.Item>
-//                                     <Form.Item label="IFSC Code" name="ifsc" >
-//                                         <Input placeholder="Enter IFSC Code" />
-//                                     </Form.Item>
-//                                     <Form.Item label="Beneficiary Name" name="beneficiaryName" >
-//                                         <Input placeholder="Enter Beneficiary Name" />
-//                                     </Form.Item>
-//                                 </div>
-//                             )}
-
-//                             <div className="flex gap-5 mt-4">
-//                                 {/* Previous Button (Hamesha Allowed) */}
-//                                 {currentStep > 0 && (
-//                                     <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
-//                                         Previous
-//                                     </button>
-//                                 )}
-
-//                                 {currentStep < steps.length - 1 ? (
-//                                     <button className="btn" type="button" onClick={handleNext}>
-//                                        Save & Next
-//                                     </button>
-//                                 ) : (
-//                                     <button className="btn" type="button" onClick={handleSave}>
-//                                         Save
-//                                     </button>
-//                                 )}
 //                             </div>
 
-//                         </Form>
-//                     </div>
+//                             <div className="w-3/4 p-6">
+//                                 <Form form={form} layout="vertical">
+//                                     {currentStep === 0 && (
+//                                         <div className="">
+//                                             <div className="flex gap-6">
+//                                                 {/* Name In Hindi */}
+//                                                 <div>
+//                                                     <Form.Item
+//                                                         label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span> Name (In Hindi) </span>}
+//                                                     >
+//                                                         <div className="flex gap-4">
+//                                                             <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please enter first name in Hindi" }]} noStyle>
+//                                                                 <Input placeholder="First name" />
+//                                                             </Form.Item>
+//                                                             <Form.Item name="lastNameLng" rules={[{ required: true, message: "Please enter last name in Hindi" }]} noStyle>
+//                                                                 <Input placeholder="Last name" />
+//                                                             </Form.Item>
+//                                                         </div>
+//                                                     </Form.Item>
+//                                                 </div>
+
+//                                                 {/* Name In English */}
+//                                                 <div>
+//                                                     <Form.Item
+//                                                         label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500">*</span> Name (In English) </span>}
+//                                                     >
+//                                                         <div className="flex gap-4">
+//                                                             <Form.Item name="firstName" rules={[{ required: true, message: "Please enter first name in English" }]} noStyle>
+//                                                                 <Input placeholder="First name" />
+//                                                             </Form.Item>
+//                                                             <Form.Item name="lastName" rules={[{ required: true, message: "Please enter last name in English" }]} noStyle>
+//                                                                 <Input placeholder="Last name" />
+//                                                             </Form.Item>
+//                                                         </div>
+//                                                     </Form.Item>
+//                                                 </div>
+//                                             </div>
+
+
+//                                             <div className="flex gap-6 ">
+//                                                 <div className=" w-1/2">
+
+//                                                     <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
+//                                                         <Input placeholder="Enter here" />
+//                                                     </Form.Item>
+//                                                     {/* <Form.Item label="Status" name="status" valuePropName="checked">
+//                                                 <Switch defaultChecked />
+//                                             </Form.Item> */}
+//                                                 </div>
+
+
+//                                                 <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
+//                                                     {/* Hidden File Input */}
+//                                                     <input
+//                                                         type="file"
+//                                                         id="writer-image"
+//                                                         accept="image/*"
+//                                                         style={{ display: "none" }}
+//                                                         onChange={handleFileChange}
+//                                                         className="relative"
+//                                                     />
+
+//                                                     {preview ? (
+//                                                         // Image Preview with Remove Button
+//                                                         <div >
+//                                                             <img
+
+//                                                                 src={preview}
+//                                                                 // alt=""
+//                                                                 className="h-28 w-full object-cover rounded-md shadow-md"
+//                                                                 crossOrigin="anonymous"
+//                                                             />
+
+//                                                             <button onClick={handleImageRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
+//                                                                 <IoIosClose size={25} />
+//                                                             </button>
+//                                                         </div>
+//                                                     ) : (
+//                                                         // Upload Prompt
+//                                                         <label
+//                                                             htmlFor="writer-image"
+//                                                             className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+//                                                         >
+//                                                             <PlusOutlined />
+//                                                             <span>Add Image</span>
+//                                                         </label>
+//                                                     )}
+//                                                 </Form.Item>
+
+
+//                                             </div>
+
+
+//                                             <Form.Item
+//                                                 label="Description"
+//                                                 name="description"
+//                                                 className="w-full h-[200px]"
+//                                             >
+//                                                 <ReactQuill
+//                                                     theme="snow"
+//                                                     placeholder="Enter text ..."
+//                                                     className="h-[130px] w-full"
+//                                                     value={description}
+//                                                     onChange={handleDescriptionChange}  // Attach the handler to the onChange event
+//                                                 />
+//                                             </Form.Item>
+//                                         </div>
+//                                     )}
+
+//                                     {currentStep === 1 && (
+//                                         <div className="grid grid-cols-3 gap-4">
+//                                             <Form.Item label="Twitter Handle" name="twitter">
+//                                                 <Input placeholder="Enter Twitter Handle" />
+//                                             </Form.Item>
+//                                             <Form.Item label="Facebook Page" name="facebook">
+//                                                 <Input placeholder="Enter Facebook URL" />
+//                                             </Form.Item>
+//                                             <Form.Item label="LinkedIn" name="linkedin">
+//                                                 <Input placeholder="Enter LinkedIn Profile" />
+//                                             </Form.Item>
+//                                         </div>
+//                                     )}
+
+//                                     {currentStep === 2 && (
+//                                         <div className="grid grid-cols-2 gap-4">
+//                                             <Form.Item label="Amount" name="amount" >
+//                                                 <Input placeholder="Enter Amount" />
+//                                             </Form.Item>
+//                                             <Form.Item label="Unit" name="unit" >
+//                                                 <Select>
+//                                                     <Select.Option value={0}>0</Select.Option>
+//                                                     <Select.Option value={1}>1</Select.Option>
+//                                                 </Select>
+//                                             </Form.Item>
+//                                             <Form.Item label="PAN" name="pan" >
+//                                                 <Input placeholder="Enter PAN" />
+//                                             </Form.Item>
+//                                             <Form.Item label="TDS (%)" name="tds" >
+//                                                 <Input placeholder="Enter TDS Percentage" />
+//                                             </Form.Item>
+//                                         </div>
+//                                     )}
+
+//                                     {currentStep === 3 && (
+//                                         <div className="grid grid-cols-3 gap-4">
+//                                             <Form.Item label="Branch Name" name="branchName" >
+//                                                 <Input placeholder="Enter Branch Name" />
+//                                             </Form.Item>
+//                                             <Form.Item label="Bank Name" name="bankName" >
+//                                                 <Input placeholder="Enter Bank Name" />
+//                                             </Form.Item>
+//                                             <Form.Item label="Bank Account Number" name="accountNumber" >
+//                                                 <Input placeholder="Enter Bank Account Number" />
+//                                             </Form.Item>
+//                                             <Form.Item label="IFSC Code" name="ifsc" >
+//                                                 <Input placeholder="Enter IFSC Code" />
+//                                             </Form.Item>
+//                                             <Form.Item label="Beneficiary Name" name="beneficiaryName" >
+//                                                 <Input placeholder="Enter Beneficiary Name" />
+//                                             </Form.Item>
+//                                         </div>
+//                                     )}
+
+//                                     <div className="flex gap-5 mt-4">
+//                                         {/* Previous Button (Hamesha Allowed) */}
+//                                         {currentStep > 0 && (
+//                                             <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
+//                                                 Previous
+//                                             </button>
+//                                         )}
+
+//                                         {currentStep < steps.length - 1 ? (
+//                                             <button className="btn" type="button" onClick={handleNext}>
+//                                                 Save & Next
+//                                             </button>
+
+//                                         ) : (
+//                                             <button className="btn" type="button" onClick={handleSave}>
+//                                                 Save
+//                                             </button>
+//                                         )}
+//                                     </div>
+
+//                                 </Form>
+//                             </div>
+//                         </div >
+//                     </Drawer >
 //                 </div >
-//             </Drawer >
-//         </div >
+
+//             ) : (
+//                 <div className="h-full flex justify-center items-center">
+//                     <Permissiondenied />
+//                 </div>
+//             )}
+//         </>
+
+
+
 //     );
 // }
-
-
-
 
 
 
@@ -1037,8 +1077,6 @@ export default function Writer() {
 
 
 
-
-
     const steps = [
         { title: "Basic Info", icon: <UserOutlined /> },
         { title: "Social Handle", icon: <ShareAltOutlined /> },
@@ -1052,9 +1090,8 @@ export default function Writer() {
         profileDetails: {},
         socialMedia: {},
         financialDetails: {},
+        bankDetails: {}
     });
-
-
 
     useEffect(() => {
         fetchWriters();
@@ -1095,6 +1132,7 @@ export default function Writer() {
                     status: writer.profileDetails.status,
                 }));
                 setData(fetchedData);
+                // message.success(response.message)
 
                 // ✅ Set total records correctly
                 const total = response.payload.paginationInfo?.total;
@@ -1105,9 +1143,10 @@ export default function Writer() {
                     console.error("Error: `paginationInfo.total` is missing in API response");
                 }
             } else {
-                console.error("Failed to fetch writers.");
+                message.error(response?.message)
             }
         } catch (error) {
+
             console.error("Error fetching writers:", error);
         } finally {
             setLoading(false);
@@ -1115,16 +1154,55 @@ export default function Writer() {
     };
 
 
+    // const handleDrawerClose = () => {
+
+    //     setIsDrawerOpen(false);
+    //     setEditInfo(null);
+    //     form.resetFields();
+    //     setFormData({
+    //         personalDetails: {},
+    //         profileDetails: {},
+    //         socialMedia: {},
+    //         financialDetails: {},
+    //     })
+
+    //     console.log(formData, "hvbjnm")
+    //     setPreview("")
+    //     setImageUrl("")
+    //     setCurrentStep(0);
+    //     setSavedSteps(new Set());
+    // };
+
+
     const handleDrawerClose = () => {
         setIsDrawerOpen(false);
         setEditInfo(null);
         form.resetFields();
-        setPreview("")
-        setImageUrl("")
+
+        setFormData({
+            personalDetails: {
+                firstName: "",
+                lastName: "",
+                firstNameLng: "",
+                lastNameLng: "",
+                email: "",
+                picture: "",
+            },
+            profileDetails: { about: "" },
+            socialMedia: { twitter: "", facebook: "", linkedin: "" },
+            financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
+            bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
+        });
+
+        setPreview("");
+        setImageUrl("");
         setCurrentStep(0);
         setSavedSteps(new Set());
-    };
 
+        // window.location.reload();
+
+
+    };
 
 
 
@@ -1261,7 +1339,7 @@ export default function Writer() {
             });
 
             if (response?.status === 1) {
-                message.success('Writer status updated successfully.');
+                message.success(response.message);
             } else {
                 message.error(response?.payload?.message || 'Failed to update writer status.');
                 // Revert local state on failure
@@ -1272,7 +1350,6 @@ export default function Writer() {
                 );
             }
         } catch (error) {
-            console.error('Error updating writer status:', error);
             message.error('Failed to update writer status.');
 
             // Revert local state on error
@@ -1287,113 +1364,182 @@ export default function Writer() {
 
 
 
-
-    const handleSave = async () => {
-        try {
-            // Validate the form values before saving
-            const values = await form.validateFields();
-
-            const finalData = {
-                ...formData,
-                ...getStepData(values),
-            };
-
-
-            // Log the final data being sent to the server for better debugging
-            console.log("✅ Final Data to Save:", finalData);
-
-            // Update state to prevent form reset on save
-            setFormData(finalData);
-            form.setFieldsValue(finalData); // Prevent form reset
-
-            // Get the authentication token
-            const token = localStorage.getItem("CMS_TOKEN");
-            if (!token) {
-                message.error("Missing authentication token. Please log in again");
-                return;
-            }
-
-            let url = "";
-            let method: "POST" | "PUT" = "POST"; // Default to POST for adding new writer
-
-            // Check if we're editing an existing writer
-            if (editInfo && editInfo.ID) {
-                url = `writer/${editInfo.ID}/update`; // Set the correct URL for PUT request
-                method = "PUT"; // Use PUT for updating the existing writer
-                console.log("Attempting to edit writer with ID:", editInfo.ID);
-            } else {
-                url = "writer/add"; // Use POST for adding new writer
-                console.log("Adding new writer.");
-            }
-
-
-            // Send the request to save the writer
-            const response = await featuredFetch<ApiResult<any>>({
-                input: url,
-                init: {
-                    method,
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`, // Add token for authentication
-                        source: "web-admin", // Custom header for web-admin
-                    },
-                    body: JSON.stringify(finalData), // Sending data as JSON
-                },
-            });
-
-            // Handle the response from the API
-            if (response && response.status === 1) {
-                // If the response is successful, refresh the writers list and close the form
-                message.success(response.message);
-                fetchWriters(); // Refresh the list after saving
-                setPreview("")
-
-                // handleDrawerClose(); // Close the form on success
-                setEditInfo(null); // Clear edit info after saving
-            } else {
-                // Log the error response for debugging
-                message.error(response?.message || "Unknown error.");
-            }
-
-        }
-        catch (error: any) {
-            error
-                .map((e: string) => e.trim())
-                .forEach((err: string) => {
-                    message.open({
-                        type: "error",
-                        content: err,
-                        duration: 5, // Increase duration to 5 seconds                 
-                    });
-                });
-
-            console.error("Error:", error);
-        }
-
-    };
-
-
     const handleNext = async () => {
 
         try {
             const values = await form.validateFields();
+            const stepData = getStepData(values);
+
             setFormData((prevData) => ({
                 ...prevData,
-                ...getStepData(values),
+                ...stepData,
             }));
 
-            // await handleSave();
+            if (!editInfo) {
+                // ✅ 1st Step: Add New Writer
+                const newWriter = await handleSave(true);
 
+                if (newWriter?.ID) {
+                    console.log("✅ Writer Added with ID:", newWriter.ID);
+                    setEditInfo(newWriter); // ✅ Edit Mode Activate
+                    await handleEdit(newWriter.ID); // ✅ Details API Call
+                    setCurrentStep(1);  // ✅ Ensure Next Step is Step 2
+                    return;
+                }
+            } else {
+                // ✅ 2nd Step se sirf Update ho
+                await handleSave(false);
+            }
 
-            // Step ko save kar do taaki future me access ho sake
+            // ✅ Step Save aur Next pe move
+
             setSavedSteps((prev) => new Set([...prev, currentStep]));
-
             setCurrentStep((prev) => prev + 1);
         } catch (error) {
             console.error("Validation failed:", error);
         }
     };
 
+
+
+    const handleSave = async (isFirstStep = false) => {
+        try {
+
+            console.log("🚀 Saving Data...");
+            const values = await form.validateFields();
+            const finalData = {
+                ...formData,
+                ...getStepData(values),
+            };
+
+            console.log("✅ Final Data Before Save:", finalData);
+
+            setFormData(finalData);
+            form.setFieldsValue(finalData);
+
+            const token = localStorage.getItem("CMS_TOKEN");
+            if (!token) {
+                message.error("Missing authentication token. Please log in again");
+                return;
+            }
+
+            let url = "writer/add";
+            let method: "POST" | "PUT" = "POST";
+
+            if (editInfo?.ID) {
+                console.log(editInfo, isFirstStep)
+                if (isFirstStep) {
+                    console.warn("❌ First step ke baad direct PUT nahi chalega!");
+                    return;
+                }
+
+                url = `writer/${editInfo.ID}/update`;
+                method = "PUT";
+            }
+
+            // console.log(`🔗 Sending ${method} request to:`, url);
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: url,
+                init: {
+                    method,
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                    body: JSON.stringify(finalData),
+                },
+            });
+
+            console.log("📩 API Response:", response);
+
+            if (response?.status === 1) {
+                message.success(response.message);
+
+                if (!editInfo) fetchWriters();
+
+                if (response.payload?.ID) {
+                    console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
+                    return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
+                }
+
+
+                return true
+            }
+        } catch (error: any) {
+
+            message.error("Error saving data. Please try again.");
+        }
+
+    };
+
+
+    const handleEdit = async (writerId: any) => {
+
+        try {
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `writer/${writerId}/details`,  // ✅ Nayi ID se details fetch karna
+                init: {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (response?.status === 1) {
+                console.log("✅ Writer Details Fetched:", response.payload);
+                setEditInfo(response.payload);
+                setCurrentStep(1); // ✅ 1st step ke baad 2nd step pe move
+
+                form.setFieldsValue({
+                    firstName: response.payload.personalDetails.firstName,
+                    lastName: response.payload.personalDetails.lastName,
+                    firstNameLng: response.payload.personalDetails.firstNameLng,
+                    lastNameLng: response.payload.personalDetails.lastNameLng,
+                    email: response.payload.personalDetails.email,
+                    picture: response.payload.personalDetails.picture,
+                    description: response.payload.profileDetails.about,
+                    status: response.payload.profileDetails.status,
+                    twitter: response.payload.socialMedia.twitter,
+                    facebook: response.payload.socialMedia.facebook,
+                    linkedin: response.payload.socialMedia.linkedin,
+                    unit: response.payload.financialDetails.unit,
+                    amount: response.payload.financialDetails.amount,
+                    pan: response.payload.financialDetails.PAN,
+                    tds: response.payload.financialDetails.TDS,
+                    ifsc: response.payload.bankDetails.IFSC,
+                    bankName: response.payload.bankDetails.bankName,
+                    branchName: response.payload.bankDetails.branchName,
+                    accountNumber: response.payload.bankDetails.accountNumber,
+                    beneficiaryName: response.payload.bankDetails.beneficiary,
+                });
+
+                setPreview(response.payload.personalDetails.picture);
+                setIsDrawerOpen(true);
+
+                // ✅ Unlock all steps
+                const totalSteps = 5;
+                const allSteps = new Set([...Array(totalSteps).keys()]);
+                setSavedSteps(allSteps);
+                setCurrentStep(0)
+
+            } else {
+                message.error("Failed to fetch writer data.");
+            }
+        } catch (error: any) {
+            error
+                ?.split(",")
+                .map((e: string) => e.trim())
+                .forEach((err: string) => message.error(err));
+            console.error('Error:', error);
+        }
+    };
 
 
     const handleStepChange = async (step: any) => {
@@ -1420,9 +1566,12 @@ export default function Writer() {
             }
         } catch (error) {
             console.error("Validation failed:", error);
-            message.error("Please complete the information before moving forward.");
+            message.error("Please complete the information before moving .");
         }
     };
+
+
+
 
     const handleDelete = async (writerId: any) => {
         // Delete writer using the writerId
@@ -1463,73 +1612,6 @@ export default function Writer() {
 
 
 
-
-    const handleEdit = async (writerId: any) => {
-        console.log("✅ Editing writer with ID:", writerId);
-        try {
-            const token = localStorage.getItem("CMS_TOKEN");
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `writer/${writerId.ID}/details`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                        source: "web-admin",
-                    },
-                },
-            });
-
-            if (response && response.status === 1) {
-                console.log("✅ Fetched Writer Data:", response.payload);
-                setEditInfo(response.payload);
-                setCurrentStep(0); // Start from first step
-                setImageUrl(response.payload.personalDetails.picture);
-
-                form.setFieldsValue({
-                    firstName: response.payload.personalDetails.firstName,
-                    lastName: response.payload.personalDetails.lastName,
-                    firstNameLng: response.payload.personalDetails.firstNameLng,
-                    lastNameLng: response.payload.personalDetails.lastNameLng,
-                    email: response.payload.personalDetails.email,
-                    picture: response.payload.personalDetails.picture,
-                    description: response.payload.profileDetails.about,
-                    status: response.payload.profileDetails.status,
-                    twitter: response.payload.socialMedia.twitter,
-                    facebook: response.payload.socialMedia.facebook,
-                    linkedin: response.payload.socialMedia.linkedin,
-                    unit: response.payload.financialDetails.unit,
-                    amount: response.payload.financialDetails.amount,
-                    pan: response.payload.financialDetails.PAN,
-                    tds: response.payload.financialDetails.TDS,
-                    ifsc: response.payload.bankDetails.IFSC,
-                    bankName: response.payload.bankDetails.bankName,
-                    branchName: response.payload.bankDetails.branchName,
-                    accountNumber: response.payload.bankDetails.accountNumber,
-                    beneficiaryName: response.payload.bankDetails.beneficiary,
-                });
-
-                setPreview(response.payload.personalDetails.picture);
-                setIsDrawerOpen(true);
-
-                // ✅ Unlock all steps
-                const totalSteps = 5; // Yahan apne total steps ka number daaliye
-                const allSteps = new Set([...Array(totalSteps).keys()]);
-                setSavedSteps(allSteps);
-
-            } else {
-                message.error("Failed to fetch writer data.");
-            }
-        } catch (error: any) {
-            error
-                ?.split(",")
-                .map((e: string) => e.trim())
-                .forEach((err: string) => message.error(err));
-            console.error('Error:', error);
-        }
-    };
-
     const handleAddNew = () => {
         setEditInfo(null); // Reset the editing writer to null (creating a new one)
         setPreview("");
@@ -1537,7 +1619,44 @@ export default function Writer() {
         setIsDrawerOpen(true); // Open the drawer
         setCurrentStep(0); // Reset step to start from first step
     };
-    6
+
+
+    const validateHindi = (_: any, value: any) => {
+        const hindiRegex = /^[\u0900-\u097F\s.]+$/;
+        if (!value) {
+            return Promise.reject("fields are required");
+        }
+        if (!hindiRegex.test(value)) {
+            return Promise.reject("Please enter valid Hindi characters");
+
+        }
+        return Promise.resolve();
+    };
+
+    const validateEnglish = (_: any, value: any) => {
+        const englishRegex = /^[A-Za-z\s.]+$/;
+        if (!value) {
+            return Promise.reject("fields are required");
+        }
+        if (!englishRegex.test(value)) {
+            return Promise.reject("Please enter only English letters");
+        }
+        return Promise.resolve();
+    };
+
+    const validateEmail = (_: any, value: any) => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!value) {
+            return Promise.reject("This field is required");
+        }
+        if (!emailRegex.test(value)) {
+            return Promise.reject("Please enter a valid email address");
+        }
+        return Promise.resolve();
+    };
+
+
+
     const columns: ColumnsType<Writer> = [
         {
             title: "S. No",
@@ -1617,7 +1736,18 @@ export default function Writer() {
                     <Menu>
 
                         {canEdit && (
-                            <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+                            // <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record.ID)}>
+                            //     Edit
+                            // </Menu.Item>
+
+                            <Menu.Item
+                                key="edit"
+                                icon={<EditOutlined />}
+                                onClick={() => {
+
+                                    handleEdit(record.ID);
+                                }}
+                            >
                                 Edit
                             </Menu.Item>
                         )}
@@ -1740,10 +1870,12 @@ export default function Writer() {
                                                         label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span> Name (In Hindi) </span>}
                                                     >
                                                         <div className="flex gap-4">
-                                                            <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please enter first name in Hindi" }]} noStyle>
+                                                            <Form.Item name="firstNameLng" rules={[{ validator: validateHindi }]}
+                                                            >
                                                                 <Input placeholder="First name" />
                                                             </Form.Item>
-                                                            <Form.Item name="lastNameLng" rules={[{ required: true, message: "Please enter last name in Hindi" }]} noStyle>
+                                                            <Form.Item name="lastNameLng" rules={[{ validator: validateHindi }]}
+                                                            >
                                                                 <Input placeholder="Last name" />
                                                             </Form.Item>
                                                         </div>
@@ -1756,10 +1888,10 @@ export default function Writer() {
                                                         label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500">*</span> Name (In English) </span>}
                                                     >
                                                         <div className="flex gap-4">
-                                                            <Form.Item name="firstName" rules={[{ required: true, message: "Please enter first name in English" }]} noStyle>
+                                                            <Form.Item name="firstName" rules={[{ validator: validateEnglish }]} >
                                                                 <Input placeholder="First name" />
                                                             </Form.Item>
-                                                            <Form.Item name="lastName" rules={[{ required: true, message: "Please enter last name in English" }]} noStyle>
+                                                            <Form.Item name="lastName" rules={[{ validator: validateEnglish }]} >
                                                                 <Input placeholder="Last name" />
                                                             </Form.Item>
                                                         </div>
@@ -1771,7 +1903,8 @@ export default function Writer() {
                                             <div className="flex gap-6 ">
                                                 <div className=" w-1/2">
 
-                                                    <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
+                                                    <Form.Item label="Email Address" name="email" required
+                                                        rules={[{ validator: validateEmail }]}>
                                                         <Input placeholder="Enter here" />
                                                     </Form.Item>
                                                     {/* <Form.Item label="Status" name="status" valuePropName="checked">
@@ -1854,9 +1987,37 @@ export default function Writer() {
 
                                     {currentStep === 2 && (
                                         <div className="grid grid-cols-2 gap-4">
-                                            <Form.Item label="Amount" name="amount" >
+                                            {/* <Form.Item label="Amount" name="amount" rules={[
+                                                {
+                                                    pattern: /^[0-9]{0,18}$/,
+                                                    message: "Enter only in  number ",
+                                                },
+                                            ]}  >
                                                 <Input placeholder="Enter Amount" />
+                                            </Form.Item> */}
+                                            <Form.Item
+                                                label="Amount"
+                                                name="amount"
+                                                rules={[
+                                                    {
+                                                        pattern: /^[0-9]{1,5}$/, // ✅ Sirf 1-5 digits allow
+                                                        message: "Enter amount in digits (max 5 digits)",
+                                                    },
+                                                ]}
+                                            >
+                                                <Input
+                                                    placeholder="Enter Amount"
+                                                    maxLength={5} // ✅ Max 5 characters allow karega
+                                                    onChange={(e) => {
+                                                        const value = e.target.value.replace(/[^0-9]/g, ""); // ✅ Sirf numbers allow
+                                                        if (value.length <= 5) {
+                                                            e.target.value = value; // ✅ 5 se zyada hone pe ignore karega
+                                                        }
+                                                    }}
+                                                />
                                             </Form.Item>
+
+
                                             <Form.Item label="Unit" name="unit" >
                                                 <Select>
                                                     <Select.Option value={0}>0</Select.Option>
@@ -1874,26 +2035,50 @@ export default function Writer() {
 
                                     {currentStep === 3 && (
                                         <div className="grid grid-cols-3 gap-4">
-                                            <Form.Item label="Branch Name" name="branchName" >
+                                            <Form.Item label="Branch Name" name="branchName" rules={[
+                                                {
+                                                    pattern: /^[A-Za-z\s.]+$/,
+                                                    message: "Only alphabets  are allowed",
+                                                },
+                                            ]} >
                                                 <Input placeholder="Enter Branch Name" />
                                             </Form.Item>
-                                            <Form.Item label="Bank Name" name="bankName" >
+                                            <Form.Item label="Bank Name" name="bankName" rules={[
+                                                {
+                                                    pattern: /^[A-Za-z\s.]+$/,
+                                                    message: "Only alphabets  are allowed",
+                                                },
+                                            ]} >
                                                 <Input placeholder="Enter Bank Name" />
                                             </Form.Item>
-                                            <Form.Item label="Bank Account Number" name="accountNumber" >
+                                            <Form.Item label="Bank Account Number" name="accountNumber" rules={[
+                                                {
+                                                    pattern: /^[0-9]{6,18}$/,
+                                                    message: "Enter a valid account number (9-18 digits)",
+                                                },
+                                            ]} >
                                                 <Input placeholder="Enter Bank Account Number" />
                                             </Form.Item>
-                                            <Form.Item label="IFSC Code" name="ifsc" >
+                                            <Form.Item label="IFSC Code" name="ifsc" rules={[
+                                                {
+                                                    pattern: /^[A-Z]{4}0[A-Z0-9]{6}$/,
+                                                    message: "Enter a valid IFSC code (e.g., SBIN0001234)",
+                                                },
+                                            ]} >
                                                 <Input placeholder="Enter IFSC Code" />
                                             </Form.Item>
-                                            <Form.Item label="Beneficiary Name" name="beneficiaryName" >
+                                            <Form.Item label="Beneficiary Name" name="beneficiaryName" rules={[
+                                                {
+                                                    pattern: /^[A-Za-z\s.]+$/,
+                                                    message: "Only alphabets  are allowed",
+                                                },
+                                            ]} >
                                                 <Input placeholder="Enter Beneficiary Name" />
                                             </Form.Item>
                                         </div>
                                     )}
 
                                     <div className="flex gap-5 mt-4">
-                                        {/* Previous Button (Hamesha Allowed) */}
                                         {currentStep > 0 && (
                                             <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
                                                 Previous
@@ -1901,13 +2086,26 @@ export default function Writer() {
                                         )}
 
                                         {currentStep < steps.length - 1 ? (
-                                            <button className="btn" type="button" onClick={handleNext}>
+                                            <button className="btn" type="button" onClick={handleNext}
+                                            >
                                                 Save & Next
                                             </button>
+
                                         ) : (
-                                            <button className="btn" type="button" onClick={handleSave}>
+                                            <button className="btn" type="button"
+
+
+                                                onClick={async () => {
+
+                                                    const result = await handleSave(false);
+                                                    if (result) {
+                                                        setIsDrawerOpen(false);
+                                                    }
+                                                }}
+                                            >
                                                 Save
                                             </button>
+
                                         )}
                                     </div>
 

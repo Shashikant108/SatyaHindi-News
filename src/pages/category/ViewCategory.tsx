@@ -257,11 +257,13 @@ export default function ViewCategory() {
         }));
 
 
-        console.log(fetchedData, "sbhuydhnx")
+        // console.log(fetchedData, "sbhuydhnx")
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
+        // message.success(response.message)
+
       } else {
-        console.error("Failed to fetch categories.");
+        message.error(response?.message)
       }
     } catch (error) {
       message.error("Error fetching categories data")
@@ -294,6 +296,7 @@ export default function ViewCategory() {
           parentID: category.ID,
           parentName: category.name,
         }));
+
 
         setParentCategories(fetchedParentData)
       } else {

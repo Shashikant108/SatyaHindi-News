@@ -112,7 +112,7 @@ const Index: React.FC = () => {
           blockNameHindi: block.blockName,
           blockNameEnglish: block.blockNameLng,
           lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
-          status: block.status === 1 ? "Active" : "Inactive",
+          status: block.status,
           codeText: block.codeText,
           contentCount: block.contentCount,
           description: block.description,
@@ -174,6 +174,56 @@ const Index: React.FC = () => {
     }
   };
 
+  const PinnedToggleStatus = async (pageId: number, currentStatus: number) => {
+    try {
+      // Optimistically update UI
+      setData((prev) =>
+        prev.map((user) =>
+          user.key === pageId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
+        )
+      );
+  
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/block/status/${pageId}`,
+        init: {
+          method: "PUT",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify({
+            status: currentStatus === 1 ? 0 : 1,
+          }),
+        },
+      });
+  
+      console.log("API Response:", response);
+  
+      if (response?.status === 1) {
+        message.success("Block status updated successfully.");
+        fetchBlocks()
+      } else {
+        message.error(response?.payload?.message || "Failed to update user status.");
+        // Revert local state on failure
+        setData((prev) =>
+          prev.map((user) =>
+            user.key === pageId ? { ...user, userStatus: currentStatus } : user
+          )
+        );
+      }
+    } catch (error) {
+      console.error("Error updating user status:", error);
+      message.error("Failed to update user status.");
+      // Revert local state on error
+      setData((prev) =>
+        prev.map((user) =>
+          user.key === pageId ? { ...user, userStatus: currentStatus } : user
+        )
+      );
+    }
+  };
+
 
   const columns = [
     {
@@ -197,23 +247,40 @@ const Index: React.FC = () => {
       ),
     },
     { title: "Last Modified", dataIndex: "lastModified", key: "lastModified" },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (value: string) => (
-        <Popconfirm
-          title={`Are you sure you want to ${
-            value === "Active" ? "deactivate" : "activate"
-          } this block?`}
-          okText="Yes"
-          cancelText="No"
-        >
-          <Switch checked={value === "Active"} className="custom-switch" />
-        </Popconfirm>
-        // <Switch checked={value === "Active"} className="custom-switch" />
-      ),
-    },
+    // {
+    //   title: "Status",
+    //   dataIndex: "status",
+    //   key: "status",
+    //   render: (value: string) => (
+    //     <Popconfirm
+    //       title={`Are you sure you want to ${
+    //         value === "Active" ? "deactivate" : "activate"
+    //       } this block?`}
+    //       okText="Yes"
+    //       cancelText="No"
+    //     >
+    //       <Switch checked={value === "Active"} className="custom-switch" />
+    //     </Popconfirm>
+    //     // <Switch checked={value === "Active"} className="custom-switch" />
+    //   ),
+    // },
+         {
+           title: "Status",
+           dataIndex: "status", 
+           key: "status",
+           render: (value: number, record:any) => (
+             <Popconfirm
+               title={`Are you sure you want to ${
+                 value === 1 ? "deactivate" : "activate"
+               } this user?`}
+               okButtonProps={{ danger: true }}
+               cancelText="No"
+               onConfirm={() => PinnedToggleStatus(record.key, value)}
+             >
+               <Switch checked={value === 1} />
+             </Popconfirm>
+           ),
+         }, 
 
     {
       title: "Action",
@@ -233,7 +300,7 @@ const Index: React.FC = () => {
               <Popconfirm
                 title="Are you sure you want to delete this role?"
                 onConfirm={() => handleDelete(record.key)}
-                okText="Yes"
+                okButtonProps={{ danger: true }}
                 cancelText="No"
               >
                 <DeleteOutlined className="text-red-500" /> Delete
@@ -265,7 +332,7 @@ const Index: React.FC = () => {
           <Input
             placeholder="Search"
             prefix={<SearchOutlined />}
-            className="w-72 border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-300"
+            className="w-[290px]"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             allowClear

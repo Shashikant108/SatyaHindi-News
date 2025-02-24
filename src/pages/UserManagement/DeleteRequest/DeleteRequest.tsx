@@ -145,7 +145,7 @@ const DeleteRequest: React.FC = () => {
                 <Input
                   placeholder="Search here"
                   prefix={<SearchOutlined />}
-                  className="w-[280px]"
+                  className="w-[290px]"
                   value={search}
                   onChange={(e) => setSearch(e.target.value.toLowerCase())}
                   onPressEnter={handleSearch}

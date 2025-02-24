@@ -1,22 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  Form,
-  Input,
-  Switch,
-  Upload,
-  Row,
-  Col,
-  Select,
-  Drawer,
-  message,
-  Button,
-} from "antd";
-import {
-  DeleteOutlined,
-  KeyOutlined,
-  PictureOutlined,
-  UploadOutlined,
-} from "@ant-design/icons";
+import { Form,Input,Switch,Upload,Row,Col,Select,Drawer,message,Button,} from "antd";
+import {DeleteOutlined,KeyOutlined,PictureOutlined,UploadOutlined,} from "@ant-design/icons";
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -33,21 +17,83 @@ const EditUser: React.FC<AddUserProps> = ({
   fetchUsers,
 }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
-  const [rolesList, setRolesList] = useState<
-    { roleId: string; roleFullName: string }[]
-  >([]);
+  const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
+  // const storedData = localStorage.getItem("modulePermissions");
+  // const modulePermissions = storedData ? JSON.parse(storedData) : [];
+  // console.log("shashi",modulePermissions)
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
-  const storedData = localStorage.getItem("modulePermissions");
-  const modulePermissions = storedData ? JSON.parse(storedData) : [];
+
+  useEffect(() => {
+    fetchDetails();
+  }, [Editdata.userId]);
+  
+  
+  useEffect(() => {
+    if (Editdata.userId ) {
+      fetchPermissions();
+    }
+  }, [ Editdata.userId, selectedRoleIds]);
+
+
   const [fileList, setFileList] = useState<any[]>([]);
   console.log(fileList);
   const [image, setImage] = useState<string>("");
 
   const [form] = Form.useForm();
 
-  useEffect(() => {
-    fetchDetails();
-  }, [Editdata.userId]);
+  const fetchPermissions = async () => {
+    try {
+      // Check if we have any selected roles
+      // if (!selectedRoleIds || selectedRoleIds.length === 0) {
+      //   localStorage.removeItem("modulePermissions");
+      //   return;
+      // }
+  
+      const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;  
+      const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
+        input: `user/role/modules?${queryString}`,
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload.length > 0) {
+        const modulesData = response.payload.flatMap((item:any) => item.modules);
+        
+        // Transform the data as you were doing before
+        const transformedModules = modulesData.map((module:any) => ({
+          moduleId: module.moduleId.toString(),
+          moduleName: module.moduleName.trim(),
+          aView: module.aView === 1 ? 1 : 0,
+          aAdd: module.aAdd === 1 ? 1 : 0,
+          aEdit: module.aEdit === 1 ? 1 : 0,
+          aDelete: module.aDelete === 1 ? 1 : 0,
+          priority: module.priority || 10,
+        }));
+        
+        // Filter out modules without any permissions
+        const modulesWithPermissions = transformedModules.filter((module:any) => 
+          module.aView === 1 || module.aAdd === 1 || module.aEdit === 1 || module.aDelete === 1
+        );
+        
+        console.log("Saving modules with permissions:", modulesWithPermissions);
+        
+        // Save directly as an array to localStorage
+        localStorage.setItem("modulePermissions", JSON.stringify(modulesWithPermissions));
+      } else {
+        localStorage.removeItem("modulePermissions");
+      }
+    } catch (error) {
+      console.error('Error fetching permissions:', error);
+    }
+  };
+  
+
 
   const fetchDetails = async () => {
     try {
@@ -62,8 +108,6 @@ const EditUser: React.FC<AddUserProps> = ({
           },
         },
       });
-
-      console.log("respon12", response);
 
       if (
         response &&
@@ -115,96 +159,6 @@ const EditUser: React.FC<AddUserProps> = ({
       console.error("Error fetching Roles details:", error);
     }
   };
-
-  // Set initial data in the form based on Editdata
-  // useEffect(() => {
-  //   if (Editdata) {
-  //     console.log('Editdata', Editdata);
-  //     form.setFieldsValue({
-  //       firstName: Editdata.name?.split(' ')[0] || '',
-  //       lastName: Editdata.name?.split(' ')[1] || '',
-  //       firstNameLng: Editdata.fullName?.split(' ')[0] || '',
-  //       lastNameLng: Editdata.fullName?.split(' ')[1] || '',
-  //       email: Editdata.userName || '',
-  //       phone: Editdata.phone || '',
-  //       roleNames: Editdata.roleNames,
-  //       userImage: Editdata.userImage || '',
-  //       status: Editdata.userStatus === 1,
-  //       roleIds: Editdata.roleIds || [],
-  //       role: Editdata.roleIds || []
-  //     });
-
-  //     // Set the image preview
-  //     setImage(Editdata.userImage || '');
-  //     setFileList([{ uid: '-1', name: 'Uploaded Image', status: 'done', url: Editdata.userImage, crossOrigin: 'anonymous', }]);
-
-  //     // if (Editdata.role) {
-  //     //   setSelectedRoleIds([Editdata.role]);
-  //     // }
-  //     setSelectedRoleIds(
-  //       Array.isArray(Editdata.roleIds) ? Editdata.roleIds : Editdata.roleIds ? [Editdata.roleIds] : []
-  //     );
-
-  //   }
-  // }, [Editdata, form]);
-
-  // useEffect(()=>{
-  //   fetchPermissions()
-  // },[selectedRoleIds])
-
-  // const fetchPermissions = async () => {
-  //   try {
-  //     // setLoading(true);
-  //     // if (!Array.isArray(roleIdsInput) || roleIdsInput.length === 0) {
-  //     //   setLoading(false);
-  //     //   return;
-  //     // }
-
-  //     const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
-  //     // const queryString = roleIdsInput.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
-  //     console.log("queryString",queryString)
-  //     const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
-  //       input: `user/role/modules?${queryString}`,
-  //       init: {
-  //         method: 'GET',
-  //         headers: {
-  //           source: 'web-admin',
-  //           'Content-Type': 'application/json',
-  //           Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
-  //         },
-  //       },
-  //     });
-
-  //     if (response && response.status === 1 && response.payload.length > 0) {
-  //       const modulesData = response.payload.flatMap((item) => item.modules);
-  //       const transformedModules = modulesData.map((module) => ({
-  //         key: module.moduleId.toString(),
-  //         name: module.moduleName.trim(),
-  //         permissions: {
-  //           View: module.aView ?? 0,
-  //           Add: module.aAdd,
-  //           Edit: module.aEdit,
-  //           Delete: module.aDelete,
-  //         },
-  //         priority: module.priority || 10,
-  //       }));
-
-  //       const preSelectedPermissions: any = {};
-  //       transformedModules.forEach((module) => {
-  //         const hasPermission = Object.values(module.permissions).some((value) => value === 1);
-  //         if (hasPermission) {
-  //           preSelectedPermissions[module.key] = module.permissions;
-  //         }
-  //       });
-  //        console.log("preSelectedPermissions",preSelectedPermissions)
-  //       // setSelectedPermissions(preSelectedPermissions);
-  //       localStorage.setItem("modulePermissions", JSON.stringify(preSelectedPermissions));
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching permissions:', error);
-  //   }
-  // };
-
   useEffect(() => {
     const fetchRoles = async () => {
       try {
@@ -240,7 +194,8 @@ const EditUser: React.FC<AddUserProps> = ({
     "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
 
   const onFinish = async (values: any) => {
-    console.log("values", values);
+    const storedPermissions = localStorage.getItem("modulePermissions");
+    const modulePermissions = storedPermissions ? JSON.parse(storedPermissions) : [];
     const {
       firstName,
       lastName,
@@ -292,10 +247,10 @@ const EditUser: React.FC<AddUserProps> = ({
 
       if (response && response.status === 1) {
         message.success("User update successfully!");
-        form.resetFields();
+        // form.resetFields();
         localStorage.removeItem("modulePermissions");
-        setOpen(false);
         fetchUsers();
+        setOpen(false);
       } else {
         message.error(response?.message || "Failed to update user");
       }
@@ -304,7 +259,6 @@ const EditUser: React.FC<AddUserProps> = ({
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.log(error);
       console.error("Error:", error);
     }
   };
@@ -447,31 +401,6 @@ const EditUser: React.FC<AddUserProps> = ({
             </p>
           </div>
         </div>
-
-        {/* <Col span={24}>
-          <Upload
-            name="file"
-            customRequest={({ file }) => handleUpload({ file })}
-            fileList={fileList}
-            onRemove={() => {
-              setImage('');
-              setFileList([]);
-              form.setFieldsValue({ userImage: '' });
-            }}
-            showUploadList={{ showPreviewIcon: false }}
-            listType="picture-card"
-          >
-            {image ? null : (
-              <div>
-                <PictureOutlined style={{ fontSize: '32px', color: '#8c8c8c' }} />
-                <div>Upload</div>
-              </div>
-            )}
-          </Upload>
-          <Form.Item name="userImage" hidden>
-            <Input />
-          </Form.Item>
-        </Col> */}
       </Row>
 
       <Row gutter={16} className="mt-3">

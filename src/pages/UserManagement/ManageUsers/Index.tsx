@@ -5,7 +5,7 @@ import {
   Button,
   Input,
   Space,
-  DatePicker,
+  // DatePicker,
   Switch,
   Popconfirm,
   Drawer,
@@ -18,18 +18,18 @@ import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  DownOutlined,
-  FilterOutlined,
-  ExportOutlined,
-  FilePdfOutlined,
-  FileExcelOutlined,
+  // DownOutlined,
+  // FilterOutlined,
+  // ExportOutlined,
+  // FilePdfOutlined,
+  // FileExcelOutlined,
   EllipsisOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import AddUser from "./AddUser";
 import EditUser from "./EditUser";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import dayjs from "dayjs";
+// import dayjs from "dayjs";
 import { createQueryString } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
 // import { ApiResult } from '../../../utils/api-common';
@@ -65,6 +65,7 @@ const Index: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState("");
   const [editTagData, setEditTagData] = useState<User | null>(null);
+  console.log("editTagData",editTagData)
   const [datalist, setDatalist] = useState<User[]>([]);
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
@@ -76,14 +77,14 @@ const Index: React.FC = () => {
     parseAsString.withDefault("")
   );
   const [totalRecords, setTotalRecords] = useState(0);
-  const [dateFrom, setDateFrom] = useQueryState(
-    "dateFrom",
-    parseAsString.withDefault("2025-01-01")
-  );
-  const [dateTo, setDateTo] = useQueryState(
-    "dateTo",
-    parseAsString.withDefault("2025-12-31")
-  );
+  // const [dateFrom, setDateFrom] = useQueryState(
+  //   "dateFrom",
+  //   parseAsString.withDefault("2025-01-01")
+  // );
+  // const [dateTo, setDateTo] = useQueryState(
+  //   "dateTo",
+  //   parseAsString.withDefault("2025-12-31")
+  // );
 
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
   const checkPermission = (
@@ -110,21 +111,21 @@ const Index: React.FC = () => {
   };
 
   // Convert query state values to dayjs objects for DatePicker
-  const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
-    dayjs(dateFrom),
-    dayjs(dateTo),
-  ]);
+  // const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
+  //   dayjs(dateFrom),
+  //   dayjs(dateTo),
+  // ]);
 
-  // Handle DatePicker change and update query state
-  const handleDateChange = (dates: any) => {
-    if (dates && dates[0] && dates[1]) {
-      setDateRange([dates[0], dates[1]]);
-      setDateFrom(dates[0].format("YYYY-MM-DD"));
-      setDateTo(dates[1].format("YYYY-MM-DD"));
-    } else {
-      // setDateRange(null);
-    }
-  };
+  // // Handle DatePicker change and update query state
+  // const handleDateChange = (dates: any) => {
+  //   if (dates && dates[0] && dates[1]) {
+  //     setDateRange([dates[0], dates[1]]);
+  //     setDateFrom(dates[0].format("YYYY-MM-DD"));
+  //     setDateTo(dates[1].format("YYYY-MM-DD"));
+  //   } else {
+  //     // setDateRange(null);
+  //   }
+  // };
 
   useEffect(() => {
     fetchUsers();
@@ -345,7 +346,7 @@ const Index: React.FC = () => {
           title={`Are you sure you want to ${
             value === 1 ? "deactivate" : "activate"
           } this user?`}
-          okText="Yes"
+          okButtonProps={{ danger: true }}
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.userId, value)}
         >
@@ -358,46 +359,6 @@ const Index: React.FC = () => {
       title: "Action",
       key: "action",
       width: 100,
-      // render: (_, record) => {
-      //   const menu = (
-      //     <Menu>
-      //       <Menu.Item
-      //         key="edit"
-      //         icon={<EditOutlined />}
-      //         // onClick={() => handleEdit(record.title)}
-      //         onClick={() => handleDrawerOpen("EditUser", record)}
-      //       >
-      //         Edit
-      //       </Menu.Item>
-      //       <Tooltip title="Delete">
-      //         <Popconfirm
-      //           title="Are you sure you want to delete this role?"
-      //           onConfirm={() => handleDelete(record.userId)}
-      //           okText="Yes"
-      //           cancelText="No"
-      //         >
-      //           <Button
-      //             type="link"
-      //             icon={<DeleteOutlined />}
-      //             style={{ color: "#FF4D4F" }}
-      //           >
-      //             Delete
-      //           </Button>
-      //         </Popconfirm>
-      //       </Tooltip>
-      //     </Menu>
-      //   );
-
-      //   return (
-      //     <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-      //       <Button
-      //         type="text"
-      //         icon={<EllipsisOutlined rotate={90} />}
-      //         className="bg-gray-100 hover:bg-gray-200"
-      //       />
-      //     </Dropdown>
-      //   );
-      // },
       render: (_, record) => {
         const canEdit = checkPermission(1000102, "aEdit"); 
         const canDelete = checkPermission(1000102, "aDelete");
@@ -418,7 +379,7 @@ const Index: React.FC = () => {
                <Popconfirm
                 title="Are you sure you want to delete this role?"
                 onConfirm={() => handleDelete(record.userId)}
-                okText="Yes"
+                okButtonProps={{ danger: true }}
                 cancelText="No"
               >
                 <Button
@@ -443,16 +404,16 @@ const Index: React.FC = () => {
     },
   ];
 
-  const menu = (
-    <Menu>
-      <Menu.Item key="pdf" icon={<FilePdfOutlined />}>
-        Export as PDF
-      </Menu.Item>
-      <Menu.Item key="excel" icon={<FileExcelOutlined />}>
-        Export as Excel
-      </Menu.Item>
-    </Menu>
-  );
+  // const menu = (
+  //   <Menu>
+  //     <Menu.Item key="pdf" icon={<FilePdfOutlined />}>
+  //       Export as PDF
+  //     </Menu.Item>
+  //     <Menu.Item key="excel" icon={<FileExcelOutlined />}>
+  //       Export as Excel
+  //     </Menu.Item>
+  //   </Menu>
+  // );
 
   return (
     <>
@@ -467,7 +428,7 @@ const Index: React.FC = () => {
             <Input
               placeholder="Search User"
               prefix={<SearchOutlined />}
-              className="w-[280px]  hover:border-red-600 font-semibold"
+              className="w-[290px]  hover:border-red-600 font-semibold"
               onChange={(e) => setSearchTerm(e.target.value)}
               allowClear
             />
@@ -475,7 +436,7 @@ const Index: React.FC = () => {
 
           {/* Actions */}
           <Space>
-            <Dropdown
+            {/* <Dropdown
               className=" hover:border-red-600 font-semibold h-8"
               overlay={menu}
               trigger={["click"]}
@@ -483,7 +444,7 @@ const Index: React.FC = () => {
               <button className="btn2">
                 <ExportOutlined /> Export <DownOutlined />
               </button>
-            </Dropdown>
+            </Dropdown> */}
             {checkPermission(1000102, "aAdd") &&(
                <button
                className="btn"
@@ -499,22 +460,22 @@ const Index: React.FC = () => {
 
         <div className="flex justify-between items-center">
           <Space>
-            <DatePicker.RangePicker
+            {/* <DatePicker.RangePicker
               className=" hover:border-red-600 w-60 mb-3"
               value={dateRange}
               format="DD/MM/YYYY"
               // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
               onChange={handleDateChange}
-            />
+            /> */}
           </Space>
           <Space className="mb-2">
             {/* <button className="btn2" >
               {/* <ColumnWidthOutlined /> Manage Columns */}
             {/* </button> */}
-            <button className="btn2 ">
+            {/* <button className="btn2 ">
               <FilterOutlined />
               Filter
-            </button>
+            </button> */}
           </Space>
         </div>
         

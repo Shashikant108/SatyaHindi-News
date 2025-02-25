@@ -31,6 +31,7 @@ import UserAccess from "../pages/Logs/UserAccess";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 import Menu from "../pages/Menu/MenuPage";
 import Member from "../pages/Payouts/Member/member";
+import React from "react";
 
 
 

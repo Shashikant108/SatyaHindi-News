@@ -8,6 +8,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
+// import React from "react";
 
 // Type definition for Tag
 interface Tag {

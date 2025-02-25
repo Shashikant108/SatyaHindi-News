@@ -92,7 +92,7 @@ export default function Election() {
 
     try {
       const query = createQueryString({
-        page, recPerPage: pageSize, q: search, orderBy: "asc",
+        page, recPerPage: pageSize, q: search
       });
       const response = await featuredFetch<ApiResult<{ data: Election[]; paginationInfo: { total: number } }>>({
         input: `election/list?${query}`,

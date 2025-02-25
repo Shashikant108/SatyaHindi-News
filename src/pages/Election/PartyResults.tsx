@@ -227,7 +227,7 @@ export default function PartyResults(partyData: any) {
           partyImage: data.media.thumbnail,
           color: data.media.backgroundColor,
           sequence: data.sequence,
-          level: data.state.name,
+          level: data.state.stateId,
         });
       } else {
         notification.error({ message: "Failed to fetch election data." });
@@ -242,30 +242,21 @@ export default function PartyResults(partyData: any) {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      const token = localStorage.getItem("CMS_TOKEN");
-
-      if (!token) {
-        notification.error({
-          message: "Authentication failed. Please log in again.",
-          placement: "top",
-        });
-        return;
-      }
-
+     
       const electionID = localStorage.getItem("electionID");
 
       if (!isEdit && !electionID) {
         message.error("Election ID not found. Please select an election first.");
         return;
       }
-
+      console.log(values,'reqppppppppppp')
       let requestData: any = {
         partyName: values.nameEnglish,
         partyNameLng: values.nameHindi,
         partyImage: imageUrl,
         hexColor: values.color,
         sequence: values.sequence,
-        stateId: values.ID,
+        stateId: values.level,
       };
 
       // Add electionId only when adding a new party
@@ -284,12 +275,13 @@ export default function PartyResults(partyData: any) {
           method,
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
           body: JSON.stringify(requestData),
         },
       });
+
+     
 
       if (response?.status === 1) {
         message.success(

@@ -1054,8 +1054,7 @@ export default function Writer() {
         setSearch(query);
     };
 
-
-
+    
     const handleClear = () => {
         setQuery("");
         setSearch("");
@@ -1174,32 +1173,43 @@ export default function Writer() {
     // };
 
 
+    useEffect(() => {
+        if (!isDrawerOpen) {
+            form.resetFields();
+            setPreview("");
+            setImageUrl("");
+            setCurrentStep(0);
+            setSavedSteps(new Set());
+    
+            setFormData({
+                personalDetails: {
+                    firstName: "",
+                    lastName: "",
+                    firstNameLng: "",
+                    lastNameLng: "",
+                    email: "",
+                    picture: "",
+                },
+                profileDetails: { about: "" },
+                socialMedia: { twitter: "", facebook: "", linkedin: "" },
+                financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
+                bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
+            });
+    
+            setEditInfo(null);
+        }
+    }, [isDrawerOpen]);
+    
+
     const handleDrawerClose = () => {
         setIsDrawerOpen(false);
         setEditInfo(null);
         form.resetFields();
-
-        setFormData({
-            personalDetails: {
-                firstName: "",
-                lastName: "",
-                firstNameLng: "",
-                lastNameLng: "",
-                email: "",
-                picture: "",
-            },
-            profileDetails: { about: "" },
-            socialMedia: { twitter: "", facebook: "", linkedin: "" },
-            financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
-            bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
-        });
-
         setPreview("");
         setImageUrl("");
         setCurrentStep(0);
         setSavedSteps(new Set());
 
-        // window.location.reload();
 
 
     };
@@ -1314,6 +1324,18 @@ export default function Writer() {
 
 
 
+    useEffect(() => {
+        if (!isDrawerOpen) {
+            setFormData({
+                personalDetails: {},
+                profileDetails: {},
+                socialMedia: {},
+                financialDetails: {},
+                bankDetails: {},
+            });
+        }
+    }, [isDrawerOpen]);
+
     const PinnedToggleStatus = async (writerId: number, currentStatus: number) => {
         try {
             // Optimistically update UI
@@ -1412,7 +1434,7 @@ export default function Writer() {
                 ...getStepData(values),
             };
 
-            console.log("✅ Final Data Before Save:", finalData);
+            // console.log("✅ Final Data Before Save:", finalData);
 
             setFormData(finalData);
             form.setFieldsValue(finalData);

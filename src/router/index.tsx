@@ -29,6 +29,7 @@ import ManageSeo from "../pages/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
 // import NewAndArticles from "../pages/Logs/NewAndArticles";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
+import Menu from "../pages/Menu/MenuPage";
 
 
 
@@ -137,6 +138,10 @@ const router = createBrowserRouter([
             {
                 path: "webmaster/election",
                 element: <Election />
+            },
+            {
+                path: "webmaster/menu",
+                element: <Menu />,
             },
             {
                 path: "monetization/membership",

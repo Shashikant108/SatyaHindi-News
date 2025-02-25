@@ -266,7 +266,7 @@ import { FiMail } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { notification } from "antd";  // Import Ant Design notification
+import { message } from "antd";  // Import Ant Design notification
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -311,26 +311,15 @@ const ForgotPassword = () => {
       if (!result) throw new Error("No response received");
 
       if (result.status === 1) {
-        // Show success notification
-        notification.success({
-          message: "Password reset instructions sent to your email",
-          placement: "top", // Position the notification at the top
-        });
+        message.success(
+           "Password reset instructions sent to your email");
         setEmail(""); // Clear the email input
       //  navigate("/login"); // Redirect to the login page after success
       } else {
-        // Show error notification
-        notification.error({
-          message: result.message || "Failed to send password reset instructions",
-          placement: "top",
-        });
+        message.error(result.message || "Failed to send password reset instructions");
       }
-    } catch (error) {
-      console.error("Forgot Password error:", error);
-      notification.error({
-        message: "An error occurred while processing your request.",
-        placement: "top",
-      });
+    } catch (error:any) {
+      message.error(error);
     } finally {
       setLoading(false);
     }

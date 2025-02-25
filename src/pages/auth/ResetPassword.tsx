@@ -323,7 +323,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { message, notification } from "antd";
+import { message } from "antd";
 import featuredFetch from "../../utils/featured-fetch";
 import { CMS_TEMP_TOKEN } from "../../utils/constants";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -344,10 +344,7 @@ const ResetPassword = () => {
 
   useEffect(() => {
     if (!token) {
-      notification.error({
-        message: "Invalid or expired reset link",
-        placement: "top",
-      });
+      message.error("Invalid or expired reset link");
       navigate("/account/forgot-password");
       return;
     }
@@ -367,18 +364,11 @@ const ResetPassword = () => {
         if (result?.status === 1) {
           setIsTokenValid(true);
         } else {
-          notification.error({
-            message: "Invalid or expired reset link",
-            placement: "top",
-          });
+          message.error("Invalid or expired reset link");
           navigate("/account/forgot-password");
         }
-      } catch (error) {
-        console.error("Token validation error:", error);
-        notification.error({
-          message: "Something went wrong",
-          placement: "top",
-        });
+      } catch (error: any) {
+        message.error(error);
         navigate("/account/forgot-password");
       }
     };
@@ -420,20 +410,15 @@ const ResetPassword = () => {
 
 
       if (result?.status === 1) {
-        notification.success({
-          message: "Password reset successful", placement: "top",
-        });
+        message.success("Password reset successful");
         localStorage.removeItem(CMS_TEMP_TOKEN)
         navigate("/account/login");
       } else {
-        notification.error({ message: result?.message || "Failed to reset password" });
+        message.error(result?.message || "Failed to reset password");
       }
     } catch (error: any) {
+      message.error(error[0])
 
-      error
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
-      // console.error('Error:', error);
     }
     finally {
       setLoading(false);

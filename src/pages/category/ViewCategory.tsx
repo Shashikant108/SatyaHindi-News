@@ -54,14 +54,17 @@ export default function ViewCategory() {
   const { checkPermission } = usePermissions();
 
 
+
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
-    setEditingCategory(null);
-    setDrawerTitle("");
-    form.resetFields()
-    setPreview("")
+    setTimeout(() => {
+      setEditingCategory(null);
+      setDrawerTitle("");
+      form.resetFields();
+      setPreview("");
+    }, 300); // Small delay to prevent UI flicker
   };
-
+  
 
   useEffect(() => {
 

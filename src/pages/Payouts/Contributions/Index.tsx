@@ -117,8 +117,7 @@ const Index: React.FC = () => {
     try {
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any;
-        data: ContributorData[];
-      }> | null>({
+        data: ContributorData[]; }> | null>({
         input:  `contributor/list?${query}&reportType=summary`,
         init: {
           method: "GET",
@@ -355,9 +354,11 @@ const Index: React.FC = () => {
 
   const columns: ColumnsType<ContributorData> = [
     {
-      title: "#",
-      dataIndex: "key",
+      title: 'S.No.',
+      dataIndex: 'key',
+      key: 'key',
       width: "7%",
+      render: (_: any, __: any, index: number) => index + 1,
     },
     {
       title: "Name / Bank Details",

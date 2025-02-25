@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Form, Input, InputNumber, Switch, Row, Col, message } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import ReactQuill from "react-quill";
 
 
 interface MembershipFormValues {
@@ -22,32 +23,50 @@ interface MembershipFormValues {
 // }
 
 const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchMemberships }) => {
-  console.log('record',record)
-  useEffect(() => {
-    if (record) {
-      let descriptionTitle = "";
-      let descriptionPoints = "";
+
   
-      try {
-        const descriptionObj = JSON.parse(record.description);
-        descriptionTitle = descriptionObj.title || "";
-        descriptionPoints = descriptionObj.points ? descriptionObj.points.join("\n") : "";
-      } catch (error) {
-        console.error("Error parsing description:", error);
+  useEffect(()=>{
+    Membershipsdetails();
+  },[record.ID])
+
+  const Membershipsdetails = async () => {
+    const response = await featuredFetch<{
+    }>({
+      input: `membership/list-details?memberId=${record.ID}`,
+      init: {
+        method: "GET",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+        },
+      },
+    });
+    if (response?.status === 1) {
+      if (record) {
+        let descriptionTitle = "";
+        let descriptionPoints = "";
+    
+        try {
+          const descriptionObj = JSON.parse(record.description);
+          descriptionTitle = descriptionObj.title || "";
+          descriptionPoints = descriptionObj.points ? descriptionObj.points.join("\n") : "";
+        } catch (error) {
+          console.error("Error parsing description:", error);
+        }
+    
+        form.setFieldsValue({
+          name: record.name,
+          nameLng: record.nameLng,
+          type: record.type,
+          price: record.price,
+          status: record.status,
+          descriptionTitle,
+          descriptionPoints,
+        });
       }
-  
-      form.setFieldsValue({
-        name: record.name,
-        nameLng: record.nameLng,
-        type: record.type,
-        price: record.price,
-        status: record.status,
-        descriptionTitle,
-        descriptionPoints,
-      });
-    }
-  }, [record]);
-  
+  };
+};
 
   const [form] = Form.useForm<MembershipFormValues>();
 
@@ -78,9 +97,9 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
         },
       });
 
-      if (response.success) {
+      if (response.status===1) {
         message.success("Membership added successfully");
-        form.resetFields();
+        // form.resetFields();
         fetchMemberships();
         setOpen(false);
       } else {
@@ -108,20 +127,39 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
 
       <Row gutter={24}>
         <Col span={12}>
-          <Form.Item label="Type" name="type" rules={[{ required: true, message: "Please enter type" }]}> 
+          <Form.Item label="Type  (Hindi)" name="type" rules={[{ required: true, message: "Please enter type" }]}> 
             <Input />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item label="Description Title" name="descriptionTitle" rules={[{ required: true, message: "Please enter description title" }]}> 
+          <Form.Item label="Description Title (Hindi)" name="descriptionTitle" rules={[{ required: true, message: "Please enter description title" }]}> 
             <Input />
           </Form.Item>
         </Col>
       </Row>
 
-      <Form.Item label="Description Points (one per line)" name="descriptionPoints" rules={[{ required: true, message: "Please enter description points" }]}> 
+      {/* <Form.Item label="Description Points (one per line)" name="descriptionPoints" rules={[{ required: true, message: "Please enter description points" }]}> 
         <Input.TextArea rows={4} />
-      </Form.Item>
+      </Form.Item> */}
+
+      <div className="grid grid-cols-1 md:grid-cols-1">
+                        <Form.Item
+                          label="Description Points (one per line in hindi)"
+                          name="descriptionPoints"
+                          className="font-semibold text-gray-700"
+                          rules={[
+                            { required: true, message: "Please Enter Description" },
+                          ]}
+                        >
+                          <ReactQuill
+                            theme="snow"
+                            className="font-normal"
+                            style={{ height: "100px", marginBottom: "45px " }}
+                            placeholder="Enter Details..."
+                          />
+                        </Form.Item>
+      
+                      </div>
 
       <Row gutter={24}>
         <Col span={12}>
@@ -136,9 +174,11 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
         </Col>
       </Row>
      
-      <Form.Item>
-        <button type="submit" >Update</button>
-      </Form.Item>
+      <div className="flex justify-end gap-2 mt-4">
+        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">
+          Update
+        </button>
+      </div>
     </Form>
   );
 };

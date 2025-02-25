@@ -202,7 +202,7 @@ import ManageSeo from "../pages/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
 // import NewAndArticles from "../pages/Logs/NewAndArticles";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
-
+import Member from "../pages/Payouts/Member/member";
 
 
 
@@ -314,6 +314,10 @@ const router = createBrowserRouter([
             {
                 path: "monetization/membership",
                 element: <Membership />
+            },
+            {
+                path: "monetization/member",
+                element: <Member/>
             },
             {
                 path: "settings/logs/user-access",

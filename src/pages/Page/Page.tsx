@@ -1,30 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Table,
-  Button,
-  Input,
-  Space,
-  Switch,
-  Popconfirm,
-  Drawer,
-  Dropdown,
-  Menu,
-  Tooltip,
-  Checkbox,
-  message,
-} from 'antd';
-import {
-  SearchOutlined,
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  EllipsisOutlined,
-  TagOutlined,
-} from '@ant-design/icons';
+import {Table,Button,Input,Space,Switch,Popconfirm,Drawer,Dropdown,Menu,Tooltip,Checkbox,message,} from 'antd';
+import {SearchOutlined,PlusOutlined,EditOutlined,DeleteOutlined,EllipsisOutlined,TagOutlined, BlockOutlined,} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddPage from './AddContant';
 import EditPage from './EditContant';
-import ManageSeo from './ManageSeo'; // Import ManageSeo component
+import ManageSeo from './ManageSeo'; 
+import PageBlocks from './PageBlock/PageBlocks';
 import featuredFetch from '../../utils/featured-fetch';
 import { ApiResult } from '../../utils/api-common';
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
@@ -45,7 +26,7 @@ const Page: React.FC = () => {
   const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
   const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
   const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
-   const [totalRecords, setTotalRecords] = useState(0);
+  const [totalRecords, setTotalRecords] = useState(0);
 
   // Define separate state variables for start and end dates
   // const [startDate, setStartDate] = useQueryState('from', parseAsString.withDefault(''));
@@ -54,6 +35,7 @@ const Page: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState<string>('');
   const [editTagData, setEditTagData] = useState<Page | null>(null);
   const [rolesList, setRoleslist] = useState<Page[]>([]);
+  const [openPageBlocks, setOpenPageBlocks] = useState(false);
 
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
 
@@ -175,8 +157,6 @@ const Page: React.FC = () => {
         },
       });
   
-      console.log("API Response:", response);
-  
       if (response?.status === 1) {
         message.success("Page status updated successfully.");
         fetchPages()
@@ -201,10 +181,15 @@ const Page: React.FC = () => {
     }
   };
 
-  const handleDrawerOpen = (content: 'AddPage' | 'EditPage' | 'ManageSeo', record?: Page) => {
+  const handleDrawerOpen = (content: 'AddPage' | 'EditPage' | 'ManageSeo' | 'PageBlocks', record?: Page) => {
     setDrawerContent(content);
     setEditTagData(record || null);
     setOpen(true);
+  };
+
+  const handlePageBlocksOpen = (record: Page) => {
+    setEditTagData(record);
+    setOpenPageBlocks(true);
   };
 
   const columns: ColumnsType<Page> = [
@@ -291,6 +276,9 @@ const Page: React.FC = () => {
               </Popconfirm>
             </Tooltip>
             )}
+
+<Menu.Item key="pageblocks" icon={<BlockOutlined />} onClick={() => handlePageBlocksOpen(record)}>Page Blocks</Menu.Item>
+
             {canEdit &&(
             <Menu.Item key="seo" icon={<TagOutlined />} onClick={() => handleDrawerOpen('ManageSeo', record)}>
               Manage Seo
@@ -343,7 +331,7 @@ const Page: React.FC = () => {
                            onClick={() => handleDrawerOpen('AddPage')}
                           //  disabled={!checkPermission(1000102, "aAdd")}
                          >
-                           <PlusOutlined /> Add User
+                           <PlusOutlined /> Add 
                          </button> 
                         )
                         }
@@ -385,6 +373,10 @@ const Page: React.FC = () => {
             <ManageSeo />
           )}
         </Drawer>
+
+        <Drawer  width='82%' onClose={() => setOpenPageBlocks(false)} open={openPageBlocks}>
+            <PageBlocks />
+          </Drawer>
       </div>
          ) :  (
            // <p>You do not have permission to view this page.</p>

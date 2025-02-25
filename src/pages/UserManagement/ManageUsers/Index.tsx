@@ -65,7 +65,6 @@ const Index: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [drawerContent, setDrawerContent] = useState("");
   const [editTagData, setEditTagData] = useState<User | null>(null);
-  console.log("editTagData",editTagData)
   const [datalist, setDatalist] = useState<User[]>([]);
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
@@ -451,7 +450,7 @@ const Index: React.FC = () => {
                onClick={() => handleDrawerOpen("AddUser")}
               //  disabled={!checkPermission(1000102, "aAdd")}
              >
-               <PlusOutlined /> Add User
+               <PlusOutlined /> Add
              </button> 
             )
             }

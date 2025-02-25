@@ -1180,7 +1180,7 @@ export default function Writer() {
             setImageUrl("");
             setCurrentStep(0);
             setSavedSteps(new Set());
-    
+     
             setFormData({
                 personalDetails: {
                     firstName: "",

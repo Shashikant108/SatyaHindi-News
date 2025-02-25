@@ -67,15 +67,15 @@ export default function PartyResults(partyData: any) {
 
       if (response && response.status === 1 && response.payload?.data) {
         setData(
-          response.payload.data.map((party: any) => {
+          response.payload.data.map((partyData: any) => {
 
             return {
-              ID: party.ID,
-              TitleLng: party.titleLng,
-              Title: party.title,
-              Photo: party.media.thumbnail || "",
-              Lead: party.seats.leadSeats || 0,
-              Won: party.seats.wonSeats || 0
+              ID: partyData.ID,
+              TitleLng: partyData.party.politicalPartyLng,
+              Title: partyData.party.politicalParty,
+              Photo: partyData.media.thumbnail || "",
+              Lead: partyData.seats.leadSeats || 0,
+              Won: partyData.seats.wonSeats || 0
               ,
             };
           })

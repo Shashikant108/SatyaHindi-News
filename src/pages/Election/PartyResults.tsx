@@ -50,7 +50,7 @@ export default function PartyResults(partyData: any) {
 
     try {
       const query = createQueryString({
-        page, recPerPage: pageSize, q: search, orderBy: "asc", electionId: localStorage.getItem('electionID'),
+        page, recPerPage: pageSize, q: search, electionId: localStorage.getItem('electionID'),
       });
 
       const response = await featuredFetch<ApiResult<{ data: PartyResult[]; paginationInfo: { total: number } }>>({
@@ -201,10 +201,10 @@ export default function PartyResults(partyData: any) {
   };
 
 
-  const handleEdit = async (partyID: any) => {
+  const handleEdit = async (partyData: any) => {
     try {
       const response = await featuredFetch<ApiResult<any>>({
-        input: `election/${partyID.ID}/details/party`,
+        input: `election/${partyData.ID}/details/party`,
         init: {
           method: "GET",
           headers: {
@@ -218,7 +218,8 @@ export default function PartyResults(partyData: any) {
 
       if (response && response.status === 1) {
         const data = response.payload;
-        setEditPartyID(partyID.ID);
+
+        setEditPartyID(partyData.ID);
         setPreview(data.media.thumbnail)
 
         form.setFieldsValue({
@@ -230,11 +231,10 @@ export default function PartyResults(partyData: any) {
           level: data.state.stateId,
         });
       } else {
-        notification.error({ message: "Failed to fetch election data." });
+        message.error(response.message || "Failed to fetch election data.");
       }
-    } catch (error) {
-      console.error("❌ Error fetching election data:", error);
-      notification.error({ message: "An error occurred while fetching election data." });
+    } catch (error: any) {
+      message.error(error);
     }
   };
 
@@ -242,14 +242,14 @@ export default function PartyResults(partyData: any) {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-     
+
       const electionID = localStorage.getItem("electionID");
 
       if (!isEdit && !electionID) {
         message.error("Election ID not found. Please select an election first.");
         return;
       }
-      console.log(values,'reqppppppppppp')
+
       let requestData: any = {
         partyName: values.nameEnglish,
         partyNameLng: values.nameHindi,
@@ -281,7 +281,9 @@ export default function PartyResults(partyData: any) {
         },
       });
 
-     
+      console.log(response, 'response')
+
+
 
       if (response?.status === 1) {
         message.success(
@@ -295,10 +297,8 @@ export default function PartyResults(partyData: any) {
         );
       }
     } catch (error: any) {
-      error
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
-      console.error("Error:", error);
+      message.error(error)
+
     }
 
     form.resetFields()

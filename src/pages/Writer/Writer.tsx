@@ -1054,7 +1054,7 @@ export default function Writer() {
         setSearch(query);
     };
 
-    
+
     const handleClear = () => {
         setQuery("");
         setSearch("");
@@ -1180,7 +1180,7 @@ export default function Writer() {
             setImageUrl("");
             setCurrentStep(0);
             setSavedSteps(new Set());
-    
+
             setFormData({
                 personalDetails: {
                     firstName: "",
@@ -1195,11 +1195,11 @@ export default function Writer() {
                 financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
                 bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
             });
-    
+
             setEditInfo(null);
         }
     }, [isDrawerOpen]);
-    
+
 
     const handleDrawerClose = () => {
         setIsDrawerOpen(false);
@@ -1272,7 +1272,7 @@ export default function Writer() {
                 ...prev.personalDetails,
                 picture: "", // Ensure picture is removed from formData
             },
-        })); 
+        }));
 
         // Also reset in form fields to prevent UI issues
         form.setFieldsValue({
@@ -1491,7 +1491,7 @@ export default function Writer() {
             }
         } catch (error: any) {
 
-            message.error("Error saving data. Please try again.");
+            message.error(error);
         }
 
     };
@@ -1515,7 +1515,6 @@ export default function Writer() {
             });
 
             if (response?.status === 1) {
-                console.log("✅ Writer Details Fetched:", response.payload);
                 setEditInfo(response.payload);
                 setCurrentStep(1); // ✅ 1st step ke baad 2nd step pe move
 
@@ -1552,7 +1551,7 @@ export default function Writer() {
                 setCurrentStep(0)
 
             } else {
-                message.error("Failed to fetch writer data.");
+                message.error(response?.message || "Failed to fetch writer data.");
             }
         } catch (error: any) {
             error
@@ -2046,9 +2045,26 @@ export default function Writer() {
                                                     <Select.Option value={1}>1</Select.Option>
                                                 </Select>
                                             </Form.Item>
-                                            <Form.Item label="PAN" name="pan" >
+
+                                            {/* <Form.Item label="PAN" name="pan" >
                                                 <Input placeholder="Enter PAN" />
                                             </Form.Item>
+                                             */}
+
+                                            <Form.Item
+                                                label="PAN"
+                                                name="pan"
+                                                rules={[
+                                                    { required: true, message: "Please enter PAN" },
+                                                    {
+                                                        pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
+                                                        message: "Enter a valid PAN (e.g., ABCDE1234F)",
+                                                    },
+                                                ]}
+                                            >
+                                                <Input placeholder="Enter PAN" maxLength={10} />
+                                            </Form.Item>
+
                                             <Form.Item label="TDS (%)" name="tds" >
                                                 <Input placeholder="Enter TDS Percentage" />
                                             </Form.Item>

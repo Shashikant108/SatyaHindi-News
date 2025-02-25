@@ -2,6 +2,7 @@ import React from "react";
 import { Form, Input, InputNumber, Switch, Row, Col, message } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import ReactQuill from "react-quill";
 
 
 interface MembershipFormValues {
@@ -49,7 +50,7 @@ const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships
         },
       });
 
-      if (response.success) {
+      if (response.status===1) {
         message.success("Membership added successfully");
         form.resetFields();
         fetchMemberships();
@@ -79,20 +80,39 @@ const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships
 
       <Row gutter={24}>
         <Col span={12}>
-          <Form.Item label="Type" name="type" rules={[{ required: true, message: "Please enter type" }]}> 
+          <Form.Item label="Type (Hindi)" name="type" rules={[{ required: true, message: "Please enter type" }]}> 
             <Input />
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item label="Description Title" name="descriptionTitle" rules={[{ required: true, message: "Please enter description title" }]}> 
+          <Form.Item label="Description Title (Hindi)" name="descriptionTitle" rules={[{ required: true, message: "Please enter description title" }]}> 
             <Input />
           </Form.Item>
         </Col>
       </Row>
 
-      <Form.Item label="Description Points (one per line)" name="descriptionPoints" rules={[{ required: true, message: "Please enter description points" }]}> 
+      {/* <Form.Item label="Description Points (one per line in hindi)" name="descriptionPoints" rules={[{ required: true, message: "Please enter description points" }]}> 
         <Input.TextArea rows={4} />
-      </Form.Item>
+      </Form.Item> */}
+
+<div className="grid grid-cols-1 md:grid-cols-1">
+                  <Form.Item
+                    label="Description Points (one per line in hindi)"
+                    name="descriptionPoints"
+                    className="font-semibold text-gray-700"
+                    rules={[
+                      { required: true, message: "Please Enter Description" },
+                    ]}
+                  >
+                    <ReactQuill
+                      theme="snow"
+                      className="font-normal"
+                      style={{ height: "100px", marginBottom: "45px " }}
+                      placeholder="Enter Details..."
+                    />
+                  </Form.Item>
+
+                </div>
 
       <Row gutter={24}>
         <Col span={12}>
@@ -107,9 +127,11 @@ const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships
         </Col>
       </Row>
      
-      <Form.Item>
-        <button type="submit"className="btn">Save</button>
-      </Form.Item>
+      <div className="flex justify-end gap-2 mt-4">
+        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">
+          Save
+        </button>
+      </div>
     </Form>
   );
 };

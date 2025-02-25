@@ -2,6 +2,8 @@ import React from "react";
 import { Table, Select, DatePicker, Input, Tag, Space, Button } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
+import { usePermissions } from "../../../utils/helpers";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 // const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -149,7 +151,10 @@ const columns: ColumnsType<Member> = [
 ];
 
 const Member: React.FC = () => {
+    const { checkPermission } = usePermissions();
     return (
+        <>
+         {checkPermission(1000118, "aView") ? (
         <div className="bg-gray-100">
             <h1 className="text-lg font-bold mb-4">Membership List</h1>
         <div className=" bg-white p-5 rounded-md shadow-md">
@@ -213,6 +218,13 @@ const Member: React.FC = () => {
             <Table columns={columns} dataSource={members} pagination={{ pageSize: 5 }} className="border rounded-md " />
         </div>
         </div>
+          ) :  (
+                // <p>You do not have permission to view this page.</p>
+                <div className="h-full flex justify-center items-center">
+                <Permissiondenied/>
+                </div>
+              )}
+              </>
     );
 };
 

@@ -62,7 +62,6 @@ const MembershipPage = () => {
 
   const fetchMemberships = async () => {
     setLoading(true);
-    // const query = `page=${page}&limit=${pageSize}${searchTerm ? `&searchKey=${searchTerm}` : ""}`;
     const response = await featuredFetch<{
     }>({
       input: `membership/list`,

@@ -30,7 +30,7 @@ import UserAccess from "../pages/Logs/UserAccess";
 // import NewAndArticles from "../pages/Logs/NewAndArticles";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 import Menu from "../pages/Menu/MenuPage";
-
+import Member from "../pages/Payouts/Member/member";
 
 
 
@@ -146,6 +146,10 @@ const router = createBrowserRouter([
             {
                 path: "monetization/membership",
                 element: <Membership />
+            },
+            {
+                path: "monetization/member",
+                element: <Member/>
             },
             {
                 path: "settings/logs/user-access",

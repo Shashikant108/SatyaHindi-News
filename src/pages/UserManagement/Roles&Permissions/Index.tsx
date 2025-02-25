@@ -290,7 +290,7 @@ const Index: React.FC = () => {
                     onClick={handleAddNewRole}
                     //  disabled={!checkPermission(1000102, "aAdd")}
                   >
-                    <PlusOutlined /> Add User
+                    <PlusOutlined /> Add 
                   </button>
                 )}
               </Space>
@@ -330,7 +330,7 @@ const Index: React.FC = () => {
             >
               {drawerContent === "AddRole" ? (
                 <AddRole
-                  onSubmit={() => {}}
+                  // onSubmit={() => {}}
                   setOpen={setOpen}
                   fetchRoles={fetchRoles}
                 />

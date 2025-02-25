@@ -342,7 +342,7 @@ const Index: React.FC = () => {
                          className="btn"
                          onClick={() => handleDrawerOpen("AddBlock")}
                        >
-                         <PlusOutlined /> Add User
+                         <PlusOutlined /> Add 
                        </button> 
                       )
                       }

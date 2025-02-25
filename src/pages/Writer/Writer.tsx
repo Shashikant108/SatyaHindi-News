@@ -1272,7 +1272,7 @@ export default function Writer() {
                 ...prev.personalDetails,
                 picture: "", // Ensure picture is removed from formData
             },
-        }));
+        })); 
 
         // Also reset in form fields to prevent UI issues
         form.setFieldsValue({

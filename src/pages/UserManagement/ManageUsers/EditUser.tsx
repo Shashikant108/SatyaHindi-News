@@ -18,9 +18,6 @@ const EditUser: React.FC<AddUserProps> = ({
 }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<{ roleId: string; roleFullName: string }[]>([]);
-  // const storedData = localStorage.getItem("modulePermissions");
-  // const modulePermissions = storedData ? JSON.parse(storedData) : [];
-  // console.log("shashi",modulePermissions)
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
 
   useEffect(() => {
@@ -32,7 +29,7 @@ const EditUser: React.FC<AddUserProps> = ({
     if (Editdata.userId ) {
       fetchPermissions();
     }
-  }, [ Editdata.userId, selectedRoleIds]);
+  }, [ Editdata, selectedRoleIds]);
 
 
   const [fileList, setFileList] = useState<any[]>([]);
@@ -80,8 +77,6 @@ const EditUser: React.FC<AddUserProps> = ({
         const modulesWithPermissions = transformedModules.filter((module:any) => 
           module.aView === 1 || module.aAdd === 1 || module.aEdit === 1 || module.aDelete === 1
         );
-        
-        console.log("Saving modules with permissions:", modulesWithPermissions);
         
         // Save directly as an array to localStorage
         localStorage.setItem("modulePermissions", JSON.stringify(modulesWithPermissions));

@@ -1,6 +1,6 @@
 import  { useState, useEffect } from 'react';
 import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer } from 'antd';
-import { SearchOutlined, EyeOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from '@ant-design/icons';
+import { SearchOutlined, EyeOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddNews from './AddNews';
 import EditNews from './EditNews';
@@ -226,7 +226,7 @@ const handleDelete = async (NewsId: number) => {
           <button className="btn" onClick={() => handleDrawerOpen('AddNews')}
            disabled={!checkPermission(1000070, "aAdd")}
             >
-            Add Newsletter
+            <PlusOutlined />  Add 
           </button>
           
         </div>

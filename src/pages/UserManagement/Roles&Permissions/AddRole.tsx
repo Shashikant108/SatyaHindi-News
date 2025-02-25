@@ -4,16 +4,17 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 
 interface AddRoleProps {
-  onSubmit: (values: { name: string; modules: string[] }) => void;
+  // onSubmit: (values: { name: string; modules: string[] }) => void;
   editingRole?: { name: string; modules: string[] };
   setOpen: (open: boolean) => void;
   fetchRoles: any
 }
 
-const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetchRoles}) => {
+const AddRole: React.FC<AddRoleProps> = ({ editingRole, setOpen, fetchRoles}) => {
   const [selectedModules, setSelectedModules] = useState<{ [key: string]: boolean }>({});
   const [modulesData, setModulesData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [form] = Form.useForm();
 
   useEffect(() => {
     fetchModules();
@@ -105,9 +106,14 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
       
       if (response?.status === 1) {
         message.success("Role added successfully.");
-        fetchRoles()
-        setOpen(false)
-        onSubmit({ name: values.name, modules: selectedModuleIds });
+        // form.resetFields(); 
+        form.setFieldsValue({ name: '' });
+        setSelectedModules({}); // Clear selected modules
+        fetchRoles(); // Refresh roles list
+        setOpen(false);
+       
+       
+        // onSubmit({ name: values.name, modules: selectedModuleIds });
       } else {
         message.error(response?.message || "Failed to add role.");
       }
@@ -139,8 +145,7 @@ const AddRole: React.FC<AddRoleProps> = ({ onSubmit, editingRole, setOpen, fetch
 
   return (
     <div>
-      <Form
-        onFinish={handleSubmit}
+      <Form form={form} onFinish={handleSubmit}
         initialValues={{
           name: editingRole?.name || '',
           modules: editingRole?.modules || [],

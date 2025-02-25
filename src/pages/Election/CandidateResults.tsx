@@ -64,7 +64,7 @@ export default function CandidateResults(candidateData: any) {
 
     try {
       const query = createQueryString({
-        page, recPerPage: pageSize, q: search, orderBy: "asc", electionId: localStorage.getItem('electionID'),
+        page, recPerPage: pageSize, q: search, electionId: localStorage.getItem('electionID'),
       });
 
       const response = await featuredFetch<ApiResult<{ data: CandidateResult[]; paginationInfo: { total: number } }>>({

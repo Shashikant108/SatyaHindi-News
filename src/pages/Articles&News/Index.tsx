@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Table,
   Button,
@@ -8,6 +8,9 @@ import {
   Select,
   Dropdown,
   Menu,
+  message,
+  Spin,
+  Popconfirm,
 } from "antd";
 import {
   SearchOutlined,
@@ -15,42 +18,196 @@ import {
   EllipsisOutlined,
   EditOutlined,
   DeleteOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
-import { SiNginxproxymanager } from "react-icons/si";
+// import { SiNginxproxymanager } from "react-icons/si";
+import featuredFetch from "../../utils/featured-fetch";
+import { ApiResult } from "../../utils/api-common";
+import { createQueryString, usePermissions } from "../../utils/helpers";
+import { useQueryState } from "nuqs";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 
 interface Article {
-  key: string;
+  ID: string;
   title: string;
+  titleLng: string;
   category: string;
   author: string;
   status: string;
+  lastModifiedOn: string;
+  categoryName: string;
+  categoryNameLng: string;
+  writerName: string;
+  storyType: string
+  publishedDate: string
+  draftedDate: string
+
 }
 
 export default function ArticlesAndNews() {
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [data, setData] = useState<Article[]>([
-    {
-      key: "1",
-      title: "Will there be a lockdown in Maharashtra?",
-      category: "Health",
-      author: "Somdatt Sharma",
-      status: "Published",
-    },
-    {
-      key: "2",
-      title: "BJP doesn't want to upset Brahmins in Uttar Pradesh BJP doesn't want to upset Brahmins in Uttar PradeshBJP doesn't want to upset Brahmins in Uttar Pradesh",
-      category: "Politics",
-      author: "Yusuf Kirmani",
-      status: "Draft",
-    },
-  ]);
 
-  
-  const handleDelete = (key: string) => {
-    setData(data.filter((item) => item.key !== key));
+  const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
+  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
+  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+
+  const [data, setData] = useState<Article[]>([]);
+
+  const [loading, setLoading] = useState<boolean>(false);
+  const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+  const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+
+  const [totalRecords, setTotalRecords] = useState<number>(0);
+
+  const { checkPermission } = usePermissions();
+
+  const [query, setQuery] = useState("");
+  const handleSearch = () => {
+    setSearch(query);
+  };
+  const handleClear = () => {
+    setQuery("");
+    setSearch("");
+  };
+
+
+
+
+  useEffect(() => {
+    fetchArticles();
+    fetchCategory()
+  }, [page, pageSize, search]);
+
+  const fetchArticles = async () => {
+    try {
+      setLoading(true);
+      setData([]);
+
+      const query = createQueryString({
+        page,
+        recPerPage: pageSize,
+        q: search,
+        // orderBy: "asc",
+      });
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log(response, "articlefetch")
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
+
+          ID: Article.ID,
+          title: Article.title,
+          titleLng: Article.titleLng,
+          lastModifiedOn: Article.timestamps.updatedOn === 0 ? Article.timestamps.createdOn : Article.timestamps.updatedOn,
+          categoryNameLng: Article.category.nameLng,
+          categoryName: Article.category.name,
+          writerName: Article.author.writerNames,
+          storyType: Article.storyType,
+          status: Article.status,
+          publishedDate: Article.timestamps.publishedOn,
+          draftedDate: Article.timestamps.updatedOn === 0 || null ? Article.timestamps.createdOn : Article.timestamps.updatedOn,
+
+
+        }));
+
+        console.log(fetchedData, "datafetch")
+
+
+        // console.log(fetchedData, "sbhuydhnx")
+        setData(fetchedData);
+        setTotalRecords(response.payload.paginationInfo?.total || 0);
+        // message.success(response.message)
+
+      } else {
+        message.error(response?.message)
+      }
+    } catch (error: any) {
+      message.error(error)
+      // console.error("Error fetching categories:", error);
+    } finally {
+      setLoading(false);
+    }
+
+  };
+
+
+  const handleDelete = async (articleId: any) => {
+    // console.log("✅ Deleting category with ID:", articleId.ID);
+
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/${articleId.ID}/delete`, // API URL
+        init: {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        setData((prevData) => prevData.filter((item) => item.ID !== articleId.ID));
+        message.success(response.message || "Category deleted successfully.");
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+    fetchArticles();
+  }
+
+
+  const fetchCategory = async () => {
+    try {
+      setLoading(true);
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `category/list/basic`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      // console.log(response, "pareant")
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedParentData = response.payload.map((category: any) => ({
+          ID: category.ID,
+          name: category.name,
+          nameLng: category.nameLng ? category.nameLng : category.name
+        }));
+
+
+        setCategories(fetchedParentData)
+      } else {
+        console.error("Failed to fetch parentcategories.");
+      }
+    } catch (error) {
+      console.error("Error fetching parentcategories:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // const handleEdit = (title: string) => {
@@ -59,70 +216,107 @@ export default function ArticlesAndNews() {
 
   const columns: ColumnsType<Article> = [
     {
-      title: "#",
-      dataIndex: "key",
-      key: "key",
-      width: 50,
+      title: "S. No",
+      dataIndex: "ID", key: "ID", width: "7%",
+      render: (_: any, __: Article, index: number) => {
+        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+      },
     },
+
+
     {
       title: "Title",
       dataIndex: "title",
       key: "title",
-      width: 300,
-      render: (text, record) => (
-        <div className="flex flex-col">
-          <strong>{text}</strong>
-          <span className="text-gray-500">
-            Category: {record.category} | Author: {record.author}
-          </span>
-        </div>
-      ),
+      width: "60%",
+      render: (_, record) => {
+        // ✅ Sirf available values ko filter karke join karein
+        const details = [
+          record.ID,
+          record.lastModifiedOn,
+          record.categoryNameLng,
+          record.categoryName,
+          record.storyType,
+          record.writerName,
+        ]
+          .filter(Boolean) // ❌ Null, undefined, empty string hata dega
+          .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+
+        return (
+          <div>
+            <div className="font-semibold text-gray-600">{record.titleLng}</div>
+            <div className="text-gray-600">{record.title}</div>
+            {/* ✅ Sirf agar `details` me kuch value ho tab dikhayega */}
+
+            {details && <div className="text-gray-900 mt-2">{details}</div>}
+          </div>
+        );
+      },
     },
-    { 
+
+    {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: 150,
-      render: (status) => (
-        <span
-          className={`px-3 py-1 rounded ${status === "Published"
-            ? "bg-blue-100 text-blue-600"
-            : "bg-gray-100 text-gray-600"
-            }`}
-        >
-          {status}
-        </span>
-      ),
+      width: "20%",
+      render: (_, record) => {
+        // ✅ Status ke basis par color aur date ka selection
+        const isPublished = record.status === "Published";
+        const bgColor = isPublished ? "bg-green-100 text-green-700 border-green-300" : "bg-orange-100 text-orange-700 border-orange-300";
+        const displayDate = isPublished ? record.publishedDate : record.draftedDate;
+
+        return (
+          <span className={`p-2  text-xs text-center   border rounded flex flex-col justify-start font-semibold ${bgColor}`}>
+            {record.status}
+            {displayDate && <span className="  text-gray-600 ">{displayDate}</span>}
+          </span>
+        );
+      },
     },
+
     {
       title: "Action",
       key: "action",
       width: 100,
       render: (_, record) => {
+
+        const canEdit = checkPermission(1000029, "aEdit");
+        const canDelete = checkPermission(1000029, "aDelete");
         const menu = (
           <Menu>
-            <Menu.Item
-              key="edit"
-              icon={<EditOutlined />}
-            >
-              <Link to={"/editorial/articles-news/edit-post"}>
-                Edit
+
+            {canEdit && (
+
+              <Menu.Item
+                key="edit"
+                icon={<EditOutlined />}
+              >
+                <Link to={"/editorial/articles-news/edit-post"}>
+                  Edit
+                </Link>
+              </Menu.Item>
+            )}
+            {/* <Menu.Item key="seo" icon={<SiNginxproxymanager />} >
+              <Link to={"/editorial/articles-news/seo"}>
+
+                Manage SEO
               </Link>
             </Menu.Item>
-            <Menu.Item key="seo" icon={<SiNginxproxymanager />} >
-            <Link to={"/editorial/articles-news/seo"}>
+             */}
+            {canDelete && (
+              <Popconfirm
+                title="Are you sure you want to delete this category?"
+                onConfirm={() => handleDelete(record)} // Corrected parameter
+                okText="Yes"
+                cancelText="No"
+                okButtonProps={{ danger: true }}
+              >
+                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                  <DeleteOutlined />   Delete
+                </button>
+              </Popconfirm>
 
-              Manage SEO
-            </Link>
-            </Menu.Item>
-            <Menu.Item
-              key="delete"
-              icon={<DeleteOutlined />}
-              danger
-              onClick={() => handleDelete(record.key)}
-            >
-              Delete
-            </Menu.Item>
+            )}
           </Menu>
         );
 
@@ -139,79 +333,115 @@ export default function ArticlesAndNews() {
     },
   ];
 
-  const categories = ["Health", "Politics"];
+  // const categories = ["Health", "Politics"];
   const authors = ["Somdatt Sharma", "Yusuf Kirmani"];
   const statuses = ["Published", "Draft"];
 
   return (
-    <div className="bg-gray-100 ">
-      <h1 className="text-lg font-bold mb-4">News & Articles</h1>
 
-      <div className="bg-white p-5 rounded-md shadow-md">
-        {/* Search and Add Button */}
-        <div className="flex justify-between items-center mb-4">
-          <Input
+    <>
+      {checkPermission(1000029, "aView") ? (
+        <div className="bg-gray-100 ">
+          <h1 className="text-lg font-bold mb-4">News & Articles</h1>
+
+          <div className="bg-white p-5 rounded-md shadow-md">
+            {/* Search and Add Button */}
+            <div className="flex justify-between items-center mb-4">
+              {/* <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md   "
             prefix={<SearchOutlined />}
             onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
             allowClear
-          />
+          /> */}
+
+              <Input
+                placeholder="Search here"
+                className="w-full lg:w-1/4 rounded-md"
+                prefix={<SearchOutlined />}
+                value={query}
+                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onPressEnter={handleSearch}
+                onClear={handleClear}
+                allowClear
+              />
+
+              {checkPermission(1000029, "aAdd") && (
+
+                <Link to={"/editorial/articles-news/add-new-post"}>
+                  <button className="btn ">
+                    <PlusOutlined /> Add
+                  </button>
+                </Link>
+              )}
+
+            </div>
+
+            {/* Filters */}
+            <div className="flex justify-between items-center mb-4">
+              <Space>
+                {/* <Select
+                  placeholder="All Categories"
+                  style={{ width: 200 }}
+                  allowClear
+                  className=""
+                >
+                  {categories.map((category) => (
+                    <Select.Option key={category} value={category.toLowerCase()}>
+                      {category}
+                    </Select.Option>
+                  ))}
+                </Select> */}
 
 
-          <Link to={"/editorial/articles-news/add-new-post"}>
-            <button className="btn ">
-              <PlusOutlined /> Add
-            </button>
-          </Link>
 
-        </div>
 
-        {/* Filters */}
-        <div className="flex justify-between items-center mb-4">
-          <Space>
-            <Select
-              placeholder="All Categories"
-              style={{ width: 200 }}
-              allowClear
-              className=""
-            >
-              {categories.map((category) => (
-                <Select.Option key={category} value={category.toLowerCase()}>
-                  {category}
-                </Select.Option>
-              ))}
-            </Select>
-            <Select
-              placeholder="Choose Author"
-              style={{ width: 200 }}
-              allowClear
-            >
-              {authors.map((author) => (
-                <Select.Option key={author} value={author.toLowerCase()}>
-                  {author}
-                </Select.Option>
-              ))}
-            </Select>
-            <Select
-              placeholder="All Status"
-              style={{ width: 200 }}
-              allowClear
-            >
-              {statuses.map((status) => (
-                <Select.Option key={status} value={status.toLowerCase()}>
-                  {status}
-                </Select.Option>
-              ))}
-            </Select>
-          </Space>
-          <Space>
-            <DatePicker.RangePicker className="hover:border-red-600" />
-          </Space>
-        </div>
+                <Select
+                  placeholder="All Categories"
+                  style={{ width: 200 }}
+                  allowClear
+                  className=""
 
-        {/* Table */}
-        <Table
+                >
+                  {categories.map((category) => (
+                    <Select.Option key={category.ID} value={category.ID}>
+                      {category.nameLng}
+                      {/* ({category.name}) */}
+                    </Select.Option>
+                  ))}
+                </Select>
+
+
+                <Select
+                  placeholder="Choose Author"
+                  style={{ width: 200 }}
+                  allowClear
+                >
+                  {authors.map((author) => (
+                    <Select.Option key={author} value={author.toLowerCase()}>
+                      {author}
+                    </Select.Option>
+                  ))}
+                </Select>
+                <Select
+                  placeholder="All Status"
+                  style={{ width: 200 }}
+                  allowClear
+                >
+                  {statuses.map((status) => (
+                    <Select.Option key={status} value={status.toLowerCase()}>
+                      {status}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Space>
+              <Space>
+                <DatePicker.RangePicker className="hover:border-red-600" />
+              </Space>
+            </div>
+
+            {/* Table */}
+            {/* <Table
           className="border rounded-md"
           columns={columns}
           dataSource={data.filter((item) =>
@@ -219,8 +449,49 @@ export default function ArticlesAndNews() {
           )}
           pagination={{ pageSize: 1 }}
           scroll={{ x: true }} // Enables horizontal scrolling if content overflows
-        />
-      </div>
-    </div>
+        /> */}
+
+
+
+            <Table
+              className="border rounded-md"
+              columns={columns}
+              dataSource={data}
+              loading={{
+                spinning: loading,
+                indicator: <Spin indicator={redLoaderIcon} />,
+              }}
+
+              rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+
+
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+
+                onChange: (newPage, newSize) => {
+                  setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+                  setPage(newPage);
+                  setPageSize(newSize);
+
+                },
+              }}
+              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+
+              bordered={false}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
+        </div>
+      )}
+    </>
   );
 }

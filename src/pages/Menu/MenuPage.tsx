@@ -1,16 +1,16 @@
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm, Spin, message } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm, Spin, message, Space } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import ReactQuill from "react-quill";
+// import ReactQuill from "react-quill";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { RiAlignItemHorizontalCenterLine } from "react-icons/ri";
-
+import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 interface Category {
   ID: number;
   EnglishName: string;
@@ -47,6 +47,7 @@ export default function MenuPage() {
   const [form] = Form.useForm(); // Ant Design form hook
   const { checkPermission } = usePermissions();
 
+  const { Option } = Select;
 
 
   const handleDrawerClose = () => {
@@ -57,7 +58,7 @@ export default function MenuPage() {
       form.resetFields();
     }, 300); // Small delay to prevent UI flicker
   };
-  
+
 
   useEffect(() => {
 
@@ -267,7 +268,7 @@ export default function MenuPage() {
         name: any;
         nameLng: any;
         parent: any;
-        
+
         status?: number;
       } = {
         name: values.nameEnglish,
@@ -376,7 +377,36 @@ export default function MenuPage() {
   }, [isDrawerOpen]);
 
 
-  const handleMenuItems = (values:any) =>{
+  const handleMenuItemDelete = (id: any) => {
+    setItems(items.filter(item => item.id !== id));
+  };
+
+  const [items, setItems] = useState([
+    { id: "1", category: "Exclusive", page: "", target: "Same Window", priority: "1" }
+  ]);
+
+  const handleAdd = () => {
+    const newItem = {
+      id: (items.length + 1).toString(),
+      category: "Exclusive",
+      page: "",
+      target: "Same Window",
+      priority: (items.length + 1).toString(),
+    };
+    setItems([...items, newItem]);
+  };
+
+  const handleDragEnd = (result: any) => {
+    if (!result.destination) return;
+    const reorderedItems = [...items];
+    const [movedItem] = reorderedItems.splice(result.source.index, 1);
+    reorderedItems.splice(result.destination.index, 0, movedItem);
+    setItems(
+      reorderedItems.map((item, index) => ({ ...item, priority: (index + 1).toString() }))
+    );
+  };
+
+  const handleMenuItems = (values: any) => {
     setDrawerTitle("Menu Items");
     setIsDrawerOpen(true);
     console.log(values)
@@ -564,19 +594,17 @@ export default function MenuPage() {
             width={drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? "50%" : "75%"}
             onClose={handleDrawerClose}
             open={isDrawerOpen}
-            maskClosable={false}    // outside click drawer close off
-            // afterClose={() => setDrawerTitle("")} // Ensures title resets only after closing
-
+            maskClosable={false}
           >
             <div>
               {/* Drawer Title and Tabs */}
               {
-                 <button
-                 onClick={() => setDrawerTitle(drawerTitle)}
-                 className="py-2 rounded-md mb-8 text-red-600 font-semibold"
-               >
-                 {getButtonLabel()}
-               </button>
+                <button
+                  onClick={() => setDrawerTitle(drawerTitle)}
+                  className="py-2 rounded-md mb-8 text-red-600 font-semibold"
+                >
+                  {getButtonLabel()}
+                </button>
               }
 
               {/* Conditional Rendering Based on Active Section */}
@@ -610,7 +638,7 @@ export default function MenuPage() {
                     </div>
 
                     <div className="flex justify-between gap-4">
-                      
+
 
                       <Form.Item
                         label="Parent Category"
@@ -628,7 +656,7 @@ export default function MenuPage() {
 
 
                       {/* Upload Category Image */}
-                      
+
                     </div>
 
 
@@ -653,31 +681,70 @@ export default function MenuPage() {
 
                   {/* Page URL */}
 
-                  <Form.Item label="Page URL" name="url">
-                    <Input placeholder="this-is-a-sample-news-article" />
-                  </Form.Item>
 
-                  {/* Meta Title */}
-                  <Form.Item label="Meta Title" name="metaTitle">
-                    <Input placeholder="Enter meta title" />
-                  </Form.Item>
+                  <div className="grid grid-cols-2 gap-4">
 
-                  {/* Description */}
-                  <Form.Item label="Description" name="metaDescription">
-                    <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter meta description" />
-                  </Form.Item>
+                    <Form.Item label="Name (In Hindi)" name="url">
+                      <Input placeholder="Enter Name" disabled />
+                    </Form.Item>
+
+                    <Form.Item label="Name (In English)" name="metaTitle">
+                      <Input placeholder="Enter Name" disabled />
+                    </Form.Item>
+
+                  </div>
+
+                  <p className="text-gray-600 font-semibold text-sm">You can add items a menu by choosing a category or page.
+                  </p>
 
 
-                  <Form.Item label="Keywords" name="keywords">
-                    <Input placeholder="select" />
-                  </Form.Item>
 
-                  {/* Save Button */}
-                  <Form.Item>
-                    <button className="btn" type="button"  >
-                      Save
-                    </button>
-                  </Form.Item>
+                  <DragDropContext onDragEnd={handleDragEnd}>
+                    <Droppable droppableId="droppable">
+                      {(provided: any) => (
+                        <div {...provided.droppableProps} ref={provided.innerRef}>
+                          {items.map((item, index) => (
+                            <Draggable key={item.id} draggableId={item.id} index={index}>
+                              {(provided: any) => (
+                                <Space
+                                  ref={provided.innerRef}
+                                  {...provided.draggableProps}
+                                  {...provided.dragHandleProps}
+                                  style={{ display: "flex", marginBottom: 8, ...provided.draggableProps.style }}
+                                >
+                                  <Select defaultValue={item.category} style={{ width: 150 }}>
+                                    <Option value="Exclusive">एक्सक्लूसिव (Exclusive)</Option>
+                                    <Option value="General">सामान्य (General)</Option>
+                                  </Select>
+                                  <Select placeholder="Choose one" style={{ width: 150 }}>
+                                    <Option value="Page1">Page 1</Option>
+                                    <Option value="Page2">Page 2</Option>
+                                  </Select>
+                                  <Select defaultValue={item.target} style={{ width: 150 }}>
+                                    <Option value="Same Window">Same Window</Option>
+                                    <Option value="New Window">New Window</Option>
+                                  </Select>
+                                  <Input value={item.priority} style={{ width: 60 }} disabled />
+                                  <button className="btn2" onClick={() => handleMenuItemDelete(item.id)} >
+                                    <DeleteOutlined />
+                                  </button>
+                                  {/* <Button type="dashed" onClick={handleAdd} icon={<PlusOutlined />} block>
+                                    Add
+                                  </Button> */}
+
+                                </Space>
+                              )}
+                            </Draggable>
+                          ))}
+                          {provided.placeholder}
+                        </div>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
+                  <Button type="dashed" onClick={handleAdd} icon={<PlusOutlined />} block>
+                    Add
+                  </Button>
+
                 </Form>
               }
             </div>

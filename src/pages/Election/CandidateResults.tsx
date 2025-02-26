@@ -41,13 +41,22 @@ export default function CandidateResults(candidateData: any) {
 
   const [form] = Form.useForm();
 
+  const [query, setQuery] = useState("");
+  const handleSearch = () => {
+    setSearch(query);
+  };
 
+
+  const handleClear = () => {
+    setQuery("");
+    setSearch("");
+  };
 
   const openDrawer = () => {
     setDrawerVisible(true);
   };
 
-  
+
   const closeDrawer = () => {
     setDrawerVisible(false);
     form.resetFields();
@@ -98,8 +107,9 @@ export default function CandidateResults(candidateData: any) {
 
         setTotalRecords(response.payload.paginationInfo.total); // ✅ Correct total count
       }
-    } catch (error) {
-      console.error("Error fetching elections:", error);
+    } catch (error:any) {
+      message.error(error)
+
     } finally {
       setLoading(false);
     }
@@ -164,26 +174,26 @@ export default function CandidateResults(candidateData: any) {
 
 
 
-  
-//   const handleImageRemove = () => {
-//     setFile(null);
-//     setPreview(null);
-//     setImageUrl(null);
 
-//     // Update formData state to ensure picture is removed
-//     setFormData((prev) => ({
-//         ...prev,
-//         personalDetails: {
-//             ...prev.personalDetails,
-//             picture: "", // Ensure picture is removed from formData
-//         },
-//     }));
+  //   const handleImageRemove = () => {
+  //     setFile(null);
+  //     setPreview(null);
+  //     setImageUrl(null);
 
-//     // Also reset in form fields to prevent UI issues
-//     form.setFieldsValue({
-//         picture: "",
-//     });
-// };
+  //     // Update formData state to ensure picture is removed
+  //     setFormData((prev) => ({
+  //         ...prev,
+  //         personalDetails: {
+  //             ...prev.personalDetails,
+  //             picture: "", // Ensure picture is removed from formData
+  //         },
+  //     }));
+
+  //     // Also reset in form fields to prevent UI issues
+  //     form.setFieldsValue({
+  //         picture: "",
+  //     });
+  // };
 
   const handleDeleteCandidate = async (candidateId: number) => {
     try {
@@ -235,7 +245,7 @@ export default function CandidateResults(candidateData: any) {
       });
 
       console.log(response, "htdfxcgvhjfxcv")
-      
+
 
       if (response && response.status === 1) {
         const data = response.payload;
@@ -537,12 +547,22 @@ export default function CandidateResults(candidateData: any) {
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         {/* Search Input & Buttons */}
         <div className="flex justify-between items-center mb-4">
-          <Input
+          {/* <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            allowClear
+          /> */}
+          <Input
+            placeholder="Search here"
+            className="w-full lg:w-1/4 rounded-md"
+            prefix={<SearchOutlined />}
+            value={query}
+            onChange={(e) => setQuery(e.target.value.toLowerCase())}
+            onPressEnter={handleSearch}
+            onClear={handleClear}
             allowClear
           />
           <div className="flex gap-4">

@@ -23,7 +23,7 @@
 //   const beforeUpload = (file: RcFile) => {
 //     const isExcel = file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
 //                     file.type === 'application/vnd.ms-excel';
-    
+
 //     if (!isExcel) {
 //       message.error('You can only upload Excel files!');
 //       return false;
@@ -63,7 +63,7 @@
 //         date: dayjs().format('YYYY-MM-DD HH:mm:ss'),
 //       };
 //       setUploadHistory([...uploadHistory, newEntry]);
-      
+
 //       message.success('Payment details uploaded successfully!');
 //       form.resetFields();
 //       setFileList([]);
@@ -133,10 +133,10 @@
 //           </Form.Item>
 //         </Form>
 //       </Card>
-      
+
 //       <div title="Upload History" className='w-100 mt-4'>
 //         <div className='flex justify-center'> <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Upload History</h3></div>
-     
+
 //         <Table columns={columns} dataSource={uploadHistory} pagination={false} rowKey="key" />
 //       </div>
 //     </Card>
@@ -168,14 +168,14 @@ interface list {
 const Index: React.FC = () => {
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
-  console.log("fileList",fileList )
+  console.log("fileList", fileList)
   // const [image, setImage] = useState<string>('');
   const [uploadHistory, setUploadHistory] = useState([])
- 
+
   // Validate file before upload
   const beforeUpload = (file: RcFile) => {
-    const isExcel = file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
-                    file.type === 'application/vnd.ms-excel';
+    const isExcel = file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+      file.type === 'application/vnd.ms-excel';
 
     if (!isExcel) {
       message.error('You can only upload Excel files!');
@@ -214,7 +214,7 @@ const Index: React.FC = () => {
   //     }
 
   //     const response: any = await featuredFetch({
-  //       input: 'upload/media/local',
+  //       input: 'media/upload',
   //       init: {
   //         method: 'POST',
   //         headers: {
@@ -257,11 +257,11 @@ const Index: React.FC = () => {
       const file = fileList[0] as RcFile;
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('fileName', file.name); 
+      formData.append('fileName', file.name);
 
       // Step 1: Upload the file and get the URL
       const uploadResponse: any = await featuredFetch({
-        input: 'upload/media/local',
+        input: 'media/upload',
         init: {
           method: 'POST',
           headers: {
@@ -276,7 +276,7 @@ const Index: React.FC = () => {
         return;
       }
 
-      const fileUrl = uploadResponse.payload[0].url; 
+      const fileUrl = uploadResponse.payload[0].url;
 
       // Step 2: Send the file URL to the payment API
       const paymentResponse: any = await featuredFetch({
@@ -293,11 +293,11 @@ const Index: React.FC = () => {
       });
 
       if (paymentResponse) {
-        message.success(paymentResponse.message );
+        message.success(paymentResponse.message);
         fetchlist()
-        setFileList([]); 
+        setFileList([]);
         form.resetFields();
-        
+
         return;
       }
 
@@ -316,28 +316,28 @@ const Index: React.FC = () => {
       message.success('Payment details uploaded successfully!');
       form.resetFields();
       setFileList([]);
-    // } catch (error) {
-    //   console.log(error)
-    //   console.error('Upload error:', error);
-    //   message.error('Failed to upload payment details.');
-    // }
-    }catch (error: any) {
-          error
-            ?.split(",")
-            .map((e: string) => e.trim())
-            .forEach((err: string) => message.error(err));
-            console.log(error)
-            
-        }
+      // } catch (error) {
+      //   console.log(error)
+      //   console.error('Upload error:', error);
+      //   message.error('Failed to upload payment details.');
+      // }
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.log(error)
+
+    }
   };
 
-  useEffect(()=>{
+  useEffect(() => {
     fetchlist()
-  },[])
+  }, [])
 
   const fetchlist = async () => {
     try {
-      const response = await featuredFetch<ApiResult<{data:list}> | null>({
+      const response = await featuredFetch<ApiResult<{ data: list }> | null>({
         input: `contributor/payment/logs`,
         init: {
           method: 'GET',
@@ -348,7 +348,7 @@ const Index: React.FC = () => {
           },
         },
       });
-   
+
       if (response?.status === 1) {
         const formdata: any = response.payload.data.map((list: list, index: number) => ({
           key: index + 1,
@@ -359,7 +359,7 @@ const Index: React.FC = () => {
           // date: dayjs(list.date).format('YYYY-MM-DD'),
           // date: list.date ? dayjs(list.date).format('YYYY-MM-DD HH:mm:ss') : dayjs().format('YYYY-MM-DD HH:mm:ss'),
         }));
-  
+
         setUploadHistory(formdata);
       } else {
         message.error(response?.message || 'Failed to fetch data.');
@@ -399,7 +399,7 @@ const Index: React.FC = () => {
     <div>
       <h2 className="text-xl font-semibold text-gray-700 mb-5">Payment Details</h2>
       <Card style={{ padding: '4px', maxWidth: '100%', margin: '0 auto', height: '100%' }}>
-        <Card title="Upload Payment" style={{width: '600px'}}>
+        <Card title="Upload Payment" style={{ width: '600px' }}>
           <Form form={form} layout="vertical" onFinish={handleSubmit}>
             <Form.Item
               name="paymentFile"
@@ -433,7 +433,7 @@ const Index: React.FC = () => {
           <div className='flex justify-center'>
             <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Upload History</h3>
           </div>
-          <Table columns={columns} dataSource={uploadHistory} pagination={false} rowKey="key" className="border rounded-md "/>
+          <Table columns={columns} dataSource={uploadHistory} pagination={false} rowKey="key" className="border rounded-md " />
         </div>
       </Card>
     </div>

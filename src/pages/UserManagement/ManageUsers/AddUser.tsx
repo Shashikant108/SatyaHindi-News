@@ -183,7 +183,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
       }
 
       const response: any = await featuredFetch({
-        input: "upload/media/local",
+        input: "media/upload",
         init: {
           method: "POST",
           headers: {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Form,Input,Switch,Upload,Row,Col,Select,Drawer,message,Button,} from "antd";
-import {DeleteOutlined,KeyOutlined,PictureOutlined,UploadOutlined,} from "@ant-design/icons";
+import { Form, Input, Switch, Upload, Row, Col, Select, Drawer, message, Button, } from "antd";
+import { DeleteOutlined, KeyOutlined, PictureOutlined, UploadOutlined, } from "@ant-design/icons";
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -23,13 +23,13 @@ const EditUser: React.FC<AddUserProps> = ({
   useEffect(() => {
     fetchDetails();
   }, [Editdata.userId]);
-  
-  
+
+
   useEffect(() => {
-    if (Editdata.userId ) {
+    if (Editdata.userId) {
       fetchPermissions();
     }
-  }, [ Editdata, selectedRoleIds]);
+  }, [Editdata, selectedRoleIds]);
 
 
   const [fileList, setFileList] = useState<any[]>([]);
@@ -45,8 +45,8 @@ const EditUser: React.FC<AddUserProps> = ({
       //   localStorage.removeItem("modulePermissions");
       //   return;
       // }
-  
-      const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;  
+
+      const queryString = selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") + `&userId=${Editdata.userId}`;
       const response = await featuredFetch<{ status: number; payload: { modules: Module[] }[] }>({
         input: `user/role/modules?${queryString}`,
         init: {
@@ -60,10 +60,10 @@ const EditUser: React.FC<AddUserProps> = ({
       });
 
       if (response && response.status === 1 && response.payload.length > 0) {
-        const modulesData = response.payload.flatMap((item:any) => item.modules);
-        
+        const modulesData = response.payload.flatMap((item: any) => item.modules);
+
         // Transform the data as you were doing before
-        const transformedModules = modulesData.map((module:any) => ({
+        const transformedModules = modulesData.map((module: any) => ({
           moduleId: module.moduleId.toString(),
           moduleName: module.moduleName.trim(),
           aView: module.aView === 1 ? 1 : 0,
@@ -72,12 +72,12 @@ const EditUser: React.FC<AddUserProps> = ({
           aDelete: module.aDelete === 1 ? 1 : 0,
           priority: module.priority || 10,
         }));
-        
+
         // Filter out modules without any permissions
-        const modulesWithPermissions = transformedModules.filter((module:any) => 
+        const modulesWithPermissions = transformedModules.filter((module: any) =>
           module.aView === 1 || module.aAdd === 1 || module.aEdit === 1 || module.aDelete === 1
         );
-        
+
         // Save directly as an array to localStorage
         localStorage.setItem("modulePermissions", JSON.stringify(modulesWithPermissions));
       } else {
@@ -87,7 +87,7 @@ const EditUser: React.FC<AddUserProps> = ({
       console.error('Error fetching permissions:', error);
     }
   };
-  
+
 
 
   const fetchDetails = async () => {
@@ -144,8 +144,8 @@ const EditUser: React.FC<AddUserProps> = ({
           Array.isArray(Editdata.roleIds)
             ? Editdata.roleIds
             : Editdata.roleIds
-            ? [Editdata.roleIds]
-            : []
+              ? [Editdata.roleIds]
+              : []
         );
       } else {
         console.error("Failed to fetch Roles details or invalid status");
@@ -279,7 +279,7 @@ const EditUser: React.FC<AddUserProps> = ({
       }
 
       const response: any = await featuredFetch({
-        input: "upload/media/local",
+        input: "media/upload",
         init: {
           method: "POST",
           headers: {
@@ -408,7 +408,7 @@ const EditUser: React.FC<AddUserProps> = ({
               </span>
             }
             className="font-semibold"
-            // rules={[{ required: true, message: 'Please input your name!' }]}
+          // rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <div className="flex gap-2">
               <Form.Item name="firstNameLng" noStyle>
@@ -502,7 +502,7 @@ const EditUser: React.FC<AddUserProps> = ({
             name="password"
             label="Password"
             className="font-semibold text-grey-500"
-            //  rules={[{ required: true, message: "Please input User password!" }]}
+          //  rules={[{ required: true, message: "Please input User password!" }]}
           >
             <Input.Password
               placeholder="Password"

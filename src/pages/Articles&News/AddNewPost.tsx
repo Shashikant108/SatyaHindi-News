@@ -1,5 +1,5 @@
 
-import { Form, Input, Select,  Checkbox, Dropdown, Menu } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -31,7 +31,7 @@ export default function AddNewPost() {
         </Menu>
     );
 
-    
+
     const addHandler = (
         <Menu
             onClick={(e) => console.log("Selected:", e.key)} // Handle actions here
@@ -65,10 +65,10 @@ export default function AddNewPost() {
     const uploadImage = async (file: File) => {
         try {
             const formData = new FormData();
-            formData.append("file", file);
+            formData.append("imageFile", file);
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: "upload/media/local",
+                input: "media/upload",
                 init: {
                     method: "POST",
                     headers: {
@@ -117,12 +117,12 @@ export default function AddNewPost() {
                             name="titleEnglish"
                             rules={[{ required: true, message: 'Please enter short title in Hindi' }]}
                             className='mb-4'
-                            
-                            >
+
+                        >
                             <Input placeholder="Enter title in English..." />
                         </Form.Item>
 
-                            {/* Title in English */}
+                        {/* Title in English */}
                         <Form.Item
                             label="Title (In English)"
                             name="titleEnglish"

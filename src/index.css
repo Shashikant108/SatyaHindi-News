@@ -133,8 +133,15 @@
   background-color: #D1D5DB !important;
 }
 
+:where(.css-dev-only-do-not-override-1v613y0).ant-pagination .ant-pagination-total-text {
 
+  margin-inline-end: 300px !important;
 
+}
+
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-pagination.ant-pagination {
+  margin: 16px 11px  !important;
+}
 
 :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-cell,
 :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th,

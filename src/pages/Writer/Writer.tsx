@@ -1303,32 +1303,6 @@ export default function Writer() {
 
 
 
-    useEffect(() => {
-        if (!isDrawerOpen) {
-            form.resetFields();
-            setPreview("");
-            setImageUrl("");
-            setCurrentStep(0);
-            setSavedSteps(new Set());
-
-            setFormData({
-                personalDetails: {
-                    firstName: "",
-                    lastName: "",
-                    firstNameLng: "",
-                    lastNameLng: "",
-                    email: "",
-                    picture: "",
-                },
-                profileDetails: { about: "" },
-                socialMedia: { twitter: "", facebook: "", linkedin: "" },
-                financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
-                bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
-            });
-
-            setEditInfo(null);
-        }
-    }, [isDrawerOpen]);
 
 
     const handleDrawerClose = () => {
@@ -1453,17 +1427,47 @@ export default function Writer() {
     });
 
 
+
+
     useEffect(() => {
         if (!isDrawerOpen) {
+            form.resetFields();
+            setPreview("");
+            setImageUrl("");
+            setCurrentStep(0);
+            setSavedSteps(new Set());
+
             setFormData({
-                personalDetails: {},
-                profileDetails: {},
-                socialMedia: {},
-                financialDetails: {},
-                bankDetails: {},
+                personalDetails: {
+                    firstName: "",
+                    lastName: "",
+                    firstNameLng: "",
+                    lastNameLng: "",
+                    email: "",
+                    picture: "",
+                },
+                profileDetails: { about: "" },
+                socialMedia: { twitter: "", facebook: "", linkedin: "" },
+                financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
+                bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
             });
+
+            setEditInfo(null);
         }
     }, [isDrawerOpen]);
+
+
+    // useEffect(() => {
+    //     if (!isDrawerOpen) {
+    //         setFormData({
+    //             personalDetails: {},
+    //             profileDetails: {},
+    //             socialMedia: {},
+    //             financialDetails: {},
+    //             bankDetails: {},
+    //         });
+    //     }
+    // }, [isDrawerOpen]);
 
 
 

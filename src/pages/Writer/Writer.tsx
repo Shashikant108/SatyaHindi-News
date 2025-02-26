@@ -1294,7 +1294,7 @@ export default function Writer() {
             } else {
                 message.error(response?.message)
             }
-        } catch (error:any) {
+        } catch (error: any) {
             message.error(error)
         } finally {
             setLoading(false);
@@ -1302,7 +1302,7 @@ export default function Writer() {
     };
 
 
-    
+
     useEffect(() => {
         if (!isDrawerOpen) {
             form.resetFields();
@@ -1453,7 +1453,6 @@ export default function Writer() {
     });
 
 
-
     useEffect(() => {
         if (!isDrawerOpen) {
             setFormData({
@@ -1465,6 +1464,8 @@ export default function Writer() {
             });
         }
     }, [isDrawerOpen]);
+
+
 
     const PinnedToggleStatus = async (writerId: number, currentStatus: number) => {
         try {
@@ -1516,81 +1517,201 @@ export default function Writer() {
 
 
 
-    const handleNext = async () => {
+    // const handleNext = async () => {
 
+    //     try {
+    //         const values = await form.validateFields();
+    //         const stepData = getStepData(values);
+
+    //         setFormData((prevData) => ({
+    //             ...prevData,
+    //             ...stepData,
+    //         }));
+
+    //         let saveSuccess = false;
+
+    //         if (!editInfo) {
+    //             // ✅ 1st Step: Add New Writer
+    //             const newWriter = await handleSave(true);
+
+    //             if (newWriter?.ID) {
+    //                 setEditInfo(newWriter);
+    //                 await handleEdit(newWriter.ID);
+    //                 setCurrentStep(1);  // ✅ Ensure Next S
+    //                 saveSuccess = true;
+
+    //                 return;
+    //             }
+    //         } else {
+    //             saveSuccess = await handleSave(false);
+
+    //             // await handleSave(false);
+    //         }
+
+    //         // 🛑 Agar saveSuccess false hai to next step pe mat jao
+
+    //         if (!saveSuccess) {
+    //             console.warn("❌ Save failed! Staying on the current step.");
+    //             return;
+    //         }
+
+    //         // ✅ Step Save aur Next pe move
+
+    //         setSavedSteps((prev) => new Set([...prev, currentStep]));
+    //         setCurrentStep((prev) => prev + 1);
+    //     } catch (error) {
+    //         console.error("Validation failed:", error);
+    //     }
+    // };
+
+    const handleNext = async () => {
         try {
             const values = await form.validateFields();
             const stepData = getStepData(values);
-
+    
             setFormData((prevData) => ({
                 ...prevData,
                 ...stepData,
             }));
-
+    
+            let saveSuccess = false;
+    
             if (!editInfo) {
                 // ✅ 1st Step: Add New Writer
                 const newWriter = await handleSave(true);
-
+    
                 if (newWriter?.ID) {
-                    console.log("✅ Writer Added with ID:", newWriter.ID);
-                    setEditInfo(newWriter); // ✅ Edit Mode Activate
-                    await handleEdit(newWriter.ID); // ✅ Details API Call
-                    setCurrentStep(1);  // ✅ Ensure Next Step is Step 2
+                    setEditInfo(newWriter);
+                    await handleEdit(newWriter.ID);
+                    setCurrentStep(1);  // ✅ Ensure Next Step
+                    saveSuccess = true;
+    
                     return;
                 }
             } else {
-                // ✅ 2nd Step se sirf Update ho
-                await handleSave(false);
+                saveSuccess = await handleSave(false);
             }
-
+    
+            // 🛑 Agar saveSuccess false hai to next step pe mat jao
+            if (!saveSuccess) {
+                console.warn("❌ Save failed! Staying on the current step.");
+                return;
+            }
+    
             // ✅ Step Save aur Next pe move
-
             setSavedSteps((prev) => new Set([...prev, currentStep]));
             setCurrentStep((prev) => prev + 1);
         } catch (error) {
             console.error("Validation failed:", error);
         }
     };
+    
 
+    // const handleSave = async (isFirstStep = false) => {
+    //     try {
 
+    //         console.log("🚀 Saving Data...");
+    //         const values = await form.validateFields();
+    //         const finalData = {
+    //             ...formData,
+    //             ...getStepData(values),
+    //         };
+
+    //         // console.log("✅ Final Data Before Save:", finalData);
+
+    //         setFormData(finalData);
+    //         form.setFieldsValue(finalData);
+
+    //         const token = localStorage.getItem("CMS_TOKEN");
+    //         if (!token) {
+    //             message.error("Missing authentication token. Please log in again");
+    //             return;
+    //         }
+
+    //         let url = "writer/add";
+    //         let method: "POST" | "PUT" = "POST";
+
+    //         if (editInfo?.ID) {
+    //             if (isFirstStep) {
+    //                 console.warn("❌ First step ke baad direct PUT nahi chalega!");
+    //                 return;
+    //             }
+
+    //             url = `writer/${editInfo.ID}/update`;
+    //             method = "PUT";
+    //         }
+
+    //         // console.log(`🔗 Sending ${method} request to:`, url);
+
+    //         const response = await featuredFetch<ApiResult<any>>({
+    //             input: url,
+    //             init: {
+    //                 method,
+    //                 headers: {
+    //                     "Content-Type": "application/json",
+    //                     Authorization: `Bearer ${token}`,
+    //                     source: "web-admin",
+    //                 },
+    //                 body: JSON.stringify(finalData),
+    //             },
+    //         });
+
+    //         // console.log("📩 API Response:", response);
+
+    //         if (response?.status === 1) {
+    //             message.success(response.message);
+
+    //             if (!editInfo) fetchWriters();
+
+    //             if (response.payload?.ID) {
+    //                 // console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
+    //                 return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
+    //             }
+
+    //             // else {
+    //             //     // 🛑 Stop execution if API returns an error
+    //             //     message.error(response.message || "An error occurred!");
+    //             //     return false;
+    //             // }
+    //         }
+    //     } catch (error: any) {
+
+    //         message.error(error);
+    //     }
+
+    // };
 
     const handleSave = async (isFirstStep = false) => {
         try {
-
             console.log("🚀 Saving Data...");
             const values = await form.validateFields();
             const finalData = {
                 ...formData,
                 ...getStepData(values),
             };
-
-            // console.log("✅ Final Data Before Save:", finalData);
-
+    
             setFormData(finalData);
             form.setFieldsValue(finalData);
-
+    
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error("Missing authentication token. Please log in again");
-                return;
+                return false; // 🛑 Stop execution
             }
-
+    
             let url = "writer/add";
             let method: "POST" | "PUT" = "POST";
-
+    
             if (editInfo?.ID) {
-                console.log(editInfo, isFirstStep)
                 if (isFirstStep) {
                     console.warn("❌ First step ke baad direct PUT nahi chalega!");
-                    return;
+                    return false;
                 }
-
+    
                 url = `writer/${editInfo.ID}/update`;
                 method = "PUT";
             }
-
-            // console.log(`🔗 Sending ${method} request to:`, url);
-
+    
             const response = await featuredFetch<ApiResult<any>>({
                 input: url,
                 init: {
@@ -1603,29 +1724,30 @@ export default function Writer() {
                     body: JSON.stringify(finalData),
                 },
             });
-
+    
             console.log("📩 API Response:", response);
-
+    
             if (response?.status === 1) {
                 message.success(response.message);
-
+    
                 if (!editInfo) fetchWriters();
-
+    
                 if (response.payload?.ID) {
-                    console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
                     return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
                 }
-
-
-                return true
+    
+                return true; // ✅ API Success
+            } else {
+                message.error(response.message || "An error occurred!");
+                return false; // 🛑 Stop execution if API returns an error
             }
         } catch (error: any) {
-
-            message.error(error );
+            message.error(error || "Something went wrong!");
+    
+            return false; // 🛑 Ensure function returns false on error
         }
-
     };
-
+    
 
     const handleEdit = async (writerId: any) => {
 
@@ -1948,7 +2070,7 @@ export default function Writer() {
                                 onPressEnter={handleSearch}
                                 onClear={handleClear}
                                 allowClear
-                            /> 
+                            />
                             {checkPermission(1000032, "aAdd") && (
 
                                 <button className="btn" onClick={handleAddNew}>

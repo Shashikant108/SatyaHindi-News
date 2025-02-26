@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Table, Checkbox, message } from 'antd';
+import { Form, Input, Table, Checkbox, message, Button } from 'antd';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
+import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 
 interface AddRoleProps {
   // onSubmit: (values: { name: string; modules: string[] }) => void;
@@ -168,6 +169,19 @@ const AddRole: React.FC<AddRoleProps> = ({ editingRole, setOpen, fetchRoles}) =>
           bordered
           rowKey="moduleId"
           loading={loading}
+          expandable={{
+            expandRowByClick: true,
+            rowExpandable: (record) => record.children && record.children.length > 0,
+            expandIcon: ({ expanded, onExpand, record }) =>
+              record.children && record.children.length > 0 ? (
+                <span   onClick={(e) => {
+                  e.stopPropagation(); // Prevent row click from triggering expand
+                  onExpand(record, e);
+                }} className='cursor-pointer float-start mr-2'>
+                  {expanded ?  <Button icon={<MinusOutlined />}  className='text-[10px] !size-4'/> : <Button icon={<PlusOutlined  />} className='text-[10px] !size-4' />}
+                </span>
+              ) : null, // Hide expand button if no children
+          }}
         />
 
         <div className="flex justify-end gap-2 mt-4">
@@ -184,7 +198,6 @@ const AddRole: React.FC<AddRoleProps> = ({ editingRole, setOpen, fetchRoles}) =>
 };
 
 export default AddRole;
-
 
 
 // import React, { useState } from 'react';

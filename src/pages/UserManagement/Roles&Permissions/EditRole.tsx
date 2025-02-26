@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Table, Checkbox, message } from 'antd';
+import { Form, Input, Table, Checkbox, message, Button } from 'antd';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
+import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 
 interface ModuleData {
   moduleId: number;
@@ -9,6 +10,7 @@ interface ModuleData {
   isSystem: number;
   children?: ModuleData[];
   permission?: boolean;
+  indeterminate?: boolean;
 }
 
 interface AddRoleProps {
@@ -28,14 +30,19 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
   const [selectedModules, setSelectedModules] = useState<number[]>([]);
   const [modulesData, setModulesData] = useState<ModuleData[]>([]);
   const [loading, setLoading] = useState(false);
+  const [expandedRows, setExpandedRows] = useState<number[]>([]);
 
   useEffect(() => {
-    fetchModules();
+    if (editData?.roleId) {
+      fetchModules();
+    }
   }, [editData?.roleId]);
 
-  useEffect(()=>{
-    fetchDetails()
-  }, [editData?.roleId])
+  useEffect(() => {
+    if (editData?.roleId) {
+      fetchDetails();
+    }
+  }, [editData?.roleId]);
 
   const fetchDetails = async () => {
     try {
@@ -54,27 +61,38 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
       if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
         const data = response.payload[0]; 
         form.setFieldsValue({
-                name: data.roleFullName,
-              });
+          name: data.roleFullName,
+        });
       } else {
         console.error("Failed to fetch Roles details or invalid status");
       }
     } catch (error) {
       console.error("Error fetching Roles details:", error);
-    }}
+    }
+  };
 
-  const processModulePermissions = (modules: ModuleData[]): ModuleData[] => {
-    return modules.map(module => {
-      const hasPermission = module.permission === true || module.isSystem === 1;
-      if (hasPermission) {
-        setSelectedModules(prev => [...new Set([...prev, module.moduleId])]);
+  // Find all modules that should be expanded (have selected children)
+  const findModulesToExpand = (modules: ModuleData[]): number[] => {
+    let expandIds: number[] = [];
+    
+    modules.forEach(module => {
+      if (module.children && module.children.length > 0) {
+        // Check if any child is selected or has permission
+        const anyChildSelected = module.children.some(child => 
+          child.permission === true || 
+          (child.children && child.children.some(grandchild => grandchild.permission === true))
+        );
+        
+        if (anyChildSelected) {
+          expandIds.push(module.moduleId);
+        }
+        
+        // Recursively check for children to expand
+        expandIds = [...expandIds, ...findModulesToExpand(module.children)];
       }
-      return {
-        ...module,
-        permission: hasPermission,
-        children: module.children ? processModulePermissions(module.children) : [],
-      };
     });
+    
+    return expandIds;
   };
 
   const fetchModules = async () => {
@@ -94,8 +112,20 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
 
       if (response?.status === 1) {
         const modules = response.payload || [];
-        const processedModules = processModulePermissions(modules);
-        setModulesData(processedModules);
+        const selectedIds: number[] = [];
+        
+        const processedModules = processModulePermissions(modules, selectedIds);
+        
+        // Set the selected modules
+        setSelectedModules(selectedIds);
+        
+        // Update the modules data with proper indeterminate states
+        const updatedModules = updateModulePermissions(processedModules, selectedIds);
+        setModulesData(updatedModules);
+        
+        // Set expanded rows
+        const modulesToExpand = findModulesToExpand(updatedModules);
+        setExpandedRows(modulesToExpand);
       } else {
         message.error(response?.message || 'Failed to fetch modules.');
       }
@@ -104,6 +134,23 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
     } finally {
       setLoading(false);
     }
+  };
+
+  // Process initial permission states and collect selected module IDs
+  const processModulePermissions = (modules: ModuleData[], selectedIds: number[]): ModuleData[] => {
+    return modules.map(module => {
+      const hasPermission = module.permission === true || module.isSystem === 1;
+      
+      if (hasPermission) {
+        selectedIds.push(module.moduleId);
+      }
+      
+      return {
+        ...module,
+        permission: hasPermission,
+        children: module.children ? processModulePermissions(module.children, selectedIds) : [],
+      };
+    });
   };
 
   const handleSubmit = async (values: { name: string }) => {
@@ -136,37 +183,67 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
       } else {
         message.error(response?.message || 'Failed to update role.');
       }
-    }catch (error: any) {
-              error
-                .map((e: string) => e.trim())
-                .forEach((err: string) => message.error(err));
-                console.log(error)
-                
-            }
+    } catch (error: any) {
+      if (Array.isArray(error)) {
+        error
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err));
+      } else {
+        message.error('An error occurred while updating the role.');
+      }
+      console.log(error);
+    }
   };
 
   const handleCheckboxChange = (moduleId: number, isChecked: boolean, childModules?: ModuleData[]) => {
     setSelectedModules(prevSelected => {
       const childIds = getChildModuleIds(childModules || []);
       let updatedSelected;
+  
       if (isChecked) {
         updatedSelected = [...new Set([...prevSelected, moduleId, ...childIds])];
       } else {
         updatedSelected = prevSelected.filter(id => id !== moduleId && !childIds.includes(id));
       }
-      setModulesData(prevModules => updateModulePermissions(prevModules, updatedSelected));
+  
+      const updatedModules = updateModulePermissions(modulesData, updatedSelected);
+      setModulesData(updatedModules);
+      
+      // Update expanded rows after selection changes
+      const newExpandedRows = findModulesToExpand(updatedModules);
+      setExpandedRows(newExpandedRows);
+      
       return updatedSelected;
     });
   };
-
+  
   const updateModulePermissions = (modules: ModuleData[], selectedIds: number[]): ModuleData[] => {
-    return modules.map(module => ({
-      ...module,
-      permission: selectedIds.includes(module.moduleId),
-      children: module.children ? updateModulePermissions(module.children, selectedIds) : [],
-    }));
+    return modules.map(module => {
+      const isSelected = selectedIds.includes(module.moduleId);
+      
+      let childrenModules: ModuleData[] = [];
+      if (module.children && module.children.length > 0) {
+        childrenModules = updateModulePermissions(module.children, selectedIds);
+      }
+      
+      // Check if any direct children are selected
+      const childSelectedIds = childrenModules.map(child => child.moduleId);
+      const isAnyChildSelected = childrenModules.length > 0 && childrenModules.some(child => 
+        selectedIds.includes(child.moduleId) || child.indeterminate
+      );
+      const areAllChildrenSelected = childrenModules.length > 0 && childSelectedIds.every(id => 
+        selectedIds.includes(id)
+      );
+  
+      return {
+        ...module,
+        permission: isSelected,
+        indeterminate: childrenModules.length > 0 && isAnyChildSelected && !areAllChildrenSelected,
+        children: childrenModules,
+      };
+    });
   };
-
+  
   const getChildModuleIds = (modules: ModuleData[]): number[] => {
     return modules.reduce((acc: number[], module) => {
       acc.push(module.moduleId);
@@ -186,6 +263,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="font-semibold text-grey-500">
           <Checkbox
             checked={record.permission === true}
+            indeterminate={record.indeterminate} 
             onChange={(e) => handleCheckboxChange(record.moduleId, e.target.checked, record.children)}
           />
           <span>{record.moduleName}</span>
@@ -193,6 +271,15 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
       ),
     },
   ];
+
+  // Handle expand/collapse toggle
+  const handleExpand = (expanded: boolean, record: ModuleData) => {
+    setExpandedRows(prev => 
+      expanded 
+        ? [...prev, record.moduleId]
+        : prev.filter(id => id !== record.moduleId)
+    );
+  };
 
   return (
     <div>
@@ -213,6 +300,24 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
           bordered 
           rowKey="moduleId" 
           loading={loading} 
+          expandable={{
+            expandRowByClick: true,
+            rowExpandable: (record:any) => record.children && record.children.length > 0,
+            expandedRowKeys: expandedRows,
+            onExpand: handleExpand,
+            expandIcon: ({ expanded, onExpand, record }) =>
+              record.children && record.children.length > 0 ? (
+                <span onClick={(e) => {
+                  e.stopPropagation(); 
+                  onExpand(record, e);
+                }} className='cursor-pointer float-start mr-2'>
+                  {expanded ? 
+                    <Button icon={<MinusOutlined />} className='text-[10px] !size-4'/> : 
+                    <Button icon={<PlusOutlined />} className='text-[10px] !size-4' />
+                  }
+                </span>
+              ) : null, // Hide expand button if no children
+          }}
         />
 
         <div className="flex justify-end gap-2 mt-4">

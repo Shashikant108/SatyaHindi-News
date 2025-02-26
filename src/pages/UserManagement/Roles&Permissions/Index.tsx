@@ -54,10 +54,11 @@ const Index: React.FC = () => {
     parseAsInteger.withDefault(50)
   );
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [searchTerm, setSearchTerm] = useQueryState(
+  const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
   );
+  const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
 
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
@@ -84,15 +85,33 @@ const Index: React.FC = () => {
     return module ? module[permissionType] === 1 : false;
   };
 
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
   useEffect(() => {
     fetchRoles();
-  }, [searchTerm, page, pageSize]);
+  }, [searchText, page, pageSize]);
 
   const fetchRoles = async () => {
     const query = createQueryString({
       page: page,
       recPerPage: pageSize,
-      searchKey: searchTerm,
+      searchKey: searchText,
     });
     try {
       const response = await featuredFetch<ApiResult<{
@@ -114,8 +133,9 @@ const Index: React.FC = () => {
         const ListRole: any = response.payload.data.map((role: any) => ({
           roleFullName: role.roleFullName,
           roleId: role.roleId,
-          createdOn:
-            new Date(role.createdOn * 1000).toLocaleDateString() || "-",
+          // createdOn:
+          //   new Date(role.createdOn * 1000).toLocaleDateString() || "-",
+          createdOn: formatDate(role.updatedOn),
         }));
 
         setRoleslist(ListRole);
@@ -126,6 +146,15 @@ const Index: React.FC = () => {
     } catch (error) {
       console.error("Error fetching users:", error);
     }
+  };
+
+  const formatDate = (timestamp: number | null): string => {
+    if (!timestamp) return "N/A";
+    const date = new Date(timestamp * 1000);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
   };
 
   const handleDelete = async (roleId: number) => {
@@ -221,24 +250,6 @@ const Index: React.FC = () => {
                 Edit
               </Menu.Item>
             )}
-            {canDelete && (
-              <Tooltip title="Delete">
-                <Popconfirm
-                  title="Are you sure you want to delete this role?"
-                  onConfirm={() => handleDelete(record.roleId)}
-                  okButtonProps={{ danger: true }}
-                  cancelText="No"
-                >
-                  <Button
-                    type="link"
-                    icon={<DeleteOutlined />}
-                    style={{ color: "#FF4D4F" }}
-                  >
-                    Delete
-                  </Button>
-                </Popconfirm>
-              </Tooltip>
-            )}
 
             <Menu.Item
               key="module"
@@ -247,6 +258,25 @@ const Index: React.FC = () => {
             >
               View
             </Menu.Item>
+            {canDelete && (
+              <Tooltip title="Delete">
+                <Popconfirm
+                  title="Are you sure you want to delete this role?"
+                  onConfirm={() => handleDelete(record.roleId)}
+                  okText="YES"
+                  okButtonProps={{ danger: true }}
+                  cancelText="No"
+                >
+                  <Menu.Item
+                    key="delete"
+                    icon={<DeleteOutlined />}
+                    style={{ color: "#FF4D4F" }}
+                  >
+                    Delete
+                  </Menu.Item>
+                </Popconfirm>
+              </Tooltip>
+            )}
           </Menu>
         );
 
@@ -267,18 +297,20 @@ const Index: React.FC = () => {
     <>
       {checkPermission(1000103, "aView") ? (
         <div className="bg-gray-100">
-         
-            <h1 className="text-lg font-bold mb-4">Roles </h1>
-         
+          <h1 className="text-lg font-bold mb-4">Roles </h1>
+
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4 ">
               {/* Search */}
               <Space>
                 <Input
-                  placeholder="Search Role"
+                  placeholder="Search here"
                   prefix={<SearchOutlined />}
-                  className="w-[290px] "
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-[250px]"
+                  value={inputSearchText}
+                  onChange={(e) => setInputSearchText(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  onPressEnter={handleSearch}
                   allowClear
                 />
               </Space>
@@ -290,72 +322,70 @@ const Index: React.FC = () => {
                     onClick={handleAddNewRole}
                     //  disabled={!checkPermission(1000102, "aAdd")}
                   >
-                    <PlusOutlined /> Add 
+                    <PlusOutlined /> Add
                   </button>
                 )}
               </Space>
-            
             </div>
-          
-              <Table
-                columns={columns}
-                dataSource={Roleslist}
-                className="border rounded-md "
-                pagination={{
-                  current: page,
-                  pageSize: pageSize,
-                  total: totalRecords,
-                  showSizeChanger: true,
-                  pageSizeOptions: ["10", "20", "50", "100"],
-                  showTotal: (total, range) =>
-                    `Showing ${range[0]}-${range[1]} of ${total} records`,
 
-                  onChange: (newPage, newSize) => {
-                    setPage(newPage);
-                    setPageSize(newSize);
-                  },
-                }}
-                rowClassName={(_, index) =>
-                  index % 2 !== 0 ? "bg-gray-100" : "bg-white"
-                }
+            <Table
+              columns={columns}
+              dataSource={Roleslist}
+              className="border rounded-md "
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) =>
+                  `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+                onChange: (newPage, newSize) => {
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }}
+              rowClassName={(_, index) =>
+                index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+              }
+            />
+          </div>
+
+          <Drawer
+            width={720}
+            onClose={() => setOpen(false)}
+            open={open}
+            bodyStyle={{ paddingBottom: 80 }}
+            maskClosable={false}
+          >
+            {drawerContent === "AddRole" ? (
+              <AddRole
+                // onSubmit={() => {}}
+                setOpen={setOpen}
+                fetchRoles={fetchRoles}
               />
-            </div>
-
-            <Drawer
-              width={720}
-              onClose={() => setOpen(false)}
-              open={open}
-              bodyStyle={{ paddingBottom: 80 }}
-              maskClosable={false}
-            >
-              {drawerContent === "AddRole" ? (
-                <AddRole
-                  // onSubmit={() => {}}
-                  setOpen={setOpen}
-                  fetchRoles={fetchRoles}
-                />
-              ) : drawerContent === "EditRole" ? (
-                <EditRole
-                  onSubmit={() => {}}
-                  editData={selectedRole}
-                  setOpen={setOpen}
-                  fetchRoles={fetchRoles}
-                />
-              ) : drawerContent === "RoleName" && selectedRole ? (
-                <RoleName
-                  roleid={selectedRole.roleId}
-                  rolename={selectedRole.roleFullName}
-                />
-              ) : null}
-            </Drawer>
-          
+            ) : drawerContent === "EditRole" ? (
+              <EditRole
+                onSubmit={() => {}}
+                editData={selectedRole}
+                setOpen={setOpen}
+                fetchRoles={fetchRoles}
+              />
+            ) : drawerContent === "RoleName" && selectedRole ? (
+              <RoleName
+                roleid={selectedRole.roleId}
+                rolename={selectedRole.roleFullName}
+              />
+            ) : null}
+          </Drawer>
         </div>
-        ) : (
+      ) : (
         // <p>You do not have permission to view this page.</p>
         <div className="h-full flex justify-center items-center">
           <Permissiondenied />
         </div>
-      )} 
+      )}
     </>
   );
 };

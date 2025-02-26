@@ -193,6 +193,7 @@ const MembershipPage = () => {
                  title={`Are you sure you want to ${
                    value === 1 ? "deactivate" : "activate"
                  } this user?`}
+                  okText="YES"
                  okButtonProps={{ danger: true }}
                  cancelText="No"
                  onConfirm={() => PinnedToggleStatus(record.ID, value)}
@@ -230,6 +231,7 @@ const MembershipPage = () => {
                    <Popconfirm
                     title="Are you sure you want to delete this role?"
                     onConfirm={() => handleDelete(record.ID)}
+                     okText="YES"
                     okButtonProps={{ danger: true }}
                     cancelText="No"
                   >

@@ -130,7 +130,10 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
           pageNameEnglish: item.pageName,
           description: item.description,
           redirectURL: item.redirectURL,
-          modified: new Date(item.updatedOn * 1000).toLocaleDateString(),
+          // modified: item.updatedOn
+          // ? new Date(item.updatedOn * 1000).toLocaleDateString()
+          // : new Date(item.createdOn * 1000).toLocaleDateString(),
+          modified: formatDate(item.updatedOn || item.createdOn),
         }));
         setRoleslist(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total);
@@ -140,6 +143,15 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
     } catch (error) {
       console.error("Error fetching pages:", error);
     }
+  };
+
+  const formatDate = (timestamp: number | null): string => {
+    if (!timestamp) return "N/A";
+    const date = new Date(timestamp * 1000);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
   };
 
   const handleDelete = async (userId: number) => {
@@ -281,6 +293,8 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
           title={`Are you sure you want to ${
             value === 1 ? "deactivate" : "activate"
           } this user?`}
+          
+           okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.key, value)}
@@ -312,6 +326,7 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
                 <Popconfirm
                   title="Are you sure you want to delete this page?"
                   onConfirm={() => handleDelete(record.key)}
+                   okText="YES"
                   okButtonProps={{ danger: true }}
                   cancelText="No"
                 >

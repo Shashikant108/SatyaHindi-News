@@ -71,15 +71,11 @@ const Index: React.FC = () => {
     parseAsInteger.withDefault(50)
   );
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  // const [searchTerm, setSearchTerm] = useQueryState(
-  //   "search",
-  //   parseAsString.withDefault("")
-  // );
-    const [searchText, setSearchText] = useQueryState(
-      "search",
-      parseAsString.withDefault("")
-    );
-   const [inputSearchText, setInputSearchText] = useState("");
+  const [searchText, setSearchText] = useQueryState(
+    "search",
+    parseAsString.withDefault("")
+  );
+  const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
   // const [dateFrom, setDateFrom] = useQueryState(
   //   "dateFrom",
@@ -98,7 +94,7 @@ const Index: React.FC = () => {
     const findModule = (modules: any[]): any | null => {
       for (const mod of modules) {
         if (mod.moduleId === moduleId) {
-          return mod; 
+          return mod;
         }
         if (mod.children && mod.children.length > 0) {
           const foundInChildren = findModule(mod.children);
@@ -107,7 +103,7 @@ const Index: React.FC = () => {
           }
         }
       }
-      return null; 
+      return null;
     };
 
     const module = findModule(storedPermissions);
@@ -131,23 +127,23 @@ const Index: React.FC = () => {
   //   }
   // };
 
-    // Initialize inputSearchText with searchText value
-    useEffect(() => {
-      setInputSearchText(searchText);
-    }, [searchText]);
-  
-    // Handle search
-    const handleSearch = () => {
-      setSearchText(inputSearchText);
-      setPage(1);
-    };
-  
-    // Handle Enter key press for search
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === 'Enter') {
-        handleSearch();
-      }
-    };
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
 
   useEffect(() => {
     fetchUsers();
@@ -368,6 +364,7 @@ const Index: React.FC = () => {
           title={`Are you sure you want to ${
             value === 1 ? "deactivate" : "activate"
           } this user?`}
+          okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.userId, value)}
@@ -382,44 +379,48 @@ const Index: React.FC = () => {
       key: "action",
       width: 100,
       render: (_, record) => {
-        const canEdit = checkPermission(1000102, "aEdit"); 
+        const canEdit = checkPermission(1000102, "aEdit");
         const canDelete = checkPermission(1000102, "aDelete");
 
         const menu = (
           <Menu>
             {canEdit && (
-                 <Menu.Item
-                         key="edit"
-                         icon={<EditOutlined />}
-                         // onClick={() => handleEdit(record.title)}
-                         onClick={() => handleDrawerOpen("EditUser", record)}
-                       >
-                         Edit
-                       </Menu.Item>
+              <Menu.Item
+                key="edit"
+                icon={<EditOutlined />}
+                // onClick={() => handleEdit(record.title)}
+                onClick={() => handleDrawerOpen("EditUser", record)}
+              >
+                Edit
+              </Menu.Item>
             )}
             {canDelete && (
-               <Popconfirm
+              <Popconfirm
                 title="Are you sure you want to delete this role?"
                 onConfirm={() => handleDelete(record.userId)}
+                okText="YES"
                 okButtonProps={{ danger: true }}
                 cancelText="No"
               >
-                <Button
-                  type="link"
-                  icon={<DeleteOutlined />}
-                  style={{ color: "#FF4D4F" }}
-                >
-                  Delete
-                </Button>
+                 <Menu.Item
+                key="delete"
+                icon={<DeleteOutlined />}
+                style={{ color: "#FF4D4F" }}
+              >
+                Delete
+              </Menu.Item>
               </Popconfirm>
-
             )}
           </Menu>
         );
 
         return (
           <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-            <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
+            <Button
+              type="text"
+              icon={<EllipsisOutlined rotate={90} />}
+              className="bg-gray-100 hover:bg-gray-200"
+            />
           </Dropdown>
         );
       },
@@ -439,28 +440,29 @@ const Index: React.FC = () => {
 
   return (
     <>
-       {checkPermission(1000102, "aView") ? (
-      <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Users</h1>
+      {checkPermission(1000102, "aView") ? (
+        <div className="bg-gray-100">
+          <h1 className="text-lg font-bold mb-4">Users</h1>
 
-      <div className="bg-white p-5 rounded-md shadow-md">
-        <div className="flex justify-between items-center mb-4">
-          {/* Search */}
-          <Space>
-           <Input
-                             placeholder="Search here"
-                             prefix={<SearchOutlined />}
-                             className="w-[250px] hover:border-red-600 font-semibold"
-                             value={inputSearchText}
-                             onChange={(e) => setInputSearchText(e.target.value)}
-                             onKeyPress={handleKeyPress}
-                             onPressEnter={handleSearch}
-                           />
-          </Space>
+          <div className="bg-white p-5 rounded-md shadow-md">
+            <div className="flex justify-between items-center mb-4">
+              {/* Search */}
+              <Space>
+                <Input
+                  placeholder="Search here"
+                  prefix={<SearchOutlined />}
+                  className="w-[250px]"
+                  value={inputSearchText}
+                  onChange={(e) => setInputSearchText(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  onPressEnter={handleSearch}
+                  allowClear
+                />
+              </Space>
 
-          {/* Actions */}
-          <Space>
-            {/* <Dropdown
+              {/* Actions */}
+              <Space>
+                {/* <Dropdown
               className=" hover:border-red-600 font-semibold h-8"
               overlay={menu}
               trigger={["click"]}
@@ -469,89 +471,87 @@ const Index: React.FC = () => {
                 <ExportOutlined /> Export <DownOutlined />
               </button>
             </Dropdown> */}
-            {checkPermission(1000102, "aAdd") &&(
-               <button
-               className="btn"
-               onClick={() => handleDrawerOpen("AddUser")}
-              //  disabled={!checkPermission(1000102, "aAdd")}
-             >
-               <PlusOutlined /> Add
-             </button> 
-            )
-            }
-          </Space>
-        </div>
+                {checkPermission(1000102, "aAdd") && (
+                  <button
+                    className="btn"
+                    onClick={() => handleDrawerOpen("AddUser")}
+                    //  disabled={!checkPermission(1000102, "aAdd")}
+                  >
+                    <PlusOutlined /> Add
+                  </button>
+                )}
+              </Space>
+            </div>
 
-        <div className="flex justify-between items-center">
-          <Space>
-            {/* <DatePicker.RangePicker
+            <div className="flex justify-between items-center">
+              <Space>
+                {/* <DatePicker.RangePicker
               className=" hover:border-red-600 w-60 mb-3"
               value={dateRange}
               format="DD/MM/YYYY"
               // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
               onChange={handleDateChange}
             /> */}
-          </Space>
-          <Space className="mb-2">
-            {/* <button className="btn2" >
+              </Space>
+              <Space className="mb-2">
+                {/* <button className="btn2" >
               {/* <ColumnWidthOutlined /> Manage Columns */}
-            {/* </button> */}
-            {/* <button className="btn2 ">
+                {/* </button> */}
+                {/* <button className="btn2 ">
               <FilterOutlined />
               Filter
             </button> */}
-          </Space>
-        </div>
-        
-        <Table
-          columns={columns}
-          dataSource={datalist}
-           className="border rounded-md "
-          // className="px-4"
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} records`,
+              </Space>
+            </div>
 
-            onChange: (newPage, newSize) => {
-              setPage(newPage);
-              setPageSize(newSize);
-            },
-          }}
-          rowClassName={(_, index) =>
-            index % 2 !== 0 ? "bg-gray-100" : "bg-white"
-          }
-          bordered={false}
-        />
-       </div>
-        <Drawer
-          // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
-          width="50%"
-          onClose={() => setOpen(false)}
-          open={open}
-          bodyStyle={{ paddingBottom: 80 }}
-          maskClosable={false}
-        >
-          {drawerContent === "AddUser" ? (
-            <AddUser setOpen={setOpen} fetchUsers={fetchUsers} />
-          ) : (
-            <EditUser
-              Editdata={editTagData}
-              setOpen={setOpen}
-              fetchUsers={fetchUsers}
+            <Table
+              columns={columns}
+              dataSource={datalist}
+              className="border rounded-md "
+              // className="px-4"
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) =>
+                  `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+                onChange: (newPage, newSize) => {
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }}
+              rowClassName={(_, index) =>
+                index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+              }
+              bordered={false}
             />
-          )}
-        </Drawer>
-     
-      </div>
-      ) :  (
+          </div>
+          <Drawer
+            // title={drawerContent === 'AddUser' ? 'Add User' : 'Edit User'}
+            width="50%"
+            onClose={() => setOpen(false)}
+            open={open}
+            bodyStyle={{ paddingBottom: 80 }}
+            maskClosable={false}
+          >
+            {drawerContent === "AddUser" ? (
+              <AddUser setOpen={setOpen} fetchUsers={fetchUsers} />
+            ) : (
+              <EditUser
+                Editdata={editTagData}
+                setOpen={setOpen}
+                fetchUsers={fetchUsers}
+              />
+            )}
+          </Drawer>
+        </div>
+      ) : (
         // <p>You do not have permission to view this page.</p>
         <div className="h-full flex justify-center items-center">
-        <Permissiondenied/>
+          <Permissiondenied />
         </div>
       )}
     </>

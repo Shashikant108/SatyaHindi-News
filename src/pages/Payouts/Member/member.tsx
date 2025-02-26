@@ -339,17 +339,12 @@ const Member: React.FC = () => {
         (page - 1) * pageSize + index + 1,
     },
     {
-      title: (
-        <div>
-          <span className="font-bold">Details</span>
-          <br />
-        </div>
-      ),
+      title: 'Details',
       dataIndex: "fullName",
       key: "fullName",
       render: (text, record) => (
         <div>
-          <strong>{text}</strong>
+          <strong className="text-gray-500 font-semibold">{text}</strong>
           <br />
           <small>
             {record.mobile} | {record.email} | {record.place}
@@ -362,16 +357,13 @@ const Member: React.FC = () => {
       ),
     },
     {
-      title: (
-        <div>
-          <span className="font-bold">Invoice #</span>
-        </div>
-      ),
+      title: 'Invoice #',
       dataIndex: "invoiceNo",
       key: "invoiceNo",
+      width: '200px',
       render: (text, record) => (
         <>
-          <strong>{text || "Not Generated"}</strong>
+          <strong className="text-gray-500 font-semibold">{text || "Not Generated"}</strong>
           <br />₹{record.amount.toFixed(2)}
           {record.taxableAmt && (
             <>
@@ -383,34 +375,28 @@ const Member: React.FC = () => {
       ),
     },
     {
-      title: (
-        <div>
-          <span className="font-bold">Plan</span>
-        </div>
-      ),
+      title: 'Plan',
       key: "plan",
+      width: '150px',
       render: (_, record) => {
         const { name, color } = getPlanDetails(record.amount);
         return <Tag color={color}>{name}</Tag>;
       },
     },
     {
-      title: (
-        <div>
-          <span className="font-bold">Important Dates</span>
-        </div>
-      ),
+      title: 'Important Dates',
       key: "dates",
+      width: '200px',
       render: (_, record) => (
         <div className="p-0 rounded-sm w-72">
           <p>
-            <strong>Certificate:</strong> {formatDate(record.certificateSentOn)}
+            <strong className="text-gray-500 font-semibold">Certificate:</strong> {formatDate(record.certificateSentOn)}
           </p>
           <p>
-            <strong>Invoice:</strong> {formatDate(record.invoiceSentOn)}
+            <strong className="text-gray-500 font-semibold">Invoice:</strong> {formatDate(record.invoiceSentOn)}
           </p>
           <p>
-            <strong>Paid:</strong> {formatDate(record.transactedOn)}
+            <strong className="text-gray-500 font-semibold">Paid:</strong> {formatDate(record.transactedOn)}
           </p>
         </div>
       ),

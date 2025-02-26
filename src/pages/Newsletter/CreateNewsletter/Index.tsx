@@ -195,7 +195,7 @@ const handleDelete = async (NewsId: number) => {
             )}
             {canDelete &&(
             <Menu.Item key="delete">
-              <Popconfirm title="Are you sure you want to delete this newsletter?" onConfirm={() => handleDelete(record.id)}  okButtonProps={{ danger: true }} cancelText="No">
+              <Popconfirm title="Are you sure you want to delete this newsletter?" onConfirm={() => handleDelete(record.id)}  okText="YES" okButtonProps={{ danger: true }} cancelText="No">
                 <div className="flex items-center text-red-500">
                   <DeleteOutlined className="mr-2" />
                   Delete

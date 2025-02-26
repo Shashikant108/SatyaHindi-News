@@ -273,6 +273,7 @@ const Index: React.FC = () => {
                title={`Are you sure you want to ${
                  value === 1 ? "deactivate" : "activate"
                } this user?`}
+                okText="YES"
                okButtonProps={{ danger: true }}
                cancelText="No"
                onConfirm={() => PinnedToggleStatus(record.key, value)}
@@ -300,6 +301,7 @@ const Index: React.FC = () => {
               <Popconfirm
                 title="Are you sure you want to delete this role?"
                 onConfirm={() => handleDelete(record.key)}
+                 okText="YES"
                 okButtonProps={{ danger: true }}
                 cancelText="No"
               >

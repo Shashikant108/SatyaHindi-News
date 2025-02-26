@@ -220,10 +220,10 @@
 //         try {
 //             setLoading(true);
 //             const formData = new FormData();
-//             formData.append("file", file);
+//             formData.append("imageFile", file);
 
 //             const response = await featuredFetch<ApiResult<any>>({
-//                 input: "upload/media/local",
+//                 input: "media/upload",
 //                 init: {
 //                     method: "POST",
 //                     headers: {
@@ -1338,10 +1338,10 @@ export default function Writer() {
         try {
             setLoading(true);
             const formData = new FormData();
-            formData.append("file", file);
+            formData.append("imageFile", file);
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: "upload/media/local",
+                input: "media/upload",
                 init: {
                     method: "POST",
                     headers: {
@@ -1457,17 +1457,17 @@ export default function Writer() {
     }, [isDrawerOpen]);
 
 
-    // useEffect(() => {
-    //     if (!isDrawerOpen) {
-    //         setFormData({
-    //             personalDetails: {},
-    //             profileDetails: {},
-    //             socialMedia: {},
-    //             financialDetails: {},
-    //             bankDetails: {},
-    //         });
-    //     }
-    // }, [isDrawerOpen]);
+    useEffect(() => {
+        if (!isDrawerOpen) {
+            setFormData({
+                personalDetails: {},
+                profileDetails: {},
+                socialMedia: {},
+                financialDetails: {},
+                bankDetails: {},
+            });
+        }
+    }, [isDrawerOpen]);
 
 
 
@@ -1568,40 +1568,48 @@ export default function Writer() {
     //     }
     // };
 
+
+
+
+
+
+
+
+    
     const handleNext = async () => {
         try {
             const values = await form.validateFields();
             const stepData = getStepData(values);
-    
+
             setFormData((prevData) => ({
                 ...prevData,
                 ...stepData,
             }));
-    
+
             let saveSuccess = false;
-    
+
             if (!editInfo) {
                 // ✅ 1st Step: Add New Writer
                 const newWriter = await handleSave(true);
-    
+
                 if (newWriter?.ID) {
                     setEditInfo(newWriter);
                     await handleEdit(newWriter.ID);
                     setCurrentStep(1);  // ✅ Ensure Next Step
                     saveSuccess = true;
-    
+
                     return;
                 }
             } else {
                 saveSuccess = await handleSave(false);
             }
-    
+
             // 🛑 Agar saveSuccess false hai to next step pe mat jao
             if (!saveSuccess) {
                 console.warn("❌ Save failed! Staying on the current step.");
                 return;
             }
-    
+
             // ✅ Step Save aur Next pe move
             setSavedSteps((prev) => new Set([...prev, currentStep]));
             setCurrentStep((prev) => prev + 1);
@@ -1609,7 +1617,7 @@ export default function Writer() {
             console.error("Validation failed:", error);
         }
     };
-    
+
 
     // const handleSave = async (isFirstStep = false) => {
     //     try {
@@ -1693,29 +1701,29 @@ export default function Writer() {
                 ...formData,
                 ...getStepData(values),
             };
-    
+
             setFormData(finalData);
             form.setFieldsValue(finalData);
-    
+
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error("Missing authentication token. Please log in again");
                 return false; // 🛑 Stop execution
             }
-    
+
             let url = "writer/add";
             let method: "POST" | "PUT" = "POST";
-    
+
             if (editInfo?.ID) {
                 if (isFirstStep) {
                     console.warn("❌ First step ke baad direct PUT nahi chalega!");
                     return false;
                 }
-    
+
                 url = `writer/${editInfo.ID}/update`;
                 method = "PUT";
             }
-    
+
             const response = await featuredFetch<ApiResult<any>>({
                 input: url,
                 init: {
@@ -1728,18 +1736,18 @@ export default function Writer() {
                     body: JSON.stringify(finalData),
                 },
             });
-    
+
             console.log("📩 API Response:", response);
-    
+
             if (response?.status === 1) {
                 message.success(response.message);
-    
+
                 if (!editInfo) fetchWriters();
-    
+
                 if (response.payload?.ID) {
                     return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
                 }
-    
+
                 return true; // ✅ API Success
             } else {
                 message.error(response.message || "An error occurred!");
@@ -1747,11 +1755,11 @@ export default function Writer() {
             }
         } catch (error: any) {
             message.error(error || "Something went wrong!");
-    
+
             return false; // 🛑 Ensure function returns false on error
         }
     };
-    
+
 
     const handleEdit = async (writerId: any) => {
 

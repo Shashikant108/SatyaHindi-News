@@ -60,6 +60,7 @@ export default function ViewCategory() {
   };
 
 
+
   const handleClear = () => {
     setQuery("");
     setSearch("");
@@ -296,7 +297,6 @@ export default function ViewCategory() {
         },
       });
 
-      // console.log(response, "pareant")
 
       if (response && response.status === 1 && response.payload) {
         const fetchedParentData = response.payload.map((category: any) => ({
@@ -304,7 +304,7 @@ export default function ViewCategory() {
           parentName: category.name,
         }));
 
-
+        console.log(fetchedParentData, 'lkjhg')
         setParentCategories(fetchedParentData)
       } else {
         console.error("Failed to fetch parentcategories.");
@@ -315,9 +315,6 @@ export default function ViewCategory() {
       setLoading(false);
     }
   };
-
-
-
 
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -343,10 +340,10 @@ export default function ViewCategory() {
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("imageFile", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: "upload/media/local",
+        input: "media/upload",
         init: {
           method: "POST",
           headers: {
@@ -357,8 +354,8 @@ export default function ViewCategory() {
       });
 
       if (response && response.status === 1 && response.payload.length > 0) {
-        setImageUrl(response.payload[0].url); // API response se URL set kar rahe hain
-        console.log(response.payload[0].url, "imageurl");
+        setImageUrl(response.payload[0].imageURL); // API response se URL set kar rahe hain
+        // console.log(response.payload[0].imageURL, "imageurl");
       } else {
         console.error("Image upload failed.");
       }
@@ -420,7 +417,6 @@ export default function ViewCategory() {
   };
 
 
-
   const handleEdit = (category: Category) => {
     setEditingCategory(category);
     setDrawerTitle("Edit Category");
@@ -435,6 +431,8 @@ export default function ViewCategory() {
       imageURL: category.image || null,
       status: 1
     };
+
+
     console.log(updatedFormData, " updatedFormData")
 
     setPreview(category.image || null); // For image preview
@@ -443,6 +441,7 @@ export default function ViewCategory() {
     // Fill Form Fields in Ant Design Form
     form.setFieldsValue(updatedFormData);
   };
+
 
   const handleAddNewCategory = () => {
     setEditingCategory(null);  // Reset editing category
@@ -457,14 +456,6 @@ export default function ViewCategory() {
     try {
       const values = await form.validateFields();
 
-      const token = localStorage.getItem("CMS_TOKEN");
-      if (!token) {
-        notification.error({
-          message: "Authentication failed. Please log in again.",
-          placement: "top",
-        });
-        return;
-      }
 
       let requestData: {
         name: any;
@@ -477,7 +468,7 @@ export default function ViewCategory() {
         name: values.nameEnglish,
         nameLng: values.nameHindi,
         parent: values.parentCategory || null,
-        imageURL: imageUrl || (editingCategory ? editingCategory.image : null), // ✅ FIXED
+        imageURL: imageUrl || (editingCategory ? editingCategory.image : null), 
         description: values.description || "",
       };
 
@@ -501,7 +492,6 @@ export default function ViewCategory() {
           method: methodType,
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
           body: JSON.stringify(requestData),
@@ -509,10 +499,7 @@ export default function ViewCategory() {
       });
 
       if (response?.status === 1) {
-        notification.success({
-          message: response.message || `Category ${editingCategory ? "updated" : "added"} successfully!`,
-          placement: "top",
-        });
+        message.success(response.message || `Category ${editingCategory ? "updated" : "added"} successfully!`,);
 
         if (editingCategory) {
           setData((prevCategories) =>
@@ -528,11 +515,8 @@ export default function ViewCategory() {
         setPreview("");
         setEditingCategory(null);
       } else {
-        notification.error({
-          message: `Failed to ${editingCategory ? "update" : "add"} category`,
-          description: response?.message || "Something went wrong. Please try again.",
-          placement: "top",
-        });
+        message.error(
+          response?.message || `Failed to ${editingCategory ? "update" : "add"} category`,);
       }
     } catch (error: any) {
       error

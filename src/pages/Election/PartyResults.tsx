@@ -94,7 +94,7 @@ export default function PartyResults(partyData: any) {
       } else {
         console.error("No data found or invalid response structure");
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error(error)
 
     } finally {
@@ -321,10 +321,10 @@ export default function PartyResults(partyData: any) {
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("imageFile", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: "upload/media/local",
+        input: "media/upload",
         init: {
           method: "POST",
           headers: {

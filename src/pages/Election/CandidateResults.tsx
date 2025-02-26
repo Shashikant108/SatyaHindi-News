@@ -107,7 +107,7 @@ export default function CandidateResults(candidateData: any) {
 
         setTotalRecords(response.payload.paginationInfo.total); // ✅ Correct total count
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error(error)
 
     } finally {
@@ -127,10 +127,10 @@ export default function CandidateResults(candidateData: any) {
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("imageFile", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: "upload/media/local",
+        input: "media/upload",
         init: {
           method: "POST",
           headers: {

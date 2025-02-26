@@ -11,7 +11,11 @@ import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { RiAlignItemHorizontalCenterLine } from "react-icons/ri";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { MdOutlineDragIndicator } from "react-icons/md";
 interface Category {
+  title:string;
+  url:string;
+
   ID: number;
   EnglishName: string;
   HindiName: string;
@@ -58,11 +62,6 @@ export default function MenuPage() {
       form.resetFields();
     }, 300); // Small delay to prevent UI flicker
   };
-
-
-  useEffect(() => {
-
-  }, [])
 
   const handleSubmit = (values: any) => {
     console.log("Form Submitted:", values);
@@ -377,23 +376,31 @@ export default function MenuPage() {
   }, [isDrawerOpen]);
 
 
-  const handleMenuItemDelete = (id: any) => {
-    setItems(items.filter(item => item.id !== id));
-  };
+
+
+
 
   const [items, setItems] = useState([
-    { id: "1", category: "Exclusive", page: "", target: "Same Window", priority: "1" }
+    { id: "1", type: "Category", value: "", target: "Same Window", priority: "1", selectedValue: "" }
   ]);
 
-  const handleAdd = () => {
+  const handleAdd = (index = items.length - 1) => {
     const newItem = {
       id: (items.length + 1).toString(),
-      category: "Exclusive",
-      page: "",
+      type: "Category",
+      value: "",
       target: "Same Window",
       priority: (items.length + 1).toString(),
+      selectedValue: ""
     };
-    setItems([...items, newItem]);
+    const newItems = [...items];
+    newItems.splice(index + 1, 0, newItem);
+    setItems(newItems);
+  };
+
+  const handleMenuItemDelete = (id: any) => {
+    const updatedItems = items.filter(item => item.id !== id);
+    setItems(updatedItems.length > 0 ? updatedItems : []);
   };
 
   const handleDragEnd = (result: any) => {
@@ -405,6 +412,7 @@ export default function MenuPage() {
       reorderedItems.map((item, index) => ({ ...item, priority: (index + 1).toString() }))
     );
   };
+
 
   const handleMenuItems = (values: any) => {
     setDrawerTitle("Menu Items");
@@ -591,7 +599,7 @@ export default function MenuPage() {
           {/* Drawer */}
           <Drawer
             placement="right"
-            width={drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? "50%" : "75%"}
+            width={drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? "50%" : "83%"}
             onClose={handleDrawerClose}
             open={isDrawerOpen}
             maskClosable={false}
@@ -694,44 +702,92 @@ export default function MenuPage() {
 
                   </div>
 
-                  <p className="text-gray-600 font-semibold text-sm">You can add items a menu by choosing a category or page.
+                  <p className="text-gray-600 font-semibold text-sm mb-5">You can add items a menu by choosing a category or page.
                   </p>
 
 
 
                   <DragDropContext onDragEnd={handleDragEnd}>
                     <Droppable droppableId="droppable">
-                      {(provided: any) => (
+                      {(provided) => (
                         <div {...provided.droppableProps} ref={provided.innerRef}>
                           {items.map((item, index) => (
                             <Draggable key={item.id} draggableId={item.id} index={index}>
-                              {(provided: any) => (
+                              {(provided) => (
                                 <Space
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
-                                  {...provided.dragHandleProps}
-                                  style={{ display: "flex", marginBottom: 8, ...provided.draggableProps.style }}
+                                  className="flex mb-4 items-center"
                                 >
-                                  <Select defaultValue={item.category} style={{ width: 150 }}>
-                                    <Option value="Exclusive">एक्सक्लूसिव (Exclusive)</Option>
-                                    <Option value="General">सामान्य (General)</Option>
+                                  <span {...provided.dragHandleProps} className="cursor-grab text-gray-500">
+                                    <MdOutlineDragIndicator size={20} />
+                                  </span>
+                                  <Select
+                                    defaultValue={item.type}
+                                    placeholder="Link to" 
+
+                                    className="w-40"
+                                    onChange={(value) => {
+                                      const newItems = [...items];
+                                      newItems[index].type = value;
+                                      newItems[index].value = "";
+                                      setItems(newItems);
+                                    }}
+                                  >
+                                    <Option value="Category">Category</Option>
+                                    <Option value="Page">Page</Option>
+                                    <Option value="Link">Link</Option>
                                   </Select>
-                                  <Select placeholder="Choose one" style={{ width: 150 }}>
-                                    <Option value="Page1">Page 1</Option>
-                                    <Option value="Page2">Page 2</Option>
-                                  </Select>
-                                  <Select defaultValue={item.target} style={{ width: 150 }}>
+                                  {item.type === "Link" ? (
+                                    <>
+                                      <Input placeholder="Title" className="w-40" 
+                                      // value={item.title}
+                                        onChange={() => {
+                                          const newItems = [...items];
+                                          // newItems[index].title = e.target.value;
+                                          setItems(newItems);
+                                        }}
+                                      />
+                                      <Input placeholder="URL" className="w-40" 
+                                      // value={item.url}
+                                        onChange={() => {
+                                          const newItems = [...items];
+                                          // newItems[index].url = e.target.value;
+                                          setItems(newItems);
+                                        }}
+                                      />
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Select placeholder="Choose one" className="w-40" value={item.value}
+                                        onChange={(value) => {
+                                          const newItems = [...items];
+                                          newItems[index].value = value;
+                                          newItems[index].selectedValue = value;
+                                          setItems(newItems);
+                                        }}
+                                      >
+                                        <Option value="Page1">Page 1</Option>
+                                        <Option value="Page2">Page 2</Option>
+                                      </Select>
+                                      <Input className="w-40" value={item.selectedValue} />
+                                    </>
+                                  )}
+                                  <Select defaultValue={item.target}  className="w-40">
                                     <Option value="Same Window">Same Window</Option>
                                     <Option value="New Window">New Window</Option>
                                   </Select>
-                                  <Input value={item.priority} style={{ width: 60 }} disabled />
-                                  <button className="btn2" onClick={() => handleMenuItemDelete(item.id)} >
-                                    <DeleteOutlined />
-                                  </button>
-                                  {/* <Button type="dashed" onClick={handleAdd} icon={<PlusOutlined />} block>
-                                    Add
-                                  </Button> */}
-
+                                  <Input value={item.priority} className="w-12" disabled />
+                                  <div className="flex gap-3 ml-5">
+                                    <button className="bg-red-500 hover:bg-red-600 text-white py-1 px-2 rounded-md"
+                                      onClick={() => handleAdd(index)}>
+                                      <PlusOutlined />
+                                    </button>
+                                    <button className="border border-dashed border-red-500 text-red-500 hover:text-red-600 hover:border-red-600 py-1 px-2 rounded-md"
+                                      onClick={() => handleMenuItemDelete(item.id)}>
+                                      <DeleteOutlined />
+                                    </button>
+                                  </div>
                                 </Space>
                               )}
                             </Draggable>
@@ -741,23 +797,30 @@ export default function MenuPage() {
                       )}
                     </Droppable>
                   </DragDropContext>
-                  <Button type="dashed" onClick={handleAdd} icon={<PlusOutlined />} block>
-                    Add
-                  </Button>
+                  {items.length === 0 && (
+                    <Button type="dashed" onClick={() => handleAdd()} icon={<PlusOutlined />} block>
+                      Add New Item
+                    </Button>
+                  )}
+
 
                 </Form>
+
+
+
               }
             </div>
 
 
 
-          </Drawer>
-        </div>
+          </Drawer >
+        </div >
       ) : (
         <div className="h-full flex justify-center items-center">
           <Permissiondenied />
         </div>
-      )}
+      )
+      }
     </>
   );
 }

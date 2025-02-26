@@ -1,25 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  Table,
-  Button,
-  Input,
-  Space,
-  DatePicker,
-  Select,
-  Dropdown,
-  Menu,
-  message,
-  Spin,
-  Popconfirm,
-} from "antd";
-import {
-  SearchOutlined,
-  PlusOutlined,
-  EllipsisOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, } from "antd";
+import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 // import { SiNginxproxymanager } from "react-icons/si";
@@ -44,6 +25,7 @@ interface Article {
   storyType: string
   publishedDate: string
   draftedDate: string
+  scheduleDate: string
 
 }
 
@@ -52,12 +34,17 @@ export default function ArticlesAndNews() {
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
+  const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
+  const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
 
   const [data, setData] = useState<Article[]>([]);
 
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+  const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
 
@@ -73,12 +60,12 @@ export default function ArticlesAndNews() {
   };
 
 
-
-
   useEffect(() => {
     fetchArticles();
-    fetchCategory()
-  }, [page, pageSize, search]);
+    fetchCategoryDropdown()
+    fetchWriterDropdown()
+    fetchStatusDropdown()
+  }, [page, pageSize, search, author, category, statusList]);
 
   const fetchArticles = async () => {
     try {
@@ -89,7 +76,12 @@ export default function ArticlesAndNews() {
         page,
         recPerPage: pageSize,
         q: search,
-        // orderBy: "asc",
+        // orderBy,
+        author,
+        status: statusList,
+        categoryId: category
+        // startDate,
+        // endDate
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -104,7 +96,6 @@ export default function ArticlesAndNews() {
         },
       });
 
-      console.log(response, "articlefetch")
 
       if (response && response.status === 1 && response.payload) {
         const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
@@ -120,24 +111,18 @@ export default function ArticlesAndNews() {
           status: Article.status,
           publishedDate: Article.timestamps.publishedOn,
           draftedDate: Article.timestamps.updatedOn === 0 || null ? Article.timestamps.createdOn : Article.timestamps.updatedOn,
+          scheduleDate: Article.timestamps.publishedOn
 
 
         }));
-
-        console.log(fetchedData, "datafetch")
-
-
-        // console.log(fetchedData, "sbhuydhnx")
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
-        // message.success(response.message)
 
       } else {
         message.error(response?.message)
       }
     } catch (error: any) {
       message.error(error)
-      // console.error("Error fetching categories:", error);
     } finally {
       setLoading(false);
     }
@@ -173,8 +158,7 @@ export default function ArticlesAndNews() {
     fetchArticles();
   }
 
-
-  const fetchCategory = async () => {
+  const fetchCategoryDropdown = async () => {
     try {
       setLoading(true);
       const response = await featuredFetch<ApiResult<any>>({
@@ -210,9 +194,87 @@ export default function ArticlesAndNews() {
     }
   };
 
+  const fetchWriterDropdown = async () => {
+    try {
+      setLoading(true);
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `writer/list/basic`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedwriterData = response.payload.map((writer: any) => ({
+          ID: writer.ID,
+          name: writer.firstName + " " + writer.lastName,
+          nameLng: writer.firstNameLng + " " + writer.lastNameLng ? writer.firstNameLng + " " + writer.lastNameLng : writer.firstName + " " + writer.lastName
+        }));
+
+
+        setWriters(fetchedwriterData)
+      } else {
+        console.error("Failed to fetch parentcategories.");
+      }
+    } catch (error) {
+      console.error("Error fetching parentcategories:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchStatusDropdown = async () => {
+    try {
+      setLoading(true);
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/list/status`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log(response, "status")
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedStatusData = response.payload.map((status: any) => ({
+          value: status.value,
+          label: status.label,
+        }));
+
+        console.log(fetchedStatusData)
+
+        setStatus(fetchedStatusData)
+      } else {
+        console.error("Failed to fetch parentcategories.");
+      }
+    } catch (error) {
+      console.error("Error fetching parentcategories:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+
+
   // const handleEdit = (title: string) => {
   //   alert(`Editing: ${title}`);
   // };
+
+
+
+
 
   const columns: ColumnsType<Article> = [
     {
@@ -262,9 +324,19 @@ export default function ArticlesAndNews() {
       render: (_, record) => {
         // ✅ Status ke basis par color aur date ka selection
         const isPublished = record.status === "Published";
-        const bgColor = isPublished ? "bg-green-100 text-green-700 border-green-300" : "bg-orange-100 text-orange-700 border-orange-300";
-        const displayDate = isPublished ? record.publishedDate : record.draftedDate;
+        const isScheduled = record.status === "Scheduled";
 
+        const bgColor = isPublished
+          ? "bg-green-100 text-green-700 border-green-300"
+          : isScheduled
+            ? "bg-yellow-100 text-yellow-700 border-yellow-300"
+            : "bg-orange-100 text-orange-700 border-orange-300";
+
+        const displayDate = isPublished
+          ? record.publishedDate
+          : isScheduled
+            ? record.scheduleDate
+            : record.draftedDate;
         return (
           <span className={`p-2  text-xs text-center   border rounded flex flex-col justify-start font-semibold ${bgColor}`}>
             {record.status}
@@ -333,9 +405,6 @@ export default function ArticlesAndNews() {
     },
   ];
 
-  // const categories = ["Health", "Politics"];
-  const authors = ["Somdatt Sharma", "Yusuf Kirmani"];
-  const statuses = ["Published", "Draft"];
 
   return (
 
@@ -347,13 +416,6 @@ export default function ArticlesAndNews() {
           <div className="bg-white p-5 rounded-md shadow-md">
             {/* Search and Add Button */}
             <div className="flex justify-between items-center mb-4">
-              {/* <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md   "
-            prefix={<SearchOutlined />}
-            onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
-            allowClear
-          /> */}
 
               <Input
                 placeholder="Search here"
@@ -380,57 +442,65 @@ export default function ArticlesAndNews() {
             {/* Filters */}
             <div className="flex justify-between items-center mb-4">
               <Space>
-                {/* <Select
-                  placeholder="All Categories"
-                  style={{ width: 200 }}
-                  allowClear
-                  className=""
-                >
-                  {categories.map((category) => (
-                    <Select.Option key={category} value={category.toLowerCase()}>
-                      {category}
-                    </Select.Option>
-                  ))}
-                </Select> */}
-
-
-
 
                 <Select
                   placeholder="All Categories"
-                  style={{ width: 200 }}
                   allowClear
-                  className=""
-
+                  className="w-48"
+                  onChange={(newCategory) => {
+                    setCategory(newCategory || null, { shallow: true });
+                  }}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input: string, option: any) =>
+                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                  }
                 >
                   {categories.map((category) => (
                     <Select.Option key={category.ID} value={category.ID}>
-                      {category.nameLng}
-                      {/* ({category.name}) */}
+                      {category.name}
+                      {/* {category.nameLng} */}
                     </Select.Option>
                   ))}
                 </Select>
 
-
                 <Select
                   placeholder="Choose Author"
-                  style={{ width: 200 }}
                   allowClear
+                  className="w-48"
+                  onChange={(newAuthor) => {
+                    setAuthor(newAuthor || null, { shallow: true });
+                  }}
+
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input: string, option: any) =>
+                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                  }
                 >
-                  {authors.map((author) => (
-                    <Select.Option key={author} value={author.toLowerCase()}>
-                      {author}
+                  {writers.map((writer) => (
+                    <Select.Option key={writer.ID} value={writer.ID}>
+                      {writer.name}
+                      {/* {writer.nameLng} */}
                     </Select.Option>
                   ))}
                 </Select>
                 <Select
                   placeholder="All Status"
-                  style={{ width: 200 }}
+                  className="w-48"
                   allowClear
+                  onChange={(newStatus) => {
+                    setStatusList(newStatus || null, { shallow: true });
+                  }}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input: string, option: any) =>
+                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                  }
                 >
-                  {statuses.map((status) => (
-                    <Select.Option key={status} value={status.toLowerCase()}>
-                      {status}
+                  {status.map((status) => (
+                    <Select.Option key={status.value} value={status.value}>
+                      {status.label}
                     </Select.Option>
                   ))}
                 </Select>
@@ -440,19 +510,6 @@ export default function ArticlesAndNews() {
               </Space>
             </div>
 
-            {/* Table */}
-            {/* <Table
-          className="border rounded-md"
-          columns={columns}
-          dataSource={data.filter((item) =>
-            item.title.toLowerCase().includes(searchTerm)
-          )}
-          pagination={{ pageSize: 1 }}
-          scroll={{ x: true }} // Enables horizontal scrolling if content overflows
-        /> */}
-
-
-
             <Table
               className="border rounded-md"
               columns={columns}
@@ -461,28 +518,22 @@ export default function ArticlesAndNews() {
                 spinning: loading,
                 indicator: <Spin indicator={redLoaderIcon} />,
               }}
-
-              rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
-
-
+              rowKey="ID"
               pagination={{
                 current: page,
                 pageSize: pageSize,
                 total: totalRecords,
                 showSizeChanger: true,
                 pageSizeOptions: ["10", "20", "50", "100"],
-                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
 
                 onChange: (newPage, newSize) => {
-                  setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
+                  setData([]);
                   setPage(newPage);
                   setPageSize(newSize);
-
                 },
               }}
               rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-
               bordered={false}
             />
           </div>

@@ -77,10 +77,10 @@ export default function EditPost() {
   const uploadImage = async (file: File) => {
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("imageFile", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: "upload/media/local",
+        input: "media/upload",
         init: {
           method: "POST",
           headers: {

@@ -62,7 +62,6 @@
 //     };
 
 
-
 //     const handleClear = () => {
 //         setQuery("");
 //         setSearch("");
@@ -84,8 +83,6 @@
 
 
 
-
-
 //     const steps = [
 //         { title: "Basic Info", icon: <UserOutlined /> },
 //         { title: "Social Handle", icon: <ShareAltOutlined /> },
@@ -99,9 +96,8 @@
 //         profileDetails: {},
 //         socialMedia: {},
 //         financialDetails: {},
+//         bankDetails: {}
 //     });
-
-
 
 //     useEffect(() => {
 //         fetchWriters();
@@ -164,16 +160,45 @@
 //     };
 
 
+
+
+//     useEffect(() => {
+//         if (!isDrawerOpen) {
+//             form.resetFields();
+//             setPreview("");
+//             setImageUrl("");
+//             setCurrentStep(0);
+//             setSavedSteps(new Set());
+
+//             setFormData({
+//                 personalDetails: {
+//                     firstName: "",
+//                     lastName: "",
+//                     firstNameLng: "",
+//                     lastNameLng: "",
+//                     email: "",
+//                     picture: "",
+//                 },
+//                 profileDetails: { about: "" },
+//                 socialMedia: { twitter: "", facebook: "", linkedin: "" },
+//                 financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
+//                 bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
+//             });
+
+//             setEditInfo(null);
+//         }
+//     }, [isDrawerOpen]);
+
+
 //     const handleDrawerClose = () => {
 //         setIsDrawerOpen(false);
 //         setEditInfo(null);
 //         form.resetFields();
-//         setPreview("")
-//         setImageUrl("")
+//         setPreview("");
+//         setImageUrl("");
 //         setCurrentStep(0);
 //         setSavedSteps(new Set());
 //     };
-
 
 
 
@@ -266,7 +291,7 @@
 //         ...(currentStep === 2 && {
 //             financialDetails: {
 //                 ...formData.financialDetails, // Keep existing financial data intact
-//                 unit: typeof values.unit === "number" ? values.unit : Number(values.unit) || editInfo?.financialDetails?.unit || null,
+//                 unit: typeof values.unit === "number" ? values.unit : Number(values.unit) || editInfo?.financialDetails?.unit || 0,
 //                 amount: values.amount || editInfo?.financialDetails?.amount || 0,
 //                 PAN: values.pan || editInfo?.financialDetails?.PAN || null,
 //                 tds: values.tds || editInfo?.financialDetails?.tds || 0,
@@ -282,7 +307,6 @@
 //             },
 //         }),
 //     });
-
 
 
 //     const PinnedToggleStatus = async (writerId: number, currentStatus: number) => {
@@ -310,7 +334,7 @@
 //             });
 
 //             if (response?.status === 1) {
-//                 message.success('Writer status updated successfully.');
+//                 message.success(response.message);
 //             } else {
 //                 message.error(response?.payload?.message || 'Failed to update writer status.');
 //                 // Revert local state on failure
@@ -321,7 +345,6 @@
 //                 );
 //             }
 //         } catch (error) {
-//             console.error('Error updating writer status:', error);
 //             message.error('Failed to update writer status.');
 
 //             // Revert local state on error
@@ -336,118 +359,181 @@
 
 
 
-
-//     const handleSave = async () => {
-//         try {
-//             // Validate the form values before saving
-//             const values = await form.validateFields();
-
-//             const finalData = {
-//                 ...formData,
-//                 ...getStepData(values),
-//             };
-
-
-//             // Log the final data being sent to the server for better debugging
-//             // console.log("✅ Final Data to Save:", finalData);
-
-//             // Update state to prevent form reset on save
-//             setFormData(finalData);
-//             form.setFieldsValue(finalData); // Prevent form reset
-
-//             // Get the authentication token
-//             const token = localStorage.getItem("CMS_TOKEN");
-//             if (!token) {
-//                 message.error("Missing authentication token. Please log in again");
-//                 return;
-//             }
-
-//             let url = "";
-//             let method: "POST" | "PUT" = "POST"; // Default to POST for adding new writer
-
-//             // Check if we're editing an existing writer
-//             if (editInfo && editInfo.ID) {
-//                 url = `writer/${editInfo.ID}/update`; // Set the correct URL for PUT request
-//                 method = "PUT"; // Use PUT for updating the existing writer
-//                 console.log("Attempting to edit writer with ID:", editInfo.ID);
-//             } else {
-//                 url = "writer/add"; // Use POST for adding new writer
-//                 console.log("Adding new writer.");
-//             }
-
-
-//             // Send the request to save the writer
-//             const response = await featuredFetch<ApiResult<any>>({
-//                 input: url,
-//                 init: {
-//                     method,
-//                     headers: {
-//                         "Content-Type": "application/json",
-//                         Authorization: `Bearer ${token}`, // Add token for authentication
-//                         source: "web-admin", // Custom header for web-admin
-//                     },
-//                     body: JSON.stringify(finalData), // Sending data as JSON
-//                 },
-//             });
-
-//             // Handle the response from the API
-//             if (response && response.status === 1) {
-//                 // If the response is successful, refresh the writers list and close the form
-//                 message.success(response.message);
-//                 console.log(response, "writr id")
-
-//                 // if (method === "POST") {
-//                 //     handleEdit( response.payload )
-//                 // }
-
-//                 fetchWriters(); // Refresh the list after saving
-//                 setPreview("")
-
-//                 // handleDrawerClose(); // Close the form on success
-//                 setEditInfo(null); // Clear edit info after saving
-//             } else {
-//                 // Log the error response for debugging
-//                 message.error(response?.message || "Unknown error.");
-//             }
-
-//         }
-//         catch (error: any) {
-//             error
-//                 .map((e: string) => e.trim())
-//                 .forEach((err: string) => {
-//                     message.open({
-//                         type: "error",
-//                         content: err,
-//                         duration: 5, // Increase duration to 5 seconds                 
-//                     });
-//                 });
-
-//         }
-
-//     };
-
-
 //     const handleNext = async () => {
 
 //         try {
 //             const values = await form.validateFields();
+//             const stepData = getStepData(values);
+
 //             setFormData((prevData) => ({
 //                 ...prevData,
-//                 ...getStepData(values),
+//                 ...stepData,
 //             }));
 
-//             await handleSave();
+//             if (!editInfo) {
+//                 // ✅ 1st Step: Add New Writer
+//                 const newWriter = await handleSave(true);
 
+//                 if (newWriter?.ID) {
+//                     console.log("✅ Writer Added with ID:", newWriter.ID);
+//                     setEditInfo(newWriter); // ✅ Edit Mode Activate
+//                     await handleEdit(newWriter.ID); // ✅ Details API Call
+//                     setCurrentStep(1);  // ✅ Ensure Next Step is Step 2
+//                     return;
+//                 }
+//             } else {
+//                 // ✅ 2nd Step se sirf Update ho
+//                 await handleSave(false);
+//             }
 
-//             // Step ko save kar do taaki future me access ho sake
+//             // ✅ Step Save aur Next pe move
+
 //             setSavedSteps((prev) => new Set([...prev, currentStep]));
-
 //             setCurrentStep((prev) => prev + 1);
 //         } catch (error) {
 //             console.error("Validation failed:", error);
 //         }
 //     };
 
+
+
+//     const handleSave = async (isFirstStep = false) => {
+//         try {
+
+//             console.log("🚀 Saving Data...");
+//             const values = await form.validateFields();
+//             const finalData = {
+//                 ...formData,
+//                 ...getStepData(values),
+//             };
+
+//             // console.log("✅ Final Data Before Save:", finalData);
+
+//             setFormData(finalData);
+//             form.setFieldsValue(finalData);
+
+//             const token = localStorage.getItem("CMS_TOKEN");
+//             if (!token) {
+//                 message.error("Missing authentication token. Please log in again");
+//                 return;
+//             }
+
+//             let url = "writer/add";
+//             let method: "POST" | "PUT" = "POST";
+
+//             if (editInfo?.ID) {
+//                 console.log(editInfo, isFirstStep)
+//                 if (isFirstStep) {
+//                     console.warn("❌ First step ke baad direct PUT nahi chalega!");
+//                     return;
+//                 }
+
+//                 url = `writer/${editInfo.ID}/update`;
+//                 method = "PUT";
+//             }
+
+//             // console.log(`🔗 Sending ${method} request to:`, url);
+
+//             const response = await featuredFetch<ApiResult<any>>({
+//                 input: url,
+//                 init: {
+//                     method,
+//                     headers: {
+//                         "Content-Type": "application/json",
+//                         Authorization: `Bearer ${token}`,
+//                         source: "web-admin",
+//                     },
+//                     body: JSON.stringify(finalData),
+//                 },
+//             });
+
+//             console.log("📩 API Response:", response);
+
+//             if (response?.status === 1) {
+//                 message.success(response.message);
+
+//                 if (!editInfo) fetchWriters();
+
+//                 if (response.payload?.ID) {
+//                     console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
+//                     return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
+//                 }
+
+
+//                 return true
+//             }
+//         } catch (error: any) {
+
+//             message.error(error);
+//         }
+
+//     };
+
+
+//     const handleEdit = async (writerId: any) => {
+
+//         try {
+//             const token = localStorage.getItem("CMS_TOKEN");
+
+//             const response = await featuredFetch<ApiResult<any>>({
+//                 input: `writer/${writerId}/details`,  // ✅ Nayi ID se details fetch karna
+//                 init: {
+//                     method: "GET",
+//                     headers: {
+//                         "Content-Type": "application/json",
+//                         Authorization: `Bearer ${token}`,
+//                         source: "web-admin",
+//                     },
+//                 },
+//             });
+
+//             if (response?.status === 1) {
+//                 setEditInfo(response.payload);
+//                 setCurrentStep(1); // ✅ 1st step ke baad 2nd step pe move
+
+//                 form.setFieldsValue({
+//                     firstName: response.payload.personalDetails.firstName,
+//                     lastName: response.payload.personalDetails.lastName,
+//                     firstNameLng: response.payload.personalDetails.firstNameLng,
+//                     lastNameLng: response.payload.personalDetails.lastNameLng,
+//                     email: response.payload.personalDetails.email,
+//                     picture: response.payload.personalDetails.picture,
+//                     description: response.payload.profileDetails.about,
+//                     status: response.payload.profileDetails.status,
+//                     twitter: response.payload.socialMedia.twitter,
+//                     facebook: response.payload.socialMedia.facebook,
+//                     linkedin: response.payload.socialMedia.linkedin,
+//                     unit: response.payload.financialDetails.unit,
+//                     amount: response.payload.financialDetails.amount,
+//                     pan: response.payload.financialDetails.PAN,
+//                     tds: response.payload.financialDetails.TDS,
+//                     ifsc: response.payload.bankDetails.IFSC,
+//                     bankName: response.payload.bankDetails.bankName,
+//                     branchName: response.payload.bankDetails.branchName,
+//                     accountNumber: response.payload.bankDetails.accountNumber,
+//                     beneficiaryName: response.payload.bankDetails.beneficiary,
+//                 });
+
+//                 setPreview(response.payload.personalDetails.picture);
+//                 setIsDrawerOpen(true);
+
+//                 // ✅ Unlock all steps
+//                 const totalSteps = 5;
+//                 const allSteps = new Set([...Array(totalSteps).keys()]);
+//                 setSavedSteps(allSteps);
+//                 setCurrentStep(0)
+
+//             } else {
+//                 message.error(response?.message || "Failed to fetch writer data.");
+//             }
+//         } catch (error: any) {
+//             error
+//                 ?.split(",")
+//                 .map((e: string) => e.trim())
+//                 .forEach((err: string) => message.error(err));
+//             console.error('Error:', error);
+//         }
+//     };
 
 
 //     const handleStepChange = async (step: any) => {
@@ -474,9 +560,12 @@
 //             }
 //         } catch (error) {
 //             console.error("Validation failed:", error);
-//             message.error("Please complete the information before moving forward.");
+//             message.error("Please complete the information before moving .");
 //         }
 //     };
+
+
+
 
 //     const handleDelete = async (writerId: any) => {
 //         // Delete writer using the writerId
@@ -517,74 +606,6 @@
 
 
 
-
-//     const handleEdit = async (writerId: any) => {
-//         // console.log("✅ Editing writer with ID:", writerId);
-//         try {
-//             const token = localStorage.getItem("CMS_TOKEN");
-
-//             const response = await featuredFetch<ApiResult<any>>({
-//                 input: `writer/${writerId.ID}/details`,
-//                 init: {
-//                     method: "GET",
-//                     headers: {
-//                         "Content-Type": "application/json",
-//                         Authorization: `Bearer ${token}`,
-//                         source: "web-admin",
-//                     },
-//                 },
-//             });
-
-
-//             if (response && response.status === 1) {
-//                 console.log("✅ Fetched Writer Data:", response.payload);
-//                 setEditInfo(response.payload);
-//                 setCurrentStep(0); // Start from first step
-//                 setImageUrl(response.payload.personalDetails.picture);
-
-//                 form.setFieldsValue({
-//                     firstName: response.payload.personalDetails.firstName,
-//                     lastName: response.payload.personalDetails.lastName,
-//                     firstNameLng: response.payload.personalDetails.firstNameLng,
-//                     lastNameLng: response.payload.personalDetails.lastNameLng,
-//                     email: response.payload.personalDetails.email,
-//                     picture: response.payload.personalDetails.picture,
-//                     description: response.payload.profileDetails.about,
-//                     status: response.payload.profileDetails.status,
-//                     twitter: response.payload.socialMedia.twitter,
-//                     facebook: response.payload.socialMedia.facebook,
-//                     linkedin: response.payload.socialMedia.linkedin,
-//                     unit: response.payload.financialDetails.unit,
-//                     amount: response.payload.financialDetails.amount,
-//                     pan: response.payload.financialDetails.PAN,
-//                     tds: response.payload.financialDetails.TDS,
-//                     ifsc: response.payload.bankDetails.IFSC,
-//                     bankName: response.payload.bankDetails.bankName,
-//                     branchName: response.payload.bankDetails.branchName,
-//                     accountNumber: response.payload.bankDetails.accountNumber,
-//                     beneficiaryName: response.payload.bankDetails.beneficiary,
-//                 });
-
-//                 setPreview(response.payload.personalDetails.picture);
-//                 setIsDrawerOpen(true);
-
-//                 // ✅ Unlock all steps
-//                 const totalSteps = 5; // Yahan apne total steps ka number daaliye
-//                 const allSteps = new Set([...Array(totalSteps).keys()]);
-//                 setSavedSteps(allSteps);
-
-//             } else {
-//                 message.error("Failed to fetch writer data.");
-//             }
-//         } catch (error: any) {
-//             error
-//                 ?.split(",")
-//                 .map((e: string) => e.trim())
-//                 .forEach((err: string) => message.error(err));
-//             console.error('Error:', error);
-//         }
-//     };
-
 //     const handleAddNew = () => {
 //         setEditInfo(null); // Reset the editing writer to null (creating a new one)
 //         setPreview("");
@@ -593,6 +614,40 @@
 //         setCurrentStep(0); // Reset step to start from first step
 //     };
 
+
+//     const validateHindi = (_: any, value: any) => {
+//         const hindiRegex = /^[\u0900-\u097F\s.]+$/;
+//         if (!value) {
+//             return Promise.reject("fields are required");
+//         }
+//         if (!hindiRegex.test(value)) {
+//             return Promise.reject("Please enter valid Hindi characters");
+
+//         }
+//         return Promise.resolve();
+//     };
+
+//     const validateEnglish = (_: any, value: any) => {
+//         const englishRegex = /^[A-Za-z\s.]+$/;
+//         if (!value) {
+//             return Promise.reject("fields are required");
+//         }
+//         if (!englishRegex.test(value)) {
+//             return Promise.reject("Please enter only English letters");
+//         }
+//         return Promise.resolve();
+//     };
+
+//     const validateEmail = (_: any, value: any) => {
+//         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+//         if (!value) {
+//             return Promise.reject("This field is required");
+//         }
+//         if (!emailRegex.test(value)) {
+//             return Promise.reject("Please enter a valid email address");
+//         }
+//         return Promise.resolve();
+//     };
 
 
 
@@ -675,7 +730,18 @@
 //                     <Menu>
 
 //                         {canEdit && (
-//                             <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+//                             // <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record.ID)}>
+//                             //     Edit
+//                             // </Menu.Item>
+
+//                             <Menu.Item
+//                                 key="edit"
+//                                 icon={<EditOutlined />}
+//                                 onClick={() => {
+
+//                                     handleEdit(record.ID);
+//                                 }}
+//                             >
 //                                 Edit
 //                             </Menu.Item>
 //                         )}
@@ -798,10 +864,12 @@
 //                                                         label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500 ">*</span> Name (In Hindi) </span>}
 //                                                     >
 //                                                         <div className="flex gap-4">
-//                                                             <Form.Item name="firstNameLng" rules={[{ required: true, message: "Please enter first name in Hindi" }]} noStyle>
+//                                                             <Form.Item name="firstNameLng" rules={[{ validator: validateHindi }]}
+//                                                             >
 //                                                                 <Input placeholder="First name" />
 //                                                             </Form.Item>
-//                                                             <Form.Item name="lastNameLng" rules={[{ required: true, message: "Please enter last name in Hindi" }]} noStyle>
+//                                                             <Form.Item name="lastNameLng" rules={[{ validator: validateHindi }]}
+//                                                             >
 //                                                                 <Input placeholder="Last name" />
 //                                                             </Form.Item>
 //                                                         </div>
@@ -814,10 +882,10 @@
 //                                                         label={<span className="text-sm font-medium text-gray-600"><span className="text-red-500">*</span> Name (In English) </span>}
 //                                                     >
 //                                                         <div className="flex gap-4">
-//                                                             <Form.Item name="firstName" rules={[{ required: true, message: "Please enter first name in English" }]} noStyle>
+//                                                             <Form.Item name="firstName" rules={[{ validator: validateEnglish }]} >
 //                                                                 <Input placeholder="First name" />
 //                                                             </Form.Item>
-//                                                             <Form.Item name="lastName" rules={[{ required: true, message: "Please enter last name in English" }]} noStyle>
+//                                                             <Form.Item name="lastName" rules={[{ validator: validateEnglish }]} >
 //                                                                 <Input placeholder="Last name" />
 //                                                             </Form.Item>
 //                                                         </div>
@@ -829,7 +897,8 @@
 //                                             <div className="flex gap-6 ">
 //                                                 <div className=" w-1/2">
 
-//                                                     <Form.Item label="Email Address" name="email" rules={[{ required: true, message: "Please enter the field" }]}>
+//                                                     <Form.Item label="Email Address" name="email" required
+//                                                         rules={[{ validator: validateEmail }]}>
 //                                                         <Input placeholder="Enter here" />
 //                                                     </Form.Item>
 //                                                     {/* <Form.Item label="Status" name="status" valuePropName="checked">
@@ -912,18 +981,63 @@
 
 //                                     {currentStep === 2 && (
 //                                         <div className="grid grid-cols-2 gap-4">
-//                                             <Form.Item label="Amount" name="amount" >
+//                                             {/* <Form.Item label="Amount" name="amount" rules={[
+//                                                 {
+//                                                     pattern: /^[0-9]{0,18}$/,
+//                                                     message: "Enter only in  number ",
+//                                                 },
+//                                             ]}  >
 //                                                 <Input placeholder="Enter Amount" />
+//                                             </Form.Item> */}
+//                                             <Form.Item
+//                                                 label="Amount"
+//                                                 name="amount"
+//                                                 rules={[
+//                                                     {
+//                                                         pattern: /^[0-9]{1,5}$/, // ✅ Sirf 1-5 digits allow
+//                                                         message: "Enter amount in digits (max 5 digits)",
+//                                                     },
+//                                                 ]}
+//                                             >
+//                                                 <Input
+//                                                     placeholder="Enter Amount"
+//                                                     maxLength={5} // ✅ Max 5 characters allow karega
+//                                                     onChange={(e) => {
+//                                                         const value = e.target.value.replace(/[^0-9]/g, ""); // ✅ Sirf numbers allow
+//                                                         if (value.length <= 5) {
+//                                                             e.target.value = value; // ✅ 5 se zyada hone pe ignore karega
+//                                                         }
+//                                                     }}
+//                                                 />
 //                                             </Form.Item>
+
+
 //                                             <Form.Item label="Unit" name="unit" >
 //                                                 <Select>
 //                                                     <Select.Option value={0}>0</Select.Option>
 //                                                     <Select.Option value={1}>1</Select.Option>
 //                                                 </Select>
 //                                             </Form.Item>
-//                                             <Form.Item label="PAN" name="pan" >
+
+//                                             {/* <Form.Item label="PAN" name="pan" >
 //                                                 <Input placeholder="Enter PAN" />
 //                                             </Form.Item>
+//                                              */}
+
+//                                             <Form.Item
+//                                                 label="PAN"
+//                                                 name="pan"
+//                                                 rules={[
+//                                                     { message: "Please enter PAN" },
+//                                                     {
+//                                                         pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
+//                                                         message: "Enter a valid PAN (e.g., ABCDE1234F)",
+//                                                     },
+//                                                 ]}
+//                                             >
+//                                                 <Input placeholder="Enter PAN" maxLength={10} />
+//                                             </Form.Item>
+
 //                                             <Form.Item label="TDS (%)" name="tds" >
 //                                                 <Input placeholder="Enter TDS Percentage" />
 //                                             </Form.Item>
@@ -932,26 +1046,51 @@
 
 //                                     {currentStep === 3 && (
 //                                         <div className="grid grid-cols-3 gap-4">
-//                                             <Form.Item label="Branch Name" name="branchName" >
+//                                             <Form.Item label="Branch Name" name="branchName" rules={[
+//                                                 {
+//                                                     pattern: /^[A-Za-z\s.]+$/,
+//                                                     message: "Only alphabets  are allowed",
+//                                                 },
+//                                             ]} >
 //                                                 <Input placeholder="Enter Branch Name" />
 //                                             </Form.Item>
-//                                             <Form.Item label="Bank Name" name="bankName" >
+//                                             <Form.Item label="Bank Name" name="bankName" rules={[
+//                                                 {
+//                                                     pattern: /^[A-Za-z\s.]+$/,
+//                                                     message: "Only alphabets  are allowed",
+//                                                 },
+//                                             ]} >
 //                                                 <Input placeholder="Enter Bank Name" />
 //                                             </Form.Item>
-//                                             <Form.Item label="Bank Account Number" name="accountNumber" >
+//                                             <Form.Item label="Bank Account Number" name="accountNumber" rules={[
+//                                                 {
+//                                                     pattern: /^[0-9]{6,18}$/,
+//                                                     message: "Enter a valid account number (9-18 digits)",
+//                                                 },
+//                                             ]} >
 //                                                 <Input placeholder="Enter Bank Account Number" />
 //                                             </Form.Item>
-//                                             <Form.Item label="IFSC Code" name="ifsc" >
+//                                             <Form.Item label="IFSC Code" name="ifsc" rules={[
+//                                                 {
+//                                                     pattern: /^[A-Z]{4}0[A-Z0-9]{6}$/,
+//                                                     message: "Enter a valid IFSC code (e.g., SBIN0001234)",
+//                                                 },
+//                                             ]} >
 //                                                 <Input placeholder="Enter IFSC Code" />
 //                                             </Form.Item>
-//                                             <Form.Item label="Beneficiary Name" name="beneficiaryName" >
+
+//                                             <Form.Item label="Beneficiary Name" name="beneficiaryName" rules={[
+//                                                 {
+//                                                     pattern: /^[A-Za-z\s.]+$/,
+//                                                     message: "Only alphabets  are allowed",
+//                                                 },
+//                                             ]} >
 //                                                 <Input placeholder="Enter Beneficiary Name" />
 //                                             </Form.Item>
 //                                         </div>
 //                                     )}
 
 //                                     <div className="flex gap-5 mt-4">
-//                                         {/* Previous Button (Hamesha Allowed) */}
 //                                         {currentStep > 0 && (
 //                                             <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
 //                                                 Previous
@@ -959,14 +1098,26 @@
 //                                         )}
 
 //                                         {currentStep < steps.length - 1 ? (
-//                                             <button className="btn" type="button" onClick={handleNext}>
+//                                             <button className="btn" type="button" onClick={handleNext}
+//                                             >
 //                                                 Save & Next
 //                                             </button>
 
 //                                         ) : (
-//                                             <button className="btn" type="button" onClick={handleSave}>
+//                                             <button className="btn" type="button"
+
+
+//                                                 onClick={async () => {
+
+//                                                     const result = await handleSave(false);
+//                                                     if (result) {
+//                                                         setIsDrawerOpen(false);
+//                                                     }
+//                                                 }}
+//                                             >
 //                                                 Save
 //                                             </button>
+
 //                                         )}
 //                                     </div>
 
@@ -987,7 +1138,6 @@
 
 //     );
 // }
-
 
 
 
@@ -1144,61 +1294,15 @@ export default function Writer() {
             } else {
                 message.error(response?.message)
             }
-        } catch (error) {
-
-            console.error("Error fetching writers:", error);
+        } catch (error: any) {
+            message.error(error)
         } finally {
             setLoading(false);
         }
     };
 
 
-    // const handleDrawerClose = () => {
 
-    //     setIsDrawerOpen(false);
-    //     setEditInfo(null);
-    //     form.resetFields();
-    //     setFormData({
-    //         personalDetails: {},
-    //         profileDetails: {},
-    //         socialMedia: {},
-    //         financialDetails: {},
-    //     })
-
-    //     console.log(formData, "hvbjnm")
-    //     setPreview("")
-    //     setImageUrl("")
-    //     setCurrentStep(0);
-    //     setSavedSteps(new Set());
-    // };
-
-
-    useEffect(() => {
-        if (!isDrawerOpen) {
-            form.resetFields();
-            setPreview("");
-            setImageUrl("");
-            setCurrentStep(0);
-            setSavedSteps(new Set());
-     
-            setFormData({
-                personalDetails: {
-                    firstName: "",
-                    lastName: "",
-                    firstNameLng: "",
-                    lastNameLng: "",
-                    email: "",
-                    picture: "",
-                },
-                profileDetails: { about: "" },
-                socialMedia: { twitter: "", facebook: "", linkedin: "" },
-                financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
-                bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
-            });
-
-            setEditInfo(null);
-        }
-    }, [isDrawerOpen]);
 
 
     const handleDrawerClose = () => {
@@ -1324,17 +1428,48 @@ export default function Writer() {
 
 
 
+
     useEffect(() => {
         if (!isDrawerOpen) {
+            form.resetFields();
+            setPreview("");
+            setImageUrl("");
+            setCurrentStep(0);
+            setSavedSteps(new Set());
+
             setFormData({
-                personalDetails: {},
-                profileDetails: {},
-                socialMedia: {},
-                financialDetails: {},
-                bankDetails: {},
+                personalDetails: {
+                    firstName: "",
+                    lastName: "",
+                    firstNameLng: "",
+                    lastNameLng: "",
+                    email: "",
+                    picture: "",
+                },
+                profileDetails: { about: "" },
+                socialMedia: { twitter: "", facebook: "", linkedin: "" },
+                financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
+                bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
             });
+
+            setEditInfo(null);
         }
     }, [isDrawerOpen]);
+
+
+    // useEffect(() => {
+    //     if (!isDrawerOpen) {
+    //         setFormData({
+    //             personalDetails: {},
+    //             profileDetails: {},
+    //             socialMedia: {},
+    //             financialDetails: {},
+    //             bankDetails: {},
+    //         });
+    //     }
+    // }, [isDrawerOpen]);
+
+
 
     const PinnedToggleStatus = async (writerId: number, currentStatus: number) => {
         try {
@@ -1386,81 +1521,201 @@ export default function Writer() {
 
 
 
-    const handleNext = async () => {
+    // const handleNext = async () => {
 
+    //     try {
+    //         const values = await form.validateFields();
+    //         const stepData = getStepData(values);
+
+    //         setFormData((prevData) => ({
+    //             ...prevData,
+    //             ...stepData,
+    //         }));
+
+    //         let saveSuccess = false;
+
+    //         if (!editInfo) {
+    //             // ✅ 1st Step: Add New Writer
+    //             const newWriter = await handleSave(true);
+
+    //             if (newWriter?.ID) {
+    //                 setEditInfo(newWriter);
+    //                 await handleEdit(newWriter.ID);
+    //                 setCurrentStep(1);  // ✅ Ensure Next S
+    //                 saveSuccess = true;
+
+    //                 return;
+    //             }
+    //         } else {
+    //             saveSuccess = await handleSave(false);
+
+    //             // await handleSave(false);
+    //         }
+
+    //         // 🛑 Agar saveSuccess false hai to next step pe mat jao
+
+    //         if (!saveSuccess) {
+    //             console.warn("❌ Save failed! Staying on the current step.");
+    //             return;
+    //         }
+
+    //         // ✅ Step Save aur Next pe move
+
+    //         setSavedSteps((prev) => new Set([...prev, currentStep]));
+    //         setCurrentStep((prev) => prev + 1);
+    //     } catch (error) {
+    //         console.error("Validation failed:", error);
+    //     }
+    // };
+
+    const handleNext = async () => {
         try {
             const values = await form.validateFields();
             const stepData = getStepData(values);
-
+    
             setFormData((prevData) => ({
                 ...prevData,
                 ...stepData,
             }));
-
+    
+            let saveSuccess = false;
+    
             if (!editInfo) {
                 // ✅ 1st Step: Add New Writer
                 const newWriter = await handleSave(true);
-
+    
                 if (newWriter?.ID) {
-                    console.log("✅ Writer Added with ID:", newWriter.ID);
-                    setEditInfo(newWriter); // ✅ Edit Mode Activate
-                    await handleEdit(newWriter.ID); // ✅ Details API Call
-                    setCurrentStep(1);  // ✅ Ensure Next Step is Step 2
+                    setEditInfo(newWriter);
+                    await handleEdit(newWriter.ID);
+                    setCurrentStep(1);  // ✅ Ensure Next Step
+                    saveSuccess = true;
+    
                     return;
                 }
             } else {
-                // ✅ 2nd Step se sirf Update ho
-                await handleSave(false);
+                saveSuccess = await handleSave(false);
             }
-
+    
+            // 🛑 Agar saveSuccess false hai to next step pe mat jao
+            if (!saveSuccess) {
+                console.warn("❌ Save failed! Staying on the current step.");
+                return;
+            }
+    
             // ✅ Step Save aur Next pe move
-
             setSavedSteps((prev) => new Set([...prev, currentStep]));
             setCurrentStep((prev) => prev + 1);
         } catch (error) {
             console.error("Validation failed:", error);
         }
     };
+    
 
+    // const handleSave = async (isFirstStep = false) => {
+    //     try {
 
+    //         console.log("🚀 Saving Data...");
+    //         const values = await form.validateFields();
+    //         const finalData = {
+    //             ...formData,
+    //             ...getStepData(values),
+    //         };
+
+    //         // console.log("✅ Final Data Before Save:", finalData);
+
+    //         setFormData(finalData);
+    //         form.setFieldsValue(finalData);
+
+    //         const token = localStorage.getItem("CMS_TOKEN");
+    //         if (!token) {
+    //             message.error("Missing authentication token. Please log in again");
+    //             return;
+    //         }
+
+    //         let url = "writer/add";
+    //         let method: "POST" | "PUT" = "POST";
+
+    //         if (editInfo?.ID) {
+    //             if (isFirstStep) {
+    //                 console.warn("❌ First step ke baad direct PUT nahi chalega!");
+    //                 return;
+    //             }
+
+    //             url = `writer/${editInfo.ID}/update`;
+    //             method = "PUT";
+    //         }
+
+    //         // console.log(`🔗 Sending ${method} request to:`, url);
+
+    //         const response = await featuredFetch<ApiResult<any>>({
+    //             input: url,
+    //             init: {
+    //                 method,
+    //                 headers: {
+    //                     "Content-Type": "application/json",
+    //                     Authorization: `Bearer ${token}`,
+    //                     source: "web-admin",
+    //                 },
+    //                 body: JSON.stringify(finalData),
+    //             },
+    //         });
+
+    //         // console.log("📩 API Response:", response);
+
+    //         if (response?.status === 1) {
+    //             message.success(response.message);
+
+    //             if (!editInfo) fetchWriters();
+
+    //             if (response.payload?.ID) {
+    //                 // console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
+    //                 return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
+    //             }
+
+    //             // else {
+    //             //     // 🛑 Stop execution if API returns an error
+    //             //     message.error(response.message || "An error occurred!");
+    //             //     return false;
+    //             // }
+    //         }
+    //     } catch (error: any) {
+
+    //         message.error(error);
+    //     }
+
+    // };
 
     const handleSave = async (isFirstStep = false) => {
         try {
-
             console.log("🚀 Saving Data...");
             const values = await form.validateFields();
             const finalData = {
                 ...formData,
                 ...getStepData(values),
             };
-
-            // console.log("✅ Final Data Before Save:", finalData);
-
+    
             setFormData(finalData);
             form.setFieldsValue(finalData);
-
+    
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error("Missing authentication token. Please log in again");
-                return;
+                return false; // 🛑 Stop execution
             }
-
+    
             let url = "writer/add";
             let method: "POST" | "PUT" = "POST";
-
+    
             if (editInfo?.ID) {
-                console.log(editInfo, isFirstStep)
                 if (isFirstStep) {
                     console.warn("❌ First step ke baad direct PUT nahi chalega!");
-                    return;
+                    return false;
                 }
-
+    
                 url = `writer/${editInfo.ID}/update`;
                 method = "PUT";
             }
-
-            // console.log(`🔗 Sending ${method} request to:`, url);
-
+    
             const response = await featuredFetch<ApiResult<any>>({
                 input: url,
                 init: {
@@ -1473,29 +1728,30 @@ export default function Writer() {
                     body: JSON.stringify(finalData),
                 },
             });
-
+    
             console.log("📩 API Response:", response);
-
+    
             if (response?.status === 1) {
                 message.success(response.message);
-
+    
                 if (!editInfo) fetchWriters();
-
+    
                 if (response.payload?.ID) {
-                    console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
                     return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
                 }
-
-
-                return true
+    
+                return true; // ✅ API Success
+            } else {
+                message.error(response.message || "An error occurred!");
+                return false; // 🛑 Stop execution if API returns an error
             }
         } catch (error: any) {
-
-            message.error(error);
+            message.error(error || "Something went wrong!");
+    
+            return false; // 🛑 Ensure function returns false on error
         }
-
     };
-
+    
 
     const handleEdit = async (writerId: any) => {
 
@@ -2008,14 +2264,6 @@ export default function Writer() {
 
                                     {currentStep === 2 && (
                                         <div className="grid grid-cols-2 gap-4">
-                                            {/* <Form.Item label="Amount" name="amount" rules={[
-                                                {
-                                                    pattern: /^[0-9]{0,18}$/,
-                                                    message: "Enter only in  number ",
-                                                },
-                                            ]}  >
-                                                <Input placeholder="Enter Amount" />
-                                            </Form.Item> */}
                                             <Form.Item
                                                 label="Amount"
                                                 name="amount"
@@ -2028,11 +2276,11 @@ export default function Writer() {
                                             >
                                                 <Input
                                                     placeholder="Enter Amount"
-                                                    maxLength={5} // ✅ Max 5 characters allow karega
+                                                    maxLength={5}
                                                     onChange={(e) => {
-                                                        const value = e.target.value.replace(/[^0-9]/g, ""); // ✅ Sirf numbers allow
+                                                        const value = e.target.value.replace(/[^0-9]/g, "");
                                                         if (value.length <= 5) {
-                                                            e.target.value = value; // ✅ 5 se zyada hone pe ignore karega
+                                                            e.target.value = value;
                                                         }
                                                     }}
                                                 />
@@ -2046,16 +2294,12 @@ export default function Writer() {
                                                 </Select>
                                             </Form.Item>
 
-                                            {/* <Form.Item label="PAN" name="pan" >
-                                                <Input placeholder="Enter PAN" />
-                                            </Form.Item>
-                                             */}
+
 
                                             <Form.Item
                                                 label="PAN"
                                                 name="pan"
                                                 rules={[
-                                                    { required: true, message: "Please enter PAN" },
                                                     {
                                                         pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
                                                         message: "Enter a valid PAN (e.g., ABCDE1234F)",

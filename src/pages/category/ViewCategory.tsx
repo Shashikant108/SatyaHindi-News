@@ -54,7 +54,16 @@ export default function ViewCategory() {
   const { checkPermission } = usePermissions();
 
 
+  const [query, setQuery] = useState("");
+  const handleSearch = () => {
+    setSearch(query);
+  };
 
+
+  const handleClear = () => {
+    setQuery("");
+    setSearch("");
+  };
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
     setTimeout(() => {
@@ -64,12 +73,8 @@ export default function ViewCategory() {
       setPreview("");
     }, 300); // Small delay to prevent UI flicker
   };
-  
-
-  useEffect(() => {
 
 
-  }, [])
 
 
 
@@ -268,9 +273,8 @@ export default function ViewCategory() {
       } else {
         message.error(response?.message)
       }
-    } catch (error) {
-      message.error("Error fetching categories data")
-      // console.error("Error fetching categories:", error);
+    } catch (error: any) {
+      message.error(error)
     } finally {
       setLoading(false);
     }
@@ -695,14 +699,25 @@ export default function ViewCategory() {
           <h1 className="text-lg font-bold mb-4">Categories</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
-              <Input
+              {/* <Input
                 placeholder="Search here"
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={search}
                 onChange={(e) => setSearch(e.target.value.toLowerCase())}
                 allowClear
+              /> */}
+              <Input
+                placeholder="Search here"
+                className="w-full lg:w-1/4 rounded-md"
+                prefix={<SearchOutlined />}
+                value={query}
+                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onPressEnter={handleSearch}
+                onClear={handleClear}
+                allowClear
               />
+
               {checkPermission(1000030, "aAdd") && (
 
                 <button
@@ -815,17 +830,7 @@ export default function ViewCategory() {
                     </div>
 
                     <div className="flex justify-between gap-4">
-                      {/* Parent Category */}
-                      {/* <Form.Item
-                    label="Parent Category"
-                    name="parentCategory"
-                    className="w-1/2"
-                  >
-                    <Select placeholder="Select Parent Category">
-                      <Select.Option value="0">0</Select.Option>
-                      <Select.Option value="1">1</Select.Option>
-                    </Select>
-                  </Form.Item> */}
+
 
                       <Form.Item
                         label="Parent Category"

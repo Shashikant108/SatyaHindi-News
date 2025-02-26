@@ -35,7 +35,16 @@ export default function Tags() {
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [form] = Form.useForm();
   const { checkPermission } = usePermissions();
+  const [query, setQuery] = useState("");
+  const handleSearch = () => {
+    setSearch(query);
+  };
 
+
+  const handleClear = () => {
+    setQuery("");
+    setSearch("");
+  };
 
   // ✅ API Fetch Function Using featuredFetch
   const fetchTags = async () => {
@@ -90,8 +99,8 @@ export default function Tags() {
           setData([]); // ✅ No data toh empty set karo
         }
       }
-    } catch (error) {
-      message.error("Failed to fetch tags data")
+    } catch (error:any) {
+      message.error(error)
     } finally {
       setLoading(false);
     }
@@ -322,15 +331,24 @@ export default function Tags() {
             {/* Search Bar */}
             <div className="flex justify-between items-center mb-4">
 
-              <Input
+              {/* <Input
                 placeholder="Search here"
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={search}
                 onChange={(e) => setSearch(e.target.value.toLowerCase())}
                 allowClear
+              /> */}
+              <Input
+                placeholder="Search here"
+                className="w-full lg:w-1/4 rounded-md"
+                prefix={<SearchOutlined />}
+                value={query}
+                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onPressEnter={handleSearch}
+                onClear={handleClear}
+                allowClear
               />
-
             </div>
 
             {/* Table */}

@@ -1,38 +1,69 @@
-import React, { useEffect, useState } from 'react';
-import {Table,Button,Input,Space,Switch,Popconfirm,Drawer,Dropdown,Menu,Tooltip,Checkbox,message,} from 'antd';
-import {SearchOutlined,PlusOutlined,EditOutlined,DeleteOutlined,EllipsisOutlined,TagOutlined, BlockOutlined,} from '@ant-design/icons';
-import type { ColumnsType } from 'antd/es/table';
-import AddPage from './AddContant';
-import EditPage from './EditContant';
-import ManageSeo from './ManageSeo'; 
-import PageBlocks from './PageBlock/PageBlocks';
-import featuredFetch from '../../utils/featured-fetch';
-import { ApiResult } from '../../utils/api-common';
-import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
-import { createQueryString } from '../../utils/helpers';
-import Permissiondenied from '../notFound/Permissiondenied';
+import React, { useEffect, useState } from "react";
+import {
+  Table,
+  Button,
+  Input,
+  Space,
+  Switch,
+  Popconfirm,
+  Drawer,
+  Dropdown,
+  Menu,
+  Tooltip,
+  Checkbox,
+  message,
+} from "antd";
+import {
+  SearchOutlined,
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  EllipsisOutlined,
+  TagOutlined,
+  BlockOutlined,
+} from "@ant-design/icons";
+import type { ColumnsType } from "antd/es/table";
+import AddPage from "./AddContant";
+import EditPage from "./EditContant";
+import ManageSeo from "./ManageSeo";
+import PageBlocks from "./PageBlock/PageBlocks";
+import featuredFetch from "../../utils/featured-fetch";
+import { ApiResult } from "../../utils/api-common";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { createQueryString } from "../../utils/helpers";
+import Permissiondenied from "../notFound/Permissiondenied";
+// import { Checkbox } from "antd";
 
 interface Page {
   key: number;
   pages: string;
   pageslug: string;
-  status: 'Active' | 'Inactive';
+  status: "Active" | "Inactive";
   pageNameHindi: string;
   pageNameEnglish: string;
   modified: string;
 }
 
 const Page: React.FC = () => {
-  const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
-  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
-  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+ 
+
+const [checkedRow, setCheckedRow] = useState<number | null>(null);
+  const [pageSize, setPageSize] = useQueryState(
+    "pageSize",
+    parseAsInteger.withDefault(50)
+  );
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [searchTerm, setSearchTerm] = useQueryState(
+    "search",
+    parseAsString.withDefault("")
+  );
   const [totalRecords, setTotalRecords] = useState(0);
 
   // Define separate state variables for start and end dates
   // const [startDate, setStartDate] = useQueryState('from', parseAsString.withDefault(''));
   // const [endDate, setEndDate] = useQueryState('to', parseAsString.withDefault(''));
   const [open, setOpen] = useState(false);
-  const [drawerContent, setDrawerContent] = useState<string>('');
+  const [drawerContent, setDrawerContent] = useState<string>("");
   const [editTagData, setEditTagData] = useState<Page | null>(null);
   const [rolesList, setRoleslist] = useState<Page[]>([]);
   const [openPageBlocks, setOpenPageBlocks] = useState(false);
@@ -46,7 +77,7 @@ const Page: React.FC = () => {
     const findModule = (modules: any[]): any | null => {
       for (const mod of modules) {
         if (mod.moduleId === moduleId) {
-          return mod; 
+          return mod;
         }
         if (mod.children && mod.children.length > 0) {
           const foundInChildren = findModule(mod.children);
@@ -55,7 +86,7 @@ const Page: React.FC = () => {
           }
         }
       }
-      return null; 
+      return null;
     };
 
     const module = findModule(storedPermissions);
@@ -74,25 +105,27 @@ const Page: React.FC = () => {
     });
     try {
       const response = await featuredFetch<ApiResult<{
-        paginationInfo: any;data:Page[]}> | null>({
+        paginationInfo: any;
+        data: Page[];
+      }> | null>({
         input: `page/list?${query}`,
         init: {
-          method: 'GET',
+          method: "GET",
           headers: {
-            source: 'web-admin',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
         },
       });
       if (response && response.status === 1) {
-        const fetchedData:any = response.payload.data.map((item: any) => ({
+        const fetchedData: any = response.payload.data.map((item: any) => ({
           key: item.uniqueId,
           pages: item.pageName,
           pageslug: item.pageSlug,
           // status: item.status === 1 ? 'Active' : 'Inactive',
           status: item.status,
-          visibility: item.status=== 1 ? 'Visible': 'Hidden',
+          visibility: item.status === 1 ? "Visible" : "Hidden",
           pageNameHindi: item.pageNameLng,
           pageNameEnglish: item.pageName,
           description: item.description,
@@ -100,12 +133,12 @@ const Page: React.FC = () => {
           modified: new Date(item.updatedOn * 1000).toLocaleDateString(),
         }));
         setRoleslist(fetchedData);
-        setTotalRecords( response.payload.paginationInfo?.total)
+        setTotalRecords(response.payload.paginationInfo?.total);
       } else {
-        console.error('Failed to fetch pages or invalid status');
+        console.error("Failed to fetch pages or invalid status");
       }
     } catch (error) {
-      console.error('Error fetching pages:', error);
+      console.error("Error fetching pages:", error);
     }
   };
 
@@ -114,11 +147,11 @@ const Page: React.FC = () => {
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `page/delete/${userId}`,
         init: {
-          method: 'DELETE',
+          method: "DELETE",
           headers: {
-            source: 'web-admin',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
         },
       });
@@ -126,10 +159,10 @@ const Page: React.FC = () => {
       if (response?.status === 1) {
         fetchPages();
       } else {
-        console.error('Failed to delete user:', response?.payload?.message);
+        console.error("Failed to delete user:", response?.payload?.message);
       }
     } catch (error) {
-      console.error('Error deleting user:', error);
+      console.error("Error deleting user:", error);
     }
   };
 
@@ -138,10 +171,12 @@ const Page: React.FC = () => {
       // Optimistically update UI
       setRoleslist((prev) =>
         prev.map((user) =>
-          user.key === pageId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
+          user.key === pageId
+            ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 }
+            : user
         )
       );
-  
+
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `/page/status/${pageId}`,
         init: {
@@ -156,12 +191,14 @@ const Page: React.FC = () => {
           }),
         },
       });
-  
+
       if (response?.status === 1) {
         message.success("Page status updated successfully.");
-        fetchPages()
+        fetchPages();
       } else {
-        message.error(response?.payload?.message || "Failed to update user status.");
+        message.error(
+          response?.payload?.message || "Failed to update user status."
+        );
         // Revert local state on failure
         setRoleslist((prev) =>
           prev.map((user) =>
@@ -181,7 +218,10 @@ const Page: React.FC = () => {
     }
   };
 
-  const handleDrawerOpen = (content: 'AddPage' | 'EditPage' | 'ManageSeo' | 'PageBlocks', record?: Page) => {
+  const handleDrawerOpen = (
+    content: "AddPage" | "EditPage" | "ManageSeo" | "PageBlocks",
+    record?: Page
+  ) => {
     setDrawerContent(content);
     setEditTagData(record || null);
     setOpen(true);
@@ -194,41 +234,47 @@ const Page: React.FC = () => {
 
   const columns: ColumnsType<Page> = [
     {
-      title: 'S.No.',
-      dataIndex: 'key',
-      key: 'key',
+      title: "S.No.",
+      dataIndex: "key",
+      key: "key",
       width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
-      title: 'Page Name',
-      dataIndex: 'pageNameHindi',
-      key: 'pageNameHindi',
+      title: "Page Name",
+      dataIndex: "pageNameHindi",
+      key: "pageNameHindi",
       render: (_: string, record: Page) => (
         <div>
           <p className="font-semibold text-gray-500">{record.pageNameHindi}</p>
-          <p  className="text-sm text-gray-500">{record.pageNameEnglish}</p>
+          <p className="text-sm text-gray-500">{record.pageNameEnglish}</p>
         </div>
       ),
     },
     {
-      title: 'Last Modified On',
-      dataIndex: 'modified',
-      key: 'modified',
+      title: "Last Modified On",
+      dataIndex: "modified",
+      key: "modified",
     },
 
     {
-      title: 'is HomePage',
-      dataIndex: 'homepage',
-      key: 'homepage',
-      render: () => (
-        <Checkbox  />
+      title: "Is HomePage",
+      dataIndex: "homepage",
+      key: "homepage",
+      render: (_: any, _record: any, index: number) => (
+        <Checkbox
+          checked={checkedRow === index}
+          // onChange={() => setCheckedRow(index)}
+          onChange={() =>
+            setCheckedRow((prev) => (prev === index ? null : index))
+          }
+        />
       ),
     },
 
     {
       title: "Status",
-      dataIndex: "status", 
+      dataIndex: "status",
       key: "status",
       render: (value: number, record) => (
         <Popconfirm
@@ -242,52 +288,65 @@ const Page: React.FC = () => {
           <Switch checked={value === 1} />
         </Popconfirm>
       ),
-    }, 
+    },
     {
-      title: 'Action',
-      key: 'action',
-      render: ( record) => {
-
-        const canEdit = checkPermission(1000041, "aEdit"); 
+      title: "Action",
+      key: "action",
+      render: (record) => {
+        const canEdit = checkPermission(1000041, "aEdit");
         const canDelete = checkPermission(1000041, "aDelete");
         const menu = (
           <Menu>
-            {canEdit &&(
-            <Menu.Item
-              key="edit"
-              icon={<EditOutlined />}
-              onClick={() => handleDrawerOpen('EditPage', record)}
-            >
-              Edit
-            </Menu.Item>
-            )}
-
-            {canDelete &&(
-            <Tooltip title="Delete">
-              <Popconfirm
-                title="Are you sure you want to delete this page?"
-                onConfirm={() => handleDelete(record.key)}
-                okButtonProps={{ danger: true }}
-                cancelText="No"
+            {canEdit && (
+              <Menu.Item
+                key="edit"
+                icon={<EditOutlined />}
+                onClick={() => handleDrawerOpen("EditPage", record)}
               >
-                <Button type="link" icon={<DeleteOutlined />} style={{ color: '#FF4D4F' }}>
-                  Delete
-                </Button>
-              </Popconfirm>
-            </Tooltip>
+                Edit
+              </Menu.Item>
             )}
 
-<Menu.Item key="pageblocks" icon={<BlockOutlined />} onClick={() => handlePageBlocksOpen(record)}>Page Blocks</Menu.Item>
+            {canDelete && (
+              <Tooltip title="Delete">
+                <Popconfirm
+                  title="Are you sure you want to delete this page?"
+                  onConfirm={() => handleDelete(record.key)}
+                  okButtonProps={{ danger: true }}
+                  cancelText="No"
+                >
+                  <Button
+                    type="link"
+                    icon={<DeleteOutlined />}
+                    style={{ color: "#FF4D4F" }}
+                  >
+                    Delete
+                  </Button>
+                </Popconfirm>
+              </Tooltip>
+            )}
 
-            {canEdit &&(
-            <Menu.Item key="seo" icon={<TagOutlined />} onClick={() => handleDrawerOpen('ManageSeo', record)}>
-              Manage Seo
+            <Menu.Item
+              key="pageblocks"
+              icon={<BlockOutlined />}
+              onClick={() => handlePageBlocksOpen(record)}
+            >
+              Page Blocks
             </Menu.Item>
+
+            {canEdit && (
+              <Menu.Item
+                key="seo"
+                icon={<TagOutlined />}
+                onClick={() => handleDrawerOpen("ManageSeo", record)}
+              >
+                Manage Seo
+              </Menu.Item>
             )}
           </Menu>
         );
         return (
-          <Dropdown overlay={menu} trigger={['click']} placement="bottomLeft">
+          <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
             <Button type="text" icon={<EllipsisOutlined rotate={90} />} />
           </Dropdown>
         );
@@ -299,93 +358,103 @@ const Page: React.FC = () => {
     setSearchTerm(value.toLowerCase());
   };
 
-
   return (
     <>
-    {checkPermission(1000041, "aView") ? (
-   <div className="bg-gray-100">
-        <h1 className="text-lg font-bold mb-4">
-          Pages
-        </h1>
-      <div className="bg-white p-5 rounded-md shadow-md">
-        <div className="flex justify-between items-center mb-4 ">
-          <Space>
-            <Input
-              placeholder="Search Page"
-              prefix={<SearchOutlined />}
-              className="w-[290px]"
-              onChange={(e) => handleSearch(e.target.value)}
-              allowClear
-            />
-          </Space>
-          <Space>
-            {/* <button
+      {checkPermission(1000041, "aView") ? (
+        <div className="bg-gray-100">
+          <h1 className="text-lg font-bold mb-4">Pages</h1>
+          <div className="bg-white p-5 rounded-md shadow-md">
+            <div className="flex justify-between items-center mb-4 ">
+              <Space>
+                <Input
+                  placeholder="Search Page"
+                  prefix={<SearchOutlined />}
+                  className="w-[290px]"
+                  onChange={(e) => handleSearch(e.target.value)}
+                  allowClear
+                />
+              </Space>
+              <Space>
+                {/* <button
               className=" btn px-4 py-2 rounded-md hover:border-red-600 font-semibold"
               onClick={() => handleDrawerOpen('AddPage')}
             >
               <PlusOutlined /> Add Page
             </button> */}
-                {checkPermission(1000041, "aAdd") &&(
-                           <button
-                           className="btn"
-                           onClick={() => handleDrawerOpen('AddPage')}
-                          //  disabled={!checkPermission(1000102, "aAdd")}
-                         >
-                           <PlusOutlined /> Add 
-                         </button> 
-                        )
-                        }
-          </Space>
-        </div>
+                {checkPermission(1000041, "aAdd") && (
+                  <button
+                    className="btn"
+                    onClick={() => handleDrawerOpen("AddPage")}
+                    //  disabled={!checkPermission(1000102, "aAdd")}
+                  >
+                    <PlusOutlined /> Add
+                  </button>
+                )}
+              </Space>
+            </div>
 
-        <Table columns={columns} dataSource={rolesList} 
-        
-           pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+            <Table
+              columns={columns}
+              dataSource={rolesList}
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) =>
+                  `Showing ${range[0]}-${range[1]} of ${total} records`,
 
-            onChange: (newPage, newSize) => {
-              setPage(newPage);
-              setPageSize(newSize);
-            },
-          }}
-          className="border rounded-md "/>
+                onChange: (newPage, newSize) => {
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }}
+              className="border rounded-md "
+            />
+          </div>
+          <Drawer
+            title={
+              drawerContent === "AddPage"
+                ? "Add Page"
+                : drawerContent === "ManageSeo"
+                ? "Manage SEO"
+                : "Edit Page"
+            }
+            width={720}
+            onClose={() => setOpen(false)}
+            open={open}
+            bodyStyle={{ paddingBottom: 80 }}
+            maskClosable={false}
+          >
+            {drawerContent === "AddPage" ? (
+              <AddPage fetchPages={fetchPages} setOpen={setOpen} />
+            ) : drawerContent === "EditPage" ? (
+              <EditPage
+                Editdata={editTagData}
+                fetchPages={fetchPages}
+                setOpen={setOpen}
+              />
+            ) : (
+              <ManageSeo />
+            )}
+          </Drawer>
 
-      
-      </div>
-      <Drawer
-          title={drawerContent === 'AddPage' ? 'Add Page' : drawerContent === 'ManageSeo' ? 'Manage SEO' : 'Edit Page'}
-          width={720}
-          onClose={() => setOpen(false)}
-          open={open}
-          bodyStyle={{ paddingBottom: 80 }}
-          maskClosable={false}
-        >
-          {drawerContent === 'AddPage' ? (
-            <AddPage fetchPages={fetchPages} setOpen={setOpen}/>
-          ) : drawerContent === 'EditPage' ? (
-            <EditPage Editdata={editTagData} fetchPages={fetchPages} setOpen={setOpen}/>
-          ) : (
-            <ManageSeo />
-          )}
-        </Drawer>
-
-        <Drawer  width='82%' onClose={() => setOpenPageBlocks(false)} open={openPageBlocks}>
+          <Drawer
+            width="82%"
+            onClose={() => setOpenPageBlocks(false)}
+            open={openPageBlocks}
+          >
             <PageBlocks />
           </Drawer>
-      </div>
-         ) :  (
-           // <p>You do not have permission to view this page.</p>
-           <div className="h-full flex justify-center items-center">
-           <Permissiondenied/>
-           </div>
-         )}
-       </>
-    
+        </div>
+      ) : (
+        // <p>You do not have permission to view this page.</p>
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
+        </div>
+      )}
+    </>
   );
 };
 

@@ -71,10 +71,15 @@ const Index: React.FC = () => {
     parseAsInteger.withDefault(50)
   );
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [searchTerm, setSearchTerm] = useQueryState(
-    "search",
-    parseAsString.withDefault("")
-  );
+  // const [searchTerm, setSearchTerm] = useQueryState(
+  //   "search",
+  //   parseAsString.withDefault("")
+  // );
+    const [searchText, setSearchText] = useQueryState(
+      "search",
+      parseAsString.withDefault("")
+    );
+   const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
   // const [dateFrom, setDateFrom] = useQueryState(
   //   "dateFrom",
@@ -126,15 +131,33 @@ const Index: React.FC = () => {
   //   }
   // };
 
+    // Initialize inputSearchText with searchText value
+    useEffect(() => {
+      setInputSearchText(searchText);
+    }, [searchText]);
+  
+    // Handle search
+    const handleSearch = () => {
+      setSearchText(inputSearchText);
+      setPage(1);
+    };
+  
+    // Handle Enter key press for search
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter') {
+        handleSearch();
+      }
+    };
+
   useEffect(() => {
     fetchUsers();
-  }, [searchTerm, page, pageSize]);
+  }, [searchText, page, pageSize]);
 
   const fetchUsers = async () => {
     const query = createQueryString({
       page: page,
       recPerPage: pageSize,
-      searchKey: searchTerm,
+      searchKey: searchText,
     });
 
     try {
@@ -424,13 +447,15 @@ const Index: React.FC = () => {
         <div className="flex justify-between items-center mb-4">
           {/* Search */}
           <Space>
-            <Input
-              placeholder="Search User"
-              prefix={<SearchOutlined />}
-              className="w-[290px]  hover:border-red-600 font-semibold"
-              onChange={(e) => setSearchTerm(e.target.value)}
-              allowClear
-            />
+           <Input
+                             placeholder="Search here"
+                             prefix={<SearchOutlined />}
+                             className="w-[250px] hover:border-red-600 font-semibold"
+                             value={inputSearchText}
+                             onChange={(e) => setInputSearchText(e.target.value)}
+                             onKeyPress={handleKeyPress}
+                             onPressEnter={handleSearch}
+                           />
           </Space>
 
           {/* Actions */}

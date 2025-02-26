@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification, Select } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification, Select, message } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
@@ -41,7 +41,16 @@ export default function Election() {
   const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
   const { checkPermission } = usePermissions();
 
+  const [query, setQuery] = useState("");
+  const handleSearch = () => {
+    setSearch(query);
+  };
 
+
+  const handleClear = () => {
+    setQuery("");
+    setSearch("");
+  };
 
   const openDrawer = (title: string, content: JSX.Element, electionData?: Election) => {
     if (title === "Edit Election" && electionData) {
@@ -122,8 +131,9 @@ export default function Election() {
         );
         setTotalRecords(response.payload.paginationInfo.total); // ✅ Correct total count
       }
-    } catch (error) {
-      console.error("Error fetching elections:", error);
+    } catch (error:any) {
+      message.error(error)
+
     } finally {
       setLoading(false);
     }
@@ -374,7 +384,7 @@ export default function Election() {
               onClick={() => {
                 localStorage.setItem("electionID", record.ID.toString());  // Election ID स्टोर करें
 
-                openDrawer("Party Results", <PartyResults partyData={record}  onClose={() => setIsDrawerOpen(false)} />)
+                openDrawer("Party Results", <PartyResults partyData={record} onClose={() => setIsDrawerOpen(false)} />)
               }
               }
             >
@@ -420,7 +430,7 @@ export default function Election() {
 
 
 
-              <Input
+              {/* <Input
                 placeholder="Search here"
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
@@ -428,6 +438,16 @@ export default function Election() {
                 onChange={(e) => setSearch(e.target.value)}
                 allowClear
 
+              /> */}
+              <Input
+                placeholder="Search here"
+                className="w-full lg:w-1/4 rounded-md"
+                prefix={<SearchOutlined />}
+                value={query}
+                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onPressEnter={handleSearch}
+                onClear={handleClear}
+                allowClear
               />
               {checkPermission(1000046, "aAdd") && (
 

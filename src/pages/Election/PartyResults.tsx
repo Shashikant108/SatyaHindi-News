@@ -37,11 +37,20 @@ export default function PartyResults(partyData: any) {
   const [stateId, setStateId] = useState<{ stateID: number; stateName: string; }[]>([]);
   const [editPartyID, setEditPartyID] = useState<string | null>(null);
 
+  console.log(file)
 
   const [form] = Form.useForm();
 
-  console.log(setTotalRecords, file, imageUrl)
+  const [query, setQuery] = useState("");
+  const handleSearch = () => {
+    setSearch(query);
+  };
 
+
+  const handleClear = () => {
+    setQuery("");
+    setSearch("");
+  };
 
 
   const fetchPartyList = async () => {
@@ -85,8 +94,9 @@ export default function PartyResults(partyData: any) {
       } else {
         console.error("No data found or invalid response structure");
       }
-    } catch (error) {
-      console.error("Error fetching elections:", error);
+    } catch (error:any) {
+      message.error(error)
+
     } finally {
       setLoading(false);
     }
@@ -515,12 +525,23 @@ export default function PartyResults(partyData: any) {
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         {/* Search Input & Buttons */}
         <div className="flex justify-between items-center mb-4">
-          <Input
+          {/* <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            allowClear
+          /> */}
+
+          <Input
+            placeholder="Search here"
+            className="w-full lg:w-1/4 rounded-md"
+            prefix={<SearchOutlined />}
+            value={query}
+            onChange={(e) => setQuery(e.target.value.toLowerCase())}
+            onPressEnter={handleSearch}
+            onClear={handleClear}
             allowClear
           />
           <div className="flex gap-4">

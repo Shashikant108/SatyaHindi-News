@@ -90,7 +90,7 @@
 .ant-input-outlined:hover {
 
   border-color: #C11A06 !important;
-  
+
 }
 
 
@@ -115,11 +115,9 @@
 }
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-switch.ant-switch-checked {
-  background-color: #C11A06 !important;
+:where(.css-dev-only-do-not-override-1v613y0).ant-switch.ant-switch-checked {
+  background: #C11A06 !important;
 }
-
-
 
 
 /* table */
@@ -130,26 +128,35 @@
   /* Gray-800 text for contrast */
 }
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before,
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>td:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before {
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-thead>tr>th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before {
+  width: 0px !important;
   background-color: #D1D5DB !important;
 }
 
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-cell, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>th, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>td, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>th, :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>td  {
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-cell,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>th,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>td,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>th,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>td {
   position: relative;
   padding: 15px 15px;
   overflow-wrap: break-word;
 }
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:first-child {
-  border-start-start-radius: 6px;
+
+
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:first-child {
+  border-start-start-radius: 5px !important;
 }
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:last-child {
-  border-start-end-radius: 6px;
+
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:last-child {
+  border-start-end-radius: 5px !important;
 }
 
 
@@ -167,8 +174,9 @@
 :where(.css-dev-only-do-not-override-1htoz2s).ant-pagination .ant-pagination-total-text {
   position: absolute;
   left: 1%;
-  
+
 }
+
 /* form */
 
 .label {
@@ -196,10 +204,11 @@
   color: red;
 }
 
-.ant-steps-item-container{
+.ant-steps-item-container {
   padding-top: 10px !important;
   border-bottom: 1px solid #e5e7eb !important;
 }
+
 /* 
 .ant-steps-item-container:focus {
   background-color: #e5e7eb;
@@ -211,23 +220,24 @@
 }
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps.ant-steps-vertical >.ant-steps-item>.ant-steps-item-container>.ant-steps-item-tail {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps.ant-steps-vertical>.ant-steps-item>.ant-steps-item-container>.ant-steps-item-tail {
   height: 0px !important;
-  
+
 }
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish.ant-steps-item-custom .ant-steps-item-icon >.ant-steps-icon {
+
+
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish.ant-steps-item-custom .ant-steps-item-icon>.ant-steps-icon {
   color: red;
 }
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon >.ant-steps-icon {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon>.ant-steps-icon {
   color: #1677ff;
 }
 
 
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon >.ant-steps-icon {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon>.ant-steps-icon {
   color: black;
 }
-

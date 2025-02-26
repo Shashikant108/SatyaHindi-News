@@ -16,6 +16,7 @@ import dayjs from "dayjs";
 import featuredFetch from "../../../utils/featured-fetch";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../../utils/helpers";
+import * as XLSX from "xlsx";
 
 const { Option } = Select;
 
@@ -70,11 +71,16 @@ interface APIResponse {
   };
 }
 
+interface PlaceItem {
+  placeId: number;
+  name: string;
+}
+
 const Member: React.FC = () => {
   const { checkPermission } = usePermissions();
   const [members, setMembers] = useState<MemberData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [places, setPlaces] = useState<string[]>([]);
+  const [places, setPlaces] = useState<PlaceItem[]>([]);
   // Query state parameters for filtering
   const [filterPlace, setFilterPlace] = useQueryState(
     "filterPlace",
@@ -98,6 +104,7 @@ const Member: React.FC = () => {
     parseAsString.withDefault("")
   );
   const [totalRecords, setTotalRecords] = useState(0);
+  const [inputSearchText, setInputSearchText] = useState("");
 
   const [dateFrom, setDateFrom] = useQueryState(
     "dateFrom",
@@ -113,7 +120,7 @@ const Member: React.FC = () => {
     try {
       const response = await featuredFetch<{
         status: number;
-        payload: { places: string[] };
+        payload: { data: any[] };
       }>({
         input: `master-data/list/indian-states`,
         init: {
@@ -138,11 +145,10 @@ const Member: React.FC = () => {
     }
   };
 
-
-
-  const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
-    dayjs(dateFrom),
-    dayjs(dateTo),
+  // Initialize dateRange properly
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([
+    dateFrom ? dayjs(dateFrom) : null,
+    dateTo ? dayjs(dateTo) : null,
   ]);
 
   // Handle DatePicker change and update query state
@@ -152,7 +158,9 @@ const Member: React.FC = () => {
       setDateFrom(dates[0].format("YYYY-MM-DD"));
       setDateTo(dates[1].format("YYYY-MM-DD"));
     } else {
-      // setDateRange(null);
+      setDateRange([null, null]);
+      setDateFrom("");
+      setDateTo("");
     }
   };
 
@@ -161,15 +169,24 @@ const Member: React.FC = () => {
     try {
       setLoading(true);
 
+      // Format dates in DD-MM-YYYY format for API
+      const formattedStartDate = dateRange[0] 
+        ? dateRange[0].format("DD-MM-YYYY") 
+        : undefined;
+      
+      const formattedEndDate = dateRange[1] 
+        ? dateRange[1].format("DD-MM-YYYY") 
+        : undefined;
+
       const query = createQueryString({
-        page: page, // Ensure correct page number is passed
+        page: page,
         recPerPage: pageSize, 
         searchKey: searchText,
-        nationality: filterResidence ,
+        nationality: filterResidence,
         place: filterPlace,
         status: filterStatus,
-        startDate:  dateRange[0].unix() ,
-        endDate: dateRange[1].unix(),
+        startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
+        endDate: formattedEndDate,     // Changed from unix timestamp to DD-MM-YYYY
       });
 
       const response = await featuredFetch<APIResponse>({
@@ -217,22 +234,97 @@ const Member: React.FC = () => {
     dateTo,
   ]);
 
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
   // Handle search
-  const handleSearch = (value: string) => {
-    setSearchText(value);
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
     setPage(1);
   };
 
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
 
+  const handleDownload = async () => {
+    try {
+      // Format dates in DD-MM-YYYY format for API
+      const formattedStartDate = dateRange[0] 
+        ? dateRange[0].format("DD-MM-YYYY") 
+        : undefined;
+      
+      const formattedEndDate = dateRange[1] 
+        ? dateRange[1].format("DD-MM-YYYY") 
+        : undefined;
+
+      const query = createQueryString({
+        page: page,
+        recPerPage: pageSize, 
+        searchKey: searchText,
+        nationality: filterResidence,
+        place: filterPlace,
+        status: filterStatus,
+        startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
+        endDate: formattedEndDate,     // Changed from unix timestamp to DD-MM-YYYY
+      });
+      
+      const response: any = await featuredFetch({
+        input: `members/download/list?${query}`,
+        init: {
+          method: 'GET',
+          headers: {
+            source: 'web-admin',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log("respo",response);
+      const data = response.payload || [];
+      if (data.length === 0) {
+        message.warning('No data available to download.');
+        return;
+      }
+
+      const worksheet = XLSX.utils.json_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Member Report');
+
+      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'Member_report.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      message.success('Report downloaded successfully.');
+    } catch (error) {
+      // console.error('Error downloading the report:', error);
+      message.error('Failed to download the report. Please try again.');
+    }
+  };
 
   // Clear all filters
   const clearFilters = () => {
     setSearchText("");
+    setInputSearchText("");
     setFilterPlace("");
     setFilterStatus("");
     setFilterResidence("");
     setDateFrom("");
     setDateTo("");
+    setDateRange([null, null]);
     setPage(1);
   };
 
@@ -345,14 +437,16 @@ const Member: React.FC = () => {
                     placeholder="Search here"
                     prefix={<SearchOutlined />}
                     className="w-[250px] hover:border-red-600 font-semibold"
-                    value={searchText}
-                    onChange={(e) => handleSearch(e.target.value)}
+                    value={inputSearchText}
+                    onChange={(e) => setInputSearchText(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    onPressEnter={handleSearch}
                   />
                 </Space>
 
                 <div>
                   <Space>
-                    <button className="btn">
+                    <button className="btn" onClick={handleDownload}>
                       <DownloadOutlined /> Download
                     </button>
                   </Space>
@@ -361,11 +455,12 @@ const Member: React.FC = () => {
               <div className="flex justify-between">
                 <div className="flex gap-5 mb-4">
                   <Select
-                    placeholder="All"
+                    placeholder="Residence Status"
                     style={{ width: 150 }}
-                    // value={filterResidence}
+                    value={filterResidence || undefined}
                     onChange={(value) => {
                       setFilterResidence(value);
+                      setPage(1);
                     }}
                     allowClear
                   >
@@ -375,14 +470,14 @@ const Member: React.FC = () => {
                   <Select
                     placeholder="Choose Place"
                     style={{ width: 150 }}
-                    // value={filterPlace} 
+                    value={filterPlace || undefined}
                     onChange={(value) => {
                       setFilterPlace(value);
                       setPage(1);
                     }}
                     allowClear
                   >
-                    {places.map((place: any) => (
+                    {places.map((place) => (
                       <Select.Option key={place.placeId} value={place.name}>
                         {place.name}
                       </Select.Option>
@@ -390,15 +485,14 @@ const Member: React.FC = () => {
                   </Select>
 
                   <Select
-                    placeholder="All Status"
+                    placeholder="Payment Status"
                     style={{ width: 150 }}
-                    // value={filterStatus}
+                    value={filterStatus || undefined}
                     allowClear
                     onChange={(value) => {
                       setFilterStatus(value);
                       setPage(1); 
                     }}
-                   
                   >
                     <Select.Option value="Paid">Paid</Select.Option>
                     <Select.Option value="Unpaid">Unpaid</Select.Option>
@@ -408,17 +502,17 @@ const Member: React.FC = () => {
                 <div className="flex">
                   <div>
                     <DatePicker.RangePicker
-                      className=" hover:border-red-600 w-60 mb-3"
-                      value={dateRange}
+                      className="hover:border-red-600 w-60 mb-3"
+                      value={dateRange[0] && dateRange[1] ? [dateRange[0], dateRange[1]] : null}
                       format="DD/MM/YYYY"
-                      // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
                       onChange={handleDateChange}
+                      allowClear
                     />
                   </div>
                   <div>
-                  <button onClick={clearFilters} className=" btn2 ml-2">
-                    Clear
-                  </button>
+                    <button onClick={clearFilters} className="btn2 ml-2">
+                      Clear
+                    </button>
                   </div>
                 </div>
               </div>

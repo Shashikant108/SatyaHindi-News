@@ -1,5 +1,5 @@
 
-// import { Input, notification, Spin, Table, Tag } from "antd";
+// import { Input, message, Spin, Table, Tag } from "antd";
 // import { useState, useEffect } from "react";
 // import { LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 // import { useQueryState } from "nuqs"; 
@@ -38,7 +38,7 @@
 
 //             const token = localStorage.getItem("CMS_TOKEN");
 //             if (!token) {
-//                 notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+//                 message.error({ message: "Authentication failed. Please log in again.", placement: "top" });
 //                 return;
 //             }
 
@@ -73,7 +73,7 @@
 //                 setTotalRecords(response.payload.paginationInfo.total || 0);
 //             } else {
 //                 setData([]);
-//                 notification.warning({ message: "No user logs found", placement: "top" });
+//                 message.warning({ message: "No user logs found", placement: "top" });
 //             }
 //         } catch (error) {
 //             console.error("🚨 Error fetching logs:", error);
@@ -161,7 +161,7 @@
 
 
 
-import { Input, notification, Spin, Table, Tag } from "antd";
+import { Input, message, Spin, Table, Tag } from "antd";
 import { useState, useEffect } from "react";
 import { LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 import { useQueryState } from "nuqs";
@@ -189,7 +189,16 @@ export default function UserAccess() {
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
     const [data, setData] = useState<UserAccess[]>([]);
+    const [query, setQuery] = useState("");
+    const handleSearch = () => {
+        setSearch(query);
+    };
 
+
+    const handleClear = () => {
+        setQuery("");
+        setSearch("");
+    };
     // ✅ Fetch User Logs Function
     const fetchUserLogs = async () => {
         console.log("⚡ fetchUserLogs() CALLED with:", { page, pageSize, search });
@@ -199,7 +208,7 @@ export default function UserAccess() {
 
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
-                notification.error({ message: "Authentication failed. Please log in again.", placement: "top" });
+                message.error("Authentication failed. Please log in again.");
                 return;
             }
 
@@ -243,10 +252,10 @@ export default function UserAccess() {
                 setTotalRecords(response.payload.paginationInfo.total || 0);
             } else {
                 setData([]);
-                notification.warning({ message: "No user logs found", placement: "top" });
+                message.warning(response.message || "No user logs found");
             }
-        } catch (error) {
-            console.error("🚨 Error fetching logs:", error);
+        } catch (error: any) {
+            message.error(error)
             setData([]);
         } finally {
             setLoading(false);
@@ -283,12 +292,23 @@ export default function UserAccess() {
             <div className="bg-white p-5 rounded-md shadow-md">
                 {/* 🔍 Search Bar */}
                 <div className="flex justify-between items-center mb-4">
-                    <Input
+                    {/* <Input
                         placeholder="Search here"
                         className="w-full lg:w-1/4 rounded-md"
                         prefix={<SearchOutlined />}
                         value={search}
                         onChange={(e) => setSearch(e.target.value.toLowerCase())}
+                        allowClear
+                    /> */}
+
+                    <Input
+                        placeholder="Search here"
+                        className="w-full lg:w-1/4 rounded-md"
+                        prefix={<SearchOutlined />}
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                        onPressEnter={handleSearch}
+                        onClear={handleClear}
                         allowClear
                     />
                 </div>

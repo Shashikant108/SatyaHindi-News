@@ -16,6 +16,9 @@
 }
 
 
+
+
+
 /* button styles */
 .btn {
   background-color: #C11A06;
@@ -140,7 +143,7 @@
 }
 
 :where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-pagination.ant-pagination {
-  margin: 16px 11px  !important;
+  margin: 16px 11px !important;
 }
 
 :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-cell,
@@ -215,17 +218,10 @@
   padding-top: 10px !important;
   border-bottom: 1px solid #e5e7eb !important;
 }
-
-/* 
-.ant-steps-item-container:focus {
-  background-color: #e5e7eb;
-  border-radius: 5px;
-} */
 :where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-custom>.ant-steps-item-container>.ant-steps-item-icon>.ant-steps-icon {
   font-size: 15px !important;
 
 }
-
 
 :where(.css-dev-only-do-not-override-1htoz2s).ant-steps.ant-steps-vertical>.ant-steps-item>.ant-steps-item-container>.ant-steps-item-tail {
   height: 0px !important;
@@ -243,8 +239,30 @@
   color: #1677ff;
 }
 
-
-
 :where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon>.ant-steps-icon {
   color: black;
 }
+
+
+/* .custom-steps .ant-steps-item::after {
+  display: none !important;
+} */
+
+/* .custom-steps .ant-steps-item-title {
+  color: inherit !important;
+} */
+
+/* .custom-steps .ant-steps-item-icon {
+  background-color: inherit !important;
+  color: inherit !important;
+} */
+
+.custom-steps .ant-steps-item-process .ant-steps-item-title {
+  color: red !important;
+  font-weight: 400;
+}
+
+
+/* .custom-steps .ant-steps-item-process .ant-steps-item-icon {
+  color: white !important;
+}  */

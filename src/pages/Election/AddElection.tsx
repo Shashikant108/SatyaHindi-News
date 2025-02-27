@@ -8,10 +8,10 @@ import { createQueryString } from '../../utils/helpers';
 interface AddElectionProps {
     setIsDrawerOpen: (open: boolean) => void;  // Function to control drawer state
     fetchElections: () => void;  // Function to fetch elections
+    form:any
 }
 
-export default function AddElection({ setIsDrawerOpen, fetchElections }: AddElectionProps) {
-    const [form] = Form.useForm();
+export default function AddElection({ form, setIsDrawerOpen, fetchElections }: AddElectionProps) {
     // const [loading, setLoading] = useState<boolean>(false);
     const [electionTypes, setElectionTypes] = useState<{ electionID: number; elctionName: string; }[]>([]);
     const [states, setStates] = useState<{ statesID: number; statesName: string; }[]>([]);
@@ -25,7 +25,7 @@ export default function AddElection({ setIsDrawerOpen, fetchElections }: AddElec
 
     // Handle Save button click
     const handleSave = async () => {
-        
+
         try {
 
             // Validate form fields
@@ -76,8 +76,10 @@ export default function AddElection({ setIsDrawerOpen, fetchElections }: AddElec
                     placement: "top",
                 });
 
-                // Reset form fields after successful submission
+                setIsDrawerOpen(false)
                 form.resetFields();
+                fetchElections()
+
             } else {
                 notification.error({
                     message: "Failed to add election",
@@ -92,15 +94,22 @@ export default function AddElection({ setIsDrawerOpen, fetchElections }: AddElec
                 placement: "top",
             });
         }
-        setIsDrawerOpen(false)
-        fetchElections()
     };
 
     useEffect(() => {
         fetchElectionTypes()
         fetchStates()
         fetchStatus()
+
     }, [setIsDrawerOpen(true)]);
+
+    useEffect(() => {
+        return () => {
+            form.resetFields(); // Drawer band hone par form reset kare
+        };
+    }, []);
+
+
 
 
     const fetchStates = async () => {

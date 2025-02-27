@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification, Select, message } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification, Select, message, Form } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
@@ -40,6 +40,7 @@ export default function Election() {
   const [selectedElection, setSelectedElection] = useState<Election | null>(null);
   const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
   const { checkPermission } = usePermissions();
+  const [form] = Form.useForm();
 
   const [query, setQuery] = useState("");
   const handleSearch = () => {
@@ -51,6 +52,16 @@ export default function Election() {
     setQuery("");
     setSearch("");
   };
+
+
+  const handleDrawerClose = () => {
+    fetchElections(); // Elections data refresh karein
+    setIsDrawerOpen(false); // Drawer band karein
+    localStorage.removeItem('electionID'); // Local storage se electionID hata dein
+    form.resetFields(); // ✅ Drawer close hone pe form reset
+
+  };
+
 
   const openDrawer = (title: string, content: JSX.Element, electionData?: Election) => {
     if (title === "Edit Election" && electionData) {
@@ -70,7 +81,7 @@ export default function Election() {
           <div className="w-1/5 border-r-2 flex flex-col pr-6 pt-2  gap-2 justify-start  items-start ">
 
             {checkPermission(1000046, "aEdit") && (
-              <button className=" pl-3 flex justify-start gap-4 font-semibold w-full  py-1 rounded-md bg-gray-50" onClick={() => openDrawer("Edit Election", <EditElection electionData={selectedElection} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />, selectedElection!)}>
+              <button className=" pl-3 flex justify-start gap-4 font-semibold w-full  py-1 rounded-md bg-gray-50" onClick={() => openDrawer("Edit Election", <EditElection electionData={selectedElection} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} form={form} />, selectedElection!)}>
                 <EditOutlined />   Edit Election
               </button>
             )}
@@ -131,7 +142,7 @@ export default function Election() {
         );
         setTotalRecords(response.payload.paginationInfo.total); // ✅ Correct total count
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error(error)
 
     } finally {
@@ -358,7 +369,7 @@ export default function Election() {
 
                 localStorage.setItem("electionID", record.ID.toString());  // Election ID स्टोर करें
 
-                openDrawer("Edit Election", <EditElection electionData={record} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)
+                openDrawer("Edit Election", <EditElection electionData={record} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} form={form} />)
               }
               }
               >
@@ -430,15 +441,7 @@ export default function Election() {
 
 
 
-              {/* <Input
-                placeholder="Search here"
-                className="w-full lg:w-1/4 rounded-md"
-                prefix={<SearchOutlined />}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                allowClear
 
-              /> */}
               <Input
                 placeholder="Search here"
                 className="w-full lg:w-1/4 rounded-md"
@@ -451,7 +454,8 @@ export default function Election() {
               />
               {checkPermission(1000046, "aAdd") && (
 
-                <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} />)}>
+                <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} form={form} // ✅ Form reference pass karo
+                />)}>
                   <PlusOutlined /> Add
                 </button>
               )}
@@ -486,7 +490,8 @@ export default function Election() {
 
 
             <Drawer placement="right" width={drawerWidth}
-              maskClosable={false} onClose={() => { fetchElections(), setIsDrawerOpen(false), localStorage.removeItem('electionID') }} open={isDrawerOpen}>
+              maskClosable={false} onClose={handleDrawerClose}
+              open={isDrawerOpen}>
               {drawerContent}
             </Drawer>
           </div>

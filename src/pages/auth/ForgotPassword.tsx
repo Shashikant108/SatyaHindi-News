@@ -366,15 +366,15 @@ const ForgotPassword = () => {
                 </button>
 
                 {/* Return to Login Link */}
-                <div className="text-md font-bold text-gray-800 my-3 flex justify-center items-center gap-2">
+                <div className="text-md font-bold text-gray-800 my-3 flex justify-center items-center ">
                   <FaArrowLeftLong /> Return to
-                  <Link to="/login" className="pl-2 font-medium text-blue-600 hover:underline">
+                  <Link to="/login" className=" font-medium text-blue-600 hover:underline">
                     Login
                   </Link>
                 </div>
               </div>
 
-              <div className="text-center mt-6">
+              <div className=" absolute bottom-3  left-48">
                 <p className="text-gray-500">© {new Date().getFullYear()} - Camword Private Limited</p>
               </div>
             </div>

@@ -6,7 +6,11 @@ export default {
   ],
   theme: {
     extend: {
-     
+      colors: {
+        'primary': "#C11A06",
+        'secondary': "#C17806",
+        'tertiary': "#C1064F"
+      }
     }
   },
   plugins: [],

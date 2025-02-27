@@ -148,9 +148,12 @@ export default function EditPost() {
               <Input placeholder="Enter title in English..." />
             </Form.Item>
 
+            <Form.Item label="Description" name="description">
+                    <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+                  </Form.Item>
+
             {/* Synopsis */}
-            <Form.Item label="Synopsis" name="synopsis" className='mb-12'
-            >
+            <Form.Item label="Synopsis" name="synopsis" className='mb-12'>
               <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
             </Form.Item>
 
@@ -166,7 +169,7 @@ export default function EditPost() {
 
             <Form.Item className='flex justify-center '>
               <Dropdown overlay={addHandler} trigger={['click']}>
-                <button className="bg-teal-500  flex items-center text-white font-semibold justify-center py-2 px-3  rounded-md ">
+                <button className="bg-tertiary  flex items-center text-white font-semibold justify-center py-2 px-3 gap-2 rounded-md ">
                   <IoMdAdd className='size-5 font-bold' />
                   <IoIosArrowDown />
                 </button>
@@ -176,7 +179,7 @@ export default function EditPost() {
 
           <div className="w-1/5">
             {/* Submit Button */}
-            <div className="flex  gap-5">
+            <div className="flex  gap-3">
               <Form.Item>
                 <Dropdown overlay={menu} trigger={['click']}>
                   <button className="btn ">
@@ -191,14 +194,15 @@ export default function EditPost() {
               </Form.Item>
             </div>
 
-            <div className="mb-4 border p-1 w-10/12 bg-teal-500 text-white font-bold rounded-md flex flex-col  justify-center items-center">
-              Published on <span className='font-medium'>
+            <div className="mb-4 border p-1 w-10/12 bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
+              Published on <span className='font-medium '>
                 12/12/2023
               </span>
             </div>
 
+
             <Form.Item>
-              <button className=" flex justify-center items-center gap-2 bg-[#F9A825] p-2 w-10/12 font-semibold text-white rounded-md">
+              <button className=" flex justify-center items-center gap-2 bg-tertiary p-2 w-10/12 font-semibold text-white rounded-md">
                 Preview Story
                 <IoMdEye />
 

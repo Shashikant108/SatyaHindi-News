@@ -45,18 +45,17 @@ interface Page {
 }
 
 const Page: React.FC = () => {
- 
-
-const [checkedRow, setCheckedRow] = useState<number | null>(null);
+  const [checkedRow, setCheckedRow] = useState<number | null>(null);
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
     parseAsInteger.withDefault(50)
   );
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [searchTerm, setSearchTerm] = useQueryState(
+  const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
   );
+  const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
 
   // Define separate state variables for start and end dates
@@ -67,7 +66,6 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
   const [editTagData, setEditTagData] = useState<Page | null>(null);
   const [rolesList, setRoleslist] = useState<Page[]>([]);
   const [openPageBlocks, setOpenPageBlocks] = useState(false);
-
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
 
   const checkPermission = (
@@ -93,15 +91,33 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
     return module ? module[permissionType] === 1 : false;
   };
 
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
   useEffect(() => {
     fetchPages();
-  }, [page, pageSize, searchTerm]);
+  }, [page, pageSize, searchText]);
 
   const fetchPages = async () => {
     const query = createQueryString({
       page,
       recPerPage: pageSize,
-      searchKey: searchTerm,
+      searchKey: searchText,
     });
     try {
       const response = await featuredFetch<ApiResult<{
@@ -293,8 +309,7 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
           title={`Are you sure you want to ${
             value === 1 ? "deactivate" : "activate"
           } this user?`}
-          
-           okText="YES"
+          okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.key, value)}
@@ -326,7 +341,7 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
                 <Popconfirm
                   title="Are you sure you want to delete this page?"
                   onConfirm={() => handleDelete(record.key)}
-                   okText="YES"
+                  okText="YES"
                   okButtonProps={{ danger: true }}
                   cancelText="No"
                 >
@@ -369,9 +384,9 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
     },
   ];
 
-  const handleSearch = (value: string) => {
-    setSearchTerm(value.toLowerCase());
-  };
+  // const handleSearch = (value: string) => {
+  //   setSearchTerm(value.toLowerCase());
+  // };
 
   return (
     <>
@@ -382,20 +397,17 @@ const [checkedRow, setCheckedRow] = useState<number | null>(null);
             <div className="flex justify-between items-center mb-4 ">
               <Space>
                 <Input
-                  placeholder="Search Page"
+                  placeholder="Search here"
                   prefix={<SearchOutlined />}
-                  className="w-[290px]"
-                  onChange={(e) => handleSearch(e.target.value)}
+                  className="w-[250px]"
+                  value={inputSearchText}
+                  onChange={(e) => setInputSearchText(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  onPressEnter={handleSearch}
                   allowClear
                 />
               </Space>
               <Space>
-                {/* <button
-              className=" btn px-4 py-2 rounded-md hover:border-red-600 font-semibold"
-              onClick={() => handleDrawerOpen('AddPage')}
-            >
-              <PlusOutlined /> Add Page
-            </button> */}
                 {checkPermission(1000041, "aAdd") && (
                   <button
                     className="btn"

@@ -38,10 +38,11 @@ interface SummaryItem {
 const Index: React.FC = () => {
   const [dataa, setData] = useState<ContributorData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [searchTerm, setSearchTerm] = useQueryState(
+  const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
   );
+  const [inputSearchText, setInputSearchText] = useState("");
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [pageSize, setPageSize] = useQueryState("pageSize", {
@@ -99,16 +100,34 @@ const Index: React.FC = () => {
     }
   };
 
+    // Initialize inputSearchText with searchText value
+    useEffect(() => {
+      setInputSearchText(searchText);
+    }, [searchText]);
+  
+    // Handle search
+    const handleSearch = () => {
+      setSearchText(inputSearchText);
+      setPage(1);
+    };
+  
+    // Handle Enter key press for search
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") {
+        handleSearch();
+      }
+    };
+
   useEffect(() => {
     fetchContributors();
-  }, [searchTerm, page, pageSize]);
+  }, [searchText, page, pageSize]);
 
   const fetchContributors = async () => {
     setLoading(true);
        const query = createQueryString({
             page: page,
             recPerPage: pageSize,
-            searchKey: searchTerm,
+            searchKey: searchText,
             // dateFrom: dateRange[0].format("YYYY-MM-DD"),
             // dateTo: dateRange[1].format("YYYY-MM-DD"),
             // orderBy: "asc",
@@ -431,13 +450,15 @@ const Index: React.FC = () => {
            <div className="">
           <Space className="mr-4">
             <Input
-              placeholder="Search here"
-              prefix={<SearchOutlined />}
-              className="w-[250px]  hover:border-red-600 font-semibold"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              allowClear
-            />
+                          placeholder="Search here"
+                          prefix={<SearchOutlined />}
+                          className="w-[250px]"
+                          value={inputSearchText}
+                          onChange={(e) => setInputSearchText(e.target.value)}
+                          onKeyPress={handleKeyPress}
+                          onPressEnter={handleSearch}
+                          allowClear
+                        />
           </Space>
 
          <Space>

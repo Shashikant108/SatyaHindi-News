@@ -538,7 +538,7 @@ const Index: React.FC = () => {
             maskClosable={false}
           >
             {drawerContent === "AddUser" ? (
-              <AddUser setOpen={setOpen} fetchUsers={fetchUsers} />
+              <AddUser setOpen={setOpen} fetchUsers={fetchUsers} open={open}/>
             ) : (
               <EditUser
                 Editdata={editTagData}

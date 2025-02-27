@@ -135,7 +135,7 @@ const Index: React.FC = () => {
           roleId: role.roleId,
           // createdOn:
           //   new Date(role.createdOn * 1000).toLocaleDateString() || "-",
-          createdOn: formatDate(role.updatedOn),
+          createdOn: formatDate(role.createdOn),
         }));
 
         setRoleslist(ListRole);
@@ -364,6 +364,7 @@ const Index: React.FC = () => {
                 // onSubmit={() => {}}
                 setOpen={setOpen}
                 fetchRoles={fetchRoles}
+                open={open}
               />
             ) : drawerContent === "EditRole" ? (
               <EditRole

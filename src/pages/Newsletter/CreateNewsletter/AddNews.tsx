@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Form, Input, DatePicker, message } from 'antd';
 
 import dayjs from 'dayjs';
@@ -8,10 +8,18 @@ import featuredFetch from '../../../utils/featured-fetch';
 interface AddUserProps {
     setOpen: (open: boolean) => void;
     Index: any;
+    open: boolean; 
   }
 
-const AddNews: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
+const AddNews: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
   const [form] = Form.useForm();
+
+  useEffect(() => {
+    if (open) {
+      form.resetFields();
+    }
+  }, [open, form]);
+  
 
 
 const onFinish = async (values: any) => {
@@ -36,7 +44,7 @@ const onFinish = async (values: any) => {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
-          body: JSON.stringify(formattedData), // <-- This was misplaced before
+          body: JSON.stringify(formattedData), 
         },
       });
   

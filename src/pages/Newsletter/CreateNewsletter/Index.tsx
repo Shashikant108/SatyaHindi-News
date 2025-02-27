@@ -10,6 +10,7 @@ import { ApiResult } from '../../../utils/api-common';
 import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
 import { createQueryString } from '../../../utils/helpers';
 import Permissiondenied from '../../notFound/Permissiondenied';
+import React from 'react';
 // import React from 'react';
 
 
@@ -31,7 +32,11 @@ const Index = () => {
   const [open, setOpen]=useState(false)
   const [pageSize, setPageSize] = useQueryState('pageSize', parseAsInteger.withDefault(50));
   const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1));
-  const [searchTerm, setSearchTerm] = useQueryState('search', parseAsString.withDefault(''));
+  const [searchText, setSearchText] = useQueryState(
+    "search",
+    parseAsString.withDefault("")
+  );
+  const [inputSearchText, setInputSearchText] = useState("");
    const [totalRecords, setTotalRecords] = useState(0);
 
    const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
@@ -59,17 +64,35 @@ const Index = () => {
      return module ? module[permissionType] === 1 : false;
    };
 
+     // Initialize inputSearchText with searchText value
+     useEffect(() => {
+       setInputSearchText(searchText);
+     }, [searchText]);
+   
+     // Handle search
+     const handleSearch = () => {
+       setSearchText(inputSearchText);
+       setPage(1);
+     };
+   
+     // Handle Enter key press for search
+     const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+       if (e.key === "Enter") {
+         handleSearch();
+       }
+     };
+
 
   useEffect(() => {
     fetchNewsletters();
-  }, [page, searchTerm, pageSize ]);
+  }, [page, searchText, pageSize ]);
 
   const fetchNewsletters = async () => {
     setLoading(true);
     const query = createQueryString({
       page: page,
       recPerPage: pageSize,
-      serchKey: searchTerm
+      serchKey: searchText
     })
     try {
       const response = await featuredFetch<ApiResult<{ paginationInfo: any; data: Newsletter[] }> | null>({
@@ -223,7 +246,16 @@ const handleDelete = async (NewsId: number) => {
 
       <div className="p-5 bg-white rounded-lg shadow-sm">
         <div className="flex justify-between items-center mb-6">
-          <Input placeholder="Search" prefix={<SearchOutlined  />} className="w-[290px]" onChange={(e)=>setSearchTerm(e.target.value)}/>
+             <Input
+                         placeholder="Search here"
+                         prefix={<SearchOutlined />}
+                         className="w-[250px]"
+                         value={inputSearchText}
+                         onChange={(e) => setInputSearchText(e.target.value)}
+                         onKeyPress={handleKeyPress}
+                         onPressEnter={handleSearch}
+                         allowClear
+                       />
           
           <button className="btn" onClick={() => handleDrawerOpen('AddNews')}
            disabled={!checkPermission(1000070, "aAdd")}
@@ -257,7 +289,7 @@ const handleDelete = async (NewsId: number) => {
       {/* Drawer Component */}
       <Drawer placement="right" width={720}  onClose={() => setOpen(false)}
           open={open}>
-        {drawerContent === 'AddNews' && <AddNews Index={fetchNewsletters} setOpen={setOpen} />}
+        {drawerContent === 'AddNews' && <AddNews Index={fetchNewsletters} setOpen={setOpen} open={open}  />}
         {drawerContent === 'EditNews' && <EditNews Index={fetchNewsletters} setOpen={setOpen} editData={editTagData}/>}
         {drawerContent === 'ViewsNews' && <ViewsNews />}
       </Drawer>

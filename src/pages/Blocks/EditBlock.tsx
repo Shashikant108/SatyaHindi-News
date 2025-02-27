@@ -14,7 +14,7 @@ import {
 import {
   UserOutlined,
   ShareAltOutlined,
-  TabletOutlined,
+  // TabletOutlined,
 } from "@ant-design/icons";
 import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
@@ -40,17 +40,18 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [storyTypes, setStory] = useState<Category[]>([]);
   const [templete, setTemplete] = useState<Category[]>([]);
+  console.log(templete)
   // const [loading, setLoading] = useState(true);
   const steps = [
     { title: "Basic Info", icon: <UserOutlined /> },
     { title: "Data Source", icon: <ShareAltOutlined /> },
-    { title: "Template & Preview", icon: <TabletOutlined /> },
+    // { title: "Template & Preview", icon: <TabletOutlined /> },
   ];
-  const Count = [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-    22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-    41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
-  ];
+  // const Count = [
+  //   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+  //   22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+  //   41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+  // ];
 
   useEffect(() => {
     fetchData("master-data/list/categories", setCategories);
@@ -251,16 +252,16 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
         categories: values.categories || editInfo?.dataSource?.categories || [],
       },
     }),
-    ...(currentStep === 2 && {
-      template: {
-        templateId: values.template || editInfo?.template?.templateType || "",
-        contentCount:
-          values.contentCount || editInfo?.template?.contentCount || "",
-        displayLogic:
-          values.displayLogic || editInfo?.template?.displayLogic || 0,
-        isPaged: values.paged || editInfo?.template?.paged || 0,
-      },
-    }),
+    // ...(currentStep === 2 && {
+    //   template: {
+    //     templateId: values.template || editInfo?.template?.templateType || "",
+    //     contentCount:
+    //       values.contentCount || editInfo?.template?.contentCount || "",
+    //     displayLogic:
+    //       values.displayLogic || editInfo?.template?.displayLogic || 0,
+    //     isPaged: values.paged || editInfo?.template?.paged || 0,
+    //   },
+    // }),
   });
 
   const handleNext = async () => {
@@ -487,7 +488,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
                 </Form.Item>
               </div>
             )}
-
+{/* 
             {currentStep === 2 && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -544,7 +545,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
                   </Form.Item>
                 </div>
               </div>
-            )}
+            )} */}
 
             <div className="flex gap-4 mt-6">
               {currentStep > 0 && (

@@ -29,6 +29,7 @@ interface Role {
 interface AddUserProps {
   setOpen: (open: boolean) => void;
   fetchUsers: any;
+  open: boolean;
 }
 
 interface FormValues {
@@ -43,9 +44,10 @@ interface FormValues {
   role: string[];
   userImage: string;
   repeatPassword: string;
+
 }
 
-const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
+const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [rolesList, setRolesList] = useState<
     { roleId: string; roleFullName: string }[]
@@ -56,9 +58,15 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   const [fileList, setFileList] = useState<any[]>([]);
   console.log(fileList);
   const [image, setImage] = useState<string>("");
-  // const [isopen, setIsOpen] = useState(false);
+
 
   const [form] = Form.useForm();
+
+    useEffect(() => {
+      if (open) {
+        form.resetFields();
+      }
+    }, [open, form]);
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -144,13 +152,30 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
           body: JSON.stringify(requestData),
         },
       });
-      if (response && response.status === 1) {
+      if ( response.status === 1) {
         message.success("User added successfully!");
-        form.resetFields();
+       form.resetFields();
         localStorage.removeItem("modulePermissions");
+        form.setFieldsValue({
+          firstName: "",
+          lastName: "",
+          firstNameLng: "",
+          lastNameLng: "",
+          email: "",
+          phone: "",
+          password: "",
+          repeatPassword: "",
+          status: false,
+          role: [],
+          userImage: "",
+        });
+        setImage("");
+        setFileList([]);
+        
         setOpen(false);
         fetchUsers();
-      } else {
+      }
+       else {
         message.error(response?.message || "Failed to add user");
       }
     } catch (error: any) {
@@ -219,7 +244,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
   };
 
   return (
-    <Form onFinish={onFinish} layout="vertical">
+    <Form onFinish={onFinish} form={form} layout="vertical">
       <Row gutter={16}>
         <Col span={24}></Col>
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
@@ -296,32 +321,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
             </p>
           </div>
         </div>
-        {/* <Col span={24}>
-          <Upload
-            name="file"
-            customRequest={({ file }) => handleUpload({ file })}
-            fileList={fileList}
-            onRemove={() => {
-              setImage("");
-              setFileList([]);
-              form.setFieldsValue({ userImage: "" });
-            }}
-            showUploadList={{ showPreviewIcon: false }}
-            listType="picture-card"
-          >
-            {image ? null : (
-              <div>
-                <PictureOutlined
-                  style={{ fontSize: "32px", color: "#8c8c8c" }}
-                />
-                <div>Upload</div>
-              </div>
-            )}
-          </Upload>
-          <Form.Item name="userImage" hidden>
-            <Input />
-          </Form.Item>
-        </Col> */}
+
       </Row>
 
       <Row gutter={16} className="mt-3">
@@ -541,6 +541,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers }) => {
           roleIds={selectedRoleIds}
           setIsOpen={setIsDrawerVisible}
           Userid={0}
+          // open={open}
         />
       </Drawer>
     </Form>

@@ -56,9 +56,9 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
-  console.log(fileList);
+  console.log("vbn",fileList);
   const [image, setImage] = useState<string>("");
-
+ console.log("image",image)
 
   const [form] = Form.useForm();
 
@@ -218,9 +218,8 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
           body: formData,
         },
       });
-      if (response.status === 1 && response.payload?.length > 0) {
-        const uploadedImageUrl = response.payload[0].url;
-
+      if (response.status === 1 && response.payload?.imageURL) {
+        const uploadedImageUrl = response.payload.imageURL;
         setImage(uploadedImageUrl);
         setFileList([
           {
@@ -274,7 +273,8 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
                     objectFit: "cover",
                     borderRadius: "4px",
                   }}
-                  crossOrigin=""
+                  // crossOrigin=""
+                  // crossOrigin= "anonymous"
                 />
                 {/* Delete button with inline function */}
                 <Button

@@ -325,7 +325,7 @@ const Index: React.FC = () => {
             }
             alt="User Avatar"
             className="w-9 h-9 rounded-md"
-            crossOrigin="anonymous"
+            // crossOrigin="anonymous"
           />
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">

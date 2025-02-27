@@ -289,8 +289,10 @@ const EditUser: React.FC<AddUserProps> = ({
           body: formData,
         },
       });
-      if (response.status === 1 && response.payload?.length > 0) {
-        const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
+      // if (response.status === 1 && response.payload?.length > 0) {
+      //   const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
+      if (response.status === 1 && response.payload?.imageURL) {
+        const uploadedImageUrl = response.payload.imageURL;
 
         setImage(uploadedImageUrl);
         setFileList([
@@ -349,7 +351,7 @@ const EditUser: React.FC<AddUserProps> = ({
                     objectFit: "cover",
                     borderRadius: "4px",
                   }}
-                  crossOrigin=""
+                  // crossOrigin=""
                 />
                 {/* Delete button with inline function */}
                 <Button

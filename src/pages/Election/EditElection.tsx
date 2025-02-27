@@ -598,9 +598,10 @@ interface EditElectionProps {
     setIsDrawerOpen: (open: boolean) => void;  // Function to control drawer state
     fetchElections: () => void;  // Function to fetch elections
     electionData: any
+    form:any
 }
 
-export default function EditElection({ setIsDrawerOpen, fetchElections, electionData }: EditElectionProps) {
+export default function EditElection({form , setIsDrawerOpen, fetchElections, electionData }: EditElectionProps) {
     const [electionTypes, setElectionTypes] = useState<{ electionID: number; elctionName: string; }[]>([]);
     const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
     const [states, setStates] = useState<{ statesID: number; statesName: string; }[]>([]);
@@ -609,7 +610,6 @@ export default function EditElection({ setIsDrawerOpen, fetchElections, election
     const [statusId, setStatusId] = useState<{}[]>([]);
 
 
-    const [form] = Form.useForm();
     
     const handleFinish = (values: any) => {
         console.log("Form Submitted: ", values);

@@ -133,6 +133,11 @@ export default function AddNewPost() {
                             <Input placeholder="Enter title in English..." />
                         </Form.Item>
 
+                        <Form.Item label="Description" name="description">
+                            <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+                        </Form.Item>
+
+
                         {/* Synopsis */}
                         <Form.Item label="Synopsis" name="synopsis" className='mb-12'
                         >
@@ -151,7 +156,7 @@ export default function AddNewPost() {
 
                         <Form.Item className='flex justify-center '>
                             <Dropdown overlay={addHandler} trigger={['click']}>
-                                <button className="bg-teal-400  flex items-center text-white font-semibold justify-center py-2 px-3  rounded-md ">
+                                <button className="bg-[#C1064F] flex items-center text-white font-semibold justify-center gap-2 py-2 px-3  rounded-md ">
                                     <IoMdAdd className='size-5 font-bold' />
                                     <IoIosArrowDown />
                                 </button>

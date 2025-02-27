@@ -272,6 +272,7 @@ const MembershipPage = () => {
                   prefix={<SearchOutlined />}
                   className="w-[290px] "
                   onChange={(e) => setSearchTerm(e.target.value)}
+                  
                   allowClear
                 />
               </Space>
@@ -316,7 +317,7 @@ const MembershipPage = () => {
         onClose={() => setIsAddDrawerOpen(false)}
         open={isAddDrawerOpen}
       >
-        <AddMembership setOpen={setIsAddDrawerOpen} fetchMemberships={undefined} />
+        <AddMembership setOpen={setIsAddDrawerOpen} fetchMemberships={fetchMemberships} open={isAddDrawerOpen}/>
       </Drawer>
       <Drawer
         // title="Edit Membership"

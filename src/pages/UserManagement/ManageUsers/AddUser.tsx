@@ -44,7 +44,6 @@ interface FormValues {
   role: string[];
   userImage: string;
   repeatPassword: string;
-
 }
 
 const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
@@ -56,17 +55,18 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
   const storedData = localStorage.getItem("modulePermissions");
   const modulePermissions = storedData ? JSON.parse(storedData) : [];
   const [fileList, setFileList] = useState<any[]>([]);
-  console.log("vbn",fileList);
+  console.log(fileList)
   const [image, setImage] = useState<string>("");
- console.log("image",image)
 
   const [form] = Form.useForm();
 
-    useEffect(() => {
-      if (open) {
-        form.resetFields();
-      }
-    }, [open, form]);
+  useEffect(() => {
+    if (open) {
+      form.resetFields();
+      setImage("");
+      setFileList([]);
+    }
+  }, [open, form]);
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -152,9 +152,9 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
           body: JSON.stringify(requestData),
         },
       });
-      if ( response.status === 1) {
+      if (response.status === 1) {
         message.success("User added successfully!");
-       form.resetFields();
+        form.resetFields();
         localStorage.removeItem("modulePermissions");
         form.setFieldsValue({
           firstName: "",
@@ -171,11 +171,10 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
         });
         setImage("");
         setFileList([]);
-        
+
         setOpen(false);
         fetchUsers();
-      }
-       else {
+      } else {
         message.error(response?.message || "Failed to add user");
       }
     } catch (error: any) {
@@ -321,7 +320,6 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
             </p>
           </div>
         </div>
-
       </Row>
 
       <Row gutter={16} className="mt-3">
@@ -421,9 +419,17 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
               placeholder="Phone"
               className="hover:border-red-600 text-grey-500 font-normal"
               maxLength={10} // Prevents more than 10 digits
+              onKeyPress={(e) => {
+                // Only allow number keys (0-9)
+                const charCode = e.which ? e.which : e.keyCode;
+                if (charCode < 48 || charCode > 57) {
+                  e.preventDefault();
+                }
+              }}
               onChange={(e) => {
-                const onlyNums = e.target.value.replace(/\D/g, ""); // Removes non-numeric characters
-                e.target.value = onlyNums;
+                // Remove any non-numeric characters that might have been pasted
+                const value = e.target.value.replace(/\D/g, "");
+                form.setFieldsValue({ phone: value });
               }}
             />
           </Form.Item>

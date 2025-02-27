@@ -344,11 +344,11 @@ const Member: React.FC = () => {
       key: "fullName",
       render: (text, record) => (
         <div>
-          <strong className="text-gray-500 font-semibold">{text}</strong>
+          <strong style={{ color: "#666", fontSize: "15px" }}>{text}</strong>
           <br />
-          <small>
+          <div style={{fontSize: '12px'}}>
             {record.mobile} | {record.email} | {record.place}
-          </small>
+          </div>
           <br />
           {record.isInMailingList === 1 && (
             <Tag color="red">In the mailing list</Tag>
@@ -410,7 +410,7 @@ const Member: React.FC = () => {
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4">Member List</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
-            <div className="mb-4">
+            <div className="">
               <div
                 style={{
                   display: "flex",
@@ -422,11 +422,19 @@ const Member: React.FC = () => {
                   <Input
                     placeholder="Search here"
                     prefix={<SearchOutlined />}
-                    className="w-[250px] hover:border-red-600 font-semibold"
+                    className="w-[302px]"
                     value={inputSearchText}
-                    onChange={(e) => setInputSearchText(e.target.value)}
+                    // onChange={(e) => setInputSearchText(e.target.value)}
+                    onChange={(e) => {
+                      setInputSearchText(e.target.value);
+                      if (e.target.value === "") {
+                        setSearchText("");
+                        setPage(1);
+                      }
+                    }}
                     onKeyPress={handleKeyPress}
                     onPressEnter={handleSearch}
+                    allowClear
                   />
                 </Space>
 

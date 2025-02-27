@@ -125,7 +125,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
   const [formData, setFormData] = useState({
     personalDetails: {},
     dataSource: {},
-    template: {},
+    // template: {},
   });
 
   const getStepData = (values: any) => ({
@@ -158,16 +158,16 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
         categories: values.categories || editInfo?.dataSource?.categories || [],
       },
     }),
-    ...(currentStep === 2 && {
-      template: {
-        templateId: values.template || editInfo?.template?.templateType || "",
-        contentCount:
-          values.contentCount || editInfo?.template?.contentCount || "",
-        displayLogic:
-          values.displayLogic || editInfo?.template?.displayLogic || 0,
-        isPaged: values.paged || editInfo?.template?.paged || 0,
-      },
-    }),
+    // ...(currentStep === 2 && {
+    //   template: {
+    //     templateId: values.template || editInfo?.template?.templateType || "",
+    //     contentCount:
+    //       values.contentCount || editInfo?.template?.contentCount || "",
+    //     displayLogic:
+    //       values.displayLogic || editInfo?.template?.displayLogic || 0,
+    //     isPaged: values.paged || editInfo?.template?.paged || 0,
+    //   },
+    // }),
   });
 
   const handleNext = async () => {
@@ -186,6 +186,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      console.log("values",values)
       const finalData = {
         ...formData,
         ...getStepData(values),

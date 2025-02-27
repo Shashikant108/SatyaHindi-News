@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Form, Input, InputNumber, Switch, Row, Col, message } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -18,10 +18,18 @@ interface MembershipFormValues {
 interface AddMembershipProps {
   setOpen: (open: boolean) => void;
   fetchMemberships: any;
+  open: boolean;
 }
 
-const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships }) => {
-  const [form] = Form.useForm<MembershipFormValues>();
+const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships, open }) => {
+  const [form] = Form.useForm();
+      useEffect(() => {
+        if (open) {
+          form.resetFields();
+          // setImage("");
+          // setFileList([]);
+        }
+      }, [open, form]);
 
   const handleFinish = async (values: MembershipFormValues) => {
     const payload = {
@@ -52,15 +60,21 @@ const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships
 
       if (response.status===1) {
         message.success("Membership added successfully");
-        form.resetFields();
-        fetchMemberships();
         setOpen(false);
+        fetchMemberships();
+        form.resetFields();
+       
+        
       } else {
         message.error(response.message || "Failed to add membership");
       }
-    } catch (error) {
-      message.error("An error occurred. Please try again.");
-    }
+    }catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err));
+          console.log(error);
+        }
   };
 
   return (

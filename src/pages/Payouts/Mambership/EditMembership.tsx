@@ -105,9 +105,13 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
       } else {
         message.error(response.message || "Failed to add membership");
       }
-    } catch (error) {
-      message.error("An error occurred. Please try again.");
-    }
+    } catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err));
+          console.log(error);
+        }
   };
 
   return (

@@ -399,9 +399,16 @@ const Page: React.FC = () => {
                 <Input
                   placeholder="Search here"
                   prefix={<SearchOutlined />}
-                  className="w-[250px]"
+                  className="w-[302px]"
                   value={inputSearchText}
-                  onChange={(e) => setInputSearchText(e.target.value)}
+                  // onChange={(e) => setInputSearchText(e.target.value)}
+                  onChange={(e) => {
+                    setInputSearchText(e.target.value);
+                    if (e.target.value === "") {
+                      setSearchText("");
+                      setPage(1);
+                    }
+                  }}
                   onKeyPress={handleKeyPress}
                   onPressEnter={handleSearch}
                   allowClear
@@ -455,7 +462,7 @@ const Page: React.FC = () => {
             maskClosable={false}
           >
             {drawerContent === "AddPage" ? (
-              <AddPage fetchPages={fetchPages} setOpen={setOpen} />
+              <AddPage fetchPages={fetchPages} setOpen={setOpen} open={open}/>
             ) : drawerContent === "EditPage" ? (
               <EditPage
                 Editdata={editTagData}

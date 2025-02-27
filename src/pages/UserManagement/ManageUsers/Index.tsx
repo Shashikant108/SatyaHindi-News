@@ -182,8 +182,9 @@ const Index: React.FC = () => {
           phone: user.phone || "",
           email: user.email || "",
           location: user.location || "",
-          createdOn:
-            new Date(user.createdOn * 1000).toLocaleDateString() || "-",
+          // createdOn:
+          //   new Date(user.createdOn * 1000).toLocaleDateString() || "-",
+          createdOn: formatDate(user.createdOn),
           // createdAt: user.createdOn || '',
           lastActivity: user.lastActivity || "",
           userImage:
@@ -215,6 +216,15 @@ const Index: React.FC = () => {
     }
   };
 
+
+  const formatDate = (timestamp: number | null): string => {
+    if (!timestamp) return "N/A";
+    const date = new Date(timestamp * 1000);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
   const handleDelete = async (userId: number) => {
     try {
       const response = await featuredFetch<ApiResult<{ message: string }>>({
@@ -451,9 +461,16 @@ const Index: React.FC = () => {
                 <Input
                   placeholder="Search here"
                   prefix={<SearchOutlined />}
-                  className="w-[250px]"
+                  className="w-[302px]"
                   value={inputSearchText}
-                  onChange={(e) => setInputSearchText(e.target.value)}
+                  // onChange={(e) => setInputSearchText(e.target.value)}
+                  onChange={(e) => {
+                    setInputSearchText(e.target.value);
+                    if (e.target.value === "") {
+                      setSearchText("");
+                      setPage(1);
+                    }
+                  }}
                   onKeyPress={handleKeyPress}
                   onPressEnter={handleSearch}
                   allowClear

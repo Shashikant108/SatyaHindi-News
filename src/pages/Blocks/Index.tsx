@@ -359,9 +359,16 @@ const Index: React.FC = () => {
               <Input
                 placeholder="Search here"
                 prefix={<SearchOutlined />}
-                className="w-[250px]"
+                className="w-[302px]"
                 value={inputSearchText}
-                onChange={(e) => setInputSearchText(e.target.value)}
+                // onChange={(e) => setInputSearchText(e.target.value)}
+                onChange={(e) => {
+                  setInputSearchText(e.target.value);
+                  if (e.target.value === "") {
+                    setSearchText("");
+                    setPage(1);
+                  }
+                }}
                 onKeyPress={handleKeyPress}
                 onPressEnter={handleSearch}
                 allowClear

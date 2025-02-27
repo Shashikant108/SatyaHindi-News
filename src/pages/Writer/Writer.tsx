@@ -1,6 +1,6 @@
 
 // import { useEffect, useState } from "react";
-// import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, message, Popconfirm, Spin, } from "antd";
+// import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form,  message, Popconfirm, Spin, } from "antd";
 // import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
 // import type { ColumnsType } from "antd/es/table";
 // import ReactQuill from "react-quill";
@@ -70,8 +70,6 @@
 //     // Local state to hold the description
 //     const [description, setDescription] = useState("");
 
-//     const [file, setFile] = useState<File | null>(null);
-//     console.log("file", file);
 
 //     const [imageUrl, setImageUrl] = useState<string | null>(null);
 
@@ -89,7 +87,6 @@
 //         { title: "Financial Details", icon: <DollarOutlined /> },
 //         { title: "Bank Details", icon: <BankOutlined /> }
 //     ];
-
 
 //     const [formData, setFormData] = useState({
 //         personalDetails: {},
@@ -126,7 +123,6 @@
 //                     },
 //                 },
 //             });
-//             //     console.log("API Response:", response); // Debugging
 //             if (response && response.status === 1) {
 //                 const fetchedData: Writer[] = response.payload.data.map((writer: any) => ({
 //                     ID: writer.ID.toString(),
@@ -144,16 +140,14 @@
 //                 const total = response.payload.paginationInfo?.total;
 //                 if (total !== undefined) {
 //                     setTotalRecords(total);
-//                     //             console.log("Total Records Set:", total); // Debugging
 //                 } else {
 //                     console.error("Error: `paginationInfo.total` is missing in API response");
 //                 }
 //             } else {
 //                 message.error(response?.message)
 //             }
-//         } catch (error) {
-
-//             console.error("Error fetching writers:", error);
+//         } catch (error: any) {
+//             message.error(error)
 //         } finally {
 //             setLoading(false);
 //         }
@@ -161,33 +155,6 @@
 
 
 
-
-//     useEffect(() => {
-//         if (!isDrawerOpen) {
-//             form.resetFields();
-//             setPreview("");
-//             setImageUrl("");
-//             setCurrentStep(0);
-//             setSavedSteps(new Set());
-
-//             setFormData({
-//                 personalDetails: {
-//                     firstName: "",
-//                     lastName: "",
-//                     firstNameLng: "",
-//                     lastNameLng: "",
-//                     email: "",
-//                     picture: "",
-//                 },
-//                 profileDetails: { about: "" },
-//                 socialMedia: { twitter: "", facebook: "", linkedin: "" },
-//                 financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
-//                 bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
-//             });
-
-//             setEditInfo(null);
-//         }
-//     }, [isDrawerOpen]);
 
 
 //     const handleDrawerClose = () => {
@@ -201,21 +168,22 @@
 //     };
 
 
-
 //     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 //         const selectedFile = e.target.files?.[0] || null;
 
 //         if (selectedFile) {
-//             setFile(selectedFile);
 //             setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
 
 //             try {
 //                 await uploadImage(selectedFile);
+
+//                 e.target.value = "";
 //             } catch (error) {
 //                 console.error("Image upload failed:", error);
 //             }
 //         }
 //     };
+
 //     const uploadImage = async (file: File) => {
 //         try {
 //             setLoading(true);
@@ -233,9 +201,9 @@
 //                 },
 //             });
 
-//             if (response && response.status === 1 && response.payload.length > 0) {
-//                 setImageUrl(response.payload[0].url);
-//                 console.log(response.payload[0].url, "imageurl");
+//             if (response && response.status === 1) {
+
+//                 setImageUrl(response.payload.imageURL);
 //             } else {
 //                 console.error("Image upload failed.");
 //             }
@@ -246,8 +214,8 @@
 //         }
 //     };
 
+
 //     const handleImageRemove = () => {
-//         setFile(null);
 //         setPreview(null);
 //         setImageUrl(null);
 
@@ -309,6 +277,51 @@
 //     });
 
 
+
+
+
+//     useEffect(() => {
+//         if (!isDrawerOpen) {
+//             form.resetFields();
+//             setPreview("");
+//             setImageUrl("");
+//             setCurrentStep(0);
+//             setSavedSteps(new Set());
+
+//             setFormData({
+//                 personalDetails: {
+//                     firstName: "",
+//                     lastName: "",
+//                     firstNameLng: "",
+//                     lastNameLng: "",
+//                     email: "",
+//                     picture: "",
+//                 },
+//                 profileDetails: { about: "" },
+//                 socialMedia: { twitter: "", facebook: "", linkedin: "" },
+//                 financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
+//                 bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
+//             });
+
+//             setEditInfo(null);
+//         }
+//     }, [isDrawerOpen]);
+
+
+//     useEffect(() => {
+//         if (!isDrawerOpen) {
+//             setFormData({
+//                 personalDetails: {},
+//                 profileDetails: {},
+//                 socialMedia: {},
+//                 financialDetails: {},
+//                 bankDetails: {},
+//             });
+//         }
+//     }, [isDrawerOpen]);
+
+
+
 //     const PinnedToggleStatus = async (writerId: number, currentStatus: number) => {
 //         try {
 //             // Optimistically update UI
@@ -358,9 +371,62 @@
 //     };
 
 
+//     // const handleNext = async () => {
+
+//     //     try {
+//     //         const values = await form.validateFields();
+//     //         const stepData = getStepData(values);
+
+//     //         setFormData((prevData) => ({
+//     //             ...prevData,
+//     //             ...stepData,
+//     //         }));
+
+//     //         let saveSuccess = false;
+
+//     //         if (!editInfo) {
+//     //             // ✅ 1st Step: Add New Writer
+//     //             const newWriter = await handleSave(true);
+
+//     //             if (newWriter?.ID) {
+//     //                 setEditInfo(newWriter);
+//     //                 await handleEdit(newWriter.ID);
+//     //                 setCurrentStep(1);  // ✅ Ensure Next S
+//     //                 saveSuccess = true;
+
+//     //                 return;
+//     //             }
+//     //         } else {
+//     //             saveSuccess = await handleSave(false);
+
+//     //             // await handleSave(false);
+//     //         }
+
+//     //         // 🛑 Agar saveSuccess false hai to next step pe mat jao
+
+//     //         if (!saveSuccess) {
+//     //             console.warn("❌ Save failed! Staying on the current step.");
+//     //             return;
+//     //         }
+
+//     //         // ✅ Step Save aur Next pe move
+
+//     //         setSavedSteps((prev) => new Set([...prev, currentStep]));
+//     //         setCurrentStep((prev) => prev + 1);
+//     //     } catch (error) {
+//     //         console.error("Validation failed:", error);
+//     //     }
+//     // };
+
+
+
+
+
+
+
+
 
 //     const handleNext = async () => {
-
 //         try {
 //             const values = await form.validateFields();
 //             const stepData = getStepData(values);
@@ -370,24 +436,31 @@
 //                 ...stepData,
 //             }));
 
+//             let saveSuccess = false;
+
 //             if (!editInfo) {
 //                 // ✅ 1st Step: Add New Writer
 //                 const newWriter = await handleSave(true);
 
 //                 if (newWriter?.ID) {
-//                     console.log("✅ Writer Added with ID:", newWriter.ID);
-//                     setEditInfo(newWriter); // ✅ Edit Mode Activate
-//                     await handleEdit(newWriter.ID); // ✅ Details API Call
-//                     setCurrentStep(1);  // ✅ Ensure Next Step is Step 2
+//                     setEditInfo(newWriter);
+//                     await handleEdit(newWriter.ID);
+//                     setCurrentStep(1);  // ✅ Ensure Next Step
+//                     saveSuccess = true;
+
 //                     return;
 //                 }
 //             } else {
-//                 // ✅ 2nd Step se sirf Update ho
-//                 await handleSave(false);
+//                 saveSuccess = await handleSave(false);
+//             }
+
+//             // 🛑 Agar saveSuccess false hai to next step pe mat jao
+//             if (!saveSuccess) {
+//                 console.warn("❌ Save failed! Staying on the current step.");
+//                 return;
 //             }
 
 //             // ✅ Step Save aur Next pe move
-
 //             setSavedSteps((prev) => new Set([...prev, currentStep]));
 //             setCurrentStep((prev) => prev + 1);
 //         } catch (error) {
@@ -395,19 +468,87 @@
 //         }
 //     };
 
+//     // const handleSave = async (isFirstStep = false) => {
+//     //     try {
 
+//     //         console.log("🚀 Saving Data...");
+//     //         const values = await form.validateFields();
+//     //         const finalData = {
+//     //             ...formData,
+//     //             ...getStepData(values),
+//     //         };
+
+//     //         // console.log("✅ Final Data Before Save:", finalData);
+
+//     //         setFormData(finalData);
+//     //         form.setFieldsValue(finalData);
+
+//     //         const token = localStorage.getItem("CMS_TOKEN");
+//     //         if (!token) {
+//     //             message.error("Missing authentication token. Please log in again");
+//     //             return;
+//     //         }
+
+//     //         let url = "writer/add";
+//     //         let method: "POST" | "PUT" = "POST";
+
+//     //         if (editInfo?.ID) {
+//     //             if (isFirstStep) {
+//     //                 console.warn("❌ First step ke baad direct PUT nahi chalega!");
+//     //                 return;
+//     //             }
+
+//     //             url = `writer/${editInfo.ID}/update`;
+//     //             method = "PUT";
+//     //         }
+
+//     //         // console.log(`🔗 Sending ${method} request to:`, url);
+
+//     //         const response = await featuredFetch<ApiResult<any>>({
+//     //             input: url,
+//     //             init: {
+//     //                 method,
+//     //                 headers: {
+//     //                     "Content-Type": "application/json",
+//     //                     Authorization: `Bearer ${token}`,
+//     //                     source: "web-admin",
+//     //                 },
+//     //                 body: JSON.stringify(finalData),
+//     //             },
+//     //         });
+
+//     //         // console.log("📩 API Response:", response);
+
+//     //         if (response?.status === 1) {
+//     //             message.success(response.message);
+
+//     //             if (!editInfo) fetchWriters();
+
+//     //             if (response.payload?.ID) {
+//     //                 // console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
+//     //                 return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
+//     //             }
+
+//     //             // else {
+//     //             //     // 🛑 Stop execution if API returns an error
+//     //             //     message.error(response.message || "An error occurred!");
+//     //             //     return false;
+//     //             // }
+//     //         }
+//     //     } catch (error: any) {
+
+//     //         message.error(error);
+//     //     }
+
+//     // };
 
 //     const handleSave = async (isFirstStep = false) => {
 //         try {
-
-//             console.log("🚀 Saving Data...");
 //             const values = await form.validateFields();
 //             const finalData = {
 //                 ...formData,
 //                 ...getStepData(values),
 //             };
-
-//             // console.log("✅ Final Data Before Save:", finalData);
 
 //             setFormData(finalData);
 //             form.setFieldsValue(finalData);
@@ -415,24 +556,21 @@
 //             const token = localStorage.getItem("CMS_TOKEN");
 //             if (!token) {
 //                 message.error("Missing authentication token. Please log in again");
-//                 return;
+//                 return false; // 🛑 Stop execution
 //             }
 
 //             let url = "writer/add";
 //             let method: "POST" | "PUT" = "POST";
 
 //             if (editInfo?.ID) {
-//                 console.log(editInfo, isFirstStep)
 //                 if (isFirstStep) {
 //                     console.warn("❌ First step ke baad direct PUT nahi chalega!");
-//                     return;
+//                     return false;
 //                 }
 
 //                 url = `writer/${editInfo.ID}/update`;
 //                 method = "PUT";
 //             }
-
-//             // console.log(`🔗 Sending ${method} request to:`, url);
 
 //             const response = await featuredFetch<ApiResult<any>>({
 //                 input: url,
@@ -447,7 +585,6 @@
 //                 },
 //             });
 
-//             console.log("📩 API Response:", response);
 
 //             if (response?.status === 1) {
 //                 message.success(response.message);
@@ -455,20 +592,20 @@
 //                 if (!editInfo) fetchWriters();
 
 //                 if (response.payload?.ID) {
-//                     console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
 //                     return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
 //                 }
 
-
-//                 return true
+//                 return true; // ✅ API Success
+//             } else {
+//                 message.error(response.message || "An error occurred!");
+//                 return false; // 🛑 Stop execution if API returns an error
 //             }
 //         } catch (error: any) {
+//             message.error(error || "Something went wrong!");
 
-//             message.error(error);
+//             return false; // 🛑 Ensure function returns false on error
 //         }
-
 //     };
-
 
 //     const handleEdit = async (writerId: any) => {
 
@@ -536,41 +673,69 @@
 //     };
 
 
-//     const handleStepChange = async (step: any) => {
+//     // const handleStepChange = async (step: any) => {
+//     //     try {
+//     //         // Pehle current step ka data validate aur save karein
+//     //         const values = await form.validateFields();
+//     //         setFormData((prevData) => ({
+//     //             ...prevData,
+//     //             ...getStepData(values),
+//     //         }));
+
+//     //         // ✅ Edit mode me saare steps unlock hone chahiye
+//     //         if (editInfo) {
+//     //             const totalSteps = 5; // Total steps set karein
+//     //             setSavedSteps(new Set([...Array(totalSteps).keys()])); // Unlock all steps
+//     //         } else {
+//     //             // ✅ Normal mode: Jo steps user ne complete kiye hain sirf wahi access ho
+//     //             setSavedSteps((prev) => new Set([...prev, currentStep]));
+//     //         }
+
+//     //         // ✅ Agar step unlocked hai ya previous step hai toh allow karein
+//     //         if (savedSteps.has(step) || step < currentStep) {
+//     //             setCurrentStep(step);
+//     //         }
+//     //     } catch (error) {
+//     //         console.error("Validation failed:", error);
+//     //         message.error("Please complete the information before moving .");
+//     //     }
+//     // };
+
+
+//     const handleStepChange = async (step: number) => {
 //         try {
-//             // Pehle current step ka data validate aur save karein
+//             // ✅ Validate current step before proceeding
 //             const values = await form.validateFields();
 //             setFormData((prevData) => ({
 //                 ...prevData,
 //                 ...getStepData(values),
 //             }));
 
-//             // ✅ Edit mode me saare steps unlock hone chahiye
+//             // ✅ Unlock all steps in edit mode
 //             if (editInfo) {
-//                 const totalSteps = 5; // Total steps set karein
+//                 const totalSteps = steps.length;
 //                 setSavedSteps(new Set([...Array(totalSteps).keys()])); // Unlock all steps
 //             } else {
-//                 // ✅ Normal mode: Jo steps user ne complete kiye hain sirf wahi access ho
+//                 // ✅ Normal mode: Only allow completed steps
 //                 setSavedSteps((prev) => new Set([...prev, currentStep]));
 //             }
 
-//             // ✅ Agar step unlocked hai ya previous step hai toh allow karein
+//             // ✅ Allow navigation only if step is unlocked or going backward
 //             if (savedSteps.has(step) || step < currentStep) {
 //                 setCurrentStep(step);
+//             } else {
+//                 message.error("Please complete the current step before moving.");
 //             }
 //         } catch (error) {
 //             console.error("Validation failed:", error);
-//             message.error("Please complete the information before moving .");
+//             message.error("Please complete the information before moving.");
 //         }
 //     };
 
 
 
-
 //     const handleDelete = async (writerId: any) => {
 //         // Delete writer using the writerId
-//         console.log("✅ Deleting writer with ID:", writerId.ID);
-
 //         try {
 //             const token = localStorage.getItem("CMS_TOKEN");
 
@@ -677,7 +842,6 @@
 //                         <img
 //                             key={imageUrl} // Force re-rendering in React
 //                             src={record.picture}
-//                             crossOrigin="anonymous"
 //                             alt="User Avatar"
 //                             className="w-10 h-10 rounded-md object-cover"
 //                             loading="lazy"
@@ -839,17 +1003,90 @@
 //                     <Drawer width="70%" onClose={handleDrawerClose} open={isDrawerOpen} maskClosable={false}>
 //                         <div className="flex">
 //                             <div className="w-1/4 p-4 border-r">
-
-//                                 {/* <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
-//                             {steps.map((step, index) => (
-//                                 <Steps.Step key={index} title={step.title} icon={step.icon} />
-//                             ))} 
-//                         </Steps> */}
-//                                 <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
+//                                 {/* <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
 //                                     {steps.map((step, index) => (
 //                                         <Steps.Step key={index} title={step.title} icon={step.icon} />
 //                                     ))}
-//                                 </Steps>
+//                                 </Steps> */}
+
+//                                 {/* <Steps
+//                                     direction="vertical"
+//                                     current={currentStep}
+//                                     onChange={handleStepChange}
+//                                     className="custom-steps"
+//                                 >
+//                                     {steps.map((step, index) => (
+//                                         <Steps.Step
+//                                             key={index}
+//                                             title={step.title}
+//                                             icon={step.icon}    
+//                                             className={currentStep === index ? "active-step" : ""}
+//                                         />
+//                                     ))}
+//                                 </Steps> */}
+
+
+//                                 {/* {steps.map((step, index) => (
+//                                     <div key={index} className="flex items-center">
+//                                         <div
+//                                             className={`w-full flex items-center mb-2  gap-2 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer  ${currentStep === index
+//                                                 ? "bg-secondary text-white " // Active step styling
+//                                                 : " text-gray-600  hover:bg-gray-200"
+//                                                 }`}
+//                                             onClick={() => handleStepChange(index)}
+//                                         >
+//                                             <div className={`flex items-center justify-center  rounded-full  ${currentStep === index ? "text-white" : "text-red-500"
+//                                                 }`}>
+//                                                 {step.icon}
+//                                             </div>
+
+//                                             <div>
+//                                                 <p className={` font-semibold mb ${currentStep === index ? "text-white" : "text-gray-700"}`}>
+//                                                     {step.title}
+//                                                 </p>
+//                                             </div>
+//                                         </div>
+
+//                                         {index !== steps.length - 1 && <div className="w-full h-0.5 bg-gray-300 my-2"></div>}
+//                                     </div>
+//                                 ))} */}
+
+
+//                                 {steps.map((step, index) => (
+//                                     <div key={index} className="flex flex-col w-full">
+//                                         {/* Step Item */}
+//                                         <div
+//                                             className={`flex items-center gap-4 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${currentStep === index
+//                                                 ? "bg-tertiary text-tertiary" // Active step styling
+//                                                 : "text-gray-600 hover:bg-gray-200"
+//                                                 }`}
+//                                             onClick={() => handleStepChange(index)}
+//                                         >
+//                                             {/* Step Icon */}
+//                                             <div
+//                                                 className={`flex items-center justify-center rounded-full ${currentStep === index ? "text-white" : "text-red-500"
+//                                                     }`}
+//                                             >
+//                                                 {step.icon}
+//                                             </div>
+
+//                                             {/* Step Title */}
+//                                             <div>
+//                                                 <p
+//                                                     className={`font-semibold ${currentStep === index ? "text-white" : "text-gray-700"
+//                                                         }`}
+//                                                 >
+//                                                     {step.title}
+//                                                 </p>
+//                                             </div>
+//                                         </div>
+
+//                                         {/* Separator (Not added after the last step) */}
+//                                         {index !== steps.length - 1 && (
+//                                             <div className="w-full h-[1px]  my-2 bg-gray-300"></div>
+//                                         )}
+//                                     </div>
+//                                 ))}
 
 //                             </div>
 
@@ -926,7 +1163,6 @@
 //                                                                 src={preview}
 //                                                                 // alt=""
 //                                                                 className="h-28 w-full object-cover rounded-md shadow-md"
-//                                                                 crossOrigin="anonymous"
 //                                                             />
 
 //                                                             <button onClick={handleImageRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
@@ -981,14 +1217,6 @@
 
 //                                     {currentStep === 2 && (
 //                                         <div className="grid grid-cols-2 gap-4">
-//                                             {/* <Form.Item label="Amount" name="amount" rules={[
-//                                                 {
-//                                                     pattern: /^[0-9]{0,18}$/,
-//                                                     message: "Enter only in  number ",
-//                                                 },
-//                                             ]}  >
-//                                                 <Input placeholder="Enter Amount" />
-//                                             </Form.Item> */}
 //                                             <Form.Item
 //                                                 label="Amount"
 //                                                 name="amount"
@@ -1001,11 +1229,11 @@
 //                                             >
 //                                                 <Input
 //                                                     placeholder="Enter Amount"
-//                                                     maxLength={5} // ✅ Max 5 characters allow karega
+//                                                     maxLength={5}
 //                                                     onChange={(e) => {
-//                                                         const value = e.target.value.replace(/[^0-9]/g, ""); // ✅ Sirf numbers allow
+//                                                         const value = e.target.value.replace(/[^0-9]/g, "");
 //                                                         if (value.length <= 5) {
-//                                                             e.target.value = value; // ✅ 5 se zyada hone pe ignore karega
+//                                                             e.target.value = value;
 //                                                         }
 //                                                     }}
 //                                                 />
@@ -1019,16 +1247,12 @@
 //                                                 </Select>
 //                                             </Form.Item>
 
-//                                             {/* <Form.Item label="PAN" name="pan" >
-//                                                 <Input placeholder="Enter PAN" />
-//                                             </Form.Item>
-//                                              */}
+
 
 //                                             <Form.Item
 //                                                 label="PAN"
 //                                                 name="pan"
 //                                                 rules={[
-//                                                     { message: "Please enter PAN" },
 //                                                     {
 //                                                         pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
 //                                                         message: "Enter a valid PAN (e.g., ABCDE1234F)",
@@ -1046,21 +1270,14 @@
 
 //                                     {currentStep === 3 && (
 //                                         <div className="grid grid-cols-3 gap-4">
-//                                             <Form.Item label="Branch Name" name="branchName" rules={[
+
+//                                             <Form.Item label="Beneficiary Name" name="beneficiaryName" rules={[
 //                                                 {
 //                                                     pattern: /^[A-Za-z\s.]+$/,
 //                                                     message: "Only alphabets  are allowed",
 //                                                 },
 //                                             ]} >
-//                                                 <Input placeholder="Enter Branch Name" />
-//                                             </Form.Item>
-//                                             <Form.Item label="Bank Name" name="bankName" rules={[
-//                                                 {
-//                                                     pattern: /^[A-Za-z\s.]+$/,
-//                                                     message: "Only alphabets  are allowed",
-//                                                 },
-//                                             ]} >
-//                                                 <Input placeholder="Enter Bank Name" />
+//                                                 <Input placeholder="Enter Beneficiary Name" />
 //                                             </Form.Item>
 //                                             <Form.Item label="Bank Account Number" name="accountNumber" rules={[
 //                                                 {
@@ -1079,14 +1296,23 @@
 //                                                 <Input placeholder="Enter IFSC Code" />
 //                                             </Form.Item>
 
-//                                             <Form.Item label="Beneficiary Name" name="beneficiaryName" rules={[
+//                                             <Form.Item label="Branch Name" name="branchName" rules={[
 //                                                 {
 //                                                     pattern: /^[A-Za-z\s.]+$/,
 //                                                     message: "Only alphabets  are allowed",
 //                                                 },
 //                                             ]} >
-//                                                 <Input placeholder="Enter Beneficiary Name" />
+//                                                 <Input placeholder="Enter Branch Name" />
 //                                             </Form.Item>
+//                                             <Form.Item label="Bank Name" name="bankName" rules={[
+//                                                 {
+//                                                     pattern: /^[A-Za-z\s.]+$/,
+//                                                     message: "Only alphabets  are allowed",
+//                                                 },
+//                                             ]} >
+//                                                 <Input placeholder="Enter Bank Name" />
+//                                             </Form.Item>
+
 //                                         </div>
 //                                     )}
 
@@ -1142,8 +1368,10 @@
 
 
 
+
+
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Steps, message, Popconfirm, Spin, } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, message, Popconfirm, Spin, } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
@@ -1153,6 +1381,8 @@ import { createQueryString, usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import Permissiondenied from "../notFound/Permissiondenied";
+import { debounce } from "lodash";
+
 
 interface Writer {
     ID: Number;
@@ -1213,8 +1443,6 @@ export default function Writer() {
     // Local state to hold the description
     const [description, setDescription] = useState("");
 
-    const [file, setFile] = useState<File | null>(null);
-    console.log("file", file);
 
     const [imageUrl, setImageUrl] = useState<string | null>(null);
 
@@ -1232,7 +1460,6 @@ export default function Writer() {
         { title: "Financial Details", icon: <DollarOutlined /> },
         { title: "Bank Details", icon: <BankOutlined /> }
     ];
-
 
     const [formData, setFormData] = useState({
         personalDetails: {},
@@ -1265,11 +1492,9 @@ export default function Writer() {
                     headers: {
                         source: "web-admin",
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
                     },
                 },
             });
-            //     console.log("API Response:", response); // Debugging
             if (response && response.status === 1) {
                 const fetchedData: Writer[] = response.payload.data.map((writer: any) => ({
                     ID: writer.ID.toString(),
@@ -1287,7 +1512,6 @@ export default function Writer() {
                 const total = response.payload.paginationInfo?.total;
                 if (total !== undefined) {
                     setTotalRecords(total);
-                    //             console.log("Total Records Set:", total); // Debugging
                 } else {
                     console.error("Error: `paginationInfo.total` is missing in API response");
                 }
@@ -1313,27 +1537,25 @@ export default function Writer() {
         setImageUrl("");
         setCurrentStep(0);
         setSavedSteps(new Set());
-
-
-
     };
-
 
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0] || null;
 
         if (selectedFile) {
-            setFile(selectedFile);
             setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
 
             try {
                 await uploadImage(selectedFile);
+
+                e.target.value = "";
             } catch (error) {
                 console.error("Image upload failed:", error);
             }
         }
     };
+
     const uploadImage = async (file: File) => {
         try {
             setLoading(true);
@@ -1344,16 +1566,13 @@ export default function Writer() {
                 input: "media/upload",
                 init: {
                     method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
                     body: formData,
                 },
             });
 
-            if (response && response.status === 1 && response.payload.length > 0) {
-                setImageUrl(response.payload[0].url);
-                console.log(response.payload[0].url, "imageurl");
+            if (response && response.status === 1) {
+
+                setImageUrl(response.payload.imageURL);
             } else {
                 console.error("Image upload failed.");
             }
@@ -1364,8 +1583,8 @@ export default function Writer() {
         }
     };
 
+
     const handleImageRemove = () => {
-        setFile(null);
         setPreview(null);
         setImageUrl(null);
 
@@ -1426,9 +1645,6 @@ export default function Writer() {
         }),
     });
 
-
-
-
     useEffect(() => {
         if (!isDrawerOpen) {
             form.resetFields();
@@ -1487,7 +1703,6 @@ export default function Writer() {
                     headers: {
                         source: 'web-admin',
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
                     },
                     body: JSON.stringify({
                         status: currentStatus === 1 ? 0 : 1,
@@ -1519,63 +1734,6 @@ export default function Writer() {
         fetchWriters()
     };
 
-
-
-    // const handleNext = async () => {
-
-    //     try {
-    //         const values = await form.validateFields();
-    //         const stepData = getStepData(values);
-
-    //         setFormData((prevData) => ({
-    //             ...prevData,
-    //             ...stepData,
-    //         }));
-
-    //         let saveSuccess = false;
-
-    //         if (!editInfo) {
-    //             // ✅ 1st Step: Add New Writer
-    //             const newWriter = await handleSave(true);
-
-    //             if (newWriter?.ID) {
-    //                 setEditInfo(newWriter);
-    //                 await handleEdit(newWriter.ID);
-    //                 setCurrentStep(1);  // ✅ Ensure Next S
-    //                 saveSuccess = true;
-
-    //                 return;
-    //             }
-    //         } else {
-    //             saveSuccess = await handleSave(false);
-
-    //             // await handleSave(false);
-    //         }
-
-    //         // 🛑 Agar saveSuccess false hai to next step pe mat jao
-
-    //         if (!saveSuccess) {
-    //             console.warn("❌ Save failed! Staying on the current step.");
-    //             return;
-    //         }
-
-    //         // ✅ Step Save aur Next pe move
-
-    //         setSavedSteps((prev) => new Set([...prev, currentStep]));
-    //         setCurrentStep((prev) => prev + 1);
-    //     } catch (error) {
-    //         console.error("Validation failed:", error);
-    //     }
-    // };
-
-
-
-
-
-
-
-
-    
     const handleNext = async () => {
         try {
             const values = await form.validateFields();
@@ -1619,83 +1777,9 @@ export default function Writer() {
     };
 
 
-    // const handleSave = async (isFirstStep = false) => {
-    //     try {
-
-    //         console.log("🚀 Saving Data...");
-    //         const values = await form.validateFields();
-    //         const finalData = {
-    //             ...formData,
-    //             ...getStepData(values),
-    //         };
-
-    //         // console.log("✅ Final Data Before Save:", finalData);
-
-    //         setFormData(finalData);
-    //         form.setFieldsValue(finalData);
-
-    //         const token = localStorage.getItem("CMS_TOKEN");
-    //         if (!token) {
-    //             message.error("Missing authentication token. Please log in again");
-    //             return;
-    //         }
-
-    //         let url = "writer/add";
-    //         let method: "POST" | "PUT" = "POST";
-
-    //         if (editInfo?.ID) {
-    //             if (isFirstStep) {
-    //                 console.warn("❌ First step ke baad direct PUT nahi chalega!");
-    //                 return;
-    //             }
-
-    //             url = `writer/${editInfo.ID}/update`;
-    //             method = "PUT";
-    //         }
-
-    //         // console.log(`🔗 Sending ${method} request to:`, url);
-
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: url,
-    //             init: {
-    //                 method,
-    //                 headers: {
-    //                     "Content-Type": "application/json",
-    //                     Authorization: `Bearer ${token}`,
-    //                     source: "web-admin",
-    //                 },
-    //                 body: JSON.stringify(finalData),
-    //             },
-    //         });
-
-    //         // console.log("📩 API Response:", response);
-
-    //         if (response?.status === 1) {
-    //             message.success(response.message);
-
-    //             if (!editInfo) fetchWriters();
-
-    //             if (response.payload?.ID) {
-    //                 // console.log("✅ Successfully Saved! Writer ID:", response.payload.ID);
-    //                 return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
-    //             }
-
-    //             // else {
-    //             //     // 🛑 Stop execution if API returns an error
-    //             //     message.error(response.message || "An error occurred!");
-    //             //     return false;
-    //             // }
-    //         }
-    //     } catch (error: any) {
-
-    //         message.error(error);
-    //     }
-
-    // };
 
     const handleSave = async (isFirstStep = false) => {
         try {
-            console.log("🚀 Saving Data...");
             const values = await form.validateFields();
             const finalData = {
                 ...formData,
@@ -1705,11 +1789,7 @@ export default function Writer() {
             setFormData(finalData);
             form.setFieldsValue(finalData);
 
-            const token = localStorage.getItem("CMS_TOKEN");
-            if (!token) {
-                message.error("Missing authentication token. Please log in again");
-                return false; // 🛑 Stop execution
-            }
+
 
             let url = "writer/add";
             let method: "POST" | "PUT" = "POST";
@@ -1730,14 +1810,12 @@ export default function Writer() {
                     method,
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
                         source: "web-admin",
                     },
                     body: JSON.stringify(finalData),
                 },
             });
 
-            console.log("📩 API Response:", response);
 
             if (response?.status === 1) {
                 message.success(response.message);
@@ -1760,11 +1838,9 @@ export default function Writer() {
         }
     };
 
-
     const handleEdit = async (writerId: any) => {
 
         try {
-            const token = localStorage.getItem("CMS_TOKEN");
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: `writer/${writerId}/details`,  // ✅ Nayi ID se details fetch karna
@@ -1772,7 +1848,6 @@ export default function Writer() {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
                         source: "web-admin",
                     },
                 },
@@ -1826,44 +1901,39 @@ export default function Writer() {
         }
     };
 
-
-    const handleStepChange = async (step: any) => {
+    const handleStepChange = async (step: number) => {
         try {
-            // Pehle current step ka data validate aur save karein
+            // ✅ Validate current step before proceeding
             const values = await form.validateFields();
             setFormData((prevData) => ({
                 ...prevData,
                 ...getStepData(values),
             }));
 
-            // ✅ Edit mode me saare steps unlock hone chahiye
+            // ✅ Unlock all steps in edit mode
             if (editInfo) {
-                const totalSteps = 5; // Total steps set karein
+                const totalSteps = steps.length;
                 setSavedSteps(new Set([...Array(totalSteps).keys()])); // Unlock all steps
             } else {
-                // ✅ Normal mode: Jo steps user ne complete kiye hain sirf wahi access ho
+                // ✅ Normal mode: Only allow completed steps
                 setSavedSteps((prev) => new Set([...prev, currentStep]));
             }
 
-            // ✅ Agar step unlocked hai ya previous step hai toh allow karein
+            // ✅ Allow navigation only if step is unlocked or going backward
             if (savedSteps.has(step) || step < currentStep) {
                 setCurrentStep(step);
+            } else {
+                message.error("Please complete the current step before moving.");
             }
         } catch (error) {
             console.error("Validation failed:", error);
-            message.error("Please complete the information before moving .");
+            message.error("Please complete the information before moving.");
         }
     };
 
-
-
-
     const handleDelete = async (writerId: any) => {
         // Delete writer using the writerId
-        console.log("✅ Deleting writer with ID:", writerId.ID);
-
         try {
-            const token = localStorage.getItem("CMS_TOKEN");
 
             // Call the Delete API
             const response = await featuredFetch<ApiResult<any>>({
@@ -1872,7 +1942,6 @@ export default function Writer() {
                     method: "DELETE", // Use DELETE method
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
                         source: "web-admin",
                     },
                 },
@@ -1894,8 +1963,6 @@ export default function Writer() {
         }
         fetchWriters()
     };
-
-
 
     const handleAddNew = () => {
         setEditInfo(null); // Reset the editing writer to null (creating a new one)
@@ -1942,6 +2009,56 @@ export default function Writer() {
 
 
 
+    const fetchBankDetails = async (ifsc: string) => {
+
+
+        try {
+            const token = localStorage.getItem("CMS_TOKEN");
+            if (!token) {
+                message.error("Authentication failed. Please log in again.");
+                return;
+            }
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `writer/${ifsc}/bank-details`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (response?.status === 1 && response?.payload) {
+                const data = response.payload;
+
+                form.setFieldsValue({
+                    bankName: data.BANK,
+                    branchName: data.BRANCH
+                });
+
+            } else {
+                message.error("Invalid IFSC Code");
+                form.setFieldsValue({
+                    bankName: "",
+                    branchName: ""
+                });
+            }
+        } catch (error: any) {
+            message.error(error);
+        }
+
+    };
+
+    const handleIfscEnter = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+        const ifsc = e.target.value.toUpperCase();
+        form.setFieldsValue({ ifsc });
+
+        fetchBankDetails(ifsc);
+    }, 500);
+
+
     const columns: ColumnsType<Writer> = [
         {
             title: "S. No",
@@ -1968,7 +2085,6 @@ export default function Writer() {
                         <img
                             key={imageUrl} // Force re-rendering in React
                             src={record.picture}
-                            crossOrigin="anonymous"
                             alt="User Avatar"
                             className="w-10 h-10 rounded-md object-cover"
                             loading="lazy"
@@ -2021,9 +2137,7 @@ export default function Writer() {
                     <Menu>
 
                         {canEdit && (
-                            // <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record.ID)}>
-                            //     Edit
-                            // </Menu.Item>
+
 
                             <Menu.Item
                                 key="edit"
@@ -2091,8 +2205,6 @@ export default function Writer() {
                                 </button>
                             )}
                         </div>
-
-                        {/* Writers Table */}
                         <Table
                             className="border rounded-md"
                             columns={columns}
@@ -2131,16 +2243,39 @@ export default function Writer() {
                         <div className="flex">
                             <div className="w-1/4 p-4 border-r">
 
-                                {/* <Steps direction="vertical" current={currentStep} onChange={setCurrentStep} >
-                            {steps.map((step, index) => (
-                                <Steps.Step key={index} title={step.title} icon={step.icon} />
-                            ))} 
-                        </Steps> */}
-                                <Steps direction="vertical" current={currentStep} onChange={handleStepChange}>
-                                    {steps.map((step, index) => (
-                                        <Steps.Step key={index} title={step.title} icon={step.icon} />
-                                    ))}
-                                </Steps>
+                                {steps.map((step, index) => (
+                                    <div key={index} className="flex flex-col w-full">
+                                        {/* Step Item */}
+                                        <div
+                                            className={`flex items-center gap-4 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${currentStep === index
+                                                ? "bg-tertiary text-tertiary" // Active step styling
+                                                : "text-gray-600 hover:bg-gray-200"
+                                                }`}
+                                            onClick={() => handleStepChange(index)}
+                                        >
+                                            {/* Step Icon */}
+                                            <div
+                                                className={`flex items-center justify-center rounded-full ${currentStep === index ? "text-white" : "text-red-500"
+                                                    }`}
+                                            >
+                                                {step.icon}
+                                            </div>
+
+                                            {/* Step Title */}
+                                            <div>
+                                                <p
+                                                    className={`font-semibold ${currentStep === index ? "text-white" : "text-gray-700"
+                                                        }`}
+                                                >
+                                                    {step.title}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {index !== steps.length - 1 && (
+                                            <div className="w-full h-[1px]  my-2 bg-gray-300"></div>
+                                        )}
+                                    </div>
+                                ))}
 
                             </div>
 
@@ -2159,7 +2294,7 @@ export default function Writer() {
                                                             >
                                                                 <Input placeholder="First name" />
                                                             </Form.Item>
-                                                            <Form.Item name="lastNameLng" rules={[{ validator: validateHindi }]}
+                                                            <Form.Item name="lastNameLng" 
                                                             >
                                                                 <Input placeholder="Last name" />
                                                             </Form.Item>
@@ -2176,7 +2311,7 @@ export default function Writer() {
                                                             <Form.Item name="firstName" rules={[{ validator: validateEnglish }]} >
                                                                 <Input placeholder="First name" />
                                                             </Form.Item>
-                                                            <Form.Item name="lastName" rules={[{ validator: validateEnglish }]} >
+                                                            <Form.Item name="lastName"  >
                                                                 <Input placeholder="Last name" />
                                                             </Form.Item>
                                                         </div>
@@ -2217,7 +2352,6 @@ export default function Writer() {
                                                                 src={preview}
                                                                 // alt=""
                                                                 className="h-28 w-full object-cover rounded-md shadow-md"
-                                                                crossOrigin="anonymous"
                                                             />
 
                                                             <button onClick={handleImageRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
@@ -2324,48 +2458,57 @@ export default function Writer() {
                                     )}
 
                                     {currentStep === 3 && (
-                                        <div className="grid grid-cols-3 gap-4">
-                                            <Form.Item label="Branch Name" name="branchName" rules={[
-                                                {
-                                                    pattern: /^[A-Za-z\s.]+$/,
-                                                    message: "Only alphabets  are allowed",
-                                                },
-                                            ]} >
-                                                <Input placeholder="Enter Branch Name" />
-                                            </Form.Item>
-                                            <Form.Item label="Bank Name" name="bankName" rules={[
-                                                {
-                                                    pattern: /^[A-Za-z\s.]+$/,
-                                                    message: "Only alphabets  are allowed",
-                                                },
-                                            ]} >
-                                                <Input placeholder="Enter Bank Name" />
-                                            </Form.Item>
-                                            <Form.Item label="Bank Account Number" name="accountNumber" rules={[
-                                                {
-                                                    pattern: /^[0-9]{6,18}$/,
-                                                    message: "Enter a valid account number (9-18 digits)",
-                                                },
-                                            ]} >
-                                                <Input placeholder="Enter Bank Account Number" />
-                                            </Form.Item>
-                                            <Form.Item label="IFSC Code" name="ifsc" rules={[
-                                                {
-                                                    pattern: /^[A-Z]{4}0[A-Z0-9]{6}$/,
-                                                    message: "Enter a valid IFSC code (e.g., SBIN0001234)",
-                                                },
-                                            ]} >
-                                                <Input placeholder="Enter IFSC Code" />
-                                            </Form.Item>
-                                            <Form.Item label="Beneficiary Name" name="beneficiaryName" rules={[
-                                                {
-                                                    pattern: /^[A-Za-z\s.]+$/,
-                                                    message: "Only alphabets  are allowed",
-                                                },
-                                            ]} >
-                                                <Input placeholder="Enter Beneficiary Name" />
-                                            </Form.Item>
-                                        </div>
+                                        <>
+                                            <div className="grid grid-cols-3 gap-4">
+                                                <Form.Item label="Beneficiary Name" name="beneficiaryName" rules={[
+                                                    {
+                                                        pattern: /^[A-Za-z\s.]+$/,
+                                                        message: "Only alphabets  are allowed",
+                                                    },
+                                                ]} >
+                                                    <Input placeholder="Enter Beneficiary Name" />
+                                                </Form.Item>
+                                                <Form.Item label="Bank Account Number" name="accountNumber" rules={[
+                                                    {
+                                                        pattern: /^[0-9]{6,18}$/,
+                                                        message: "Enter a valid account number (9-18 digits)",
+                                                    },
+                                                ]} >
+                                                    <Input placeholder="Enter Bank Account Number" />
+                                                </Form.Item>
+
+                                                <Form.Item
+                                                    label="IFSC Code"
+                                                    name="ifsc"
+                                                    rules={[
+                                                        {
+                                                            pattern: /^[A-Z]{4}0[A-Z0-9]{6}$/,
+                                                            message: "Enter a valid IFSC code (e.g., SBIN0001234)",
+                                                        },
+                                                    ]}
+                                                >
+                                                    <Input placeholder="Enter IFSC Code" onPressEnter={(e: any) => handleIfscEnter(e)}
+                                                    />
+                                                </Form.Item>
+
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-4">
+
+
+
+                                                <Form.Item label="Branch Name" name="branchName">
+                                                    <Input placeholder="Enter Branch Name" disabled />
+                                                </Form.Item>
+
+                                                <Form.Item label="Bank Name" name="bankName">
+                                                    <Input placeholder="Enter Bank Name" disabled />
+                                                </Form.Item>
+
+                                            </div>
+
+                                        </>
+
                                     )}
 
                                     <div className="flex gap-5 mt-4">

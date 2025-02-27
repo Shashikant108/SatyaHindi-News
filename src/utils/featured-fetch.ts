@@ -39,6 +39,8 @@ const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
   const token = tempToken ? localStorage.getItem(CMS_TEMP_TOKEN) : localStorage.getItem(CMS_TOKEN)
   const baseUrl = import.meta.env.VITE_BASE_API_URL;
 
+  console.log(token, 'token')
+  console.log(baseUrl, 'baseUrl')
   const header: HeadersInit = {};
 
   if (init?.body && !(init.body instanceof FormData)) {
@@ -61,16 +63,19 @@ const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
       },
     });
 
+    console.log(response, "fetch fetach")
+
+
     if (response.status === 401) {
       localStorage.removeItem(CMS_USERINFO);
       localStorage.removeItem(CMS_TOKEN);
-      // window.location.href = '/auth/login';
+      // window.location.href = '/account/login';
       return await response.json();
 
     }
 
-    const responseData = await response.json();
 
+    const responseData = await response.json();
     if (!response.ok) {
       throw new CustomError(response.status, responseData.message, responseData.messageCode, responseData.status);
     }

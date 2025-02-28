@@ -238,7 +238,7 @@ export default function PartyResults(partyData: any) {
           partyImage: data.media.thumbnail,
           color: data.media.backgroundColor,
           sequence: data.sequence,
-          level: data.state.stateId,
+          level: data.state.stateId || null,
         });
       } else {
         message.error(response.message || "Failed to fetch election data.");

@@ -218,6 +218,7 @@
   padding-top: 10px !important;
   border-bottom: 1px solid #e5e7eb !important;
 }
+
 :where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-custom>.ant-steps-item-container>.ant-steps-item-icon>.ant-steps-icon {
   font-size: 15px !important;
 
@@ -266,3 +267,16 @@
 /* .custom-steps .ant-steps-item-process .ant-steps-item-icon {
   color: white !important;
 }  */
+
+
+.election_status.offline .ant-select-selection-item {
+  @apply text-primary
+}
+
+.election_status.live .ant-select-selection-item {
+  @apply text-green-600
+}
+
+.election_status.preview .ant-select-selection-item {
+  @apply text-secondary
+}

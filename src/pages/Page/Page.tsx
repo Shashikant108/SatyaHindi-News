@@ -140,6 +140,7 @@ const Page: React.FC = () => {
           pages: item.pageName,
           pageslug: item.pageSlug,
           // status: item.status === 1 ? 'Active' : 'Inactive',
+          homepage: item.isFrontPage,
           status: item.status,
           visibility: item.status === 1 ? "Visible" : "Hidden",
           pageNameHindi: item.pageNameLng,
@@ -153,6 +154,8 @@ const Page: React.FC = () => {
         }));
         setRoleslist(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total);
+        const homePageIndex = fetchedData.findIndex((item: any) => item.homepage === 1);
+        setCheckedRow(homePageIndex !== -1 ? homePageIndex : null);
       } else {
         console.error("Failed to fetch pages or invalid status");
       }
@@ -246,6 +249,43 @@ const Page: React.FC = () => {
     }
   };
 
+  const handleHomePageToggle = async (pageId: number, index: number) => {
+    const newCheckedRow = checkedRow === index ? null : index;
+  
+    try {
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/page/home`,
+        init: {
+          method: "PUT",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify({
+            pageId,
+            isHomePage: newCheckedRow !== null ? 1 : 0,
+          }),
+        },
+      });
+  
+      if (response?.status === 1) {
+        setCheckedRow(newCheckedRow);
+        fetchPages();
+        message.success("HomePage status updated successfully.");
+
+      } else {
+        console.error("API error:", response?.payload?.message);
+        message.error(response?.payload?.message || "Failed to update homepage status.");
+      }
+    } catch (error) {
+      console.error("Request failed:", error);
+      message.error("Failed to update homepage status.");
+    }
+  };
+  
+  
+
   const handleDrawerOpen = (
     content: "AddPage" | "EditPage" | "ManageSeo" | "PageBlocks",
     record?: Page
@@ -285,20 +325,33 @@ const Page: React.FC = () => {
       key: "modified",
     },
 
+    // {
+    //   title: "Is HomePage",
+    //   dataIndex: "homepage",
+    //   key: "homepage",
+    //   render: (_: any, _record: any, index: number) => (
+    //     <Checkbox
+    //       checked={checkedRow === index}
+    //       // onChange={() => setCheckedRow(index)}
+    //       onChange={() =>
+    //         setCheckedRow((prev) => (prev === index ? null : index))
+    //       }
+    //     />
+    //   ),
+    // },
+
     {
       title: "Is HomePage",
       dataIndex: "homepage",
       key: "homepage",
-      render: (_: any, _record: any, index: number) => (
+      render: (_: any, record: any, index: number) => (
         <Checkbox
-          checked={checkedRow === index}
-          // onChange={() => setCheckedRow(index)}
-          onChange={() =>
-            setCheckedRow((prev) => (prev === index ? null : index))
-          }
+          checked={checkedRow === index || record.homepage === 1}
+          onChange={() => handleHomePageToggle(record.key, index)}
         />
       ),
     },
+    
 
     {
       title: "Status",

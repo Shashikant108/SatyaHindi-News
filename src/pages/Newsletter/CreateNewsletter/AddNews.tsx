@@ -23,10 +23,12 @@ const AddNews: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
 
 
 const onFinish = async (values: any) => {
+  // let x = dayjs(values.scheduledFor).format('YYYY-MM-DD')
+  // console.table(x)
     const formattedData = {
       newsletterName: values.newsletterName,
-      scheduledFor: dayjs(values.scheduledFor).format('YYYY-MM-DD'),
-      // scheduledFor: dayjs(values.scheduledFor).format('YYYY-MM-DD hh:mm:ss A'),
+      // scheduledFor: x,
+      scheduledFor: dayjs(values.scheduledFor).format('YYYY-MM-DD hh:mm:ss A'),
 
       subjectLine: values.subjectLine,
       newsletterData: {

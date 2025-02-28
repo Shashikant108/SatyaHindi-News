@@ -4,20 +4,21 @@ import {
   Switch,
   Select,
   Form,
-  Steps,
   notification,
   Checkbox,
   message,
 } from "antd";
 import {
   UserOutlined,
-  ShareAltOutlined,
+  // ShareAltOutlined,
+  DatabaseOutlined,
   // TabletOutlined,
 } from "@ant-design/icons";
 import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import TextArea from "antd/es/input/TextArea";
+import React from "react";
 interface Category {
   ID: number;
   name: string;
@@ -29,8 +30,9 @@ interface Category {
 interface AddUserProps {
   setOpen: (open: boolean) => void;
   Index: any
+  open: boolean
 }
-const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
+const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
   const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(0);
   const [editInfo] = useState<any>(null);
@@ -39,10 +41,9 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
   const [templete, setTemplete] = useState<Category[]>([]);
   console.log(templete)
   // const [loading, setLoading] = useState(true);
-  console.log("storyTypes", categories);
   const steps = [
     { title: "Basic Info", icon: <UserOutlined /> },
-    { title: "Data Source", icon: <ShareAltOutlined /> },
+    { title: "Data Source", icon: <DatabaseOutlined /> },
     // { title: "Template & Preview", icon: <TabletOutlined /> },
   ];
   // const Count = [
@@ -52,10 +53,54 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
   // ];
 
   useEffect(() => {
+    if (open) {
+      form.resetFields();
+    }
+  }, [open, form]);
+
+
+  useEffect(() => {
     fetchData("master-data/list/categories", setCategories);
     fetchData("master-data/list/story-type", setStory);
     fetchTemp();
   }, []);
+
+  const handleStepChange = async (index: number) => {
+    // Only allow moving forward if current step is valid
+    if (index > currentStep) {
+      try {
+        // Validate fields of current step before allowing to proceed
+        await form.validateFields(getFieldsToValidate(currentStep));
+        
+        // Save current step data
+        const allValues = form.getFieldsValue();
+        setFormData((prevData) => ({
+          ...prevData,
+          ...getStepData(allValues),
+        }));
+        
+        setCurrentStep(index);
+      } catch (error) {
+        console.error("Validation failed:", error);
+        message.error("Please complete all required fields before proceeding.");
+      }
+    } else {
+      // Allow moving backward without validation
+      setCurrentStep(index);
+    }
+  };
+
+  // Helper function to get fields that need validation for each step
+  const getFieldsToValidate = (step: number) => {
+    switch (step) {
+      case 0:
+        return ['blockNameHindi', 'blockNameEnglish', 'description'];
+      case 1:
+        return ['storyType', 'categories'];
+      default:
+        return [];
+    }
+  };
 
   const fetchData = async (
     endpoint: string,
@@ -128,37 +173,31 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
     // template: {},
   });
 
-  const getStepData = (values: any) => ({
-   
-    ...(currentStep === 0 && {
-      personalDetails: {
-        blockName:
-          values.blockNameHindi ||
-          editInfo?.personalDetails?.blockNameHindi ||
-          "",
-        blockNameLng:
-          values.blockNameEnglish ||
-          editInfo?.personalDetails?.blockNameEnglish ||
-          "",
-        description:
-          values.description || editInfo?.personalDetails?.description || "",
+  const getStepData = (values: any) => {
+    let data: any = {};
+
+    if (currentStep === 0 || currentStep === undefined) {
+      data.personalDetails = {
+        blockName: values.blockNameHindi || editInfo?.personalDetails?.blockNameHindi || "",
+        blockNameLng: values.blockNameEnglish || editInfo?.personalDetails?.blockNameEnglish || "",
+        description: values.description || editInfo?.personalDetails?.description || "",
         codeText: values.codeText || editInfo?.personalDetails?.codeText || "",
         linkURL: values.linkUrl || editInfo?.personalDetails?.linkUrl || "",
-        visibility:
-          values.visibility || editInfo?.personalDetails?.visibility || 0,
-        status: values.status ? 1 : 0 || editInfo?.personalDetails?.status,
+        visibility: values.visibility !== undefined ? values.visibility : (editInfo?.personalDetails?.visibility || 0),
+        status: values.status ? 1 : 0,
         isForSideBar: 0,
         blockType: 1,
-      },
-    }),
-    ...(currentStep === 1 && {
-      dataSource: {
-        storyType: values.storyType || editInfo?.dataSource?.storyType || [],
+      };
+    }
 
+    if (currentStep === 1 || currentStep === undefined) {
+      data.dataSource = {
+        storyType: values.storyType || editInfo?.dataSource?.storyType || [],
         categories: values.categories || editInfo?.dataSource?.categories || [],
-      },
-    }),
-    // ...(currentStep === 2 && {
+      };
+    }
+
+    //     ...(currentStep === 2 && {
     //   template: {
     //     templateId: values.template || editInfo?.template?.templateType || "",
     //     contentCount:
@@ -168,30 +207,47 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
     //     isPaged: values.paged || editInfo?.template?.paged || 0,
     //   },
     // }),
-  });
+
+    return data;
+  };
 
   const handleNext = async () => {
     try {
-      const values = await form.validateFields();
+      // Validate only the fields from the current step
+      await form.validateFields(getFieldsToValidate(currentStep));
+      
+      // Get all form values, including optional fields
+      const allValues = form.getFieldsValue();
+      
+      // Update formData with all values from current step
       setFormData((prevData) => ({
         ...prevData,
-        ...getStepData(values),
+        ...getStepData(allValues),
       }));
+      
       setCurrentStep((prev) => prev + 1);
     } catch (error) {
       console.error("Validation failed:", error);
+      message.error("Please complete all required fields before proceeding.");
     }
   };
 
   const handleSave = async () => {
     try {
-      const values = await form.validateFields();
-      console.log("values",values)
+      // Validate required fields for current step
+      await form.validateFields(getFieldsToValidate(currentStep));
+      
+      // Get all form values
+      const allValues = form.getFieldsValue();
+      
+      // Prepare final data with all values from all steps
+      const finalStepData = getStepData(allValues);
       const finalData = {
         ...formData,
-        ...getStepData(values),
+        ...finalStepData,
       };
 
+      console.log("Saving data:", finalData);
 
       const response = await featuredFetch<ApiResult>({
         input: "block/add",
@@ -207,36 +263,66 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
       });
 
       if (response?.status === 1) {
-        message.success('User added successfully!');
+        message.success('Block added successfully!');
         setOpen(false);
         Index();
       } else {
-       message.error(response?.message || 'Failed to add user');
+        message.error(response?.message || 'Failed to add block');
       }
-    }catch (error: any) {
-      console.log("error", error)
-          error
-            ?.split(",")
-            .map((e: string) => e.trim())
-            .forEach((err: string) => message.error(err));
-            console.log(error)
-            
-        }
+    } catch (error: any) {
+      console.log("error", error);
+      if (typeof error === 'string') {
+        error
+          .split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err));
+      } else {
+        message.error('An error occurred while saving');
+      }
+      console.log(error);
+    }
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex">
         <div className="w-1/4 p-4 border-r bg-white">
-          <Steps
-            direction="vertical"
-            current={currentStep}
-            onChange={setCurrentStep}
-          >
-            {steps.map((step, index) => (
-              <Steps.Step key={index} title={step.title} icon={step.icon} />
-            ))}
-          </Steps>
+          {steps.map((step, index) => (
+            <div key={index} className="flex flex-col w-full">
+              {/* Step Item */}
+              <div
+                className={`flex items-center gap-4 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
+                  currentStep === index
+                    ? "bg-tertiary text-tertiary" 
+                    : "text-gray-600 hover:bg-gray-200"
+                }`}
+                onClick={() => handleStepChange(index)}
+              >
+                {/* Step Icon */}
+                <div
+                  className={`flex items-center justify-center rounded-full ${
+                    currentStep === index ? "text-white" : "text-red-500"
+                  }`}
+                >
+                  {step.icon}
+                </div>
+
+                {/* Step Title */}
+                <div>
+                  <p
+                    className={`font-semibold ${
+                      currentStep === index ? "text-white" : "text-gray-700"
+                    }`}
+                  >
+                    {step.title}
+                  </p>
+                </div>
+              </div>
+              {index !== steps.length - 1 && (
+                <div className="w-full h-[1px] my-2 bg-gray-300"></div>
+              )}
+            </div>
+          ))}
         </div>
 
         <div className="w-3/4 p-6 bg-white">
@@ -319,8 +405,9 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
                     label="Visibility"
                     name="visibility"
                     className="font-semibold"
+                    // initialValue={1}
                   >
-                    <Select placeholder="Visible">
+                    <Select placeholder="Select">
                       <Select.Option value={1}>Visible</Select.Option>
                       <Select.Option value={0}>Hidden</Select.Option>
                     </Select>
@@ -332,8 +419,9 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
                   label="Status"
                   className="font-semibold text-grey-500"
                   valuePropName="checked"
+                  initialValue={true}
                 >
-                  <Switch />
+                  <Switch defaultChecked />
                 </Form.Item>
               </div>
             )}
@@ -397,7 +485,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
               </div>
             )}
 
-            {/* {currentStep === 2 && (
+{/* {currentStep === 2 && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Form.Item
@@ -444,7 +532,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
                   <Form.Item
                     label="Paged"
                     name="paged"
-                    className="font-semibold"
+                    // className="font-semibold"
                   >
                     <Select placeholder="Yes">
                       <Select.Option value={1}>Yes</Select.Option>
@@ -453,7 +541,8 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index }) =>  {
                   </Form.Item>
                 </div>
               </div>
-            )} */}
+            )}  */}
+
 
             <div className="flex gap-4 mt-6">
               {currentStep > 0 && (

@@ -50,13 +50,26 @@ const Index: React.FC = () => {
     defaultValue: 50,
     parse: Number,
   });
+  // const [dateFrom, setDateFrom] = useQueryState(
+  //   "dateFrom",
+  //   parseAsString.withDefault("2025-01-01")
+  // );
+  // const [dateTo, setDateTo] = useQueryState(
+  //   "dateTo",
+  //   parseAsString.withDefault("2025-12-31")
+  // );
+
+  const firstDayOfMonth = dayjs().startOf("month").format("YYYY-MM-DD");
+  const today = dayjs().format("YYYY-MM-DD");
+  
   const [dateFrom, setDateFrom] = useQueryState(
     "dateFrom",
-    parseAsString.withDefault("2025-01-01")
+    parseAsString.withDefault(firstDayOfMonth)
   );
+  
   const [dateTo, setDateTo] = useQueryState(
     "dateTo",
-    parseAsString.withDefault("2025-12-31")
+    parseAsString.withDefault(today)
   );
 
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
@@ -83,10 +96,10 @@ const Index: React.FC = () => {
     return module ? module[permissionType] === 1 : false;
   };
 
-  // Convert query state values to dayjs objects for DatePicker
-  const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
-    dayjs(dateFrom),
-    dayjs(dateTo),
+  // Initialize dateRange properly
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([
+    dateFrom ? dayjs(dateFrom) : null,
+    dateTo ? dayjs(dateTo) : null,
   ]);
 
   // Handle DatePicker change and update query state
@@ -96,7 +109,9 @@ const Index: React.FC = () => {
       setDateFrom(dates[0].format("YYYY-MM-DD"));
       setDateTo(dates[1].format("YYYY-MM-DD"));
     } else {
-      // setDateRange(null);
+      setDateRange([null, null]);
+      setDateFrom("");
+      setDateTo("");
     }
   };
 
@@ -120,16 +135,25 @@ const Index: React.FC = () => {
 
   useEffect(() => {
     fetchContributors();
-  }, [searchText, page, pageSize]);
+  }, [searchText, page, pageSize, dateFrom,
+    dateTo,]);
 
   const fetchContributors = async () => {
     setLoading(true);
+          // Format dates in DD-MM-YYYY format for API
+          const formattedStartDate = dateRange[0] 
+          ? dateRange[0].format("DD-MM-YYYY") 
+          : undefined;
+        
+        const formattedEndDate = dateRange[1] 
+          ? dateRange[1].format("DD-MM-YYYY") 
+          : undefined;
        const query = createQueryString({
             page: page,
             recPerPage: pageSize,
             searchKey: searchText,
-            // dateFrom: dateRange[0].format("YYYY-MM-DD"),
-            // dateTo: dateRange[1].format("YYYY-MM-DD"),
+            startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
+            endDate: formattedEndDate,     // Changed from unix timestamp to DD-MM-YYYY
             // orderBy: "asc",
           });
 
@@ -389,7 +413,7 @@ const Index: React.FC = () => {
             <span style={{ fontWeight: "bold" }}>{record.id}</span>
           </div>
           <div style={{ color: "#666", fontSize: "16px" }}>
-           <span>{record.writerNameLng}</span> <br/> <span>{record.writerName}</span> 
+           <span>{record.writerNameLng}</span> <br/> <span className="text-sm text-gray-500">{record.writerName}</span> 
           </div>
 
           {/* Conditionally render Bank Details only if at least one bank-related field exists */}
@@ -470,12 +494,12 @@ const Index: React.FC = () => {
 
          <Space>
         <DatePicker.RangePicker
-          className=" hover:border-red-600 w-60 mb-3"
-          value={dateRange}
-          format="DD/MM/YYYY"
-          // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
-          onChange={handleDateChange}
-        />
+                           className="hover:border-red-600 w-60 mb-3"
+                           value={dateRange[0] && dateRange[1] ? [dateRange[0], dateRange[1]] : null}
+                           format="DD/MM/YYYY"
+                           onChange={handleDateChange}
+                           allowClear
+                         />
         </Space>
         </div>
           <Space >

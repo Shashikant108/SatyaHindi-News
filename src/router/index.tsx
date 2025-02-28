@@ -32,6 +32,7 @@ import UserAccess from "../pages/Logs/UserAccess";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 import Menu from "../pages/Menu/MenuPage";
 import Member from "../pages/Payouts/Member/member";
+import Subscribers from "../pages/Subscribers/Subscribers";
 import React from "react";
 
 
@@ -168,6 +169,10 @@ const router = createBrowserRouter([
             {
                 path: "newsletter/create-newsletter",
                 element: <Newsletter />
+            },
+            {
+                path: "newsletter/subscribers",
+                element: <Subscribers/>
             },
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**
             {

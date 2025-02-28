@@ -2,7 +2,7 @@ import { SetStateAction, useEffect, useState } from "react";
 import {
   Input,
   Switch,
-  Select,
+  // Select,
   Form,
   notification,
   Checkbox,
@@ -29,17 +29,17 @@ interface Category {
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
-  Index: any
-  open: boolean
+  Index: any;
+  open: boolean;
 }
-const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
+const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
   const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(0);
   const [editInfo] = useState<any>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [storyTypes, setStory] = useState<Category[]>([]);
   const [templete, setTemplete] = useState<Category[]>([]);
-  console.log(templete)
+  console.log(templete);
   // const [loading, setLoading] = useState(true);
   const steps = [
     { title: "Basic Info", icon: <UserOutlined /> },
@@ -58,7 +58,6 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
     }
   }, [open, form]);
 
-
   useEffect(() => {
     fetchData("master-data/list/categories", setCategories);
     fetchData("master-data/list/story-type", setStory);
@@ -71,14 +70,14 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
       try {
         // Validate fields of current step before allowing to proceed
         await form.validateFields(getFieldsToValidate(currentStep));
-        
+
         // Save current step data
         const allValues = form.getFieldsValue();
         setFormData((prevData) => ({
           ...prevData,
           ...getStepData(allValues),
         }));
-        
+
         setCurrentStep(index);
       } catch (error) {
         console.error("Validation failed:", error);
@@ -94,9 +93,9 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
   const getFieldsToValidate = (step: number) => {
     switch (step) {
       case 0:
-        return ['blockNameHindi', 'blockNameEnglish', 'description'];
+        return ["blockNameHindi", "blockNameEnglish", "description"];
       case 1:
-        return ['storyType', 'categories'];
+        return ["storyType", "categories"];
       default:
         return [];
     }
@@ -178,12 +177,22 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
 
     if (currentStep === 0 || currentStep === undefined) {
       data.personalDetails = {
-        blockName: values.blockNameHindi || editInfo?.personalDetails?.blockNameHindi || "",
-        blockNameLng: values.blockNameEnglish || editInfo?.personalDetails?.blockNameEnglish || "",
-        description: values.description || editInfo?.personalDetails?.description || "",
+        blockName:
+          values.blockNameHindi ||
+          editInfo?.personalDetails?.blockNameHindi ||
+          "",
+        blockNameLng:
+          values.blockNameEnglish ||
+          editInfo?.personalDetails?.blockNameEnglish ||
+          "",
+        description:
+          values.description || editInfo?.personalDetails?.description || "",
         codeText: values.codeText || editInfo?.personalDetails?.codeText || "",
         linkURL: values.linkUrl || editInfo?.personalDetails?.linkUrl || "",
-        visibility: values.visibility !== undefined ? values.visibility : (editInfo?.personalDetails?.visibility || 0),
+        visibility:
+          values.visibility !== undefined
+            ? values.visibility
+            : editInfo?.personalDetails?.visibility || 0,
         status: values.status ? 1 : 0,
         isForSideBar: 0,
         blockType: 1,
@@ -215,16 +224,16 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
     try {
       // Validate only the fields from the current step
       await form.validateFields(getFieldsToValidate(currentStep));
-      
+
       // Get all form values, including optional fields
       const allValues = form.getFieldsValue();
-      
+
       // Update formData with all values from current step
       setFormData((prevData) => ({
         ...prevData,
         ...getStepData(allValues),
       }));
-      
+
       setCurrentStep((prev) => prev + 1);
     } catch (error) {
       console.error("Validation failed:", error);
@@ -236,10 +245,10 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
     try {
       // Validate required fields for current step
       await form.validateFields(getFieldsToValidate(currentStep));
-      
+
       // Get all form values
       const allValues = form.getFieldsValue();
-      
+
       // Prepare final data with all values from all steps
       const finalStepData = getStepData(allValues);
       const finalData = {
@@ -263,21 +272,21 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
       });
 
       if (response?.status === 1) {
-        message.success('Block added successfully!');
+        message.success("Block added successfully!");
         setOpen(false);
         Index();
       } else {
-        message.error(response?.message || 'Failed to add block');
+        message.error(response?.message || "Failed to add block");
       }
     } catch (error: any) {
       console.log("error", error);
-      if (typeof error === 'string') {
+      if (typeof error === "string") {
         error
           .split(",")
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       } else {
-        message.error('An error occurred while saving');
+        message.error("An error occurred while saving");
       }
       console.log(error);
     }
@@ -293,7 +302,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
               <div
                 className={`flex items-center gap-4 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
                   currentStep === index
-                    ? "bg-tertiary text-tertiary" 
+                    ? "bg-tertiary text-tertiary"
                     : "text-gray-600 hover:bg-gray-200"
                 }`}
                 onClick={() => handleStepChange(index)}
@@ -389,7 +398,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
                   </Form.Item>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Form.Item
                     label="Link URL"
                     name="linkUrl"
@@ -412,7 +421,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
                       <Select.Option value={0}>Hidden</Select.Option>
                     </Select>
                   </Form.Item>
-                </div>
+                </div> */}
 
                 <Form.Item
                   name="status"
@@ -441,11 +450,14 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
                   ]}
                 >
                   <Checkbox.Group>
-                    <div className="flex flex-wrap gap-6">
+                    <div className="flex flex-wrap gap-8">
                       {storyTypes.map((type) => (
-                        <Checkbox key={type.ID} value={type.ID}>
-                          {type.name}
-                        </Checkbox>
+                        <div
+                          key={type.ID}
+                          className="flex items-center w-full md:w-1/5"
+                        >
+                          <Checkbox className='font-medium text-gray-500' value={type.ID}>{type.name}</Checkbox>
+                        </div>
                       ))}
                     </div>
                   </Checkbox.Group>
@@ -463,7 +475,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
                     },
                   ]}
                 >
-                  <Checkbox.Group>
+                  {/* <Checkbox.Group>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       {categories.map((category) => (
                         <Checkbox key={category.ID} value={category.ID}>
@@ -472,7 +484,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
                               {category.nameLng}
                             </div>
                             {category.nameLng && (
-                              <div className="text-gray-500 text-sm">
+                              <div className="text-gray-500 text-[13px]">
                                 {category.name.replace(/<br>/g, "")}
                               </div>
                             )}
@@ -480,12 +492,35 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
                         </Checkbox>
                       ))}
                     </div>
+                  </Checkbox.Group> */}
+                  <Checkbox.Group>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                      {categories.map((category) => (
+                        <div
+                          key={category.ID}
+                          className="flex items-center gap-2"
+                        >
+                          {/* Checkbox Before Name */}
+                          <Checkbox value={category.ID} className="mb-5" />
+                          <div className="space-y-0">
+                            <div className="font-medium text-[15px] text-gray-500">
+                              {category.nameLng}
+                            </div>
+                            {category.nameLng && (
+                              <div className="text-gray-500 text-[12px]">
+                                {category.name.replace(/<br>/g, "")}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </Checkbox.Group>
                 </Form.Item>
               </div>
             )}
 
-{/* {currentStep === 2 && (
+            {/* {currentStep === 2 && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Form.Item
@@ -543,7 +578,6 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
               </div>
             )}  */}
 
-
             <div className="flex gap-4 mt-6">
               {currentStep > 0 && (
                 <button
@@ -578,7 +612,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) =>  {
       </div>
     </div>
   );
-}
+};
 
 export default AddBlock;
 

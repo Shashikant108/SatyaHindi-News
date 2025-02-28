@@ -88,7 +88,6 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
           },
         },
       });
-      console.log("dfghj",response)
       if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
         const Editdata = response.payload[0]; 
         if (Editdata) {
@@ -117,7 +116,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
               paged: Editdata.isPaged || undefined,
             });
     
-             (Editdata);
+            // setEditInfo(Editdata);
           } catch (error) {
             console.error("Error parsing Editdata:", error);
           }
@@ -311,12 +310,11 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
         ...finalStepData,
       };
 
-      console.log("Saving data:", finalData);
 
-      const response = await featuredFetch<ApiResult>({
-        input: "block/add",
+            const response = await featuredFetch<ApiResult>({
+        input: `block/update?uniqueId=${Editdata.uniqueId}`,
         init: {
-          method: "POST",
+          method: "PUT",
           headers: {
             source: "web-admin",
             "Content-Type": "application/json",
@@ -327,7 +325,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
       });
 
       if (response?.status === 1) {
-        message.success('Block added successfully!');
+        message.success('Block Update successfully!');
         setOpen(false);
         Index();
       } else {
@@ -491,62 +489,144 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
             )}
 
             {currentStep === 1 && (
-              <div className="space-y-6">
-                {/* Story Type Selection */}
-                <Form.Item
-                  label="Story Type"
-                  name="storyType"
-                  className="font-semibold"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select at least one story type",
-                    },
-                  ]}
-                >
-                  <Checkbox.Group>
-                    <div className="flex flex-wrap gap-6">
-                      {storyTypes.map((type) => (
-                        <Checkbox key={type.ID} value={type.ID}>
-                          {type.name}
-                        </Checkbox>
-                      ))}
-                    </div>
-                  </Checkbox.Group>
-                </Form.Item>
+              // <div className="space-y-6">
+              //   {/* Story Type Selection */}
+              //   <Form.Item
+              //     label="Story Type"
+              //     name="storyType"
+              //     className="font-semibold"
+              //     rules={[
+              //       {
+              //         required: true,
+              //         message: "Please select at least one story type",
+              //       },
+              //     ]}
+              //   >
+              //     <Checkbox.Group>
+              //       <div className="flex flex-wrap gap-6">
+              //         {storyTypes.map((type) => (
+              //           <Checkbox key={type.ID} value={type.ID}>
+              //             {type.name}
+              //           </Checkbox>
+              //         ))}
+              //       </div>
+              //     </Checkbox.Group>
+              //   </Form.Item>
 
-                {/* Categories Selection */}
-                <Form.Item
-                  label="Categories"
-                  name="categories"
-                  className="font-semibold"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select at least one category",
-                    },
-                  ]}
-                >
-                  <Checkbox.Group>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      {categories.map((category) => (
-                        <Checkbox key={category.ID} value={category.ID}>
-                          <div className="space-y-1">
-                            <div className="font-medium">
-                              {category.nameLng}
+              //   {/* Categories Selection */}
+              //   <Form.Item
+              //     label="Categories"
+              //     name="categories"
+              //     className="font-semibold"
+              //     rules={[
+              //       {
+              //         required: true,
+              //         message: "Please select at least one category",
+              //       },
+              //     ]}
+              //   >
+              //     <Checkbox.Group>
+              //       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              //         {categories.map((category) => (
+              //           <Checkbox key={category.ID} value={category.ID}>
+              //             <div className="space-y-1">
+              //               <div className="font-medium">
+              //                 {category.nameLng}
+              //               </div>
+              //               {category.nameLng && (
+              //                 <div className="text-gray-500 text-sm">
+              //                   {category.name.replace(/<br>/g, "")}
+              //                 </div>
+              //               )}
+              //             </div>
+              //           </Checkbox>
+              //         ))}
+              //       </div>
+              //     </Checkbox.Group>
+              //   </Form.Item>
+              // </div>
+                 <div className="space-y-6">
+                              {/* Story Type Selection */}
+                              <Form.Item
+                                label="Story Type"
+                                name="storyType"
+                                className="font-semibold"
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: "Please select at least one story type",
+                                  },
+                                ]}
+                              >
+                                <Checkbox.Group>
+                                  <div className="flex flex-wrap gap-8">
+                                    {storyTypes.map((type) => (
+                                      <div
+                                        key={type.ID}
+                                        className="flex items-center w-full md:w-1/5"
+                                      >
+                                        <Checkbox className='font-medium text-gray-500' value={type.ID}>{type.name}</Checkbox>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </Checkbox.Group>
+                              </Form.Item>
+              
+                              {/* Categories Selection */}
+                              <Form.Item
+                                label="Categories"
+                                name="categories"
+                                className="font-semibold"
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: "Please select at least one category",
+                                  },
+                                ]}
+                              >
+                                {/* <Checkbox.Group>
+                                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                    {categories.map((category) => (
+                                      <Checkbox key={category.ID} value={category.ID}>
+                                        <div className="space-y-1">
+                                          <div className="font-medium">
+                                            {category.nameLng}
+                                          </div>
+                                          {category.nameLng && (
+                                            <div className="text-gray-500 text-[13px]">
+                                              {category.name.replace(/<br>/g, "")}
+                                            </div>
+                                          )}
+                                        </div>
+                                      </Checkbox>
+                                    ))}
+                                  </div>
+                                </Checkbox.Group> */}
+                                <Checkbox.Group>
+                                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                                    {categories.map((category) => (
+                                      <div
+                                        key={category.ID}
+                                        className="flex items-center gap-2"
+                                      >
+                                        {/* Checkbox Before Name */}
+                                        <Checkbox value={category.ID} className="mb-5" />
+                                        <div className="space-y-0">
+                                          <div className="font-medium text-[15px] text-gray-500">
+                                            {category.nameLng}
+                                          </div>
+                                          {category.nameLng && (
+                                            <div className="text-gray-500 text-[12px]">
+                                              {category.name.replace(/<br>/g, "")}
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </Checkbox.Group>
+                              </Form.Item>
                             </div>
-                            {category.nameLng && (
-                              <div className="text-gray-500 text-sm">
-                                {category.name.replace(/<br>/g, "")}
-                              </div>
-                            )}
-                          </div>
-                        </Checkbox>
-                      ))}
-                    </div>
-                  </Checkbox.Group>
-                </Form.Item>
-              </div>
             )}
 
 {/* {currentStep === 2 && (

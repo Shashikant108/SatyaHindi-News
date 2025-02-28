@@ -423,7 +423,7 @@ const Page: React.FC = () => {
                 icon={<TagOutlined />}
                 onClick={() => handleDrawerOpen("ManageSeo", record)}
               >
-                Manage Seo
+                Manage SEO
               </Menu.Item>
             )}
           </Menu>

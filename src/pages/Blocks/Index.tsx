@@ -130,7 +130,8 @@ const Index: React.FC = () => {
           key: block.uniqueId,
           blockNameHindi: block.blockName,
           blockNameEnglish: block.blockNameLng,
-          lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
+          // lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
+          lastModified: formatDate(block.updatedOn || block.createdOn),
           status: block.status,
           codeText: block.codeText,
           contentCount: block.contentCount,
@@ -142,7 +143,8 @@ const Index: React.FC = () => {
           templateId: block.templateId,
           uniqueId: block.uniqueId,
           visibility: block.visibility,
-          updatedOn: block.updatedOn,
+          // updatedOn: block.updatedOn,
+         
           categories: block.categories,
           storyType: block.storyType,
         }));
@@ -158,6 +160,15 @@ const Index: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const formatDate = (timestamp: number | null): string => {
+    if (!timestamp) return "N/A";
+    const date = new Date(timestamp * 1000);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
   };
 
   const handleDrawerOpen = (
@@ -414,7 +425,7 @@ const Index: React.FC = () => {
               maskClosable={false}
             >
               {drawerContent === "AddBlock" ? (
-                <AddBlock setOpen={setOpen} Index={fetchBlocks} />
+                <AddBlock setOpen={setOpen} Index={fetchBlocks} open={open}/>
               ) : (
                 <EditBlock
                   Editdata={selectedBlock}

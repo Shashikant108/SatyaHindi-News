@@ -19,6 +19,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      "unused-imports/no-unused-imports": "warn",
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

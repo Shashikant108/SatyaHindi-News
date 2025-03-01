@@ -7,11 +7,12 @@ import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { createQueryString, usePermissions } from "../../utils/helpers";
-import { useQueryState } from "nuqs";
+import { parseAsString, useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { RiAlignItemHorizontalCenterLine } from "react-icons/ri";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import { MdOutlineDragIndicator } from "react-icons/md";
+import React from "react";
 interface Category {
   title: string;
   url: string;
@@ -31,9 +32,14 @@ interface Category {
 
 export default function MenuPage() {
 
-  const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
+  // const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [searchText, setSearchText] = useQueryState(
+    "search",
+    parseAsString.withDefault("")
+  );
+  const [inputSearchText, setInputSearchText] = useState("");
 
   const [data, setData] = useState<Category[]>([]);
 
@@ -67,6 +73,23 @@ export default function MenuPage() {
     console.log("Form Submitted:", values);
   };
 
+    // Initialize inputSearchText with searchText value
+    useEffect(() => {
+      setInputSearchText(searchText);
+    }, [searchText]);
+  
+    // Handle search
+    const handleSearch = () => {
+      setSearchText(inputSearchText);
+      setPage(1);
+    };
+  
+    // Handle Enter key press for search
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") {
+        handleSearch();
+      }
+    };
 
 
 
@@ -78,7 +101,8 @@ export default function MenuPage() {
       const query = createQueryString({
         page,
         recPerPage: pageSize,
-        q: search,
+        // q: search,
+        q: searchText,
         // orderBy: "asc",
       });
 
@@ -99,7 +123,10 @@ export default function MenuPage() {
           ID: category.ID,
           EnglishName: category.text,
           HindiName: category.textLng,
+          parent: category.parent,
+          parentLng: category.parentLng,
           lastModifiedOn: category.createdOn,
+          newsItems: category.newsItems,
           status: category.status,
         }));
         // console.log(fetchedData, "sbhuydhnx")
@@ -328,9 +355,6 @@ export default function MenuPage() {
 
   };
   const handleDelete = async (menuId: any) => {
-
-    console.log("✅ Deleting category with ID:", menuId.ID);
-
     try {
       const token = localStorage.getItem("CMS_TOKEN");
 
@@ -361,14 +385,12 @@ export default function MenuPage() {
     setLoading(true);
     fetchMenu();
 
-  }, [page, pageSize, search]);
+  }, [page, pageSize, searchText]);
 
 
   useEffect(() => {
     fetchParentCategory()
   }, [isDrawerOpen]);
-
-
 
   const [items, setItems] = useState([
     { id: "1", type: "Category", value: "", target: "Same Window", priority: "1", selectedValue: "" }
@@ -536,8 +558,16 @@ export default function MenuPage() {
                 placeholder="Search here"
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
-                value={search}
-                onChange={(e) => setSearch(e.target.value.toLowerCase())}
+                value={inputSearchText}
+                onChange={(e) => {
+                  setInputSearchText(e.target.value);
+                  if (e.target.value === "") {
+                    setSearchText("");
+                    setPage(1);
+                  }
+                }}
+                onKeyPress={handleKeyPress}
+                onPressEnter={handleSearch}
                 allowClear
               />
               {checkPermission(1000113, "aAdd") && (
@@ -695,8 +725,6 @@ export default function MenuPage() {
                   <p className="text-gray-600 font-semibold text-sm mb-5">You can add items a menu by choosing a category or page.
                   </p>
 
-
-
                   <DragDropContext onDragEnd={handleDragEnd}>
                     <Droppable droppableId="droppable">
                       {(provided) => (
@@ -793,16 +821,9 @@ export default function MenuPage() {
                     </Button>
                   )}
 
-
                 </Form>
-
-
-
               }
             </div>
-
-
-
           </Drawer >
         </div >
       ) : (

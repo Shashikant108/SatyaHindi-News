@@ -74,7 +74,7 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
     const payload = {
       name: values.name,
       nameLng: values.nameLng,
-      type: values.type,
+      type: "सदस्यता",
       description: {
         title: values.descriptionTitle,
         points: values.descriptionPoints.split("\n"),
@@ -130,16 +130,22 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
       </Row>
 
       <Row gutter={24}>
-        <Col span={12}>
+        {/* <Col span={12}>
           <Form.Item label="Type  (Hindi)" name="type" rules={[{ required: true, message: "Please enter type" }]}> 
             <Input />
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col span={12}>
           <Form.Item label="Description Title (Hindi)" name="descriptionTitle" rules={[{ required: true, message: "Please enter description title" }]}> 
             <Input />
           </Form.Item>
         </Col>
+
+          <Col span={12}>
+                  <Form.Item label="Price" name="price" rules={[{ required: true, message: "Please enter price" }]}> 
+                    <InputNumber min={0} style={{ width: "100%" }} />
+                  </Form.Item>
+                </Col>
       </Row>
 
       {/* <Form.Item label="Description Points (one per line)" name="descriptionPoints" rules={[{ required: true, message: "Please enter description points" }]}> 
@@ -166,11 +172,11 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
                       </div>
 
       <Row gutter={24}>
-        <Col span={12}>
+        {/* <Col span={12}>
           <Form.Item label="Price" name="price" rules={[{ required: true, message: "Please enter price" }]}> 
             <InputNumber min={0} style={{ width: "100%" }} />
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col span={12}>
           <Form.Item label="Status" name="status" valuePropName="checked">
             <Switch />

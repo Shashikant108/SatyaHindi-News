@@ -1,7 +1,28 @@
-
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, notification, Popconfirm, Spin, message, Space } from "antd";
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
+import {
+  Table,
+  Button,
+  Input,
+  Dropdown,
+  Menu,
+  Switch,
+  Drawer,
+  Select,
+  Form,
+  notification,
+  Popconfirm,
+  Spin,
+  message,
+  Space,
+} from "antd";
+import {
+  SearchOutlined,
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  EllipsisOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 // import ReactQuill from "react-quill";
 import featuredFetch from "../../utils/featured-fetch";
@@ -29,12 +50,18 @@ interface Category {
   description: string;
 }
 
-
 export default function MenuPage() {
-
   // const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
-  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [page, setPage] = useQueryState("page", {
+    history: "push",
+    defaultValue: 1,
+    parse: Number,
+  });
+  const [pageSize, setPageSize] = useQueryState("pageSize", {
+    history: "push",
+    defaultValue: 50,
+    parse: Number,
+  });
   const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
@@ -44,21 +71,24 @@ export default function MenuPage() {
   const [data, setData] = useState<Category[]>([]);
 
   const [loading, setLoading] = useState<boolean>(false);
-  const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+  const redLoaderIcon = (
+    <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />
+  );
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
-  const [parentCategories, setParentCategories] = useState<{ parentID: number; parentName: string; }[]>([]);
+  const [parentCategories, setParentCategories] = useState<
+    { parentID: number; parentName: string }[]
+  >([]);
 
   // State for input fields
   const [form] = Form.useForm(); // Ant Design form hook
   const { checkPermission } = usePermissions();
 
   const { Option } = Select;
-
 
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
@@ -73,25 +103,23 @@ export default function MenuPage() {
     console.log("Form Submitted:", values);
   };
 
-    // Initialize inputSearchText with searchText value
-    useEffect(() => {
-      setInputSearchText(searchText);
-    }, [searchText]);
-  
-    // Handle search
-    const handleSearch = () => {
-      setSearchText(inputSearchText);
-      setPage(1);
-    };
-  
-    // Handle Enter key press for search
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Enter") {
-        handleSearch();
-      }
-    };
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
 
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
 
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
 
   const fetchMenu = async () => {
     try {
@@ -119,31 +147,31 @@ export default function MenuPage() {
       });
 
       if (response && response.status === 1 && response.payload) {
-        const fetchedData: Category[] = response.payload.data.map((category: any) => ({
-          ID: category.ID,
-          EnglishName: category.text,
-          HindiName: category.textLng,
-          parent: category.parent,
-          parentLng: category.parentLng,
-          lastModifiedOn: category.createdOn,
-          newsItems: category.newsItems,
-          status: category.status,
-        }));
+        const fetchedData: Category[] = response.payload.data.map(
+          (category: any) => ({
+            ID: category.ID,
+            EnglishName: category.text,
+            HindiName: category.textLng,
+            parent: category.parent,
+            parentLng: category.parentLng,
+            lastModifiedOn: category.createdOn,
+            newsItems: category.newsItems,
+            status: category.status,
+          })
+        );
         // console.log(fetchedData, "sbhuydhnx")
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
         // message.success(response.message)
-
       } else {
-        message.error(response?.message)
+        message.error(response?.message);
       }
     } catch (error) {
-      message.error("Error fetching categories data")
+      message.error("Error fetching categories data");
       // console.error("Error fetching categories:", error);
     } finally {
       setLoading(false);
     }
-
   };
 
   const fetchParentCategory = async () => {
@@ -169,8 +197,7 @@ export default function MenuPage() {
           parentName: category.name,
         }));
 
-
-        setParentCategories(fetchedParentData)
+        setParentCategories(fetchedParentData);
       } else {
         console.error("Failed to fetch parentcategories.");
       }
@@ -181,30 +208,25 @@ export default function MenuPage() {
     }
   };
 
-
-
-
-
-
-
-
   const PinnedToggleStatus = async (menuId: number, menuStatus: number) => {
     try {
       // Optimistically update UI
       setData((prev) =>
         prev.map((user) =>
-          user.ID === menuId ? { ...user, userStatus: menuStatus === 1 ? 0 : 1 } : user
+          user.ID === menuId
+            ? { ...user, userStatus: menuStatus === 1 ? 0 : 1 }
+            : user
         )
       );
 
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `menu/${menuId}/update/status`,
         init: {
-          method: 'PUT',
+          method: "PUT",
           headers: {
-            source: 'web-admin',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
           body: JSON.stringify({
             status: menuStatus === 1 ? 0 : 1,
@@ -215,7 +237,9 @@ export default function MenuPage() {
       if (response?.status === 1) {
         message.success(response.message);
       } else {
-        message.error(response?.payload?.message || 'Failed to update category status.');
+        message.error(
+          response?.payload?.message || "Failed to update category status."
+        );
         // Revert local state on failure
         setData((prev) =>
           prev.map((user) =>
@@ -224,8 +248,8 @@ export default function MenuPage() {
         );
       }
     } catch (error) {
-      console.error('Error updating category status:', error);
-      message.error('Failed to update category status.');
+      console.error("Error updating category status:", error);
+      message.error("Failed to update category status.");
 
       // Revert local state on error
       setData((prev) =>
@@ -234,15 +258,13 @@ export default function MenuPage() {
         )
       );
     }
-    fetchMenu()
+    fetchMenu();
   };
-
-
 
   const handleEdit = (category: Category) => {
     setEditingCategory(category);
     setDrawerTitle("Edit Category");
-    console.log(category, "click edit then open ")
+    console.log(category, "click edit then open ");
 
     // Update `formData` with existing category values
     const updatedFormData = {
@@ -251,9 +273,9 @@ export default function MenuPage() {
       parentCategory: category.parent || null,
       description: category.description || "",
       imageURL: category.image || null,
-      status: 1
+      status: 1,
     };
-    console.log(updatedFormData, " updatedFormData")
+    console.log(updatedFormData, " updatedFormData");
 
     setIsDrawerOpen(true); // Open Drawer
 
@@ -262,7 +284,7 @@ export default function MenuPage() {
   };
 
   const handleAddNewCategory = () => {
-    setEditingCategory(null);  // Reset editing category
+    setEditingCategory(null); // Reset editing category
     setDrawerTitle("Add New Category");
     form.resetFields(); // Reset Ant Design form fields
 
@@ -323,7 +345,9 @@ export default function MenuPage() {
 
       if (response?.status === 1) {
         notification.success({
-          message: response.message || `Category ${editingCategory ? "updated" : "added"} successfully!`,
+          message:
+            response.message ||
+            `Category ${editingCategory ? "updated" : "added"} successfully!`,
           placement: "top",
         });
 
@@ -342,7 +366,8 @@ export default function MenuPage() {
       } else {
         notification.error({
           message: `Failed to ${editingCategory ? "update" : "add"} category`,
-          description: response?.message || "Something went wrong. Please try again.",
+          description:
+            response?.message || "Something went wrong. Please try again.",
           placement: "top",
         });
       }
@@ -350,9 +375,8 @@ export default function MenuPage() {
       error
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.error('Error:', error);
+      console.error("Error:", error);
     }
-
   };
   const handleDelete = async (menuId: any) => {
     try {
@@ -376,24 +400,29 @@ export default function MenuPage() {
       } else {
         message.error("Failed to delete category.");
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error(error);
     }
     fetchMenu();
-  }
+  };
   useEffect(() => {
     setLoading(true);
     fetchMenu();
-
   }, [page, pageSize, searchText]);
 
-
   useEffect(() => {
-    fetchParentCategory()
+    fetchParentCategory();
   }, [isDrawerOpen]);
 
   const [items, setItems] = useState([
-    { id: "1", type: "Category", value: "", target: "Same Window", priority: "1", selectedValue: "" }
+    {
+      id: "1",
+      type: "Category",
+      value: "",
+      target: "Same Window",
+      priority: "1",
+      selectedValue: "",
+    },
   ]);
 
   const handleAdd = (index = items.length - 1) => {
@@ -403,7 +432,7 @@ export default function MenuPage() {
       value: "",
       target: "Same Window",
       priority: (items.length + 1).toString(),
-      selectedValue: ""
+      selectedValue: "",
     };
     const newItems = [...items];
     newItems.splice(index + 1, 0, newItem);
@@ -411,7 +440,7 @@ export default function MenuPage() {
   };
 
   const handleMenuItemDelete = (id: any) => {
-    const updatedItems = items.filter(item => item.id !== id);
+    const updatedItems = items.filter((item) => item.id !== id);
     setItems(updatedItems.length > 0 ? updatedItems : []);
   };
 
@@ -421,16 +450,18 @@ export default function MenuPage() {
     const [movedItem] = reorderedItems.splice(result.source.index, 1);
     reorderedItems.splice(result.destination.index, 0, movedItem);
     setItems(
-      reorderedItems.map((item, index) => ({ ...item, priority: (index + 1).toString() }))
+      reorderedItems.map((item, index) => ({
+        ...item,
+        priority: (index + 1).toString(),
+      }))
     );
   };
-
 
   const handleMenuItems = (values: any) => {
     setDrawerTitle("Menu Items");
     setIsDrawerOpen(true);
-    console.log(values)
-  }
+    console.log(values);
+  };
 
   const columns: ColumnsType<Category> = [
     {
@@ -441,7 +472,8 @@ export default function MenuPage() {
       render: (_: any, __: Category, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
-    }, {
+    },
+    {
       title: "Menu Name",
       dataIndex: "name",
       key: "name",
@@ -463,23 +495,29 @@ export default function MenuPage() {
     //   ),
     // },
 
-    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "30%", align: "center" },
+    {
+      title: "Last Modified On",
+      dataIndex: "lastModifiedOn",
+      key: "lastModifiedOn",
+      width: "30%",
+      align: "center",
+    },
     // { title: "News Items", dataIndex: "newsItems", key: "newsItems", width: 100, align: "center", render: (newsItems) => <span>{newsItems} </span> },
 
-
     {
-      title: <span className='font-semibold text-grey-500'>Status</span>,
+      title: <span className="font-semibold text-grey-500">Status</span>,
       dataIndex: "status",
       key: "status",
       width: "20%",
       render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${value === 1 ? 'deactivate' : 'activate'} this menu?`}
+          title={`Are you sure you want to ${
+            value === 1 ? "deactivate" : "activate"
+          } this menu?`}
           okText="Yes"
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.ID, value)}
           okButtonProps={{ danger: true }}
-
         >
           <Switch checked={value === 1} />
         </Popconfirm>
@@ -491,30 +529,30 @@ export default function MenuPage() {
       key: "action",
       width: 80,
       render: (_, record) => {
-
-
         const canEdit = checkPermission(1000113, "aEdit");
         const canDelete = checkPermission(1000113, "aDelete");
 
-
         const menu = (
-
-
           <Menu>
-
             {canEdit && (
               <>
-                <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+                <Menu.Item
+                  key="edit"
+                  icon={<EditOutlined />}
+                  onClick={() => handleEdit(record)}
+                >
                   Edit
                 </Menu.Item>
-                <Menu.Item key="seo" icon={<RiAlignItemHorizontalCenterLine />
-                } onClick={() => handleMenuItems(record)}>
+                <Menu.Item
+                  key="seo"
+                  icon={<RiAlignItemHorizontalCenterLine />}
+                  onClick={() => handleMenuItems(record)}
+                >
                   Menu Items
                 </Menu.Item>
               </>
             )}
             {canDelete && (
-
               <Popconfirm
                 title="Are you sure you want to delete this category?"
                 onConfirm={() => handleDelete(record)} // Corrected parameter
@@ -522,18 +560,21 @@ export default function MenuPage() {
                 cancelText="No"
                 okButtonProps={{ danger: true }}
               >
-                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
-                  <DeleteOutlined />   Delete
+                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1">
+                  <DeleteOutlined /> Delete
                 </button>
               </Popconfirm>
             )}
-
           </Menu>
         );
 
         return (
           <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
-            <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
+            <Button
+              type="text"
+              className="bg-gray-200 "
+              icon={<EllipsisOutlined rotate={90} />}
+            />
           </Dropdown>
         );
       },
@@ -547,7 +588,6 @@ export default function MenuPage() {
   };
 
   return (
-
     <>
       {checkPermission(1000113, "aView") ? (
         <div className="bg-gray-100">
@@ -571,11 +611,7 @@ export default function MenuPage() {
                 allowClear
               />
               {checkPermission(1000113, "aAdd") && (
-
-                <button
-                  className="btn"
-                  onClick={() => handleAddNewCategory()}
-                >
+                <button className="btn" onClick={() => handleAddNewCategory()}>
                   <PlusOutlined />
                   Add
                 </button>
@@ -590,28 +626,26 @@ export default function MenuPage() {
                 spinning: loading,
                 indicator: <Spin indicator={redLoaderIcon} />,
               }}
-
               rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
-
-
               pagination={{
                 current: page,
                 pageSize: pageSize,
                 total: totalRecords,
                 showSizeChanger: true,
                 pageSizeOptions: ["10", "20", "50", "100"],
-                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+                showTotal: (total, range) =>
+                  `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Add this line
 
                 onChange: (newPage, newSize) => {
                   setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
 
                   setPage(newPage);
                   setPageSize(newSize);
-
                 },
               }}
-              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-
+              rowClassName={(_, index) =>
+                index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+              }
               bordered={false}
             />
           </div>
@@ -619,7 +653,12 @@ export default function MenuPage() {
           {/* Drawer */}
           <Drawer
             placement="right"
-            width={drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? "50%" : "83%"}
+            width={
+              drawerTitle === "Edit Category" ||
+              drawerTitle === "Add New Category"
+                ? "50%"
+                : "65%"
+            }
             onClose={handleDrawerClose}
             open={isDrawerOpen}
             maskClosable={false}
@@ -636,19 +675,21 @@ export default function MenuPage() {
               }
 
               {/* Conditional Rendering Based on Active Section */}
-              {drawerTitle === "Edit Category" || drawerTitle === "Add New Category" ? (
+              {drawerTitle === "Edit Category" ||
+              drawerTitle === "Add New Category" ? (
                 <>
-                  <Form
-                    form={form}
-                    layout="vertical"
-                    onFinish={handleSubmit}
-                  >
+                  <Form form={form} layout="vertical" onFinish={handleSubmit}>
                     <div className="flex gap-4">
                       {/* Name (Hindi) */}
                       <Form.Item
                         label="Name (In Hindi)"
                         name="nameHindi"
-                        rules={[{ required: true, message: "Please enter category name in Hindi" }]}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Please enter category name in Hindi",
+                          },
+                        ]}
                         className="w-1/2"
                       >
                         <Input placeholder="Enter here" />
@@ -658,7 +699,12 @@ export default function MenuPage() {
                       <Form.Item
                         label="Name (In English)"
                         name="nameEnglish"
-                        rules={[{ required: true, message: "Please enter category name in English" }]}
+                        rules={[
+                          {
+                            required: true,
+                            message: "Please enter category name in English",
+                          },
+                        ]}
                         className="w-1/2"
                       >
                         <Input placeholder="Enter here" />
@@ -666,8 +712,6 @@ export default function MenuPage() {
                     </div>
 
                     <div className="flex justify-between gap-4">
-
-
                       <Form.Item
                         label="Parent Category"
                         name="parentCategory"
@@ -675,29 +719,32 @@ export default function MenuPage() {
                       >
                         <Select placeholder="Select Parent Category">
                           {parentCategories.map((category) => (
-                            <Select.Option key={category.parentID} value={category.parentID}>
+                            <Select.Option
+                              key={category.parentID}
+                              value={category.parentID}
+                            >
                               {category.parentName}
                             </Select.Option>
                           ))}
                         </Select>
                       </Form.Item>
 
-
                       {/* Upload Category Image */}
-
                     </div>
-
 
                     {/* Submit Button */}
                     <Form.Item>
-                      <button className="btn" type="button" onClick={handleSave}>
+                      <button
+                        className="btn"
+                        type="button"
+                        onClick={handleSave}
+                      >
                         Save
                       </button>
                     </Form.Item>
                   </Form>
                 </>
-              )
-                :
+              ) : (
                 <Form
                   form={form}
                   layout="vertical"
@@ -706,12 +753,9 @@ export default function MenuPage() {
                     standout: "No",
                   }}
                 >
-
                   {/* Page URL */}
 
-
                   <div className="grid grid-cols-2 gap-4">
-
                     <Form.Item label="Name (In Hindi)" name="url">
                       <Input placeholder="Enter Name" disabled />
                     </Form.Item>
@@ -719,32 +763,41 @@ export default function MenuPage() {
                     <Form.Item label="Name (In English)" name="metaTitle">
                       <Input placeholder="Enter Name" disabled />
                     </Form.Item>
-
                   </div>
 
-                  <p className="text-gray-600 font-semibold text-sm mb-5">You can add items a menu by choosing a category or page.
+                  <p className="text-gray-600 font-semibold text-sm mb-5">
+                    You can add items a menu by choosing a category or page.
                   </p>
 
                   <DragDropContext onDragEnd={handleDragEnd}>
                     <Droppable droppableId="droppable">
                       {(provided) => (
-                        <div {...provided.droppableProps} ref={provided.innerRef}>
+                        <div
+                          {...provided.droppableProps}
+                          ref={provided.innerRef}
+                        >
                           {items.map((item, index) => (
-                            <Draggable key={item.id} draggableId={item.id} index={index}>
+                            <Draggable
+                              key={item.id}
+                              draggableId={item.id}
+                              index={index}
+                            >
                               {(provided) => (
                                 <Space
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
                                   className="flex mb-4 items-center"
                                 >
-                                  <span {...provided.dragHandleProps} className="cursor-grab text-gray-500">
+                                  <span
+                                    {...provided.dragHandleProps}
+                                    className="cursor-grab text-gray-500"
+                                  >
                                     <MdOutlineDragIndicator size={20} />
                                   </span>
                                   <Select
                                     defaultValue={item.type}
                                     placeholder="Link to"
-
-                                    className="w-40"
+                                    className="w-44"
                                     onChange={(value) => {
                                       const newItems = [...items];
                                       newItems[index].type = value;
@@ -758,7 +811,9 @@ export default function MenuPage() {
                                   </Select>
                                   {item.type === "Link" ? (
                                     <>
-                                      <Input placeholder="Title" className="w-40"
+                                      <Input
+                                        placeholder="Title"
+                                        className="w-44"
                                         // value={item.title}
                                         onChange={() => {
                                           const newItems = [...items];
@@ -766,7 +821,9 @@ export default function MenuPage() {
                                           setItems(newItems);
                                         }}
                                       />
-                                      <Input placeholder="URL" className="w-40"
+                                      <Input
+                                        placeholder="URL"
+                                        className="w-44"
                                         // value={item.url}
                                         onChange={() => {
                                           const newItems = [...items];
@@ -777,7 +834,10 @@ export default function MenuPage() {
                                     </>
                                   ) : (
                                     <>
-                                      <Select placeholder="Choose one" className="w-40" value={item.value}
+                                      <Select
+                                        placeholder="Choose one"
+                                        className="w-44"
+                                        value={item.value}
                                         onChange={(value) => {
                                           const newItems = [...items];
                                           newItems[index].value = value;
@@ -788,21 +848,45 @@ export default function MenuPage() {
                                         <Option value="Page1">Page 1</Option>
                                         <Option value="Page2">Page 2</Option>
                                       </Select>
-                                      <Input className="w-40" value={item.selectedValue} />
+                                      {/* <Input type='text' className="w-40" value={item.selectedValue} /> */}
+                                      <Input
+                                        className="w-44"
+                                        value={item.selectedValue}
+                                        onChange={(e) => {
+                                          const newItems = [...items];
+                                          newItems[index].selectedValue =
+                                            e.target.value;
+                                          setItems(newItems);
+                                        }}
+                                        placeholder="Enter manually"
+                                      />
                                     </>
                                   )}
-                                  <Select defaultValue={item.target} className="w-40">
-                                    <Option value="Same Window">Same Window</Option>
-                                    <Option value="New Window">New Window</Option>
+                                  <Select
+                                    defaultValue={item.target}
+                                    className="w-44"
+                                  >
+                                    <Option value="Same Window">
+                                      Same Window
+                                    </Option>
+                                    <Option value="New Window">
+                                      New Window
+                                    </Option>
                                   </Select>
-                                  <Input value={item.priority} className="w-12" disabled />
+                                  {/* <Input value={item.priority} className="w-12"  /> */}
                                   <div className="flex gap-3 ml-5">
-                                    <button className="bg-red-500 hover:bg-red-600 text-white py-1 px-2 rounded-md"
-                                      onClick={() => handleAdd(index)}>
+                                    <button
+                                      className="bg-red-500 hover:bg-red-600 text-white py-1 px-2 rounded-md"
+                                      onClick={() => handleAdd(index)}
+                                    >
                                       <PlusOutlined />
                                     </button>
-                                    <button className="border border-dashed border-red-500 text-red-500 hover:text-red-600 hover:border-red-600 py-1 px-2 rounded-md"
-                                      onClick={() => handleMenuItemDelete(item.id)}>
+                                    <button
+                                      className="border border-dashed border-red-500 text-red-500 hover:text-red-600 hover:border-red-600 py-1 px-2 rounded-md"
+                                      onClick={() =>
+                                        handleMenuItemDelete(item.id)
+                                      }
+                                    >
                                       <DeleteOutlined />
                                     </button>
                                   </div>
@@ -816,24 +900,25 @@ export default function MenuPage() {
                     </Droppable>
                   </DragDropContext>
                   {items.length === 0 && (
-                    <Button type="dashed" onClick={() => handleAdd()} icon={<PlusOutlined />} block>
+                    <Button
+                      type="dashed"
+                      onClick={() => handleAdd()}
+                      icon={<PlusOutlined />}
+                      block
+                    >
                       Add New Item
                     </Button>
                   )}
-
                 </Form>
-              }
+              )}
             </div>
-          </Drawer >
-        </div >
+          </Drawer>
+        </div>
       ) : (
         <div className="h-full flex justify-center items-center">
           <Permissiondenied />
         </div>
-      )
-      }
+      )}
     </>
   );
 }
-
-

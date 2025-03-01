@@ -260,7 +260,15 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
       dataIndex: 'moduleName',
       key: 'moduleId',
       render: (_: any, record: ModuleData) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="font-semibold text-grey-500">
+        <div
+        style={{ 
+          display: "flex", 
+          alignItems: "center", 
+          gap: "10px",
+          marginLeft: !record.children || record.children.length === 0 ? "57px" : "0px",
+        }}
+        className="font-semibold text-grey-500"
+      >+
           <Checkbox
             checked={record.permission === true}
             indeterminate={record.indeterminate} 

@@ -8,7 +8,7 @@ import { createQueryString } from '../../utils/helpers';
 interface AddElectionProps {
     setIsDrawerOpen: (open: boolean) => void;  // Function to control drawer state
     fetchElections: () => void;  // Function to fetch elections
-    form:any
+    form: any
 }
 
 export default function AddElection({ form, setIsDrawerOpen, fetchElections }: AddElectionProps) {
@@ -281,7 +281,13 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                         label="Total Seats"
                         rules={[{ required: true, message: "Please enter total seats" }]}
                     >
-                        <Input placeholder="Number of seats" type="number" className="w-full" />
+                        <Input placeholder="Number of seats" type="number" className="w-full" min="0" // Prevents negative values
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value < 0) {
+                                    e.target.value = "0"; // Reset to 0 if negative
+                                }
+                            }} />
                     </Form.Item>
 
                     <Form.Item
@@ -289,7 +295,13 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                         label="Majority Mark"
                         rules={[{ required: true, message: "Please enter majority mark" }]}
                     >
-                        <Input placeholder="Seats for majority" type="number" className="w-full" />
+                        <Input placeholder="Seats for majority" type="number" className="w-full" min="0" // Prevents negative values
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value < 0) {
+                                    e.target.value = "0"; // Reset to 0 if negative
+                                }
+                            }} />
                     </Form.Item>
                 </div>
                 {/* Third row with State and Status */}

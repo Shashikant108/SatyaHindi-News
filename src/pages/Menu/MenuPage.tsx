@@ -13,8 +13,8 @@ import { RiAlignItemHorizontalCenterLine } from "react-icons/ri";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import { MdOutlineDragIndicator } from "react-icons/md";
 interface Category {
-  title:string;
-  url:string;
+  title: string;
+  url: string;
 
   ID: number;
   EnglishName: string;
@@ -70,7 +70,7 @@ export default function MenuPage() {
 
 
 
-  const fetchCategories = async () => {
+  const fetchMenu = async () => {
     try {
       setLoading(true);
       setData([]);
@@ -83,7 +83,7 @@ export default function MenuPage() {
       });
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `category/list?${query}`,
+        input: `menu/list?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -96,20 +96,12 @@ export default function MenuPage() {
 
       if (response && response.status === 1 && response.payload) {
         const fetchedData: Category[] = response.payload.data.map((category: any) => ({
-
           ID: category.ID,
-          EnglishName: category.name,
-          HindiName: category.nameLng,
-          parent: category.parent,
-          parentLng: category.parentLng,
-          lastModifiedOn: category.updatedOn === 0 ? category.createdOn : category.updatedOn,
-          newsItems: category.newsItems,
+          EnglishName: category.text,
+          HindiName: category.textLng,
+          lastModifiedOn: category.createdOn,
           status: category.status,
-          image: category.media?.thumbnail,
-          description: category.description || "No Description",
         }));
-
-
         // console.log(fetchedData, "sbhuydhnx")
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -169,17 +161,17 @@ export default function MenuPage() {
 
 
 
-  const PinnedToggleStatus = async (categoryId: number, currentStatus: number) => {
+  const PinnedToggleStatus = async (menuId: number, menuStatus: number) => {
     try {
       // Optimistically update UI
       setData((prev) =>
         prev.map((user) =>
-          user.ID === categoryId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
+          user.ID === menuId ? { ...user, userStatus: menuStatus === 1 ? 0 : 1 } : user
         )
       );
 
       const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: `category/${categoryId}/update/status`,
+        input: `menu/${menuId}/update/status`,
         init: {
           method: 'PUT',
           headers: {
@@ -188,19 +180,19 @@ export default function MenuPage() {
             Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
           },
           body: JSON.stringify({
-            status: currentStatus === 1 ? 0 : 1,
+            status: menuStatus === 1 ? 0 : 1,
           }),
         },
       });
 
       if (response?.status === 1) {
-        message.success('Category status updated successfully.');
+        message.success(response.message);
       } else {
         message.error(response?.payload?.message || 'Failed to update category status.');
         // Revert local state on failure
         setData((prev) =>
           prev.map((user) =>
-            user.ID === categoryId ? { ...user, userStatus: currentStatus } : user
+            user.ID === menuId ? { ...user, userStatus: menuStatus } : user
           )
         );
       }
@@ -211,11 +203,11 @@ export default function MenuPage() {
       // Revert local state on error
       setData((prev) =>
         prev.map((user) =>
-          user.ID === categoryId ? { ...user, userStatus: currentStatus } : user
+          user.ID === menuId ? { ...user, userStatus: menuStatus } : user
         )
       );
     }
-    fetchCategories()
+    fetchMenu()
   };
 
 
@@ -316,7 +308,7 @@ export default function MenuPage() {
           );
         }
 
-        fetchCategories();
+        fetchMenu();
         handleDrawerClose();
         form.resetFields();
         setEditingCategory(null);
@@ -335,14 +327,15 @@ export default function MenuPage() {
     }
 
   };
-  const handleDelete = async (categoryId: any) => {
-    console.log("✅ Deleting category with ID:", categoryId.ID);
+  const handleDelete = async (menuId: any) => {
+
+    console.log("✅ Deleting category with ID:", menuId.ID);
 
     try {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `category/${categoryId.ID}/delete`, // API URL
+        input: `menu/${menuId.ID}/delete`, // API URL
         init: {
           method: "DELETE",
           headers: {
@@ -354,19 +347,19 @@ export default function MenuPage() {
       });
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== categoryId.ID));
-        message.success("Category deleted successfully.");
+        setData((prevData) => prevData.filter((item) => item.ID !== menuId.ID));
+        message.success(response.message);
       } else {
         message.error("Failed to delete category.");
       }
-    } catch (error) {
-      message.error("An error occurred while deleting the category.");
+    } catch (error:any) {
+      message.error(error);
     }
-    fetchCategories();
+    fetchMenu();
   }
   useEffect(() => {
     setLoading(true);
-    fetchCategories();
+    fetchMenu();
 
   }, [page, pageSize, search]);
 
@@ -374,9 +367,6 @@ export default function MenuPage() {
   useEffect(() => {
     fetchParentCategory()
   }, [isDrawerOpen]);
-
-
-
 
 
 
@@ -462,7 +452,7 @@ export default function MenuPage() {
       width: "20%",
       render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${value === 1 ? 'deactivate' : 'activate'} this category?`}
+          title={`Are you sure you want to ${value === 1 ? 'deactivate' : 'activate'} this menu?`}
           okText="Yes"
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.ID, value)}
@@ -724,7 +714,7 @@ export default function MenuPage() {
                                   </span>
                                   <Select
                                     defaultValue={item.type}
-                                    placeholder="Link to" 
+                                    placeholder="Link to"
 
                                     className="w-40"
                                     onChange={(value) => {
@@ -740,16 +730,16 @@ export default function MenuPage() {
                                   </Select>
                                   {item.type === "Link" ? (
                                     <>
-                                      <Input placeholder="Title" className="w-40" 
-                                      // value={item.title}
+                                      <Input placeholder="Title" className="w-40"
+                                        // value={item.title}
                                         onChange={() => {
                                           const newItems = [...items];
                                           // newItems[index].title = e.target.value;
                                           setItems(newItems);
                                         }}
                                       />
-                                      <Input placeholder="URL" className="w-40" 
-                                      // value={item.url}
+                                      <Input placeholder="URL" className="w-40"
+                                        // value={item.url}
                                         onChange={() => {
                                           const newItems = [...items];
                                           // newItems[index].url = e.target.value;
@@ -773,7 +763,7 @@ export default function MenuPage() {
                                       <Input className="w-40" value={item.selectedValue} />
                                     </>
                                   )}
-                                  <Select defaultValue={item.target}  className="w-40">
+                                  <Select defaultValue={item.target} className="w-40">
                                     <Option value="Same Window">Same Window</Option>
                                     <Option value="New Window">New Window</Option>
                                   </Select>

@@ -4,13 +4,12 @@ import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Pop
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
-import featuredFetch from "../../utils/featured-fetch";
-import { ApiResult } from "../../utils/api-common";
-import { createQueryString, usePermissions } from "../../utils/helpers";
 import { IoIosClose } from "react-icons/io";
 import { useQueryState } from "nuqs";
-import Permissiondenied from "../notFound/Permissiondenied";
-
+import { createQueryString, usePermissions } from "../../../utils/helpers";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+import Permissiondenied from "../../notFound/Permissiondenied";
 interface Category {
   ID: number;
   EnglishName: string;
@@ -104,7 +103,7 @@ export default function ViewCategory() {
           HindiName: category.nameLng,
           parent: category.parent,
           parentLng: category.parentLng,
-          lastModifiedOn: category.updatedOn === 0 ? category.createdOn : category.updatedOn,
+          lastModifiedOn: category.lastModifiedOn,
           newsItems: category.newsItems,
           status: category.status,
           image: category.media?.thumbnail,

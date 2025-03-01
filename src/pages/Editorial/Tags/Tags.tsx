@@ -3,11 +3,12 @@ import { useState, useEffect } from "react";
 import { Table, Button, Input, Dropdown, Menu, Modal, Form, Popconfirm, Spin, message } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import { ApiResult } from "../../utils/api-common";
-import featuredFetch from "../../utils/featured-fetch";
-import { createQueryString, usePermissions } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+import Permissiondenied from "../../notFound/Permissiondenied";
+
 import { useQueryState } from "nuqs";
-import Permissiondenied from "../notFound/Permissiondenied";
 // import React from "react";
 
 // Type definition for Tag
@@ -99,7 +100,7 @@ export default function Tags() {
           setData([]); // ✅ No data toh empty set karo
         }
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error(error)
     } finally {
       setLoading(false);

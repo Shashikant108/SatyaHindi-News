@@ -31,13 +31,11 @@ export default function PartyResults(partyData: any) {
   const [totalRecords, setTotalRecords] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [isEdit, setIsEdit] = useState<Boolean>(false);
-  const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [stateId, setStateId] = useState<{ stateID: number; stateName: string; }[]>([]);
   const [editPartyID, setEditPartyID] = useState<string | null>(null);
 
-  console.log(file)
 
   const [form] = Form.useForm();
 
@@ -317,6 +315,26 @@ export default function PartyResults(partyData: any) {
   };
 
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0] || null;
+
+    if (selectedFile) {
+      setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+
+      try {
+        await uploadImage(selectedFile);
+
+        e.target.value = "";
+      } catch (error) {
+        console.error("Image upload failed:", error);
+      }
+    }
+  };
+  const handleRemove = () => {
+    setPreview(null);
+    setImageUrl(null)
+  };
+
   const uploadImage = async (file: File) => {
     try {
       setLoading(true);
@@ -334,36 +352,15 @@ export default function PartyResults(partyData: any) {
         },
       });
 
-      if (response && response.status === 1 && response.payload.length > 0) {
-        setImageUrl(response.payload[0].url); // API response se URL set kar rahe hain
-        console.log(response.payload[0].url, "imageurl");
-      } else {
-        console.error("Image upload failed.");
+      if (response && response.status === 1) {
+
+        setImageUrl(response.payload.imageURL);
       }
-    } catch (error) {
-      console.error("Error uploading image:", error);
+    } catch (error: any) {
+      message.error(error)
     } finally {
       setLoading(false);
     }
-  };
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0] || null;
-
-    if (selectedFile) {
-      setFile(selectedFile);
-      setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
-
-      try {
-        await uploadImage(selectedFile);
-      } catch (error) {
-        console.error("Image upload failed:", error);
-      }
-    }
-  };
-  const handleRemove = () => {
-    setFile(null);
-    setPreview(null);
-    setImageUrl(null)
   };
 
 
@@ -661,12 +658,10 @@ export default function PartyResults(partyData: any) {
               {preview ? (
                 // Image Preview with Remove Button
                 <div >
-                  <img
-
+                  <img 
                     src={preview}
                     alt="Preview"
                     className="h-28 w-full object-cover rounded-md shadow-md"
-                    crossOrigin="anonymous"
                   />
 
                   <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >

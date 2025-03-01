@@ -3,12 +3,12 @@ import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, messag
 import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
-// import { SiNginxproxymanager } from "react-icons/si";
-import featuredFetch from "../../utils/featured-fetch";
-import { ApiResult } from "../../utils/api-common";
-import { createQueryString, usePermissions } from "../../utils/helpers";
+
 import { useQueryState } from "nuqs";
-import Permissiondenied from "../notFound/Permissiondenied";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 
 interface Article {
@@ -103,14 +103,14 @@ export default function ArticlesAndNews() {
           ID: Article.ID,
           title: Article.title,
           titleLng: Article.titleLng,
-          lastModifiedOn: Article.timestamps.updatedOn === 0 ? Article.timestamps.createdOn : Article.timestamps.updatedOn,
+          lastModifiedOn: Article.timestamps.lastModifiedOn,
           categoryNameLng: Article.category.nameLng,
           categoryName: Article.category.name,
           writerName: Article.author.writerNames,
           storyType: Article.storyType,
           status: Article.status,
           publishedDate: Article.timestamps.publishedOn,
-          draftedDate: Article.timestamps.updatedOn === 0 || null ? Article.timestamps.createdOn : Article.timestamps.updatedOn,
+          draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn
 
 
@@ -406,8 +406,7 @@ export default function ArticlesAndNews() {
   ];
 
 
-  return (
-
+  return (  
     <>
       {checkPermission(1000029, "aView") ? (
         <div className="bg-gray-100 ">

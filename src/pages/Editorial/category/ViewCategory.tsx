@@ -21,6 +21,7 @@ interface Category {
   status: Number;
   image: string;
   description: string;
+  viewType: string;
 }
 
 
@@ -108,6 +109,7 @@ export default function ViewCategory() {
           status: category.status,
           image: category.media?.thumbnail,
           description: category.description || "No Description",
+          viewType: category.viewType || "",
         }));
 
 
@@ -282,6 +284,7 @@ export default function ViewCategory() {
           nameEnglish: categoryData.name || "",
           parentCategory: categoryData.parentId || null,
           description: categoryData.description || "",
+          viewType: categoryData.viewType || "",
           imageURL: categoryData.media.thumbnail || null,
           status: categoryData.status
 
@@ -329,6 +332,7 @@ export default function ViewCategory() {
         parent: any;
         imageURL: any;
         description: any;
+        viewType: any;
         status?: number;
       } = {
         name: values.nameEnglish,
@@ -336,7 +340,9 @@ export default function ViewCategory() {
         parent: values.parentCategory || null,
         imageURL: imageUrl ?? null,
         description: values.description || "",
+        viewType: values.viewType || "",
       };
+
 
 
 
@@ -664,14 +670,13 @@ export default function ViewCategory() {
 
                   <div className="flex justify-between gap-4">
 
-
                     <Form.Item
                       label="Parent Category"
                       name="parentCategory"
                       className="w-1/2"
                     >
-                      <Select placeholder="Select Parent Category" 
-                      allowClear
+                      <Select placeholder="Select Parent Category"
+                        allowClear
                         showSearch
                         optionFilterProp="children"
                         filterOption={(input: string, option: any) =>
@@ -685,9 +690,18 @@ export default function ViewCategory() {
                       </Select>
                     </Form.Item>
 
-
+                    
+                    <Form.Item label="View Type" name="viewType" className="w-1/2">
+                      <Select placeholder="Select View Type" allowClear>
+                        <Select.Option value="list-view">List View</Select.Option>
+                        <Select.Option value="grid-view">Grid View</Select.Option>
+                      </Select>
+                    </Form.Item>
+                    
                     {/* Upload Category Image */}
-                    <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
+                    
+                  </div>
+                  <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
                       {/* Hidden File Input */}
                       <input
                         type="file"
@@ -721,8 +735,8 @@ export default function ViewCategory() {
                           <span>Add Image</span>
                         </label>
                       )}
-                    </Form.Item>
-                  </div>
+                    </Form.Item> 
+                  
 
                   {/* Category Description */}
                   <Form.Item label="Description" className="w-full h-[200px]"

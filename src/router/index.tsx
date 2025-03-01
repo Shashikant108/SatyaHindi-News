@@ -1,5 +1,4 @@
 
-
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
 import ManageUsers from "../pages/UserManagement/ManageUsers/Index";
@@ -7,17 +6,17 @@ import RolesAndPermissions from "../pages/UserManagement/Roles&Permissions/Index
 import DeleteRequest from "../pages/UserManagement/DeleteRequest/DeleteRequest";
 import Login from "../pages/auth/Login";
 import ForgotPassword from "../pages/auth/ForgotPassword";
-import ArticlesAndNews from "../pages/Articles&News/Index";
-import AddNewPost from "../pages/Articles&News/AddNewPost";
+import ArticlesAndNews from "../pages/Editorial/Articles&News/Index";
+import AddNewPost from "../pages/Editorial/Articles&News/AddNewPost";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
-import ViewCategory from "../pages/category/ViewCategory";
-import CategoryManageSeo from "../pages/category/CategoryManageSeo.tsx";
+import ViewCategory from "../pages/Editorial/category/ViewCategory";
+// import CategoryManageSeo from "../pages/category/CategoryManageSeo.tsx";
 import SiteTraffic from "../pages/Dashboard/SiteTraffic";
 import ArticlePerformance from "../pages/Dashboard/ArticlePerformance";
 import AudienceInsights from "../pages/Dashboard/AudienceInsights";
-import Tags from "../pages/Tags/Tags";
+import Tags from "../pages/Editorial/Tags/Tags";
 import Page from "../pages/Page/Page";
-import Writer from "../pages/Writer/Writer";
+import Writer from "../pages/Editorial/Writer/Writer";
 import Block from "../pages/Blocks/Index";
 import Contribution from "../pages/Payouts/Contributions/Index";
 import MakePayment from "../pages/Payouts/MakePayment/Index";
@@ -25,15 +24,15 @@ import Membership from "../pages/Payouts/Mambership/Membership";
 import Election from "../pages/Election/Election";
 import ResetPassword from "../pages/auth/ResetPassword";
 import Welcome from "../pages/Welcome/Welcome";
-import EditPost from "../pages/Articles&News/EditPost";
-import ManageSeo from "../pages/Articles&News/ManageSeo";
+import EditPost from "../pages/Editorial/Articles&News/EditPost";
+import ManageSeo from "../pages/Editorial/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
 // import NewAndArticles from "../pages/Logs/NewAndArticles";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 import Menu from "../pages/Menu/MenuPage";
 import Member from "../pages/Payouts/Member/member";
-import Subscribers from "../pages/Subscribers/Subscribers";
-import React from "react";
+import Subscribers from "../pages/Newsletter/Subscribers/Subscribers";
+import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
 
 
 
@@ -96,7 +95,7 @@ const router = createBrowserRouter([
             },
             {
                 path: "editorial/articles-news",
-                element: <ArticlesAndNews />,
+                element: <ArticlesAndNews/>,
             },
             {
                 path: "editorial/articles-news/add-new-post",
@@ -114,10 +113,10 @@ const router = createBrowserRouter([
                 path: "editorial/category",
                 element: <ViewCategory />,
             },
-            {
-                path: "seo/category-meta-tag",
-                element:<CategoryManageSeo/> ,
-            },
+            // {
+            //     path: "seo/category-meta-tag",
+            //     element:<CategoryManageSeo/> ,
+            // },
             {
                 path: "editorial/tags",
                 element: <Tags />,
@@ -173,6 +172,10 @@ const router = createBrowserRouter([
             {
                 path: "newsletter/subscribers",
                 element: <Subscribers/>
+            },
+            {
+                path: "webinar/subscribers",
+                element: <Subscriber/>
             },
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**
             {

@@ -69,7 +69,11 @@ const MainLayout = () => {
                   }
                 }}
               />
-              <Link to="/" className="hover:text-red-500">
+              <Link to="/" className="hover:text-red-500" onClick={() => {
+                localStorage.removeItem("selectedMenuKey");
+                localStorage.removeItem("openMenuKeys");
+                // window.location.href = '/';
+              }} >
                 <FaHome size={20} />
               </Link>
             </div>
@@ -89,7 +93,7 @@ const MainLayout = () => {
           </p>
           <p>
             Powered by
-            <span className="font-bold ml-1">Page Engine</span> 
+            <span className="font-bold ml-1">Page Engine</span>
           </p>
         </Footer>
       </Layout>

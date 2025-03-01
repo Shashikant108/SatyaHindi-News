@@ -1374,13 +1374,14 @@ import { useEffect, useState } from "react";
 import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, message, Popconfirm, Spin, } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import ReactQuill from "react-quill";
-import { ApiResult } from "../../utils/api-common";
-import featuredFetch from "../../utils/featured-fetch";
-import { createQueryString, usePermissions } from "../../utils/helpers";
+import ReactQuill from "react-quill"; 
+import { createQueryString, usePermissions } from "../../../utils/helpers";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+import Permissiondenied from "../../notFound/Permissiondenied";
+
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
-import Permissiondenied from "../notFound/Permissiondenied";
 import { debounce } from "lodash";
 
 
@@ -2294,7 +2295,7 @@ export default function Writer() {
                                                             >
                                                                 <Input placeholder="First name" />
                                                             </Form.Item>
-                                                            <Form.Item name="lastNameLng" 
+                                                            <Form.Item name="lastNameLng"
                                                             >
                                                                 <Input placeholder="Last name" />
                                                             </Form.Item>

@@ -147,10 +147,10 @@ const Page: React.FC = () => {
           pageNameEnglish: item.pageName,
           description: item.description,
           redirectURL: item.redirectURL,
-          // modified: item.updatedOn
+          modified: item.lastUpdated
           // ? new Date(item.updatedOn * 1000).toLocaleDateString()
           // : new Date(item.createdOn * 1000).toLocaleDateString(),
-          modified: formatDate(item.updatedOn || item.createdOn),
+          // modified: formatDate(item.updatedOn || item.createdOn),
         }));
         setRoleslist(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total);
@@ -164,14 +164,14 @@ const Page: React.FC = () => {
     }
   };
 
-  const formatDate = (timestamp: number | null): string => {
-    if (!timestamp) return "N/A";
-    const date = new Date(timestamp * 1000);
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
+  // const formatDate = (timestamp: number | null): string => {
+  //   if (!timestamp) return "N/A";
+  //   const date = new Date(timestamp * 1000);
+  //   const day = String(date.getDate()).padStart(2, "0");
+  //   const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
+  //   const year = date.getFullYear();
+  //   return `${day}/${month}/${year}`;
+  // };
 
   const handleDelete = async (userId: number) => {
     try {
@@ -325,21 +325,6 @@ const Page: React.FC = () => {
       key: "modified",
     },
 
-    // {
-    //   title: "Is HomePage",
-    //   dataIndex: "homepage",
-    //   key: "homepage",
-    //   render: (_: any, _record: any, index: number) => (
-    //     <Checkbox
-    //       checked={checkedRow === index}
-    //       // onChange={() => setCheckedRow(index)}
-    //       onChange={() =>
-    //         setCheckedRow((prev) => (prev === index ? null : index))
-    //       }
-    //     />
-    //   ),
-    // },
-
     {
       title: "Is HomePage",
       dataIndex: "homepage",
@@ -437,9 +422,6 @@ const Page: React.FC = () => {
     },
   ];
 
-  // const handleSearch = (value: string) => {
-  //   setSearchTerm(value.toLowerCase());
-  // };
 
   return (
     <>
@@ -454,7 +436,6 @@ const Page: React.FC = () => {
                   prefix={<SearchOutlined />}
                   className="w-[302px]"
                   value={inputSearchText}
-                  // onChange={(e) => setInputSearchText(e.target.value)}
                   onChange={(e) => {
                     setInputSearchText(e.target.value);
                     if (e.target.value === "") {
@@ -472,7 +453,6 @@ const Page: React.FC = () => {
                   <button
                     className="btn"
                     onClick={() => handleDrawerOpen("AddPage")}
-                    //  disabled={!checkPermission(1000102, "aAdd")}
                   >
                     <PlusOutlined /> Add
                   </button>

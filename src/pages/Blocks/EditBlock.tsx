@@ -65,6 +65,10 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
   //   fetchTemp();
   // }, []);
 
+  useEffect(() => {
+    setCurrentStep(0);
+  }, [Editdata.uniqueId]);
+
     useEffect(() => {
     fetchData("master-data/list/categories", setCategories);
     fetchData("master-data/list/story-type", setStory);
@@ -326,6 +330,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
 
       if (response?.status === 1) {
         message.success('Block Update successfully!');
+        setCurrentStep(0);
         setOpen(false);
         Index();
       } else {

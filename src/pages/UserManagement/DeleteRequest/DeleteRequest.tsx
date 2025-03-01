@@ -125,7 +125,7 @@ const DeleteRequest: React.FC<any> = () => {
         }} className='cursor-pointer float-start mr-2'>
           {expanded ?  <Button icon={<MinusOutlined />}  className='text-[10px] !size-4 border-none'/> : <Button icon={<PlusOutlined  />} className='text-[10px] !size-4 border-none'  />}
         </span>
-      ) : null, // Hide expand button if no children
+      ) : null, 
   }}
 />
 

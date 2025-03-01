@@ -55,6 +55,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
   useEffect(() => {
     if (open) {
       form.resetFields();
+      setCurrentStep(0);
     }
   }, [open, form]);
 
@@ -273,6 +274,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
 
       if (response?.status === 1) {
         message.success("Block added successfully!");
+        setCurrentStep(0);
         setOpen(false);
         Index();
       } else {

@@ -130,8 +130,13 @@ const Index: React.FC = () => {
           key: block.uniqueId,
           blockNameHindi: block.blockName,
           blockNameEnglish: block.blockNameLng,
+          lastModified: block.lastUpdated,
           // lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
-          lastModified: formatDate(block.updatedOn || block.createdOn),
+          // lastModified: formatDate(block.updatedOn || block.createdOn),
+          // lastModified: block.updatedOn 
+          // ? new Date(block.updatedOn * 1000).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })
+          // : new Date(block.createdOn * 1000).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
+        
           status: block.status,
           codeText: block.codeText,
           contentCount: block.contentCount,
@@ -162,14 +167,14 @@ const Index: React.FC = () => {
     }
   };
 
-  const formatDate = (timestamp: number | null): string => {
-    if (!timestamp) return "N/A";
-    const date = new Date(timestamp * 1000);
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
+  // const formatDate = (timestamp: number | null): string => {
+  //   if (!timestamp) return "N/A";
+  //   const date = new Date(timestamp * 1000);
+  //   const day = String(date.getDate()).padStart(2, "0");
+  //   const month = String(date.getMonth() + 1).padStart(2, "0"); // Month starts from 0
+  //   const year = date.getFullYear();
+  //   return `${day}/${month}/${year}`;
+  // };
 
   const handleDrawerOpen = (
     content: "AddBlock" | "EditBlock",
@@ -419,7 +424,7 @@ const Index: React.FC = () => {
             />
 
             <Drawer
-              width="83%"
+              width="80%"
               onClose={() => setOpen(false)}
               open={open}
               maskClosable={false}

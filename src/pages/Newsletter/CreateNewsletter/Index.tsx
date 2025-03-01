@@ -125,9 +125,7 @@ const Index = () => {
             name: item.newsletterName,
             title: item.subjectLine,
             // scheduledFor: formatDate(item.scheduledFor),
-            scheduledFor: new Date(item.scheduledFor * 1000).toLocaleString(
-              "en-IN",
-              { timeZone: "Asia/Kolkata" }
+            scheduledFor: new Date(item.scheduledFor * 1000).toLocaleString("en-IN",{ timeZone: "Asia/Kolkata" }
             ),
             // sentOn: new Date(item.sentOn * 1000).toLocaleString(),
             sentOn: formatDate(item.updatedOn || item.createdOn),

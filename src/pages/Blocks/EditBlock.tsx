@@ -14,7 +14,7 @@ import {
   DatabaseOutlined,
   // TabletOutlined,
 } from "@ant-design/icons";
-import ReactQuill from "react-quill";
+// import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import TextArea from "antd/es/input/TextArea";
@@ -29,17 +29,17 @@ interface Category {
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
-  Index: any
-  Editdata: any
+  Index: any;
+  Editdata: any;
 }
-const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
+const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
   const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(0);
   const [editInfo] = useState<any>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [storyTypes, setStory] = useState<Category[]>([]);
   const [templete, setTemplete] = useState<Category[]>([]);
-  console.log(templete)
+  console.log(templete);
   // const [loading, setLoading] = useState(true);
   const steps = [
     { title: "Basic Info", icon: <UserOutlined /> },
@@ -58,7 +58,6 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
   //   }
   // }, [open, form]);
 
-
   // useEffect(() => {
   //   fetchData("master-data/list/categories", setCategories);
   //   fetchData("master-data/list/story-type", setStory);
@@ -69,15 +68,15 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
     setCurrentStep(0);
   }, [Editdata.uniqueId]);
 
-    useEffect(() => {
+  useEffect(() => {
     fetchData("master-data/list/categories", setCategories);
     fetchData("master-data/list/story-type", setStory);
     fetchTemp();
   }, [Editdata.uniqueId]);
 
-    useEffect(()=>{
-    fetchDetails()
-  }, [Editdata.uniqueId])
+  useEffect(() => {
+    fetchDetails();
+  }, [Editdata.uniqueId]);
 
   const fetchDetails = async () => {
     try {
@@ -92,18 +91,25 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
           },
         },
       });
-      if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
-        const Editdata = response.payload[0]; 
+      if (
+        response &&
+        response.status === 1 &&
+        Array.isArray(response.payload) &&
+        response.payload.length > 0
+      ) {
+        const Editdata = response.payload[0];
         if (Editdata) {
           try {
             // Parse categories from JSON string
             const parsedCategories = Editdata.categories
-              ? JSON.parse(Editdata.categories).map((cat: any) => cat.termTypeId)
+              ? JSON.parse(Editdata.categories).map(
+                  (cat: any) => cat.termTypeId
+                )
               : [];
             const parsedStoryType = Editdata.storyType
               ? Editdata.storyType.split(",").map(Number)
               : [];
-    
+
             form.setFieldsValue({
               blockNameHindi: Editdata.blockName || "",
               blockNameEnglish: Editdata.blockNameLng || "",
@@ -119,7 +125,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
               displayLogic: Editdata.displayLogic || undefined,
               paged: Editdata.isPaged || undefined,
             });
-    
+
             // setEditInfo(Editdata);
           } catch (error) {
             console.error("Error parsing Editdata:", error);
@@ -130,7 +136,8 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
       }
     } catch (error) {
       console.error("Error fetching Roles details:", error);
-    }}
+    }
+  };
 
   const handleStepChange = async (index: number) => {
     // Only allow moving forward if current step is valid
@@ -138,14 +145,14 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
       try {
         // Validate fields of current step before allowing to proceed
         await form.validateFields(getFieldsToValidate(currentStep));
-        
+
         // Save current step data
         const allValues = form.getFieldsValue();
         setFormData((prevData) => ({
           ...prevData,
           ...getStepData(allValues),
         }));
-        
+
         setCurrentStep(index);
       } catch (error) {
         console.error("Validation failed:", error);
@@ -161,9 +168,9 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
   const getFieldsToValidate = (step: number) => {
     switch (step) {
       case 0:
-        return ['blockNameHindi', 'blockNameEnglish', 'description'];
+        return ["blockNameHindi", "blockNameEnglish", "description"];
       case 1:
-        return ['storyType', 'categories'];
+        return ["storyType", "categories"];
       default:
         return [];
     }
@@ -245,12 +252,22 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
 
     if (currentStep === 0 || currentStep === undefined) {
       data.personalDetails = {
-        blockName: values.blockNameHindi || editInfo?.personalDetails?.blockNameHindi || "",
-        blockNameLng: values.blockNameEnglish || editInfo?.personalDetails?.blockNameEnglish || "",
-        description: values.description || editInfo?.personalDetails?.description || "",
+        blockName:
+          values.blockNameHindi ||
+          editInfo?.personalDetails?.blockNameHindi ||
+          "",
+        blockNameLng:
+          values.blockNameEnglish ||
+          editInfo?.personalDetails?.blockNameEnglish ||
+          "",
+        description:
+          values.description || editInfo?.personalDetails?.description || "",
         codeText: values.codeText || editInfo?.personalDetails?.codeText || "",
         linkURL: values.linkUrl || editInfo?.personalDetails?.linkUrl || "",
-        visibility: values.visibility !== undefined ? values.visibility : (editInfo?.personalDetails?.visibility || 0),
+        visibility:
+          values.visibility !== undefined
+            ? values.visibility
+            : editInfo?.personalDetails?.visibility || 0,
         status: values.status ? 1 : 0,
         isForSideBar: 0,
         blockType: 1,
@@ -282,16 +299,16 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
     try {
       // Validate only the fields from the current step
       await form.validateFields(getFieldsToValidate(currentStep));
-      
+
       // Get all form values, including optional fields
       const allValues = form.getFieldsValue();
-      
+
       // Update formData with all values from current step
       setFormData((prevData) => ({
         ...prevData,
         ...getStepData(allValues),
       }));
-      
+
       setCurrentStep((prev) => prev + 1);
     } catch (error) {
       console.error("Validation failed:", error);
@@ -303,10 +320,10 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
     try {
       // Validate required fields for current step
       await form.validateFields(getFieldsToValidate(currentStep));
-      
+
       // Get all form values
       const allValues = form.getFieldsValue();
-      
+
       // Prepare final data with all values from all steps
       const finalStepData = getStepData(allValues);
       const finalData = {
@@ -314,8 +331,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
         ...finalStepData,
       };
 
-
-            const response = await featuredFetch<ApiResult>({
+      const response = await featuredFetch<ApiResult>({
         input: `block/update?uniqueId=${Editdata.uniqueId}`,
         init: {
           method: "PUT",
@@ -329,22 +345,22 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
       });
 
       if (response?.status === 1) {
-        message.success('Block Update successfully!');
+        message.success("Block Update successfully!");
         setCurrentStep(0);
         setOpen(false);
         Index();
       } else {
-        message.error(response?.message || 'Failed to add block');
+        message.error(response?.message || "Failed to add block");
       }
     } catch (error: any) {
       console.log("error", error);
-      if (typeof error === 'string') {
+      if (typeof error === "string") {
         error
           .split(",")
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       } else {
-        message.error('An error occurred while saving');
+        message.error("An error occurred while saving");
       }
       console.log(error);
     }
@@ -358,17 +374,17 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
             <div key={index} className="flex flex-col w-full">
               {/* Step Item */}
               <div
-                className={`flex items-center gap-4 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
+                className={`flex items-center gap-4 group px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
                   currentStep === index
-                    ? "bg-tertiary text-tertiary" 
-                    : "text-gray-600 hover:bg-gray-200"
+                    ? "bg-[#FCE9E6] !text-red-500" 
+                    : "text-gray-600 hover:bg-[#FCE9E6]"
                 }`}
                 onClick={() => handleStepChange(index)}
               >
                 {/* Step Icon */}
                 <div
                   className={`flex items-center justify-center rounded-full ${
-                    currentStep === index ? "text-white" : "text-red-500"
+                    currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
                   }`}
                 >
                   {step.icon}
@@ -378,7 +394,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
                 <div>
                   <p
                     className={`font-semibold ${
-                      currentStep === index ? "text-white" : "text-gray-700"
+                      currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
                     }`}
                   >
                     {step.title}
@@ -386,7 +402,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
                 </div>
               </div>
               {index !== steps.length - 1 && (
-                <div className="w-full h-[1px] my-2 bg-gray-300"></div>
+                <div className="w-full h-[0.5px] my-1 bg-gradient-to-r from-white via-indigo-200 to-white"></div>
               )}
             </div>
           ))}
@@ -427,7 +443,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <Form.Item
+                  {/* <Form.Item
                     label="Description"
                     name="description"
                     className="font-semibold text-gray-700"
@@ -440,6 +456,21 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
                       className="font-normal"
                       style={{ height: "100px", marginBottom: "45px " }}
                       placeholder="Enter Details..."
+                    />
+                  </Form.Item> */}
+
+                  <Form.Item
+                    label="Description"
+                    name="description"
+                    className="font-semibold"
+                    rules={[
+                      { required: true, message: "Please Enter Description" },
+                    ]}
+                  >
+                    <TextArea
+                      placeholder="Enter code here (Optional)"
+                      autoSize={{ minRows: 6 }}
+                      className="font-normal"
                     />
                   </Form.Item>
 
@@ -550,46 +581,51 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
               //     </Checkbox.Group>
               //   </Form.Item>
               // </div>
-                 <div className="space-y-6">
-                              {/* Story Type Selection */}
-                              <Form.Item
-                                label="Story Type"
-                                name="storyType"
-                                className="font-semibold"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: "Please select at least one story type",
-                                  },
-                                ]}
-                              >
-                                <Checkbox.Group>
-                                  <div className="flex flex-wrap gap-8">
-                                    {storyTypes.map((type) => (
-                                      <div
-                                        key={type.ID}
-                                        className="flex items-center w-full md:w-1/5"
-                                      >
-                                        <Checkbox className='font-medium text-gray-500' value={type.ID}>{type.name}</Checkbox>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </Checkbox.Group>
-                              </Form.Item>
-              
-                              {/* Categories Selection */}
-                              <Form.Item
-                                label="Categories"
-                                name="categories"
-                                className="font-semibold"
-                                rules={[
-                                  {
-                                    required: true,
-                                    message: "Please select at least one category",
-                                  },
-                                ]}
-                              >
-                                {/* <Checkbox.Group>
+              <div className="space-y-6">
+                {/* Story Type Selection */}
+                <Form.Item
+                  label="Story Type"
+                  name="storyType"
+                  className="font-semibold"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please select at least one story type",
+                    },
+                  ]}
+                >
+                  <Checkbox.Group>
+                    <div className="flex flex-wrap gap-8">
+                      {storyTypes.map((type) => (
+                        <div
+                          key={type.ID}
+                          className="flex items-center w-full md:w-1/5"
+                        >
+                          <Checkbox
+                            className="font-medium text-gray-500"
+                            value={type.ID}
+                          >
+                            {type.name}
+                          </Checkbox>
+                        </div>
+                      ))}
+                    </div>
+                  </Checkbox.Group>
+                </Form.Item>
+
+                {/* Categories Selection */}
+                <Form.Item
+                  label="Categories"
+                  name="categories"
+                  className="font-semibold"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please select at least one category",
+                    },
+                  ]}
+                >
+                  {/* <Checkbox.Group>
                                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                     {categories.map((category) => (
                                       <Checkbox key={category.ID} value={category.ID}>
@@ -607,34 +643,34 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
                                     ))}
                                   </div>
                                 </Checkbox.Group> */}
-                                <Checkbox.Group>
-                                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                                    {categories.map((category) => (
-                                      <div
-                                        key={category.ID}
-                                        className="flex items-center gap-2"
-                                      >
-                                        {/* Checkbox Before Name */}
-                                        <Checkbox value={category.ID} className="mb-5" />
-                                        <div className="space-y-0">
-                                          <div className="font-medium text-[15px] text-gray-500">
-                                            {category.nameLng}
-                                          </div>
-                                          {category.nameLng && (
-                                            <div className="text-gray-500 text-[12px]">
-                                              {category.name.replace(/<br>/g, "")}
-                                            </div>
-                                          )}
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </Checkbox.Group>
-                              </Form.Item>
+                  <Checkbox.Group>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                      {categories.map((category) => (
+                        <div
+                          key={category.ID}
+                          className="flex items-center gap-2"
+                        >
+                          {/* Checkbox Before Name */}
+                          <Checkbox value={category.ID} className="mb-5" />
+                          <div className="space-y-0">
+                            <div className="font-medium text-[15px] text-gray-500">
+                              {category.nameLng}
                             </div>
+                            {category.nameLng && (
+                              <div className="text-gray-500 text-[12px]">
+                                {category.name.replace(/<br>/g, "")}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </Checkbox.Group>
+                </Form.Item>
+              </div>
             )}
 
-{/* {currentStep === 2 && (
+            {/* {currentStep === 2 && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Form.Item
@@ -692,7 +728,6 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
               </div>
             )}  */}
 
-
             <div className="flex gap-4 mt-6">
               {currentStep > 0 && (
                 <button
@@ -727,10 +762,9 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen}) =>  {
       </div>
     </div>
   );
-}
+};
 
 export default EditBlock;
-
 
 // import { SetStateAction, useEffect, useState } from "react";
 // import {
@@ -810,7 +844,7 @@ export default EditBlock;
 //       });
 //       console.log("dfghj",response)
 //       if (response && response.status === 1 && Array.isArray(response.payload) && response.payload.length > 0) {
-//         const Editdata = response.payload[0]; 
+//         const Editdata = response.payload[0];
 //         if (Editdata) {
 //           try {
 //             // Parse categories from JSON string
@@ -820,7 +854,7 @@ export default EditBlock;
 //             const parsedStoryType = Editdata.storyType
 //               ? Editdata.storyType.split(",").map(Number)
 //               : [];
-    
+
 //             form.setFieldsValue({
 //               blockNameHindi: Editdata.blockName || "",
 //               blockNameEnglish: Editdata.blockNameLng || "",
@@ -836,7 +870,7 @@ export default EditBlock;
 //               displayLogic: Editdata.displayLogic || undefined,
 //               paged: Editdata.isPaged || undefined,
 //             });
-    
+
 //             setEditInfo(Editdata);
 //           } catch (error) {
 //             console.error("Error parsing Editdata:", error);
@@ -848,7 +882,6 @@ export default EditBlock;
 //     } catch (error) {
 //       console.error("Error fetching Roles details:", error);
 //     }}
-
 
 //   const fetchData = async (
 //     endpoint: string,
@@ -1011,7 +1044,7 @@ export default EditBlock;
 //             .map((e: string) => e.trim())
 //             .forEach((err: string) => message.error(err));
 //             console.log(error)
-            
+
 //         }
 //   };
 
@@ -1187,7 +1220,7 @@ export default EditBlock;
 //                 </Form.Item>
 //               </div>
 //             )}
-// {/* 
+// {/*
 //             {currentStep === 2 && (
 //               <div className="space-y-6">
 //                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1283,4 +1316,3 @@ export default EditBlock;
 // };
 
 // export default EditBlock;
-

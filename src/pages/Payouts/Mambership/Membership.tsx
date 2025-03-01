@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import type { ColumnsType } from "antd/es/table";
+
 import {
   Table,
   Space,
@@ -25,6 +27,8 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
+import React from "react";
+// import React from "react";
 // import React from "react";
 
 interface Membership {
@@ -158,14 +162,17 @@ const MembershipPage = () => {
     }
   };
 
+  const canEdit = checkPermission(1000084, "aEdit"); 
+  const canDelete = checkPermission(1000084, "aDelete");
+  const hasPermission = canEdit || canDelete;
  
 
-  const columns = [
+  const columns: ColumnsType<Membership> = [
     {
       title: 'S.No.',
       dataIndex: 'key',
       key: 'key',
-      width: "7%",
+      // width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
     { title: "Name", dataIndex: "name", key: "name",
@@ -177,7 +184,7 @@ const MembershipPage = () => {
       ),
     },
 
-    { title: "Type", dataIndex: "type", key: "type" },
+    // { title: "Type", dataIndex: "type", key: "type" },
     {
       title: "Price",
       dataIndex: "price",
@@ -203,59 +210,66 @@ const MembershipPage = () => {
              ),
            }, 
 
-      {
-          title: "Action",
-          key: "action",
-          width: 100,
-          render: (_:any, record: Membership) => {
-            const canEdit = checkPermission(1000084, "aEdit"); 
-            const canDelete = checkPermission(1000084, "aDelete");
-    
-            const menu = (
-              <Menu>
-                {canEdit && (
-                     <Menu.Item
-                             key="edit"
-                             icon={<EditOutlined />}
-                             // onClick={() => handleEdit(record.title)}
-                            //  onClick={() => handleDrawerOpen("EditUser", record)}
-                            onClick={() => {
-                              setEditRecord(record);
-                              setIsEditDrawerOpen(true);
-                            }}
-                           >
-                             Edit
-                           </Menu.Item>
-                )}
-                {canDelete && (
-                   <Popconfirm
-                    title="Are you sure you want to delete this role?"
-                    onConfirm={() => handleDelete(record.ID)}
-                     okText="YES"
-                    okButtonProps={{ danger: true }}
-                    cancelText="No"
-                  >
-                    <Button
-                      type="link"
-                      icon={<DeleteOutlined />}
-                      style={{ color: "#FF4D4F" }}
-                    >
-                      Delete
-                    </Button>
-                  </Popconfirm>
-    
-                )}
-              </Menu>
-            );
-    
-            return (
-              <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-                <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
-              </Dropdown>
-            );
-          },
-        },
+     
   ];
+
+
+  if(hasPermission){
+    columns.push(
+      {
+        title: "Action",
+        key: "action",
+        width: 100,
+        render: (_:any, record: Membership) => {
+          // const canEdit = checkPermission(1000084, "aEdit"); 
+          // const canDelete = checkPermission(1000084, "aDelete");
+  
+          const menu = (
+            <Menu>
+              {canEdit && (
+                   <Menu.Item
+                           key="edit"
+                           icon={<EditOutlined />}
+                           // onClick={() => handleEdit(record.title)}
+                          //  onClick={() => handleDrawerOpen("EditUser", record)}
+                          onClick={() => {
+                            setEditRecord(record);
+                            setIsEditDrawerOpen(true);
+                          }}
+                         >
+                           Edit
+                         </Menu.Item>
+              )}
+              {canDelete && (
+                 <Popconfirm
+                  title="Are you sure you want to delete this role?"
+                  onConfirm={() => handleDelete(record.ID)}
+                   okText="YES"
+                  okButtonProps={{ danger: true }}
+                  cancelText="No"
+                >
+                  <Button
+                    type="link"
+                    icon={<DeleteOutlined />}
+                    style={{ color: "#FF4D4F" }}
+                  >
+                    Delete
+                  </Button>
+                </Popconfirm>
+  
+              )}
+            </Menu>
+          );
+  
+          return (
+            <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+              <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
+            </Dropdown>
+          );
+        },
+      },
+    )
+  }
 
   return (
     <>

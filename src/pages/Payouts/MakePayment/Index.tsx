@@ -147,13 +147,16 @@
 // export default Index;
 
 import React, { useEffect, useState } from 'react';
-import { Form, Upload, message, Card, Table } from 'antd';
+import { Form, Upload, message, Table } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import type { RcFile } from 'antd/es/upload';
 import dayjs from 'dayjs';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
+import { parseAsInteger, useQueryState } from 'nuqs';
+import { usePermissions } from '../../../utils/helpers';
+import Permissiondenied from '../../notFound/Permissiondenied';
 
 const { Dragger } = Upload;
 
@@ -166,6 +169,13 @@ interface list {
 }
 
 const Index: React.FC = () => {
+   const { checkPermission } = usePermissions();
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [pageSize, setPageSize] = useQueryState(
+    "pageSize",
+    parseAsInteger.withDefault(10)
+  );
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   console.log("fileList", fileList)
@@ -359,7 +369,7 @@ const Index: React.FC = () => {
           // date: dayjs(list.date).format('YYYY-MM-DD'),
           // date: list.date ? dayjs(list.date).format('YYYY-MM-DD HH:mm:ss') : dayjs().format('YYYY-MM-DD HH:mm:ss'),
         }));
-
+        setTotalRecords(response.payload.paginationInfo.total);
         setUploadHistory(formdata);
       } else {
         message.error(response?.message || 'Failed to fetch data.');
@@ -396,10 +406,14 @@ const Index: React.FC = () => {
   ];
 
   return (
-    <div>
-      <h2 className="text-xl font-semibold text-gray-700 mb-5">Payment Details</h2>
-      <Card style={{ padding: '4px', maxWidth: '100%', margin: '0 auto', height: '100%' }}>
-        <Card title="Upload Payment" style={{ width: '600px' }}>
+    <>
+     {checkPermission(1000087, "aView") ? (
+    <div className="bg-gray-100">
+      <h1 className="text-lg font-bold mb-4">Payment Details</h1>
+      <div className="bg-white p-5 rounded-md shadow-md">
+        <div className='flex gap-6'>
+          <div className=''>
+        <div title="Upload Payment" style={{ width: '350px' }}>
           <Form form={form} layout="vertical" onFinish={handleSubmit}>
             <Form.Item
               name="paymentFile"
@@ -422,21 +436,43 @@ const Index: React.FC = () => {
             <Form.Item>
               <div style={{ display: 'flex', justifyContent: '', gap: '8px' }}>
                 <button className='btn'>
-                  Upload Details
+                  Upload
                 </button>
               </div>
             </Form.Item>
           </Form>
-        </Card>
-
-        <div title="Upload History" className='w-100 mt-4'>
-          <div className='flex justify-center'>
-            <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Upload History</h3>
-          </div>
-          <Table columns={columns} dataSource={uploadHistory} pagination={false} rowKey="key" className="border rounded-md " />
         </div>
-      </Card>
+        </div>
+
+        <div title="Upload History" className='w-full'>
+          {/* <div className='flex justify-center'>
+            <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Upload History</h3>
+          </div> */}
+          <Table columns={columns} dataSource={uploadHistory}    pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) =>
+                  `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+                onChange: (newPage, newSize) => {
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }} rowKey="key" className="border rounded-md " />
+        </div>
+        </div>
+      </div>
     </div>
+      ) :  (
+                // <p>You do not have permission to view this page.</p>
+                <div className="h-full flex justify-center items-center">
+                <Permissiondenied/>
+                </div>
+              )}
+    </>
   );
 };
 

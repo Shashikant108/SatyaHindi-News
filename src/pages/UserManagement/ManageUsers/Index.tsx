@@ -12,6 +12,7 @@ import {
   Dropdown,
   Menu,
   message,
+  // Tooltip,
 } from "antd";
 import {
   SearchOutlined,
@@ -66,6 +67,7 @@ const Index: React.FC = () => {
   const [drawerContent, setDrawerContent] = useState("");
   const [editTagData, setEditTagData] = useState<User | null>(null);
   const [datalist, setDatalist] = useState<User[]>([]);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
     parseAsInteger.withDefault(50)
@@ -76,7 +78,7 @@ const Index: React.FC = () => {
     parseAsString.withDefault("")
   );
   const [inputSearchText, setInputSearchText] = useState("");
-  const [totalRecords, setTotalRecords] = useState(0);
+
   // const [dateFrom, setDateFrom] = useQueryState(
   //   "dateFrom",
   //   parseAsString.withDefault("2025-01-01")
@@ -309,6 +311,12 @@ const Index: React.FC = () => {
     setOpen(true);
   };
 
+
+  // Action Permission 
+  const canEdit = checkPermission(1000102, "aEdit");
+const canDelete = checkPermission(1000102, "aDelete");
+const hasPermission = canEdit || canDelete;
+
   const columns: ColumnsType<User> = [
     {
       title: "S. No",
@@ -384,21 +392,75 @@ const Index: React.FC = () => {
       ),
     },
 
-    {
+    // {
+    //   title: "Action",
+    //   key: "action",
+    //   width: 100,
+    //   render: (_, record) => {
+    //     const canEdit = checkPermission(1000102, "aEdit");
+    //     const canDelete = checkPermission(1000102, "aDelete");
+
+    //     const hasPermission = canEdit || canDelete;
+
+    //     const menu = (
+    //       <Menu>
+    //         {canEdit && (
+    //           <Menu.Item
+    //             key="edit"
+    //             icon={<EditOutlined />}
+    //             // onClick={() => handleEdit(record.title)}
+    //             onClick={() => handleDrawerOpen("EditUser", record)}
+    //           >
+    //             Edit
+    //           </Menu.Item>
+    //         )}
+    //         {canDelete && (
+    //           <Popconfirm
+    //             title="Are you sure you want to delete this role?"
+    //             onConfirm={() => handleDelete(record.userId)}
+    //             okText="YES"
+    //             okButtonProps={{ danger: true }}
+    //             cancelText="No"
+    //           >
+    //              <Menu.Item
+    //             key="delete"
+    //             icon={<DeleteOutlined />}
+    //             style={{ color: "#FF4D4F" }}
+    //           >
+    //             Delete
+    //           </Menu.Item>
+    //           </Popconfirm>
+    //         )}
+    //       </Menu>
+    //     );
+
+    //     return (
+    //       <Tooltip title={!hasPermission ? "No permission for action" : ""}>
+    //       <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+    //         <Button
+    //           type="text"
+    //           icon={<EllipsisOutlined rotate={90} />}
+    //           className="bg-gray-100 hover:bg-gray-200"
+    //         />
+    //       </Dropdown>
+    //       </Tooltip>
+    //     );
+    //   },
+    // },
+  ];
+
+  if (hasPermission) {
+    columns.push({
       title: "Action",
       key: "action",
       width: 100,
       render: (_, record) => {
-        const canEdit = checkPermission(1000102, "aEdit");
-        const canDelete = checkPermission(1000102, "aDelete");
-
         const menu = (
           <Menu>
             {canEdit && (
               <Menu.Item
                 key="edit"
                 icon={<EditOutlined />}
-                // onClick={() => handleEdit(record.title)}
                 onClick={() => handleDrawerOpen("EditUser", record)}
               >
                 Edit
@@ -406,36 +468,34 @@ const Index: React.FC = () => {
             )}
             {canDelete && (
               <Popconfirm
-                title="Are you sure you want to delete this role?"
+                title="Are you sure you want to delete this user?"
                 onConfirm={() => handleDelete(record.userId)}
                 okText="YES"
                 okButtonProps={{ danger: true }}
                 cancelText="No"
               >
-                 <Menu.Item
-                key="delete"
-                icon={<DeleteOutlined />}
-                style={{ color: "#FF4D4F" }}
-              >
-                Delete
-              </Menu.Item>
+                <Menu.Item key="delete" icon={<DeleteOutlined />} style={{ color: "#FF4D4F" }}>
+                  Delete
+                </Menu.Item>
               </Popconfirm>
             )}
           </Menu>
         );
-
+  
         return (
-          <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-            <Button
-              type="text"
-              icon={<EllipsisOutlined rotate={90} />}
-              className="bg-gray-100 hover:bg-gray-200"
-            />
-          </Dropdown>
+          // <Tooltip title={!hasPermission ? "No permission for action" : ""}>
+            <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+              <Button
+                type="text"
+                icon={<EllipsisOutlined rotate={90} />}
+                className="bg-gray-100 hover:bg-gray-200"
+              />
+            </Dropdown>
+          // </Tooltip>
         );
       },
-    },
-  ];
+    });
+  }
 
   // const menu = (
   //   <Menu>

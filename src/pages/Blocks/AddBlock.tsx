@@ -14,7 +14,7 @@ import {
   DatabaseOutlined,
   // TabletOutlined,
 } from "@ant-design/icons";
-import ReactQuill from "react-quill";
+// import ReactQuill from "react-quill";
 import { ApiResult } from "../../utils/api-common";
 import featuredFetch from "../../utils/featured-fetch";
 import TextArea from "antd/es/input/TextArea";
@@ -302,17 +302,17 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
             <div key={index} className="flex flex-col w-full">
               {/* Step Item */}
               <div
-                className={`flex items-center gap-4 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
+                className={`flex items-center gap-4 group px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
                   currentStep === index
-                    ? "bg-tertiary text-tertiary"
-                    : "text-gray-600 hover:bg-gray-200"
+                    ? "bg-[#FCE9E6] !text-red-500" 
+                    : "text-gray-600 hover:bg-[#FCE9E6]"
                 }`}
                 onClick={() => handleStepChange(index)}
               >
                 {/* Step Icon */}
                 <div
                   className={`flex items-center justify-center rounded-full ${
-                    currentStep === index ? "text-white" : "text-red-500"
+                    currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
                   }`}
                 >
                   {step.icon}
@@ -322,7 +322,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
                 <div>
                   <p
                     className={`font-semibold ${
-                      currentStep === index ? "text-white" : "text-gray-700"
+                      currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
                     }`}
                   >
                     {step.title}
@@ -330,7 +330,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
                 </div>
               </div>
               {index !== steps.length - 1 && (
-                <div className="w-full h-[1px] my-2 bg-gray-300"></div>
+                <div className="w-full h-[0.25px] my-1 bg-gradient-to-r from-white via-indigo-200 to-white"></div>
               )}
             </div>
           ))}
@@ -371,7 +371,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <Form.Item
+                  {/* <Form.Item
                     label="Description"
                     name="description"
                     className="font-semibold text-gray-700"
@@ -384,6 +384,20 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
                       className="font-normal"
                       style={{ height: "100px", marginBottom: "45px " }}
                       placeholder="Enter Details..."
+                    />
+                  </Form.Item> */}
+                  <Form.Item
+                    label="Description"
+                    name="description"
+                    className="font-semibold"
+                    rules={[
+                      { required: true, message: "Please Enter Description" },
+                    ]}
+                  >
+                    <TextArea
+                      placeholder="Enter code here (Optional)"
+                      autoSize={{ minRows: 6 }}
+                      className="font-normal"
                     />
                   </Form.Item>
 
@@ -458,7 +472,12 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
                           key={type.ID}
                           className="flex items-center w-full md:w-1/5"
                         >
-                          <Checkbox className='font-medium text-gray-500' value={type.ID}>{type.name}</Checkbox>
+                          <Checkbox
+                            className="font-medium text-gray-500"
+                            value={type.ID}
+                          >
+                            {type.name}
+                          </Checkbox>
                         </div>
                       ))}
                     </div>

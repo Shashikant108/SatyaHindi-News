@@ -10,7 +10,7 @@ import ArticlesAndNews from "../pages/Editorial/Articles&News/Index";
 import AddNewPost from "../pages/Editorial/Articles&News/AddNewPost";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
 import ViewCategory from "../pages/Editorial/category/ViewCategory";
-// import CategoryManageSeo from "../pages/category/CategoryManageSeo.tsx";
+import CategoryManageSeo from "../pages/SEO/CategoryManageSeo.tsx";
 import SiteTraffic from "../pages/Dashboard/SiteTraffic";
 import ArticlePerformance from "../pages/Dashboard/ArticlePerformance";
 import AudienceInsights from "../pages/Dashboard/AudienceInsights";
@@ -113,10 +113,10 @@ const router = createBrowserRouter([
                 path: "editorial/category",
                 element: <ViewCategory />,
             },
-            // {
-            //     path: "seo/category-meta-tag",
-            //     element:<CategoryManageSeo/> ,
-            // },
+            {
+                path: "seo/category-meta-tag",
+                element:<CategoryManageSeo/> ,
+            },
             {
                 path: "editorial/tags",
                 element: <Tags />,

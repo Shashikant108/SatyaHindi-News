@@ -607,7 +607,13 @@ export default function PartyResults(partyData: any) {
                 name="level"
                 className=""
               >
-                <Select placeholder="Level">
+                <Select placeholder="Level"
+                  allowClear
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input: string, option: any) =>
+                      option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                  }>
                   {stateId.map((states) => (
                     <Select.Option key={states.stateID} value={states.stateID}>
                       {states.stateName}

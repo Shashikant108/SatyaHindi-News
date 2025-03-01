@@ -408,7 +408,14 @@ export default function EditPost() {
 
             <Form.Item label="Story Type" name="storyType">
 
-              <Select placeholder="Choose...">
+              <Select placeholder="Choose..."
+                allowClear
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input: string, option: any) =>
+                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                }
+              >
                 {storyType?.map((type) => (
                   <Select.Option key={type.storyTypeID} value={type.storyTypeID}>
                     {type.storyTypeName}
@@ -421,7 +428,14 @@ export default function EditPost() {
             <Form.Item label="Primary Category" name="primaryCategory"
               rules={[{ required: true, message: "Please select primary category!" }]}
             >
-              <Select placeholder="Choose...">
+              <Select placeholder="Choose..."
+                allowClear
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input: string, option: any) =>
+                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                }
+              >
                 {primaryCategory?.map((category) => (
                   <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
                     {category.primaryCategoryName}
@@ -470,7 +484,12 @@ export default function EditPost() {
 
             {/* Translator/Other */}
             <Form.Item label="Translator/Other" name="translator">
-              <Select placeholder="Choose...">
+              <Select placeholder="Choose..." allowClear
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input: string, option: any) =>
+                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                }>
                 <Select.Option value="translator1">Translator 1</Select.Option>
                 <Select.Option value="translator2">Translator 2</Select.Option>
               </Select>

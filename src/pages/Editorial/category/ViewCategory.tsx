@@ -670,7 +670,13 @@ export default function ViewCategory() {
                       name="parentCategory"
                       className="w-1/2"
                     >
-                      <Select placeholder="Select Parent Category">
+                      <Select placeholder="Select Parent Category" 
+                      allowClear
+                        showSearch
+                        optionFilterProp="children"
+                        filterOption={(input: string, option: any) =>
+                          option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                        }>
                         {parentCategories.map((category) => (
                           <Select.Option key={category.parentID} value={category.parentID}>
                             {category.parentName}

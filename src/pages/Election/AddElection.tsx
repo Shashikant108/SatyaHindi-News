@@ -251,7 +251,14 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                         name="electionType"
                         rules={[{ required: true, message: "Please select election type" }]}
                     >
-                        <Select placeholder="Select election type">
+                        <Select placeholder="Select election type" 
+                          allowClear
+                          showSearch
+                          optionFilterProp="children"
+                          filterOption={(input: string, option: any) =>
+                              option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                          }
+                        >
                             {electionTypes.map((election) => {
                                 return (
                                     <Select.Option key={election.electionID} value={election.electionID}>
@@ -267,7 +274,13 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                         label="Year"
                         rules={[{ required: true, message: "Please select a year" }]}
                     >
-                        <Select placeholder="Select Year" className="w-full">
+                        <Select placeholder="Select Year" className="w-full"
+                          allowClear
+                          showSearch
+                          optionFilterProp="children"
+                          filterOption={(input: string, option: any) =>
+                              option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                          }>
                             {Array.from({ length: new Date().getFullYear() - 2000 + 1 }, (_, index) => 2000 + index).map((year) => (
                                 <Select.Option key={year} value={year}>
                                     {year}
@@ -312,7 +325,13 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                         rules={[{ required: true, message: "Please select a state" }]}
 
                     >
-                        <Select placeholder="Select  State">
+                        <Select placeholder="Select  State"
+                          allowClear
+                          showSearch
+                          optionFilterProp="children"
+                          filterOption={(input: string, option: any) =>
+                              option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                          }>
                             {states.map((state) => (
                                 <Select.Option key={state.statesID} value={state.statesID}>
                                     {state.statesName}

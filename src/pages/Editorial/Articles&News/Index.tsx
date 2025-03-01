@@ -443,7 +443,7 @@ export default function ArticlesAndNews() {
               <Space>
 
                 <Select
-                  placeholder="All Categories"
+                  placeholder="All Categories" 
                   allowClear
                   className="w-48"
                   onChange={(newCategory) => {

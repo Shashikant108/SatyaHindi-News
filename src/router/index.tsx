@@ -118,7 +118,7 @@ const router = createBrowserRouter([
                 element:<CategoryManageSeo/> ,
             },
             {
-                path: "editorial/tags",
+                path: "editorial/tags", 
                 element: <Tags />,
             },
             {

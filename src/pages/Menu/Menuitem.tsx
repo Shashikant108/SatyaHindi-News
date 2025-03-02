@@ -25,8 +25,13 @@ const MenuItemComponent: React.FC = () => {
     ]);
   };
 
-  const handleMenuItemDelete = (id: string) => {
-    setItems(items.filter((item) => item.id !== id));
+  // const handleMenuItemDelete = (id: string) => {
+  //   setItems(items.filter((item) => item.id !== id));
+  // };
+
+  const handleMenuItemDelete = (id: any) => {
+    const updatedItems = items.filter((item) => item.id !== id);
+    setItems(updatedItems.length > 0 ? updatedItems : []);
   };
 
   const handleDragEnd = (result: any) => {

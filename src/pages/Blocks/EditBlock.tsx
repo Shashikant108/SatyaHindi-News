@@ -2,7 +2,7 @@ import { SetStateAction, useEffect, useState } from "react";
 import {
   Input,
   Switch,
-  Select,
+  // Select,
   Form,
   notification,
   Checkbox,
@@ -443,22 +443,6 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {/* <Form.Item
-                    label="Description"
-                    name="description"
-                    className="font-semibold text-gray-700"
-                    rules={[
-                      { required: true, message: "Please Enter Description" },
-                    ]}
-                  >
-                    <ReactQuill
-                      theme="snow"
-                      className="font-normal"
-                      style={{ height: "100px", marginBottom: "45px " }}
-                      placeholder="Enter Details..."
-                    />
-                  </Form.Item> */}
-
                   <Form.Item
                     label="Description"
                     name="description"
@@ -487,7 +471,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
                   </Form.Item>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Form.Item
                     label="Link URL"
                     name="linkUrl"
@@ -510,7 +494,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
                       <Select.Option value={0}>Hidden</Select.Option>
                     </Select>
                   </Form.Item>
-                </div>
+                </div> */}
 
                 <Form.Item
                   name="status"

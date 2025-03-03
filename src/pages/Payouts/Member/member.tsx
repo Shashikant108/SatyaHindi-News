@@ -17,6 +17,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../../utils/helpers";
 import * as XLSX from "xlsx";
+import { SlPeople } from "react-icons/sl";
 
 const { Option } = Select;
 
@@ -408,7 +409,7 @@ const Member: React.FC = () => {
     <>
       {checkPermission(1000118, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4">Member List</h1>
+          <h1 className="text-lg font-bold mb-4 flex"><SlPeople className="mr-1 mt-[5px]"/>Member List</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="">
               <div

@@ -157,6 +157,7 @@ import { ApiResult } from '../../../utils/api-common';
 import { parseAsInteger, useQueryState } from 'nuqs';
 import { usePermissions } from '../../../utils/helpers';
 import Permissiondenied from '../../notFound/Permissiondenied';
+import { MdPayment } from 'react-icons/md';
 
 const { Dragger } = Upload;
 
@@ -409,7 +410,7 @@ const Index: React.FC = () => {
     <>
      {checkPermission(1000087, "aView") ? (
     <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Payment Details</h1>
+      <h1 className="text-lg font-bold mb-4 flex"><MdPayment className='mr-1 mt-[5px]'/>Payment Details</h1>
       <div className="bg-white p-5 rounded-md shadow-md">
         <div className='flex gap-6'>
           <div className=''>

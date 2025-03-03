@@ -9,6 +9,7 @@ import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 import { createQueryString } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
+import { AiOutlineGift } from "react-icons/ai";
 
 interface ContributorData {
   key: string;
@@ -461,7 +462,7 @@ const Index: React.FC = () => {
     <div>
       {checkPermission(1000086, "aView") ? (
         <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Contributors</h1>
+      <h1 className="text-lg font-bold mb-4 flex"><AiOutlineGift className="mr-1 mt-[5px]"/>Contributors</h1>
       <div className="bg-white p-5 rounded-md shadow-md">
         <div>
         <div

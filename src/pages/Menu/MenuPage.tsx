@@ -1,6 +1,27 @@
 import { useEffect, useState } from "react";
-import {Table,Button,Input,Dropdown,Menu,Switch,Drawer,Select,Form,notification,Popconfirm,Spin,message} from "antd";
-import {SearchOutlined,PlusOutlined,EditOutlined,DeleteOutlined,EllipsisOutlined,LoadingOutlined,} from "@ant-design/icons";
+import {
+  Table,
+  Button,
+  Input,
+  Dropdown,
+  Menu,
+  Switch,
+  Drawer,
+  Select,
+  Form,
+  notification,
+  Popconfirm,
+  Spin,
+  message,
+} from "antd";
+import {
+  SearchOutlined,
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  EllipsisOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 // import ReactQuill from "react-quill";
 import featuredFetch from "../../utils/featured-fetch";
@@ -12,13 +33,13 @@ import { RiAlignItemHorizontalCenterLine } from "react-icons/ri";
 // import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 // import { MdOutlineDragIndicator } from "react-icons/md";
 import React from "react";
-import MenuItem from './Menuitem'
+import MenuItem from "./Menuitem";
+import { CgMenuGridO } from "react-icons/cg";
 // import AddMenu from './AddMenu';
 // import EditMenu from './EditMenu';
 interface Category {
   title: string;
   url: string;
-
   ID: number;
   EnglishName: string;
   HindiName: string;
@@ -27,12 +48,12 @@ interface Category {
   lastModifiedOn: string;
   newsItems: number;
   status: Number;
-  image: string;
+  position: string;
   description: string;
 }
 
+
 export default function MenuPage() {
-  // const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", {
     history: "push",
     defaultValue: 1,
@@ -57,8 +78,8 @@ export default function MenuPage() {
   );
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
-
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [selectedRecord, setSelectedRecord] = useState<any>(null);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
   const [parentCategories, setParentCategories] = useState<
@@ -128,17 +149,13 @@ export default function MenuPage() {
             ID: category.ID,
             EnglishName: category.text,
             HindiName: category.textLng,
-            parent: category.parent,
-            parentLng: category.parentLng,
+            position: category.location,
             lastModifiedOn: category.createdOn,
-            newsItems: category.newsItems,
-            status: category.status,
+            status: category.status ? 1 : 0,
           })
         );
-        // console.log(fetchedData, "sbhuydhnx")
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
-        // message.success(response.message)
       } else {
         message.error(response?.message);
       }
@@ -236,118 +253,30 @@ export default function MenuPage() {
   const handleEdit = (category: Category) => {
     setEditingCategory(category);
     setDrawerTitle("Edit Category");
-    console.log(category, "click edit then open ");
 
-    // Update `formData` with existing category values
-    const updatedFormData = {
-      nameHindi: category.HindiName || "",
-      nameEnglish: category.EnglishName || "",
-      parentCategory: category.parent || null,
-      description: category.description || "",
-      imageURL: category.image || null,
-      status: 1,
-    };
-    console.log(updatedFormData, " updatedFormData");
+    // First open the drawer
+    setIsDrawerOpen(true);
 
-    setIsDrawerOpen(true); // Open Drawer
-    form.setFieldsValue(updatedFormData);
+    // Then set form values after a small delay to ensure form is mounted
+    setTimeout(() => {
+      form.setFieldsValue({
+        nameHindi: category.HindiName || "",
+        nameEnglish: category.EnglishName || "",
+        position: category.position || null,
+        status: category.status === 1, // Convert numeric status to boolean for Switch
+      });
+    }, 100);
   };
-
   const handleAddNewCategory = () => {
-    setEditingCategory(null); 
+    setEditingCategory(null);
     setDrawerTitle("Add New Category");
-    form.resetFields(); 
+    form.resetFields();
     setIsDrawerOpen(true);
   };
 
-  // const handleSave = async () => {
-  //   try {
-  //     const values = await form.validateFields();
-
-  //     const token = localStorage.getItem("CMS_TOKEN");
-  //     if (!token) {
-  //       notification.error({
-  //         message: "Authentication failed. Please log in again.",
-  //         placement: "top",
-  //       });
-  //       return;
-  //     }
-
-  //     let requestData: {
-  //       name: any;
-  //       nameLng: any;
-  //       parent: any;
-
-  //       status?: number;
-  //     } = {
-  //       name: values.nameEnglish,
-  //       nameLng: values.nameHindi,
-  //       parent: values.parentCategory || null,
-  //     };
-
-  //     if (editingCategory) {
-  //       requestData.status = values.status || 1; 
-  //     }
-  //     let apiUrl = "category/add";
-  //     let methodType: "POST" | "PUT" = "POST";
-
-  //     if (editingCategory) {
-  //       apiUrl = `category/${editingCategory.ID}/update/details`;
-  //       methodType = "PUT";
-  //     }
-
-  //     const response = await featuredFetch<ApiResult<any>>({
-  //       input: apiUrl,
-  //       init: {
-  //         method: methodType,
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //           source: "web-admin",
-  //         },
-  //         body: JSON.stringify(requestData),
-  //       },
-  //     });
-
-  //     if (response?.status === 1) {
-  //       notification.success({
-  //         message:
-  //           response.message ||
-  //           `Category ${editingCategory ? "updated" : "added"} successfully!`,
-  //         placement: "top",
-  //       });
-
-  //       if (editingCategory) {
-  //         setData((prevCategories) =>
-  //           prevCategories.map((cat) =>
-  //             cat.ID === editingCategory.ID ? { ...cat, ...requestData } : cat
-  //           )
-  //         );
-  //       }
-
-  //       fetchMenu();
-  //       handleDrawerClose();
-  //       form.resetFields();
-  //       setEditingCategory(null);
-  //     } else {
-  //       notification.error({
-  //         message: `Failed to ${editingCategory ? "update" : "add"} category`,
-  //         description:
-  //           response?.message || "Something went wrong. Please try again.",
-  //         placement: "top",
-  //       });
-  //     }
-  //   } catch (error: any) {
-  //     error
-  //       .map((e: string) => e.trim())
-  //       .forEach((err: string) => message.error(err));
-  //     console.error("Error:", error);
-  //   }
-  // };
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         notification.error({
@@ -360,14 +289,12 @@ export default function MenuPage() {
       let requestData = {
         menuText: values.nameEnglish,
         menuTextLng: values.nameHindi,
-        menuLoc: values.position || null,
         status: values.status ? 1 : 0,
+        menuLoc: values.position || null,
       };
-
+      console.log("requestData", requestData);
       let apiUrl = "/menu/add";
-      // let methodType = "POST";
       let methodType: "POST" | "PUT" = "POST";
-
       if (editingCategory) {
         apiUrl = `/menu/${editingCategory.ID}/update`;
         methodType = "PUT";
@@ -397,7 +324,9 @@ export default function MenuPage() {
         if (editingCategory) {
           setData((prevMenus) =>
             prevMenus.map((menu) =>
-              menu.ID === editingCategory.ID ? { ...menu, ...requestData } : menu
+              menu.ID === editingCategory.ID
+                ? { ...menu, ...requestData }
+                : menu
             )
           );
         }
@@ -420,12 +349,11 @@ export default function MenuPage() {
     }
   };
 
-  
   const handleDelete = async (menuId: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
       const response = await featuredFetch<ApiResult<any>>({
-        input: `menu/${menuId.ID}/delete`, 
+        input: `menu/${menuId.ID}/delete`,
         init: {
           method: "DELETE",
           headers: {
@@ -437,7 +365,6 @@ export default function MenuPage() {
       });
 
       if (response && response.status === 1) {
-        // setData((prevData) => prevData.filter((item) => item.ID !== menuId.ID));
         message.success(response.message);
         fetchMenu();
       } else {
@@ -458,9 +385,11 @@ export default function MenuPage() {
   }, [isDrawerOpen]);
 
   const handleMenuItems = (values: any) => {
+    setSelectedRecord(values)
     setDrawerTitle("Menu Items");
     setIsDrawerOpen(true);
-    console.log(values);
+   
+    console.log(values,'gg');
   };
 
   const columns: ColumnsType<Category> = [
@@ -470,7 +399,7 @@ export default function MenuPage() {
       key: "ID",
       width: "7%",
       render: (_: any, __: Category, index: number) => {
-        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+        return (page - 1) * pageSize + index + 1; 
       },
     },
     {
@@ -569,18 +498,18 @@ export default function MenuPage() {
       },
     },
   ];
-  const getButtonLabel = () => {
-    if (drawerTitle === "Add New Category") return "Add New Menu";
-    if (drawerTitle === "Edit Category") return "Edit Menu";
-    if (drawerTitle === "Menu Items") return "Menu Items";
-    return "";
-  };
+  // const getButtonLabel = () => {
+  //   if (drawerTitle === "Add New Category") return "Add New Menu";
+  //   if (drawerTitle === "Edit Category") return "Edit Menu";
+  //   if (drawerTitle === "Menu Items") return "Menu Items";
+  //   return "";
+  // };
 
   return (
     <>
       {checkPermission(1000113, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4">Menus</h1>
+          <h1 className="text-lg font-bold mb-4 flex"> <CgMenuGridO className="mt-[6px] mr-1"/>Menu</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
               <Input
@@ -655,12 +584,12 @@ export default function MenuPage() {
             <div>
               {/* Drawer Title and Tabs */}
               {
-                <button
-                  onClick={() => setDrawerTitle(drawerTitle)}
-                  className="py-2 rounded-md mb-8 text-red-600 font-semibold"
-                >
-                  {getButtonLabel()}
-                </button>
+                // <button
+                //   onClick={() => setDrawerTitle(drawerTitle)}
+                //   className="py-2 rounded-md mb-8 text-red-600 font-semibold"
+                // >
+                //   {getButtonLabel()}
+                // </button>
               }
               {drawerTitle === "Edit Category" ||
               drawerTitle === "Add New Category" ? (
@@ -695,15 +624,15 @@ export default function MenuPage() {
                       </Form.Item>
                     </div>
                     <div className="flex justify-between gap-4">
+                      <Form.Item
+                        name="status"
+                        label="Status"
+                        className="font-semibold text-grey-500"
+                        valuePropName="checked"
+                      >
+                        <Switch />
+                      </Form.Item>
 
-                         <Form.Item
-                                  name="status"
-                                  label="Status"
-                                  className="font-semibold text-grey-500"
-                                  valuePropName="checked"
-                                >
-                                  <Switch />
-                                </Form.Item>
                       <Form.Item
                         label="Position"
                         name="position"
@@ -723,21 +652,20 @@ export default function MenuPage() {
                     </div>
 
                     <div className="felx justify-end">
-                    <Form.Item>
-                      <button
-                        className="btn"
-                        type="button"
-                        onClick={handleSave}
-                      >
-                        Save
-                      </button>
-                    </Form.Item>
+                      <Form.Item>
+                        <button
+                          className="btn"
+                          type="button"
+                          onClick={handleSave}
+                        >
+                          Save
+                        </button>
+                      </Form.Item>
                     </div>
-                    
                   </Form>
                 </>
               ) : (
-                <MenuItem/>
+                <MenuItem record={selectedRecord}  setIsDrawerOpen={setIsDrawerOpen} fetchMenu={fetchMenu}/>
               )}
             </div>
           </Drawer>
@@ -750,10 +678,6 @@ export default function MenuPage() {
     </>
   );
 }
-
-
-
-
 
 // import { useEffect, useState } from "react";
 // import {
@@ -1679,4 +1603,3 @@ export default function MenuPage() {
 //     </>
 //   );
 // }
-

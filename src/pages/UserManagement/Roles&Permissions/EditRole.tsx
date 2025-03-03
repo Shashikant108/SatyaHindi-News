@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Table, Checkbox, message, Button } from 'antd';
+import { Form, Input, Table, Checkbox, message } from 'antd';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
@@ -21,7 +21,6 @@ interface AddRoleProps {
     modules: string[];
   } | null;
   setOpen: (open: boolean) => void;
-  // fetchRoles: () => void;
   fetchRoles: any;
 }
 
@@ -256,7 +255,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
 
   const columns = [
     {
-      title: 'Module',
+      title: 'Modules',
       dataIndex: 'moduleName',
       key: 'moduleId',
       render: (_: any, record: ModuleData) => (
@@ -265,14 +264,15 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
           display: "flex", 
           alignItems: "center", 
           gap: "10px",
-          marginLeft: !record.children || record.children.length === 0 ? "57px" : "0px",
+          marginLeft: !record.children || record.children.length === 0 ? "62px" : "0px",
         }}
         className="font-semibold text-grey-500"
-      >+
+      >
           <Checkbox
             checked={record.permission === true}
             indeterminate={record.indeterminate} 
             onChange={(e) => handleCheckboxChange(record.moduleId, e.target.checked, record.children)}
+            className=''
           />
           <span>{record.moduleName}</span>
         </div>
@@ -300,33 +300,58 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
         >
           <Input placeholder="Enter role name" className="font-normal" />
         </Form.Item>
-
-        <Table 
-          columns={columns} 
-          dataSource={modulesData} 
-          pagination={false} 
-          bordered 
-          rowKey="moduleId" 
-          loading={loading} 
-          expandable={{
-            expandRowByClick: true,
-            rowExpandable: (record:any) => record.children && record.children.length > 0,
-            expandedRowKeys: expandedRows,
-            onExpand: handleExpand,
-            expandIcon: ({ expanded, onExpand, record }) =>
-              record.children && record.children.length > 0 ? (
-                <span onClick={(e) => {
-                  e.stopPropagation(); 
-                  onExpand(record, e);
-                }} className='cursor-pointer float-start mr-2'>
-                  {expanded ? 
-                    <Button icon={<MinusOutlined />} className='text-[10px] !size-4 border-none'/> : 
-                    <Button icon={<PlusOutlined />} className='text-[10px] !size-4 border-none' />
-                  }
-                </span>
-              ) : null, 
-          }}
-        />
+           <Table
+                  columns={columns}
+                  dataSource={modulesData}
+                  pagination={false}
+                  bordered
+                  rowKey="moduleId"
+                  loading={loading}
+                  expandable={{
+                    expandRowByClick: true,
+                    rowExpandable: (record: any) =>
+                      record.children && record.children.length > 0,
+                    expandedRowKeys: expandedRows,
+                    onExpand: handleExpand,
+                    expandIcon: ({ expanded, onExpand, record }) =>
+                      record.children && record.children.length > 0 ? (
+                        <span
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onExpand(record, e);
+                          }}
+                          className="cursor-pointer float-start mr-2"
+                        >
+                          {expanded ? (
+                            <button type="button"
+                              className="text-[10px] !size-4 border-none"
+                              style={{
+                                background: "transparent",
+                                boxShadow: "none",
+                                border: "none",
+                                outline: "none",
+                              }}
+                            >
+                            
+                              <MinusOutlined />
+                            </button>
+                          ) : (
+                            <button type="button"
+                              className="text-[10px] !size-4 border-none"
+                              style={{
+                                background: "transparent",
+                                boxShadow: "none",
+                                border: "none",
+                                outline: "none",
+                              }}
+                            >
+                              <PlusOutlined />
+                            </button>
+                          )}
+                        </span>
+                      ) : null,
+                  }}
+                />
 
         <div className="flex justify-end gap-2 mt-4">
           <button

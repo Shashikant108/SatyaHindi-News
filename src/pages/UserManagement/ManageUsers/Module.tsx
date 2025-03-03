@@ -4,6 +4,7 @@
 import { Table, Checkbox, Form, Spin } from "antd";
 import { useState, useEffect } from "react";
 import featuredFetch from "../../../utils/featured-fetch";
+// import React from "react";
 
 // Define interfaces
 interface Permission {
@@ -293,7 +294,7 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
 
   return (
     <div>
-      <h3 className="text-lg font-bold mb-4">Module Permissions</h3>
+      <h3 className="text-lg font-bold mb-4">Modules Permissions</h3>
       <Form name="module-permissions" layout="vertical" onFinish={handleSubmit}>
         {loading ? (
           <Spin />

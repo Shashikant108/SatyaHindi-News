@@ -527,16 +527,17 @@ const AddRole: React.FC<AddRoleProps> = ({
   // Table columns configuration
   const columns = [
     {
-      title: "Module",
+      title: "Modules",
       dataIndex: "moduleName",
       key: "moduleId",
       render: (_: any, record: ModuleData) => (
+        
         <div
           style={{ 
             display: "flex", 
             alignItems: "center", 
             gap: "10px",
-            marginLeft: !record.children || record.children.length === 0 ? "57px" : "0px",
+            marginLeft: !record.children || record.children.length === 0 ? "62px" : "0px",
           }}
           className="font-semibold text-grey-500"
         >
@@ -596,7 +597,6 @@ const AddRole: React.FC<AddRoleProps> = ({
                 >
                   {expanded ? (
                     <button type="button"
-                      // icon={<MinusOutlined />}
                       className="text-[10px] !size-4 border-none"
                       style={{
                         background: "transparent",
@@ -610,7 +610,6 @@ const AddRole: React.FC<AddRoleProps> = ({
                     </button>
                   ) : (
                     <button type="button"
-                      // icon={<PlusOutlined />}
                       className="text-[10px] !size-4 border-none"
                       style={{
                         background: "transparent",

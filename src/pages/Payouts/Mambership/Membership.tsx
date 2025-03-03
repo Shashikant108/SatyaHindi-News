@@ -27,6 +27,8 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
+import { FaUserPlus } from "react-icons/fa6";
+// import React from "react";
 // import React from "react";
 
 interface Membership {
@@ -273,7 +275,7 @@ const MembershipPage = () => {
     <>
     {checkPermission(1000084, "aView") ? (
     <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4">Membership</h1>
+      <h1 className="text-lg font-bold mb-4  flex"><FaUserPlus className="mr-1 mt-[5px]"/>Membership</h1>
       <div className="bg-white p-5 rounded-md shadow-md">
       
          <div className="flex justify-between items-center mb-4 ">

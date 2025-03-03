@@ -24,6 +24,8 @@ import { ApiResult } from "../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../utils/helpers";
 import Permissiondenied from "../notFound/Permissiondenied";
+import { SiCodeblocks } from "react-icons/si";
+import { ColumnsType } from "antd/es/table";
 
 interface BlockData {
   key: number;
@@ -263,7 +265,12 @@ const Index: React.FC = () => {
     }
   };
 
-  const columns = [
+    // Action Permission 
+    const canEdit = checkPermission(1000042, "aEdit");
+    const canDelete = checkPermission(1000042, "aDelete");
+    const hasPermission = canEdit || canDelete;
+
+  const columns: ColumnsType<any> = [
     {
       title: "S.No.",
       dataIndex: "key",
@@ -321,54 +328,59 @@ const Index: React.FC = () => {
       ),
     },
 
-    {
-      title: "Action",
-      key: "action",
-      render: (_: any, record: BlockData) => {
-        const canEdit = checkPermission(1000042, "aEdit");
-        const canDelete = checkPermission(1000042, "aDelete");
-        const menu = (
-          <Menu>
-            {canEdit && (
-              <Menu.Item
-                key="edit"
-                onClick={() => handleDrawerOpen("EditBlock", record)}
-              >
-                <EditOutlined className="text-blue-600" /> Edit
-              </Menu.Item>
-            )}
-            {canDelete && (
-              <Menu.Item key="delete">
-                <Popconfirm
-                  title="Are you sure you want to delete this role?"
-                  onConfirm={() => handleDelete(record.key)}
-                  okText="YES"
-                  okButtonProps={{ danger: true }}
-                  cancelText="No"
-                >
-                  <DeleteOutlined className="text-red-500" /> Delete
-                </Popconfirm>
-              </Menu.Item>
-            )}
-          </Menu>
-        );
-
-        return (
-          <Dropdown overlay={menu} trigger={["click"]}>
-            <Button type="text">
-              <MoreOutlined className="text-xl text-gray-600 hover:text-black cursor-pointer" />
-            </Button>
-          </Dropdown>
-        );
-      },
-    },
+   
   ];
+
+  if(hasPermission){
+    columns.push(
+      {
+        title: "Action",
+        key: "action",
+        render: (_: any, record: BlockData) => {
+         
+          const menu = (
+            <Menu>
+              {canEdit && (
+                <Menu.Item
+                  key="edit"
+                  onClick={() => handleDrawerOpen("EditBlock", record)}
+                >
+                  <EditOutlined className="text-blue-600" /> Edit
+                </Menu.Item>
+              )}
+              {canDelete && (
+                <Menu.Item key="delete">
+                  <Popconfirm
+                    title="Are you sure you want to delete this role?"
+                    onConfirm={() => handleDelete(record.key)}
+                    okText="YES"
+                    okButtonProps={{ danger: true }}
+                    cancelText="No"
+                  >
+                    <DeleteOutlined className="text-red-500" /> Delete
+                  </Popconfirm>
+                </Menu.Item>
+              )}
+            </Menu>
+          );
+  
+          return (
+            <Dropdown overlay={menu} trigger={["click"]}>
+              <Button type="text">
+                <MoreOutlined className="text-xl text-gray-600 hover:text-black cursor-pointer" />
+              </Button>
+            </Dropdown>
+          );
+        },
+      }
+    )
+  }
 
   return (
     <div>
       {checkPermission(1000042, "aView") ? (
         <>
-          <h1 className="text-lg font-bold mb-4">Blocks</h1>
+          <h1 className="text-lg font-bold mb-4 flex"><SiCodeblocks className="mr-1 mt-[6px]"/>Blocks</h1>
 
           <div className="p-5 bg-white rounded-lg shadow-sm">
             <div className="flex space-x-3 justify-between mb-4">

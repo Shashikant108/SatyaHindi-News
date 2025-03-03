@@ -3,6 +3,7 @@ import { Table, message } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
+import { FaBuildingUser } from "react-icons/fa6";
 
 // interface AddRoleProps {
 //   // onSubmit: (values: { name: string; modules: string[] }) => void;
@@ -81,7 +82,7 @@ const DeleteRequest: React.FC<any> = () => {
   return (
     <div>
       <div className="bg-gray-100">
-        <h1 className="text-lg font-bold mb-4">Modules </h1>
+        <h1 className="text-lg font-bold mb-4 flex"> <FaBuildingUser className="mr-1 mt-[6px]"/> Modules </h1>
 
         <div className="bg-white p-5 rounded-md shadow-md">
           <div className="flex justify-between items-center mb-4 ">

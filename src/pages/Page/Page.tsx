@@ -32,6 +32,7 @@ import { ApiResult } from "../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../utils/helpers";
 import Permissiondenied from "../notFound/Permissiondenied";
+import { MdOutlinePages } from "react-icons/md";
 // import { Checkbox } from "antd";
 
 interface Page {
@@ -427,7 +428,7 @@ const Page: React.FC = () => {
     <>
       {checkPermission(1000041, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4">Pages</h1>
+          <h1 className="text-lg font-bold mb-4 flex"><MdOutlinePages className="mr-1 mt-[5px]"/>Pages</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4 ">
               <Space>

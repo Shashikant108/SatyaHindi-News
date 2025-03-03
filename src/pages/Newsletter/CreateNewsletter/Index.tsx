@@ -185,6 +185,9 @@ const Index = () => {
       console.error("Error deleting News:", error);
     }
   };
+  const canEdit = checkPermission(1000070, "aEdit");
+  const canDelete = checkPermission(1000070, "aDelete");
+  const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<Newsletter> = [
     // {
@@ -226,13 +229,17 @@ const Index = () => {
       key: "sentOn",
       width: "20%",
     },
+  
+  ];
+
+  if(hasPermission){
+   columns.push(
     {
       title: "Action",
       key: "action",
       width: 100,
       render: (_, record) => {
-        const canEdit = checkPermission(1000070, "aEdit");
-        const canDelete = checkPermission(1000070, "aDelete");
+       
         const menu = (
           <Menu>
             {canEdit && (
@@ -281,8 +288,9 @@ const Index = () => {
           </Dropdown>
         );
       },
-    },
-  ];
+    }
+   )
+  }
 
   return (
     <div>

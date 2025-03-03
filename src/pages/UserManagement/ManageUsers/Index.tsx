@@ -25,6 +25,7 @@ import {
   // FilePdfOutlined,
   // FileExcelOutlined,
   EllipsisOutlined,
+  UsergroupAddOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import AddUser from "./AddUser";
@@ -512,7 +513,7 @@ const hasPermission = canEdit || canDelete;
     <>
       {checkPermission(1000102, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4">Users</h1>
+          <h1 className="text-lg font-bold mb-4"> <UsergroupAddOutlined className="mr-1"/>Users</h1>
 
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">

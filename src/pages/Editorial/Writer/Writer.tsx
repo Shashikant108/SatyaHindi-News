@@ -1374,7 +1374,7 @@ import { useEffect, useState } from "react";
 import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, message, Popconfirm, Spin, } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import ReactQuill from "react-quill"; 
+import ReactQuill from "react-quill";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -2460,7 +2460,7 @@ export default function Writer() {
 
                                     {currentStep === 3 && (
                                         <>
-                                            <div className="grid grid-cols-3 gap-4">
+                                            <div className="grid grid-cols-2 gap-4">
                                                 <Form.Item label="Beneficiary Name" name="beneficiaryName" rules={[
                                                     {
                                                         pattern: /^[A-Za-z\s.]+$/,
@@ -2478,6 +2478,11 @@ export default function Writer() {
                                                     <Input placeholder="Enter Bank Account Number" />
                                                 </Form.Item>
 
+
+                                            </div>
+
+                                            <div className="grid grid-cols-3 gap-4">
+
                                                 <Form.Item
                                                     label="IFSC Code"
                                                     name="ifsc"
@@ -2491,11 +2496,6 @@ export default function Writer() {
                                                     <Input placeholder="Enter IFSC Code" onPressEnter={(e: any) => handleIfscEnter(e)}
                                                     />
                                                 </Form.Item>
-
-                                            </div>
-
-                                            <div className="grid grid-cols-2 gap-4">
-
 
 
                                                 <Form.Item label="Branch Name" name="branchName">

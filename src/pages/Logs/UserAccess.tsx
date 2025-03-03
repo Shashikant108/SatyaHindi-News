@@ -234,8 +234,6 @@ export default function UserAccess() {
                 },
             });
 
-            console.log("📡 API Response:", response);
-
             if (response?.status === 1 && response.payload?.data?.length > 0) {
                 setData(
                     response.payload.data.map((log: any, index: number) => ({
@@ -248,7 +246,6 @@ export default function UserAccess() {
                         activity: log.createdOn,
                     }))
                 );
-
                 setTotalRecords(response.payload.paginationInfo.total || 0);
             } else {
                 setData([]);
@@ -257,8 +254,10 @@ export default function UserAccess() {
         } catch (error: any) {
             message.error(error)
             setData([]);
-        } finally {
+        }
+        finally {
             setLoading(false);
+
         }
     };
 

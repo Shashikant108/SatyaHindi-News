@@ -122,6 +122,8 @@
 import { createContext, useContext, ReactNode, useReducer, useEffect } from 'react';
 import { CMS_TOKEN, CMS_USERINFO, CMS_TOKEN_EXPIRATION } from '../utils/constants';
 import { UserInfo } from '../utils/api-common';
+import featuredFetch from '../utils/featured-fetch';
+import { message } from 'antd';
 
 type UserAction =
   | { type: 'LOGIN'; userInfo: UserInfo; authToken: string; tokenExpiration: number }
@@ -191,17 +193,49 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
   };
 
-  const logout = () => {
-    dispatch({ type: 'LOGOUT' });
-    localStorage.removeItem(CMS_USERINFO);
-    localStorage.removeItem(CMS_TOKEN);
-    localStorage.removeItem(CMS_TOKEN_EXPIRATION);
-    localStorage.removeItem("Module")
-    localStorage.removeItem("selectedMenuKey");
-    localStorage.removeItem("openMenuKeys");
-    window.location.reload();
-    window.location.href = '/account/login'; // Redirect to login page
+  // const logout = () => {
+  //   dispatch({ type: 'LOGOUT' });
+  //   localStorage.removeItem(CMS_USERINFO);
+  //   localStorage.removeItem(CMS_TOKEN);
+  //   localStorage.removeItem(CMS_TOKEN_EXPIRATION);
+  //   localStorage.removeItem("Module")
+  //   localStorage.removeItem("selectedMenuKey");
+  //   localStorage.removeItem("openMenuKeys");
+  //   window.location.reload();
+  //   window.location.href = '/account/login'; // Redirect to login page
+  // };
+
+
+  const logout = async () => {
+    try {
+      if (state.token) {
+        await featuredFetch({
+          input: "auth/logout",
+          init: {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              source: "web-admin",
+              Authorization: `Bearer ${state.token}`,
+            },
+          },
+        });
+      }
+    } catch (error: any) {
+      message.error(error);
+    } finally {
+      dispatch({ type: "LOGOUT" });
+      localStorage.removeItem(CMS_USERINFO);
+      localStorage.removeItem(CMS_TOKEN);
+      localStorage.removeItem(CMS_TOKEN_EXPIRATION);
+      localStorage.removeItem("Module");
+      localStorage.removeItem("selectedMenuKey");
+      localStorage.removeItem("openMenuKeys");
+      window.location.reload();
+      window.location.href = "/account/login"; // Redirect to login page
+    }
   };
+
 
   // Check token expiration every 10 seconds to ensure logout
   useEffect(() => {

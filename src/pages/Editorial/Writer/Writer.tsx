@@ -1383,6 +1383,7 @@ import Permissiondenied from "../../notFound/Permissiondenied";
 import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import { debounce } from "lodash";
+import { TfiWrite } from "react-icons/tfi";
 
 
 interface Writer {
@@ -1556,33 +1557,34 @@ export default function Writer() {
             }
         }
     };
-
     const uploadImage = async (file: File) => {
         try {
-            setLoading(true);
+            const token = localStorage.getItem("CMS_TOKEN");
             const formData = new FormData();
             formData.append("imageFile", file);
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: "media/upload",
+                input: `media/upload`, // API URL
                 init: {
                     method: "POST",
-                    body: formData,
+                    headers: {
+                        Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
+                        source: "web-admin",
+                    },
+                    body: formData,  // ✅ FormData pass kiya
                 },
             });
 
             if (response && response.status === 1) {
-
                 setImageUrl(response.payload.imageURL);
             } else {
-                console.error("Image upload failed.");
+                message.error(response?.message || "File upload failed.");
             }
-        } catch (error) {
-            console.error("Error uploading image:", error);
-        } finally {
-            setLoading(false);
+        } catch (error: any) {
+            message.error("Error uploading file: " + error.message);
         }
     };
+
 
 
     const handleImageRemove = () => {
@@ -2179,11 +2181,11 @@ export default function Writer() {
         },
     ];
     return (
-
+        
         <>
             {checkPermission(1000032, "aView") ? (
                 <div className="bg-gray-100 ">
-                    <h1 className="text-lg font-bold mb-4">Writers</h1>
+                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <TfiWrite /> Writers</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">
 
                         {/* Search & Add Button */}
@@ -2248,15 +2250,15 @@ export default function Writer() {
                                     <div key={index} className="flex flex-col w-full">
                                         {/* Step Item */}
                                         <div
-                                            className={`flex items-center gap-4 px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${currentStep === index
-                                                ? "bg-tertiary text-tertiary" // Active step styling
-                                                : "text-gray-600 hover:bg-gray-200"
+                                            className={`flex items-center gap-4 group px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${currentStep === index
+                                                ? "bg-[#FCE9E6] !text-red-500"
+                                                : "text-gray-600 hover:bg-[#FCE9E6]"
                                                 }`}
                                             onClick={() => handleStepChange(index)}
                                         >
                                             {/* Step Icon */}
                                             <div
-                                                className={`flex items-center justify-center rounded-full ${currentStep === index ? "text-white" : "text-red-500"
+                                                className={`flex items-center justify-center rounded-full ${currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
                                                     }`}
                                             >
                                                 {step.icon}
@@ -2265,13 +2267,14 @@ export default function Writer() {
                                             {/* Step Title */}
                                             <div>
                                                 <p
-                                                    className={`font-semibold ${currentStep === index ? "text-white" : "text-gray-700"
+                                                    className={`font-semibold ${currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
                                                         }`}
                                                 >
                                                     {step.title}
                                                 </p>
                                             </div>
                                         </div>
+
                                         {index !== steps.length - 1 && (
                                             <div className="w-full h-[1px]  my-2 bg-gray-300"></div>
                                         )}

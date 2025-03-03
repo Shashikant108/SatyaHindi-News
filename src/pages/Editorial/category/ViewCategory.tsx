@@ -171,8 +171,8 @@ export default function ViewCategory() {
         await uploadImage(selectedFile);
 
         e.target.value = "";
-      } catch (error) {
-        console.error("Image upload failed:", error);
+      } catch (error: any) {
+        message.error(error);
       }
     }
   };
@@ -183,31 +183,32 @@ export default function ViewCategory() {
 
   const uploadImage = async (file: File) => {
     try {
-      setLoading(true);
-      const formData = new FormData();
-      formData.append("imageFile", file);
+        const token = localStorage.getItem("CMS_TOKEN");
+        const formData = new FormData();
+        formData.append("imageFile", file);
 
-      const response = await featuredFetch<ApiResult<any>>({
-        input: "media/upload",
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-          body: formData,
-        },
-      });
+        const response = await featuredFetch<ApiResult<any>>({
+            input: `media/upload`, // API URL
+            init: {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
+                    source: "web-admin",
+                },
+                body: formData,  // ✅ FormData pass kiya
+            },
+        });
 
-      if (response && response.status === 1) {
-
-        setImageUrl(response.payload.imageURL);
-      }
+        if (response && response.status === 1) {
+            setImageUrl(response.payload.imageURL);
+        } else {
+            message.error(response?.message || "File upload failed.");
+        }
     } catch (error: any) {
-      message.error(error)
-    } finally {
-      setLoading(false);
+        message.error("Error uploading file: " + error.message);
     }
-  };
+};
+
 
 
   const PinnedToggleStatus = async (categoryId: number, currentStatus: number) => {
@@ -690,53 +691,53 @@ export default function ViewCategory() {
                       </Select>
                     </Form.Item>
 
-                    
+
                     <Form.Item label="View Type" name="viewType" className="w-1/2">
                       <Select placeholder="Select View Type" allowClear>
                         <Select.Option value="list-view">List View</Select.Option>
                         <Select.Option value="grid-view">Grid View</Select.Option>
                       </Select>
                     </Form.Item>
-                    
+
                     {/* Upload Category Image */}
-                    
+
                   </div>
                   <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
-                      {/* Hidden File Input */}
-                      <input
-                        type="file"
-                        id="category-image"
-                        accept="image/*"
-                        style={{ display: "none" }}
-                        onChange={handleFileChange}
-                        className="relative"
-                      />
+                    {/* Hidden File Input */}
+                    <input
+                      type="file"
+                      id="category-image"
+                      accept="image/*"
+                      style={{ display: "none" }}
+                      onChange={handleFileChange}
+                      className="relative"
+                    />
 
-                      {preview ? (
-                        <div >
-                          <img
+                    {preview ? (
+                      <div >
+                        <img
 
-                            src={preview}
-                            alt="Preview"
-                            className="h-28 w-full object-cover rounded-md shadow-md"
-                          />
+                          src={preview}
+                          alt="Preview"
+                          className="h-28 w-full object-cover rounded-md shadow-md"
+                        />
 
-                          <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
-                            <IoIosClose size={25} />
-                          </button>
-                        </div>
-                      ) : (
-                        // Upload Prompt
-                        <label
-                          htmlFor="category-image"
-                          className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                        >
-                          <PlusOutlined />
-                          <span>Add Image</span>
-                        </label>
-                      )}
-                    </Form.Item> 
-                  
+                        <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
+                          <IoIosClose size={25} />
+                        </button>
+                      </div>
+                    ) : (
+                      // Upload Prompt
+                      <label
+                        htmlFor="category-image"
+                        className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                      >
+                        <PlusOutlined />
+                        <span>Add Image</span>
+                      </label>
+                    )}
+                  </Form.Item>
+
 
                   {/* Category Description */}
                   <Form.Item label="Description" className="w-full h-[200px]"

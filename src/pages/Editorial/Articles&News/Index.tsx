@@ -9,6 +9,7 @@ import { createQueryString, usePermissions } from "../../../utils/helpers";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import Permissiondenied from "../../notFound/Permissiondenied";
+import { GiNewspaper } from "react-icons/gi";
 
 
 interface Article {
@@ -410,7 +411,7 @@ export default function ArticlesAndNews() {
     <>
       {checkPermission(1000029, "aView") ? (
         <div className="bg-gray-100 ">
-          <h1 className="text-lg font-bold mb-4">News & Articles</h1>
+          <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper/> News & Articles</h1>
 
           <div className="bg-white p-5 rounded-md shadow-md">
             {/* Search and Add Button */}

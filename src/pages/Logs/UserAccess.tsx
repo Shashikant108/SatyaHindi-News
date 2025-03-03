@@ -172,11 +172,12 @@ import { ColumnsType } from "antd/es/table";
 interface UserAccess {
     ID: string;
     serial: number;
-    email: string;
+    accessedBy: string;
     action: string;
     remarks: string;
-    activity: string;
-    owner: string;
+    accessTime: string;
+    ipAddress: string;
+    moduleName: string;
 }
 
 export default function UserAccess() {
@@ -239,11 +240,12 @@ export default function UserAccess() {
                     response.payload.data.map((log: any, index: number) => ({
                         ID: log.ID.toString(),
                         serial: index + 1 + (page - 1) * pageSize,
-                        owner: <span className="text-nowrap">{log.firstName} {log.lastName}</span>,
-                        email: log.email,
+                        accessedBy: log.email,
                         action: log.action,
                         remarks: log.remarks || null,
-                        activity: log.createdOn,
+                        accessTime: log.createdOn,
+                        ipAddress: log.ip_address,
+                        moduleName: log.module
                     }))
                 );
                 setTotalRecords(response.payload.paginationInfo.total || 0);
@@ -276,12 +278,13 @@ export default function UserAccess() {
     };
 
     const columns: ColumnsType<UserAccess> = [
-        { title: "S.No", dataIndex: "serial", key: "serial", width: 50, align: "center" },
-        { title: "Owner", dataIndex: "owner", key: "owner", width: 100, align: "center" },
-        { title: "Email", dataIndex: "email", width: 150, key: "email" },
-        { title: "Action", dataIndex: "action", key: "action", align: "center", width: 50, render: getActionTag },
-        { title: "Activity", dataIndex: "activity", key: "activity", align: "center", width: 120 },
-        { title: "Remarks", dataIndex: "remarks", key: "remarks", width: 100 },
+        { title: "S.No", dataIndex: "serial", key: "serial", width: "5%", align: "center" },
+        { title: "Accessed Time", dataIndex: "accessTime", key: "accessTime", align: "center", width: "20%" },
+        { title: "Accessed By", dataIndex: "accessedBy", align: "center", width: "4%", key: "accessedBy" },
+        { title: "Module Name", dataIndex: "moduleName", key: "moduleName", width: "15%", align: "center" },
+        { title: "Action", dataIndex: "action", key: "action", align: "center", width: "8%", render: getActionTag },
+        { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress" },
+        { title: "Remarks", dataIndex: "remarks", key: "remarks", width: "10%" },
     ];
 
     return (
@@ -291,14 +294,7 @@ export default function UserAccess() {
             <div className="bg-white p-5 rounded-md shadow-md">
                 {/* 🔍 Search Bar */}
                 <div className="flex justify-between items-center mb-4">
-                    {/* <Input
-                        placeholder="Search here"
-                        className="w-full lg:w-1/4 rounded-md"
-                        prefix={<SearchOutlined />}
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value.toLowerCase())}
-                        allowClear
-                    /> */}
+
 
                     <Input
                         placeholder="Search here"

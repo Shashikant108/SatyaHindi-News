@@ -44,22 +44,29 @@
 
 //     const [form] = Form.useForm();
 //     const [menuItems, setMenuItems] = useState<any | null>(null);
-//     const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; }[]>([]);
-//     const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; }[]>([]);
+//     const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
+//     const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
+//     const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
+//     const [tranlator, setTranlator] = useState<{ tranlatorID: number; tranlatorName: string; tranlatorNameHindi: string; }[]>([]);
 //     const [secondaryCategory, setSecondaryCategory] = useState([]);
 
 //     const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
 //     const [selectedFields, setSelectedFields] = useState<{ key: string; label: string; id: string }[]>([]);
 
-//     // ✅ Add Field with Unique ID
+
+//     // ✅ Field add karna
 //     const addField = (key: string, label: string) => {
-//         setSelectedFields(prevFields => [...prevFields, { key, label, id: uuidv4() }]);
+//         setSelectedFields((prevFields) => [
+//             ...prevFields,
+//             { id: uuidv4(), key, label, menu: [...menuItems] }, // Menu bhi copy ho raha hai
+//         ]);
 //     };
 
-//     // ❌ Remove Specific Field
+//     // ❌ Field delete karna
 //     const removeField = (id: string) => {
-//         setSelectedFields(prevFields => prevFields.filter(field => field.id !== id));
+//         setSelectedFields((prevFields) => prevFields.filter((field) => field.id !== id));
 //     };
+
 //     const addHandler = (
 //         <Menu
 //             onClick={(e) => console.log("Selected:", e.key)} // Handle actions here
@@ -139,6 +146,7 @@
 //                 const categoryData = response.payload.map((category: any) => ({
 //                     primaryCategoryID: category.ID,
 //                     primaryCategoryName: category.name,
+//                     primaryCategoryNameHindi: category.nameLng,
 
 //                 }));
 //                 const secondaryData = response.payload.map((category: any) => ({
@@ -183,8 +191,7 @@
 
 
 //             } else {
-//                 console.log(response.message)
-//                 console.error("Failed to fetch parentcategories.");
+//                 message.error(response.message)
 //             }
 //         } catch (error: any) {
 //             //  message.error(error);
@@ -209,17 +216,51 @@
 //                 },
 //             });
 
-//             console.log(response, "storytype")
 
 //             if (response && response.status === 1 && response.payload) {
 //                 const StoryTypeData = response.payload.data.map((storyType: any) => ({
 //                     storyTypeID: storyType.ID,
 //                     storyTypeName: storyType.name,
+//                     storyTypeNameHindi: storyType.nameLng
 //                 }));
 
 
-//                 console.log(StoryTypeData, 'lkjhg')
 //                 setStoryType(StoryTypeData)
+//             }
+//         } catch (error: any) {
+//             message.error(error);
+//         }
+//     };
+//     const fetchReporterAndTranslator = async () => {
+//         try {
+//             const response = await featuredFetch<ApiResult<any>>({
+//                 input: `article/list/reporter`,
+//                 init: {
+//                     method: "GET",
+//                     headers: {
+//                         source: "web-admin",
+//                         "Content-Type": "application/json",
+//                         Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+//                     },
+//                 },
+//             });
+
+
+//             if (response && response.status === 1 && response.payload) {
+//                 const reporterData = response.payload.map((reporter: any) => ({
+//                     reporterID: reporter.ID,
+//                     reporterName: reporter.firstName + " " + reporter.lastName,
+//                     reporterNameHindi: reporter.firstNameLng + " " + reporter.lastNameLng,
+//                 }));
+//                 const tranlatorData = response.payload.map((tranlator: any) => ({
+//                     tranlatorID: tranlator.ID,
+//                     tranlatorName: tranlator.firstName + " " + tranlator.lastName,
+//                     tranlatorNameHindi: tranlator.firstNameLng + " " + tranlator.lastNameLng,
+//                 }));
+//                 setReporter(reporterData)
+//                 setTranlator(tranlatorData)
+
+
 //             }
 //         } catch (error: any) {
 //             message.error(error);
@@ -230,6 +271,7 @@
 //         fetchBlockOption()
 //         fetchStoryType()
 //         fetchCategoryList()
+//         fetchReporterAndTranslator()
 //     }, [])
 
 //     return (
@@ -403,7 +445,7 @@
 //                             >
 //                                 {storyType?.map((type) => (
 //                                     <Select.Option key={type.storyTypeID} value={type.storyTypeID}>
-//                                         {type.storyTypeName}
+//                                         <span className='text-sm  '>{type.storyTypeNameHindi}</span>   <span className='text-xs  '>({type.storyTypeName})</span>
 //                                     </Select.Option>
 //                                 ))}
 //                             </Select>
@@ -423,7 +465,7 @@
 //                             >
 //                                 {primaryCategory?.map((category) => (
 //                                     <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
-//                                         {category.primaryCategoryName}
+//                                         {category.primaryCategoryNameHindi}
 //                                     </Select.Option>
 //                                 ))}
 //                             </Select>
@@ -450,10 +492,23 @@
 //                                     </button>
 //                                 )}
 //                                 <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} >
-//                                     <Select placeholder="Choose...">
-//                                         <Select.Option value="source1">Source 1</Select.Option>
-//                                         <Select.Option value="source2">Source 2</Select.Option>
+
+//                                     <Select placeholder="Choose..."
+//                                         allowClear
+//                                         showSearch
+//                                         optionFilterProp="children"
+//                                         filterOption={(input: string, option: any) =>
+//                                             option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+//                                         }
+//                                     >
+//                                         {reporter?.map((report) => (
+//                                             <Select.Option key={report.reporterID} value={report.reporterID}>
+//                                                 {report.reporterNameHindi}
+//                                             </Select.Option>
+//                                         ))}
 //                                     </Select>
+
+
 //                                 </Form.Item>
 
 //                                 <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}`} >
@@ -487,14 +542,23 @@
 //                                 filterOption={(input: string, option: any) =>
 //                                     option?.children?.toString().toLowerCase().includes(input.toLowerCase())
 //                                 }>
-//                                 <Select.Option value="translator1">Translator 1</Select.Option>
-//                                 <Select.Option value="translator2">Translator 2</Select.Option>
+//                                 {tranlator?.map((translator) => (
+//                                     <Select.Option key={translator.tranlatorID} value={translator.tranlatorID}>
+//                                         {translator.tranlatorNameHindi}
+//                                     </Select.Option>
+//                                 ))}
 //                             </Select>
 //                         </Form.Item>
 
 //                         {/* Translator/Other Amount */}
 //                         <Form.Item label="Translator/Other Amount" name="translatorAmount">
-//                             <Input type="number" defaultValue="0" />
+//                             <Input type="number" defaultValue="0" min="0"
+//                                 onChange={(e) => {
+//                                     const value = Number(e.target.value);
+//                                     if (value < 0) {
+//                                         e.target.value = "0"; // Prevents negative values
+//                                     }
+//                                 }}   />
 //                         </Form.Item>
 
 //                         {/* Upload Lead Image */}
@@ -519,10 +583,6 @@
 //                             </label>
 //                         </Form.Item>
 
-//                         {/* Photo Credits */}
-//                         {/* <Form.Item label="Photo Credits" name="photoCredits">
-//                             <Input placeholder="Enter photo credits" />
-//                         </Form.Item> */}
 
 //                         {/* Photo Caption */}
 //                         <Form.Item label="Photo Caption" name="photoCaption">
@@ -541,11 +601,12 @@
 
 
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message } from 'antd';
+
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import { IoIosArrowDown } from 'react-icons/io';
+import { IoIosArrowDown, IoIosClose } from 'react-icons/io';
 import { useEffect, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitter, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
@@ -559,6 +620,21 @@ import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 
 
+
+// interface AddArticles {
+//     titleHindi: string;
+//     shortTitle: string;
+//     titleEnglish: string;
+//     description: string;
+//     synopsis: string;
+//     writers: string;
+//     storyType: string;
+//     primaryCategory: string;
+//     secondaryCategory: string;
+//     translator: string;
+//     translatorAmount: Number;
+
+// }
 export default function AddNewPost() {
 
     const iconsMap: any = {
@@ -580,20 +656,25 @@ export default function AddNewPost() {
         MdOutlineCategory,
         AiOutlineBarChart,
     };
-    const [file, setFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState<string | null>(null);
+    const [preview, setPreview] = useState<string | null>(null);
     console.log("image", imageUrl)
 
     const [form] = Form.useForm();
     const [menuItems, setMenuItems] = useState<any | null>(null);
-    const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; }[]>([]);
-    const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; }[]>([]);
+    const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
+    const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
+    const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
+    const [tranlator, setTranlator] = useState<{ tranlatorID: number; tranlatorName: string; tranlatorNameHindi: string; }[]>([]);
     const [secondaryCategory, setSecondaryCategory] = useState([]);
 
+    const [reporters, setReporters] = useState([{ id: Date.now(), reporter: "", contributionAmount: "" }]);
     const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
     const [selectedFields, setSelectedFields] = useState<{ key: string; label: string; id: string }[]>([]);
+    const [open, setOpen] = useState(false);
 
-    
+
+
     // ✅ Field add karna
     const addField = (key: string, label: string) => {
         setSelectedFields((prevFields) => [
@@ -607,19 +688,6 @@ export default function AddNewPost() {
         setSelectedFields((prevFields) => prevFields.filter((field) => field.id !== id));
     };
 
-    const addHandler = (
-        <Menu
-            onClick={(e) => console.log("Selected:", e.key)} // Handle actions here
-        >
-            <Menu.Item key="save">Save</Menu.Item>
-            <Menu.Item key="save_exit">Save & Exit</Menu.Item>
-            <Menu.Item key="exit">Exit</Menu.Item>
-        </Menu>
-    );
-
-
-    const [reporters, setReporters] = useState([{ id: Date.now(), reporter: "", contributionAmount: "" }]);
-
     const addReporter = () => {
         setReporters([...reporters, { id: Date.now(), reporter: "", contributionAmount: "" }]);
     };
@@ -630,44 +698,128 @@ export default function AddNewPost() {
         }
     };
 
-
+    const addHandler = (
+        <Menu
+        >
+            <Menu.Item key="save">Save</Menu.Item>
+            <Menu.Item key="save_exit">Save & Exit</Menu.Item>
+            <Menu.Item key="exit">Exit</Menu.Item>
+        </Menu>
+    );
 
 
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0] || null;
+
         if (selectedFile) {
-            setFile(selectedFile);
-            await uploadImage(selectedFile);
+            setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+
+            try {
+                await uploadImage(selectedFile);
+
+                e.target.value = "";
+            } catch (error: any) {
+                message.error(error);
+            }
         }
     };
-
+    const handleRemove = () => {
+        setPreview(null);
+        setImageUrl(null)
+    };
     const uploadImage = async (file: File) => {
         try {
+            const token = localStorage.getItem("CMS_TOKEN");
             const formData = new FormData();
             formData.append("imageFile", file);
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: "media/upload",
+                input: `media/upload`, // API URL
                 init: {
                     method: "POST",
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                        Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
+                        source: "web-admin",
                     },
-                    body: formData,
+                    body: formData,  // ✅ FormData pass kiya
                 },
             });
 
-            if (response && response.status === 1 && response.payload.length > 0) {
-                setImageUrl(response.payload[0].url); // API response se URL set kar rahe hain
-                console.log(response.payload[0].url, "imageurl");
+            if (response && response.status === 1) {
+                setImageUrl(response.payload.imageURL);
             } else {
-                console.error("Image upload failed.");
+                message.error(response?.message || "File upload failed.");
             }
-        } catch (error) {
-            console.error("Error uploading image:", error);
+        } catch (error: any) {
+            message.error(error);
         }
     };
+
+
+    // const handleSave = async () => {
+
+    //     try {
+
+    //         // Validate form fields
+    //         const values = await form.validateFields();
+
+    //         // Get authentication token from local storage
+    //         const token = localStorage.getItem("CMS_TOKEN");
+    //         if (!token) {
+    //             message.error(
+    //                 "Authentication failed. Please log in again.",
+    //             );
+    //             return;
+    //         }
+
+    //         // Prepare the request data based on the form values
+    //         let requestData = {
+    //             title: values.electionNameEnglish, // Election title in English
+    //             titleLng: values.electionNameHindi, // Election title in Hindi
+    //             electionType: values.electionType,// Type of election (Vidhaan Sabha, Lok Sabha)
+    //             year: values.year, // Year of election
+    //             totalSeats: values.totalSeats, // Total number of seats
+    //             majoritySeats: values.majorityMark, // Number of seats required for majority
+    //             stateId: values.state, // ID of the selected state
+    //             status: values.status, // Status (Online, Offline)
+    //         };
+
+    //         console.log("📤Articles Sending Data:", requestData);
+
+    //         // Make the API request to add the election
+    //         const response = await featuredFetch<ApiResult<any>>({
+    //             input: "article/new",
+    //             init: {
+    //                 method: "POST",
+    //                 headers: {
+    //                     "Content-Type": "application/json",
+    //                     Authorization: `Bearer ${token}`,
+    //                     source: "web-admin",
+    //                 },
+    //                 body: JSON.stringify(requestData),
+    //             },
+    //         });
+
+    //         // Handle API response
+    //         if (response?.status === 1) {
+    //             message.success(response.message);
+
+    //             // setIsDrawerOpen(false)
+    //             form.resetFields();
+    //             // fetchElections()
+
+    //         } else {
+    //             message.error(response?.message);
+    //         }
+    //     } catch (error: any) {
+    //         message.error(error
+    //         );
+    //     }
+    // };
+
+
+
 
     const fetchCategoryList = async () => {
         try {
@@ -686,6 +838,7 @@ export default function AddNewPost() {
                 const categoryData = response.payload.map((category: any) => ({
                     primaryCategoryID: category.ID,
                     primaryCategoryName: category.name,
+                    primaryCategoryNameHindi: category.nameLng,
 
                 }));
                 const secondaryData = response.payload.map((category: any) => ({
@@ -700,10 +853,6 @@ export default function AddNewPost() {
             message.error(error);
         }
     };
-
-
-
-
 
     const fetchBlockOption = async () => {
 
@@ -730,8 +879,7 @@ export default function AddNewPost() {
 
 
             } else {
-                console.log(response.message)
-                console.error("Failed to fetch parentcategories.");
+                message.error(response.message)
             }
         } catch (error: any) {
             //  message.error(error);
@@ -739,8 +887,6 @@ export default function AddNewPost() {
 
         }
     };
-
-
 
     const fetchStoryType = async () => {
         try {
@@ -756,17 +902,51 @@ export default function AddNewPost() {
                 },
             });
 
-            console.log(response, "storytype")
 
             if (response && response.status === 1 && response.payload) {
                 const StoryTypeData = response.payload.data.map((storyType: any) => ({
                     storyTypeID: storyType.ID,
                     storyTypeName: storyType.name,
+                    storyTypeNameHindi: storyType.nameLng
                 }));
 
 
-                console.log(StoryTypeData, 'lkjhg')
                 setStoryType(StoryTypeData)
+            }
+        } catch (error: any) {
+            message.error(error);
+        }
+    };
+    const fetchReporterAndTranslator = async () => {
+        try {
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/list/reporter`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+
+            if (response && response.status === 1 && response.payload) {
+                const reporterData = response.payload.map((reporter: any) => ({
+                    reporterID: reporter.ID,
+                    reporterName: reporter.firstName + " " + reporter.lastName,
+                    reporterNameHindi: reporter.firstNameLng + " " + reporter.lastNameLng,
+                }));
+                const tranlatorData = response.payload.map((tranlator: any) => ({
+                    tranlatorID: tranlator.ID,
+                    tranlatorName: tranlator.firstName + " " + tranlator.lastName,
+                    tranlatorNameHindi: tranlator.firstNameLng + " " + tranlator.lastNameLng,
+                }));
+                setReporter(reporterData)
+                setTranlator(tranlatorData)
+
+
             }
         } catch (error: any) {
             message.error(error);
@@ -777,6 +957,7 @@ export default function AddNewPost() {
         fetchBlockOption()
         fetchStoryType()
         fetchCategoryList()
+        fetchReporterAndTranslator()
     }, [])
 
     return (
@@ -802,7 +983,7 @@ export default function AddNewPost() {
 
                         <Form.Item
                             label="Short Title (In Hindi)"
-                            name="titleEnglish"
+                            name="shortTitle"
                             rules={[{ required: true, message: 'Please enter short title in Hindi' }]}
                             className='mb-4'
 
@@ -888,40 +1069,45 @@ export default function AddNewPost() {
                                                         })}
                                                     </div>
                                                 )}
-                                            </div>  
+                                            </div>
                                         );
                                     })}
                                 </div>
                             </div>
                         </Form.Item>
 
-                        <div className="mt-4   rounded-lg w-full">
-                            {selectedFields.map((field) => (
+                   
+                        
+                            <div className="mt-4   rounded-lg w-full">
+                                {selectedFields.map((field) => (
+                                
                                 <div key={field.id} className="w-full flex justify-between items-center bg-white  rounded-lg  mb-2 ">
-                                    <div className='relative w-full'>
+                                        <div className='relative w-full'>
 
-                                        <div className='flex justify-between items-center '>
-                                            <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
+                                            <div className='flex justify-between items-center '>
+                                                <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
 
-                                            <button className=" hover:text-red-500  " onClick={() => removeField(field.id)}>
-                                                <MdDeleteForever className="text-lg" />
-                                            </button>
+                                                <button className=" hover:text-red-500  " onClick={() => removeField(field.id)}>
+                                                    <MdDeleteForever className="text-lg" />
+                                                </button>
 
+                                            </div>
+                                            {field.key === "paragraph" && <ReactQuill className=" mb-3" theme="snow" placeholder="Enter synopsis" />
+                                            }
+                                            {field.key === "image" && <input type="file" accept="image/*" className="border p-2 rounded w-full mt-2" />}
+                                            {field.key === "video" && <input type="file" accept="video/*" className="border p-2 rounded w-full mt-2" />}
+                                            {field.key === "audio" && <input type="text" placeholder="Enter SoundCloud URL..." className="border p-2 rounded w-full mt-2" />}
+                                            {field.key === "facebook" && <input type="text" placeholder="Enter Facebook URL..." className="border p-2 rounded w-full mt-2" />}
+                                            {field.key === "twitter" && <input type="text" placeholder="Enter Twitter URL..." className="border p-2 rounded w-full mt-2" />}
+                                            {field.key === "instagram" && <input type="text" placeholder="Enter Instagram URL..." className="border p-2 rounded w-full mt-2" />}
                                         </div>
-                                        {field.key === "paragraph" && <ReactQuill className=" mb-3" theme="snow" placeholder="Enter synopsis" />
-                                        }
-                                        {field.key === "image" && <input type="file" accept="image/*" className="border p-2 rounded w-full mt-2" />}
-                                        {field.key === "video" && <input type="file" accept="video/*" className="border p-2 rounded w-full mt-2" />}
-                                        {field.key === "audio" && <input type="text" placeholder="Enter SoundCloud URL..." className="border p-2 rounded w-full mt-2" />}
-                                        {field.key === "facebook" && <input type="text" placeholder="Enter Facebook URL..." className="border p-2 rounded w-full mt-2" />}
-                                        {field.key === "twitter" && <input type="text" placeholder="Enter Twitter URL..." className="border p-2 rounded w-full mt-2" />}
-                                        {field.key === "instagram" && <input type="text" placeholder="Enter Instagram URL..." className="border p-2 rounded w-full mt-2" />}
+
+
                                     </div>
+                                ))}
+                            </div>
+                
 
-
-                                </div>
-                            ))}
-                        </div>
 
                     </div>
 
@@ -950,7 +1136,7 @@ export default function AddNewPost() {
                             >
                                 {storyType?.map((type) => (
                                     <Select.Option key={type.storyTypeID} value={type.storyTypeID}>
-                                        {type.storyTypeName}
+                                        <span className='text-sm  '>{type.storyTypeNameHindi}</span>   <span className='text-xs  '>({type.storyTypeName})</span>
                                     </Select.Option>
                                 ))}
                             </Select>
@@ -970,7 +1156,7 @@ export default function AddNewPost() {
                             >
                                 {primaryCategory?.map((category) => (
                                     <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
-                                        {category.primaryCategoryName}
+                                        {category.primaryCategoryNameHindi}
                                     </Select.Option>
                                 ))}
                             </Select>
@@ -997,10 +1183,23 @@ export default function AddNewPost() {
                                     </button>
                                 )}
                                 <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} >
-                                    <Select placeholder="Choose...">
-                                        <Select.Option value="source1">Source 1</Select.Option>
-                                        <Select.Option value="source2">Source 2</Select.Option>
+
+                                    <Select placeholder="Choose..."
+                                        allowClear
+                                        showSearch
+                                        optionFilterProp="children"
+                                        filterOption={(input: string, option: any) =>
+                                            option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                                        }
+                                    >
+                                        {reporter?.map((report) => (
+                                            <Select.Option key={report.reporterID} value={report.reporterID}>
+                                                {report.reporterNameHindi}
+                                            </Select.Option>
+                                        ))}
                                     </Select>
+
+
                                 </Form.Item>
 
                                 <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}`} >
@@ -1034,18 +1233,27 @@ export default function AddNewPost() {
                                 filterOption={(input: string, option: any) =>
                                     option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                                 }>
-                                <Select.Option value="translator1">Translator 1</Select.Option>
-                                <Select.Option value="translator2">Translator 2</Select.Option>
+                                {tranlator?.map((translator) => (
+                                    <Select.Option key={translator.tranlatorID} value={translator.tranlatorID}>
+                                        {translator.tranlatorNameHindi}
+                                    </Select.Option>
+                                ))}
                             </Select>
                         </Form.Item>
 
                         {/* Translator/Other Amount */}
                         <Form.Item label="Translator/Other Amount" name="translatorAmount">
-                            <Input type="number" defaultValue="0" />
+                            <Input type="number" defaultValue="0" min="0"
+                                onChange={(e) => {
+                                    const value = Number(e.target.value);
+                                    if (value < 0) {
+                                        e.target.value = "0"; // Prevents negative values
+                                    }
+                                }} />
                         </Form.Item>
 
                         {/* Upload Lead Image */}
-                        <Form.Item className=" h-32 border-dashed border flex items-center justify-center ">
+                        {/* <Form.Item className=" h-32 border-dashed border flex items-center justify-center ">
                             <input
                                 type="file"
                                 id="category-image"
@@ -1064,12 +1272,72 @@ export default function AddNewPost() {
                                     "Add Lead Image "
                                 )}
                             </label>
+                        </Form.Item> */}
+
+
+
+                        <Form.Item className="h-32 border-dashed border flex items-center justify-center">
+                            <label
+                                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                                onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
+                            >
+                                {preview ? (
+                                    <img
+                                        src={preview}
+                                        alt="Preview"
+                                        className="h-28 w-auto object-cover rounded-md shadow-md"
+                                    />
+                                ) : (
+                                    <>
+                                        <PlusOutlined />
+                                        Add Lead Image
+                                        <span className="-mt-3">(optional)</span>
+                                    </>
+                                )}
+                            </label>
+
                         </Form.Item>
 
-                        {/* Photo Credits */}
-                        {/* <Form.Item label="Photo Credits" name="photoCredits">
-                            <Input placeholder="Enter photo credits" />
-                        </Form.Item> */}
+                        {/* Drawer Component */}
+                        <Drawer title="Upload Image" placement="right" onClose={() => setOpen(false)} open={open}>
+                            <input
+                                type="file"
+                                id="category-image"
+                                accept="image/*"
+                                style={{ display: "none" }}
+                                onChange={handleFileChange}
+                                className="relative"
+                            />
+
+                            {preview ? (
+                                <div >
+                                    <img
+
+                                        src={preview}
+                                        alt="Preview"
+                                        className="h-28 w-1/2 object-cover rounded-md shadow-md"
+                                    />
+
+                                    <button onClick={handleRemove} className='  text-red-500  rounded-full p-1' >
+                                        <IoIosClose size={25} />
+                                    </button>
+                                </div>
+                            ) : (
+                                <label
+                                    htmlFor="category-image"
+                                    className="cursor-pointer w-1/2 flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700 border "
+                                >
+                                    <PlusOutlined />
+                                    <span>Add Image</span>
+                                </label>
+                            )}
+
+
+
+
+
+                        </Drawer>
+
 
                         {/* Photo Caption */}
                         <Form.Item label="Photo Caption" name="photoCaption">

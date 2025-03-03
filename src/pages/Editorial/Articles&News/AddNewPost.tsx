@@ -659,6 +659,8 @@ export default function AddNewPost() {
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
     console.log("image", imageUrl)
+    const [videoUrl, setVideoUrl] = useState("");
+
 
     const [form] = Form.useForm();
     const [menuItems, setMenuItems] = useState<any | null>(null);
@@ -673,7 +675,10 @@ export default function AddNewPost() {
     const [selectedFields, setSelectedFields] = useState<{ key: string; label: string; id: string }[]>([]);
     const [open, setOpen] = useState(false);
 
+    const [audioUrl, setAudioUrl] = useState("");
 
+    // Function to detect if the URL is a SoundCloud link
+    const isSoundCloud = (url: string) => url.includes("soundcloud.com");
 
     // ✅ Field add karna
     const addField = (key: string, label: string) => {
@@ -708,6 +713,22 @@ export default function AddNewPost() {
     );
 
 
+    const isYouTube = (url: string) =>
+        url.includes("youtube.com") || url.includes("youtu.be");
+    const isVimeo = (url: string) => url.includes("vimeo.com");
+
+    // Function to convert YouTube & Vimeo URLs to embeddable formats
+    const getEmbedUrl = (url: string) => {
+        if (isYouTube(url)) {
+            const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
+            return `https://www.youtube.com/embed/${videoId}`;
+        }
+        if (isVimeo(url)) {
+            const videoId = url.split("/").pop();
+            return `https://player.vimeo.com/video/${videoId}`;
+        }
+        return url; // Return original URL for direct .mp4/.webm links
+    };
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0] || null;
@@ -758,12 +779,10 @@ export default function AddNewPost() {
 
 
     // const handleSave = async () => {
-
     //     try {
 
     //         // Validate form fields
     //         const values = await form.validateFields();
-
     //         // Get authentication token from local storage
     //         const token = localStorage.getItem("CMS_TOKEN");
     //         if (!token) {
@@ -775,14 +794,17 @@ export default function AddNewPost() {
 
     //         // Prepare the request data based on the form values
     //         let requestData = {
-    //             title: values.electionNameEnglish, // Election title in English
-    //             titleLng: values.electionNameHindi, // Election title in Hindi
-    //             electionType: values.electionType,// Type of election (Vidhaan Sabha, Lok Sabha)
-    //             year: values.year, // Year of election
-    //             totalSeats: values.totalSeats, // Total number of seats
-    //             majoritySeats: values.majorityMark, // Number of seats required for majority
-    //             stateId: values.state, // ID of the selected state
-    //             status: values.status, // Status (Online, Offline)
+    //             titleLng: values.titleHindi,
+    //             shortTitle: values.shortTitle,
+    //             title: values.titleEnglish,
+    //             description: values.description,
+    //             synopsis: values.synopsis,
+    //             // values.writers
+    //             // values.storyType
+    //             // values.primaryCategory
+    //             // values.secondaryCategory
+    //             // values.translator
+    //             // values.translatorAmount
     //         };
 
     //         console.log("📤Articles Sending Data:", requestData);
@@ -1076,37 +1098,148 @@ export default function AddNewPost() {
                             </div>
                         </Form.Item>
 
-                   
-                        
-                            <div className="mt-4   rounded-lg w-full">
-                                {selectedFields.map((field) => (
-                                
+
+
+                        <div className="mt-4   rounded-lg w-full">
+                            {selectedFields.map((field) => (
+
                                 <div key={field.id} className="w-full flex justify-between items-center bg-white  rounded-lg  mb-2 ">
-                                        <div className='relative w-full'>
+                                    <div className='relative w-full'>
 
-                                            <div className='flex justify-between items-center '>
-                                                <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
+                                        <div className='flex justify-between items-center '>
+                                            <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
 
-                                                <button className=" hover:text-red-500  " onClick={() => removeField(field.id)}>
-                                                    <MdDeleteForever className="text-lg" />
-                                                </button>
+                                            <button className=" hover:text-red-500  " onClick={() => removeField(field.id)}>
+                                                <MdDeleteForever className="text-lg" />
+                                            </button>
 
-                                            </div>
-                                            {field.key === "paragraph" && <ReactQuill className=" mb-3" theme="snow" placeholder="Enter synopsis" />
-                                            }
-                                            {field.key === "image" && <input type="file" accept="image/*" className="border p-2 rounded w-full mt-2" />}
-                                            {field.key === "video" && <input type="file" accept="video/*" className="border p-2 rounded w-full mt-2" />}
-                                            {field.key === "audio" && <input type="text" placeholder="Enter SoundCloud URL..." className="border p-2 rounded w-full mt-2" />}
-                                            {field.key === "facebook" && <input type="text" placeholder="Enter Facebook URL..." className="border p-2 rounded w-full mt-2" />}
-                                            {field.key === "twitter" && <input type="text" placeholder="Enter Twitter URL..." className="border p-2 rounded w-full mt-2" />}
-                                            {field.key === "instagram" && <input type="text" placeholder="Enter Instagram URL..." className="border p-2 rounded w-full mt-2" />}
                                         </div>
+                                        {field.key === "paragraph" && <ReactQuill className=" mb-3" theme="snow" placeholder="Enter synopsis" />
+                                        }
+                                        {field.key === "image" &&
 
 
+                                            // <input type="file" accept="image/*" className="border p-2 rounded w-full mt-2" />
+
+                                            (
+                                                <>
+                                                    <div className="flex items-center gap-2 mt-3">
+                                                        {/* Image URL Input */}
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Image URL"
+                                                            className="border p-2 rounded w-full  "
+                                                            value={imageUrl || ''}
+                                                            onChange={(e) => setImageUrl(e.target.value)}
+                                                            disabled
+                                                        />
+                                                        <button
+                                                            className="border p-2 rounded "
+                                                            onClick={() => setOpen(true)}
+                                                        >
+                                                            Browser
+                                                        </button>
+                                                    </div>
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Caption of image"
+                                                        className="border p-2 rounded w-full mt-2  "
+
+                                                    />
+
+                                                    {/* Image Preview */}
+                                                    {preview && (
+                                                        <div className="mt-4">
+                                                            <img
+                                                                src={preview}
+                                                                alt="Selected Preview"
+                                                                className="w-full rounded-lg shadow-lg h-96  "
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </>
+                                            )
+
+                                        }
+                                        {field.key === "video" &&
+
+                                            <>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Enter Video URL..."
+                                                    className="border p-2 rounded w-full mt-2"
+                                                    value={videoUrl}
+                                                    onChange={(e) => setVideoUrl(e.target.value)}
+                                                />
+
+                                                {videoUrl && (
+                                                    <div className="mt-4 ">
+                                                        {isYouTube(videoUrl) || isVimeo(videoUrl) ? (
+                                                            <iframe
+                                                                src={getEmbedUrl(videoUrl)}
+                                                                title="Video Preview"
+                                                                className="w-full h-96 rounded-lg shadow-lg"
+                                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                                allowFullScreen
+                                                            />
+                                                        ) : (
+                                                            <video
+                                                                src={videoUrl}
+                                                                controls
+                                                                className="w-full rounded-lg shadow-lg"
+                                                            />
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </>
+
+                                        }
+                                        {field.key === "audio" &&
+
+                                            <>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Enter SoundCloud URL..."
+                                                    className="border p-2 rounded w-full mt-2"
+                                                    value={audioUrl}
+                                                    onChange={(e) => setAudioUrl(e.target.value)}
+                                                />
+
+                                                {/* Audio Preview */}
+                                                {audioUrl && (
+                                                    <div className="mt-4">
+                                                        {isSoundCloud(audioUrl) ? (
+                                                            <iframe
+                                                                width="100%"
+                                                                height="166"
+                                                                scrolling="no"
+                                                                frameBorder="no"
+                                                                allow="autoplay"
+                                                                src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(audioUrl)}`}
+                                                                className="rounded-lg shadow-lg"
+                                                            ></iframe>
+                                                        ) : (
+                                                            <audio
+                                                                src={audioUrl}
+                                                                controls
+                                                                className="w-full rounded-lg shadow-lg"
+                                                            />
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </>
+
+                                        }
+                                        {field.key === "facebook" && <input type="text" placeholder="Enter Facebook URL..." className="border p-2 rounded w-full mt-2" />}
+                                        {field.key === "twitter" && <input type="text" placeholder="Enter Twitter URL..." className="border p-2 rounded w-full mt-2" />}
+                                        {field.key === "instagram" && <input type="text" placeholder="Enter Instagram URL..." className="border p-2 rounded w-full mt-2" />}
                                     </div>
-                                ))}
-                            </div>
-                
+
+
+                                </div>
+                            ))}
+                        </div>
+
 
 
                     </div>
@@ -1252,27 +1385,6 @@ export default function AddNewPost() {
                                 }} />
                         </Form.Item>
 
-                        {/* Upload Lead Image */}
-                        {/* <Form.Item className=" h-32 border-dashed border flex items-center justify-center ">
-                            <input
-                                type="file"
-                                id="category-image"
-                                accept="image/*"
-                                style={{ display: "none" }}
-                                onChange={handleFileChange}
-                            />
-                            <label
-                                htmlFor="category-image"
-                                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                            >
-                                <PlusOutlined />
-                                {file ? (
-                                    <span className="text-red-600 text-center">File Uploaded: {file.name}</span>
-                                ) : (
-                                    "Add Lead Image "
-                                )}
-                            </label>
-                        </Form.Item> */}
 
 
 
@@ -1299,7 +1411,7 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Drawer Component */}
-                        <Drawer title="Upload Image" placement="right" onClose={() => setOpen(false)} open={open}>
+                        <Drawer title="Upload Image" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
                             <input
                                 type="file"
                                 id="category-image"
@@ -1318,7 +1430,7 @@ export default function AddNewPost() {
                                         className="h-28 w-1/2 object-cover rounded-md shadow-md"
                                     />
 
-                                    <button onClick={handleRemove} className='  text-red-500  rounded-full p-1' >
+                                    <button onClick={handleRemove} className=' absolute top-14 left-44 text-red-500  rounded-full p-1' >
                                         <IoIosClose size={25} />
                                     </button>
                                 </div>

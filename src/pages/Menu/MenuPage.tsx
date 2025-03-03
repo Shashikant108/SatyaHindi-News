@@ -509,7 +509,7 @@ export default function MenuPage() {
     <>
       {checkPermission(1000113, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4 flex"> <CgMenuGridO className="mt-[6px] mr-1"/>Menu</h1>
+          <h1 className="text-lg font-bold mb-4 flex"> <CgMenuGridO className="mt-[6px] mr-1 text-[17px]"/>Menu</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
               <Input

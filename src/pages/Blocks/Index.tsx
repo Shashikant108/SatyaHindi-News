@@ -380,7 +380,7 @@ const Index: React.FC = () => {
     <div>
       {checkPermission(1000042, "aView") ? (
         <>
-          <h1 className="text-lg font-bold mb-4 flex"><SiCodeblocks className="mr-1 mt-[6px]"/>Blocks</h1>
+          <h1 className="text-lg font-bold mb-4 flex"><SiCodeblocks className="mr-1 mt-[6px] text-[14px]"/>Blocks</h1>
 
           <div className="p-5 bg-white rounded-lg shadow-sm">
             <div className="flex space-x-3 justify-between mb-4">

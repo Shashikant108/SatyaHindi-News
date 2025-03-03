@@ -513,7 +513,12 @@ const hasPermission = canEdit || canDelete;
     <>
       {checkPermission(1000102, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4"> <UsergroupAddOutlined className="mr-1"/>Users</h1>
+          {/* <h1 className="text-lg font-bold mb-4"> <UsergroupAddOutlined className="mr-1 h-[5px]"/>Users</h1> */}
+          <h1 className="text-lg font-bold mb-4 flex items-center">
+  <UsergroupAddOutlined className="mr-1 text-[15px]" />
+  Users
+</h1>
+
 
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">

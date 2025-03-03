@@ -82,7 +82,7 @@ const DeleteRequest: React.FC<any> = () => {
   return (
     <div>
       <div className="bg-gray-100">
-        <h1 className="text-lg font-bold mb-4 flex"> <FaBuildingUser className="mr-1 mt-[6px]"/> Modules </h1>
+        <h1 className="text-lg font-bold mb-4 flex"> <FaBuildingUser className="mr-1 mt-[6px] text-[15px]"/> Modules </h1>
 
         <div className="bg-white p-5 rounded-md shadow-md">
           <div className="flex justify-between items-center mb-4 ">

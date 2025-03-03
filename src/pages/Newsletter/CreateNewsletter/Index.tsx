@@ -18,6 +18,7 @@ import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import React from "react";
+import { IoCreateOutline } from "react-icons/io5";
 // import React from 'react';
 
 interface Newsletter {
@@ -296,7 +297,7 @@ const Index = () => {
     <div>
       {checkPermission(1000070, "aView") ? (
         <>
-          <h1 className="text-lg font-bold mb-4">Newsletter</h1>
+          <h1 className="text-lg font-bold mb-4 flex"><IoCreateOutline className="mr-1 mt-[6px] text-[18px]"/>Newsletter</h1>
 
           <div className="p-5 bg-white rounded-lg shadow-sm">
             <div className="flex justify-between items-center mb-6">

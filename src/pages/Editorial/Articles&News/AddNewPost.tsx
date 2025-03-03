@@ -637,7 +637,7 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 // }
 export default function AddNewPost() {
 
-    const iconsMap: any = {
+    const iconsMap: any = { 
         PiParagraph,
         IoIosAttach,
         AiOutlineFileImage,

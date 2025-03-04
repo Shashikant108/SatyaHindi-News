@@ -281,7 +281,7 @@ const Login = () => {
       });
 
       // if (!result) throw new Error("No response received");
-    
+
       if (result) {
         if (result.status === 1 && result.payload.token) {
           //    console.log("Remember Me login:", rememberMe);  // Log here to verify rememberMe value
@@ -291,9 +291,13 @@ const Login = () => {
             content: result.message,
             duration: 3, // Increase duration to 5 seconds                 
           });
+          // console.log("result", result.message)
           navigate("/");
-          
-        } else {
+
+        }
+
+
+        else {
           message.error(result.message || "Login failed");
         }
       }

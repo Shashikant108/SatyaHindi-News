@@ -359,17 +359,6 @@ export default function EditPost() {
                 )}
               </div>
 
-
-
-
-
-
-
-
-
-
-
-
             </Form.Item>
           </div>
 

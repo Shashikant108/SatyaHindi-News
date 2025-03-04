@@ -1,7 +1,7 @@
 
 
 import { useState, useEffect } from "react";
-import { Outlet, Link } from "react-router-dom";
+import { Outlet, Link, useLocation } from "react-router-dom";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Drawer, Layout } from "antd";
 import { FaHome } from "react-icons/fa";
@@ -10,6 +10,7 @@ import "./MainLayout.css";
 import Profile from "../components/Profile";
 import Sidebar from "./Sidebar";
 import { Footer } from "antd/es/layout/layout";
+import { changeLoginStatus } from "../utils/helpers";
 
 const { Header, Content } = Layout;
 
@@ -31,6 +32,25 @@ const MainLayout = () => {
     };
   }, []);
 
+  const token = localStorage.getItem("CMS_TOKEN");
+  const location = useLocation(); // ✅ Now this will work fine
+
+  useEffect(() => {
+    if (!token) return;
+
+    const interval = setInterval(async () => {
+      try {
+        await changeLoginStatus(token);
+        console.log("Login status updated from MainLayout");
+      } catch (error) {
+        console.error("Error updating login status:", error);
+      }
+    }, 100000);
+
+    return () => clearInterval(interval);
+  }, [token, location.pathname]);
+
+  
   return (
     <Layout className="w-full h-screen bg-[#F0F5F9]">
       {isMobile ? (

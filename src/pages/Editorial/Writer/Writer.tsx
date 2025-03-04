@@ -2517,7 +2517,7 @@ export default function Writer() {
 
                                     <div className="flex gap-5 mt-4">
                                         {currentStep > 0 && (
-                                            <button className="btn2" type="button" onClick={() => setCurrentStep(currentStep - 1)}>
+                                            <button className="border-gray-200 border font-semibold rounded-md px-6 py-1 hover:text-red-600  hover:border-red-600 " type="button" onClick={() => setCurrentStep(currentStep - 1)}>
                                                 Previous
                                             </button>
                                         )}
@@ -2529,7 +2529,7 @@ export default function Writer() {
                                             </button>
 
                                         ) : (
-                                            <button className="btn" type="button"
+                                            <button className="bg-red-700 border font-semibold text-white rounded-md px-9 py-1   hover:bg-red-800" type="button"
 
 
                                                 onClick={async () => {

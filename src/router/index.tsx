@@ -27,7 +27,7 @@ import Welcome from "../pages/Welcome/Welcome";
 import EditPost from "../pages/Editorial/Articles&News/EditPost";
 import ManageSeo from "../pages/Editorial/Articles&News/ManageSeo";
 import UserAccess from "../pages/Logs/UserAccess";
-// import NewAndArticles from "../pages/Logs/NewAndArticles";
+import NewAndArticles from "../pages/Logs/NewAndArticles";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
 import Menu from "../pages/Menu/MenuPage";
 import Member from "../pages/Payouts/Member/member";
@@ -171,10 +171,10 @@ const router = createBrowserRouter([
                 path: "settings/logs/user-access",
                 element: <UserAccess />
             },
-            // {
-            //     path: "settings/logs/news-articles",
-            //     element: <NewAndArticles />
-            // },
+            {
+                path: "settings/logs/news-articles",
+                element: <NewAndArticles />
+            },
             {
                 path: "newsletter/create-newsletter",
                 element: <Newsletter />

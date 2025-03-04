@@ -161,13 +161,14 @@
 
 
 
-import { Input, message, Spin, Table, Tag } from "antd";
+import { Input, message, Spin, Table } from "antd";
 import { useState, useEffect } from "react";
 import { LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 import { useQueryState } from "nuqs";
 import { createQueryString } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ColumnsType } from "antd/es/table";
+import { FaUserLock } from "react-icons/fa";
 
 interface UserAccess {
     ID: string;
@@ -267,29 +268,81 @@ export default function UserAccess() {
         fetchUserLogs();
     }, [page, pageSize, search]); // ✅ Ensuring API fetches data when these change
 
-    const getActionTag = (action: string) => {
-        const tagColors: Record<string, string> = {
-            "user-login": "green",
-            "user-logout": "blue",
-            "user-forgot-password": "orange",
-            "user-reset-password": "yellow",
+    // const getActionTag = (action: string) => {
+    //     const tagColors: Record<string, string> = {
+    //         "user-login": "green",
+    //         "user-logout": "blue",
+    //         "user-forgot-password": "orange",
+    //         "user-reset-password": "yellow",
+    //     };
+    //     return <div className="bg-green-400" color={tagColors[action] || "gray"}>{action.replace(/user-/g, " ").toUpperCase()}</div>;
+    // };   
+    const getActionTag = (action: string, accessTime?: string) => {
+        const tagStyles: Record<string, string> = {
+            "user-login": "bg-blue-100 text-blue-700 border-blue-300",
+            'user-logout': "bg-gray-100 text-gray-700 border-gray-300",
+            'user-forgot-password': "bg-yellow-100 text-yellow-700 border-yellow-300",
+            'send-forgot-password-email': "bg-orange-100 text-orange-700 border-orange-300",
+            'View': "bg-indigo-100 text-indigo-700 border-indigo-300",
+            'Update': "bg-teal-100 text-teal-700 border-teal-300",
+            'Delete': "bg-red-100 text-red-700 border-red-300",
+            'Add': "bg-green-100 text-green-700 border-green-300",
+            'Update-Status': "bg-purple-100 text-purple-700 border-purple-300",
+            'Manage-Items': "bg-cyan-100 text-cyan-700 border-cyan-300",
+            'Upload': "bg-pink-100 text-pink-700 border-pink-300",
+
+            'View-Election': 'bg-indigo-100 text-indigo-700 border-indigo-300',
+            'View-Party': 'bg-indigo-100 text-indigo-700 border-indigo-300',
+            'View-Candidate': 'bg-indigo-100 text-indigo-700 border-indigo-300',
+            'Add-Election': 'bg-green-100 text-green-700 border-green-300',
+            'Add-Party': 'bg-green-100 text-green-700 border-green-300',
+            'Add-Candidate': 'bg-green-100 text-green-700 border-green-300',
+            'Update-Election': 'bg-teal-100 text-teal-700 border-teal-300',
+            'Update-Election-Status': 'bg-teal-100 text-teal-700 border-teal-300',
+            'Update-Party': 'bg-teal-100 text-teal-700 border-teal-300',
+            'Update-Party-Results': 'bg-teal-100 text-teal-700 border-teal-300',
+            'Update-Candidate': 'bg-teal-100 text-teal-700 border-teal-300',
+            'Update-Candidate-Results': 'bg-teal-100 text-teal-700 border-teal-300',
+            'Delete-Election': 'bg-red-100 text-red-700 border-red-300',
+            'Delete-Party': 'bg-red-100 text-red-700 border-red-300',
+            'Delete-Candidate': 'bg-red-100 text-red-700 border-red-300'
         };
-        return <Tag color={tagColors[action] || "gray"}>{action.replace(/user-/g, " ").toUpperCase()}</Tag>;
+
+        const styles = tagStyles[action] || "bg-pink-100 text-pink-700 border-pink-300"; // Default styling
+        const formattedAction = action.replace(/user-/g, "").toUpperCase();
+
+        return (
+            <span className={`p-2 text-xs text-center border rounded flex flex-col items-center font-semibold ${styles}`}>
+                {formattedAction}
+                {accessTime && <span className="text-gray-500 text-xs">{accessTime}</span>}
+            </span>
+        );
     };
+
+
 
     const columns: ColumnsType<UserAccess> = [
         { title: "S.No", dataIndex: "serial", key: "serial", width: "5%", align: "center" },
-        { title: "Accessed Time", dataIndex: "accessTime", key: "accessTime", align: "center", width: "20%" },
+        // { title: "Accessed Time", dataIndex: "accessTime", key: "accessTime", align: "center", width: "20%" },
         { title: "Accessed By", dataIndex: "accessedBy", align: "center", width: "4%", key: "accessedBy" },
-        { title: "Module Name", dataIndex: "moduleName", key: "moduleName", width: "15%", align: "center" },
-        { title: "Action", dataIndex: "action", key: "action", align: "center", width: "8%", render: getActionTag },
-        { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress" },
+        { title: "View Name", dataIndex: "moduleName", key: "moduleName", width: "15%", align: "center" },
+
+        {
+            title: "Action",
+            dataIndex: "action",
+            key: "action",
+            align: "center",
+            width: "18%",
+            render: (action: string, record: any) => getActionTag(action, record.accessTime),
+        },
+
+        { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress", align: "center" },
         { title: "Remarks", dataIndex: "remarks", key: "remarks", width: "10%" },
     ];
 
     return (
         <div className="bg-gray-100">
-            <h1 className="text-lg font-bold mb-4">User Access</h1>
+            <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><FaUserLock />User Access</h1>
 
             <div className="bg-white p-5 rounded-md shadow-md">
                 {/* 🔍 Search Bar */}

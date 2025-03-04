@@ -39,7 +39,9 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const [submitting, setSubmitting] = useState<boolean>(false);
   console.log(submitting);
   const [catlist, setCatList] = useState<Category[]>([]);
-  console.log("catlist", catlist);
+  const [paglist, setPagList] = useState<Category[]>([]);
+  console.log("paglist",paglist)
+
 
   useEffect(() => {
     fetchDetails();
@@ -47,6 +49,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
   useEffect(() => {
     fetchcategory();
+    fetchpage();
   }, []);
 
   const fetchcategory = async () => {
@@ -69,7 +72,37 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           name: cat.name,
           nameLng: cat.nameLng,
         }));
-        setCatList(Listpage);
+         setCatList(Listpage);
+      } else {
+        console.error("Failed to fetch menu details or invalid status");
+      }
+    } catch (error) {
+      console.error("Error fetching menu details:", error);
+    }
+  };
+
+  const fetchpage = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any> | null>({
+        input: `/block/page-block/list`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        const Listpage = response.payload.map((cat: any) => ({
+          ID: cat.uniqueId,
+          name: cat.blockName,
+          nameLng: cat.blockNameLng,
+        }));
+        // setCatList(Listpage);
+        setPagList(Listpage);
       } else {
         console.error("Failed to fetch menu details or invalid status");
       }
@@ -127,7 +160,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const handleAdd = (index?: number) => {
     const newItem = {
       id: Date.now().toString(),
-      type: "Page",
+      type: "Link",
       value: "",
       selectedValue: "",
       target: "Same Window",
@@ -334,7 +367,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                         {item.type === "Page" && (
                           <>
-                            <Select
+                            {/* <Select
                               placeholder="Choose Page"
                               className="w-[170px]"
                               // value={item.value}
@@ -348,6 +381,33 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                             >
                               <Option value="Page1">Page 1</Option>
                               <Option value="Page2">Page 2</Option>
+                            </Select> */}
+                            <Select
+                              placeholder="Choose Page"
+                              className="w-[170px]"
+                              value={item.value || undefined}
+                              onChange={(value) => {
+                                const category = paglist.find(
+                                  (cat: any) => cat.name === value
+                                ); 
+                                const newItems = [...items];
+
+                                if (category) {
+                                  newItems[index].value = category.name;
+                                  newItems[index].selectedValue =
+                                    category.nameLng;
+                                } else {
+                                  newItems[index].selectedValue = "";
+                                }
+
+                                setItems(newItems);
+                              }}
+                            >
+                              {paglist.map((category) => (
+                                <Option key={category.ID} value={category.name}>
+                                  {category.name}
+                                </Option>
+                              ))}
                             </Select>
                             <Input
                               className="w-[170px]"

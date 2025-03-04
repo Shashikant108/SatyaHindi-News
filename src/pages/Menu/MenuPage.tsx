@@ -13,6 +13,8 @@ import {
   Popconfirm,
   Spin,
   message,
+  Row,
+  Col,
 } from "antd";
 import {
   SearchOutlined,
@@ -51,7 +53,6 @@ interface Category {
   position: string;
   description: string;
 }
-
 
 export default function MenuPage() {
   const [page, setPage] = useQueryState("page", {
@@ -347,6 +348,13 @@ export default function MenuPage() {
       console.error("Error:", error);
       message.error("Something went wrong. Please check your inputs.");
     }
+    // catch (error: any) {
+    //           error
+    //             ?.split(",")
+    //             .map((e: string) => e.trim())
+    //             .forEach((err: string) => message.error(err));
+    //           console.log(error);
+    //         }
   };
 
   const handleDelete = async (menuId: any) => {
@@ -385,11 +393,11 @@ export default function MenuPage() {
   }, [isDrawerOpen]);
 
   const handleMenuItems = (values: any) => {
-    setSelectedRecord(values)
+    setSelectedRecord(values);
     setDrawerTitle("Menu Items");
     setIsDrawerOpen(true);
-   
-    console.log(values,'gg');
+
+    console.log(values, "gg");
   };
 
   const columns: ColumnsType<Category> = [
@@ -399,7 +407,7 @@ export default function MenuPage() {
       key: "ID",
       width: "7%",
       render: (_: any, __: Category, index: number) => {
-        return (page - 1) * pageSize + index + 1; 
+        return (page - 1) * pageSize + index + 1;
       },
     },
     {
@@ -418,7 +426,7 @@ export default function MenuPage() {
       title: "Last Modified On",
       dataIndex: "lastModifiedOn",
       key: "lastModifiedOn",
-      width: "30%",
+      width: "40%",
       align: "center",
     },
 
@@ -445,7 +453,7 @@ export default function MenuPage() {
     {
       title: "Action",
       key: "action",
-      width: 80,
+      width: "20%",
       render: (_, record) => {
         const canEdit = checkPermission(1000113, "aEdit");
         const canDelete = checkPermission(1000113, "aDelete");
@@ -498,18 +506,16 @@ export default function MenuPage() {
       },
     },
   ];
-  // const getButtonLabel = () => {
-  //   if (drawerTitle === "Add New Category") return "Add New Menu";
-  //   if (drawerTitle === "Edit Category") return "Edit Menu";
-  //   if (drawerTitle === "Menu Items") return "Menu Items";
-  //   return "";
-  // };
 
   return (
     <>
       {checkPermission(1000113, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4 flex"> <CgMenuGridO className="mt-[6px] mr-1"/>Menu</h1>
+          <h1 className="text-lg font-bold mb-4 flex">
+            {" "}
+            <CgMenuGridO className="mt-[6px] mr-1 text-[17px]" />
+            Menu
+          </h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
               <Input
@@ -575,7 +581,7 @@ export default function MenuPage() {
               drawerTitle === "Edit Category" ||
               drawerTitle === "Add New Category"
                 ? "50%"
-                : "65%"
+                : "60%"
             }
             onClose={handleDrawerClose}
             open={isDrawerOpen}
@@ -623,49 +629,54 @@ export default function MenuPage() {
                         <Input placeholder="Enter here" />
                       </Form.Item>
                     </div>
-                    <div className="flex justify-between gap-4">
-                      <Form.Item
-                        name="status"
-                        label="Status"
-                        className="font-semibold text-grey-500"
-                        valuePropName="checked"
-                      >
-                        <Switch />
-                      </Form.Item>
 
-                      <Form.Item
-                        label="Position"
-                        name="position"
-                        className="w-1/2"
-                      >
-                        <Select placeholder="Select Position">
-                          {parentCategories.map((position) => (
-                            <Select.Option
-                              key={position.parentID}
-                              value={position.parentID}
-                            >
-                              {position.parentName}
-                            </Select.Option>
-                          ))}
-                        </Select>
-                      </Form.Item>
-                    </div>
-
-                    <div className="felx justify-end">
-                      <Form.Item>
-                        <button
-                          className="btn"
-                          type="button"
-                          onClick={handleSave}
+                    <Row gutter={16}>
+                      <Col span={12}>
+                        <Form.Item
+                          label="Position"
+                          name="position"
+                          className="full"
                         >
-                          Save
-                        </button>
-                      </Form.Item>
+                          <Select placeholder="Select Position">
+                            {parentCategories.map((position) => (
+                              <Select.Option
+                                key={position.parentID}
+                                value={position.parentID}
+                              >
+                                {position.parentName}
+                              </Select.Option>
+                            ))}
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={12}>
+                        <Form.Item
+                          name="status"
+                          label="Status"
+                          className="font-semibold text-grey-500"
+                          valuePropName="checked"
+                        >
+                          <Switch />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+
+                    <div className="flex justify-end gap-2 mt-4">
+                      <button
+                        className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md"
+                        onClick={handleSave}
+                      >
+                        Save
+                      </button>
                     </div>
                   </Form>
                 </>
               ) : (
-                <MenuItem record={selectedRecord}  setIsDrawerOpen={setIsDrawerOpen} fetchMenu={fetchMenu}/>
+                <MenuItem
+                  record={selectedRecord}
+                  setIsDrawerOpen={setIsDrawerOpen}
+                  fetchMenu={fetchMenu}
+                />
               )}
             </div>
           </Drawer>

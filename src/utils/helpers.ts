@@ -1,7 +1,8 @@
-import { UploadFile } from 'antd';
+import { message, UploadFile } from 'antd';
 
 import { ApiResult, UploadType } from './api-common';
 import { useEffect, useState } from 'react';
+import featuredFetch from './featured-fetch';
 
 
 // const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
@@ -100,4 +101,30 @@ export const getFileTypeFromUrl = (url: string): string => {
   }
 };
 
+export const changeLoginStatus = async ( token: string) => {
+  if (!token) {
+    message.error("User not authenticated");
+    return;
+  }
+
+  console.log("hitchangeLoginStatus")
+  try {
+    const response = await featuredFetch({
+      input: "/auth/login/change-status",
+      init: {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          source: "web-admin",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    });
+    return response; // Return response if needed
+    
+  } catch (error: any) {
+    message.error(error || "Something went wrong");
+    throw error; // Re-throw error for further handling
+  }
+};
 

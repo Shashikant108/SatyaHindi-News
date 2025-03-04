@@ -104,7 +104,7 @@ export default function AddNewPost() {
 
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
-    const [pageSize, setPageSize] = useState(20);
+    const [pageSize, setPageSize] = useState(10);
     const [totalRecords, setTotalRecords] = useState<number>(0);
     const [data, setData] = useState<Article[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
@@ -516,6 +516,12 @@ export default function AddNewPost() {
         fetchReporterAndTranslator()
         fetchArticles()
     }, [])
+  
+    
+  useEffect(() => {
+    fetchArticles();
+   
+  }, [page, pageSize, search]);
 
 
 

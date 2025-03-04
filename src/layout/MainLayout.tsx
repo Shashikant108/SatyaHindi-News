@@ -45,7 +45,7 @@ const MainLayout = () => {
       } catch (error) {
         console.error("Error updating login status:", error);
       }
-    }, 100000);
+    }, 10000);
 
     return () => clearInterval(interval);
   }, [token, location.pathname]);

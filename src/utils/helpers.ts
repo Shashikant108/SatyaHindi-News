@@ -107,7 +107,6 @@ export const changeLoginStatus = async ( token: string) => {
     return;
   }
 
-  console.log("hitchangeLoginStatus")
   try {
     const response = await featuredFetch({
       input: "/auth/login/change-status",
@@ -123,7 +122,7 @@ export const changeLoginStatus = async ( token: string) => {
     return response; // Return response if needed
     
   } catch (error: any) {
-    message.error(error || "Something went wrong");
+    // console.error(error );
     throw error; // Re-throw error for further handling
   }
 };

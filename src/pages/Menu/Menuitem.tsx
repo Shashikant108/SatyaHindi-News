@@ -84,7 +84,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const fetchpage = async () => {
     try {
       const response = await featuredFetch<ApiResult<any> | null>({
-        input: `/block/page-block/list`,
+        input: `/page/active-list`,
         init: {
           method: "GET",
           headers: {
@@ -98,8 +98,8 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
       if (response && response.status === 1) {
         const Listpage = response.payload.map((cat: any) => ({
           ID: cat.uniqueId,
-          name: cat.blockName,
-          nameLng: cat.blockNameLng,
+          name: cat.pageName,
+          nameLng: cat.pageNameLng,
         }));
         // setCatList(Listpage);
         setPagList(Listpage);
@@ -207,6 +207,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         } else if (item.type === "Page") {
           menuText = item.value;
           menuTextLng = item.selectedValue ? String(item.selectedValue) : "";
+          const matchedCategory = paglist.find(
+            (cat) => cat.name === item.value
+          );
+          menuTypeId = matchedCategory ? matchedCategory.ID : null;
         } else if (item.type === "Link") {
           menuText = item.value;
           menuPath = item.selectedValue;
@@ -247,18 +251,27 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
       });
 
       if (response) {
-        message.success("Menu updated successfully!");
+        message.success("Menu Item updated successfully!");
         setIsDrawerOpen(false);
         fetchMenu();
       } else {
         message.error("Failed to update menu.");
       }
-    } catch (error) {
+    }
+     catch (error) {
       console.error("Form submission failed:", error);
       message.error(
         "Failed to save menu. Please check your input and try again."
       );
-    } finally {
+    } 
+    // catch (error: any) {
+    //       error
+    //         ?.split(",")
+    //         .map((e: string) => e.trim())
+    //         .forEach((err: string) => message.error(err));
+    //       console.log(error);
+    //     }
+    finally {
       setSubmitting(false);
     }
   };
@@ -367,21 +380,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                         {item.type === "Page" && (
                           <>
-                            {/* <Select
-                              placeholder="Choose Page"
-                              className="w-[170px]"
-                              // value={item.value}
-                              value={item.value || undefined}
-                              onChange={(value) => {
-                                const newItems = [...items];
-                                newItems[index].value = value;
-                                newItems[index].selectedValue = value;
-                                setItems(newItems);
-                              }}
-                            >
-                              <Option value="Page1">Page 1</Option>
-                              <Option value="Page2">Page 2</Option>
-                            </Select> */}
                             <Select
                               placeholder="Choose Page"
                               className="w-[170px]"

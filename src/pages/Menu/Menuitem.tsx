@@ -258,12 +258,11 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         message.error("Failed to update menu.");
       }
     }
-     catch (error) {
-      console.error("Form submission failed:", error);
-      message.error(
-        "Failed to save menu. Please check your input and try again."
-      );
-    } 
+    catch (error:any) {
+         error
+         .map((e: string) => e.trim())
+         .forEach((err: string) => message.error(err));
+               } 
     // catch (error: any) {
     //       error
     //         ?.split(",")

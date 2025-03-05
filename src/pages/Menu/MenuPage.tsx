@@ -314,7 +314,7 @@ export default function MenuPage() {
         },
       });
 
-      if (response?.status === 1) {
+      if (response && response.status === 1) {
         notification.success({
           message:
             response.message ||
@@ -337,24 +337,21 @@ export default function MenuPage() {
         form.resetFields();
         setEditingCategory(null);
       } else {
-        notification.error({
-          message: `Failed to ${editingCategory ? "update" : "add"} menu`,
-          description:
-            response?.message || "Something went wrong. Please try again.",
-          placement: "top",
-        });
+        message.error(response?.message || "Failed to add menu");
+        // notification.error({
+        //   message: `Failed to ${editingCategory ? "update" : "add"} menu`,
+        //   description:
+        //     response?.message || "Something went wrong. Please try again.",
+        //   placement: "top",
+        // });
       }
-    } catch (error) {
-      console.error("Error:", error);
-      message.error("Something went wrong. Please check your inputs.");
-    }
-    // catch (error: any) {
-    //           error
-    //             ?.split(",")
-    //             .map((e: string) => e.trim())
-    //             .forEach((err: string) => message.error(err));
-    //           console.log(error);
-    //         }
+    } 
+
+    catch (error:any) {
+      error
+      .map((e: string) => e.trim())
+      .forEach((err: string) => message.error(err));
+            }
   };
 
   const handleDelete = async (menuId: any) => {

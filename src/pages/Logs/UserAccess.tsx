@@ -241,7 +241,7 @@ export default function UserAccess() {
                     response.payload.data.map((log: any, index: number) => ({
                         ID: log.ID.toString(),
                         serial: index + 1 + (page - 1) * pageSize,
-                        accessedBy: log.email,
+                        accessedBy: log.email || "--",
                         action: log.action,
                         remarks: log.remarks || null,
                         accessTime: log.createdOn,

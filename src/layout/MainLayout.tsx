@@ -41,7 +41,6 @@ const MainLayout = () => {
     const interval = setInterval(async () => {
       try {
         await changeLoginStatus(token);
-        console.log("Login status updated from MainLayout");
       } catch (error) {
         console.error("Error updating login status:", error);
       }

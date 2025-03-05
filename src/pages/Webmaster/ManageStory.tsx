@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Table, Input,  Spin, message, Switch, Drawer } from "antd";
+import { Table, Input, Spin, message, Switch, Drawer } from "antd";
 import { SearchOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
@@ -11,7 +11,7 @@ import { ApiResult } from "../../utils/api-common";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { MdManageHistory, MdOutlineManageAccounts } from "react-icons/md";
 
-// Type definition for Tag
+// Type definition for Tag  
 interface ManageStory {
   ID: number;
   name: string;
@@ -79,7 +79,7 @@ export default function ManageStory() {
 
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `/block/page-block/list?${query}`,
+        input: `page/active-list?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -90,35 +90,32 @@ export default function ManageStory() {
         },
       });
 
+      if (response && response.status === 1) {
+        const fetchedData: any = response.payload.map((manageStory: any) => ({
+          name: manageStory.pageName,
+          nameLng: manageStory.pageNameLng,
+          status: manageStory.status,
+          modified: manageStory.lastUpdated
+        }));
 
-      console.log(response, "manage story")
+        setData(fetchedData);
+        setTotalRecords(response.payload.paginationInfo.total); // ✅ Total records set karo
 
-      if (response) {
-        if (response.status === 1 && response.payload?.length > 0) {
-          const formattedData = response.payload.map((manageStory: any) => ({
-            name: manageStory.blockName,
-            nameLng: manageStory.blockNameLng,
-            status: manageStory.status
-          }));
-
-
-
-          setData(formattedData);
-          setTotalRecords(response.payload.paginationInfo.total); // ✅ Total records set karo
-
-        } else {
-          message.error(response?.message)
-          // message.warning("No tags found");
-          setData([]); // ✅ No data toh empty set karo
-        }
+      } else {
+        message.error(response?.message)
+        // message.warning("No tags found");
+        setData([]); // ✅ No data toh empty set karo
       }
+
     } catch (error: any) {
       message.error(error)
     } finally {
       setLoading(false);
     }
   };
+
   // Fetch tags on component mount & when searchTerm changes
+
   useEffect(() => {
     fetchManageStory()
   }, [page, pageSize, search]);
@@ -141,6 +138,7 @@ export default function ManageStory() {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       }
     },
+
     {
       title: "Name",
       dataIndex: "name",
@@ -148,10 +146,17 @@ export default function ManageStory() {
       width: "30%",
       render: (_, record) => (
         <div>
-          <div className="text-gray-600">{record.nameLng}</div> {/* Hindi Name */}
-          <div className="font-semibold">{record.name}</div> {/* English Name */}
+          <div className=" font-semibold text-gray-600">{record.nameLng}</div>
+          <div className="  text-gray-600">{record.name}</div>
         </div>
       ),
+    },
+    {
+      title: "Last Modified On",
+      dataIndex: "modified",
+      key: "modified",
+      width: "20%",
+
     },
 
     {
@@ -166,7 +171,7 @@ export default function ManageStory() {
     {
       title: "Action",
       key: "action",
-      width: 100,
+      width: "10%",
       align: "center",
       render: (_, record) => (
         <div className="flex justify-center">
@@ -256,7 +261,7 @@ export default function ManageStory() {
                 <p>
                   <strong>Status:</strong> {selectedStory.status === 1 ? "Active" : "Inactive"}
                 </p>
-                <button  className="btn2" onClick={handleCloseDrawer}>
+                <button className="btn2" onClick={handleCloseDrawer}>
                   Close
                 </button>
               </div>

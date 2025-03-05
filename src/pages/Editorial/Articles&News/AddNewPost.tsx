@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, } from 'antd';
 import { LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -9,7 +9,7 @@ import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitt
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
 import { GrBlockQuote } from "react-icons/gr";
-import { MdMoreVert, MdOutlineAutoStories, MdOutlineNewspaper, MdOutlineCategory, MdDeleteForever } from "react-icons/md";
+import { MdMoreVert, MdOutlineAutoStories, MdOutlineNewspaper, MdOutlineCategory, MdDeleteForever, MdOutlineDeleteForever } from "react-icons/md";
 import { PiParagraph, PiSoundcloudLogo } from "react-icons/pi";
 import { IoIosAttach } from "react-icons/io";
 import featuredFetch from '../../../utils/featured-fetch';
@@ -175,10 +175,8 @@ export default function AddNewPost() {
         }
     };
 
-
     const addHandler = (
-        <Menu
-        >
+        <Menu>
             <Menu.Item key="save">Save</Menu.Item>
             <Menu.Item key="save_exit">Save & Exit</Menu.Item>
             <Menu.Item key="exit">Exit</Menu.Item>
@@ -203,6 +201,9 @@ export default function AddNewPost() {
         return url; // Return original URL for direct .mp4/.webm links
     };
 
+    useEffect(() => {
+        form.setFieldsValue({ imageUrl }); // Update form field when `imageUrl` changes
+    }, [imageUrl]);
 
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -516,12 +517,14 @@ export default function AddNewPost() {
         fetchReporterAndTranslator()
         fetchArticles()
     }, [])
-  
-    
-  useEffect(() => {
-    fetchArticles();
-   
-  }, [page, pageSize, search]);
+
+    useEffect(() => {
+        form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
+    }, [imageUrl]);
+    useEffect(() => {
+        fetchArticles();
+
+    }, [page, pageSize, search]);
 
 
 
@@ -706,68 +709,74 @@ export default function AddNewPost() {
                                             <div className='flex justify-between items-center '>
                                                 <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
 
-                                                <button className=" hover:text-red-500  " onClick={() => removeField(field.id)}>
-                                                    <MdDeleteForever className="text-lg" />
-                                                </button>
+
 
                                             </div>
-                                            {field.key === "paragraph" && <ReactQuill className=" mb-3" theme="snow" placeholder="Enter synopsis" />
-                                            }
-                                            {field.key === "image" &&
+                                            {field.key === "paragraph" &&
+                                                <Form.Item name="paragraph"  >
 
-                                                (
-                                                    <>
-                                                        <div className="flex items-center gap-2 mt-3">
-                                                            <input
-                                                                type="text"
+                                                    <ReactQuill className=" mb-3" theme="snow" placeholder="Enter paragraph" />
+
+                                                </Form.Item>
+
+
+                                            }
+
+                                            {field.key === "image" && (
+                                                <>
+                                                    <div className="flex items-center gap-2">
+                                                        {/* Image URL Input */}
+                                                        <Form.Item name="imageUrl" className="w-full">
+                                                            <Input
                                                                 placeholder="Image URL"
-                                                                className="border p-2 rounded w-full  "
-                                                                value={imageUrl || ''}
-                                                                onChange={(e) => setImageUrl(e.target.value)}
                                                                 disabled
+                                                                onChange={(e) => setImageUrl(e.target.value)}
                                                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-
                                                             />
-                                                            <button
-                                                                className="border p-2 rounded "
-                                                                onClick={() => setOpen(true)}
-                                                            >
-                                                                Browser
-                                                            </button>
-                                                        </div>
-                                                        <input
-                                                            type="text"
+                                                        </Form.Item>
+
+                                                        {/* Browse Button */}
+                                                        <button
+                                                            className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                                            onClick={() => setOpen(true)}
+                                                        >
+                                                            Browser
+                                                        </button>
+                                                    </div>
+
+                                                    {/* Caption Input */}
+                                                    <Form.Item name="caption">
+                                                        <Input
                                                             placeholder="Caption of image"
-                                                            className="border p-2 rounded w-full mt-2  "
                                                             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-
                                                         />
+                                                    </Form.Item>
 
-                                                        {preview && (
-                                                            <div className="mt-4">
-                                                                <img
-                                                                    src={preview}
-                                                                    alt="Selected Preview"
-                                                                    className="w-full rounded-lg shadow-lg h-96  "
-                                                                />
-                                                            </div>
-                                                        )}
-                                                    </>
-                                                )
-
-                                            }
+                                                    {/* Image Preview */}
+                                                    {preview && (
+                                                        <div className="mt-4">
+                                                            <img
+                                                                src={preview}
+                                                                alt="Selected Preview"
+                                                                className="w-full rounded-lg shadow-lg h-96"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </>
+                                            )}
                                             {field.key === "video" &&
 
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter Video URL..."
-                                                        className="border p-2 rounded w-full mt-2"
-                                                        value={videoUrl}
-                                                        onChange={(e) => setVideoUrl(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                    <Form.Item name="video">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter Video URL..."
+                                                            value={videoUrl}
+                                                            onChange={(e) => setVideoUrl(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
 
-                                                    />
+                                                        />
+                                                    </Form.Item>
 
                                                     {videoUrl && (
                                                         <div className="mt-4 ">
@@ -794,14 +803,15 @@ export default function AddNewPost() {
                                             {field.key === "audio" &&
 
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter SoundCloud URL..."
-                                                        className="border p-2 rounded w-full mt-2"
-                                                        value={audioUrl}
-                                                        onChange={(e) => setAudioUrl(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                    />
+                                                    <Form.Item name="audio">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter SoundCloud URL..."
+                                                            value={audioUrl}
+                                                            onChange={(e) => setAudioUrl(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                        />
+                                                    </Form.Item>
 
                                                     {audioUrl && (
                                                         <div className="mt-4">
@@ -829,15 +839,17 @@ export default function AddNewPost() {
                                             }
                                             {field.key === "facebook" && (
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter Facebook URL..."
-                                                        className="border p-2 rounded w-full mt-2"
-                                                        value={facebookUrl}
-                                                        onChange={(e) => setFacebookUrl(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                    <Form.Item name="facebook">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter Facebook URL..."
+                                                            value={facebookUrl}
+                                                            onChange={(e) => setFacebookUrl(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
 
-                                                    />
+                                                        />
+                                                    </Form.Item>
+
                                                     {facebookUrl && (
                                                         <FacebookEmbed url={facebookUrl} width={500} key={facebookUrl} />
                                                     )}
@@ -846,15 +858,15 @@ export default function AddNewPost() {
 
                                             {field.key === "twitter" && (
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter Twitter URL..."
-                                                        className="border p-2 rounded w-full mt-2"
-                                                        value={twitterUrl}
-                                                        onChange={(e) => setTwitterUrl(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                    <Form.Item name="twitter">
+                                                        <Input type="text"
+                                                            placeholder="Enter Twitter URL..."
+                                                            value={twitterUrl}
+                                                            onChange={(e) => setTwitterUrl(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
 
-                                                    />
+                                                        />
+                                                    </Form.Item>
                                                     {twitterUrl && (
                                                         <XEmbed url={twitterUrl} width={500} key={twitterUrl} />
                                                     )}
@@ -863,87 +875,100 @@ export default function AddNewPost() {
 
                                             {field.key === "instagram" && (
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter Instagram URL..."
-                                                        className="border p-2 rounded w-full mt-2"
-                                                        value={instagramUrl}
-                                                        onChange={(e) => setInstagramUrl(e.target.value)}
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                    <Form.Item name="instagram">
 
-                                                    />
+                                                        <Input type="text"
+                                                            placeholder="Enter Instagram URL..."
+                                                            value={instagramUrl}
+                                                            onChange={(e) => setInstagramUrl(e.target.value)}
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+
+                                                        />
+                                                    </Form.Item>
                                                     {instagramUrl && (
                                                         <InstagramEmbed url={instagramUrl} width={500} key={instagramUrl} />
                                                     )}
                                                 </>
                                             )}
 
-
                                             {field.key === "highlight" && (
-                                                <>
-                                                    <textarea
+                                                <Form.Item name="highlight">
+                                                    <Input.TextArea
                                                         placeholder="Enter highlighted text..."
-                                                        className="border h-24 rounded w-full  p-2"
+                                                        autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
                                                         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                     />
-
-
-                                                </>
+                                                </Form.Item>
                                             )}
 
                                             {field.key === "blockquote" && (
-                                                <>
-                                                    <textarea
-                                                        placeholder="Enter Blockquote..."
-                                                        className="border h-24 rounded w-full  p-2"
+
+                                                <Form.Item name="blockquote">
+                                                    <Input.TextArea
+                                                        placeholder="Enter blockquote..."
+                                                        autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
                                                         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                     />
-                                                </>
+                                                </Form.Item>
+
                                             )}
                                             {field.key === "latest-news" && (
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter heading"
-                                                        className="border p-2 rounded w-full mt-2"
 
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                    <Form.Item name="latestNews">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter heading"
 
-                                                    />
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                                                        />
+                                                    </Form.Item>
 
                                                 </>
                                             )}
                                             {field.key === "category-news" && (
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter heading"
-                                                        className="border p-2 rounded w-full mt-2"
+                                                    <Form.Item name="categoryNews">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter heading"
 
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-
-                                                    />
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                                                        />
+                                                    </Form.Item>
 
                                                 </>
                                             )}
                                             {field.key === "most-read-news" && (
                                                 <>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Enter heading"
-                                                        className="border p-2 rounded w-full mt-2"
+                                                    <Form.Item name="mostReadNews">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter heading"
 
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-
-                                                    />
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                                                        />
+                                                    </Form.Item>
 
                                                 </>
                                             )}
                                             {field.key === "relpost" && (
                                                 <>
+
+                                                    <div className='mb-2'>
+
+                                                        <Form.Item name="stories">
+                                                            <Input
+                                                                type="text"
+                                                                placeholder="Enter title"
+                                                                className="border p-2 rounded w-full mt-2"
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+
+                                                            />
+                                                        </Form.Item>
+                                                    </div>
+
                                                     <div className='flex flex-col  border p-4 rounded-md mb-4'>
-
-
                                                         <Input
                                                             placeholder="Search here"
                                                             className="w-full lg:w-1/4 rounded-md mb-2"
@@ -992,7 +1017,7 @@ export default function AddNewPost() {
 
 
                                     {/* ✅ Independent Menu for Each Field */}
-                                    <div className="mt-2 bg-white  shadow-lg   rounded-lg border flex z-10 animate-fadeIn relative w-fit text-center mx-auto">
+                                    <div className="mt-12 bg-white  shadow-lg   rounded-lg border flex z-10 animate-fadeIn relative w-fit text-center mx-auto">
                                         <div className="flex p-1">
                                             {field.menu?.map((item: any, index: number) => {
                                                 const IconComponent = iconsMap[item.icon];
@@ -1023,6 +1048,9 @@ export default function AddNewPost() {
                                                             {item.label}
                                                         </div>
 
+
+
+
                                                         {/* ✅ Independent Vertical Submenu */}
                                                         {openSubmenus[field.id] === item.label && item.items && (
                                                             <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
@@ -1039,16 +1067,33 @@ export default function AddNewPost() {
                                                                         </button>
                                                                     );
                                                                 })}
+
                                                             </div>
+
                                                         )}
+
                                                     </div>
                                                 );
                                             })}
                                         </div>
+
+                                        <div className='flex items-center'>
+                                            <div className="h-4 w-[1px] bg-gray-300 "></div>
+                                            <Tooltip title="Delete ">
+                                                <button
+                                                    className="text-red-500 hover:bg-gray-200 rounded-md p-2 px-4 mx-1"
+                                                    onClick={() => removeField(field.id)}
+                                                >
+                                                    <MdOutlineDeleteForever className="text-xl" />
+                                                </button>
+                                            </Tooltip>
+                                        </div>
+
                                     </div>
+
                                 </>
                             ))}
-                        </div>
+                        </div >
 
 
 
@@ -1057,15 +1102,14 @@ export default function AddNewPost() {
 
                     <div className="w-1/5">
                         {/* Submit Button */}
-                        <Form.Item>
 
-                            <Dropdown overlay={addHandler} trigger={['click']}>
-                                <button className="btn ">
+                        <Form.Item shouldUpdate={false}>
+                            <Dropdown overlay={addHandler} trigger={["click"]}>
+                                <button className="btn" onClick={(e) => e.stopPropagation()}>
                                     Save <IoIosArrowDown />
                                 </button>
                             </Dropdown>
                         </Form.Item>
-
 
                         {/* Story Type */}
                         <Form.Item label="Story Type" name="storyType">

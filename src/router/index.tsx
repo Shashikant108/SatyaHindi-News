@@ -35,6 +35,8 @@ import Subscribers from "../pages/Newsletter/Subscribers/Subscribers";
 import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
 import ManageStory from "../pages/Webmaster/ManageStory";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
+import Static from "../pages/StaticContent/Static.tsx"
+import React from "react";
 
 
 
@@ -142,6 +144,12 @@ const router = createBrowserRouter([
             {
                 path: "webmaster/schedule-posts",
                 element: <ScheduledPost/>
+            },
+
+            {
+                path: "/webmaster/static-content",
+                element: <Static/>
+
             },
             {
                 path: "payouts/contributions",

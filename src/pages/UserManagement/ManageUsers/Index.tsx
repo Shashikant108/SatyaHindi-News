@@ -393,61 +393,7 @@ const hasPermission = canEdit || canDelete;
       ),
     },
 
-    // {
-    //   title: "Action",
-    //   key: "action",
-    //   width: 100,
-    //   render: (_, record) => {
-    //     const canEdit = checkPermission(1000102, "aEdit");
-    //     const canDelete = checkPermission(1000102, "aDelete");
 
-    //     const hasPermission = canEdit || canDelete;
-
-    //     const menu = (
-    //       <Menu>
-    //         {canEdit && (
-    //           <Menu.Item
-    //             key="edit"
-    //             icon={<EditOutlined />}
-    //             // onClick={() => handleEdit(record.title)}
-    //             onClick={() => handleDrawerOpen("EditUser", record)}
-    //           >
-    //             Edit
-    //           </Menu.Item>
-    //         )}
-    //         {canDelete && (
-    //           <Popconfirm
-    //             title="Are you sure you want to delete this role?"
-    //             onConfirm={() => handleDelete(record.userId)}
-    //             okText="YES"
-    //             okButtonProps={{ danger: true }}
-    //             cancelText="No"
-    //           >
-    //              <Menu.Item
-    //             key="delete"
-    //             icon={<DeleteOutlined />}
-    //             style={{ color: "#FF4D4F" }}
-    //           >
-    //             Delete
-    //           </Menu.Item>
-    //           </Popconfirm>
-    //         )}
-    //       </Menu>
-    //     );
-
-    //     return (
-    //       <Tooltip title={!hasPermission ? "No permission for action" : ""}>
-    //       <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-    //         <Button
-    //           type="text"
-    //           icon={<EllipsisOutlined rotate={90} />}
-    //           className="bg-gray-100 hover:bg-gray-200"
-    //         />
-    //       </Dropdown>
-    //       </Tooltip>
-    //     );
-    //   },
-    // },
   ];
 
   if (hasPermission) {

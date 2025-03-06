@@ -8,6 +8,7 @@ import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { createQueryString } from "../../utils/helpers";
+import React from "react";
 
 interface CandidateResult {
   ID: string;

@@ -601,6 +601,7 @@ import { TiNews } from "react-icons/ti";
 import { FaRegFileAlt } from "react-icons/fa";
 import { SlPeople } from "react-icons/sl";
 import { CgMenuGridO } from "react-icons/cg";
+// import React from "react";
 
 const { Sider } = Layout;
 

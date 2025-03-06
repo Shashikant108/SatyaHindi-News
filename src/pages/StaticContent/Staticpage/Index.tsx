@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer } from "antd";
 import {
   SearchOutlined,
@@ -10,84 +10,160 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import AddStatic from "./AddStatic";
 import EditStatic from "./EditStatic";
-// import Permissiondenied from "../../notFound/Permissiondenied";
 import React from "react";
+import featuredFetch from "../../../utils/featured-fetch";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { createQueryString } from "../../../utils/helpers";
+import { ApiResult } from "../../../utils/api-common";
 
-interface Newsletter {
+// Define the interface for static page data
+interface StaticPage {
   key: string;
   id: number;
   name: string;
   title: string;
-  scheduledFor: string;
-  sentOn: string;
+  scheduledFor?: string;
+  sentOn?: string;
 }
 
-const Board = () => {
-  const [drawerContent, setDrawerContent] = useState<"AddNews" | "EditNews" | "">("");
-  const [editTagData, setEditTagData] = useState<Newsletter | null>(null);
-  const [data, setData] = useState<Newsletter[]>([
-    {
-      key: "1",
-      id: 1,
-      name: "शीर्षक 1",
-      title: "Title 1",
-      scheduledFor: "01/01/2023",
-      sentOn: "01/01/2023",
-    },
-    {
-      key: "2",
-      id: 2,
-      name: "शीर्षक 2",
-      title: "Title 2",
-      scheduledFor: "02/01/2023",
-      sentOn: "02/01/2023",
-    },
-  ]);
+const StaticPagesBoard = () => {
+  const [drawerContent, setDrawerContent] = useState<
+    "AddPage" | "EditPage" | ""
+  >("");
+  const [editPageData, setEditPageData] = useState<StaticPage | null>(null);
+  const [data, setData] = useState<StaticPage[]>([]);
   const [open, setOpen] = useState(false);
-  const [pageSize, setPageSize] = useState(50);
-  const [page, setPage] = useState(1);
-  const [searchText, setSearchText] = useState("");
-  console.log(searchText)
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [pageSize, setPageSize] = useQueryState(
+    "pageSize",
+    parseAsInteger.withDefault(50)
+  );
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [searchText, setSearchText] = useQueryState(
+    "search",
+    parseAsString.withDefault("")
+  );
   const [inputSearchText, setInputSearchText] = useState("");
-  const [totalRecords, setTotalRecords] = useState(data.length);
 
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
   const handleSearch = () => {
     setSearchText(inputSearchText);
     setPage(1);
   };
 
+  // Handle Enter key press for search
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleSearch();
+    if (e.key === "Enter") {
+      handleSearch();
+    }
   };
 
-  const handleDrawerOpen = (type: "AddNews" | "EditNews", record: Newsletter | null = null) => {
+  useEffect(() => {
+    fetchStatic();
+  }, [searchText, page, pageSize]);
+
+  // Fetch static pages from API
+  const fetchStatic = async () => {
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      q: searchText,
+    });
+    try {
+      const response = await featuredFetch({
+        input: `static/pages/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+      if (response?.status === 1) {
+        const fetchedData: StaticPage[] = response.payload.data.map(
+          (item: any) => ({
+            key: String(item.ID),
+            id: item.ID,
+            name: item.titleLng || item.title,
+            title: item.title,
+            scheduledFor: item.scheduledFor ?? "",
+            sentOn: item.sentOn ?? "",
+          })
+        );
+
+        setData(fetchedData);
+        setTotalRecords(
+          response.payload.paginationInfo?.total || fetchedData.length
+        );
+      } else {
+        console.error("Failed to fetch static pages");
+      }
+    } catch (error) {
+      console.error("Error fetching static pages:", error);
+    }
+  };
+
+  const handleDelete = async (Id: number) => {
+    try {
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `static/pages/delete/${Id}`,
+        init: {
+          method: "DELETE",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response?.status === 1) {
+        fetchStatic();
+      } else {
+        console.error("Failed to delete user:", response?.payload?.message);
+      }
+    } catch (error) {
+      console.error("Error deleting user:", error);
+    }
+  };
+
+
+  // Open drawer for Add or Edit
+  const handleDrawerOpen = (
+    type: "AddPage" | "EditPage",
+    record: StaticPage | null = null
+  ) => {
     setDrawerContent(type);
-    setEditTagData(record);
+    setEditPageData(record);
     setOpen(true);
   };
 
-  const handleDelete = (NewsId: number) => {
-    setData(data.filter((item) => item.id !== NewsId));
-    setTotalRecords(totalRecords - 1);
-  };
+  // };
 
-
-  const columns: ColumnsType<Newsletter> = [
+  const columns: ColumnsType<StaticPage> = [
     {
       title: "S. No",
       dataIndex: "serial",
       key: "serial",
-      width: "10%",
-      render: (_: any, __: Newsletter, index: number) => (page - 1) * pageSize + index + 1,
+      width: "8%",
+      render: (_: any, __: StaticPage, index: number) =>
+        (page - 1) * pageSize + index + 1,
     },
     {
       title: "Title",
       dataIndex: "name",
       key: "name",
       width: "60%",
-      render: (text: string, record: Newsletter) => (
+      render: (text: string, record: StaticPage) => (
         <div>
-          <div className="font-medium">{text}</div>
+          <div className="text-gray-500 font-semibold">{text}</div>
           <div className="text-gray-500 text-sm">{record.title}</div>
         </div>
       ),
@@ -99,33 +175,37 @@ const Board = () => {
       render: (_, record) => {
         const menu = (
           <Menu>
-            {/* {canEdit && ( */}
-              <Menu.Item key="edit" icon={<EditOutlined />} onClick={() => handleDrawerOpen("EditNews", record)}>
-                Edit
-              </Menu.Item>
-            {/* )} */}
-            {/* {canDelete && ( */}
-              <Menu.Item key="delete">
-                <Popconfirm
-                  title="Are you sure you want to delete this newsletter?"
-                  onConfirm={() => handleDelete(record.id)}
-                  okText="YES"
-                  okButtonProps={{ danger: true }}
-                  cancelText="No"
-                >
-                  <div className="flex items-center text-red-500">
-                    <DeleteOutlined className="mr-2" />
-                    Delete
-                  </div>
-                </Popconfirm>
-              </Menu.Item>
-            {/* )} */}
+            <Menu.Item
+              key="edit"
+              icon={<EditOutlined />}
+              onClick={() => handleDrawerOpen("EditPage", record)}
+            >
+              Edit
+            </Menu.Item>
+            <Menu.Item key="delete">
+              <Popconfirm
+                title="Are you sure you want to delete this static page?"
+                onConfirm={() => handleDelete(record.id)}
+                okText="YES"
+                okButtonProps={{ danger: true }}
+                cancelText="No"
+              >
+                <div className="flex items-center text-red-500">
+                  <DeleteOutlined className="mr-2" />
+                  Delete
+                </div>
+              </Popconfirm>
+            </Menu.Item>
           </Menu>
         );
 
         return (
           <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-            <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
+            <Button
+              type="text"
+              icon={<EllipsisOutlined rotate={90} />}
+              className="bg-gray-100 hover:bg-gray-200"
+            />
           </Dropdown>
         );
       },
@@ -134,64 +214,73 @@ const Board = () => {
 
   return (
     <div>
-      {/* {canView ? ( */}
-        <>
-          <h1 className="text-lg font-bold mb-4">Static Pages</h1>
+      <h1 className="text-lg font-bold mb-4">Static Pages</h1>
 
-          <div className="bg-gray-100 p-5 rounded-md shadow-md">
-            <div className="flex justify-between items-center mb-6">
-              <Input
-                placeholder="Search here"
-                prefix={<SearchOutlined />}
-                className="w-[302px]"
-                value={inputSearchText}
-                onChange={(e) => {
-                  setInputSearchText(e.target.value);
-                  if (!e.target.value) {
-                    setSearchText("");
-                    setPage(1);
-                  }
-                }}
-                onKeyPress={handleKeyPress}
-                allowClear
-              />
+      <div className="bg-gray-100 p-5 rounded-md shadow-md">
+        <div className="flex justify-between items-center mb-6">
+          <Input
+            placeholder="Search here"
+            prefix={<SearchOutlined />}
+            className="w-[302px]"
+            value={inputSearchText}
+            onChange={(e) => {
+              setInputSearchText(e.target.value);
+              if (!e.target.value) {
+                setSearchText("");
+                setPage(1);
+              }
+            }}
+            onKeyPress={handleKeyPress}
+            allowClear
+          />
 
-              <button type="button" className="btn" onClick={() => handleDrawerOpen("AddNews")} >
-              <PlusOutlined /> Add
-              </button>
-            </div>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => handleDrawerOpen("AddPage")}
+          >
+            <PlusOutlined /> Add
+          </button>
+        </div>
 
-            <Table
-              columns={columns}
-              dataSource={data}
-              pagination={{
-                current: page,
-                pageSize: pageSize,
-                total: totalRecords,
-                showSizeChanger: true,
-                pageSizeOptions: ["10", "20", "50", "100"],
-                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                onChange: (newPage, newSize) => {
-                  setPage(newPage);
-                  setPageSize(newSize!);
-                },
-              }}
-              rowClassName={(_, index) => (index % 2 === 0 ? "bg-gray-50" : "bg-white")}
-              className="border rounded-md"
-            />
-          </div>
+        <Table
+          columns={columns}
+          dataSource={data}
+          className="border rounded-md "
+          // className="px-4"
+          pagination={{
+            current: page,
+            pageSize: pageSize,
+            total: totalRecords,
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50", "100"],
+            showTotal: (total, range) =>
+              `Showing ${range[0]}-${range[1]} of ${total} records`,
 
-          {/* Drawer Component */}
-          <Drawer placement="right" width={720} onClose={() => setOpen(false)} open={open}>
-            {drawerContent === "AddNews" && <AddStatic/>}
-            {drawerContent === "EditNews" && editTagData && <EditStatic />}
-          </Drawer>
-        </>
-      {/* ) : (
-        <Permissiondenied />
-      )} */}
+            onChange: (newPage, newSize) => {
+              setPage(newPage);
+              setPageSize(newSize);
+            },
+          }}
+          rowClassName={(_, index) =>
+            index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+          }
+          bordered={false}
+        />
+      </div>
+
+      {/* Drawer Component */}
+      <Drawer
+        placement="right"
+        width={720}
+        onClose={() => setOpen(false)}
+        open={open}
+      >
+        {drawerContent === "AddPage" && <AddStatic open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}
+        {drawerContent === "EditPage" && editPageData && <EditStatic editdata={editPageData} open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}
+      </Drawer>
     </div>
   );
 };
 
-export default Board;
+export default StaticPagesBoard;

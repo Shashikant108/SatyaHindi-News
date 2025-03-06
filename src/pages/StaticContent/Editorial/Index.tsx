@@ -8,7 +8,7 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import AddEditorial from "./AddEditorial";
+import AddEditorial from './AddEditorial';
 import EditEditorial from "./EditEditorial";
 import React from "react";
 
@@ -76,7 +76,7 @@ const Board = () => {
       title: "S. No",
       dataIndex: "serial",
       key: "serial",
-      width: "10%",
+      width: "8%",
       render: (_: any, __: Newsletter, index: number) => (page - 1) * pageSize + index + 1,
     },
     {
@@ -85,9 +85,22 @@ const Board = () => {
       key: "name",
       width: "60%",
       render: (text: string, record: Newsletter) => (
-        <div>
+        <div className="flex items-center gap-4">
+          <div>
+          <img
+            src={
+              // record.userImage ||
+              "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
+            }
+            alt="User Avatar"
+            className="w-9 h-9 rounded-md"
+            // crossOrigin="anonymous"
+          />
+          </div>
+          <div>
           <div className="font-medium">{text}</div>
           <div className="text-gray-500 text-sm">{record.title}</div>
+          </div>
         </div>
       ),
     },
@@ -135,7 +148,7 @@ const Board = () => {
     <div>
       {/* {canView ? ( */}
         <>
-          <h1 className="text-lg font-bold mb-4">Editorial Board</h1>
+          <h1 className="text-lg font-bold mb-4"> Editorial Board</h1>
 
           <div className="bg-gray-100 p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-6">
@@ -181,9 +194,9 @@ const Board = () => {
           </div>
 
           {/* Drawer Component */}
-          <Drawer placement="right" width={720} onClose={() => setOpen(false)} open={open}>
-            {drawerContent === "AddNews" && <AddEditorial />}
-            {drawerContent === "EditNews" && editTagData && <EditEditorial />}
+          <Drawer placement="right" width={780} onClose={() => setOpen(false)} open={open}>
+            {drawerContent === "AddNews" && <AddEditorial/>}
+            {drawerContent === "EditNews" && editTagData && <EditEditorial/>}
           </Drawer>
         </>
       {/* ) : (

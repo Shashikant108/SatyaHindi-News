@@ -195,27 +195,26 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
   };
 
   const handleUpload = async (info: any) => {
-    const { file } = info;
-    const formData = new FormData();
-    formData.append("imageFile", file);
+    // const { file } = info;
+    // const formData = new FormData();
+    // formData.append("imageFile", file);
 
     try {
       const token = localStorage.getItem("CMS_TOKEN");
-      if (!token) {
-        message.error("User not authenticated. Please log in.");
-        return;
-      }
+      const { file } = info;
+      const formData = new FormData();
+      formData.append("imageFile", file);
 
-      const response: any = await featuredFetch({
-        input: "media/upload",
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-            // source: 'web-admin',
+      const response = await featuredFetch<ApiResult<any>>({
+          input: `media/upload`, // API URL
+          init: {
+              method: "POST",
+              headers: {
+                  Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
+                  source: "web-admin",
+              },
+              body: formData,  // ✅ FormData pass kiya
           },
-          body: formData,
-        },
       });
       if (response.status === 1 && response.payload?.imageURL) {
         const uploadedImageUrl = response.payload.imageURL;

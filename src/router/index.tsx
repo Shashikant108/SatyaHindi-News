@@ -8,6 +8,7 @@ import Login from "../pages/auth/Login";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import ArticlesAndNews from "../pages/Editorial/Articles&News/Index";
 import AddNewPost from "../pages/Editorial/Articles&News/AddNewPost";
+import CorrectionLog from "../pages/Editorial/Articles&News/CorrectionLog";
 import NotFoundPages from "../pages/notFound/NotFoundPages";
 import ViewCategory from "../pages/Editorial/category/ViewCategory";
 import CategoryManageSeo from "../pages/SEO/CategoryManageSeo.tsx";
@@ -25,7 +26,7 @@ import Election from "../pages/Election/Election";
 import ResetPassword from "../pages/auth/ResetPassword";
 import Welcome from "../pages/Welcome/Welcome";
 import EditPost from "../pages/Editorial/Articles&News/EditPost";
-import ManageSeo from "../pages/Editorial/Articles&News/ManageSeo";
+import ManageSeo from "../pages/SEO/NewsArticleManageSeo.tsx";
 import UserAccess from "../pages/Logs/UserAccess";
 import NewAndArticles from "../pages/Logs/NewAndArticles";
 import Newsletter from "../pages/Newsletter/CreateNewsletter/Index";
@@ -64,8 +65,8 @@ const router = createBrowserRouter([
     {
         // Protected Routes
         element: (<ProtectedRoute>
-                    <MainLayout />
-                  </ProtectedRoute>),
+            <MainLayout />
+        </ProtectedRoute>),
         children: [
             {
                 path: "/",
@@ -97,7 +98,7 @@ const router = createBrowserRouter([
             },
             {
                 path: "editorial/articles-news",
-                element: <ArticlesAndNews/>,
+                element: <ArticlesAndNews />,
             },
             {
                 path: "editorial/articles-news/add-new-post",
@@ -108,7 +109,12 @@ const router = createBrowserRouter([
                 element: <EditPost />,
             },
             {
-                path: "editorial/articles-news/seo",
+                path: "editorial/articles-news/correction-log",
+                element: <CorrectionLog />,
+            },
+
+            {
+                path: "seo/articles-news-meta-tag",
                 element: <ManageSeo />,
             },
             {
@@ -117,10 +123,10 @@ const router = createBrowserRouter([
             },
             {
                 path: "seo/category-meta-tag",
-                element:<CategoryManageSeo/> ,
+                element: <CategoryManageSeo />,
             },
             {
-                path: "editorial/tags", 
+                path: "editorial/tags",
                 element: <Tags />,
             },
             {
@@ -137,11 +143,11 @@ const router = createBrowserRouter([
             },
             {
                 path: "webmaster/manage-stories",
-                element: <ManageStory/>
+                element: <ManageStory />
             },
             {
                 path: "webmaster/schedule-posts",
-                element: <ScheduledPost/>
+                element: <ScheduledPost />
             },
             {
                 path: "payouts/contributions",
@@ -165,7 +171,7 @@ const router = createBrowserRouter([
             },
             {
                 path: "monetization/member",
-                element: <Member/>
+                element: <Member />
             },
             {
                 path: "settings/logs/user-access",
@@ -181,11 +187,11 @@ const router = createBrowserRouter([
             },
             {
                 path: "newsletter/subscribers",
-                element: <Subscribers/>
+                element: <Subscribers />
             },
             {
                 path: "webinar/subscribers",
-                element: <Subscriber/>
+                element: <Subscriber />
             },
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**
             {

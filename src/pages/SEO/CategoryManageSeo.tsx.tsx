@@ -1,8 +1,8 @@
 
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Form, notification, Popconfirm, Spin, message } from "antd";
-import { SearchOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
+import { Table,  Input, Switch, Drawer, Form, notification, Popconfirm, Spin, message } from "antd";
+import { SearchOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { SiNginxproxymanager } from "react-icons/si";
 import featuredFetch from "../../utils/featured-fetch";
@@ -99,7 +99,8 @@ export default function CategoryManageSeo() {
           url: "",
           metaTitle: "",
           keywords: "",
-        });      }
+        });
+      }
     } catch (error: any) {
       // error
       //   ?.split(",")
@@ -359,39 +360,55 @@ export default function CategoryManageSeo() {
       ),
     },
 
+    // {
+    //   title: "Action",
+    //   key: "action",
+    //   width: 80,
+    //   render: (_, record) => {
+
+
+    //     const canEdit = checkPermission(1000030, "aEdit");
+
+
+    //     const menu = (
+
+
+    //       <Menu>
+
+    //         {canEdit && (
+    //           <>
+    //             <Menu.Item key="seo" icon={<SiNginxproxymanager />} onClick={() => handleSEO(record)}>
+    //               Manage SEO
+    //             </Menu.Item>
+    //           </>
+    //         )}
+
+
+    //       </Menu>
+    //     );
+
+    //     return (
+    //       <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
+    //         <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
+    //       </Dropdown>
+    //     );
+    //   },
+    // },
+
     {
       title: "Action",
       key: "action",
-      width: 80,
-      render: (_, record) => {
-
-
-        const canEdit = checkPermission(1000030, "aEdit");
-
-
-        const menu = (
-
-
-          <Menu>
-
-            {canEdit && (
-              <>
-                <Menu.Item key="seo" icon={<SiNginxproxymanager />} onClick={() => handleSEO(record)}>
-                  Manage SEO
-                </Menu.Item>
-              </>
-            )}
-
-
-          </Menu>
-        );
-
-        return (
-          <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
-            <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
-          </Dropdown>
-        );
-      },
+      width: "10%",
+      align: "center",
+      render: (_, record) => (
+        <div className="flex justify-center">
+          <SiNginxproxymanager
+            size={20}
+            className="text-gray-600 hover:text-red-500 cursor-pointer"
+            onClick={() => handleSEO(record)} // ✅ Click par drawer open hoga
+          />
+        </div>
+      ),
     },
   ];
 

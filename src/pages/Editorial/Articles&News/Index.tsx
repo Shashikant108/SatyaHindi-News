@@ -10,6 +10,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import { GiNewspaper } from "react-icons/gi";
+import { SiNginxproxymanager } from "react-icons/si";
 
 
 interface Article {
@@ -369,13 +370,13 @@ export default function ArticlesAndNews() {
                 </Link>
               </Menu.Item>
             )}
-            {/* <Menu.Item key="seo" icon={<SiNginxproxymanager />} >
-              <Link to={"/editorial/articles-news/seo"}>
+            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
+              <Link to={"/editorial/articles-news/correction-log"}>
 
-                Manage SEO
+                Correction Log
               </Link>
             </Menu.Item>
-             */}
+            
             {canDelete && (
               <Popconfirm
                 title="Are you sure you want to delete this category?"

@@ -47,10 +47,11 @@ export default function ArticlesAndNews() {
   const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+  const { checkPermission } = usePermissions();
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
 
-  const { checkPermission } = usePermissions();
+
 
   const [query, setQuery] = useState("");
   const handleSearch = () => {
@@ -133,7 +134,6 @@ export default function ArticlesAndNews() {
 
 
   const handleDelete = async (articleId: any) => {
-    // console.log("✅ Deleting category with ID:", articleId.ID);
 
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -175,7 +175,6 @@ export default function ArticlesAndNews() {
         },
       });
 
-      // console.log(response, "pareant")
 
       if (response && response.status === 1 && response.payload) {
         const fetchedParentData = response.payload.map((category: any) => ({
@@ -189,8 +188,8 @@ export default function ArticlesAndNews() {
       } else {
         console.error("Failed to fetch parentcategories.");
       }
-    } catch (error) {
-      console.error("Error fetching parentcategories:", error);
+    } catch (error:any) {
+      console.error( error);
     } finally {
       setLoading(false);
     }
@@ -224,8 +223,8 @@ export default function ArticlesAndNews() {
       } else {
         console.error("Failed to fetch parentcategories.");
       }
-    } catch (error) {
-      console.error("Error fetching parentcategories:", error);
+    } catch (error:any) {
+      console.error( error);
     } finally {
       setLoading(false);
     }
@@ -246,7 +245,6 @@ export default function ArticlesAndNews() {
         },
       });
 
-      console.log(response, "status")
 
       if (response && response.status === 1 && response.payload) {
         const fetchedStatusData = response.payload.map((status: any) => ({
@@ -254,7 +252,6 @@ export default function ArticlesAndNews() {
           label: status.label,
         }));
 
-        console.log(fetchedStatusData)
 
         setStatus(fetchedStatusData)
       } else {
@@ -310,7 +307,6 @@ export default function ArticlesAndNews() {
           <div>
             <div className="font-semibold text-gray-600">{record.titleLng}</div>
             <div className="text-gray-600">{record.title}</div>
-            {/* ✅ Sirf agar `details` me kuch value ho tab dikhayega */}
 
             {details && <div className="text-gray-900 mt-2">{details}</div>}
           </div>
@@ -365,18 +361,27 @@ export default function ArticlesAndNews() {
                 key="edit"
                 icon={<EditOutlined />}
               >
-                <Link to={"/editorial/articles-news/edit-post"}>
+                <Link to="/editorial/articles-news/edit-post"
+                  state={{ selectedStory: record }}
+
+
+
+                >
                   Edit
                 </Link>
               </Menu.Item>
             )}
             <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
-              <Link to={"/editorial/articles-news/correction-log"}>
-
+              <Link
+                to="/editorial/articles-news/correction-log"
+                state={{ selectedStory: record }}
+              >
                 Correction Log
               </Link>
             </Menu.Item>
-            
+
+
+
             {canDelete && (
               <Popconfirm
                 title="Are you sure you want to delete this category?"
@@ -404,146 +409,146 @@ export default function ArticlesAndNews() {
           </Dropdown>
         );
       },
-    },
-  ];
+    }
+  ]
 
 
-  return (  
-    <>
-      {checkPermission(1000029, "aView") ? (
-        <div className="bg-gray-100 ">
-          <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper/> News & Articles</h1>
+return (
+  <>
+    {checkPermission(1000029, "aView") ? (
+      <div className="bg-gray-100 ">
+        <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 
-          <div className="bg-white p-5 rounded-md shadow-md">
-            {/* Search and Add Button */}
-            <div className="flex justify-between items-center mb-4">
+        <div className="bg-white p-5 rounded-md shadow-md">
+          {/* Search and Add Button */}
+          <div className="flex justify-between items-center mb-4">
 
-              <Input
-                placeholder="Search here"
-                className="w-full lg:w-1/4 rounded-md"
-                prefix={<SearchOutlined />}
-                value={query}
-                onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                onPressEnter={handleSearch}
-                onClear={handleClear}
-                allowClear
-              />
-
-              {checkPermission(1000029, "aAdd") && (
-
-                <Link to={"/editorial/articles-news/add-new-post"}>
-                  <button className="btn ">
-                    <PlusOutlined /> Add
-                  </button>
-                </Link>
-              )}
-
-            </div>
-
-            {/* Filters */}
-            <div className="flex justify-between items-center mb-4">
-              <Space>
-
-                <Select
-                  placeholder="All Categories" 
-                  allowClear
-                  className="w-48"
-                  onChange={(newCategory) => {
-                    setCategory(newCategory || null, { shallow: true });
-                  }}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input: string, option: any) =>
-                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                  }
-                >
-                  {categories.map((category) => (
-                    <Select.Option key={category.ID} value={category.ID}>
-                      {category.name}
-                      {/* {category.nameLng} */}
-                    </Select.Option>
-                  ))}
-                </Select>
-
-                <Select
-                  placeholder="Choose Author"
-                  allowClear
-                  className="w-48"
-                  onChange={(newAuthor) => {
-                    setAuthor(newAuthor || null, { shallow: true });
-                  }}
-
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input: string, option: any) =>
-                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                  }
-                >
-                  {writers.map((writer) => (
-                    <Select.Option key={writer.ID} value={writer.ID}>
-                      {writer.name}
-                      {/* {writer.nameLng} */}
-                    </Select.Option>
-                  ))}
-                </Select>
-                <Select
-                  placeholder="All Status"
-                  className="w-48"
-                  allowClear
-                  onChange={(newStatus) => {
-                    setStatusList(newStatus || null, { shallow: true });
-                  }}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input: string, option: any) =>
-                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                  }
-                >
-                  {status.map((status) => (
-                    <Select.Option key={status.value} value={status.value}>
-                      {status.label}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Space>
-              <Space>
-                <DatePicker.RangePicker className="hover:border-red-600" />
-              </Space>
-            </div>
-
-            <Table
-              className="border rounded-md"
-              columns={columns}
-              dataSource={data}
-              loading={{
-                spinning: loading,
-                indicator: <Spin indicator={redLoaderIcon} />,
-              }}
-              rowKey="ID"
-              pagination={{
-                current: page,
-                pageSize: pageSize,
-                total: totalRecords,
-                showSizeChanger: true,
-                pageSizeOptions: ["10", "20", "50", "100"],
-                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-
-                onChange: (newPage, newSize) => {
-                  setData([]);
-                  setPage(newPage);
-                  setPageSize(newSize);
-                },
-              }}
-              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-              bordered={false}
+            <Input
+              placeholder="Search here"
+              className="w-full lg:w-1/4 rounded-md"
+              prefix={<SearchOutlined />}
+              value={query}
+              onChange={(e) => setQuery(e.target.value.toLowerCase())}
+              onPressEnter={handleSearch}
+              onClear={handleClear}
+              allowClear
             />
+
+            {checkPermission(1000029, "aAdd") && (
+
+              <Link to={"/editorial/articles-news/add-new-post"}>
+                <button className="btn ">
+                  <PlusOutlined /> Add
+                </button>
+              </Link>
+            )}
+
           </div>
+
+          {/* Filters */}
+          <div className="flex justify-between items-center mb-4">
+            <Space>
+
+              <Select
+                placeholder="All Categories"
+                allowClear
+                className="w-48"
+                onChange={(newCategory) => {
+                  setCategory(newCategory || null, { shallow: true });
+                }}
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input: string, option: any) =>
+                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                }
+              >
+                {categories.map((category) => (
+                  <Select.Option key={category.ID} value={category.ID}>
+                    {category.name}
+                    {/* {category.nameLng} */}
+                  </Select.Option>
+                ))}
+              </Select>
+
+              <Select
+                placeholder="Choose Author"
+                allowClear
+                className="w-48"
+                onChange={(newAuthor) => {
+                  setAuthor(newAuthor || null, { shallow: true });
+                }}
+
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input: string, option: any) =>
+                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                }
+              >
+                {writers.map((writer) => (
+                  <Select.Option key={writer.ID} value={writer.ID}>
+                    {writer.name}
+                    {/* {writer.nameLng} */}
+                  </Select.Option>
+                ))}
+              </Select>
+              <Select
+                placeholder="All Status"
+                className="w-48"
+                allowClear
+                onChange={(newStatus) => {
+                  setStatusList(newStatus || null, { shallow: true });
+                }}
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input: string, option: any) =>
+                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                }
+              >
+                {status.map((status) => (
+                  <Select.Option key={status.value} value={status.value}>
+                    {status.label}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Space>
+            <Space>
+              <DatePicker.RangePicker className="hover:border-red-600" />
+            </Space>
+          </div>
+
+          <Table
+            className="border rounded-md"
+            columns={columns}
+            dataSource={data}
+            loading={{
+              spinning: loading,
+              indicator: <Spin indicator={redLoaderIcon} />,
+            }}
+            rowKey="ID"
+            pagination={{
+              current: page,
+              pageSize: pageSize,
+              total: totalRecords,
+              showSizeChanger: true,
+              pageSizeOptions: ["10", "20", "50", "100"],
+              showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+              onChange: (newPage, newSize) => {
+                setData([]);
+                setPage(newPage);
+                setPageSize(newSize);
+              },
+            }}
+            rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+            bordered={false}
+          />
         </div>
-      ) : (
-        <div className="h-full flex justify-center items-center">
-          <Permissiondenied />
-        </div>
-      )}
-    </>
-  );
+      </div>
+    ) : (
+      <div className="h-full flex justify-center items-center">
+        <Permissiondenied />
+      </div>
+    )}
+  </>
+);
 }

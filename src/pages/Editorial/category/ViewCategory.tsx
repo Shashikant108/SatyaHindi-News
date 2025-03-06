@@ -150,7 +150,6 @@ export default function ViewCategory() {
           parentName: category.name,
         }));
 
-        console.log(fetchedParentData, 'lkjhg')
         setParentCategories(fetchedParentData)
       } else {
         console.error("Failed to fetch parentcategories.");

@@ -298,7 +298,7 @@ export default function AddNewPost() {
             // Validate form fields
             const values = await form.validateFields();
 
-            console.log(values, "ijhugyfvhbnjm")
+            console.log("values form ka", values)
             // Get authentication token from local storage
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
@@ -307,9 +307,11 @@ export default function AddNewPost() {
                 );
                 return;
             }
-            let editorIds = values.writers 
-            ? values.writers.map((writer:any) => Number(writer.value)) 
-            : [];
+
+
+            let editorIds = values.writers
+                ? values.writers.map((writer: any) => Number(writer.value))
+                : [];
             let contributionAmounts = Object.keys(values)
                 .filter(key => key.startsWith("contributionAmount-"))
                 .map(key => Number(values[key]));
@@ -319,8 +321,136 @@ export default function AddNewPost() {
                 .filter(key => key.startsWith("reporter-"))
                 .map(key => Number(values[key]));
 
+
+
+            let newsBody = [];
+
+            if (values.paragraph) {
+                newsBody.push({
+                    key: "paragraph",
+                    val: values.paragraph,
+                    html: values.paragraph
+                });
+            }
+
+            // if (values.leadImage) {
+            //     newsBody.push({
+            //         key: "image",
+            //         val: values.leadImage,
+            //         html: values.leadImage,
+            //         caption: values.photoCaption || ""
+            //     });
+            // }
+
+            if (values.video) {
+                let videoHtml = values.video
+                    ? `
+                    <iframe width='200' height='113' src="${values.video}" frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen title='Trump Gaza Plan। Israel Hamas Ceasefire। Latest Hindi News । Satya Hindi Bulletin'></iframe>`
+                    : null;
+
+                newsBody.push({
+                    key: "video",
+                    val: values.video,
+                    html: videoHtml
+                });
+            }
+            if (values.audio) {
+                let audioHtml = values.audio
+                    ? `<iframe width='100%' height='400' scrolling='no' frameborder='no' src='${values.audio}'></iframe>`
+                    : null;
+
+                newsBody.push({
+                    key: "audio",
+                    val: values.audio,
+                    html: audioHtml
+                });
+            }
+
+            if (values.facebook) {
+                let facebookHtml = values.facebook
+                    ? `<div class='fb-post' data-href='${values.facebook}'></div>`
+                    : null;
+
+                newsBody.push({
+                    key: "facebook",
+                    val: values.facebook,
+                    html: facebookHtml
+                });
+            }
+            if (values.twitter) {
+                let twitterHtml = values.twitter
+                    ? `<p class='fb-post' data-href='${values.twitter}'></p>`
+                    : null;
+
+                newsBody.push({
+                    key: "twitter",
+                    val: values.twitter,
+                    html: twitterHtml
+                });
+            }
+            
+            if (values.instagram) {
+                let instagramHtml = values.instagram
+                    ? `<a href='${values.instagram}'>Instagram</a>`
+                    : null;
+
+                newsBody.push({
+                    key: "instagram",
+                    val: values.instagram,
+                    html: instagramHtml
+
+                });
+            }
+            if (values.blockquote) {
+
+                newsBody.push({
+                    key: "blockquote",
+                    val: values.blockquote,
+                    html: values.blockquote,
+                    // image:
+                    // source:{
+                    //     title:
+                    //     subTitle:
+                    // }
+
+                });
+            }
+            if (values.highlight) {
+                newsBody.push({
+                    key: "highlight",
+                    val: values.highlight,
+                    html: values.highlight,
+
+
+                });
+            }
+            if (values.latestNews) {
+                newsBody.push({
+                    key: "latest-news",
+                    val: values.latestNews,
+                    html: values.latestNews,
+
+
+                });
+            }
+            if (values.categoryNews) {
+                newsBody.push({
+                    key: "category-news",
+                    val: values.categoryNews,
+                    html: values.categoryNews,
+
+                });
+            }
+            if (values.mostReadNews) {
+                newsBody.push({
+                    key: "most-read-news",
+                    val: values.mostReadNews,
+                    html: values.mostReadNews,
+                });
+            }
+
             // Prepare the request data based on the form values
-            let requestData = {
+            let requestData: any = {
                 titleLng: values.titleHindi,
                 shortTitle: values.shortTitle,
                 title: values.titleEnglish,
@@ -334,20 +464,9 @@ export default function AddNewPost() {
                 media: {
                     heroMedia: {
                         heroMediaSrc: values.leadImage,
-                        // heroMediaHTML: ,
-
+                        heroMediaCaption: values.photoCaption
                     },
                 },
-                // values.writers
-                // values.storyType
-                // values.primaryCategory
-                // values.secondaryCategory
-                // values.translator
-                // values.translatorAmount
-
-
-
-
                 people: {
                     editorIds: editorIds,
                     reporterIds: reporterIds,
@@ -359,12 +478,13 @@ export default function AddNewPost() {
 
                     otherAmount: values.translatorAmount
                 },
-
             }
 
+            if (newsBody.length > 0) {
+                requestData.newsBody = newsBody; // ✅ Only add if it's not empty
+            }
             console.log("📤Articles Sending Data:", requestData);
 
-            // Make the API request to add the election
             const response = await featuredFetch<ApiResult<any>>({
                 input: "article/new",
                 init: {
@@ -377,19 +497,15 @@ export default function AddNewPost() {
                     body: JSON.stringify(requestData),
                 },
             });
-
-            // Handle API response
             if (response?.status === 1) {
                 message.success(response.message);
-
                 form.resetFields();
 
             } else {
                 message.error(response?.message);
             }
         } catch (error: any) {
-            message.error(error
-            );
+            message.error(error);
         }
     };
 
@@ -586,8 +702,8 @@ export default function AddNewPost() {
                 }));
                 setWriters(writerOptions);
             }
-        } catch (error) {
-            message.error("Failed to fetch writers");
+        } catch (error:any) {
+            message.error(error);
         }
         setLoading(false);
     };
@@ -664,7 +780,6 @@ export default function AddNewPost() {
             ),
         },
 
-
         {
             title: "Title",
             dataIndex: "title",
@@ -707,6 +822,10 @@ export default function AddNewPost() {
                 layout="vertical"
             >
                 <div className="flex justify-between gap-4">
+
+
+
+
                     <div className="w-3/4">
                         {/* Title in Hindi */}
                         <Form.Item
@@ -921,8 +1040,8 @@ export default function AddNewPost() {
                                                             value={videoUrl}
                                                             onChange={(e) => setVideoUrl(e.target.value)}
                                                             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-
                                                         />
+
                                                     </Form.Item>
 
                                                     {videoUrl && (
@@ -1159,7 +1278,6 @@ export default function AddNewPost() {
                                                 </>
                                             )}
                                         </div>
-
                                     </div>
 
 
@@ -1194,8 +1312,6 @@ export default function AddNewPost() {
                                                         <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                                             {item.label}
                                                         </div>
-
-
 
 
                                                         {/* ✅ Independent Vertical Submenu */}
@@ -1403,7 +1519,7 @@ export default function AddNewPost() {
                                 ) : (
                                     <>
                                         <PlusOutlined />
-                                        Add Lead Image
+                                        Add Lead
                                     </>
                                 )}
                             </label>
@@ -1411,7 +1527,8 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Drawer Component */}
-                        <Drawer title="Upload Image" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+                        <Drawer placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+
                             <input
                                 type="file"
                                 id="category-image"
@@ -1421,7 +1538,7 @@ export default function AddNewPost() {
                                 className="relative"
                             />
 
-                            {preview ? (
+                            {preview && (
                                 <div >
                                     <img
 
@@ -1434,18 +1551,16 @@ export default function AddNewPost() {
                                         <IoIosClose size={25} />
                                     </button>
                                 </div>
-                            ) : (
-                                <label
-                                    htmlFor="category-image"
-                                    className="cursor-pointer w-1/2 flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700 border "
-                                >
-                                    <PlusOutlined />
-                                    <span>Add Image</span>
-                                </label>
                             )}
 
 
-
+                            <label
+                                htmlFor="category-image"
+                                className="bg-blue-100 text-blue-700 border-blue-300 border flex gap-2 w-fit rounded-md px-3 py-2 cursor-pointer  "
+                            >
+                                <PlusOutlined />
+                                <span>Upload file </span>
+                            </label>
 
 
                         </Drawer>

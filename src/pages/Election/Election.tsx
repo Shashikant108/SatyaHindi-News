@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, notification, Select, message, Form } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, Select, message, Form } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../utils/featured-fetch";
@@ -181,24 +181,14 @@ export default function Election() {
       });
 
       if (response && response.status === 1) {
-        // Successfully deleted, update the table data
         setData((prevData) => prevData.filter((item) => item.ID !== electionId));
-        notification.success({
-          message: "Election deleted successfully.",
-          placement: "top",
-        });
+        message.success(response?.message || "Election deleted successfully.");
       } else {
-        notification.error({
-          message: "Failed to delete election.",
-          placement: "top",
-        });
+        message.error(response?.message);
+
       }
-    } catch (error) {
-      console.error("❌ Error deleting election:", error);
-      notification.error({
-        message: "An error occurred while deleting the election.",
-        placement: "top",
-      });
+    } catch (error: any) {
+      message.error(error);
       fetchElections();
 
     }
@@ -261,7 +251,7 @@ export default function Election() {
       console.error("Error updating status:", error);
     }
   };
- 
+
   const columns: ColumnsType<Election> = [
     {
       title: "S. No",

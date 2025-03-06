@@ -4,7 +4,7 @@ import { LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown, IoIosClose, IoMdEye } from 'react-icons/io';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitter, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
@@ -18,6 +18,8 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
+import { Link } from 'react-router-dom';
+import { debounce } from 'lodash';
 
 
 
@@ -110,6 +112,10 @@ export default function EditPost() {
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+  const [writers, setWriters] = useState([]); // API fetched options
+  const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
+  const [searchText, setSearchText] = useState(""); // Track input text
+
   const handleRowSelection = (id: string) => {
     setSelectedRowIds((prev) =>
       prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
@@ -318,6 +324,42 @@ export default function EditPost() {
 
 
 
+  const fetchWriters = async (searchText: any) => {
+    if (searchText.length < 3) {
+      setWriters([]); // Hide dropdown if input is less than 3 letters
+      return;
+    }
+
+    setLoading(true);
+    const query = createQueryString({ q: searchText });
+
+    try {
+      const response = await featuredFetch({
+        input: `writer/list/basic?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        const writerOptions = response.payload.map((writer: any) => ({
+          label: `${writer.firstName} ${writer.lastName}`, // Full name display
+          value: writer.ID.toString(), // Ensure value is always a string
+        }));
+        setWriters(writerOptions);
+      }
+    } catch (error) {
+      message.error("Failed to fetch writers");
+    }
+    setLoading(false);
+  };
+  // Debounce function to optimize API calls
+  const debouncedFetchWriters = useCallback(debounce(fetchWriters, 500), []);
 
 
   const fetchArticles = async () => {
@@ -579,7 +621,16 @@ export default function EditPost() {
   return (
 
     <div className=" p-4 bg-white  rounded-md ">
-      <div className="mb-10 font-semibold text-gray-600">Edit Post</div>
+      <div className='mb-10 font-semibold text-gray-600 flex gap-10'>
+
+
+        <div className="mb-10 font-semibold text-red-600">Edit Post</div>
+        <div className="">
+          <Link to={"/editorial/articles-news/correction-log"}>
+            Correction Log
+          </Link>
+        </div>
+      </div>
 
       <Form
         form={form}
@@ -627,8 +678,32 @@ export default function EditPost() {
 
             {/* Writers */}
             <Form.Item label="Writers" name="writers">
-              <Input placeholder="Comma separated" />
+              <Select
+                mode="multiple"
+                showSearch
+                placeholder="Type at least 3 letters..."
+                value={selectedWriters?.map((id) => {
+                  const writer: any = writers.find((w: any) => w.value === id);
+                  return writer ? { label: writer.label, value: writer.value } : { label: id, value: id };
+                })}
+                labelInValue
+                onChange={(value: any) => {
+                  setSelectedWriters(value.map((item: any) => item.value)); // ✅ Always store ID properly
+                  setSearchText(""); // Clear input text after selection
+                  setWriters([]); // Close dropdown after selecting
+                }}
+                onSearch={(value) => {
+                  setSearchText(value);
+                  debouncedFetchWriters(value);
+                }}
+                options={writers}
+                filterOption={false}
+                loading={loading}
+                style={{ width: "100%" }}
+                notFoundContent={searchText.length < 3 ? null : undefined}
+              />
             </Form.Item>
+
 
             {/* Lead Video URL */}
             {/* <Form.Item label="Lead Video URL" name="videoUrl">

@@ -4,7 +4,7 @@ import { LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown, IoIosClose } from 'react-icons/io';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitter, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
@@ -18,6 +18,7 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
+import { debounce } from 'lodash';
 
 
 
@@ -76,7 +77,7 @@ export default function AddNewPost() {
     };
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    console.log("image", imageUrl)
+    // console.log("image", imageUrl)
     const [videoUrl, setVideoUrl] = useState("");
 
 
@@ -87,6 +88,8 @@ export default function AddNewPost() {
     const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
     const [tranlator, setTranlator] = useState<{ tranlatorID: number; tranlatorName: string; tranlatorNameHindi: string; }[]>([]);
     const [secondaryCategory, setSecondaryCategory] = useState([]);
+    const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
+
 
     const [reporters, setReporters] = useState([{ id: Date.now(), reporter: "", contributionAmount: "" }]);
     const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
@@ -95,6 +98,7 @@ export default function AddNewPost() {
     const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
 
     const [open, setOpen] = useState(false);
+
     const [facebookUrl, setFacebookUrl] = useState("");
     const [twitterUrl, setTwitterUrl] = useState("");
     const [instagramUrl, setInstagramUrl] = useState("");
@@ -110,6 +114,12 @@ export default function AddNewPost() {
     const [loading, setLoading] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
     const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+
+    const [writers, setWriters] = useState([]); // API fetched options
+    const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
+    const [searchText, setSearchText] = useState(""); // Track input text
+
+
     const handleRowSelection = (id: string) => {
         setSelectedRowIds((prev) =>
             prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
@@ -126,8 +136,10 @@ export default function AddNewPost() {
     };
 
 
-
-
+    const handleSecondaryCategoryChange = (checkedValues: any) => {
+        setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
+        form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
+    };
 
 
     // Function to detect if the URL is a SoundCloud link
@@ -175,14 +187,35 @@ export default function AddNewPost() {
         }
     };
 
+    const handleMenuClick = async ({ key }: { key: string }) => {
+        if (key === "exit") {
+            console.log("Exiting without saving...");
+            return; // No validation or API call
+        }
+
+        try {
+            // Validate form fields
+            await form.validateFields();
+
+            // Call handleSave API
+            await handleSave();
+
+            if (key === "save_exit") {
+                console.log("Saving & Exiting...");
+                // Add navigation logic if needed
+            }
+        } catch (error) {
+            console.log("Validation failed:", error);
+        }
+    };
+
     const addHandler = (
-        <Menu>
+        <Menu onClick={handleMenuClick}>
             <Menu.Item key="save">Save</Menu.Item>
             <Menu.Item key="save_exit">Save & Exit</Menu.Item>
             <Menu.Item key="exit">Exit</Menu.Item>
         </Menu>
     );
-
 
     const isYouTube = (url: string) =>
         url.includes("youtube.com") || url.includes("youtu.be");
@@ -210,7 +243,9 @@ export default function AddNewPost() {
         const selectedFile = e.target.files?.[0] || null;
 
         if (selectedFile) {
-            setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+
+            const url = URL.createObjectURL(selectedFile);
+            setPreview(url);
 
             try {
                 await uploadImage(selectedFile);
@@ -224,6 +259,7 @@ export default function AddNewPost() {
     const handleRemove = () => {
         setPreview(null);
         setImageUrl(null)
+        form.setFieldValue("leadImage", null);
     };
     const uploadImage = async (file: File) => {
         try {
@@ -245,6 +281,8 @@ export default function AddNewPost() {
 
             if (response && response.status === 1) {
                 setImageUrl(response.payload.imageURL);
+                form.setFieldValue("leadImage", response.payload.imageURL)
+
             } else {
                 message.error(response?.message || "File upload failed.");
             }
@@ -254,67 +292,106 @@ export default function AddNewPost() {
     };
 
 
-    // const handleSave = async () => {
-    //     try {
+    const handleSave = async () => {
+        try {
 
-    //         // Validate form fields
-    //         const values = await form.validateFields();
-    //         // Get authentication token from local storage
-    //         const token = localStorage.getItem("CMS_TOKEN");
-    //         if (!token) {
-    //             message.error(
-    //                 "Authentication failed. Please log in again.",
-    //             );
-    //             return;
-    //         }
+            // Validate form fields
+            const values = await form.validateFields();
 
-    //         // Prepare the request data based on the form values
-    //         let requestData = {
-    //             titleLng: values.titleHindi,
-    //             shortTitle: values.shortTitle,
-    //             title: values.titleEnglish,
-    //             description: values.description,
-    //             synopsis: values.synopsis,
-    //             // values.writers
-    //             // values.storyType
-    //             // values.primaryCategory
-    //             // values.secondaryCategory
-    //             // values.translator
-    //             // values.translatorAmount
-    //         };
+            console.log(values, "ijhugyfvhbnjm")
+            // Get authentication token from local storage
+            const token = localStorage.getItem("CMS_TOKEN");
+            if (!token) {
+                message.error(
+                    "Authentication failed. Please log in again.",
+                );
+                return;
+            }
+            let editorIds = values.writers 
+            ? values.writers.map((writer:any) => Number(writer.value)) 
+            : [];
+            let contributionAmounts = Object.keys(values)
+                .filter(key => key.startsWith("contributionAmount-"))
+                .map(key => Number(values[key]));
 
-    //         console.log("📤Articles Sending Data:", requestData);
+            // Convert reporter IDs to an array
+            let reporterIds = Object.keys(values)
+                .filter(key => key.startsWith("reporter-"))
+                .map(key => Number(values[key]));
 
-    //         // Make the API request to add the election
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: "article/new",
-    //             init: {
-    //                 method: "POST",
-    //                 headers: {
-    //                     "Content-Type": "application/json",
-    //                     Authorization: `Bearer ${token}`,
-    //                     source: "web-admin",
-    //                 },
-    //                 body: JSON.stringify(requestData),
-    //             },
-    //         });
+            // Prepare the request data based on the form values
+            let requestData = {
+                titleLng: values.titleHindi,
+                shortTitle: values.shortTitle,
+                title: values.titleEnglish,
+                description: values.description,
+                synopsis: values.synopsis,
+                miscellaneous: {
+                    pCategoryId: values.primaryCategory, // Set Primary Category
+                    sCategoryIds: selectedSecondaryCategories || [], // Set Secondary Categories (Array)
+                    storyType: values.storyType
+                },
+                media: {
+                    heroMedia: {
+                        heroMediaSrc: values.leadImage,
+                        // heroMediaHTML: ,
 
-    //         // Handle API response
-    //         if (response?.status === 1) {
-    //             message.success(response.message);
+                    },
+                },
+                // values.writers
+                // values.storyType
+                // values.primaryCategory
+                // values.secondaryCategory
+                // values.translator
+                // values.translatorAmount
 
-    //             // setIsDrawerOpen(false)
-    //             form.resetFields();
-    //             // fetchElections()
 
-    //         } else {
-    //             message.error(response?.message);
-    //         }
-    //     } catch (error: any) {
-    //         message.error(error
-    //         );
-    //     }
-    // };
+
+
+                people: {
+                    editorIds: editorIds,
+                    reporterIds: reporterIds,
+
+                    translatorId: values.translator
+                },
+                financials: {
+                    ramounts: contributionAmounts,
+
+                    otherAmount: values.translatorAmount
+                },
+
+            }
+
+            console.log("📤Articles Sending Data:", requestData);
+
+            // Make the API request to add the election
+            const response = await featuredFetch<ApiResult<any>>({
+                input: "article/new",
+                init: {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                    body: JSON.stringify(requestData),
+                },
+            });
+
+            // Handle API response
+            if (response?.status === 1) {
+                message.success(response.message);
+
+                form.resetFields();
+
+            } else {
+                message.error(response?.message);
+            }
+        } catch (error: any) {
+            message.error(error
+            );
+        }
+    };
 
 
 
@@ -403,6 +480,8 @@ export default function AddNewPost() {
                     value: category.ID,
                 }));
 
+                console.log(secondaryData, "jhgyfxcghbjkhn d")
+
                 setPrimaryCategory(categoryData)
                 setSecondaryCategory(secondaryData)
             }
@@ -462,18 +541,60 @@ export default function AddNewPost() {
 
             if (response && response.status === 1 && response.payload) {
                 const StoryTypeData = response.payload.data.map((storyType: any) => ({
-                    storyTypeID: storyType.ID,
+                    storyTypeID: parseInt(JSON.parse(storyType.description).code, 10),
                     storyTypeName: storyType.name,
                     storyTypeNameHindi: storyType.nameLng
                 }));
 
-
+                console.log(StoryTypeData)
                 setStoryType(StoryTypeData)
             }
         } catch (error: any) {
             message.error(error);
         }
     };
+
+
+
+    // Function to fetch writers
+    const fetchWriters = async (searchText: any) => {
+        if (searchText.length < 3) {
+            setWriters([]); // Hide dropdown if input is less than 3 letters
+            return;
+        }
+
+        setLoading(true);
+        const query = createQueryString({ q: searchText });
+
+        try {
+            const response = await featuredFetch({
+                input: `writer/list/basic?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response && response.status === 1) {
+                const writerOptions = response.payload.map((writer: any) => ({
+                    label: `${writer.firstName} ${writer.lastName}`, // Full name display
+                    value: writer.ID.toString(), // Ensure value is always a string
+                }));
+                setWriters(writerOptions);
+            }
+        } catch (error) {
+            message.error("Failed to fetch writers");
+        }
+        setLoading(false);
+    };
+    // Debounce function to optimize API calls
+    const debouncedFetchWriters = useCallback(debounce(fetchWriters, 500), []);
+
+
     const fetchReporterAndTranslator = async () => {
         try {
             const response = await featuredFetch<ApiResult<any>>({
@@ -616,7 +737,8 @@ export default function AddNewPost() {
                         >
                             <Input placeholder="Enter title in English..." />
                         </Form.Item>
-                        <Form.Item label="Description" name="description">
+                        <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}
+                        >
                             <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter description" />
                         </Form.Item>
 
@@ -626,9 +748,34 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Writers */}
+
                         <Form.Item label="Writers" name="writers">
-                            <Input placeholder="Comma separated" />
+                            <Select
+                                mode="multiple"
+                                showSearch
+                                placeholder="Type at least 3 letters..."
+                                value={selectedWriters?.map((id) => {
+                                    const writer: any = writers.find((w: any) => w.value === id);
+                                    return writer ? { label: writer.label, value: writer.value } : { label: id, value: id };
+                                })}
+                                labelInValue
+                                onChange={(value: any) => {
+                                    setSelectedWriters(value.map((item: any) => item.value)); // ✅ Always store ID properly
+                                    setSearchText(""); // Clear input text after selection
+                                    setWriters([]); // Close dropdown after selecting
+                                }}
+                                onSearch={(value) => {
+                                    setSearchText(value);
+                                    debouncedFetchWriters(value);
+                                }}
+                                options={writers}
+                                filterOption={false}
+                                loading={loading}
+                                style={{ width: "100%" }}
+                                notFoundContent={searchText.length < 3 ? null : undefined}
+                            />
                         </Form.Item>
+
 
                         {/* Lead Video URL */}
                         {/* <Form.Item label="Lead Video URL" name="videoUrl">
@@ -1095,9 +1242,6 @@ export default function AddNewPost() {
                             ))}
                         </div >
 
-
-
-
                     </div>
 
                     <div className="w-1/5">
@@ -1105,15 +1249,15 @@ export default function AddNewPost() {
 
                         <Form.Item shouldUpdate={false}>
                             <Dropdown overlay={addHandler} trigger={["click"]}>
-                                <button className="btn" onClick={(e) => e.stopPropagation()}>
+                                <button type="button" className="btn" onClick={(e) => e.stopPropagation()}>
                                     Save <IoIosArrowDown />
                                 </button>
                             </Dropdown>
                         </Form.Item>
-
                         {/* Story Type */}
-                        <Form.Item label="Story Type" name="storyType">
-
+                        <Form.Item label="Story Type" name="storyType"
+                            rules={[{ required: true, message: 'Please select story type' }]}
+                        >
                             <Select placeholder="Choose..."
                                 allowClear
                                 showSearch
@@ -1157,7 +1301,8 @@ export default function AddNewPost() {
                         >
                             {/* Scrollable container */}
                             <div className="max-h-[100px] overflow-y-auto p-2 rounded space-y-1">
-                                <Checkbox.Group className='flex-col' options={secondaryCategory} />
+                                <Checkbox.Group className='flex-col' options={secondaryCategory} onChange={handleSecondaryCategoryChange} // ✅ Handle selection change
+                                />
                             </div>
                         </Form.Item>
 
@@ -1240,7 +1385,11 @@ export default function AddNewPost() {
                                 }} />
                         </Form.Item>
 
-                        <Form.Item className="h-32 border-dashed border flex items-center justify-center">
+                        <Form.Item
+                            name="leadImage"
+                            className="h-32 border-dashed border flex items-center justify-center"
+                        // rules={[{ required: true, message: 'Select lead image' }]}
+                        >
                             <label
                                 className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
                                 onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
@@ -1255,7 +1404,6 @@ export default function AddNewPost() {
                                     <>
                                         <PlusOutlined />
                                         Add Lead Image
-                                        <span className="-mt-3">(optional)</span>
                                     </>
                                 )}
                             </label>

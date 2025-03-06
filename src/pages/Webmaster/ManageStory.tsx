@@ -70,8 +70,7 @@ export default function ManageStory() {
       const query = createQueryString({
         page,
         recPerPage: pageSize,
-        q: search,
-        orderBy: "asc",
+        searchKey: search,
       });
 
       setLoading(true);

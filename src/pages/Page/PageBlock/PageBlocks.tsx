@@ -1,6 +1,9 @@
 import React, { useState } from "react";
-import { Input, Select, Button, Row, Col,  Space, Dropdown, Menu, Form, Radio } from "antd";
+import { Input, Select, Button, Row, Col,  Space, Dropdown, Menu, Form, Radio, notification } from "antd";
 import { PlusOutlined, DeleteOutlined,  DownOutlined, MinusOutlined } from "@ant-design/icons";
+
+import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import featuredFetch from "../../../utils/featured-fetch";
 
 interface BlockRow {
   isExpanded: any;
@@ -35,17 +38,62 @@ const PageBlocks: React.FC = () => {
     </Menu>
   );
 
-
-
   const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
 
-const handleFormChange = (rowId: string, changedValues: any, allValues: any) => {
-  setFormStates((prev) => ({
+
+  const handleMapPageBlock = async (values: PageBlockData) => {
+    // setSubmitLoading(true);
+  
+    const payload = {
+      pageId: values.pageId,
+      blocks: values.blocks.map(block => ({
+        blockId: block.blockId,
+        templateId: block.templateId,
+        contentCount: block.contentCount,
+        displayLogic: block.displayLogic,
+        isPaged: block.isPaged,
+        redirect_url: block.redirect_url,
+        title: block.title,
+        linkText: block.linkText,
+        targetWindow: block.targetWindow,
+        desktopWidth: block.desktopWidth,
+        mobileWidth: block.mobileWidth,
+        appWidth: block.appWidth,
+      })),
+    };
+  
+    try {
+      const res = await featuredFetch<ApiResult>({
+        input: editInfo?.ID 
+          ? `/block/page-block-update/${editInfo.ID}` 
+          : '/block/page-block',
+        init: {
+          method: editInfo?.ID ? 'PUT' : 'POST',
+          body: JSON.stringify(payload),
+          headers: { 'Content-Type': 'application/json' },
+        },
+      });
+  
+      if (res && res.status) {
+        notification.success({ message: res?.message });
+      }
+    } catch (error) {
+      notification.error({ message: error instanceof Error ? error.message : (error as string) });
+   
+  };
+  
+
+
+
+
+
+   const handleFormChange = (rowId: string, changedValues: any, allValues: any) => {
+    console.log("allValues",allValues)
+   setFormStates((prev) => ({
     ...prev,
-    [rowId]: allValues, // Update only the specific row's form state
+    [rowId]: allValues, 
   }));
 };
-
 
   const [rows, setRows] = useState<BlockRow[]>([
     {
@@ -56,8 +104,6 @@ const handleFormChange = (rowId: string, changedValues: any, allValues: any) => 
       isExpanded: true,
     },
   ]);
-
-
   const toggleRow = (rowId: string) => {
     setRows(rows.map(row =>
       row.id === rowId
@@ -235,74 +281,96 @@ const handleFormChange = (rowId: string, changedValues: any, allValues: any) => 
                 </Row>
               </div>
 
-              {row.isExpanded && (
 
 
+                 {row.isExpanded && (
+           <Row gutter={16}>
+          {row.layout.map((col, colIndex) => {
+            const span = col * 2;
+            const fields = [
+              { label: "Block", name: "blockId", type: "select", options: [{ value: 100, label: "No Block Required" }] },
+              { label: "Template", name: "templateId", type: "select", options: [] },
+              { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
+              { label: "Title", name: "title", type: "input", placeholder: "Enter title (optional)" },
+              { label: "Link Text", name: "linkText", type: "input", placeholder: "Enter link text (optional)" },
+              { label: "Redirect URL", name: "redirect_url", type: "input", placeholder: "Enter redirect URL (optional)" },
+              { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "self", label: "Self" }, { value: "new", label: "New" }] },
+              { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }] },
+              { label: "Mobile Width", name: "mobileWidth", type: "input", placeholder: "Full", disabled: true },
+              { label: "App Width", name: "appWidth", type: "input", placeholder: "Full", disabled: true },
+              { label: "Display Logic", name: "displayLogic", type: "radio", options: [{ value: "Automatic", label: "Automatic" }, { value: "Manual", label: "Manual" }] },
+              { label: "Is Paged", name: "isPaged", type: "radio", options: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }] }
+            ];
 
-                <Row gutter={16}>
-                  {row.layout.map((col, colIndex) => {
-                    const span = col * 2;
-                    const fields = [
-                      { label: "Block", name: "blockId", type: "select", options: [{ value: 100, label: "No Block Required" }] },
-                      { label: "Template", name: "templateId", type: "select", options: [] },
-                      { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
-                      { label: "Title", name: "title", type: "input", placeholder: "Enter title (optional)" },
-                      { label: "Link Text", name: "linkText", type: "input", placeholder: "Enter link text (optional)" },
-                      { label: "Redirect URL", name: "redirect_url", type: "input", placeholder: "Enter redirect URL (optional)" },
-                      { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "self", label: "Self" }, { value: "new", label: "New" }] },
-                      { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }] },
-                      { label: "Mobile Width", name: "mobileWidth", type: "input", placeholder: "Full", disabled: true },
-                      { label: "App Width", name: "appWidth", type: "input", placeholder: "Full", disabled: true },
-                      { label: "Display Logic", name: "displayLogic", type: "radio", options: [{ value: "Automatic", label: "Automatic" }, { value: "Manual", label: "Manual" }] },
-                      { label: "Is Paged", name: "isPaged", type: "radio", options: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }] }
-                    ];
+            let fieldsPerRow = 1;
+            if (col === 12) fieldsPerRow = 3;
+            else if (col === 8 || col === 6) fieldsPerRow = 2;
 
-                    // Determine fields per row based on layout
-                    let fieldsPerRow = 1; // Default for layout 4
-                    if (col === 12) fieldsPerRow = 3;
-                    else if (col === 8 || col === 6) fieldsPerRow = 2;
-
-                    return (
-                      <Col key={colIndex} span={span}>
-                        <div style={{ height: "100%", border: "1px dashed #d9d9d9", borderRadius: "2px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#fafafa", padding: "16px", width: "100%" }}>
-                          <Form form={form} layout="vertical" style={{ width: "100%" }}>
-                            {fields.reduce((rows, field, index) => {
-                              if (index % fieldsPerRow === 0) {
-                                rows.push([]);
-                              }
-                              rows[rows.length - 1].push(field);
-                              return rows;
-                            }, []).map((rowFields, rowIndex) => (
-                              <Row gutter={16} key={rowIndex}>
-                                {rowFields.map((field, fieldIndex) => (
-                                  <Col span={24 / fieldsPerRow} key={fieldIndex}>
-                                    <Form.Item label={field.label} name={field.name} rules={[{ required: field.type !== "input" }]}>
-                                      {field.type === "select" ? (
-                                        <Select>
-                                          {field.options.map(option => (
-                                            <Option key={option.value} value={option.value}>{option.label}</Option>
-                                          ))}
-                                        </Select>
-                                      ) : field.type === "radio" ? (
-                                        <Radio.Group>
-                                          {field.options.map(option => (
-                                            <Radio key={option.value} value={option.value}>{option.label}</Radio>
-                                          ))}
-                                        </Radio.Group>
-                                      ) : (
-                                        <Input placeholder={field.placeholder} disabled={field.disabled} />
-                                      )}
-                                    </Form.Item>
-                                  </Col>
-                                ))}
-                              </Row>
-                            ))}
-                          </Form>
-                        </div>
-                      </Col>
-                    );
-                  })}
-                </Row>
+            return (
+              <Col key={colIndex} span={span}>
+                <div
+                  style={{
+                    height: "100%",
+                    border: "1px dashed #d9d9d9",
+                    borderRadius: "2px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: "#fafafa",
+                    padding: "16px",
+                    width: "100%",
+                  }}
+                >
+                  <Form
+                    layout="vertical"
+                    style={{ width: "100%" }}
+                    onValuesChange={(changedValues, allValues) => handleFormChange(row.id, changedValues, allValues)}
+                    initialValues={formStates[row.id] || {}}
+                    onFinish={handleMapPageBlock}
+                  >
+                    {fields
+                      .reduce((rows, field, index) => {
+                        if (index % fieldsPerRow === 0) {
+                          rows.push([]);
+                        }
+                        rows[rows.length - 1].push(field);
+                        return rows;
+                      }, [])
+                      .map((rowFields, rowIndex) => (
+                        <Row gutter={16} key={rowIndex}>
+                          {rowFields.map((field, fieldIndex) => (
+                            <Col span={24 / fieldsPerRow} key={fieldIndex}>
+                              <Form.Item label={field.label} name={field.name} rules={[{ required: field.type !== "input" }]}>
+                                {field.type === "select" ? (
+                                  <Select>
+                                    {field.options.map((option) => (
+                                      <Option key={option.value} value={option.value}>
+                                        {option.label}
+                                      </Option>
+                                    ))}
+                                  </Select>
+                                ) : field.type === "radio" ? (
+                                  <Radio.Group>
+                                    {field.options.map((option) => (
+                                      <Radio key={option.value} value={option.value}>
+                                        {option.label}
+                                      </Radio>
+                                    ))}
+                                  </Radio.Group>
+                                ) : (
+                                  <Input placeholder={field.placeholder} disabled={field.disabled} />
+                                )}
+                              </Form.Item>
+                            </Col>
+                          ))}
+                        </Row>
+                      ))}
+                  </Form>
+                </div>
+              </Col>
+            );
+          })}
+           </Row>
 
 
 
@@ -323,5 +391,6 @@ const handleFormChange = (rowId: string, changedValues: any, allValues: any) => 
     </div>
   );
 };
+}
 
 export default PageBlocks;

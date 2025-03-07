@@ -37,7 +37,7 @@ import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
 import ManageStory from "../pages/Webmaster/ManageStory";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
 import Static from "../pages/StaticContent/Static.tsx"
-import React from "react";
+import AdManagement from "../pages/Monetization/AdManagement"
 
 
 
@@ -176,6 +176,10 @@ const router = createBrowserRouter([
             {
                 path: "monetization/membership",
                 element: <Membership />
+            },
+            {
+                path: "monetization/ad-management",
+                element: <AdManagement />
             },
             {
                 path: "monetization/member",

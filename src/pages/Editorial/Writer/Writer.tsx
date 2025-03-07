@@ -1626,6 +1626,7 @@ export default function Writer() {
                 twitter: values.twitter || editInfo?.socialMedia?.twitter || null,
                 facebook: values.facebook || editInfo?.socialMedia?.facebook || null,
                 linkedin: values.linkedin || editInfo?.socialMedia?.linkedin || null,
+                instagram: values.instagram || editInfo?.socialMedia?.instagram || null,
             },
         }),
         ...(currentStep === 2 && {
@@ -1666,7 +1667,7 @@ export default function Writer() {
                     picture: "",
                 },
                 profileDetails: { about: "" },
-                socialMedia: { twitter: "", facebook: "", linkedin: "" },
+                socialMedia: { twitter: "", facebook: "", linkedin: "",instagram :"" },
                 financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
                 bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
             });
@@ -2395,15 +2396,18 @@ export default function Writer() {
                                     )}
 
                                     {currentStep === 1 && (
-                                        <div className="grid grid-cols-3 gap-4">
+                                        <div className="grid grid-cols-2 gap-x-4">
                                             <Form.Item label="Twitter Handle" name="twitter">
-                                                <Input placeholder="Enter Twitter Handle" />
+                                                <Input placeholder="Enter Twitter URL" />
                                             </Form.Item>
                                             <Form.Item label="Facebook Page" name="facebook">
                                                 <Input placeholder="Enter Facebook URL" />
                                             </Form.Item>
                                             <Form.Item label="LinkedIn" name="linkedin">
-                                                <Input placeholder="Enter LinkedIn Profile" />
+                                                <Input placeholder="Enter LinkedIn URL" />
+                                            </Form.Item>
+                                            <Form.Item label="Instagram" name="instagram">
+                                                <Input placeholder="Enter Instagram URL" />
                                             </Form.Item>
                                         </div>
                                     )}

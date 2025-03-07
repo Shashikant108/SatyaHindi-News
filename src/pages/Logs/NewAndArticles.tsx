@@ -11,7 +11,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { ColumnsType } from "antd/es/table";
 import { TiNews } from "react-icons/ti";
 
-interface UserAccess {
+interface Article {
     ID: Number;
     title: string,
     titleLng: string,
@@ -29,7 +29,7 @@ export default function NewAndArticles() {
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
-    const [data, setData] = useState<UserAccess[]>([]);
+    const [data, setData] = useState<Article[]>([]);
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
@@ -57,7 +57,7 @@ export default function NewAndArticles() {
             });
 
             setLoading(true);
-            setData([]); 
+            setData([]);
 
             const response = await featuredFetch<any>({
                 input: `article/logs?${query}`,
@@ -102,7 +102,7 @@ export default function NewAndArticles() {
     }, [page, pageSize, search]); // ✅ Ensuring API fetches data when these change
 
 
-    const getActionTag = (action: string) => {
+    const getActionTag = (action: string, createdOn:string) => {
         const tagStyles: Record<string, string> = {
             // 'user-forgot-password': "bg-yellow-100 text-yellow-700 border-yellow-300",
             // 'send-forgot-password-email': "bg-orange-100 text-orange-700 border-orange-300",
@@ -127,19 +127,28 @@ export default function NewAndArticles() {
         return (
             <span className={`p-2 text-xs text-center border rounded flex flex-col items-center font-semibold ${styles}`}>
                 {formattedAction}
+                {createdOn && <span className="text-gray-500 text-xs">{createdOn}</span>}
+
             </span>
         );
     };
 
 
 
-    const columns: ColumnsType<UserAccess> = [
-        { title: "S.No", dataIndex: "serial", key: "serial", width: "5%", align: "center" },
+    const columns: ColumnsType<Article> = [
+        // { title: "S.No", dataIndex: "serial", key: "serial", width: "5%", align: "center" },
+        {
+            title: "S. No",
+            dataIndex: "ID", key: "ID", width: "7%", align: "center",
+            render: (_: any, __: Article, index: number) => {
+                return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+            },
+        },
         {
             title: "Title",
             dataIndex: "title",
             key: "title",
-            width: "20%",
+            width: "40%",
             render: (_, records) => (
                 <div>
                     <div className="text-gray-600">{records.titleLng}</div>
@@ -148,7 +157,7 @@ export default function NewAndArticles() {
             ),
         },
         { title: "Created By", dataIndex: "createdBy", align: "center", width: "20%", key: "createdBy" },
-        { title: "Created On", dataIndex: "createdOn", key: "createdOn", width: "15%", align: "center" },
+        // { title: "Created On", dataIndex: "createdOn", key: "createdOn", width: "15%", align: "center" },
 
 
         {
@@ -156,8 +165,8 @@ export default function NewAndArticles() {
             dataIndex: "action",
             key: "action",
             align: "center",
-            width: "20  %",
-            render: (action: string) => getActionTag(action),
+            width: "18%",
+            render: (action: string, record: any ) => getActionTag(action , record.createdOn),
         },
 
     ];

@@ -783,7 +783,6 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
                 status: statusId ? statusId : values.status,  // ✅ Status
             };
 
-            console.log("✅ Final Data to Save:", finalData)
 
             // ✅ Ensure authentication token is available
             const token = localStorage.getItem("CMS_TOKEN");

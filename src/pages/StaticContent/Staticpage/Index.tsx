@@ -27,22 +27,14 @@ interface StaticPage {
 }
 
 const StaticPagesBoard = () => {
-  const [drawerContent, setDrawerContent] = useState<
-    "AddPage" | "EditPage" | ""
-  >("");
+  const [drawerContent, setDrawerContent] = useState<"AddPage" | "EditPage" | "">("");
   const [editPageData, setEditPageData] = useState<StaticPage | null>(null);
   const [data, setData] = useState<StaticPage[]>([]);
   const [open, setOpen] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
-  const [pageSize, setPageSize] = useQueryState(
-    "pageSize",
-    parseAsInteger.withDefault(50)
-  );
+  const [pageSize, setPageSize] = useQueryState("pageSize",parseAsInteger.withDefault(50));
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [searchText, setSearchText] = useQueryState(
-    "search",
-    parseAsString.withDefault("")
-  );
+  const [searchText, setSearchText] = useQueryState("search", parseAsString.withDefault("") );
   const [inputSearchText, setInputSearchText] = useState("");
 
   // Initialize inputSearchText with searchText value

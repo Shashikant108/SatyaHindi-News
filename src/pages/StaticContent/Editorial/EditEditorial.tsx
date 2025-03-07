@@ -1,36 +1,65 @@
-
-import  {useState } from "react";
+import { useEffect, useState } from "react";
 import { Input, Form, Row, Col, Button, Upload, message } from "antd";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-// import image from "antd/es/image";
 import { DeleteOutlined, PictureOutlined, UploadOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 // import React from "react";
 
-// interface AddUserProps {
-//   setOpen: (open: boolean) => void;
-//   fetchUsers: any;
-//   open: boolean;
-// }
+interface EditBoardProps{
+  setOpen: (open: boolean) => void;
+  fetchData: () => void; 
+  editTagData: any;
+}
 
-const EditEditorial= () => {
-    const [fileList, setFileList] = useState<any[]>([]);
-    console.log(fileList)
-    const [image, setImage] = useState<string>("");
+const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) => {
+  const [fileList, setFileList] = useState<any[]>([]);
+  console.log(fileList)
+  const [image, setImage] = useState<string>("");
   const [form] = Form.useForm();
 
-  // useEffect(() => {
-  //   if (open) {
-  //     form.resetFields();
-  //   }
-  // }, [open]);
+  useEffect(()=>{
+    fetchDetails();
+  },[editTagData])
+
+
+  const fetchDetails = async () => {
+    try {
+      const response = await featuredFetch({
+        input: `static/eb/details/${editTagData.id}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+      if (response?.status === 1) {
+        const data = response.payload;
+        form.setFieldsValue({
+          titleNameHindi: data.nameLng,
+          titleNameEnglish: data.name,
+          pagecontent: data.body,
+          designation: data.designation,
+          shortExperience: data.shortExperience,
+          image: data.media,
+        });
+
+        setImage(data.media || "");
+
+      } else {
+        console.error("Failed to fetch static pages");
+      }
+    } catch (error) {
+      console.error("Error fetching static pages:", error);
+    }
+  };
+
 
   const handleUpload = async (info: any) => {
-
-
-
     try {
       const token = localStorage.getItem("CMS_TOKEN");
       const { file } = info;
@@ -38,16 +67,17 @@ const EditEditorial= () => {
       formData.append("imageFile", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-          input: `media/upload`, // API URL
-          init: {
-              method: "POST",
-              headers: {
-                  Authorization: `Bearer ${token}`, 
-                  source: "web-admin",
-              },
-              body: formData, 
+        input: `media/upload`, 
+        init: {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`, 
+            source: "web-admin",
           },
+          body: formData, 
+        },
       });
+
       if (response.status === 1 && response.payload?.imageURL) {
         const uploadedImageUrl = response.payload.imageURL;
         setImage(uploadedImageUrl);
@@ -60,7 +90,7 @@ const EditEditorial= () => {
             crossOrigin: "anonymous",
           },
         ]);
-        form.setFieldsValue({ userImage: uploadedImageUrl });
+        form.setFieldsValue({ media: uploadedImageUrl });
 
         message.success("Image uploaded successfully.");
       } else {
@@ -72,19 +102,64 @@ const EditEditorial= () => {
     }
   };
 
+  const defaultImage = "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+  const onFinish = async (values: any) => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+      const payload = {
+        name: values.titleNameEnglish,
+        nameLng: values.titleNameHindi,
+        designation: values.designation,
+        shortExperience: values.shortExperience,
+        media: image || defaultImage, 
+        body: values.pagecontent, 
+      };
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `static/eb/update/${editTagData.id}`, 
+        init: {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            source: "web-admin",
+          },
+          body: JSON.stringify(payload),
+        },
+      });
+
+      if (response.status === 1) {
+        message.success("Board member Update successfully!");
+        form.resetFields();
+        fetchData();
+        setOpen(false);
+        setImage(""); 
+      } else {
+        message.error(response.message || "Failed to add board member.");
+      }
+    }
+    catch (error:any) {
+      message.error("Error adding page:", error);
+          error.map((e:any)=>{
+            console.log(e)
+            message.error(e.trim())
+          })
+        }
+  };
+
   return (
     <div className="bg-white rounded p-4">
       <Form
         form={form}
         name="addContentForm"
         layout="vertical"
+        onFinish={onFinish}
         initialValues={{
-          pageNameHindi: "",
-          pageNameEnglish: "",
-          description: "",
-          status: false,
-          visibility: "Visible",
-          redirectionUrl: "",
+          titleNameHindi: "",
+          titleNameEnglish: "",
+          designation: "",
+          shortExperience: "",
+          pagecontent: "",
         }}
       >
         <Row gutter={16}>
@@ -110,136 +185,108 @@ const EditEditorial= () => {
 
         <Row gutter={16}>
           <Col span={12}>
-            <Form.Item
-              name="designation"
-              label="Designation"
-              // rules={[{ required: true, message: "Please enter designation" }]}
-            >
+            <Form.Item name="designation" label="Designation">
               <Input placeholder="Enter here" />
             </Form.Item>
           </Col>
-          <Col span={12}>
-            <Form.Item
-              name="shortExperience"
-              label="Short Experience"
-              // rules={[{ required: true, message: "Please enter page name" }]}
-            >
+          {/* <Col span={12}>
+            <Form.Item name="shortExperience" label="Short Experience">
               <Input placeholder="Enter here" />
             </Form.Item>
+          </Col> */}
+          <Col span={12}>
+            <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mt-0">
+              <div
+                style={{
+                  height: "101px",
+                  width: "106px",
+                  border: "1px dashed #d9d9d9",
+                  borderRadius: "4px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#fafafa",
+                  overflow: "hidden",
+                  position: "relative",
+                }}
+              >
+                {image ? (
+                  <>
+                    <img
+                      src={image}
+                      alt="uploaded"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        borderRadius: "4px",
+                      }}
+                    />
+                    <Button
+                      shape="circle"
+                      icon={<DeleteOutlined />}
+                      size="small"
+                      onClick={() => setImage("")}
+                      style={{
+                        position: "absolute",
+                        top: "5px",
+                        right: "5px",
+                        backgroundColor: "rgba(0, 0, 0, 0.5)",
+                        color: "white",
+                        border: "none",
+                      }}
+                    />
+                  </>
+                ) : (
+                  <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
+                )}
+              </div>
+
+              <div>
+                <Upload customRequest={handleUpload} showUploadList={false} accept="image/png, image/jpeg, image/gif">
+                  <Button
+                    icon={<UploadOutlined />}
+                    style={{
+                      backgroundColor: "#F3EDFF",
+                      borderColor: "#722ed1",
+                      fontWeight: "bold",
+                      color: "blueviolet",
+                    }}
+                  >
+                    Upload File
+                  </Button>
+                </Upload>
+                <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
+              </div>
+            </div>
           </Col>
         </Row>
 
         <Row gutter={16}>
-          <Col span={12}>
-                 <Form.Item
-                    label="Content"
-                    name="pagecontent"
-                    className="font-semibold text-gray-700"
-                    // rules={[
-                    //   { required: true, message: "Please Enter Description" },
-                    // ]}
-                  >
-                    <ReactQuill
-                      theme="snow"
-                      className="font-normal"
-                      style={{ height: "100px", marginBottom: "45px " }}
-                      placeholder="Enter Details..."
-                    />
-                  </Form.Item>
-          </Col>
-
-          <Col span={12}>
-          
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mt-12">
-          {/* Image Preview Div */}
-          <div
-            style={{
-              height: "101px",
-              width: "106px",
-              border: "1px dashed #d9d9d9",
-              borderRadius: "4px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: "#fafafa",
-              overflow: "hidden",
-              position: "relative",
-            }}
-          >
-            {image ? (
-              <>
-                <img
-                  src={image}
-                  alt="uploaded"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    borderRadius: "4px",
-                  }}
-                  // crossOrigin=""
-                  // crossOrigin= "anonymous"
-                />
-                {/* Delete button with inline function */}
-                <Button
-                  shape="circle"
-                  icon={<DeleteOutlined />}
-                  size="small"
-                  onClick={() => setImage("")} // Inline function to remove image
-                  style={{
-                    position: "absolute",
-                    top: "5px",
-                    right: "5px",
-                    backgroundColor: "rgba(0, 0, 0, 0.5)",
-                    color: "white",
-                    border: "none",
-                  }}
-                />
-              </>
-            ) : (
-              <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
-            )}
-          </div>
-
-          {/* Upload Button */}
-          <div>
-            <Upload
-              customRequest={handleUpload}
-              showUploadList={false}
-              accept="image/png, image/jpeg, image/gif"
+          <Col span={24}>
+            <Form.Item
+              label="Content"
+              name="pagecontent"
+              className="font-semibold text-gray-700"
             >
-              <Button
-                icon={<UploadOutlined />}
-                style={{
-                  backgroundColor: "#F3EDFF",
-                  borderColor: "#722ed1",
-                  fontWeight: "bold",
-                  color: "blueviolet",
-                }}
-              >
-                Upload File
-              </Button>
-            </Upload>
-            <p style={{ marginTop: "8px", color: "black" }}>
-              JPG, GIF, or PNG. Max size of 800K
-            </p>
-          </div>
-        </div>
-           
-
+              <ReactQuill
+                theme="snow"
+                className="font-normal"
+                style={{ height: "100px", marginBottom: "45px" }}
+                placeholder="Enter Details..."
+              />
+            </Form.Item>
           </Col>
+
+          
         </Row>
 
-          <div className="flex justify-end ">
-            <button type="button" className="btn mt-10">Update</button>
-          </div>
-       
+        <div className="flex justify-end">
+          <button type="submit" className="btn mt-10">Save</button>
+        </div>
       </Form>
     </div>
   );
 };
 
 export default EditEditorial;
-
-
-

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input, Form, Row, Col, Button, Upload, message } from "antd";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
@@ -6,12 +6,23 @@ import { DeleteOutlined, PictureOutlined, UploadOutlined } from "@ant-design/ico
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 // import React from "react";
+interface AddBoardProps{
+  setOpen: (open: boolean) => void;
+  fetchData: () => void; 
+  open: boolean;
+}
 
-const AddBoard = () => {
+const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
   const [fileList, setFileList] = useState<any[]>([]);
   console.log(fileList)
   const [image, setImage] = useState<string>("");
   const [form] = Form.useForm();
+
+  useEffect(()=>{
+    if(open){
+      form.resetFields();
+    }
+  },[form, open])
 
   const handleUpload = async (info: any) => {
     try {
@@ -56,6 +67,8 @@ const AddBoard = () => {
     }
   };
 
+  const defaultImage =
+  "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
   const onFinish = async (values: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -64,7 +77,7 @@ const AddBoard = () => {
         nameLng: values.titleNameHindi,
         designation: values.designation,
         shortExperience: values.shortExperience,
-        media: image, 
+        media: image || defaultImage, 
         body: values.pagecontent, 
       };
 
@@ -84,6 +97,8 @@ const AddBoard = () => {
       if (response.status === 1) {
         message.success("Board member added successfully!");
         form.resetFields();
+        fetchData();
+        setOpen(false);
         setImage(""); 
       } else {
         message.error(response.message || "Failed to add board member.");

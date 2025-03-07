@@ -164,10 +164,6 @@ const EditUser: React.FC<AddUserProps> = ({
             crossOrigin: "anonymous",
           },
         ]);
-
-        // if (Editdata.role) {
-        //   setSelectedRoleIds([Editdata.role]);
-        // }
         setSelectedRoleIds(
           Array.isArray(Editdata.roleIds)
             ? Editdata.roleIds

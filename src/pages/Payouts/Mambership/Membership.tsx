@@ -172,7 +172,7 @@ const MembershipPage = () => {
       title: 'S.No.',
       dataIndex: 'key',
       key: 'key',
-      // width: "7%",
+      width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
     { title: "Name", dataIndex: "name", key: "name",

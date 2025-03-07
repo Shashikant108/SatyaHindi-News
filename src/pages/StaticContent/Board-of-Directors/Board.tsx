@@ -12,6 +12,9 @@ import AddBoard from "./AddBoard";
 import EditBoard from "./EditBoard";
 import { createQueryString } from "../../../utils/helpers";
 import featuredFetch from "../../../utils/featured-fetch";
+import React from "react";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { ApiResult } from "../../../utils/api-common";
 
 
 interface BoardMember {
@@ -33,14 +36,32 @@ const Board = () => {
   const [editTagData, setEditTagData] = useState<BoardMember | null>(null);
   const [data, setData] = useState<BoardMember[]>([]);
   const [open, setOpen] = useState(false);
-  const [pageSize, setPageSize] = useState(50);
-  const [page, setPage] = useState(1);
-  const [searchText, setSearchText] = useState("");
-  const [inputSearchText, setInputSearchText] = useState("");
-  const [totalRecords, setTotalRecords] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [pageSize, setPageSize] = useQueryState("pageSize",parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [searchText, setSearchText] = useQueryState("search", parseAsString.withDefault("") );
+  const [inputSearchText, setInputSearchText] = useState("");
 
-  // Fetch Data from API
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [searchText, page, pageSize]);
+
   const fetchData = async () => {
     const query = createQueryString({
       page: page,
@@ -88,14 +109,6 @@ const Board = () => {
     fetchData();
   }, []);
 
-  const handleSearch = () => {
-    setSearchText(inputSearchText);
-    setPage(1);
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleSearch();
-  };
 
   const handleDrawerOpen = (type: "AddNews" | "EditNews", record: BoardMember | null = null) => {
     setDrawerContent(type);
@@ -103,9 +116,28 @@ const Board = () => {
     setOpen(true);
   };
 
-  const handleDelete = (newsId: number) => {
-    setData(data.filter((item) => item.id !== newsId));
-    setTotalRecords(totalRecords - 1);
+  const handleDelete = async (Id: number) => {
+    try {
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `static/bod/delete/${Id}`,
+        init: {
+          method: "DELETE",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response?.status === 1) {
+        fetchData();
+      } else {
+        console.error("Failed to delete user:", response?.payload?.message);
+      }
+    } catch (error) {
+      console.error("Error deleting user:", error);
+    }
   };
 
   const columns: ColumnsType<BoardMember> = [
@@ -113,7 +145,7 @@ const Board = () => {
       title: "S. No",
       dataIndex: "serial",
       key: "serial",
-      width: "10%",
+      width: "8%",
       render: (_: any, __: BoardMember, index: number) => (page - 1) * pageSize + index + 1,
     },
     {
@@ -124,7 +156,7 @@ const Board = () => {
       render: (_text: string, record: BoardMember) => (
         <div className="flex items-center gap-4">
           <img
-            src={record.media || "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"}
+            src={record.media || "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"}
             alt="Board Member"
             className="w-9 h-9 rounded-md"
           />
@@ -224,8 +256,8 @@ const Board = () => {
 
       {/* Drawer Component */}
       <Drawer placement="right" width={780} onClose={() => setOpen(false)} open={open}>
-        {drawerContent === "AddNews" && <AddBoard />}
-        {drawerContent === "EditNews" && editTagData && <EditBoard />}
+        {drawerContent === "AddNews" && <AddBoard setOpen={setOpen} open={open} fetchData={fetchData}/>}
+        {drawerContent === "EditNews" && editTagData && <EditBoard setOpen={setOpen} fetchData={fetchData} editTagData={editTagData}/>}
       </Drawer>
     </div>
   );

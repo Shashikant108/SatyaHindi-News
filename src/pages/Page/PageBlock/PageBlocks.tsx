@@ -3,7 +3,6 @@ import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, Radio,  m
 import { PlusOutlined, DeleteOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
-// import Page from "../Page";
 
 
 interface BlockRow {
@@ -13,15 +12,19 @@ interface BlockRow {
   requireWrapping: boolean;
   layout: number[];
 }
-// Define props type
 interface PageBlockProps {
   record: any | null;
 }
 const { Option } = Select;
   const PageBlocks: FC<PageBlockProps> = ({ record }) => {
-  const [form] = Form.useForm();
+    const [form] = Form.useForm();
+    const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
-  console.log("pageId", pageId)
+  
+const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
+const [tempOptions, setTempOptions] = useState([]);
+
+console.log("tempOptions",tempOptions)
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
     "6-6": [6, 6],
@@ -33,19 +36,19 @@ const { Option } = Select;
 
 
   useEffect(() => {
-    if (record) {
 
+    if (record) {
+  
       form.setFieldsValue({
         pageNameHindi: record.pageNameHindi || "",
         pageNameEnglish: record.pageNameEnglish || "",
       });
-
+  
       setPageId(record.key);
     }
   }, [record, form]);
 
 
-  const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
 
   const handleFormChange = (rowId: string, colIndex: number, changedValues: any, allValues: any) => {
     console.log(changedValues)
@@ -68,22 +71,37 @@ const { Option } = Select;
     },
   ]);
 
+
   const handleSave = async () => {
     try {
       const parentValues = await form.validateFields();
+      console.log("parentValues", parentValues);
+      console.log("formStates", formStates);
 
-      const dynamicFormsData = Object.entries(formStates).map(([rowId, values]) => ({
-        rowId,
-        ...values,
-      }));
+      // Flatten and extract block data properly
+      const blocks = Object.values(formStates).flatMap((row) => 
+        Object.values(row).map((block) => ({
+          blockId: block.blockId,
+          templateId: block.templateId ,
+          contentCount: block.contentCount ,
+          displayLogic: block.displayLogic ,
+          isPaged: block.isPaged ,
+          redirect_url: block.redirect_url || "",
+          title: block.title || "",
+          linkText: block.linkText || "",
+          targetWindow: block.targetWindow ,
+          desktopWidth: block.desktopWidth ,
+          mobileWidth: block.mobileWidth,
+          appWidth: block.appWidth,
+        }))
+      );
 
       const finalData = {
-        ...parentValues,
-        rows: dynamicFormsData,
+        pageId: pageId , 
+        blocks: blocks.filter((block) => block.blockId), 
       };
 
-      console.log("Final Data to Save:", finalData);
-
+      console.log("Final Data to Save:", JSON.stringify(finalData, null, 2));
 
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `/block/page-block`,
@@ -94,16 +112,93 @@ const { Option } = Select;
             "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
+          body: JSON.stringify(finalData),
         },
       });
 
-      console.log(response)
+      console.log(response);
       message.success("Form data saved successfully!");
     } catch (error) {
       console.error("Validation Error:", error);
       message.error("Please fill all required fields!");
     }
-  };
+};
+
+
+
+
+const fetchActiveBlocks = async () => {
+  try {
+    const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+      input: `/block/active-list`,
+      init: {
+        method: "GET",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+        },
+      },
+    });
+
+    if (response && response.status === 1) {
+    if (response.status === 1 && Array.isArray(response.payload)) {
+      setBlockOptions([
+        { value: 100, label: "No Block Required" }, 
+        ...response.payload.map(block => ({
+          value: block.uniqueId,
+          label: block.blockName,
+        })),
+      ]);
+    }
+    } else {
+      console.error("Failed to fetch active blocks");
+    }
+  } catch (error) {
+    console.error("Error fetching active blocks:", error);
+  }
+};
+
+
+
+
+const fetchTemplate = async () => {
+  try {
+    console.log("test")
+    const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+      input: `templates/list`,
+      init: {
+        method: "GET",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+        },
+      },
+    });
+    console.log("data12",response)
+
+    if (response && response.status === 1 && response.payload?.data) {
+      setTempOptions(
+        response.payload.data.map((temp) => ({
+          value: temp.ID, 
+          label: temp.nameLng || temp.name, 
+        }))
+      );
+    } else {
+      console.error("Failed to fetch active blocks");
+    }
+  } catch (error) {
+    console.error("Error fetching active blocks:", error);
+  }
+};
+
+
+useEffect(() => {
+
+  fetchActiveBlocks()
+  fetchTemplate();
+}, []);
 
 
 
@@ -298,8 +393,8 @@ const { Option } = Select;
               {row.layout.map((col, colIndex) => {
                 const span = col * 2;
                 const fields = [
-                  { label: "Block", name: "blockId", type: "select", options: [{ value: 100, label: "No Block Required" }] },
-                  { label: "Template", name: "templateId", type: "select", options: [] },
+                  { label: "Block", name: "blockId", type: "select", options: blockOptions },
+                  { label: "Template", name: "templateId", type: "select", options: tempOptions },
                   { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
                   { label: "Title", name: "title", type: "input", placeholder: "Enter title (optional)" },
                   { label: "Link Text", name: "linkText", type: "input", placeholder: "Enter link text (optional)" },

@@ -1,6 +1,10 @@
-import React, { useState } from "react";
-import {  Input, Select, Button, Row, Col, Checkbox, Space, Dropdown, Menu } from "antd";
-import { PlusOutlined, DeleteOutlined, DownloadOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
+import  { useState, useEffect,FC } from "react";
+import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, Radio,  message } from "antd";
+import { PlusOutlined, DeleteOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+// import Page from "../Page";
+
 
 interface BlockRow {
   isExpanded: any;
@@ -9,12 +13,15 @@ interface BlockRow {
   requireWrapping: boolean;
   layout: number[];
 }
-
+// Define props type
+interface PageBlockProps {
+  record: any | null;
+}
 const { Option } = Select;
-
-const PageBlocks: React.FC = () => {
-//   const [form] = Form.useForm();
-
+  const PageBlocks: FC<PageBlockProps> = ({ record }) => {
+  const [form] = Form.useForm();
+  const [pageId, setPageId] = useState(null);
+  console.log("pageId", pageId)
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
     "6-6": [6, 6],
@@ -24,17 +31,32 @@ const PageBlocks: React.FC = () => {
     "3-3-3-3": [3, 3, 3, 3],
   };
 
-  const actionMenu = (
-    <Menu>
-      <Menu.Item key="save" >
-        Save This Page
-      </Menu.Item>
-      <Menu.Item key="view" >
-        View This Page
-      </Menu.Item>
-    </Menu>
-  );
-  
+
+  useEffect(() => {
+    if (record) {
+
+      form.setFieldsValue({
+        pageNameHindi: record.pageNameHindi || "",
+        pageNameEnglish: record.pageNameEnglish || "",
+      });
+
+      setPageId(record.key);
+    }
+  }, [record, form]);
+
+
+  const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
+
+  const handleFormChange = (rowId: string, colIndex: number, changedValues: any, allValues: any) => {
+    console.log(changedValues)
+    setFormStates((prev) => ({
+      ...prev,
+      [rowId]: {
+        ...(prev[rowId] || {}),
+        [colIndex]: allValues,
+      },
+    }));
+  };
 
   const [rows, setRows] = useState<BlockRow[]>([
     {
@@ -45,6 +67,51 @@ const PageBlocks: React.FC = () => {
       isExpanded: true,
     },
   ]);
+
+  const handleSave = async () => {
+    try {
+      const parentValues = await form.validateFields();
+
+      const dynamicFormsData = Object.entries(formStates).map(([rowId, values]) => ({
+        rowId,
+        ...values,
+      }));
+
+      const finalData = {
+        ...parentValues,
+        rows: dynamicFormsData,
+      };
+
+      console.log("Final Data to Save:", finalData);
+
+
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/block/page-block`,
+        init: {
+          method: "POST",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log(response)
+      message.success("Form data saved successfully!");
+    } catch (error) {
+      console.error("Validation Error:", error);
+      message.error("Please fill all required fields!");
+    }
+  };
+
+
+
+
+
+
+
+
 
   const toggleRow = (rowId: string) => {
     setRows(rows.map(row =>
@@ -60,15 +127,15 @@ const PageBlocks: React.FC = () => {
       title: "",
       requireWrapping: false,
       layout: rowLayouts[layout],
-      isExpanded: true,  // Set new row as expanded by default
+      isExpanded: true,
     };
-  
+
     const updatedRows = [
       ...rows.slice(0, index + 1),
       newRow,
       ...rows.slice(index + 1),
     ];
-  
+
     setRows(updatedRows);
   };
 
@@ -136,139 +203,210 @@ const PageBlocks: React.FC = () => {
   );
 
   return (
-    <div >
-      {/* <h1 className="text-lg font-bold mb-4">Page Blocks</h1> */}
-      <div className="bg-white p-4 rounded-md shadow-md">
-      <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
-          <Col>
-            {/* Left side empty */}
-          </Col>
-          <Col>
-            <Dropdown overlay={actionMenu} trigger={["click"]}>
-              <button type="button" className="btn">
-                Action <DownOutlined />
-              </button>
-            </Dropdown>
-          </Col>
-        </Row>
 
-        <Row gutter={16} align="bottom" style={{ marginBottom: "50px" }}>
+
+    <div className="bg-white p-4 rounded-md shadow-md">
+
+
+      <Form layout="vertical" form={form}>
+        <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
           <Col flex="1">
-            <div style={{ marginBottom: "4px" }}>Page Name (In Hindi)</div>
-            <Input placeholder="Testing Page Hindi" />
+            <Form.Item label="Page Name (In Hindi)" name="pageNameHindi">
+              <Input placeholder="Testing Page Hindi" disabled />
+            </Form.Item>
           </Col>
           <Col flex="1">
-            <div style={{ marginBottom: "4px" }}>Page Name (In English)</div>
-            <Input placeholder="Testing Page English" />
+            <Form.Item label="Page Name (In English)" name="pageNameEnglish">
+              <Input placeholder="Testing Page English" disabled />
+            </Form.Item>
           </Col>
-          <Col>
-            <div style={{ marginBottom: "4px" }}>Is Home Page?</div>
-            <Select defaultValue="yes" style={{ width: 120 }}>
-              <Option value="yes">Yes</Option>
-              <Option value="no">No</Option>
-            </Select>
-          </Col>
+          <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
+            <Col></Col>
+            <Col>
+              <Dropdown overlay={
+                <Menu>
+                  <Menu.Item key="save" onClick={handleSave}>Save This Page
+                    {/* <button type="submit" className="btn" >Save This Page</button> */}
+                  </Menu.Item>
+                  <Menu.Item key="view">View This Page</Menu.Item>
+                </Menu>
+              } trigger={["click"]}>
+                <button type="button" className="btn">Action <DownOutlined /></button>
+              </Dropdown>
+            </Col>
+          </Row>
         </Row>
 
-        {rows.map((row, index) => (
-          <React.Fragment key={row.id}>
-            <div
-              style={{
-                marginBottom: "24px",
-                border: "1px dashed #ff4d4f",
-                padding: "20px",
-                borderRadius: "4px",
-                background: "#e5eefc"
-              }}
-            >
-              <div
-                style={{
-                  marginBottom: "16px",
-                  paddingBottom: "16px",
-                }}
-              >
-                <Row align="middle" style={{ width: "100%" }}>
-                  <Col flex="auto" style={{ marginRight: "16px" }}>
-                    <Input
-                      placeholder="Enter title of the row (Optional)"
-                      bordered={false}
-                      style={{ 
-                        paddingLeft: 0, 
-                        borderRadius: 0, 
-                        borderBottom: "1.5px solid #ff4d4f",
-                        width: '50%', 
-                        display: 'inline-block'
-                      }}
-                    />
-                  </Col>
-                  <Col>
-                    <Space>
-                      <Checkbox>
+      </Form>
+      {rows.map((row, _) => (
+        <div
+          style={{
+            marginBottom: "24px",
+            border: "1px dashed #ff4d4f",
+            padding: "20px",
+            borderRadius: "4px",
+            background: "#e5eefc"
+          }}
+        >
+          <div
+            style={{
+              marginBottom: "16px",
+              paddingBottom: "16px",
+            }}
+          >
+            <Row align="middle" style={{ width: "100%" }}>
+              <Col flex="auto" style={{ marginRight: "16px" }}>
+                <Input
+                  placeholder="Enter title of the row (Optional)"
+                  bordered={false}
+                  style={{
+                    paddingLeft: 0,
+                    borderRadius: 0,
+                    borderBottom: "1.5px solid #ff4d4f",
+                    width: '50%',
+                    display: 'inline-block',
+                  }}
+                  readOnly={true}
+                />
+              </Col>
+              <Col>
+                <Space>
+                  {/* <Checkbox>
                         <span>Require Wrapping</span>
                       </Checkbox>
-                      <Button type="text" icon={<DownloadOutlined />} />
-                      <Button
-                        type="text"
-                        icon={<DeleteOutlined />}
-                        onClick={() => removeRow(row.id)}
-                      />
-                      {/* <Button type="text" icon={<PlusOutlined />} /> */}
-                      <Button 
-                                    type="text" 
-                                    icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
-                                    onClick={() => toggleRow(row.id)}
-                                  />
-                    </Space>
-                  </Col>
-                </Row>
-              </div>
-
-              {row.isExpanded && (
-                            <Row gutter={16}>
-                              {row.layout.map((col, colIndex) => {
-                                const span = col * 2;
-                                return (
-                                  <Col key={colIndex} span={span}>
-                                    <div
-                                      style={{
-                                        height: "50px",
-                                        border: "1px dashed #d9d9d9",
-                                        borderRadius: "2px",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        backgroundColor: "#fafafa",
-                                      }}
-                                    >
-                                      <Button
-                                        type="text"
-                                        icon={<PlusOutlined />}
-                                        style={{
-                                          width: "32px",
-                                          height: "32px",
-                                          borderRadius: "50%",
-                                          background: "#f0f0f0",
-                                        }}
-                                      />
-                                    </div>
-                                  </Col>
-                                );
-                              })}
-                            </Row>
-                          )}
-            </div>
-            <Row justify="center" style={{ marginTop: "16px", marginBottom: '16px' }}>
-              <Dropdown overlay={getDropdownMenu(index)} trigger={["click"]}>
-                <Button type="text" icon={<PlusOutlined />}>
-                  Add Row
-                </Button>
-              </Dropdown>
+                      <Button type="text" icon={<DownloadOutlined />} /> */}
+                  <Button
+                    type="text"
+                    icon={<DeleteOutlined />}
+                    onClick={() => removeRow(row.id)}
+                  />
+                  {/* <Button type="text" icon={<PlusOutlined />} /> */}
+                  <Button
+                    type="text"
+                    icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
+                    onClick={() => toggleRow(row.id)}
+                  />
+                </Space>
+              </Col>
             </Row>
-          </React.Fragment>
-        ))}
-      </div>
+          </div>
+
+
+
+          {row.isExpanded && (
+            <Row gutter={16}>
+              {row.layout.map((col, colIndex) => {
+                const span = col * 2;
+                const fields = [
+                  { label: "Block", name: "blockId", type: "select", options: [{ value: 100, label: "No Block Required" }] },
+                  { label: "Template", name: "templateId", type: "select", options: [] },
+                  { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
+                  { label: "Title", name: "title", type: "input", placeholder: "Enter title (optional)" },
+                  { label: "Link Text", name: "linkText", type: "input", placeholder: "Enter link text (optional)" },
+                  { label: "Redirect URL", name: "redirect_url", type: "input", placeholder: "Enter redirect URL (optional)" },
+                  { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "self", label: "Self" }, { value: "new", label: "New" }] },
+                  { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }] },
+                  { label: "Mobile Width", name: "mobileWidth", type: "input", placeholder: "Full", disabled: true },
+                  { label: "App Width", name: "appWidth", type: "input", placeholder: "Full", disabled: true },
+
+                  { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: "Automatic", label: "Automatic" }, { value: "Manual", label: "Manual" }] },
+
+                  { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }] },
+                ];
+
+                let fieldsPerRow = 1;
+                if (col === 12) fieldsPerRow = 3;
+                else if (col === 8 || col === 6 || col === 4) fieldsPerRow = 2;
+
+                return (
+                  <Col key={colIndex} span={span}>
+                    <div
+                      style={{
+                        height: "100%",
+                        border: "1px dashed #d9d9d9",
+                        borderRadius: "2px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: "#fafafa",
+                        padding: "16px",
+                        width: "100%",
+                      }}
+                    >
+
+                      <Form
+                        layout="vertical"
+                        style={{ width: "100%" }}
+                        onValuesChange={(changedValues, allValues) => handleFormChange(row.id, colIndex, changedValues, allValues)}
+                        initialValues={formStates[row.id]?.[colIndex] || {}}  // Har colIndex ka data alag store ho raha hai
+                      >
+                        {/* {fields
+                          .reduce((rows, field, index) => {
+                            if (index % fieldsPerRow === 0) {
+                              rows.push([]);
+                            }
+                            rows[rows.length - 1].push(field);
+                            return rows;
+                          }, []) */}
+                        {fields.reduce<Array<typeof fields>>(  // Another way to type it
+                          (rows, field, index) => {
+                            if (index % fieldsPerRow === 0) {
+                              rows.push([]);
+                            }
+                            rows[rows.length - 1].push(field);
+                            return rows;
+                          },
+                          []
+                        )
+                          .map((rowFields: any, rowIndex) => (
+                            <Row gutter={16} key={rowIndex}>
+                              {rowFields.map((field: any, fieldIndex: any) => (
+                                <Col span={24 / fieldsPerRow} key={fieldIndex}>
+                                  <Form.Item label={field.label} name={field.name} rules={[{ required: field.type !== "input" }]}>
+                                    {field.type === "select" ? (
+                                      <Select placeholder={`Select ${field.label.toLowerCase()}`}>
+                                        {field.options.map((option: any) => (
+                                          <Option key={option.value} value={option.value}>
+                                            {option.label}
+                                          </Option>
+                                        ))}
+                                      </Select>
+                                    ) : field.type === "radio" ? (
+                                      <Radio.Group>
+                                        {field.options.map((option:any) => (
+                                          <Radio key={option.value} value={option.value}>
+                                            {option.label}
+                                          </Radio>
+                                        ))}
+                                      </Radio.Group>
+                                    ) : (
+                                      <Input placeholder={field.placeholder} disabled={field.disabled} />
+                                    )}
+                                  </Form.Item>
+                                </Col>
+                              ))}
+                            </Row>
+                          ))}
+                      </Form>
+                    </div>
+                  </Col>
+                );
+              })}
+            </Row>
+          )}
+        </div>
+      ))}
+      <Row justify="center" style={{ marginTop: "16px", marginBottom: "16px" }}>
+        <Dropdown overlay={getDropdownMenu(rows.length)} trigger={["click"]}>
+          <Button type="text" icon={<PlusOutlined />}>Add Row</Button>
+        </Dropdown>
+      </Row>
+
     </div>
+
+
   );
 };
+
 
 export default PageBlocks;

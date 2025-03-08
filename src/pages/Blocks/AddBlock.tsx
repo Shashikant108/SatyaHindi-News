@@ -302,7 +302,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
             <div key={index} className="flex flex-col w-full">
               {/* Step Item */}
               <div
-                className={`flex items-center gap-4 group px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
+                className={`flex items-center gap-4 group px-4 py-2 transition-all duration-300 cursor-pointer ${
                   currentStep === index
                     ? "bg-[#FCE9E6] !text-red-500" 
                     : "text-gray-600 hover:bg-[#FCE9E6]"

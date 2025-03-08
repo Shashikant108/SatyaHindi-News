@@ -35,9 +35,7 @@ const Static: React.FC = () => {
 <div className="flex h-screen bg-white">
   {/* Sidebar */}
   <div className="border-r flex flex-col items-start py-6 space-y-2 px-2" style={{ width: "18%" }}>
-  <button 
-    // type="text"
-    // block
+  <div 
     className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'staticPages' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
@@ -46,11 +44,10 @@ const Static: React.FC = () => {
     onClick={() => setActiveTab('staticPages')}
   >
    <ProfileOutlined/> Static Pages
-  </button>
-  <div className="w-full h-[1px]  bg-gradient-to-r from-white via-indigo-200 to-white"></div>
-  <button 
-    // type="text"
-    // block
+  </div>
+  <div className="w-full h-[1px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0 p-0" style={{ marginTop: "3px", marginBottom: "3px"}}></div>
+  <div 
+  style={{ marginTop: "1px"}}
     className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'boardOfDirectors' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
@@ -58,11 +55,11 @@ const Static: React.FC = () => {
     }`}
     onClick={() => setActiveTab('boardOfDirectors')}>
    <TeamOutlined/> Board of Directors
-  </button>
-  <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0"></div>
-  <button 
-    // type="text"
-    // block
+  </div>
+  
+  <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0" style={{ marginTop: "3px", marginBottom: "3px"}}></div>
+  <div 
+ style={{ marginTop: "1px"}}
     className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'editorialBoard' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
@@ -71,10 +68,9 @@ const Static: React.FC = () => {
     onClick={() => setActiveTab('editorialBoard')}
   >
   <ReadOutlined/>  Editorial Board
-  </button>
+  </div>
 </div>
 
-  {/* Main Content */}
   <div className="flex-grow overflow-auto p-6" style={{ width: "82%" }}>
     {renderContent()}
   </div>

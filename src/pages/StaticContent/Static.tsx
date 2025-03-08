@@ -36,7 +36,7 @@ const Static: React.FC = () => {
   {/* Sidebar */}
   <div className="border-r flex flex-col items-start py-6 space-y-2 px-2" style={{ width: "18%" }}>
   <div 
-    className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
+    className={`text-left px-5 py-2 rounded-sm transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'staticPages' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
         : "text-gray-600 font-semibold hover:bg-[#FCE9E6] hover:text-red-500 w-full"
@@ -48,7 +48,7 @@ const Static: React.FC = () => {
   <div className="w-full h-[1px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0 p-0" style={{ marginTop: "3px", marginBottom: "3px"}}></div>
   <div 
   style={{ marginTop: "1px"}}
-    className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
+    className={`text-left px-5 py-2 rounded-sm transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'boardOfDirectors' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
         : "text-gray-600 hover:bg-[#FCE9E6] hover:text-red-500 font-semibold"
@@ -60,7 +60,7 @@ const Static: React.FC = () => {
   <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0" style={{ marginTop: "3px", marginBottom: "3px"}}></div>
   <div 
  style={{ marginTop: "1px"}}
-    className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
+    className={`text-left px-5 py-2 rounded-sm transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'editorialBoard' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
         : "text-gray-600 hover:bg-[#FCE9E6] hover:text-red-500 font-semibold"

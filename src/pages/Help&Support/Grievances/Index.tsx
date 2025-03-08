@@ -1,9 +1,26 @@
-import React, { useState } from "react";
-import { Table, Input, Space, Menu, Dropdown, Button, Drawer } from "antd";
+import React, { useEffect, useState } from "react";
+import {
+  Table,
+  Input,
+  Space,
+  Menu,
+  Dropdown,
+  Button,
+  Drawer,
+  message,
+} from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { SearchOutlined, ProfileOutlined, EllipsisOutlined } from "@ant-design/icons";
+import {
+  SearchOutlined,
+  ProfileOutlined,
+  EllipsisOutlined,
+} from "@ant-design/icons";
 import { MdReportProblem } from "react-icons/md";
 import Details from "./Details";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { createQueryString } from "../../../utils/helpers";
 
 interface User {
   key: string;
@@ -19,47 +36,89 @@ interface User {
 }
 
 const Index: React.FC = () => {
+  const [pageSize, setPageSize] = useQueryState(
+    "pageSize",
+    parseAsInteger.withDefault(50)
+  );
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [searchText, setSearchText] = useQueryState(
+    "search",
+    parseAsString.withDefault("")
+  );
   const [inputSearchText, setInputSearchText] = useState("");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-//   const [datalist, setDatalist] = useState<User[]>([
+  const [datalist, setDataList] = useState();
+  const [totalRecords, setTotalRecords] = useState<number>(0);
 
-const list=[
-    {
-      key: "1",
-      firstnamelng: " जॉन ",
-      lastnameLng: "डो",
-      firstname: "John",
-      lastname: "Doe",
-      phone: "1234567890",
-      userName: "johndoe@example.com",
-      pincode: "841257",
-      state: "Patna",
-      createdOn: "2024-03-08",
-    },
-    {
-      key: "2",
-      firstnamelng: "अमित",
-      lastnameLng: "कुमार",
-      firstname: "Amit",
-      lastname: "Kumar",
-      phone: "9876543210",
-      userName: "janesmith@example.com",
-      pincode: "208752",
-      state: "Delhi",
-      createdOn: "2024-03-08",
-    },
-  ];
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [page, pageSize, searchText]);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    const query = createQueryString({
+      page,
+      recPerPage: pageSize,
+      q: searchText,
+    });
+    try {
+      const response: any = await featuredFetch<ApiResult<any>>({
+        input: `support/grievance/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log("res", response);
+
+      if (response.status === 1) {
+        const data = response.payload.data.map((list:any) => ({
+          id: list.ID,
+          firstnamelng: list.firstName,
+          lastnameLng: list.lastName,
+          phone: list.phone,
+          userName: list.email,
+          pincode: list.pincode,
+          state: list.state,
+          createdOn: list.createdOn,
+        }));
+
+        setDataList(data);
+        setTotalRecords(response.payload.paginationInfo?.total || 0);
+      } else {
+        message.error(response?.message);
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  };
 
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  console.log("selectedUser",selectedUser)
-
-  const totalRecords = list.length;
-
-  const handleSearch = () => {
-    console.log("Searching for:", inputSearchText);
-  };
 
   const handleDrawerOpen = (record: User) => {
     setSelectedUser(record);
@@ -84,13 +143,15 @@ const list=[
     {
       title: <span> Name</span>,
       key: "name",
-      width: "300px",
+      width: "270px",
       render: (_: any, record: User) => (
         <div className="flex flex-col">
           <span className="text-gray-500 font-semibold">
             {record.firstnamelng} {record.lastnameLng}
           </span>
-          <span className="text-gray-500">{record.firstname} {record.lastname}</span>
+          <span className="text-gray-500">
+            {record.firstname} {record.lastname}
+          </span>
         </div>
       ),
     },
@@ -110,11 +171,13 @@ const list=[
       title: <span>Pin Code</span>,
       dataIndex: "pincode",
       key: "pincode",
+      width: "80px",
     },
     {
       title: <span>State</span>,
       dataIndex: "state",
       key: "state",
+      width: "280px",
     },
     {
       title: "Action",
@@ -126,14 +189,22 @@ const list=[
         //   );
         const menu = (
           <Menu>
-            <Menu.Item key="details" icon={<ProfileOutlined />} onClick={() => handleDrawerOpen(record)}>
+            <Menu.Item
+              key="details"
+              icon={<ProfileOutlined />}
+              onClick={() => handleDrawerOpen(record)}
+            >
               Details
             </Menu.Item>
           </Menu>
         );
         return (
           <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-            <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
+            <Button
+              type="text"
+              icon={<EllipsisOutlined rotate={90} />}
+              className="bg-gray-100 hover:bg-gray-200"
+            />
           </Dropdown>
         );
       },
@@ -143,7 +214,8 @@ const list=[
   return (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4 flex items-center">
-        <MdReportProblem className="mr-1 text-[15px]" />Grievances
+        <MdReportProblem className="mr-1 text-[15px]" />
+        Grievances
       </h1>
       <div className="bg-white p-5 rounded-md shadow-md">
         <div className="flex justify-between items-center mb-4">
@@ -151,9 +223,16 @@ const list=[
             <Input
               placeholder="Search here"
               prefix={<SearchOutlined />}
-              className="w-[300px] border-gray-300"
+              className="w-[302px]"
               value={inputSearchText}
-              onChange={(e) => setInputSearchText(e.target.value)}
+              onChange={(e) => {
+                setInputSearchText(e.target.value);
+                if (e.target.value === "") {
+                  setSearchText("");
+                  setPage(1);
+                }
+              }}
+              onKeyPress={handleKeyPress}
               onPressEnter={handleSearch}
               allowClear
             />
@@ -161,22 +240,22 @@ const list=[
         </div>
         <Table
           columns={columns}
-          dataSource={list}
-          className="border rounded-md"
+          dataSource={datalist}
           pagination={{
             current: page,
             pageSize: pageSize,
             total: totalRecords,
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+            showTotal: (total, range) =>
+              `Showing ${range[0]}-${range[1]} of ${total} records`,
+
             onChange: (newPage, newSize) => {
               setPage(newPage);
               setPageSize(newSize);
             },
           }}
-          rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-          bordered={false}
+          className="border rounded-md "
         />
       </div>
 
@@ -187,7 +266,11 @@ const list=[
         onClose={handleDrawerClose}
         open={drawerVisible}
       >
-        {selectedUser ? <Details /> : <p>No details available</p>}
+        {selectedUser ? (
+          <Details selectedUser={selectedUser} />
+        ) : (
+          <p>No details available</p>
+        )}
       </Drawer>
     </div>
   );

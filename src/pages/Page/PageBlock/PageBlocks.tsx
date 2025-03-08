@@ -1,9 +1,8 @@
-import  { useState, useEffect,FC } from "react";
-import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, Radio,  message } from "antd";
+import { useState, useEffect, FC } from "react";
+import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, Radio, message } from "antd";
 import { PlusOutlined, DeleteOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
-// import Page from "../Page";
 
 
 interface BlockRow {
@@ -13,15 +12,19 @@ interface BlockRow {
   requireWrapping: boolean;
   layout: number[];
 }
-// Define props type
 interface PageBlockProps {
   record: any | null;
+  setOpenPageBlocks:any
 }
 const { Option } = Select;
-  const PageBlocks: FC<PageBlockProps> = ({ record }) => {
+const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
   const [form] = Form.useForm();
+  const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
-  console.log("pageId", pageId)
+
+  const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
+  const [tempOptions, setTempOptions] = useState([]);
+
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
     "6-6": [6, 6],
@@ -33,6 +36,7 @@ const { Option } = Select;
 
 
   useEffect(() => {
+
     if (record) {
 
       form.setFieldsValue({
@@ -45,7 +49,6 @@ const { Option } = Select;
   }, [record, form]);
 
 
-  const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
 
   const handleFormChange = (rowId: string, colIndex: number, changedValues: any, allValues: any) => {
     console.log(changedValues)
@@ -68,22 +71,30 @@ const { Option } = Select;
     },
   ]);
 
+
   const handleSave = async () => {
     try {
-      const parentValues = await form.validateFields();
-
-      const dynamicFormsData = Object.entries(formStates).map(([rowId, values]) => ({
-        rowId,
-        ...values,
-      }));
+      const blocks = Object.values(formStates).flatMap((row) =>
+        Object.values(row).map((block: any) => ({
+          blockId: block.blockId,
+          templateId: block.templateId,
+          contentCount: block.contentCount,
+          displayLogic: block.displayLogic,
+          isPaged: block.isPaged,
+          redirect_url: block.redirect_url || "",
+          title: block.title || "",
+          linkText: block.linkText || "",
+          targetWindow: block.targetWindow,
+          desktopWidth: block.desktopWidth,
+          mobileWidth: block.mobileWidth || "full",
+          appWidth: block.appWidth || "full",
+        }))
+      );
 
       const finalData = {
-        ...parentValues,
-        rows: dynamicFormsData,
+        pageId: pageId,
+        blocks: blocks.filter((block) => block.blockId),
       };
-
-      console.log("Final Data to Save:", finalData);
-
 
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `/block/page-block`,
@@ -94,24 +105,90 @@ const { Option } = Select;
             "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
+          body: JSON.stringify(finalData),
         },
       });
-
-      console.log(response)
-      message.success("Form data saved successfully!");
+      if (response) {
+        setOpenPageBlocks(false)
+        form.resetFields();
+        setFormStates({}); 
+        message.success(response.message);
+      }
     } catch (error) {
       console.error("Validation Error:", error);
       message.error("Please fill all required fields!");
     }
   };
 
+  const fetchActiveBlocks = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+        input: `/block/active-list`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        if (response.status === 1 && Array.isArray(response.payload)) {
+          setBlockOptions([
+            { value: 100, label: "No Block Required" },
+            ...response.payload.map((block: any) => ({
+              value: block.uniqueId,
+              label: block.blockName,
+            })),
+          ]);
+        }
+      } else {
+        console.error("Failed to fetch active blocks");
+      }
+    } catch (error) {
+      console.error("Error fetching active blocks:", error);
+    }
+  };
+
+  const fetchTemplate = async () => {
+    try {
+      console.log("test")
+      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+        input: `templates/list`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+      console.log("data12", response)
+
+      if (response && response.status === 1 && response.payload?.data) {
+        setTempOptions(
+          response.payload.data.map((temp: any) => ({
+            value: temp.ID,
+            label: temp.nameLng || temp.name,
+          }))
+        );
+      } else {
+        console.error("Failed to fetch active blocks");
+      }
+    } catch (error) {
+      console.error("Error fetching active blocks:", error);
+    }
+  };
 
 
+  useEffect(() => {
 
-
-
-
-
+    fetchActiveBlocks()
+    fetchTemplate();
+  }, []);
 
   const toggleRow = (rowId: string) => {
     setRows(rows.map(row =>
@@ -226,7 +303,6 @@ const { Option } = Select;
               <Dropdown overlay={
                 <Menu>
                   <Menu.Item key="save" onClick={handleSave}>Save This Page
-                    {/* <button type="submit" className="btn" >Save This Page</button> */}
                   </Menu.Item>
                   <Menu.Item key="view">View This Page</Menu.Item>
                 </Menu>
@@ -271,16 +347,11 @@ const { Option } = Select;
               </Col>
               <Col>
                 <Space>
-                  {/* <Checkbox>
-                        <span>Require Wrapping</span>
-                      </Checkbox>
-                      <Button type="text" icon={<DownloadOutlined />} /> */}
                   <Button
                     type="text"
                     icon={<DeleteOutlined />}
                     onClick={() => removeRow(row.id)}
                   />
-                  {/* <Button type="text" icon={<PlusOutlined />} /> */}
                   <Button
                     type="text"
                     icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
@@ -298,10 +369,11 @@ const { Option } = Select;
               {row.layout.map((col, colIndex) => {
                 const span = col * 2;
                 const fields = [
-                  { label: "Block", name: "blockId", type: "select", options: [{ value: 100, label: "No Block Required" }] },
-                  { label: "Template", name: "templateId", type: "select", options: [] },
-                  { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
                   { label: "Title", name: "title", type: "input", placeholder: "Enter title (optional)" },
+                  { label: "Block", name: "blockId", type: "select", options: blockOptions },
+                  { label: "Template", name: "templateId", type: "select", options: tempOptions },
+                  { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
+
                   { label: "Link Text", name: "linkText", type: "input", placeholder: "Enter link text (optional)" },
                   { label: "Redirect URL", name: "redirect_url", type: "input", placeholder: "Enter redirect URL (optional)" },
                   { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "self", label: "Self" }, { value: "new", label: "New" }] },
@@ -309,9 +381,9 @@ const { Option } = Select;
                   { label: "Mobile Width", name: "mobileWidth", type: "input", placeholder: "Full", disabled: true },
                   { label: "App Width", name: "appWidth", type: "input", placeholder: "Full", disabled: true },
 
-                  { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: "Automatic", label: "Automatic" }, { value: "Manual", label: "Manual" }] },
+                  { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: 1, label: "Automatic" }, { value: 0, label: "Manual" }] },
 
-                  { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }] },
+                  { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: 1, label: "Yes" }, { value: 0, label: "No" }] },
                 ];
 
                 let fieldsPerRow = 1;
@@ -338,7 +410,7 @@ const { Option } = Select;
                         layout="vertical"
                         style={{ width: "100%" }}
                         onValuesChange={(changedValues, allValues) => handleFormChange(row.id, colIndex, changedValues, allValues)}
-                        initialValues={formStates[row.id]?.[colIndex] || {}}  // Har colIndex ka data alag store ho raha hai
+                        initialValues={formStates[row.id]?.[colIndex] || {}}  
                       >
                         {/* {fields
                           .reduce((rows, field, index) => {
@@ -373,7 +445,7 @@ const { Option } = Select;
                                       </Select>
                                     ) : field.type === "radio" ? (
                                       <Radio.Group>
-                                        {field.options.map((option:any) => (
+                                        {field.options.map((option: any) => (
                                           <Radio key={option.value} value={option.value}>
                                             {option.label}
                                           </Radio>

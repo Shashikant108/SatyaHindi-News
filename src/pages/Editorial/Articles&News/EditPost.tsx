@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, } from 'antd';
 import { LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -22,21 +22,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { debounce } from 'lodash';
 
 
-
-// interface AddArticles {
-//     titleHindi: string;
-//     shortTitle: string;
-//     titleEnglish: string;
-//     description: string;
-//     synopsis: string;
-//     writers: string;
-//     storyType: string;
-//     primaryCategory: string;
-//     secondaryCategory: string;
-//     translator: string;
-//     translatorAmount: Number;
-
-// }
 interface Article {
   ID: string;
   title: string;
@@ -114,6 +99,13 @@ export default function EditPost() {
   const [writers, setWriters] = useState([]); // API fetched options
   const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
   const [searchText, setSearchText] = useState(""); // Track input text
+  const [imageList, setImageList] = useState<string[]>([]);
+  const [totalImages, setTotalImages] = useState(0); // Total 
+  const [imgPerPage, setImgPerPage] = useState(11);
+  const [error, setError] = useState<string>("");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const recPerPage = 16; // Fixed images per page
 
   const handleRowSelection = (id: string) => {
     setSelectedRowIds((prev) =>
@@ -122,7 +114,6 @@ export default function EditPost() {
   };
   const location = useLocation();
   const selectedStory = location.state?.selectedStory;
-
 
 
   const [query, setQuery] = useState("");
@@ -178,19 +169,13 @@ export default function EditPost() {
   };
 
 
-  const addHandler = (
-    <Menu
-    >
-      <Menu.Item key="save">Save</Menu.Item>
-      <Menu.Item key="save_exit">Save & Exit</Menu.Item>
-      <Menu.Item key="exit">Exit</Menu.Item>
-    </Menu>
-  );
+
 
 
   const isYouTube = (url: string) =>
     url.includes("youtube.com") || url.includes("youtu.be");
   const isVimeo = (url: string) => url.includes("vimeo.com");
+
 
   // Function to convert YouTube & Vimeo URLs to embeddable formats
   const getEmbedUrl = (url: string) => {
@@ -206,24 +191,58 @@ export default function EditPost() {
   };
 
 
+  // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const selectedFile = e.target.files?.[0] || null;
+
+  //   if (selectedFile) {
+  //     setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+
+  //     try {
+  //       await uploadImage(selectedFile);
+
+  //       e.target.value = "";
+  //     } catch (error: any) {
+  //       message.error(error);
+  //     }
+  //   }
+  // };
+
+
+
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0] || null;
+    if (!selectedFile) return;
 
-    if (selectedFile) {
-      setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+    const img = new Image();
+    img.src = URL.createObjectURL(selectedFile);
+
+    img.onload = async () => {
+      if (img.width < 300 || img.height < 300) {
+        setError("Image dimensions must be at least 300x300px.");
+        message.error("Image dimensions must be at least 300x300px.");
+        setPreview(null);
+        return;
+      }
+
+      // ✅ Valid image: Clear error message
+      setError("");
+      message.destroy(); // Remove previous error messages
+      setPreview(img.src);
 
       try {
         await uploadImage(selectedFile);
-
         e.target.value = "";
       } catch (error: any) {
-        message.error(error);
+        message.error(error.message || "Image upload failed.");
       }
-    }
+    };
   };
+
   const handleRemove = () => {
     setPreview(null);
     setImageUrl(null)
+    setError("")
   };
   const uploadImage = async (file: File) => {
     try {
@@ -256,6 +275,7 @@ export default function EditPost() {
 
 
   const fetchArticleDetails = async () => {
+
     try {
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/${selectedStory.ID}/details`,
@@ -272,23 +292,15 @@ export default function EditPost() {
 
       if (response && response.status === 1) {
         const data = response.payload;
-
-        // const writerNamesArray = data.author.writerNames.split(",").map(name => name.trim());
-
-        // console.log("✅ Fetched Election Data:", data);
-        // setElectionTypesId(data.election.typeId)
-        // setStatusId(data.status.statusId)
+        const { writerNames, editorIds, reporterIds } = data.author;
+        const { ramounts } = data.financials;
+        const { sCategories } = data;
 
 
-        // setStory(data.state.stateId)
-        // state: data.state.name,
-
-
-
-        const { writerNames, editorIds } = data.author;
         if (editorIds?.length && writerNames) {
           // Convert writerNames string to an array
           const writerNamesArray = writerNames.split(",").map((name: string) => name.trim());
+
 
           // Map editorIds to { label, value } objects
           const prefilledWriters = editorIds.map((id: any, index: any) => ({
@@ -303,54 +315,62 @@ export default function EditPost() {
           setSelectedWriters(editorIds);
         }
 
-        
+        if (reporterIds?.length) {
+          const prefilledReporters = reporterIds.map((id: number, index: number) => ({
+            id,
+            amount: ramounts?.[index] || 0, // Assign corresponding amount or 0
+          }));
+
+          // Set Form Fields for Reporters
+          prefilledReporters.forEach((rep: any) => {
+            form.setFieldsValue({
+              [`reporter-${rep.id}`]: rep.id,
+              [`contributionAmount-${rep.id}`]: rep.amount
+            });
+          });
+
+          setReporters(prefilledReporters); // Update state to reflect UI changes
+        }
+
+
+        // if (sCategories?.length) {
+        //   const secondaryCategoryOptions = sCategories.map((cat: any) => ({
+        //     label: cat.nameLng || cat.name,
+        //     value: cat.id
+        //   }));
+
+        //   form.setFieldsValue({
+        //     secondaryCategory: sCategories.map((cat: any) => cat.id), // Set selected values
+        //   });
+
+        //   setSecondaryCategory(secondaryCategoryOptions); // Update state for Checkbox options
+        // }
+
+
+
+
+        // ✅ API se selected categories ki IDs extract karein
+        const selectedCategoryIds = sCategories.map((cat: any) => cat.id);
+
+        // ✅ Form ko update karein
+        form.setFieldsValue({ secondaryCategory: selectedCategoryIds });
+
         form.setFieldsValue({
           titleHindi: data.titleLng,
           titleEnglish: data.title,
           shortTitle: data.shortTitle,
           description: data.description,
           synopsis: data.synopsis,
-          storyType: data.story?.typeId || undefined, // Prefilling story type
+          storyType: data.story?.typeId,
+          primaryCategory: data.pCategory?.id,
+          translator: data.author.translatorId,
+          translatorAmount: data.financials.otherAmount,
+          photoCaption: data.media.heroImage.caption,
+          imageUrl: data.media.heroImage.src
 
-
-          // electionType: data.election.typeId,
-          // year: data.year,
-          // totalSeats: data.seats.totalSeats,
-          // majorityMark: data.seats.majoritySeats,
-          // state: data.state.name,
-          // status: data.status.statusId,
         });
-
-
-        //   let requestData: any = {
-        //     titleLng: values.titleHindi,
-        //     shortTitle: values.shortTitle,
-        //     title: values.titleEnglish,
-        //     description: values.description,
-        //     synopsis: values.synopsis,
-        //     miscellaneous: {
-        //         pCategoryId: values.primaryCategory, // Set Primary Category
-        //         sCategoryIds: selectedSecondaryCategories || [], // Set Secondary Categories (Array)
-        //         storyType: values.storyType
-        //     },
-        //     media: {
-        //         heroMedia: {
-        //             heroMediaSrc: values.leadImage,
-        //             heroMediaCaption: values.photoCaption
-        //         },
-        //     },
-        //     people: {
-        //         editorIds: editorIds,
-        //         reporterIds: reporterIds,
-
-        //         translatorId: values.translator
-        //     },
-        //     financials: {
-        //         ramounts: contributionAmounts,
-
-        //         otherAmount: values.translatorAmount
-        //     },
-        // }
+        setImageUrl(data.media.heroImage.src)
+        setPreview(data.media.heroImage.src)
 
 
       } else {
@@ -362,11 +382,46 @@ export default function EditPost() {
   };
 
 
-  // const handleSave = async () => {
+  const handleMenuClick = async ({ key }: { key: string }) => {
+    if (key === "exit") {
+      console.log("Exiting without saving...");
+      return; // No validation or API call
+    }
+
+    try {
+      // Validate form fields
+      await form.validateFields();
+
+      // Call handleSave API
+      // await handleSave();
+
+      if (key === "save_exit") {
+        console.log("Saving & Exiting...");
+        // Add navigation logic if needed
+      }
+    } catch (error) {
+      console.log("Validation failed:", error);
+    }
+  };
+
+
+  const addHandler = (
+    <Menu onClick={handleMenuClick}>
+      <Menu.Item key="save">Save</Menu.Item>
+      <Menu.Item key="save_exit">Save & Exit</Menu.Item>
+      <Menu.Item key="exit">Exit</Menu.Item>
+    </Menu>
+  );
+
+
+
+  //   const handleSave = async () => {
   //     try {
 
   //         // Validate form fields
   //         const values = await form.validateFields();
+
+  //         console.log("values form ka", values)
   //         // Get authentication token from local storage
   //         const token = localStorage.getItem("CMS_TOKEN");
   //         if (!token) {
@@ -376,26 +431,185 @@ export default function EditPost() {
   //             return;
   //         }
 
+
+  //         let editorIds = values.writers
+  //             ? values.writers.map((writer: any) => Number(writer.value))
+  //             : [];
+  //         let contributionAmounts = Object.keys(values)
+  //             .filter(key => key.startsWith("contributionAmount-"))
+  //             .map(key => Number(values[key]));
+
+  //         // Convert reporter IDs to an array
+  //         let reporterIds = Object.keys(values)
+  //             .filter(key => key.startsWith("reporter-"))
+  //             .map(key => Number(values[key]));
+
+
+
+  //         let newsBody = [];
+
+  //         if (values.paragraph) {
+  //             newsBody.push({
+  //                 key: "paragraph",
+  //                 val: values.paragraph,
+  //                 html: values.paragraph
+  //             });
+  //         }
+
+  //         // if (values.leadImage) {
+  //         //     newsBody.push({
+  //         //         key: "image",
+  //         //         val: values.leadImage,
+  //         //         html: values.leadImage,
+  //         //         caption: values.photoCaption || ""
+  //         //     });
+  //         // }
+
+  //         if (values.video) {
+  //             let videoHtml = values.video
+  //                 ? `
+  //                 <iframe width='200' height='113' src="${values.video}" frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen title='Trump Gaza Plan। Israel Hamas Ceasefire। Latest Hindi News । Satya Hindi Bulletin'></iframe>`
+  //                 : null;
+
+  //             newsBody.push({
+  //                 key: "video",
+  //                 val: values.video,
+  //                 html: videoHtml
+  //             });
+  //         }
+  //         if (values.audio) {
+  //             let audioHtml = values.audio
+  //                 ? `<iframe width='100%' height='400' scrolling='no' frameborder='no' src='${values.audio}'></iframe>`
+  //                 : null;
+
+  //             newsBody.push({
+  //                 key: "audio",
+  //                 val: values.audio,
+  //                 html: audioHtml
+  //             });
+  //         }
+
+  //         if (values.facebook) {
+  //             let facebookHtml = values.facebook
+  //                 ? `<div class='fb-post' data-href='${values.facebook}'></div>`
+  //                 : null;
+
+  //             newsBody.push({
+  //                 key: "facebook",
+  //                 val: values.facebook,
+  //                 html: facebookHtml
+  //             });
+  //         }
+  //         if (values.twitter) {
+  //             let twitterHtml = values.twitter
+  //                 ? `<p class='fb-post' data-href='${values.twitter}'></p>`
+  //                 : null;
+
+  //             newsBody.push({
+  //                 key: "twitter",
+  //                 val: values.twitter,
+  //                 html: twitterHtml
+  //             });
+  //         }
+
+  //         if (values.instagram) {
+  //             let instagramHtml = values.instagram
+  //                 ? `<a href='${values.instagram}'>Instagram</a>`
+  //                 : null;
+
+  //             newsBody.push({
+  //                 key: "instagram",
+  //                 val: values.instagram,
+  //                 html: instagramHtml
+
+  //             });
+  //         }
+  //         if (values.blockquote) {
+
+  //             newsBody.push({
+  //                 key: "blockquote",
+  //                 val: values.blockquote,
+  //                 html: values.blockquote,
+  //                 // image:
+  //                 // source:{
+  //                 //     title:
+  //                 //     subTitle:
+  //                 // }
+
+  //             });
+  //         }
+  //         if (values.highlight) {
+  //             newsBody.push({
+  //                 key: "highlight",
+  //                 val: values.highlight,
+  //                 html: values.highlight,
+
+
+  //             });
+  //         }
+  //         if (values.latestNews) {
+  //             newsBody.push({
+  //                 key: "latest-news",
+  //                 val: values.latestNews,
+  //                 html: values.latestNews,
+
+
+  //             });
+  //         }
+  //         if (values.categoryNews) {
+  //             newsBody.push({
+  //                 key: "category-news",
+  //                 val: values.categoryNews,
+  //                 html: values.categoryNews,
+
+  //             });
+  //         }
+  //         if (values.mostReadNews) {
+  //             newsBody.push({
+  //                 key: "most-read-news",
+  //                 val: values.mostReadNews,
+  //                 html: values.mostReadNews,
+  //             });
+  //         }
+
   //         // Prepare the request data based on the form values
-  //         let requestData = {
+  //         let requestData: any = {
   //             titleLng: values.titleHindi,
   //             shortTitle: values.shortTitle,
   //             title: values.titleEnglish,
   //             description: values.description,
   //             synopsis: values.synopsis,
-  //             // values.writers
-  //             // values.storyType
-  //             // values.primaryCategory
-  //             // values.secondaryCategory
-  //             // values.translator
-  //             // values.translatorAmount
-  //         };
+  //             miscellaneous: {
+  //                 pCategoryId: values.primaryCategory, // Set Primary Category
+  //                 sCategoryIds: selectedSecondaryCategories || [], // Set Secondary Categories (Array)
+  //                 storyType: values.storyType
+  //             },
+  //             media: {
+  //                 heroMedia: {
+  //                     heroMediaSrc: values.leadImage,
+  //                     heroMediaCaption: values.photoCaption
+  //                 },
+  //             },
+  //             people: {
+  //                 editorIds: editorIds,
+  //                 reporterIds: reporterIds,
 
+  //                 translatorId: values.translator
+  //             },
+  //             financials: {
+  //                 ramounts: contributionAmounts,
+
+  //                 otherAmount: values.translatorAmount
+  //             },
+  //         }
+
+  //         if (newsBody.length > 0) {
+  //             requestData.newsBody = newsBody; // ✅ Only add if it's not empty
+  //         }
   //         console.log("📤Articles Sending Data:", requestData);
 
-  //         // Make the API request to add the election
   //         const response = await featuredFetch<ApiResult<any>>({
-  //             input: "article/new",
+  //             input: "article/${selectedStory.ID}/update",
   //             init: {
   //                 method: "POST",
   //                 headers: {
@@ -406,25 +620,17 @@ export default function EditPost() {
   //                 body: JSON.stringify(requestData),
   //             },
   //         });
-
-  //         // Handle API response
   //         if (response?.status === 1) {
   //             message.success(response.message);
-
-  //             // setIsDrawerOpen(false)
   //             form.resetFields();
-  //             // fetchElections()
 
   //         } else {
   //             message.error(response?.message);
   //         }
   //     } catch (error: any) {
-  //         message.error(error
-  //         );
+  //         message.error(error);
   //     }
   // };
-
-
 
 
   const fetchWriters = async (searchText: any) => {
@@ -464,6 +670,64 @@ export default function EditPost() {
   // Debounce function to optimize API calls
   const debouncedFetchWriters = useCallback(debounce(fetchWriters, 500), []);
 
+
+
+
+  const fetchImages = async (page = 1) => {
+    try {
+      setLoading(true);
+
+      const query = createQueryString({
+        page,
+        recPerPage: imgPerPage,
+        q: search,
+      });
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `media/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log(response.payload.data, "Fetched Media");
+
+      if (response?.status === 1 && response?.payload?.data) {
+        setImageList(response.payload.data); // ✅ Store full media object (not just title)
+        setTotalImages(response.payload.paginationInfo?.total || 0);
+      } else {
+        message.error(response?.message || "Failed to load images");
+      }
+    } catch (err) {
+      message.error("Failed to load images");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Define dynamic spans based on index
+  const getGridStyles = (index: number) => {
+    const patterns = [
+      "col-span-2 row-span-2", // Large
+      "col-span-1 row-span-1", // Small
+      "col-span-1 row-span-1", // Medium Tall
+      "col-span-3 row-span-2", // Medium Wide
+    ];
+    return patterns[index % patterns.length];
+  };
+
+
+
+  useEffect(() => {
+    if (open) {
+      fetchImages(currentPage); // Fetch images when Drawer opens
+    }
+  }, [open, currentPage]);
 
   const fetchArticles = async () => {
     try {
@@ -613,6 +877,7 @@ export default function EditPost() {
 
 
         setStoryType(StoryTypeData)
+        console.log(storyType)
       }
     } catch (error: any) {
       message.error(error);
@@ -655,10 +920,6 @@ export default function EditPost() {
   };
 
 
-  useEffect(() => {
-    fetchArticleDetails()
-  }, [selectedStory])
-
 
   useEffect(() => {
     fetchBlockOption()
@@ -676,6 +937,10 @@ export default function EditPost() {
     fetchArticles();
 
   }, [page, pageSize, search]);
+
+  useEffect(() => {
+    fetchArticleDetails()
+  }, [selectedStory])
 
 
 
@@ -730,7 +995,7 @@ export default function EditPost() {
   return (
 
     <div className=" p-4 bg-white  rounded-md ">
-      <div className='mb-10 font-semibold text-gray-600 flex gap-10'>
+      <div className=' font-semibold text-gray-600 flex gap-10'>
         <div className="mb-10 font-semibold text-red-600">Edit Post</div>
         <div className="">
           <Link to="/editorial/articles-news/correction-log"
@@ -1285,14 +1550,20 @@ export default function EditPost() {
           <div className="w-1/5">
             {/* Submit Button */}
             <div className="flex  gap-3">
-              <Form.Item>
-                <Dropdown overlay={addHandler} trigger={['click']}>
-                  <button className="bg-red-700 text-white font-semibold px-[15px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800">
-                    Save <IoIosArrowDown />
 
+
+
+              <Form.Item shouldUpdate={false}>
+                <Dropdown overlay={addHandler} trigger={["click"]}>
+                  <button type="button" className="bg-red-700 text-white font-semibold px-[15px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
+                    onClick={(e) => e.stopPropagation()}>
+                    Save <IoIosArrowDown />
                   </button>
                 </Dropdown>
               </Form.Item>
+
+
+
               <Form.Item>
                 <button className="bg-red-700 text-white font-semibold px-[14px]  py-[5px] rounded-md  hover:bg-red-800">
                   Publish
@@ -1328,16 +1599,13 @@ export default function EditPost() {
                 }
 
               >
-                {storyType?.map((type) => (
-                  <Select.Option key={type.storyTypeID} value={type.storyTypeID} >
-                    <span className='text-sm  '>{type.storyTypeNameHindi}</span>   <span className='text-xs  '>({type.storyTypeName})</span>
+                {storyType?.map((strtype) => (
+                  <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID} >
+                    <span className='text-sm  '>{strtype.storyTypeNameHindi}</span>
+                    <span className='text-xs ml-1 font-semibold '>({strtype.storyTypeName})</span>
                   </Select.Option>
                 ))}
               </Select>
-
-
-
-
 
             </Form.Item>
 
@@ -1355,22 +1623,29 @@ export default function EditPost() {
               >
                 {primaryCategory?.map((category) => (
                   <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
-                    {category.primaryCategoryNameHindi}
+                    <span className='text-sm  '>{category.primaryCategoryNameHindi}</span>
+                    <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
                   </Select.Option>
                 ))}
               </Select>
             </Form.Item>
 
-            {/* Secondary Category */}
-            <Form.Item
-              label="Secondary Category"
-              name="secondaryCategory"
-            >
-              {/* Scrollable container */}
-              <div className="max-h-[100px] overflow-y-auto p-2 rounded space-y-1">
-                <Checkbox.Group className='flex-col' options={secondaryCategory} />
+
+
+            <Form.Item label="Secondary Category" name="secondaryCategory">
+              <div className="max-h-[150px] overflow-y-auto p-2 rounded space-y-1">
+                <Checkbox.Group
+                  className='flex-col'
+                  options={secondaryCategory} // ✅ All categories from API
+                  value={form.getFieldValue("secondaryCategory")} // ✅ Only selected categories will be checked
+                  onChange={(checkedValues) => {
+                    form.setFieldsValue({ secondaryCategory: checkedValues });
+                  }}
+                />
               </div>
             </Form.Item>
+
+
 
 
             {reporters.map((rep) => (
@@ -1473,40 +1748,83 @@ export default function EditPost() {
             </Form.Item>
 
             {/* Drawer Component */}
-            <Drawer placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+            <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
-              <input
-                type="file"
-                id="category-image"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleFileChange}
-                className="relative"
-              />
 
-              {preview && (
-                <div >
-                  <img
+              <div className="flex  items-start gap-3">
+                <input
+                  type="file"
+                  id="category-image"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={handleFileChange}
+                />
+                {error && <p className="text-red-500 w-1/2 text-sm">{error}</p>}
+                {preview && (
+                  <div className="relative w-40 h-32 border border-gray-300 rounded-md overflow-hidden shadow-md">
+                    <img
+                      src={preview}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
 
-                    src={preview}
-                    alt="Preview"
-                    className="h-28 w-1/2 object-cover rounded-md shadow-md"
-                  />
+                    <button
+                      onClick={handleRemove}
+                      className="absolute -top-2 -right-2 bg-white border border-gray-300 text-red-500 rounded-full shadow-md p-1 hover:bg-red-100 transition"
+                    >
+                      <IoIosClose size={20} />
+                    </button>
+                  </div>
+                )}
 
-                  <button onClick={handleRemove} className=' absolute top-14 left-44 text-red-500  rounded-full p-1' >
-                    <IoIosClose size={25} />
-                  </button>
+                <label
+                  htmlFor="category-image"
+                  className="bg-blue-100 text-blue-700 border-blue-300 border flex gap-2 w-fit rounded-md px-3 py-2 cursor-pointer   "
+                >
+                  <PlusOutlined />
+                  <span >Upload file </span>
+                </label>
+              </div>
+
+              <div>
+
+
+                <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[100px] md:auto-rows-[150px] lg:auto-rows-[140px]">
+                  {imageList.length > 0 ? (
+                    imageList.map((image: any, index: number) => (
+                      <div
+                        key={index}
+                        className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm ${getGridStyles(index)}`}
+                      >
+                        <img
+                          src={image.filePath}
+                          alt={image.title || `Uploaded-${index}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-gray-500 col-span-3 text-center">No images found</p>
+                  )}
                 </div>
-              )}
 
+                {/* Pagination */}
+                {totalImages > recPerPage && (
+                  <div className="mt-5 flex justify-center">
+                    <Pagination
+                      current={currentPage}
+                      pageSize={imgPerPage}
+                      total={totalImages}
+                      onChange={(page: number, size: number) => {
+                        setCurrentPage(page)
+                        setImgPerPage(size);
+                      }}
+                      showSizeChanger={false}
+                    />
+                  </div>
+                )}
+              </div>
 
-              <label
-                htmlFor="category-image"
-                className="bg-blue-100 text-blue-700 border-blue-300 border flex gap-2 w-fit rounded-md px-3 py-2 cursor-pointer  "
-              >
-                <PlusOutlined />
-                <span>Upload file </span>
-              </label>
 
 
             </Drawer>

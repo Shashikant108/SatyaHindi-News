@@ -12,7 +12,7 @@ export default function CorrectionLog() {
 
     const location = useLocation();
     const selectedStory = location.state?.selectedStory; // 👈 Data le rahe hain
-  
+
 
     useEffect(() => {
         if (selectedStory) {
@@ -84,18 +84,15 @@ export default function CorrectionLog() {
 
 
 
-
-
     return (
         <div>
             <div className=" p-4 bg-white rounded-md ">
-                <div className='mb-10 font-semibold text-gray-600 flex gap-10'>
-
+                <div className=' font-semibold text-gray-600 flex gap-10'>
 
                     <div className="mb-10 font-semibold text-red-600">Correction Log</div>
                     <div className="">
                         <Link to="/editorial/articles-news/edit-post"
-                        state={{selectedStory}}
+                            state={{ selectedStory }}
                         >
                             Edit Post
                         </Link>
@@ -116,7 +113,7 @@ export default function CorrectionLog() {
                             <Input placeholder="this-is-a-sample-news-article" />
                         </Form.Item> */}
                         <Form.Item label="Story Title" name="storyTitle">
-                            <Input readOnly />
+                            <Input disabled />
                         </Form.Item>
 
                         <Form.Item label="Correction Logged At" name="correctionLoggedAt">

@@ -363,9 +363,6 @@ export default function ArticlesAndNews() {
               >
                 <Link to="/editorial/articles-news/edit-post"
                   state={{ selectedStory: record }}
-
-
-
                 >
                   Edit
                 </Link>

@@ -410,7 +410,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
                         layout="vertical"
                         style={{ width: "100%" }}
                         onValuesChange={(changedValues, allValues) => handleFormChange(row.id, colIndex, changedValues, allValues)}
-                        initialValues={formStates[row.id]?.[colIndex] || {}}  // Har colIndex ka data alag store ho raha hai
+                        initialValues={formStates[row.id]?.[colIndex] || {}}  
                       >
                         {/* {fields
                           .reduce((rows, field, index) => {

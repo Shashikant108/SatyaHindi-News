@@ -344,9 +344,6 @@ export default function ViewCategory() {
         viewType: values.viewType || "",
       };
 
-
-
-
       if (editingCategory) {
         requestData.status = values.status || 1; // केवल Edit के समय ही status जोड़ें
       }
@@ -358,7 +355,6 @@ export default function ViewCategory() {
       if (editingCategory) {
         apiUrl = `category/${editingCategory}/update/details`;
         methodType = "PUT";
-
       }
 
       const response = await featuredFetch<ApiResult<any>>({

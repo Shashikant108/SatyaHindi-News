@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, } from 'antd';
 import { LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -118,7 +118,12 @@ export default function AddNewPost() {
     const [writers, setWriters] = useState([]); // API fetched options
     const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
     const [searchText, setSearchText] = useState(""); // Track input text
-
+    const [imageList, setImageList] = useState<string[]>([]);
+    const [totalImages, setTotalImages] = useState(0); // Total 
+    const [imgPerPage, setImgPerPage] = useState(11);
+    const [currentPage, setCurrentPage] = useState(1);
+    const recPerPage = 16; // Fixed images per page
+    const [error, setError] = useState<string>("");
 
     const handleRowSelection = (id: string) => {
         setSelectedRowIds((prev) =>
@@ -241,24 +246,38 @@ export default function AddNewPost() {
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0] || null;
+        if (!selectedFile) return;
 
-        if (selectedFile) {
+        const img = new Image();
+        img.src = URL.createObjectURL(selectedFile);
 
-            const url = URL.createObjectURL(selectedFile);
-            setPreview(url);
+        img.onload = async () => {
+            if (img.width < 300 || img.height < 300) {
+                setError("Image dimensions must be at least 300x300px.");
+                message.error("Image dimensions must be at least 300x300px.");
+                setPreview(null);
+                return;
+            }
+
+            // ✅ Valid image: Clear error message
+            setError("");
+            message.destroy(); // Remove previous error messages
+            setPreview(img.src);
 
             try {
                 await uploadImage(selectedFile);
-
                 e.target.value = "";
             } catch (error: any) {
-                message.error(error);
+                message.error(error.message || "Image upload failed.");
             }
-        }
+        };
     };
+
+
     const handleRemove = () => {
         setPreview(null);
         setImageUrl(null)
+        setError("")
         form.setFieldValue("leadImage", null);
     };
     const uploadImage = async (file: File) => {
@@ -291,6 +310,64 @@ export default function AddNewPost() {
         }
     };
 
+
+
+
+    const fetchImages = async (page = 1) => {
+        try {
+            setLoading(true);
+
+            const query = createQueryString({
+                page,
+                recPerPage: imgPerPage,
+                q: search,
+            });
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `media/list?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            console.log(response.payload.data, "Fetched Media");
+
+            if (response?.status === 1 && response?.payload?.data) {
+                setImageList(response.payload.data); // ✅ Store full media object (not just title)
+                setTotalImages(response.payload.paginationInfo?.total || 0);
+            } else {
+                message.error(response?.message || "Failed to load images");
+            }
+        } catch (err) {
+            message.error("Failed to load images");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Define dynamic spans based on index
+    const getGridStyles = (index: number) => {
+        const patterns = [
+            "col-span-2 row-span-2", // Large
+            "col-span-1 row-span-1", // Small
+            "col-span-1 row-span-1", // Medium Tall
+            "col-span-3 row-span-2", // Medium Wide
+        ];
+        return patterns[index % patterns.length];
+    };
+
+
+
+    useEffect(() => {
+        if (open) {
+            fetchImages(currentPage); // Fetch images when Drawer opens
+        }
+    }, [open, currentPage]);
 
     const handleSave = async () => {
         try {
@@ -388,7 +465,7 @@ export default function AddNewPost() {
                     html: twitterHtml
                 });
             }
-            
+
             if (values.instagram) {
                 let instagramHtml = values.instagram
                     ? `<a href='${values.instagram}'>Instagram</a>`
@@ -702,7 +779,7 @@ export default function AddNewPost() {
                 }));
                 setWriters(writerOptions);
             }
-        } catch (error:any) {
+        } catch (error: any) {
             message.error(error);
         }
         setLoading(false);
@@ -1370,6 +1447,8 @@ export default function AddNewPost() {
                                 </button>
                             </Dropdown>
                         </Form.Item>
+
+                        
                         {/* Story Type */}
                         <Form.Item label="Story Type" name="storyType"
                             rules={[{ required: true, message: 'Please select story type' }]}
@@ -1527,44 +1606,85 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Drawer Component */}
-                        <Drawer placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+                        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
-                            <input
-                                type="file"
-                                id="category-image"
-                                accept="image/*"
-                                style={{ display: "none" }}
-                                onChange={handleFileChange}
-                                className="relative"
-                            />
 
-                            {preview && (
-                                <div >
-                                    <img
+                            <div className="flex  items-start gap-3">
+                                <input
+                                    type="file"
+                                    id="category-image"
+                                    accept="image/*"
+                                    style={{ display: "none" }}
+                                    onChange={handleFileChange}
+                                />
+                                {error && <p className="text-red-500 w-1/2 text-sm">{error}</p>}
+                                {preview && (
+                                    <div className="relative w-40 h-32 border border-gray-300 rounded-md overflow-hidden shadow-md">
+                                        <img
+                                            src={preview}
+                                            alt="Preview"
+                                            className="w-full h-full object-cover"
+                                        />
 
-                                        src={preview}
-                                        alt="Preview"
-                                        className="h-28 w-1/2 object-cover rounded-md shadow-md"
-                                    />
+                                        <button
+                                            onClick={handleRemove}
+                                            className="absolute -top-2 -right-2 bg-white border border-gray-300 text-red-500 rounded-full shadow-md p-1 hover:bg-red-100 transition"
+                                        >
+                                            <IoIosClose size={20} />
+                                        </button>
+                                    </div>
+                                )}
 
-                                    <button onClick={handleRemove} className=' absolute top-14 left-44 text-red-500  rounded-full p-1' >
-                                        <IoIosClose size={25} />
-                                    </button>
+                                <label
+                                    htmlFor="category-image"
+                                    className="bg-blue-100 text-blue-700 border-blue-300 border flex gap-2 w-fit rounded-md px-3 py-2 cursor-pointer   "
+                                >
+                                    <PlusOutlined />
+                                    <span >Upload file </span>
+                                </label>
+                            </div>
+
+                            <div>
+
+                                <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[100px] md:auto-rows-[150px] lg:auto-rows-[140px]">
+                                    {imageList.length > 0 ? (
+                                        imageList.map((image: any, index: number) => (
+                                            <div
+                                                key={index}
+                                                className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm ${getGridStyles(index)}`}
+                                            >
+                                                <img
+                                                    src={image.filePath}
+                                                    alt={image.title || `Uploaded-${index}`}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-gray-500 col-span-3 text-center">No images found</p>
+                                    )}
                                 </div>
-                            )}
 
+                                {/* Pagination */}
+                                {totalImages > recPerPage && (
+                                    <div className="mt-5 flex justify-center">
+                                        <Pagination
+                                            current={currentPage}
+                                            pageSize={imgPerPage}
+                                            total={totalImages}
+                                            onChange={(page: number, size: number) => {
+                                                setCurrentPage(page)
+                                                setImgPerPage(size);
+                                            }}
+                                            showSizeChanger={false}
+                                        />
+                                    </div>
+                                )}
+                            </div>
 
-                            <label
-                                htmlFor="category-image"
-                                className="bg-blue-100 text-blue-700 border-blue-300 border flex gap-2 w-fit rounded-md px-3 py-2 cursor-pointer  "
-                            >
-                                <PlusOutlined />
-                                <span>Upload file </span>
-                            </label>
 
 
                         </Drawer>
-
 
                         {/* Photo Caption */}
                         <Form.Item label="Photo Caption" name="photoCaption">

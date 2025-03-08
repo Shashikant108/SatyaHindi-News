@@ -1,6 +1,9 @@
-import React, { useState } from "react";
-import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, Radio, message } from "antd";
+import  { useState, useEffect,FC } from "react";
+import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, Radio,  message } from "antd";
 import { PlusOutlined, DeleteOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+// import Page from "../Page";
 
 
 interface BlockRow {
@@ -10,11 +13,15 @@ interface BlockRow {
   requireWrapping: boolean;
   layout: number[];
 }
-
+// Define props type
+interface PageBlockProps {
+  record: any | null;
+}
 const { Option } = Select;
-
-const PageBlocks: React.FC = () => {
+  const PageBlocks: FC<PageBlockProps> = ({ record }) => {
   const [form] = Form.useForm();
+  const [pageId, setPageId] = useState(null);
+  console.log("pageId", pageId)
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
     "6-6": [6, 6],
@@ -23,6 +30,19 @@ const PageBlocks: React.FC = () => {
     "4-4-4": [4, 4, 4],
     "3-3-3-3": [3, 3, 3, 3],
   };
+
+
+  useEffect(() => {
+    if (record) {
+
+      form.setFieldsValue({
+        pageNameHindi: record.pageNameHindi || "",
+        pageNameEnglish: record.pageNameEnglish || "",
+      });
+
+      setPageId(record.key);
+    }
+  }, [record, form]);
 
 
   const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
@@ -64,13 +84,20 @@ const PageBlocks: React.FC = () => {
 
       console.log("Final Data to Save:", finalData);
 
-      // ✅ API Call karna ho to yahan karein
-      // await fetch("API_URL", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify(finalData),
-      // });
 
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/block/page-block`,
+        init: {
+          method: "POST",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log(response)
       message.success("Form data saved successfully!");
     } catch (error) {
       console.error("Validation Error:", error);
@@ -100,7 +127,7 @@ const PageBlocks: React.FC = () => {
       title: "",
       requireWrapping: false,
       layout: rowLayouts[layout],
-      isExpanded: true,  // Set new row as expanded by default
+      isExpanded: true,
     };
 
     const updatedRows = [
@@ -177,47 +204,37 @@ const PageBlocks: React.FC = () => {
 
   return (
 
-    //   <Form
-    //   layout="vertical"
-    // >
 
     <div className="bg-white p-4 rounded-md shadow-md">
-      <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
-        <Col></Col>
-        <Col>
-          <Dropdown overlay={
-            <Menu>
-              <Menu.Item key="save" onClick={handleSave}>Save This Page
-                {/* <button type="submit" className="btn" onClick={handleSave}>Save This Page</button> */}
-              </Menu.Item>
-              <Menu.Item key="view">View This Page</Menu.Item>
-            </Menu>
-          } trigger={["click"]}>
-            <button type="button" className="btn">Action <DownOutlined /></button>
-          </Dropdown>
-        </Col>
-      </Row>
+
 
       <Form layout="vertical" form={form}>
         <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
           <Col flex="1">
             <Form.Item label="Page Name (In Hindi)" name="pageNameHindi">
-              <Input placeholder="Testing Page Hindi" />
+              <Input placeholder="Testing Page Hindi" disabled />
             </Form.Item>
           </Col>
           <Col flex="1">
             <Form.Item label="Page Name (In English)" name="pageNameEnglish">
-              <Input placeholder="Testing Page English" />
+              <Input placeholder="Testing Page English" disabled />
             </Form.Item>
           </Col>
-          <Col>
-            <Form.Item label="Is Home Page?" name="isHomePage">
-              <Select style={{ width: 120 }}>
-                <Option value="yes">Yes</Option>
-                <Option value="no">No</Option>
-              </Select>
-            </Form.Item>
-          </Col>
+          <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
+            <Col></Col>
+            <Col>
+              <Dropdown overlay={
+                <Menu>
+                  <Menu.Item key="save" onClick={handleSave}>Save This Page
+                    {/* <button type="submit" className="btn" >Save This Page</button> */}
+                  </Menu.Item>
+                  <Menu.Item key="view">View This Page</Menu.Item>
+                </Menu>
+              } trigger={["click"]}>
+                <button type="button" className="btn">Action <DownOutlined /></button>
+              </Dropdown>
+            </Col>
+          </Row>
         </Row>
 
       </Form>
@@ -247,8 +264,9 @@ const PageBlocks: React.FC = () => {
                     borderRadius: 0,
                     borderBottom: "1.5px solid #ff4d4f",
                     width: '50%',
-                    display: 'inline-block'
+                    display: 'inline-block',
                   }}
+                  readOnly={true}
                 />
               </Col>
               <Col>
@@ -290,8 +308,10 @@ const PageBlocks: React.FC = () => {
                   { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }] },
                   { label: "Mobile Width", name: "mobileWidth", type: "input", placeholder: "Full", disabled: true },
                   { label: "App Width", name: "appWidth", type: "input", placeholder: "Full", disabled: true },
-                  { label: "Display Logic", name: "displayLogic", type: "radio", options: [{ value: "Automatic", label: "Automatic" }, { value: "Manual", label: "Manual" }] },
-                  { label: "Is Paged", name: "isPaged", type: "radio", options: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }] }
+
+                  { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: "Automatic", label: "Automatic" }, { value: "Manual", label: "Manual" }] },
+
+                  { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }] },
                 ];
 
                 let fieldsPerRow = 1;
@@ -318,8 +338,7 @@ const PageBlocks: React.FC = () => {
                         layout="vertical"
                         style={{ width: "100%" }}
                         onValuesChange={(changedValues, allValues) => handleFormChange(row.id, colIndex, changedValues, allValues)}
-                        initialValues={formStates[row.id]?.[colIndex] || {}}  
-                         
+                        initialValues={formStates[row.id]?.[colIndex] || {}}  // Har colIndex ka data alag store ho raha hai
                       >
                         {/* {fields
                           .reduce((rows, field, index) => {
@@ -329,44 +348,44 @@ const PageBlocks: React.FC = () => {
                             rows[rows.length - 1].push(field);
                             return rows;
                           }, []) */}
-                        { fields.reduce<(typeof fields)[]>(  
+                        {fields.reduce<Array<typeof fields>>(  // Another way to type it
                           (rows, field, index) => {
                             if (index % fieldsPerRow === 0) {
-                              rows.push([]); 
+                              rows.push([]);
                             }
                             rows[rows.length - 1].push(field);
                             return rows;
                           },
                           []
                         )
-                          .map((rowFields :any, rowIndex) => (
-                        <Row gutter={16} key={rowIndex}>
-                          {rowFields.map((field: any, fieldIndex: any) => (
-                            <Col span={24 / fieldsPerRow} key={fieldIndex}>
-                              <Form.Item label={field.label} name={field.name} rules={[{ required: field.type !== "input" }]}>
-                                {field.type === "select" ? (
-                                  <Select>
-                                    {field.options.map((option: any) => (
-                                      <Option key={option.value} value={option.value}>
-                                        {option.label}
-                                      </Option>
-                                    ))}
-                                  </Select>
-                                ) : field.type === "radio" ? (
-                                  <Radio.Group>
-                                    {field.options.map((option: any) => (
-                                      <Radio key={option.value} value={option.value}>
-                                        {option.label}
-                                      </Radio>
-                                    ))}
-                                  </Radio.Group>
-                                ) : (
-                                  <Input placeholder={field.placeholder} disabled={field.disabled} />
-                                )}
-                              </Form.Item>
-                            </Col>
-                          ))}
-                        </Row>
+                          .map((rowFields: any, rowIndex) => (
+                            <Row gutter={16} key={rowIndex}>
+                              {rowFields.map((field: any, fieldIndex: any) => (
+                                <Col span={24 / fieldsPerRow} key={fieldIndex}>
+                                  <Form.Item label={field.label} name={field.name} rules={[{ required: field.type !== "input" }]}>
+                                    {field.type === "select" ? (
+                                      <Select placeholder={`Select ${field.label.toLowerCase()}`}>
+                                        {field.options.map((option: any) => (
+                                          <Option key={option.value} value={option.value}>
+                                            {option.label}
+                                          </Option>
+                                        ))}
+                                      </Select>
+                                    ) : field.type === "radio" ? (
+                                      <Radio.Group>
+                                        {field.options.map((option:any) => (
+                                          <Radio key={option.value} value={option.value}>
+                                            {option.label}
+                                          </Radio>
+                                        ))}
+                                      </Radio.Group>
+                                    ) : (
+                                      <Input placeholder={field.placeholder} disabled={field.disabled} />
+                                    )}
+                                  </Form.Item>
+                                </Col>
+                              ))}
+                            </Row>
                           ))}
                       </Form>
                     </div>
@@ -374,27 +393,9 @@ const PageBlocks: React.FC = () => {
                 );
               })}
             </Row>
-
-
-
-
-
           )}
-
-
-
-
-
-
-
-
         </div>
       ))}
-
-
-
-
-
       <Row justify="center" style={{ marginTop: "16px", marginBottom: "16px" }}>
         <Dropdown overlay={getDropdownMenu(rows.length)} trigger={["click"]}>
           <Button type="text" icon={<PlusOutlined />}>Add Row</Button>
@@ -402,7 +403,6 @@ const PageBlocks: React.FC = () => {
       </Row>
 
     </div>
-    // </Form>
 
 
   );

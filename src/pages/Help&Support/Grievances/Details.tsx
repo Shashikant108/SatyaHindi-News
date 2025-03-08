@@ -1,35 +1,73 @@
+import React, { useEffect, useState } from "react";
+import { Row, Col, message } from "antd";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
 
+interface DetailsProps {
+  selectedUser: any;
+}
 
-import React from "react";
-import { Row, Col } from "antd";
+const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
+  const [datalist, setDataList] = useState<Record<string, any>>({});
 
-const detailsData = {
-  firstName: "अमित",
-  lastName: "कुमार",
-  phoneNumber: "+919876543210",
-  email: "amit.kumar@example.com",
-  fullAddress: "नई दिल्ली, भारत",
-  state: "दिल्ली",
-  pinCode: "110001",
-  grievanceLink: "https://google.com/",
-  publicationDate: "08-03-2024",
-  grievanceType: "Text",
-  grievanceSummary: "यह सामग्री पत्रकारिता  का उल्लंघन करती है।",
-  incorrectFactDetails: "यहां गलत तथ्य प्रस्तुत किए गए हैं।",
-  grievanceOption: "Misreporting",
-  declaration: "I hereby declare that all the information furnished above is true.",
-  name: "अमित कुमार",
-  date: "08-03-2024",
-};
+  useEffect(() => {
+    if (selectedUser?.id) {
+      fetchData();
+    }
+  }, [selectedUser]);
 
-const Details: React.FC = () => {
+  const fetchData = async () => {
+    try {
+      const response: any = await featuredFetch<ApiResult<any>>({
+        input: `support/grievance/details/${selectedUser.id}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+       console.log("reg",response)
+      if (response.status === 1) {
+        const dat=response.payload[0]
+        console.log('dat',dat)
+        const data = {
+          firstName: dat.firstName ?? "-",
+          lastName: dat.lastName ?? "-",
+          phoneNumber: dat.phone ?? "-",
+          email: dat.email ?? "-",
+          fullAddress: dat.address ?? "-",
+          state: dat.state ?? "-",
+          pinCode: dat.pincode ?? "-",
+          grievanceLink: dat.webLink ?? "-", 
+          publicationDate: dat.submitDate ?? "-",
+          grievanceType: dat.grievanceType ?? "-", 
+          grievanceSummary: dat.summary ?? "-", 
+          incorrectFactDetails: dat.incorrectFactDetails ?? "-", 
+          grievanceOption: dat.quoteOption ?? "-", 
+          declaration: dat.declaration ?? "-", 
+          name: dat.fullName ?? "-",
+          date: dat.createdOn ?? "-",
+        };
+
+        setDataList(data);
+      } else {
+        message.error(response?.message);
+      }
+    } catch (error: any) {
+      message.error(error.message || "Error fetching details");
+    }
+  };
+
   return (
     <div style={{ maxWidth: 900, margin: "auto" }}>
       <Row gutter={[16, 16]}>
-        {Object.entries(detailsData).map(([key, value]) => (
+        {Object.entries(datalist).map(([key, value]) => (
           <Col span={12} key={key}>
             <strong>{formatLabel(key)}:</strong>
-            <div style={{ marginTop: 2, padding: "0px"}}>
+            <div style={{ marginTop: 2, padding: "0px" }}>
               {value}
             </div>
           </Col>
@@ -62,4 +100,3 @@ const formatLabel = (key: string) => {
 };
 
 export default Details;
-

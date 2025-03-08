@@ -547,7 +547,7 @@ export default function MenuPage() {
                 spinning: loading,
                 indicator: <Spin indicator={redLoaderIcon} />,
               }}
-              rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+              rowKey="ID" 
               pagination={{
                 current: page,
                 pageSize: pageSize,
@@ -555,10 +555,10 @@ export default function MenuPage() {
                 showSizeChanger: true,
                 pageSizeOptions: ["10", "20", "50", "100"],
                 showTotal: (total, range) =>
-                  `Showing ${range[0]}-${range[1]} of ${total} records`, // ✅ Add this line
+                  `Showing ${range[0]}-${range[1]} of ${total} records`,
 
                 onChange: (newPage, newSize) => {
-                  setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+                  setData([]);
 
                   setPage(newPage);
                   setPageSize(newSize);

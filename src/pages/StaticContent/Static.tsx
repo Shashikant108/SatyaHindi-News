@@ -47,6 +47,7 @@ const Static: React.FC = () => {
   >
    <ProfileOutlined/> Static Pages
   </button>
+  <div className="w-full h-[1px]  bg-gradient-to-r from-white via-indigo-200 to-white"></div>
   <button 
     // type="text"
     // block
@@ -58,6 +59,7 @@ const Static: React.FC = () => {
     onClick={() => setActiveTab('boardOfDirectors')}>
    <TeamOutlined/> Board of Directors
   </button>
+  <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white"></div>
   <button 
     // type="text"
     // block

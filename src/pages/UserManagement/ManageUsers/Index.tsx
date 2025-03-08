@@ -397,7 +397,8 @@ const hasPermission = canEdit || canDelete;
   ];
 
   if (hasPermission) {
-    columns.push({
+    columns.push(
+      {
       title: "Action",
       key: "action",
       width: 100,
@@ -441,7 +442,8 @@ const hasPermission = canEdit || canDelete;
           // </Tooltip>
         );
       },
-    });
+    }
+  );
   }
 
   // const menu = (

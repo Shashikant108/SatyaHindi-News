@@ -38,7 +38,7 @@ const Static: React.FC = () => {
   <button 
     // type="text"
     // block
-    className={`text-left px-5 py-2 rounded-lg transition-all duration-300 cursor-pointer w-full ${
+    className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'staticPages' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
         : "text-gray-600 font-semibold hover:bg-[#FCE9E6] hover:text-red-500 w-full"
@@ -51,7 +51,7 @@ const Static: React.FC = () => {
   <button 
     // type="text"
     // block
-    className={`text-left px-5 py-2 rounded-lg transition-all duration-300 cursor-pointer w-full ${
+    className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'boardOfDirectors' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
         : "text-gray-600 hover:bg-[#FCE9E6] hover:text-red-500 font-semibold"
@@ -59,11 +59,11 @@ const Static: React.FC = () => {
     onClick={() => setActiveTab('boardOfDirectors')}>
    <TeamOutlined/> Board of Directors
   </button>
-  <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white"></div>
+  <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0"></div>
   <button 
     // type="text"
     // block
-    className={`text-left px-5 py-2 rounded-lg transition-all duration-300 cursor-pointer w-full ${
+    className={`text-left px-5 py-2  transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'editorialBoard' 
         ? "bg-[#FCE9E6] !text-red-500 font-semibold" 
         : "text-gray-600 hover:bg-[#FCE9E6] hover:text-red-500 font-semibold"

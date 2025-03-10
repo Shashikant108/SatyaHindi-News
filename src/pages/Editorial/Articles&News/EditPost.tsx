@@ -354,7 +354,7 @@ export default function EditPost() {
           photoCaption: data.media.heroImage.caption,
           imageUrl: data.media.heroImage.src,
           leadVideoURL: data.media.heroVideo.src,
-          timeLimit:data.miscellaneous.breakingTime
+          timeLimit: data.miscellaneous.breakingTime
         });
 
         const v = data.timestamps.publishedOn === 0 || data.timestamps.publishedOn === null
@@ -584,10 +584,7 @@ export default function EditPost() {
             heroMediaSrc: imageUrl ? imageUrl : values.leadImage,
             heroMediaCaption: values.photoCaption || existingArticleDetails.media.heroImage.caption
           },
-          heroVideo: {
-            heroVideoSrc: values.leadVideoURL,
-            heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`
-          }
+
         },
 
         people: {
@@ -601,7 +598,17 @@ export default function EditPost() {
           ramounts: contributionAmounts || existingArticleDetails.financials.ramounts || [],
           otherAmount: values.translatorAmount || existingArticleDetails.financials.otherAmount
         },
+        timestamps: {
+          breakingTime: values.timeLimit || existingArticleDetails.miscellaneous.breakingTime
+        }
 
+      }
+
+      if (values.leadVideoURL) {
+        requestData.media.heroVideo = {
+          heroVideoSrc: values.leadVideoURL,
+          heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`
+        }
       }
 
       if (newsBody.length > 0) {

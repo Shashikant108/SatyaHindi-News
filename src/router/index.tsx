@@ -37,7 +37,10 @@ import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
 import ManageStory from "../pages/Webmaster/ManageStory";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
 import Static from "../pages/StaticContent/Static.tsx";
-import Grievances from '../pages/Help&Support/Grievances/Index.tsx'
+import Grievances from '../pages/Help&Support/Grievances/Index.tsx';
+import GlobalSetting from '../pages/GlobalSettings/Index.tsx';
+import React from "react";
+// import Grievances from '../pages/Help&Support/Grievances/Index.tsx'
 import AdManagement from "../pages/Monetization/AdManagement"
 
 
@@ -103,6 +106,11 @@ const router = createBrowserRouter([
             {
                 path: "settings/help-support/grievances",
                 element: <Grievances />,
+            },
+
+            {
+                path: "/settings/global-settings",
+                element: <GlobalSetting />,
             },
 
             {

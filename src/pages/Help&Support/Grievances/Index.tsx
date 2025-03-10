@@ -255,6 +255,9 @@ const Index: React.FC = () => {
               setPageSize(newSize);
             },
           }}
+          rowClassName={(_, index) =>
+            index % 2 === 0 ? "bg-gray-50" : "bg-white"
+          }
           className="border rounded-md "
         />
       </div>

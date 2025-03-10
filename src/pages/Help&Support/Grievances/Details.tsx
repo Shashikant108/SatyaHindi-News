@@ -29,7 +29,6 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
           },
         },
       });
-       console.log("reg",response)
       if (response.status === 1) {
         const dat=response.payload[0]
         console.log('dat',dat)
@@ -51,7 +50,30 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
           name: dat.fullName ?? "-",
           date: dat.createdOn ?? "-",
         };
-
+       
+        // const data = {
+        //   firstName: dat.firstName ?? "-",
+        //   lastName: dat.lastName ?? "-",
+        //   phoneNumber: dat.phone ?? "-",
+        //   email: dat.email ?? "-",
+        //   fullAddress: dat.address ?? "-",
+        //   state: dat.state ?? "-",
+        //   pinCode: dat.pincode ?? "-",
+        //   grievanceLink: dat.webLink ?? "-",
+        //   publicationDate: dat.submitDate ?? "-",
+        //   grievanceSummary: dat.summary ?? "-",
+        //   grievanceOption: dat.quoteOption ?? "-",
+        //   proofDetail: dat.proofDetail ?? "-",
+        //   grievanceText: dat.quoteLineText ?? "-",
+        //   grievanceVideo: dat.quoteLineVideo ?? "-",
+        //   videoProof: dat.videoProof ?? "-",
+        //   videoProofTSFrom: dat.videoProofTSFrom ?? "-",
+        //   videoProofTSTo: dat.videoProofTSTo ?? "-",
+        //   ufIDName: dat.ufIDName ?? "-",
+        //   name: dat.fullName ?? "-",
+        //   date: dat.createdOn ?? "-",
+        // };
+        
         setDataList(data);
       } else {
         message.error(response?.message);

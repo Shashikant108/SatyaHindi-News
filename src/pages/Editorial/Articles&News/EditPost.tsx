@@ -81,6 +81,7 @@ export default function EditPost() {
 
   const [open, setOpen] = useState(false);
 
+  const [selectedStoryType, setSelectedStoryType] = useState(null);
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -99,6 +100,9 @@ export default function EditPost() {
   const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
 
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null); // ✅ State to store fetched data
+  const [isPublished, setIsPublished] = useState<boolean>(false); // ✅ State to store fetched data
+  const [leadVideoURL, setLeadVideoURL] = useState("");
+
 
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -132,7 +136,6 @@ export default function EditPost() {
 
   // Function to detect if the URL is a SoundCloud link
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
-
 
 
   const addField = (key: string, label: string) => {
@@ -192,35 +195,6 @@ export default function EditPost() {
   };
 
 
-  // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const selectedFile = e.target.files?.[0] || null;
-  //   if (!selectedFile) return;
-
-  //   const img = new Image();
-  //   img.src = URL.createObjectURL(selectedFile);
-
-  //   img.onload = async () => {
-  //     if (img.width < 300 || img.height < 300) {
-  //       setError("Image dimensions must be at least 300x300px.");
-  //       message.error("Image dimensions must be at least 300x300px.");
-  //       setPreview(null);
-  //       return;
-  //     }
-
-  //     // ✅ Valid image: Clear error message
-  //     setError("");
-  //     message.destroy(); // Remove previous error messages
-  //     setPreview(img.src);
-
-  //     try {
-  //       await uploadImage(selectedFile);
-  //       e.target.value = "";
-  //     } catch (error: any) {
-  //       message.error(error.message || "Image upload failed.");
-  //     }
-  //   };
-  // };
-
   const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -274,7 +248,7 @@ export default function EditPost() {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
       const formData = new FormData();
-      formData.append("imageFile", file);
+      formData.append("file", file);
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload`, // API URL
@@ -289,7 +263,9 @@ export default function EditPost() {
       });
 
       if (response && response.status === 1) {
-        setImageUrl(response.payload.imageURL);
+        setImageUrl(response.payload.filePath);
+        form.setFieldValue("leadImage", response.payload.filePath)
+
       } else {
         message.error(response?.message || "File upload failed.");
       }
@@ -297,7 +273,6 @@ export default function EditPost() {
       message.error(error);
     }
   };
-
 
 
   const fetchArticleDetails = async () => {
@@ -315,14 +290,12 @@ export default function EditPost() {
         },
       });
 
-
       if (response && response.status === 1) {
         setExistingArticleDetails(response.payload); // ✅ Store API data in state
 
         const data = response.payload;
         const { writerNames, editorIds, reporterIds } = data.author;
         const { ramounts } = data.financials;
-
 
         if (editorIds?.length && writerNames) {
           // Convert writerNames string to an array
@@ -360,9 +333,6 @@ export default function EditPost() {
         }
 
 
-
-
-
         // ✅ API se selected categories ki IDs extract karein
         const selectedCategoryIds = data.sCategories.map((cat: any) => cat.id);
 
@@ -382,10 +352,18 @@ export default function EditPost() {
           translator: data.author.translatorId,
           translatorAmount: data.financials.otherAmount,
           photoCaption: data.media.heroImage.caption,
-          imageUrl: data.media.heroImage.src
-
+          imageUrl: data.media.heroImage.src,
+          leadVideoURL: data.media.heroVideo.src,
+          timeLimit:data.miscellaneous.breakingTime
         });
+
+        const v = data.timestamps.publishedOn === 0 || data.timestamps.publishedOn === null
+        setIsPublished(!v)
         setImageUrl(data.media.heroImage.src)
+        setLeadVideoURL(data.media.heroVideo.src);
+        setSelectedStoryType(data.story?.typeId);
+
+
         setPreview(data.media.heroImage.src)
 
 
@@ -431,6 +409,7 @@ export default function EditPost() {
 
 
 
+
   const handleSave = async () => {
     try {
 
@@ -446,11 +425,6 @@ export default function EditPost() {
         );
         return;
       }
-
-
-
-
-
       let newsBody = [];
 
       if (values.paragraph) {
@@ -610,6 +584,10 @@ export default function EditPost() {
             heroMediaSrc: imageUrl ? imageUrl : values.leadImage,
             heroMediaCaption: values.photoCaption || existingArticleDetails.media.heroImage.caption
           },
+          heroVideo: {
+            heroVideoSrc: values.leadVideoURL,
+            heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`
+          }
         },
 
         people: {
@@ -654,6 +632,61 @@ export default function EditPost() {
     }
   };
 
+
+  const handlePublish = async () => {
+
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/${selectedStory.ID}/publish`, // API URL
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setIsPublished(true)
+        message.success(response.message || "Article Publish successfully.");
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  }
+
+  const handleUnpublish = async () => {
+
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/${selectedStory.ID}/unpublish`, // API URL
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+
+      if (response && response.status === 1) {
+        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setIsPublished(false)
+        message.success(response.message || "Article Unpublish successfully.");
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  }
 
   const fetchWriters = async (searchText: any) => {
     if (searchText.length < 3) {
@@ -1032,7 +1065,7 @@ export default function EditPost() {
 
     <div className=" p-4 bg-white  rounded-md ">
       <div className=' font-semibold text-gray-600 flex gap-10'>
-        <div className="mb-10 font-semibold text-red-600">Edit Post</div>
+        <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
         <div className="">
           <Link to="/editorial/articles-news/correction-log"
             state={{ selectedStory }}
@@ -1113,10 +1146,76 @@ export default function EditPost() {
               />
             </Form.Item>
 
-            {/* Lead Video URL */}
-            {/* <Form.Item label="Lead Video URL" name="videoUrl">
-                            <Input placeholder="Enter video URL (YouTube, Vimeo, etc.)" />
-                        </Form.Item> */}
+
+            {/* {selectedStoryType === 3 && (
+              <Form.Item
+                label="Lead Video URL"
+                name="leadVideoURL"
+              >
+                <Input
+                  placeholder="Enter video URL (YouTube, Vimeo, etc.)"
+                  value={leadVideoURL}
+                  onChange={(e) => setLeadVideoURL(e.target.value)}
+                />
+              </Form.Item>
+
+
+            )}
+
+            {selectedStoryType === 3 && leadVideoURL && (
+              <div className="mt-4">
+                {isYouTube(leadVideoURL) ? (
+                  <iframe
+                    src={getEmbedUrl(leadVideoURL)}
+                    title="Video Preview"
+                    className="w-full h-96 rounded-lg shadow-lg"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    src={leadVideoURL}
+                    controls
+                    className="w-full rounded-lg shadow-lg"
+                  />
+                )}
+              </div>
+            )} */}
+
+            {selectedStoryType === 3 && (
+              <Form.Item label="Lead Video URL" name="leadVideoURL">
+                <Input
+                  placeholder="Enter video URL (YouTube, Vimeo, etc.)"
+                  value={leadVideoURL}
+                  onChange={(e) => {
+                    setLeadVideoURL(e.target.value);
+                    form.setFieldsValue({ leadVideoURL: e.target.value });
+                  }}
+                />
+              </Form.Item>
+            )}
+
+            {/* Video Preview - Only if a valid URL is entered */}
+            {selectedStoryType === 3 && leadVideoURL && (
+              <div className="mt-4">
+                {isYouTube(leadVideoURL) ? (
+                  <iframe
+                    src={getEmbedUrl(leadVideoURL)}
+                    title="Video Preview"
+                    className="w-full h-96 rounded-lg shadow-lg"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    src={leadVideoURL}
+                    controls
+                    className="w-full rounded-lg shadow-lg"
+                  />
+                )}
+              </div>
+            )}
+
 
             <Form.Item className='flex justify-center '>
               <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
@@ -1809,45 +1908,51 @@ export default function EditPost() {
                 </>
               ))}
             </div >
-
           </div>
 
           <div className="w-[25%]">
             {/* Submit Button */}
-            <div className="flex  gap-3">
 
-              <Form.Item shouldUpdate={false}>
-                <Dropdown overlay={addHandler} trigger={["click"]}>
-                  <button type="button" className="bg-red-700 text-white font-semibold px-[24px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
-                    onClick={(e) => e.stopPropagation()}>
-                    Save <IoIosArrowDown />
+            <div className='flex flex-col justify-center items-center min-w-[86%] max-w-[86%] place-self-center '>
+
+              <div className='flex justify-between gap-2'>
+                <div className='flex-1'>
+                  <Form.Item shouldUpdate={false}>
+                    <Dropdown overlay={addHandler} trigger={["click"]}>
+                      <button type="button" className="bg-red-700 text-white font-semibold px-[24px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
+                        onClick={(e) => e.stopPropagation()}>
+                        Save <IoIosArrowDown />
+                      </button>
+                    </Dropdown>
+                  </Form.Item>
+
+                </div>
+                <div className='flex-1'>
+                  <Form.Item>
+                    <button
+                      className="bg-red-700 text-white font-semibold px-[24px] py-[5px] rounded-md hover:bg-red-800"
+                      onClick={isPublished ? handleUnpublish : handlePublish}
+                    >
+                      {isPublished ? "Unpublish" : "Publish"}
+                    </button>
+                  </Form.Item>
+                </div>
+              </div>
+
+              <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
+                Published on <span className='font-medium '>
+                  12/12/2023
+                </span>
+              </div>
+              <div className='w-full'>
+                <Form.Item>
+                  <button className=" flex justify-center items-center gap-2 bg-tertiary p-2 w-full  px-12 font-semibold text-white rounded-md">
+                    Preview Story
+                    <IoMdEye />
                   </button>
-                </Dropdown>
-              </Form.Item>
-
-
-
-              <Form.Item>
-                <button className="bg-red-700 text-white font-semibold px-[24px]  py-[5px] rounded-md  hover:bg-red-800">
-                  Publish
-                </button>
-              </Form.Item>
+                </Form.Item>
+              </div>
             </div>
-
-            <div className="mb-4 border p-1 w-10/12 bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
-              Published on <span className='font-medium '>
-                12/12/2023
-              </span>
-            </div>
-
-
-            <Form.Item>
-              <button className=" flex justify-center items-center gap-2 bg-tertiary p-2 w-10/12 font-semibold text-white rounded-md">
-                Preview Story
-                <IoMdEye />
-
-              </button>
-            </Form.Item>
 
             {/* Story Type */}
             <Form.Item label="Story Type" name="storyType"
@@ -1857,6 +1962,13 @@ export default function EditPost() {
                 allowClear
                 showSearch
                 optionFilterProp="children"
+                onChange={(value) => {
+                  setSelectedStoryType(value);
+                  if (value !== 3) {
+                    setLeadVideoURL("");
+                    form.setFieldsValue({ leadVideoURL: "" }); // Clear input field
+                  }
+                }}
                 filterOption={(input: string, option: any) =>
                   option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                 }
@@ -1871,6 +1983,17 @@ export default function EditPost() {
               </Select>
 
             </Form.Item>
+
+            {selectedStoryType === 2 && (
+              <Form.Item label="Time Limit (In Minutes)" name="timeLimit">
+                <Select placeholder="Choose..." allowClear>
+                  <Select.Option value={5}>5</Select.Option>
+                  <Select.Option value={10}>10</Select.Option>
+                  <Select.Option value={15}>15</Select.Option>
+                  <Select.Option value={30}>30</Select.Option>
+                </Select>
+              </Form.Item>
+            )}
 
             {/* Primary Category */}
             <Form.Item label="Primary Category" name="primaryCategory"

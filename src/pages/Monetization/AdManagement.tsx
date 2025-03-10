@@ -4,10 +4,10 @@
 
 
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, message, Spin, Popconfirm, Switch, Drawer, } from "antd";
+import { Table, Button, Input, Dropdown, Menu, message, Spin, Popconfirm, Switch, Drawer, Form, } from "antd";
 import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import { Link } from "react-router-dom";
+import {  Link } from "react-router-dom";
 
 import { useQueryState } from "nuqs";
 import { createQueryString, usePermissions } from "../../utils/helpers";
@@ -49,11 +49,16 @@ export default function AdManagement() {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [drawerMode, setDrawerMode] = useState<"add" | "edit">("add"); // ✅ Track karein ki add ya edit
     const [selectedAd, setSelectedAd] = useState<any>(null); // ✅ Edit ke liye data store karega
+    
+    
+    const [form] = Form.useForm();
 
+    
     const handleOpenDrawer = (mode: "add" | "edit", data: any = null) => {
         setDrawerMode(mode);
         setSelectedAd(data);
         setDrawerOpen(true);
+        form.resetFields();
     };
 
 
@@ -309,9 +314,6 @@ export default function AdManagement() {
 
                             {checkPermission(1000082, "aAdd") && (
 
-
-
-
                                 <button className="btn "
                                     onClick={() => handleOpenDrawer("add")}
                                 >
@@ -357,9 +359,9 @@ export default function AdManagement() {
                         maskClosable= {false}
                     >
                         {drawerMode === "add" ? (
-                            <AddAdForm onClose={() => setDrawerOpen(false)} />
+                            <AddAdForm  setDrawerOpen = {setDrawerOpen} form={form} />
                         ) : (
-                            <EditAdForm initialData={selectedAd} onClose={() => setDrawerOpen(false)} />
+                            <EditAdForm initialData={selectedAd} setDrawerOpen = {setDrawerOpen} form={form} />
                         )}
                     </Drawer>
                 </div>

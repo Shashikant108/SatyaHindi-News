@@ -88,6 +88,7 @@ export default function AddNewPost() {
     const [tranlator, setTranlator] = useState<{ tranlatorID: number; tranlatorName: string; tranlatorNameHindi: string; }[]>([]);
     const [secondaryCategory, setSecondaryCategory] = useState([]);
     const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
+    const [leadVideoURL, setLeadVideoURL] = useState("");
 
 
     const [reporters, setReporters] = useState([{ id: Date.now(), reporter: "", contributionAmount: "" }]);
@@ -98,7 +99,7 @@ export default function AddNewPost() {
     const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
     const [open, setOpen] = useState(false);
 
-    
+
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
@@ -116,6 +117,8 @@ export default function AddNewPost() {
     const [imgPerPage, setImgPerPage] = useState(51);
     const [currentPage, setCurrentPage] = useState(1);
     const recPerPage = 16; // Fixed images per page
+    const [selectedStoryType, setSelectedStoryType] = useState(null);
+
 
     const handleRowSelection = (id: string) => {
         setSelectedRowIds((prev) =>
@@ -286,7 +289,7 @@ export default function AddNewPost() {
         try {
             const token = localStorage.getItem("CMS_TOKEN");
             const formData = new FormData();
-            formData.append("imageFile", file);
+            formData.append("file", file);
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: `media/upload`, // API URL
@@ -301,8 +304,8 @@ export default function AddNewPost() {
             });
 
             if (response && response.status === 1) {
-                setImageUrl(response.payload.imageURL);
-                form.setFieldValue("leadImage", response.payload.imageURL)
+                setImageUrl(response.payload.filePath);
+                form.setFieldValue("leadImage", response.payload.filePath)
 
             } else {
                 message.error(response?.message || "File upload failed.");
@@ -545,6 +548,7 @@ export default function AddNewPost() {
                         heroMediaSrc: values.leadImage,
                         heroMediaCaption: values.photoCaption
                     },
+
                 },
                 people: {
                     editorIds: editorIds,
@@ -557,7 +561,19 @@ export default function AddNewPost() {
 
                     otherAmount: values.translatorAmount
                 },
+
+                timestamps: {
+                    breakingTime: values.timeLimit
+
+                }
             }
+            if (values.leadVideoURL) {
+                requestData.media.heroVideo = {
+                    heroVideoSrc: values.leadVideoURL,
+                    heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`
+                }
+            }
+
 
             if (newsBody.length > 0) {
                 requestData.newsBody = newsBody; // ✅ Only add if it's not empty
@@ -579,6 +595,7 @@ export default function AddNewPost() {
             if (response?.status === 1) {
                 message.success(response.message);
                 form.resetFields();
+                setPreview("")
 
             } else {
                 message.error(response?.message);
@@ -985,10 +1002,40 @@ export default function AddNewPost() {
                         </Form.Item>
 
 
-                        {/* Lead Video URL */}
-                        {/* <Form.Item label="Lead Video URL" name="videoUrl">
-                            <Input placeholder="Enter video URL (YouTube, Vimeo, etc.)" />
-                        </Form.Item> */}
+                        {selectedStoryType === 3 && (
+                            <Form.Item
+                                label="Lead Video URL"
+                                name="leadVideoURL"
+                            >
+                                <Input
+                                    placeholder="Enter video URL (YouTube)"
+                                    value={leadVideoURL}
+                                    onChange={(e) => setLeadVideoURL(e.target.value)}
+                                />
+                            </Form.Item>
+
+
+                        )}
+
+                        {selectedStoryType === 3 && leadVideoURL && (
+                            <div className="mt-4">
+                                {isYouTube(leadVideoURL) ? (
+                                    <iframe
+                                        src={getEmbedUrl(leadVideoURL)}
+                                        title="Video Preview"
+                                        className="w-full h-96 rounded-lg shadow-lg"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowFullScreen
+                                    />
+                                ) : (
+                                    <video
+                                        src={leadVideoURL}
+                                        controls
+                                        className="w-full rounded-lg shadow-lg"
+                                    />
+                                )}
+                            </div>
+                        )}
 
                         <Form.Item className='flex justify-center '>
                             <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
@@ -1705,6 +1752,12 @@ export default function AddNewPost() {
                                 allowClear
                                 showSearch
                                 optionFilterProp="children"
+                                onChange={(value) => {
+                                    setSelectedStoryType(value);
+                                    if (value !== 3) setLeadVideoURL(""); // Reset video URL if type changes
+
+                                }}
+
                                 filterOption={(input: string, option: any) =>
                                     option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                                 }
@@ -1716,6 +1769,18 @@ export default function AddNewPost() {
                                 ))}
                             </Select>
                         </Form.Item>
+
+                        {selectedStoryType === 2 && (
+                            <Form.Item label="Time Limit (In Minutes)" name="timeLimit">
+                                <Select placeholder="Choose..." allowClear>
+                                    <Select.Option value={5}>5</Select.Option>
+                                    <Select.Option value={10}>10</Select.Option>
+                                    <Select.Option value={15}>15</Select.Option>
+                                    <Select.Option value={30}>30</Select.Option>
+                                </Select>
+                            </Form.Item>
+                        )}
+
 
                         {/* Primary Category */}
                         <Form.Item label="Primary Category" name="primaryCategory"

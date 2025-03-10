@@ -89,7 +89,7 @@ export default function CorrectionLog() {
             <div className=" p-4 bg-white rounded-md ">
                 <div className=' font-semibold text-gray-600 flex gap-10'>
 
-                    <div className="mb-10 font-semibold text-red-600">Correction Log</div>
+                    <div className="mb-10 font-semibold text-red-600 underline">Correction Log</div>
                     <div className="">
                         <Link to="/editorial/articles-news/edit-post"
                             state={{ selectedStory }}

@@ -38,7 +38,7 @@ import ManageStory from "../pages/Webmaster/ManageStory";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
 import Static from "../pages/StaticContent/Static.tsx";
 import Grievances from '../pages/Help&Support/Grievances/Index.tsx'
-import React from "react";
+import AdManagement from "../pages/Monetization/AdManagement"
 
 
 
@@ -167,6 +167,10 @@ const router = createBrowserRouter([
             {
                 path: "payouts/contributions",
                 element: <Contribution />
+            },
+            {
+                path: "monetization/ad-management",
+                element: <AdManagement />
             },
             {
                 path: "payouts/makepayment",

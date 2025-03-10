@@ -4,13 +4,15 @@ import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOut
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 
-import { useQueryState } from "nuqs";
+import { useQueryState, parseAsString } from "nuqs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import { GiNewspaper } from "react-icons/gi";
 import { SiNginxproxymanager } from "react-icons/si";
+import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
+
 
 
 interface Article {
@@ -28,6 +30,8 @@ interface Article {
   publishedDate: string
   draftedDate: string
   scheduleDate: string
+  picture?: string;
+
 
 }
 
@@ -63,12 +67,22 @@ export default function ArticlesAndNews() {
   };
 
 
+  const [startDate, setStartDate] = useQueryState(
+    "startDate",
+    parseAsString.withDefault("")
+  );
+
+  const [endDate, setEndDate] = useQueryState(
+    "endDate",
+    parseAsString.withDefault("")
+  );
+
   useEffect(() => {
     fetchArticles();
     fetchCategoryDropdown()
     fetchWriterDropdown()
     fetchStatusDropdown()
-  }, [page, pageSize, search, author, category, statusList]);
+  }, [page, pageSize, search, author, category, statusList, startDate, endDate]);
 
   const fetchArticles = async () => {
     try {
@@ -79,12 +93,11 @@ export default function ArticlesAndNews() {
         page,
         recPerPage: pageSize,
         q: search,
-        // orderBy,
         author,
         status: statusList,
-        categoryId: category
-        // startDate,
-        // endDate
+        categoryId: category,
+        startDate,
+        endDate
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -132,6 +145,16 @@ export default function ArticlesAndNews() {
 
   };
 
+
+  const handleDateChange = (dates: any) => {
+    if (dates) {
+      setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
+      setEndDate(dayjs(dates[1]).format("DD-MM-YYYY"));
+    } else {
+      setStartDate(null);
+      setEndDate(null);
+    }
+  };
 
   const handleDelete = async (articleId: any) => {
 
@@ -188,8 +211,8 @@ export default function ArticlesAndNews() {
       } else {
         console.error("Failed to fetch parentcategories.");
       }
-    } catch (error:any) {
-      console.error( error);
+    } catch (error: any) {
+      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -223,8 +246,8 @@ export default function ArticlesAndNews() {
       } else {
         console.error("Failed to fetch parentcategories.");
       }
-    } catch (error:any) {
-      console.error( error);
+    } catch (error: any) {
+      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -267,9 +290,6 @@ export default function ArticlesAndNews() {
 
 
 
-  // const handleEdit = (title: string) => {
-  //   alert(`Editing: ${title}`);
-  // };
 
 
 
@@ -304,11 +324,24 @@ export default function ArticlesAndNews() {
           .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
 
         return (
-          <div>
-            <div className="font-semibold text-gray-600">{record.titleLng}</div>
-            <div className="text-gray-600">{record.title}</div>
+          <div className="flex items-center gap-3">
 
+            <img
+              // key={imageUrl} // Force re-rendering in React
+              src={record.picture}
+              alt="User Avatar"
+              className="w-10 h-10 rounded-md object-cover"
+              loading="lazy"
+              onError={(e) => {
+                // console.error("Image failed to load:", imageUrl);
+                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
+              }}
+            />
+            <div>
+              <div className="font-semibold text-gray-600">{record.titleLng}</div>
+              <div className="text-gray-600">{record.title}</div>
             {details && <div className="text-gray-900 mt-2">{details}</div>}
+            </div>
           </div>
         );
       },
@@ -318,7 +351,8 @@ export default function ArticlesAndNews() {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: "20%",
+      width: "12%",
+      align: "center",
       render: (_, record) => {
         // ✅ Status ke basis par color aur date ka selection
         const isPublished = record.status === "Published";
@@ -336,9 +370,9 @@ export default function ArticlesAndNews() {
             ? record.scheduleDate
             : record.draftedDate;
         return (
-          <span className={`p-2  text-xs text-center   border rounded flex flex-col justify-start font-semibold ${bgColor}`}>
+          <span className={`p-1  text-xs text-center   border rounded flex flex-col justify-start font-semibold ${bgColor}`}>
             {record.status}
-            {displayDate && <span className="  text-gray-600 ">{displayDate}</span>}
+            {displayDate && <span className="  text-gray-600   ">{displayDate}</span>}
           </span>
         );
       },
@@ -347,7 +381,8 @@ export default function ArticlesAndNews() {
     {
       title: "Action",
       key: "action",
-      width: 100,
+      width: "8%",
+      align: "center",
       render: (_, record) => {
 
         const canEdit = checkPermission(1000029, "aEdit");
@@ -410,142 +445,155 @@ export default function ArticlesAndNews() {
   ]
 
 
-return (
-  <>
-    {checkPermission(1000029, "aView") ? (
-      <div className="bg-gray-100 ">
-        <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
+  return (
+    <>
+      {checkPermission(1000029, "aView") ? (
+        <div className="bg-gray-100 ">
+          <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 
-        <div className="bg-white p-5 rounded-md shadow-md">
-          {/* Search and Add Button */}
-          <div className="flex justify-between items-center mb-4">
+          <div className="bg-white p-5 rounded-md shadow-md">
+            {/* Search and Add Button */}
+            <div className="flex justify-between items-center mb-4">
 
-            <Input
-              placeholder="Search here"
-              className="w-full lg:w-1/4 rounded-md"
-              prefix={<SearchOutlined />}
-              value={query}
-              onChange={(e) => setQuery(e.target.value.toLowerCase())}
-              onPressEnter={handleSearch}
-              onClear={handleClear}
-              allowClear
-            />
-
-            {checkPermission(1000029, "aAdd") && (
-
-              <Link to={"/editorial/articles-news/add-new-post"}>
-                <button className="btn ">
-                  <PlusOutlined /> Add
-                </button>
-              </Link>
-            )}
-
-          </div>
-
-          {/* Filters */}
-          <div className="flex justify-between items-center mb-4">
-            <Space>
-
-              <Select
-                placeholder="All Categories"
+              <Input
+                placeholder="Search here"
+                className="w-full lg:w-1/4 rounded-md"
+                prefix={<SearchOutlined />}
+                value={query}
+                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onPressEnter={handleSearch}
+                onClear={handleClear}
                 allowClear
-                className="w-48"
-                onChange={(newCategory) => {
-                  setCategory(newCategory || null, { shallow: true });
-                }}
-                showSearch
-                optionFilterProp="children"
-                filterOption={(input: string, option: any) =>
-                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                }
-              >
-                {categories.map((category) => (
-                  <Select.Option key={category.ID} value={category.ID}>
-                    {category.name}
-                    {/* {category.nameLng} */}
-                  </Select.Option>
-                ))}
-              </Select>
+              />
 
-              <Select
-                placeholder="Choose Author"
-                allowClear
-                className="w-48"
-                onChange={(newAuthor) => {
-                  setAuthor(newAuthor || null, { shallow: true });
-                }}
+              {checkPermission(1000029, "aAdd") && (
 
-                showSearch
-                optionFilterProp="children"
-                filterOption={(input: string, option: any) =>
-                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                }
-              >
-                {writers.map((writer) => (
-                  <Select.Option key={writer.ID} value={writer.ID}>
-                    {writer.name}
-                    {/* {writer.nameLng} */}
-                  </Select.Option>
-                ))}
-              </Select>
-              <Select
-                placeholder="All Status"
-                className="w-48"
-                allowClear
-                onChange={(newStatus) => {
-                  setStatusList(newStatus || null, { shallow: true });
-                }}
-                showSearch
-                optionFilterProp="children"
-                filterOption={(input: string, option: any) =>
-                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                }
-              >
-                {status.map((status) => (
-                  <Select.Option key={status.value} value={status.value}>
-                    {status.label}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Space>
-            <Space>
+                <Link to={"/editorial/articles-news/add-new-post"}>
+                  <button className="btn ">
+                    <PlusOutlined /> Add
+                  </button>
+                </Link>
+              )}
+
+            </div>
+
+            {/* Filters */}
+            <div className="flex justify-between items-center mb-4">
+              <Space>
+
+                <Select
+                  placeholder="All Categories"
+                  allowClear
+                  className="w-48"
+                  onChange={(newCategory) => {
+                    setCategory(newCategory || null, { shallow: true });
+                  }}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input: string, option: any) =>
+                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                  }
+                >
+                  {categories.map((category) => (
+                    <Select.Option key={category.ID} value={category.ID}>
+                      {category.name}
+                      {/* {category.nameLng} */}
+                    </Select.Option>
+                  ))}
+                </Select>
+
+                <Select
+                  placeholder="Choose Author"
+                  allowClear
+                  className="w-48"
+                  onChange={(newAuthor) => {
+                    setAuthor(newAuthor || null, { shallow: true });
+                  }}
+
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input: string, option: any) =>
+                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                  }
+                >
+                  {writers.map((writer) => (
+                    <Select.Option key={writer.ID} value={writer.ID}>
+                      {writer.name}
+                      {/* {writer.nameLng} */}
+                    </Select.Option>
+                  ))}
+                </Select>
+                <Select
+                  placeholder="All Status"
+                  className="w-48"
+                  allowClear
+                  onChange={(newStatus) => {
+                    setStatusList(newStatus || null, { shallow: true });
+                  }}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input: string, option: any) =>
+                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                  }
+                >
+                  {status.map((status) => (
+                    <Select.Option key={status.value} value={status.value}>
+                      {status.label}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Space>
+              {/* <Space>
               <DatePicker.RangePicker className="hover:border-red-600" />
-            </Space>
+            </Space> */}
+
+              <Space>
+                <DatePicker.RangePicker
+                  format="DD-MM-YYYY"
+                  onChange={handleDateChange}
+                  value={
+                    startDate && endDate
+                      ? [dayjs(startDate, "DD-MM-YYYY"), dayjs(endDate, "DD-MM-YYYY")]
+                      : null
+                  }
+                  allowClear
+                />
+              </Space>
+            </div>
+
+            <Table
+              className="border rounded-md"
+              columns={columns}
+              dataSource={data}
+              loading={{
+                spinning: loading,
+                indicator: <Spin indicator={redLoaderIcon} />,
+              }}
+              rowKey="ID"
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+                onChange: (newPage, newSize) => {
+                  setData([]);
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }}
+              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+              bordered={false}
+            />
           </div>
-
-          <Table
-            className="border rounded-md"
-            columns={columns}
-            dataSource={data}
-            loading={{
-              spinning: loading,
-              indicator: <Spin indicator={redLoaderIcon} />,
-            }}
-            rowKey="ID"
-            pagination={{
-              current: page,
-              pageSize: pageSize,
-              total: totalRecords,
-              showSizeChanger: true,
-              pageSizeOptions: ["10", "20", "50", "100"],
-              showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-
-              onChange: (newPage, newSize) => {
-                setData([]);
-                setPage(newPage);
-                setPageSize(newSize);
-              },
-            }}
-            rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-            bordered={false}
-          />
         </div>
-      </div>
-    ) : (
-      <div className="h-full flex justify-center items-center">
-        <Permissiondenied />
-      </div>
-    )}
-  </>
-);
+      ) : (
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
+        </div>
+      )}
+    </>
+  );
 }

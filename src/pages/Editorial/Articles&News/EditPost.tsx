@@ -3,7 +3,7 @@ import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, T
 import { LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import { IoIosArrowDown, IoIosClose, IoMdEye } from 'react-icons/io';
+import { IoIosArrowDown, IoMdEye } from 'react-icons/io';
 import { useCallback, useEffect, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitter, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
@@ -63,7 +63,6 @@ export default function EditPost() {
   };
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [videoUrl, setVideoUrl] = useState("");
 
 
   const [form] = Form.useForm();
@@ -81,12 +80,7 @@ export default function EditPost() {
   const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
 
   const [open, setOpen] = useState(false);
-  const [facebookUrl, setFacebookUrl] = useState("");
-  const [twitterUrl, setTwitterUrl] = useState("");
-  const [instagramUrl, setInstagramUrl] = useState("");
 
-
-  const [audioUrl, setAudioUrl] = useState("");
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -101,8 +95,11 @@ export default function EditPost() {
   const [searchText, setSearchText] = useState(""); // Track input text
   const [imageList, setImageList] = useState<string[]>([]);
   const [totalImages, setTotalImages] = useState(0); // Total 
-  const [imgPerPage, setImgPerPage] = useState(11);
-  const [error, setError] = useState<string>("");
+  const [imgPerPage, setImgPerPage] = useState(51);
+  const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
+
+  const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null); // ✅ State to store fetched data
+
 
   const [currentPage, setCurrentPage] = useState(1);
   const recPerPage = 16; // Fixed images per page
@@ -112,8 +109,10 @@ export default function EditPost() {
       prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
     );
   };
+
   const location = useLocation();
   const selectedStory = location.state?.selectedStory;
+
 
 
   const [query, setQuery] = useState("");
@@ -125,17 +124,29 @@ export default function EditPost() {
     setSearch("");
   };
 
+  const handleSecondaryCategoryChange = (checkedValues: any) => {
+    setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
+    form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
+  };
+
 
   // Function to detect if the URL is a SoundCloud link
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
 
 
+
   const addField = (key: string, label: string) => {
-    const newField = { id: uuidv4(), key, label, menu: [...menuItems] };
+    const newField = {
+      id: uuidv4(),  // ✅ Unique ID for each field
+      key,
+      label,
+      value: "",  // ✅ Each field has its own value
+      menu: [...menuItems],
+    };
+
     setSelectedFields((prevFields) => [...prevFields, newField]);
 
-    // Har naye field ke liye submenu state initialize karo
-    setOpenSubmenus((prev) => ({ ...prev, [newField.id]: null }));
+    // setOpenSubmenus((prev) => ({ ...prev, [newField.id]: null }));
   };
 
   const removeField = (id: string) => {
@@ -169,81 +180,96 @@ export default function EditPost() {
   };
 
 
-
-
-
   const isYouTube = (url: string) =>
     url.includes("youtube.com") || url.includes("youtu.be");
-  const isVimeo = (url: string) => url.includes("vimeo.com");
-
-
-  // Function to convert YouTube & Vimeo URLs to embeddable formats
   const getEmbedUrl = (url: string) => {
     if (isYouTube(url)) {
       const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
       return `https://www.youtube.com/embed/${videoId}`;
     }
-    if (isVimeo(url)) {
-      const videoId = url.split("/").pop();
-      return `https://player.vimeo.com/video/${videoId}`;
-    }
+
     return url; // Return original URL for direct .mp4/.webm links
   };
 
 
   // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
   //   const selectedFile = e.target.files?.[0] || null;
+  //   if (!selectedFile) return;
 
-  //   if (selectedFile) {
-  //     setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+  //   const img = new Image();
+  //   img.src = URL.createObjectURL(selectedFile);
+
+  //   img.onload = async () => {
+  //     if (img.width < 300 || img.height < 300) {
+  //       setError("Image dimensions must be at least 300x300px.");
+  //       message.error("Image dimensions must be at least 300x300px.");
+  //       setPreview(null);
+  //       return;
+  //     }
+
+  //     // ✅ Valid image: Clear error message
+  //     setError("");
+  //     message.destroy(); // Remove previous error messages
+  //     setPreview(img.src);
 
   //     try {
   //       await uploadImage(selectedFile);
-
   //       e.target.value = "";
   //     } catch (error: any) {
-  //       message.error(error);
+  //       message.error(error.message || "Image upload failed.");
   //     }
-  //   }
+  //   };
   // };
 
-
-
+  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0] || null;
     if (!selectedFile) return;
 
+    // ✅ Image validation using HTML5 Image object
     const img = new Image();
-    img.src = URL.createObjectURL(selectedFile);
+    const objectUrl = URL.createObjectURL(selectedFile);
+    img.src = objectUrl;
 
     img.onload = async () => {
       if (img.width < 300 || img.height < 300) {
-        setError("Image dimensions must be at least 300x300px.");
+        message.destroy();
         message.error("Image dimensions must be at least 300x300px.");
-        setPreview(null);
+        URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
         return;
       }
 
-      // ✅ Valid image: Clear error message
-      setError("");
-      message.destroy(); // Remove previous error messages
-      setPreview(img.src);
+      message.destroy();
+      setPreview(objectUrl); // ✅ Show temporary preview before upload
+      setIsUploading(true); // ✅ Show "Uploading..." message
 
       try {
-        await uploadImage(selectedFile);
-        e.target.value = "";
+        await uploadImage(selectedFile); // ✅ Upload image
+        setPreview(objectUrl); // ✅ Final preview update
+        message.success("Image uploaded successfully!");
+        e.target.value = ""; // ✅ Reset input field after successful upload
+
       } catch (error: any) {
         message.error(error.message || "Image upload failed.");
+      } finally {
+        setIsUploading(false); // ✅ Hide "Uploading..." message
+        URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
       }
     };
-  };
 
-  const handleRemove = () => {
-    setPreview(null);
-    setImageUrl(null)
-    setError("")
+    img.onerror = () => {
+      message.error("Invalid image file.");
+      URL.revokeObjectURL(objectUrl); // ✅ Cleanup
+    };
   };
+  // const handleRemove = () => {
+  //   setPreview(null);
+  //   setImageUrl(null)
+  // };
+
+
+
   const uploadImage = async (file: File) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -291,10 +317,11 @@ export default function EditPost() {
 
 
       if (response && response.status === 1) {
+        setExistingArticleDetails(response.payload); // ✅ Store API data in state
+
         const data = response.payload;
         const { writerNames, editorIds, reporterIds } = data.author;
         const { ramounts } = data.financials;
-        const { sCategories } = data;
 
 
         if (editorIds?.length && writerNames) {
@@ -333,27 +360,16 @@ export default function EditPost() {
         }
 
 
-        // if (sCategories?.length) {
-        //   const secondaryCategoryOptions = sCategories.map((cat: any) => ({
-        //     label: cat.nameLng || cat.name,
-        //     value: cat.id
-        //   }));
-
-        //   form.setFieldsValue({
-        //     secondaryCategory: sCategories.map((cat: any) => cat.id), // Set selected values
-        //   });
-
-        //   setSecondaryCategory(secondaryCategoryOptions); // Update state for Checkbox options
-        // }
-
 
 
 
         // ✅ API se selected categories ki IDs extract karein
-        const selectedCategoryIds = sCategories.map((cat: any) => cat.id);
+        const selectedCategoryIds = data.sCategories.map((cat: any) => cat.id);
 
         // ✅ Form ko update karein
         form.setFieldsValue({ secondaryCategory: selectedCategoryIds });
+        setSelectedSecondaryCategories(selectedCategoryIds);
+
 
         form.setFieldsValue({
           titleHindi: data.titleLng,
@@ -393,7 +409,7 @@ export default function EditPost() {
       await form.validateFields();
 
       // Call handleSave API
-      // await handleSave();
+      await handleSave();
 
       if (key === "save_exit") {
         console.log("Saving & Exiting...");
@@ -415,222 +431,228 @@ export default function EditPost() {
 
 
 
-  //   const handleSave = async () => {
-  //     try {
+  const handleSave = async () => {
+    try {
 
-  //         // Validate form fields
-  //         const values = await form.validateFields();
+      // Validate form fields
+      const values = await form.validateFields();
 
-  //         console.log("values form ka", values)
-  //         // Get authentication token from local storage
-  //         const token = localStorage.getItem("CMS_TOKEN");
-  //         if (!token) {
-  //             message.error(
-  //                 "Authentication failed. Please log in again.",
-  //             );
-  //             return;
-  //         }
-
-
-  //         let editorIds = values.writers
-  //             ? values.writers.map((writer: any) => Number(writer.value))
-  //             : [];
-  //         let contributionAmounts = Object.keys(values)
-  //             .filter(key => key.startsWith("contributionAmount-"))
-  //             .map(key => Number(values[key]));
-
-  //         // Convert reporter IDs to an array
-  //         let reporterIds = Object.keys(values)
-  //             .filter(key => key.startsWith("reporter-"))
-  //             .map(key => Number(values[key]));
+      console.log("values form ka", values)
+      // Get authentication token from local storage
+      const token = localStorage.getItem("CMS_TOKEN");
+      if (!token) {
+        message.error(
+          "Authentication failed. Please log in again.",
+        );
+        return;
+      }
 
 
 
-  //         let newsBody = [];
-
-  //         if (values.paragraph) {
-  //             newsBody.push({
-  //                 key: "paragraph",
-  //                 val: values.paragraph,
-  //                 html: values.paragraph
-  //             });
-  //         }
-
-  //         // if (values.leadImage) {
-  //         //     newsBody.push({
-  //         //         key: "image",
-  //         //         val: values.leadImage,
-  //         //         html: values.leadImage,
-  //         //         caption: values.photoCaption || ""
-  //         //     });
-  //         // }
-
-  //         if (values.video) {
-  //             let videoHtml = values.video
-  //                 ? `
-  //                 <iframe width='200' height='113' src="${values.video}" frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen title='Trump Gaza Plan। Israel Hamas Ceasefire। Latest Hindi News । Satya Hindi Bulletin'></iframe>`
-  //                 : null;
-
-  //             newsBody.push({
-  //                 key: "video",
-  //                 val: values.video,
-  //                 html: videoHtml
-  //             });
-  //         }
-  //         if (values.audio) {
-  //             let audioHtml = values.audio
-  //                 ? `<iframe width='100%' height='400' scrolling='no' frameborder='no' src='${values.audio}'></iframe>`
-  //                 : null;
-
-  //             newsBody.push({
-  //                 key: "audio",
-  //                 val: values.audio,
-  //                 html: audioHtml
-  //             });
-  //         }
-
-  //         if (values.facebook) {
-  //             let facebookHtml = values.facebook
-  //                 ? `<div class='fb-post' data-href='${values.facebook}'></div>`
-  //                 : null;
-
-  //             newsBody.push({
-  //                 key: "facebook",
-  //                 val: values.facebook,
-  //                 html: facebookHtml
-  //             });
-  //         }
-  //         if (values.twitter) {
-  //             let twitterHtml = values.twitter
-  //                 ? `<p class='fb-post' data-href='${values.twitter}'></p>`
-  //                 : null;
-
-  //             newsBody.push({
-  //                 key: "twitter",
-  //                 val: values.twitter,
-  //                 html: twitterHtml
-  //             });
-  //         }
-
-  //         if (values.instagram) {
-  //             let instagramHtml = values.instagram
-  //                 ? `<a href='${values.instagram}'>Instagram</a>`
-  //                 : null;
-
-  //             newsBody.push({
-  //                 key: "instagram",
-  //                 val: values.instagram,
-  //                 html: instagramHtml
-
-  //             });
-  //         }
-  //         if (values.blockquote) {
-
-  //             newsBody.push({
-  //                 key: "blockquote",
-  //                 val: values.blockquote,
-  //                 html: values.blockquote,
-  //                 // image:
-  //                 // source:{
-  //                 //     title:
-  //                 //     subTitle:
-  //                 // }
-
-  //             });
-  //         }
-  //         if (values.highlight) {
-  //             newsBody.push({
-  //                 key: "highlight",
-  //                 val: values.highlight,
-  //                 html: values.highlight,
 
 
-  //             });
-  //         }
-  //         if (values.latestNews) {
-  //             newsBody.push({
-  //                 key: "latest-news",
-  //                 val: values.latestNews,
-  //                 html: values.latestNews,
+      let newsBody = [];
+
+      if (values.paragraph) {
+        newsBody.push({
+          key: "paragraph",
+          val: values.paragraph,
+          html: values.paragraph
+        });
+      }
+
+      // if (values.leadImage) {
+      //     newsBody.push({
+      //         key: "image",
+      //         val: values.leadImage,
+      //         html: values.leadImage,
+      //         caption: values.photoCaption || ""
+      //     });
+      // }
+
+      if (values.video) {
+        let videoHtml = values.video
+          ? `
+                  <iframe width='200' height='113' src="${values.video}" frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen title='Trump Gaza Plan। Israel Hamas Ceasefire। Latest Hindi News । Satya Hindi Bulletin'></iframe>`
+          : null;
+
+        newsBody.push({
+          key: "video",
+          val: values.video,
+          html: videoHtml
+        });
+      }
+      if (values.audio) {
+        let audioHtml = values.audio
+          ? `<iframe width='100%' height='400' scrolling='no' frameborder='no' src='${values.audio}'></iframe>`
+          : null;
+
+        newsBody.push({
+          key: "audio",
+          val: values.audio,
+          html: audioHtml
+        });
+      }
+
+      if (values.facebook) {
+        let facebookHtml = values.facebook
+          ? `<div class='fb-post' data-href='${values.facebook}'></div>`
+          : null;
+
+        newsBody.push({
+          key: "facebook",
+          val: values.facebook,
+          html: facebookHtml
+        });
+      }
+      if (values.twitter) {
+        let twitterHtml = values.twitter
+          ? `<p class='fb-post' data-href='${values.twitter}'></p>`
+          : null;
+
+        newsBody.push({
+          key: "twitter",
+          val: values.twitter,
+          html: twitterHtml
+        });
+      }
+
+      if (values.instagram) {
+        let instagramHtml = values.instagram
+          ? `<a href='${values.instagram}'>Instagram</a>`
+          : null;
+
+        newsBody.push({
+          key: "instagram",
+          val: values.instagram,
+          html: instagramHtml
+
+        });
+      }
+      if (values.blockquote) {
+
+        newsBody.push({
+          key: "blockquote",
+          val: values.blockquote,
+          html: values.blockquote,
+          // image:
+          // source:{
+          //     title:
+          //     subTitle:
+          // }
+
+        });
+      }
+      if (values.highlight) {
+        newsBody.push({
+          key: "highlight",
+          val: values.highlight,
+          html: values.highlight,
 
 
-  //             });
-  //         }
-  //         if (values.categoryNews) {
-  //             newsBody.push({
-  //                 key: "category-news",
-  //                 val: values.categoryNews,
-  //                 html: values.categoryNews,
+        });
+      }
+      if (values.latestNews) {
+        newsBody.push({
+          key: "latest-news",
+          val: values.latestNews,
+          html: values.latestNews,
 
-  //             });
-  //         }
-  //         if (values.mostReadNews) {
-  //             newsBody.push({
-  //                 key: "most-read-news",
-  //                 val: values.mostReadNews,
-  //                 html: values.mostReadNews,
-  //             });
-  //         }
 
-  //         // Prepare the request data based on the form values
-  //         let requestData: any = {
-  //             titleLng: values.titleHindi,
-  //             shortTitle: values.shortTitle,
-  //             title: values.titleEnglish,
-  //             description: values.description,
-  //             synopsis: values.synopsis,
-  //             miscellaneous: {
-  //                 pCategoryId: values.primaryCategory, // Set Primary Category
-  //                 sCategoryIds: selectedSecondaryCategories || [], // Set Secondary Categories (Array)
-  //                 storyType: values.storyType
-  //             },
-  //             media: {
-  //                 heroMedia: {
-  //                     heroMediaSrc: values.leadImage,
-  //                     heroMediaCaption: values.photoCaption
-  //                 },
-  //             },
-  //             people: {
-  //                 editorIds: editorIds,
-  //                 reporterIds: reporterIds,
+        });
+      }
+      if (values.categoryNews) {
+        newsBody.push({
+          key: "category-news",
+          val: values.categoryNews,
+          html: values.categoryNews,
 
-  //                 translatorId: values.translator
-  //             },
-  //             financials: {
-  //                 ramounts: contributionAmounts,
+        });
+      }
+      if (values.mostReadNews) {
+        newsBody.push({
+          key: "most-read-news",
+          val: values.mostReadNews,
+          html: values.mostReadNews,
+        });
+      }
 
-  //                 otherAmount: values.translatorAmount
-  //             },
-  //         }
 
-  //         if (newsBody.length > 0) {
-  //             requestData.newsBody = newsBody; // ✅ Only add if it's not empty
-  //         }
-  //         console.log("📤Articles Sending Data:", requestData);
+      let editorIds = values.writers
+        ? values.writers.map((writer: any) => Number(writer.value))
+        : [];
+      let contributionAmounts = Object.keys(values)
+        .filter(key => key.startsWith("contributionAmount-"))
+        .map(key => Number(values[key]));
 
-  //         const response = await featuredFetch<ApiResult<any>>({
-  //             input: "article/${selectedStory.ID}/update",
-  //             init: {
-  //                 method: "POST",
-  //                 headers: {
-  //                     "Content-Type": "application/json",
-  //                     Authorization: `Bearer ${token}`,
-  //                     source: "web-admin",
-  //                 },
-  //                 body: JSON.stringify(requestData),
-  //             },
-  //         });
-  //         if (response?.status === 1) {
-  //             message.success(response.message);
-  //             form.resetFields();
+      // Convert reporter IDs to an array
+      let reporterIds = Object.keys(values)
+        .filter(key => key.startsWith("reporter-"))
+        .map(key => Number(values[key]));
 
-  //         } else {
-  //             message.error(response?.message);
-  //         }
-  //     } catch (error: any) {
-  //         message.error(error);
-  //     }
-  // };
+
+      // Prepare the request data based on the form values
+      let requestData: any = {
+        titleLng: values.titleHindi || existingArticleDetails.titleLng,
+        shortTitle: values.shortTitle || existingArticleDetails.shortTitle,
+        title: values.titleEnglish || existingArticleDetails.title,
+        description: values.description || existingArticleDetails.description,
+        synopsis: values.synopsis || existingArticleDetails.synopsis,
+        miscellaneous: {
+          pCategoryId: values.primaryCategory || existingArticleDetails.pCategory?.id, // Set Primary Category
+          sCategoryIds: selectedSecondaryCategories.length > 0
+            ? selectedSecondaryCategories
+            : existingArticleDetails.sCategories?.map((cat: any) => cat.id) || [], // Set Secondary Categories (Array)
+          storyType: values.storyType || existingArticleDetails.story?.typeId
+        },
+        media: {
+          heroMedia: {
+            heroMediaSrc: imageUrl ? imageUrl : values.leadImage,
+            heroMediaCaption: values.photoCaption || existingArticleDetails.media.heroImage.caption
+          },
+        },
+
+        people: {
+          editorIds: editorIds
+            ? editorIds
+            : existingArticleDetails.author.editorIds || [],
+          reporterIds: reporterIds || existingArticleDetails.author.reporterIds || [],
+          translatorId: values.translator || existingArticleDetails.author.translatorId
+        },
+        financials: {
+          ramounts: contributionAmounts || existingArticleDetails.financials.ramounts || [],
+          otherAmount: values.translatorAmount || existingArticleDetails.financials.otherAmount
+        },
+
+      }
+
+      if (newsBody.length > 0) {
+        requestData.newsBody = newsBody; // ✅ Only add if it's not empty
+      }
+      console.log("📤Articles Sending Data:", requestData);
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/${selectedStory.ID}/update`,
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
+      if (response?.status === 1) {
+        message.success(response.message);
+
+      } else {
+        message.error(response?.message);
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  };
 
 
   const fetchWriters = async (searchText: any) => {
@@ -657,7 +679,16 @@ export default function EditPost() {
 
       if (response && response.status === 1) {
         const writerOptions = response.payload.map((writer: any) => ({
-          label: `${writer.firstName} ${writer.lastName} (${writer.firstNameLng} ${writer.lastNameLng})`, // Full name display
+
+
+          label: (
+            <span className="text-sm">
+              <span className="">{writer.firstNameLng} {writer.lastNameLng}</span>
+              {" "}
+              (<span className="font-semibold text-xs">{writer.firstName} {writer.lastName}</span>)
+            </span>
+
+          ),
           value: writer.ID.toString(), // Ensure value is always a string
         }));
         setWriters(writerOptions);
@@ -695,7 +726,6 @@ export default function EditPost() {
         },
       });
 
-      console.log(response.payload.data, "Fetched Media");
 
       if (response?.status === 1 && response?.payload?.data) {
         setImageList(response.payload.data); // ✅ Store full media object (not just title)
@@ -709,6 +739,7 @@ export default function EditPost() {
       setLoading(false);
     }
   };
+
 
   // Define dynamic spans based on index
   const getGridStyles = (index: number) => {
@@ -807,7 +838,12 @@ export default function EditPost() {
 
         }));
         const secondaryData = response.payload.map((category: any) => ({
-          label: category.name,  // Required for Checkbox.Group
+          // label: category.name + category.nameLng ,
+          label: (
+            <span className="text-sm">
+              {category.nameLng} <span className='text-xs font-semibold ml-1'>({category.name})</span>
+            </span>
+          ),
           value: category.ID,
         }));
 
@@ -870,7 +906,7 @@ export default function EditPost() {
 
       if (response && response.status === 1 && response.payload) {
         const StoryTypeData = response.payload.data.map((storyType: any) => ({
-          storyTypeID: storyType.ID,
+          storyTypeID: parseInt(JSON.parse(storyType.description).code, 10),
           storyTypeName: storyType.name,
           storyTypeNameHindi: storyType.nameLng
         }));
@@ -1011,7 +1047,7 @@ export default function EditPost() {
         layout="vertical"
       >
         <div className="flex justify-between gap-4">
-          <div className="w-3/4">
+          <div className="w-[70%]">
             {/* Title in Hindi */}
             <Form.Item
               label="Title (In Hindi)"
@@ -1027,7 +1063,6 @@ export default function EditPost() {
               name="shortTitle"
               rules={[{ required: true, message: 'Please enter short title in Hindi' }]}
               className='mb-4'
-
             >
               <Input placeholder="Enter title in English..." />
             </Form.Item>
@@ -1077,7 +1112,6 @@ export default function EditPost() {
                 notFoundContent={searchText.length < 3 ? null : undefined}
               />
             </Form.Item>
-
 
             {/* Lead Video URL */}
             {/* <Form.Item label="Lead Video URL" name="videoUrl">
@@ -1161,15 +1195,28 @@ export default function EditPost() {
 
                       </div>
                       {field.key === "paragraph" &&
-                        <Form.Item name="paragraph"  >
+                        // <Form.Item name="paragraph"  >
 
-                          <ReactQuill className=" mb-3" theme="snow" placeholder="Enter paragraph" />
+                        //   <ReactQuill className=" mb-3" theme="snow" placeholder="Enter paragraph" />
 
+                        // </Form.Item>
+
+                        <Form.Item key={field.id} name={`paragraph-${field.id}`}>
+                          <ReactQuill
+                            className="mb-3"
+                            theme="snow"
+                            placeholder="Enter paragraph"
+                            value={field.value} // ✅ Unique value for each field
+                            onChange={(val) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: val } : f
+                                )
+                              )
+                            }
+                          />
                         </Form.Item>
-
-
                       }
-
 
 
                       {field.key === "image" && (
@@ -1214,25 +1261,31 @@ export default function EditPost() {
                           )}
                         </>
                       )}
-                      {field.key === "video" &&
 
+
+                      {field.key === "video" && (
                         <>
-                          <Form.Item name="video">
+                          <Form.Item key={field.id} name={`video-${field.id}`}>
                             <Input
                               type="text"
                               placeholder="Enter Video URL..."
-                              value={videoUrl}
-                              onChange={(e) => setVideoUrl(e.target.value)}
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
                               onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-
                             />
                           </Form.Item>
 
-                          {videoUrl && (
-                            <div className="mt-4 ">
-                              {isYouTube(videoUrl) || isVimeo(videoUrl) ? (
+                          {field.value && (
+                            <div className="mt-4">
+                              {isYouTube(field.value) ? (
                                 <iframe
-                                  src={getEmbedUrl(videoUrl)}
+                                  src={getEmbedUrl(field.value)}
                                   title="Video Preview"
                                   className="w-full h-96 rounded-lg shadow-lg"
                                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -1240,17 +1293,17 @@ export default function EditPost() {
                                 />
                               ) : (
                                 <video
-                                  src={videoUrl}
+                                  src={field.value}
                                   controls
-                                  className="w-full rounded-lg shadow-lg"
+                                  className="w-full  rounded-lg shadow-lg"
                                 />
                               )}
                             </div>
                           )}
                         </>
+                      )}
 
-                      }
-                      {field.key === "audio" &&
+                      {/* {field.key === "audio" &&
 
                         <>
                           <Form.Item name="audio">
@@ -1286,8 +1339,52 @@ export default function EditPost() {
                           )}
                         </>
 
-                      }
-                      {field.key === "facebook" && (
+                      } */}
+
+
+                      {field.key === "audio" && (
+                        <>
+                          <Form.Item key={field.id} name={`audio-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter SoundCloud URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <div className="mt-4">
+                              {isSoundCloud(field.value) ? (
+                                <iframe
+                                  width="100%"
+                                  height="100%"
+                                  scrolling="no"
+                                  frameBorder="no"
+                                  allow="autoplay"
+                                  src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(field.value)}`}
+                                  className="rounded-lg shadow-lg"
+                                ></iframe>
+                              ) : (
+                                <audio
+                                  src={field.value}
+                                  controls
+                                  className="w-full rounded-lg shadow-lg"
+                                />
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {/* {field.key === "facebook" && (
                         <>
                           <Form.Item name="facebook">
                             <Input
@@ -1304,9 +1401,35 @@ export default function EditPost() {
                             <FacebookEmbed url={facebookUrl} width={500} key={facebookUrl} />
                           )}
                         </>
+                      )} */}
+
+
+                      {field.key === "facebook" && (
+                        <>
+                          <Form.Item key={field.id} name={`facebook-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter Facebook URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                          )}
+                        </>
                       )}
 
-                      {field.key === "twitter" && (
+
+                      {/* {field.key === "twitter" && (
                         <>
                           <Form.Item name="twitter">
                             <Input type="text"
@@ -1339,9 +1462,58 @@ export default function EditPost() {
                             <InstagramEmbed url={instagramUrl} width={500} key={instagramUrl} />
                           )}
                         </>
+                      )} */}
+
+                      {field.key === "twitter" && (
+                        <>
+                          <Form.Item key={field.id} name={`twitter-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter Twitter URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <XEmbed url={field.value} width={500} key={field.value} />
+                          )}
+                        </>
                       )}
 
-                      {field.key === "highlight" && (
+                      {field.key === "instagram" && (
+                        <>
+                          <Form.Item key={field.id} name={`instagram-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter Instagram URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <InstagramEmbed url={field.value} width={500} key={field.value} />
+                          )}
+                        </>
+                      )}
+
+
+                      {/* {field.key === "highlight" && (
                         <Form.Item name="highlight">
                           <Input.TextArea
                             placeholder="Enter highlighted text..."
@@ -1361,8 +1533,46 @@ export default function EditPost() {
                           />
                         </Form.Item>
 
+                      )} */}
+
+
+                      {field.key === "highlight" && (
+                        <Form.Item key={field.id} name={`highlight-${field.id}`}>
+                          <Input.TextArea
+                            placeholder="Enter highlighted text..."
+                            autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
+                            value={field.value} // ✅ Unique value per field
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
                       )}
-                      {field.key === "latest-news" && (
+
+                      {field.key === "blockquote" && (
+                        <Form.Item key={field.id} name={`blockquote-${field.id}`}>
+                          <Input.TextArea
+                            placeholder="Enter blockquote..."
+                            autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
+                            value={field.value} // ✅ Unique value per field
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
+                      )}
+
+                      {/* {field.key === "latest-news" && (
                         <>
 
                           <Form.Item name="latestNews">
@@ -1401,7 +1611,62 @@ export default function EditPost() {
                           </Form.Item>
 
                         </>
+                      )} */}
+
+                      {field.key === "latest-news" && (
+                        <Form.Item key={field.id} name={`latest-news-${field.id}`}>
+                          <Input
+                            type="text"
+                            placeholder="Enter heading"
+                            value={field.value} // ✅ Unique value per field
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
                       )}
+
+                      {field.key === "category-news" && (
+                        <Form.Item key={field.id} name={`category-news-${field.id}`}>
+                          <Input
+                            type="text"
+                            placeholder="Enter heading"
+                            value={field.value} // ✅ Unique value per field
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
+                      )}
+
+                      {field.key === "most-read-news" && (
+                        <Form.Item key={field.id} name={`most-read-news-${field.id}`}>
+                          <Input
+                            type="text"
+                            placeholder="Enter heading"
+                            value={field.value} // ✅ Unique value per field
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
+                      )}
+
                       {field.key === "relpost" && (
                         <>
 
@@ -1547,15 +1812,13 @@ export default function EditPost() {
 
           </div>
 
-          <div className="w-1/5">
+          <div className="w-[25%]">
             {/* Submit Button */}
             <div className="flex  gap-3">
 
-
-
               <Form.Item shouldUpdate={false}>
                 <Dropdown overlay={addHandler} trigger={["click"]}>
-                  <button type="button" className="bg-red-700 text-white font-semibold px-[15px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
+                  <button type="button" className="bg-red-700 text-white font-semibold px-[24px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
                     onClick={(e) => e.stopPropagation()}>
                     Save <IoIosArrowDown />
                   </button>
@@ -1565,7 +1828,7 @@ export default function EditPost() {
 
 
               <Form.Item>
-                <button className="bg-red-700 text-white font-semibold px-[14px]  py-[5px] rounded-md  hover:bg-red-800">
+                <button className="bg-red-700 text-white font-semibold px-[24px]  py-[5px] rounded-md  hover:bg-red-800">
                   Publish
                 </button>
               </Form.Item>
@@ -1630,21 +1893,16 @@ export default function EditPost() {
               </Select>
             </Form.Item>
 
-
-
             <Form.Item label="Secondary Category" name="secondaryCategory">
               <div className="max-h-[150px] overflow-y-auto p-2 rounded space-y-1">
                 <Checkbox.Group
-                  className='flex-col'
-                  options={secondaryCategory} // ✅ All categories from API
-                  value={form.getFieldValue("secondaryCategory")} // ✅ Only selected categories will be checked
-                  onChange={(checkedValues) => {
-                    form.setFieldsValue({ secondaryCategory: checkedValues });
-                  }}
+                  className="flex-col"
+                  options={secondaryCategory} // ✅ API se fetched categories
+                  value={selectedSecondaryCategories} // ✅ State ko directly use karein
+                  onChange={handleSecondaryCategoryChange} // ✅ Function ko direct pass karein
                 />
               </div>
             </Form.Item>
-
 
 
 
@@ -1672,8 +1930,6 @@ export default function EditPost() {
                       </Select.Option>
                     ))}
                   </Select>
-
-
                 </Form.Item>
 
                 <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}`} >
@@ -1732,11 +1988,13 @@ export default function EditPost() {
                 onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
               >
                 {preview ? (
-                  <img
-                    src={preview}
-                    alt="Preview"
-                    className="h-28 w-auto object-cover rounded-md shadow-md"
-                  />
+                  <div className='relative'>
+                    <img
+                      src={preview}
+                      alt="Preview"
+                      className="h-28 w-auto object-cover rounded-md shadow-md"
+                    />
+                  </div>
                 ) : (
                   <>
                     <PlusOutlined />
@@ -1750,8 +2008,8 @@ export default function EditPost() {
             {/* Drawer Component */}
             <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
-
-              <div className="flex  items-start gap-3">
+              <div className="flex items-start gap-3">
+                {/* ✅ Hidden File Input */}
                 <input
                   type="file"
                   id="category-image"
@@ -1759,36 +2017,30 @@ export default function EditPost() {
                   style={{ display: "none" }}
                   onChange={handleFileChange}
                 />
-                {error && <p className="text-red-500 w-1/2 text-sm">{error}</p>}
-                {preview && (
-                  <div className="relative w-40 h-32 border border-gray-300 rounded-md overflow-hidden shadow-md">
-                    <img
-                      src={preview}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                    />
-
-                    <button
-                      onClick={handleRemove}
-                      className="absolute -top-2 -right-2 bg-white border border-gray-300 text-red-500 rounded-full shadow-md p-1 hover:bg-red-100 transition"
-                    >
-                      <IoIosClose size={20} />
-                    </button>
-                  </div>
-                )}
-
                 <label
                   htmlFor="category-image"
-                  className="bg-blue-100 text-blue-700 border-blue-300 border flex gap-2 w-fit rounded-md px-3 py-2 cursor-pointer   "
+                  className="bg-blue-100 text-blue-700 border-blue-300 border flex items-center gap-2 w-fit rounded-md px-3 py-2 cursor-pointer transition-all duration-300"
                 >
-                  <PlusOutlined />
-                  <span >Upload file </span>
+                  {isUploading ? (
+                    <>
+                      {/* ✅ Spinning Loader */}
+                      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+
+                      {/* ✅ Uploading Text */}
+                      <span className="text-gray-500 text-sm animate-pulse">Uploading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <PlusOutlined />
+                      <span>Upload file</span>
+                    </>
+                  )}
                 </label>
+
               </div>
 
+
               <div>
-
-
                 <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[100px] md:auto-rows-[150px] lg:auto-rows-[140px]">
                   {imageList.length > 0 ? (
                     imageList.map((image: any, index: number) => (

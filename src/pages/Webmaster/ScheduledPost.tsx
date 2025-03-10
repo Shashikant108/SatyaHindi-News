@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, } from "antd";
-import { SearchOutlined, EllipsisOutlined,  DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
+import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, Modal, } from "antd";
+import { SearchOutlined, EllipsisOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
-import { useQueryState } from "nuqs";
+import { useQueryState, parseAsString } from "nuqs";
 
 import { GrScheduleNew } from "react-icons/gr";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { createQueryString, usePermissions } from "../../utils/helpers";
-import { MdPublishedWithChanges, MdUnpublished } from "react-icons/md";
+import { MdPublish, MdPublishedWithChanges, MdUnpublished } from "react-icons/md";
 
+import dayjs from "dayjs";
 
 interface Article {
     ID: string;
@@ -47,7 +48,15 @@ export default function ScheduledPost() {
     const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
 
     const [totalRecords, setTotalRecords] = useState<number>(0);
+    const [startDate, setStartDate] = useQueryState(
+        "startDate",
+        parseAsString.withDefault("")
+    );
 
+    const [endDate, setEndDate] = useQueryState(
+        "endDate",
+        parseAsString.withDefault("")
+    );
     const { checkPermission } = usePermissions();
 
     const [query, setQuery] = useState("");
@@ -63,22 +72,89 @@ export default function ScheduledPost() {
         fetchArticles();
         fetchCategoryDropdown()
         fetchWriterDropdown()
-    }, [page, pageSize, search, author, category]);
+    }, [page, pageSize, search, author, category, startDate, endDate]);
+
+    const handleDateChange = (dates: any) => {
+        if (dates) {
+            setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
+            setEndDate(dayjs(dates[1]).format("DD-MM-YYYY"));
+        } else {
+            setStartDate(null);
+            setEndDate(null);
+        }
+    };
+
+    const [rescheduleDate, setRescheduleDate] = useState(null);
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    // ✅ Show Modal on Button Click
+    const showModal = () => {
+        setIsModalOpen(true);
+        setRescheduleDate(null);
+    };
+
+    // ✅ Handle Date Selection
+
+    const handleRescheduleTime = (date: any) => {
+        setRescheduleDate(date);
+    };
+
+    // ✅ Handle Reschedule API Call
+    const handleReschedule = async (articleId: any) => {
+        if (!rescheduleDate) {
+            message.warning("Please select a date before rescheduling.");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const token = localStorage.getItem("CMS_TOKEN");
+            const formattedTimestamp = dayjs(rescheduleDate).unix(); // ✅ Convert date to Unix timestamp
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/${articleId.ID}/reschedule`,
+                init: {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                    body: JSON.stringify({ datetime: formattedTimestamp }) // ✅ Send timestamp
+                },
+            });
+
+            if (response && response.status === 1) {
+                message.success(response.message || "Article Rescheduled successfully.");
+                fetchArticles(); // ✅ Refresh article list
+                setIsModalOpen(false); // ✅ Close modal after success
+
+            } else {
+                message.error(response?.message || "Failed to reschedule article.");
+            }
+        } catch (error) {
+            message.error("Failed to reschedule article.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     const fetchArticles = async () => {
         try {
             setLoading(true);
             setData([]);
-
             const query = createQueryString({
                 page,
                 recPerPage: pageSize,
                 q: search,
                 author,
                 scheduledOnly: true,
-                categoryId: category
-                // startDate,
-                // endDate
+                categoryId: category,
+                startDate,
+                endDate
             });
 
             const response = await featuredFetch<ApiResult<any>>({
@@ -93,7 +169,6 @@ export default function ScheduledPost() {
                 },
             });
 
-            console.log(response, "scheled")
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
@@ -104,7 +179,7 @@ export default function ScheduledPost() {
                     lastModifiedOn: Article.timestamps.lastModifiedOn,
                     categoryNameLng: Article.category.nameLng,
                     categoryName: Article.category.name,
-                    writerName: Article.reporter.writerNames,
+                    writerName: Article.author.writerNames,
                     storyType: Article.storyType,
                     scheduleDate: Article.timestamps.publishedOn
                 }));
@@ -148,6 +223,62 @@ export default function ScheduledPost() {
         }
         fetchArticles();
     }
+
+
+    const handlePublish = async (articleId: any) => {
+
+        try {
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/${articleId.ID}/publish`, // API URL
+                init: {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (response && response.status === 1) {
+                setData((prevData) => prevData.filter((item) => item.ID !== articleId.ID));
+                message.success(response.message || "Article Publish successfully.");
+            }
+        } catch (error: any) {
+            message.error(error);
+        }
+        fetchArticles();
+    }
+
+    const handleUnpublish = async (articleId: any) => {
+
+        try {
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/${articleId.ID}/unpublish`, // API URL
+                init: {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (response && response.status === 1) {
+                setData((prevData) => prevData.filter((item) => item.ID !== articleId.ID));
+                message.success(response.message || "Article Unpublish successfully.");
+            }
+        } catch (error: any) {
+            message.error(error);
+        }
+        fetchArticles();
+    }
+
 
     const fetchCategoryDropdown = async () => {
         try {
@@ -222,16 +353,6 @@ export default function ScheduledPost() {
 
 
 
-
-
-    // const handleEdit = (title: string) => {
-    //   alert(`Editing: ${title}`);
-    // };
-
-
-
-
-
     const columns: ColumnsType<Article> = [
         {
             title: "S. No",
@@ -294,36 +415,93 @@ export default function ScheduledPost() {
             width: 100,
             render: (_, record) => {
 
-                const canEdit = checkPermission(1000029, "aEdit");
+                // const canEdit = checkPermission(1000029, "aEdit");
                 const canDelete = checkPermission(1000029, "aDelete");
                 const menu = (
                     <Menu>
 
-                        {canEdit && (
+                        <Popconfirm
+                            title="Are you sure you want to Publish this article?"
+                            onConfirm={() => handlePublish(record)} // Corrected parameter
+                            okText="Yes"
+                            cancelText="No"
+                            okButtonProps={{ danger: true }}
+                        >
+                            <button className=" w-full flex gap-2 items-center text-gray-700   hover:bg-gray-100    p-1 rounded-md " >
+                                <MdPublish />   Publish
+                            </button>
 
-                            <Menu.Item
-                                key="published"
-                                icon={<MdPublishedWithChanges />
-                                }
+                        </Popconfirm>
+
+
+    
+                        <>
+                            {/* Reschedule Button (Opens Modal) */}
+                            <button
+                                onClick={showModal}
+                                className="flex gap-2 items-center text-gray-700  hover:bg-gray-100  px-1 p-1 rounded-md"
                             >
-                                
-                                    Published
-                            </Menu.Item>
-                        )}
-                        <Menu.Item key="Unpublished" icon={<MdUnpublished />
-                        } >
-                                Unpublished
-                        </Menu.Item>
+                                <MdPublishedWithChanges /> Reschedule
+                            </button>
+
+                            {/* Modal for Date Selection */}
+                            <Modal
+                                title="Select Reschedule Date"
+                                open={isModalOpen}
+                                onCancel={() => {setIsModalOpen(false); setRescheduleDate(null)}}
+                                maskClosable={false}
+                                footer={[
+
+                                    <button
+                                        className="btn"
+                                        onClick={()=>handleReschedule(record)}
+                                        disabled={!rescheduleDate}
+                                    >
+                                        Confirm
+                                    </button>,
+                                ]}
+                            >
+                                {/* DatePicker inside Modal */}
+                                <DatePicker
+                                    showTime
+                                    format="DD-MM-YYYY HH:mm:ss"
+                                    className="w-full"
+                                    onChange={handleRescheduleTime}  // ✅ Directly passing function
+                                    value={rescheduleDate}
+                                    disabled={loading}
+                                />
+                            </Modal>
+                        </>
+
+
+
+
+
+
+
+
+                        <Popconfirm
+                            title="Are you sure you want to Unpublish this article?"
+                            onConfirm={() => handleUnpublish(record)} // Corrected parameter
+                            okText="Yes"
+                            cancelText="No"
+                            okButtonProps={{ danger: true }}
+                        >
+                            <button className=" w-full flex gap-2 items-center text-gray-700   hover:bg-gray-100    p-1 rounded-md " >
+                                <MdUnpublished /> Unpublish
+
+                            </button>
+                        </Popconfirm>
 
                         {canDelete && (
                             <Popconfirm
-                                title="Are you sure you want to delete this category?"
+                                title="Are you sure you want to delete this acticle?"
                                 onConfirm={() => handleDelete(record)} // Corrected parameter
                                 okText="Yes"
                                 cancelText="No"
                                 okButtonProps={{ danger: true }}
                             >
-                                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
+                                <button className=" w-full flex gap-2 text-[#dc2626] bg-red-50  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
                                     <DeleteOutlined />   Delete
                                 </button>
                             </Popconfirm>
@@ -423,7 +601,16 @@ export default function ScheduledPost() {
                                 </Select>
                             </Space>
                             <Space>
-                                <DatePicker.RangePicker className="hover:border-red-600" />
+                                <DatePicker.RangePicker
+                                    format="DD-MM-YYYY"
+                                    onChange={handleDateChange}
+                                    value={
+                                        startDate && endDate
+                                            ? [dayjs(startDate, "DD-MM-YYYY"), dayjs(endDate, "DD-MM-YYYY")]
+                                            : null
+                                    }
+                                    allowClear
+                                />
                             </Space>
                         </div>
 

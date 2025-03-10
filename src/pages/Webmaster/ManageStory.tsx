@@ -191,7 +191,7 @@ export default function ManageStory() {
       {checkPermission(1000031, "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"> <MdManageHistory />
-            Manage Story</h1>
+            Manage Stories</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             {/* Search Bar */}
             <div className="flex justify-between items-center mb-4">

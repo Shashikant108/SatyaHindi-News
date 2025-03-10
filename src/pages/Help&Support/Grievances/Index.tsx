@@ -171,7 +171,7 @@ const Index: React.FC = () => {
       title: <span>Pin Code</span>,
       dataIndex: "pincode",
       key: "pincode",
-      width: "80px",
+      width: "100px",
     },
     {
       title: <span>State</span>,

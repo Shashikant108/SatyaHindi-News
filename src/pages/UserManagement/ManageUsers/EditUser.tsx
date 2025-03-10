@@ -301,7 +301,7 @@ const EditUser: React.FC<AddUserProps> = ({
       const token = localStorage.getItem("CMS_TOKEN");
       const { file } = info;
       const formData = new FormData();
-      formData.append("imageFile", file);
+      formData.append("file", file);
 
       const response = await featuredFetch<ApiResult<any>>({
           input: `media/upload`, // API URL
@@ -316,8 +316,8 @@ const EditUser: React.FC<AddUserProps> = ({
       });
       // if (response.status === 1 && response.payload?.length > 0) {
       //   const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
-      if (response.status === 1 && response.payload?.imageURL) {
-        const uploadedImageUrl = response.payload.imageURL;
+      if (response.status === 1 && response.payload?.filePath) {
+        const uploadedImageUrl = response.payload.filePath;
 
         setImage(uploadedImageUrl);
         setFileList([
@@ -335,10 +335,14 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         message.error(response.message || "Failed to upload image.");
       }
-    } catch (error) {
-      console.error("Upload error:", error);
-      message.error("Failed to upload the image.");
-    }
+    } 
+    catch (error: any) {
+         error
+           ?.split(",")
+           .map((e: string) => e.trim())
+           .forEach((err: string) => message.error(err));
+         console.log(error);
+       }
   };
 
   return (

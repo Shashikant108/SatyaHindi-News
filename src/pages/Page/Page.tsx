@@ -68,7 +68,7 @@ const Page: React.FC = () => {
   const [rolesList, setRoleslist] = useState<Page[]>([]);
   const [openPageBlocks, setOpenPageBlocks] = useState(false);
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-
+  const [selectedRecord, setSelectedRecord] = useState<Page | null>(null);
   const checkPermission = (
     moduleId: number,
     permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
@@ -252,7 +252,7 @@ const Page: React.FC = () => {
 
   const handleHomePageToggle = async (pageId: number, index: number) => {
     const newCheckedRow = checkedRow === index ? null : index;
-  
+
     try {
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `/page/home`,
@@ -269,7 +269,7 @@ const Page: React.FC = () => {
           }),
         },
       });
-  
+
       if (response?.status === 1) {
         setCheckedRow(newCheckedRow);
         fetchPages();
@@ -284,8 +284,8 @@ const Page: React.FC = () => {
       message.error("Failed to update homepage status.");
     }
   };
-  
-  
+
+
 
   const handleDrawerOpen = (
     content: "AddPage" | "EditPage" | "ManageSeo" | "PageBlocks",
@@ -298,6 +298,7 @@ const Page: React.FC = () => {
 
   const handlePageBlocksOpen = (record: Page) => {
     setEditTagData(record);
+    setSelectedRecord(record);
     setOpenPageBlocks(true);
   };
 
@@ -337,7 +338,7 @@ const Page: React.FC = () => {
         />
       ),
     },
-    
+
 
     {
       title: "Status",
@@ -345,9 +346,8 @@ const Page: React.FC = () => {
       key: "status",
       render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${
-            value === 1 ? "deactivate" : "activate"
-          } this user?`}
+          title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
+            } this user?`}
           okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
@@ -428,7 +428,7 @@ const Page: React.FC = () => {
     <>
       {checkPermission(1000041, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4 flex"><MdOutlinePages className="mr-1 mt-[5px] text-[17px]"/>Pages</h1>
+          <h1 className="text-lg font-bold mb-4 flex"><MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />Pages</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4 ">
               <Space>
@@ -486,8 +486,8 @@ const Page: React.FC = () => {
               drawerContent === "AddPage"
                 ? "Add Page"
                 : drawerContent === "ManageSeo"
-                ? "Manage SEO"
-                : "Edit Page"
+                  ? "Manage SEO"
+                  : "Edit Page"
             }
             width={720}
             onClose={() => setOpen(false)}
@@ -496,7 +496,7 @@ const Page: React.FC = () => {
             maskClosable={false}
           >
             {drawerContent === "AddPage" ? (
-              <AddPage fetchPages={fetchPages} setOpen={setOpen} open={open}/>
+              <AddPage fetchPages={fetchPages} setOpen={setOpen} open={open} />
             ) : drawerContent === "EditPage" ? (
               <EditPage
                 Editdata={editTagData}
@@ -508,13 +508,18 @@ const Page: React.FC = () => {
             )}
           </Drawer>
 
-          <Drawer
+          {/* <Drawer
             width="82%"
             onClose={() => setOpenPageBlocks(false)}
             open={openPageBlocks}
           >
             <PageBlocks />
-          </Drawer>
+          </Drawer> */}
+
+<Drawer width="82%" onClose={() => setOpenPageBlocks(false)} open={openPageBlocks}>
+  <PageBlocks record={selectedRecord} setOpenPageBlocks = {setOpenPageBlocks} />
+</Drawer>
+
         </div>
       ) : (
         // <p>You do not have permission to view this page.</p>

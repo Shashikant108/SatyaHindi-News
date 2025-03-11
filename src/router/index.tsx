@@ -40,8 +40,8 @@ import Static from "../pages/StaticContent/Static.tsx";
 import Grievances from '../pages/Help&Support/Grievances/Index.tsx';
 import GlobalSetting from '../pages/GlobalSettings/Index.tsx';
 import React from "react";
-// import Grievances from '../pages/Help&Support/Grievances/Index.tsx'
 import AdManagement from "../pages/Monetization/AdManagement"
+import AdChampaign from "../pages/AdChampaign/Index.tsx";
 
 
 
@@ -179,6 +179,11 @@ const router = createBrowserRouter([
             {
                 path: "monetization/ad-management",
                 element: <AdManagement />
+            },
+
+            {
+                path: "/monetization/ad-campaign",
+                element: <AdChampaign/>
             },
             {
                 path: "payouts/makepayment",

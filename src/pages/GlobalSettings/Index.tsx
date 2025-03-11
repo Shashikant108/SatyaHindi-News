@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Table, Input, Button, Space, Dropdown, Menu, Form, Popconfirm } from "antd";
+import {
+  Table,
+  Input,
+  Button,
+  Space,
+  Dropdown,
+  Menu,
+  Form,
+  Popconfirm,
+} from "antd";
 import {
   PlusOutlined,
   DeleteOutlined,
@@ -141,7 +150,7 @@ const Index = () => {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      
+
       if (isAdding) {
         // Handle adding new entry
         await handleAdd(values);
@@ -152,7 +161,7 @@ const Index = () => {
           key_value: values.value,
           status: 1,
         };
-        
+
         // Make API call to update the setting
         const response = await featuredFetch({
           input: `settings/key/update/${editingKey}`,
@@ -190,11 +199,11 @@ const Index = () => {
   const getTableData = () => {
     if (isAdding) {
       const newRow = {
-        key: 'new-item',
-        name: '',
-        value: '',
-        createdOn: '',
-        isNewRow: true
+        key: "new-item",
+        name: "",
+        value: "",
+        createdOn: "",
+        isNewRow: true,
       };
       return [newRow, ...data];
     }
@@ -231,19 +240,22 @@ const Index = () => {
       dataIndex: "key",
       key: "sno",
       width: "7%",
-      render: (_: any, record: any, index: number) => 
+      render: (_: any, record: any, index: number) =>
         record.isNewRow ? "" : (page - 1) * pageSize + index + 1,
     },
-    
+
     {
       title: "Variable Name",
       key: "name",
-      render: (_:any, record:any) => {
+      render: (_: any, record: any) => {
         if (record.isNewRow) {
           return (
             <Form.Item
-              name="name" className="!m-0"
-              rules={[{ required: true, message: "Please enter variable name" }]}
+              name="name"
+              className="!m-0"
+              rules={[
+                { required: true, message: "Please enter variable name" },
+              ]}
             >
               <Input placeholder="Enter variable name" />
             </Form.Item>
@@ -251,8 +263,11 @@ const Index = () => {
         } else if (editingKey === record.key) {
           return (
             <Form.Item
-              name="name" className="!m-0"
-              rules={[{ required: true, message: "Please enter variable name" }]}
+              name="name"
+              className="!m-0"
+              rules={[
+                { required: true, message: "Please enter variable name" },
+              ]}
             >
               <Input />
             </Form.Item>
@@ -265,12 +280,15 @@ const Index = () => {
     {
       title: "Variable Value",
       key: "value",
-      render: (_:any, record:any) => {
+      render: (_: any, record: any) => {
         if (record.isNewRow) {
           return (
             <Form.Item
-              name="value" className="!m-0"
-              rules={[{ required: true, message: "Please enter variable value" }]}
+              name="value"
+              className="!m-0"
+              rules={[
+                { required: true, message: "Please enter variable value" },
+              ]}
             >
               <Input placeholder="Enter variable value" />
             </Form.Item>
@@ -278,8 +296,11 @@ const Index = () => {
         } else if (editingKey === record.key) {
           return (
             <Form.Item
-              name="value" className="!m-0"
-              rules={[{ required: true, message: "Please enter variable value" }]}
+              name="value"
+              className="!m-0"
+              rules={[
+                { required: true, message: "Please enter variable value" },
+              ]}
             >
               <Input />
             </Form.Item>
@@ -289,17 +310,17 @@ const Index = () => {
         }
       },
     },
-    { 
-      title: "Last Modified On", 
-      dataIndex: "createdOn", 
+    {
+      title: "Last Modified On",
+      dataIndex: "createdOn",
       key: "createdOn",
-      render: (text:any, record:any) => record.isNewRow ? "" : text
+      render: (text: any, record: any) => (record.isNewRow ? "" : text),
     },
     {
       title: "Action",
       key: "action",
       width: 100,
-      render: (_:any, record:any) => {
+      render: (_: any, record: any) => {
         if (record.isNewRow) {
           return (
             <Space className="mt-0">
@@ -335,19 +356,19 @@ const Index = () => {
                     Edit
                   </Menu.Item>
                   <Menu.Item key="delete">
-              <Popconfirm
-                title="Are you sure you want to delete this static page?"
-                onConfirm={() => handleDelete(record.id)}
-                okText="YES"
-                okButtonProps={{ danger: true }}
-                cancelText="No"
-              >
-                <div className="flex items-center text-red-500">
-                  <DeleteOutlined className="mr-2" />
-                  Delete
-                </div>
-              </Popconfirm>
-            </Menu.Item>
+                    <Popconfirm
+                      title="Are you sure you want to delete this static page?"
+                      onConfirm={() => handleDelete(record.id)}
+                      okText="YES"
+                      okButtonProps={{ danger: true }}
+                      cancelText="No"
+                    >
+                      <div className="flex items-center text-red-500">
+                        <DeleteOutlined className="mr-2" />
+                        Delete
+                      </div>
+                    </Popconfirm>
+                  </Menu.Item>
                 </Menu>
               }
               trigger={["click"]}
@@ -383,8 +404,8 @@ const Index = () => {
             onKeyPress={handleKeyPress}
             allowClear
           />
-          <button 
-            className="btn" 
+          <button
+            className="btn"
             onClick={() => {
               setIsAdding(true);
               setEditingKey(null);
@@ -396,9 +417,11 @@ const Index = () => {
           </button>
         </div>
         <Form form={form} onFinish={handleAdd}>
-          {/* <Table
+          <Table
             columns={columns}
             dataSource={getTableData()}
+            className="border rounded-md "
+            // className="px-4"
             pagination={{
               current: page,
               pageSize: pageSize,
@@ -407,41 +430,17 @@ const Index = () => {
               pageSizeOptions: ["10", "20", "50", "100"],
               showTotal: (total, range) =>
                 `Showing ${range[0]}-${range[1]} of ${total} records`,
+
               onChange: (newPage, newSize) => {
                 setPage(newPage);
                 setPageSize(newSize);
               },
             }}
-            rowClassName={(record, index) => {
-              if (record.isNewRow) return "bg-gray-100";
-              return index % 2 === 0 ? "bg-gray-50" : "bg-white";
-            }}
-          /> */}
-
-           <Table
-                        columns={columns}
-                        dataSource={getTableData()}
-                        className="border rounded-md "
-                        // className="px-4"
-                        pagination={{
-                          current: page,
-                          pageSize: pageSize,
-                          total: totalRecords,
-                          showSizeChanger: true,
-                          pageSizeOptions: ["10", "20", "50", "100"],
-                          showTotal: (total, range) =>
-                            `Showing ${range[0]}-${range[1]} of ${total} records`,
-          
-                          onChange: (newPage, newSize) => {
-                            setPage(newPage);
-                            setPageSize(newSize);
-                          },
-                        }}
-                        rowClassName={(_, index) =>
-                          index % 2 !== 0 ? "bg-gray-100" : "bg-white"
-                        }
-                        bordered={false}
-                      />
+            rowClassName={(_, index) =>
+              index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+            }
+            bordered={false}
+          />
         </Form>
       </div>
     </div>
@@ -449,169 +448,3 @@ const Index = () => {
 };
 
 export default Index;
-
-// import React, { useState } from "react";
-// import { Table, Input, Space, Menu, Dropdown, Button, Drawer, Modal, Form } from "antd";
-// import { SearchOutlined, ProfileOutlined, EllipsisOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
-// import { MdReportProblem } from "react-icons/md";
-// import EditGlobal from "./EditGlobal";
-// import AddGlobal from "./AddGlobal";
-
-// const staticData = [
-//   {
-//     key: "1",
-//     name: "Text",
-//     value: "Fontsize",
-//     modifiedOn: "7 March 2025"
-//   },
-//   {
-//     key: "2",
-//     name: "color",
-//     value: "Green",
-//     modifiedOn: "7 March 2025"
-//   },
-// ];
-
-// const Index = () => {
-//   const [inputSearchText, setInputSearchText] = useState("");
-//   const [filteredData, setFilteredData] = useState(staticData);
-//   const [drawerVisible, setDrawerVisible] = useState(false);
-//   const [selectedUser, setSelectedUser] = useState(null);
-//   const [isEditMode, setIsEditMode] = useState(false);
-//   const [form] = Form.useForm();
-
-//   const handleSearch = () => {
-//     setFilteredData(
-//       staticData.filter((item) =>
-//         item.firstnamelng.toLowerCase().includes(inputSearchText.toLowerCase())
-//       )
-//     );
-//   };
-
-//   const handleKeyPress = (e) => {
-//     if (e.key === "Enter") {
-//       handleSearch();
-//     }
-//   };
-
-//   const handleDrawerOpen = (record = null) => {
-//     setSelectedUser(record);
-//     setIsEditMode(!!record);
-//     setDrawerVisible(true);
-//   };
-
-//   const handleDrawerClose = () => {
-//     setDrawerVisible(false);
-//     setSelectedUser(null);
-//   };
-
-//   const handleDelete = (record) => {
-//     Modal.confirm({
-//       title: "Are you sure you want to delete this user?",
-//       content: `${record.firstnamelng} ${record.lastnameLng}`,
-//       okText: "Yes",
-//       okType: "danger",
-//       cancelText: "No",
-//       onOk: () => {
-//         setFilteredData(filteredData.filter((item) => item.key !== record.key));
-//       },
-//     });
-//   };
-
-//   const columns = [
-//     {
-//       title: "S. No",
-//       dataIndex: "key",
-//       key: "key",
-//       width: "7%",
-//       render: (text, record, index) => index + 1,
-//     },
-//     {
-//       title: "Variable Name",
-//       key: "name",
-//       width: "270px",
-//       render: (_, record) => (
-//         <span className="text-gray-500 font-semibold">
-//           {record.name}
-//         </span>
-//       ),
-//     },
-//     {
-//       title: "Variable Value",
-//       dataIndex: "value",
-//       key: "value",
-//       width: "180px",
-//     },
-
-//     {
-//         title: "Last Modified On",
-//         dataIndex: "modifiedOn",
-//         key: "modifiedOn",
-//         width: "180px",
-//       },
-//     {
-//       title: "Action",
-//       key: "action",
-//       width: 100,
-//       render: (_, record) => {
-//         const menu = (
-//           <Menu>
-//             <Menu.Item key="edit" icon={<ProfileOutlined />} onClick={() => handleDrawerOpen(record)}>
-//               Edit
-//             </Menu.Item>
-//             <Menu.Item key="delete" icon={<DeleteOutlined />} onClick={() => handleDelete(record)}>
-//               Delete
-//             </Menu.Item>
-//           </Menu>
-//         );
-//         return (
-//           <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-//             <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
-//           </Dropdown>
-//         );
-//       },
-//     },
-//   ];
-
-//   return (
-// <div className="bg-gray-100">
-//   <h1 className="text-lg font-bold mb-4 flex items-center">
-//     <MdReportProblem className="mr-1 text-[15px]" /> Global Settings
-//   </h1>
-//   <div className="bg-white p-5 rounded-md shadow-md">
-//     <div className="flex justify-between items-center mb-4">
-//       <Space>
-//         <Input
-//           placeholder="Search here"
-//           prefix={<SearchOutlined />}
-//           className="w-[302px]"
-//           value={inputSearchText}
-//           onChange={(e) => setInputSearchText(e.target.value)}
-//           onKeyPress={handleKeyPress}
-//           allowClear
-//         />
-//       </Space>
-//       <button className="btn" onClick={() => handleDrawerOpen(null)}>
-//         <PlusOutlined /> Add
-//       </button>
-//     </div>
-//     <Table columns={columns} dataSource={filteredData} pagination={false} className="border rounded-md" />
-//   </div>
-
-//   <Drawer
-//     title={isEditMode ? "Edit Global Setting" : "Add Global Setting"}
-//     width={700}
-//     visible={drawerVisible}
-//     onClose={handleDrawerClose}
-//   >
-//     {isEditMode ? (
-//       <EditGlobal/>
-//     ) : (
-//       <AddGlobal />
-//     )}
-//   </Drawer>
-// </div>
-//   );
-// };
-
-// export default Index;

@@ -30,8 +30,7 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
         },
       });
       if (response.status === 1) {
-        const dat=response.payload[0]
-        console.log('dat',dat)
+        const dat = response.payload[0];
         const data = {
           firstName: dat.firstName ?? "-",
           lastName: dat.lastName ?? "-",
@@ -40,39 +39,17 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
           fullAddress: dat.address ?? "-",
           state: dat.state ?? "-",
           pinCode: dat.pincode ?? "-",
-          grievanceLink: dat.webLink ?? "-", 
+          
           publicationDate: dat.submitDate ?? "-",
+          grievanceLink: dat.webLink ?? "-", 
           grievanceType: dat.grievanceType ?? "-", 
           grievanceSummary: dat.summary ?? "-", 
-          incorrectFactDetails: dat.incorrectFactDetails ?? "-", 
+          // incorrectFactDetails: dat.incorrectFactDetails ?? "-", 
           grievanceOption: dat.quoteOption ?? "-", 
           declaration: dat.declaration ?? "-", 
           name: dat.fullName ?? "-",
           date: dat.createdOn ?? "-",
         };
-       
-        // const data = {
-        //   firstName: dat.firstName ?? "-",
-        //   lastName: dat.lastName ?? "-",
-        //   phoneNumber: dat.phone ?? "-",
-        //   email: dat.email ?? "-",
-        //   fullAddress: dat.address ?? "-",
-        //   state: dat.state ?? "-",
-        //   pinCode: dat.pincode ?? "-",
-        //   grievanceLink: dat.webLink ?? "-",
-        //   publicationDate: dat.submitDate ?? "-",
-        //   grievanceSummary: dat.summary ?? "-",
-        //   grievanceOption: dat.quoteOption ?? "-",
-        //   proofDetail: dat.proofDetail ?? "-",
-        //   grievanceText: dat.quoteLineText ?? "-",
-        //   grievanceVideo: dat.quoteLineVideo ?? "-",
-        //   videoProof: dat.videoProof ?? "-",
-        //   videoProofTSFrom: dat.videoProofTSFrom ?? "-",
-        //   videoProofTSTo: dat.videoProofTSTo ?? "-",
-        //   ufIDName: dat.ufIDName ?? "-",
-        //   name: dat.fullName ?? "-",
-        //   date: dat.createdOn ?? "-",
-        // };
         
         setDataList(data);
       } else {
@@ -86,14 +63,15 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
   return (
     <div style={{ maxWidth: 900, margin: "auto" }}>
       <Row gutter={[16, 16]}>
-        {Object.entries(datalist).map(([key, value]) => (
-          <Col span={12} key={key}>
-            <strong>{formatLabel(key)}:</strong>
-            <div style={{ marginTop: 2, padding: "0px" }}>
-              {value}
-            </div>
-          </Col>
-        ))}
+        {Object.entries(datalist).map(([key, value]) => {
+          const isLongText = formatLabel(key).length > 60;
+          return (
+            <Col span={isLongText ? 24 : 12} key={key}>
+              <strong>{formatLabel(key)}</strong>
+              <div style={{ marginTop: 2, padding: "0px" }}>{value}</div>
+            </Col>
+          );
+        })}
       </Row>
     </div>
   );
@@ -107,13 +85,12 @@ const formatLabel = (key: string) => {
     email: "Email",
     fullAddress: "Full Address",
     state: "State",
-    pinCode: "Pin Code",
-    grievanceLink: "Grievance Link",
     publicationDate: "Date of Publication",
-    grievanceType: "Grievance Type",
-    grievanceSummary: "Grievance Summary",
-    incorrectFactDetails: "Incorrect Fact Details",
-    grievanceOption: "Grievance Option",
+    pinCode: "Pin Code",
+    grievanceLink: "Submit the Link to the content for which grievance is being filled",
+    grievanceType: "Please select an option if your grievance is about content published in text form or video.",
+    grievanceSummary: "Please summarise details of the content which is in violation and specify how it is a violation with respect to the Code of Ethics. Please specify the exact provision from the Code of Ethics that you consider has been violated.",
+    grievanceOption: "If you think that any fact, data, document, research material, speech or statement is wrongly reported/ misreported/ misquoted or distorted in the above mentioned content, please upload an authentic version of the same or provide a web link of the same. In case of a video proof, please uploads only a link of the video.",
     declaration: "Declaration",
     name: "Name",
     date: "Date",

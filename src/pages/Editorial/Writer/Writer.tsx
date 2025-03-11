@@ -191,10 +191,10 @@ export default function Writer() {
         try {
             const token = localStorage.getItem("CMS_TOKEN");
             const formData = new FormData();
-            formData.append("imageFile", file);
+            formData.append("file", file);
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: `media/upload`, // API URL
+                input: `media/upload/image`, // API URL
                 init: {
                     method: "POST",
                     headers: {
@@ -206,7 +206,7 @@ export default function Writer() {
             });
 
             if (response && response.status === 1) {
-                setImageUrl(response.payload.imageURL);
+                setImageUrl(response.payload.filePath);
             } else {
                 message.error(response?.message || "File upload failed.");
             }

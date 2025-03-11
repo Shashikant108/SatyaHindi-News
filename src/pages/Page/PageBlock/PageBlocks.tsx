@@ -14,12 +14,14 @@ interface BlockRow {
 }
 interface PageBlockProps {
   record: any | null;
-  setOpenPageBlocks:any
+  setOpenPageBlocks: any
 }
 const { Option } = Select;
 const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
   const [form] = Form.useForm();
   const [formStates, setFormStates] = useState<{ [key: string]: any }>({});
+
+  console.log("formStates", formStates)
   const [pageId, setPageId] = useState(null);
 
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
@@ -30,9 +32,11 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
     "6-6": [6, 6],
     "4-8": [4, 8],
     "8-4": [8, 4],
-    "4-4-4": [4, 4, 4],
-    "3-3-3-3": [3, 3, 3, 3],
+    // "4-4-4": [4, 4, 4],
+    // "3-3-3-3": [3, 3, 3, 3],
   };
+
+
 
 
   useEffect(() => {
@@ -50,8 +54,10 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
 
 
 
+
+
   const handleFormChange = (rowId: string, colIndex: number, changedValues: any, allValues: any) => {
-    console.log(changedValues)
+    // console.log(changedValues)
     setFormStates((prev) => ({
       ...prev,
       [rowId]: {
@@ -59,6 +65,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
         [colIndex]: allValues,
       },
     }));
+
   };
 
   const [rows, setRows] = useState<BlockRow[]>([
@@ -70,7 +77,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
       isExpanded: true,
     },
   ]);
-
 
   const handleSave = async () => {
     try {
@@ -95,7 +101,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
         pageId: pageId,
         blocks: blocks.filter((block) => block.blockId),
       };
-
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `/block/page-block`,
         init: {
@@ -111,7 +116,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
       if (response) {
         setOpenPageBlocks(false)
         form.resetFields();
-        setFormStates({}); 
+        setFormStates({});
         message.success(response.message);
       }
     } catch (error) {
@@ -184,11 +189,82 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
   };
 
 
-  useEffect(() => {
 
-    fetchActiveBlocks()
+  const fetchPageBlocksDetails = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+        input: `/block/page-block-details?pageId=${record.key}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      console.log("response", response);
+      if (response && response.status === 1 && response.payload?.blocks) {
+        const blocks = response.payload.blocks;
+
+        if (Array.isArray(blocks)) {
+          let newFormStates: { [key: string]: any } = {};
+          let rowKey = `row-${Date.now()}`; // Initial row key
+          let currentRow: { [key: number]: any } = {};
+          let columnIndex = 0; // Track positions in a row
+
+          for (let i = 0; i < blocks.length; i++) {
+            const block = blocks[i];
+
+            if (block.desktopWidth === "full") {
+              // If there's an ongoing row with half-width items, store it first
+              if (Object.keys(currentRow).length > 0) {
+                newFormStates[rowKey] = currentRow;
+                rowKey = `row-${Date.now()}-${i}`; // Generate new row key
+                currentRow = {}; // Reset for new row
+              }
+              // Full-width block always occupies a new row
+              newFormStates[`row-${Date.now()}-${i}`] = { 0: block };
+            } else if (block.desktopWidth === "half") {
+              // Half-width blocks go into the same row if possible
+              currentRow[columnIndex] = block;
+              columnIndex++;
+
+              if (columnIndex === 2) {
+                // Row is full, store it and reset
+                newFormStates[rowKey] = currentRow;
+                rowKey = `row-${Date.now()}-${i}`; // Generate new row key
+                currentRow = {};
+                columnIndex = 0;
+              }
+            }
+          }
+
+          // Store any remaining blocks in `currentRow`
+          if (Object.keys(currentRow).length > 0) {
+            newFormStates[rowKey] = currentRow;
+          }
+
+          console.log("newFormStates", newFormStates);
+          setFormStates(newFormStates);
+        } else {
+          console.error("Blocks is not an array");
+        }
+      }
+
+    } catch (error) {
+      console.error("Error fetching active blocks:", error);
+    }
+  };
+
+
+
+  useEffect(() => {
+    fetchActiveBlocks();
     fetchTemplate();
-  }, []);
+    fetchPageBlocksDetails();
+  }, [record]);
 
   const toggleRow = (rowId: string) => {
     setRows(rows.map(row =>
@@ -251,7 +327,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
           <span className="px-4 py-[1px] flex-1">8</span>
         </div>
       </Menu.Item>
-      <Menu.Item key={"4-4-4"} className="!px-[2px] !py-[2px]">
+      {/* <Menu.Item key={"4-4-4"} className="!px-[2px] !py-[2px]">
         <div className="flex text-center justify-center border text-xs border-dashed rounded-[5px] border-zinc-500">
           <span className="px-[10px] py-[1px] flex-1 border-r border-dashed border-zinc-500">
             4
@@ -275,7 +351,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
           </span>
           <span className="px-[10px] py-[1px] flex-1">3</span>
         </div>
-      </Menu.Item>
+      </Menu.Item> */}
     </Menu>
   );
 
@@ -283,8 +359,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
 
 
     <div className="bg-white p-4 rounded-md shadow-md">
-
-
       <Form layout="vertical" form={form}>
         <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
           <Col flex="1">
@@ -412,6 +486,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
                         onValuesChange={(changedValues, allValues) => handleFormChange(row.id, colIndex, changedValues, allValues)}
                         initialValues={formStates[row.id]?.[colIndex] || {}}  
                       >
+
                         {/* {fields
                           .reduce((rows, field, index) => {
                             if (index % fieldsPerRow === 0) {

@@ -67,7 +67,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
       formData.append("file", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload`, 
+        input: `media/upload/image`, 
         init: {
           method: "POST",
           headers: {

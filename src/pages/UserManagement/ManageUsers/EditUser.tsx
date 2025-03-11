@@ -304,7 +304,7 @@ const EditUser: React.FC<AddUserProps> = ({
       formData.append("file", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-          input: `media/upload`, // API URL
+          input: `media/upload/image`, 
           init: {
               method: "POST",
               headers: {

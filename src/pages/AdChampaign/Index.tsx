@@ -144,8 +144,8 @@ const Index = () => {
     }
   };
 
-  const canEdit = checkPermission(1000084, "aEdit");
-  const canDelete = checkPermission(1000084, "aDelete");
+  const canEdit = checkPermission(1000083, "aEdit");
+  const canDelete = checkPermission(1000083, "aDelete");
   const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<Campaign> = [
@@ -217,7 +217,7 @@ const Index = () => {
 
   return (
     <>
-      {checkPermission(1000084, "aView") ? (
+      {checkPermission(1000083, "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <MdCampaign className="mr-1 mt-[8px] text-[15px]" />
@@ -244,7 +244,7 @@ const Index = () => {
                 />
               </Space>
               <Space>
-                {checkPermission(1000084, "aAdd") && (
+                {checkPermission(1000083, "aAdd") && (
                   <button
                     className="btn"
                     onClick={() => setIsAddDrawerOpen(true)}
@@ -290,7 +290,7 @@ const Index = () => {
             onClose={() => setIsEditDrawerOpen(false)}
             open={isEditDrawerOpen}
           >
-            {editRecord && <EditChampaign editRecord={editRecord} open={isAddDrawerOpen} fetchdata={fetchdata} setIsAddDrawerOpen={setIsAddDrawerOpen}/>}
+            {editRecord && <EditChampaign editRecord={editRecord} open={isEditDrawerOpen} fetchdata={fetchdata} setIsEditDrawerOpen={setIsEditDrawerOpen}/>}
           </Drawer>
         </div>
       ) : (

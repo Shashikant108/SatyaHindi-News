@@ -180,7 +180,6 @@ const Index: React.FC = () => {
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   console.log("fileList", fileList)
-  // const [image, setImage] = useState<string>('');
   const [uploadHistory, setUploadHistory] = useState([])
 
   // Validate file before upload
@@ -272,11 +271,12 @@ const Index: React.FC = () => {
 
       // Step 1: Upload the file and get the URL
       const uploadResponse: any = await featuredFetch({
-        input: 'media/upload',
+        input: 'media/upload/document',
         init: {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,
+            source: "web-admin",
           },
           body: formData,
         },
@@ -288,6 +288,7 @@ const Index: React.FC = () => {
       }
 
       const fileUrl = uploadResponse.payload[0].url;
+      console.log("fileUrl",fileUrl)
 
       // Step 2: Send the file URL to the payment API
       const paymentResponse: any = await featuredFetch({
@@ -295,7 +296,7 @@ const Index: React.FC = () => {
         init: {
           method: 'PUT',
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
             'Content-Type': 'application/json',
           },
           // body: JSON.stringify({fileUrl, fileName: "peyment list "} ),

@@ -28,7 +28,7 @@ const AddChampaign: React.FC<AddStaticProps> = ({
       adCompany: values.name,
       cpcRate: selectedRate === "cpc" ? values.rate : 0, 
       cpmRate: selectedRate === "cpm" ? values.rate : 0, 
-    //   currency: values.currency,
+      currency: values.currency,
     };
 
     try {

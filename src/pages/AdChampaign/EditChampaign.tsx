@@ -6,14 +6,14 @@ import { ApiResult } from "../../utils/api-common";
 interface AddStaticProps {
   fetchdata: () => void;
   open: boolean;
-  setIsAddDrawerOpen: any;
+  setIsEditDrawerOpen: any;
   editRecord: any
 }
 
 const EditChampaign: React.FC<AddStaticProps> = ({
   fetchdata,
   open,
-  setIsAddDrawerOpen,
+  setIsEditDrawerOpen,
   editRecord,
 }) => {
   const [form] = Form.useForm();
@@ -63,7 +63,7 @@ const EditChampaign: React.FC<AddStaticProps> = ({
         // Set form values
         form.setFieldsValue({
           name: data.adCompany,
-          currency: "INR", 
+          currency: data.currency, 
           rateType,
           rate,
         });
@@ -84,7 +84,7 @@ const EditChampaign: React.FC<AddStaticProps> = ({
       adCompany: values.name,
       cpcRate: selectedRate === "cpc" ? values.rate : 0, 
       cpmRate: selectedRate === "cpm" ? values.rate : 0, 
-    //   currency: values.currency,
+      currency: values.currency,
     };
 
     try {
@@ -106,7 +106,7 @@ const EditChampaign: React.FC<AddStaticProps> = ({
         form.resetFields();
         setSelectedRate(null);
         fetchdata();
-        setIsAddDrawerOpen(false);
+        setIsEditDrawerOpen(false);
       } else {
         message.error(response.message || "Failed to add the campaign.");
       }

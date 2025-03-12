@@ -65,29 +65,131 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
   }, [record, form]);
 
 
+
+  // useEffect(() => {
+  //   if (editInfo?.payload) {
+  //     const blocks = editInfo.payload.blocks || [];
+
+  //     const formattedValues = { rows: [] };
+  //     let currentRow = null;
+
+  //     blocks.forEach((block) => {
+  //       if (block.desktopWidth === "full") {
+  //         // 12-column full layout
+  //         formattedValues.rows.push({ layout: [block], isExpanded: true });
+  //       } else if (block.desktopWidth === "half") {
+  //         // 6-6 column layout
+  //         if (!currentRow || currentRow.layout.length === 2) {
+  //           currentRow = { layout: [], isExpanded: true };
+  //           formattedValues.rows.push(currentRow);
+  //         }
+  //         currentRow.layout.push(block);
+  //       } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
+  //         // 8-4 or 4-8 column layout
+  //         if (!currentRow || currentRow.layout.length === 2) {
+  //           currentRow = { layout: [], isExpanded: true };
+  //           formattedValues.rows.push(currentRow);
+  //         }
+  //         currentRow.layout.push(block);
+  //       }
+  //     });
+
+  //     form.setFieldsValue(formattedValues);
+  //     setRows(formattedValues.rows); // Ensure state updates properly
+  //     setPageId(editInfo.payload.pageId);
+  //   }
+  // }, [editInfo, form]);
+
+  // useEffect(() => {
+  //   if (editInfo?.payload) {
+  //     const blocks = editInfo.payload.blocks || [];
+  //     const formattedValues = { rows: [] };
+  //     let currentRow = null;
+
+  //     blocks.forEach((block) => {
+  //       if (block.desktopWidth === "full") {
+  //         // 12-column full layout
+  //         formattedValues.rows.push({ layout: [block], isExpanded: true });
+  //         currentRow = null; // Reset row
+  //       } else if (block.desktopWidth === "half") {
+  //         // 6-6 column layout
+  //         if (!currentRow || currentRow.layout.length === 2) {
+  //           currentRow = { layout: [], isExpanded: true };
+  //           formattedValues.rows.push(currentRow);
+  //         }
+  //         currentRow.layout.push(block);
+  //       } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
+  //         // ✅ Ensure proper pairing of 8-4 or 4-8
+  //         let expectedColumns = block.desktopWidth === "quarter" ? 4 : 8;
+
+  //         if (!currentRow || currentRow.totalSpan === 12) {
+  //           // New row for quarter and 3-quarter
+  //           currentRow = { layout: [], totalSpan: 0, isExpanded: true };
+  //           formattedValues.rows.push(currentRow);
+  //         }
+
+  //         currentRow.layout.push(block);
+  //         currentRow.totalSpan += expectedColumns;
+
+  //         // ✅ If total span reaches 12 (8+4 or 4+8), reset row
+  //         if (currentRow.totalSpan === 12) {
+  //           currentRow = null;
+  //         }
+  //       }
+  //     });
+
+  //     form.setFieldsValue(formattedValues);
+  //     setRows(formattedValues.rows);
+  //     setPageId(editInfo.payload.pageId);
+  //   }
+  // }, [editInfo, form]);
+
   useEffect(() => {
     if (editInfo?.payload) {
-      const blocks = editInfo?.payload?.blocks || [];
-
+      const blocks = editInfo.payload.blocks || [];
       const formattedValues = { rows: [] };
       let currentRow = null;
 
       blocks.forEach((block) => {
         if (block.desktopWidth === "full") {
-          formattedValues.rows.push({ layout: [block] });
-        } else {
-          if (!currentRow || currentRow.layout.length === 2) {
-            currentRow = { layout: [] };
+          // Full row (12 columns)
+          formattedValues.rows.push({ layout: [block], isExpanded: true });
+          currentRow = null; // Reset row
+        } else if (block.desktopWidth === "half") {
+          // 6-6 column layout
+          if (!currentRow || currentRow.totalSpan >= 12) {
+            currentRow = { layout: [], totalSpan: 0, isExpanded: true };
             formattedValues.rows.push(currentRow);
           }
           currentRow.layout.push(block);
+          currentRow.totalSpan += 6;
+        } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
+          // Handle 4-8 or 8-4 layouts
+          let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
+
+          if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
+            // Start a new row if totalSpan exceeds 12
+            currentRow = { layout: [], totalSpan: 0, isExpanded: true };
+            formattedValues.rows.push(currentRow);
+          }
+
+          currentRow.layout.push(block);
+          currentRow.totalSpan += blockSpan;
+
+          if (currentRow.totalSpan === 12) {
+            currentRow = null;
+          }
         }
       });
 
       form.setFieldsValue(formattedValues);
+      setRows(formattedValues.rows);
       setPageId(editInfo.payload.pageId);
     }
   }, [editInfo, form]);
+
+
+
 
 
   const [rows, setRows] = useState<BlockRow[]>([
@@ -124,7 +226,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
         pageId: pageId,
         blocks: formattedBlocks.filter((block: any) => block.blockId),
       };
-      const isEditMode = Boolean(editInfo?.status == 1);
+      // const isEditMode = Boolean(editInfo?.status == 1);
+      const isEditMode = editInfo?.payload && editInfo?.payload.length > 0;
 
 
       const response = await featuredFetch<ApiResult<{ message: string }>>({
@@ -415,10 +518,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
             </Row>
           </div>
 
-
           {row.isExpanded && (
-
-
             <Row gutter={16}>
               {row.layout.map((col, colIndex) => {
                 const fields = [
@@ -436,25 +536,54 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
                   { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: 1, label: "Yes" }, { value: 0, label: "No" }] }
                 ];
 
-                let fieldsPerRow = col === 12 ? 3 : 2;
-                let groupedFields = [];
 
+
+                let fieldsPerRow = 2;
+                if (col.desktopWidth === "full" || col === 12) {
+                  fieldsPerRow = 3;
+                } else if (col.desktopWidth === "quarter" || col.desktopWidth === "3-quarter") {
+                  fieldsPerRow = 2;
+                }
+
+                let groupedFields = [];
                 for (let i = 0; i < fields.length; i += fieldsPerRow) {
                   groupedFields.push(fields.slice(i, i + fieldsPerRow));
                 }
 
+                // ✅ Correcting span value calculation
+                let spanValue;
+                if (col.desktopWidth === "full") {
+                  spanValue = 24; // Full width
+                } else if (col.desktopWidth === "half") {
+                  spanValue = 12; // Half width
+                } else if (col.desktopWidth === "quarter") {
+                  spanValue = 8; // Quarter column (4 out of 12)
+                } else if (col.desktopWidth === "3-quarter") {
+                  spanValue = 16; // 3-Quarter column (8 out of 12)
+                } else {
+                  spanValue = col * 2; // Default case
+                }
+
+
+
+
+
                 return (
-                  <Col key={colIndex} span={col * 2}>
+                  <Col key={colIndex} span={spanValue}>
                     <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
                       {groupedFields.map((fieldGroup, groupIndex) => (
                         <Row key={groupIndex} gutter={16}>
                           {fieldGroup.map((field, fieldIndex) => (
                             <Col span={24 / fieldsPerRow} key={fieldIndex}>
-                              <Form.Item label={field.label} name={["rows", rowIndex, "layout", colIndex, field.name]}>
+                              <Form.Item
+                                label={field.label}
+                                name={["rows", rowIndex, "layout", colIndex, field.name]}
+                                initialValue={editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] || ""}
+                              >
                                 {field.type === "input" ? (
-                                  <Input placeholder={field.placeholder || `Enter ${field.label.toLowerCase()} (optional)`} disabled={field.disabled} />
+                                  <Input placeholder={field.placeholder} disabled={field.disabled} />
                                 ) : (
-                                  <Select options={field.options} placeholder={`Select ${field.label.toLowerCase()}`} />
+                                  <Select options={field.options} />
                                 )}
                               </Form.Item>
                             </Col>
@@ -466,10 +595,9 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
                 );
               })}
             </Row>
-
-
-
           )}
+
+
 
 
 

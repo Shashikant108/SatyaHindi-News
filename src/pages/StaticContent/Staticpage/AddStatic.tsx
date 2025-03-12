@@ -96,7 +96,7 @@ const AddStatic: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
           label="Content"
           rules={[{ required: true, message: "Please enter page content" }]}
         >
-          <ReactQuill theme="snow" placeholder="Enter page description..." className="h-32" />
+          <ReactQuill theme="snow" placeholder="Enter page description..." className="h-44" />
         </Form.Item>
 
         <div className="flex justify-end">

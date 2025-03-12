@@ -4,18 +4,20 @@ import { RxCross2 } from "react-icons/rx";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { useEffect, useState } from "react";
+// import React from "react";
 
 interface FormProps {
     setDrawerOpen: (open: boolean) => void; 
+    fetchAdvertiment:any;
     form: any; // If you know the exact type, replace `any` with `FormInstance`
 }
 
-
-export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
+export default function AddAdForm({ form, setDrawerOpen, fetchAdvertiment }: FormProps) {
     // const { Option } = Select
 
     const [campaignList, setCampaignList] = useState<{
         rate: any;
+        currency: string;
         mode: any; CampaignListID: number; CampaignListName: string;
     }[]>([]);
 
@@ -46,9 +48,9 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
                 const CampaignData = response.payload.map((Campaign: any) => ({
                     CampaignListID: Campaign.ID,
                     CampaignListName: Campaign.name,
-                    mode: Campaign.mode,  // ✅ Store mode
-                    rate: Campaign.rate,  // ✅ Store rate
-
+                    mode: Campaign.mode, 
+                    rate: Campaign.rate,
+                    currency: Campaign.currency,
                 }));
 
                 setCampaignList(CampaignData)
@@ -63,28 +65,26 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
 
         if (selectedCampaign) {
             form.setFieldsValue({
-                mode: selectedCampaign.mode, // ✅ Auto-fill mode
-                rate: selectedCampaign.rate, // ✅ Auto-fill rate
+                mode: selectedCampaign.mode, 
+                rate: selectedCampaign.rate,
+                currency: selectedCampaign.currency,
             });
         }
     };
 
     const handleCampaignClear = () => {
         form.setFieldsValue({
-            mode: "", // ✅ Clear mode
-            rate: "", // ✅ Clear rate
+            mode: "",
+            rate: "", 
         });
     };
 
 
-    const handleSave = async () => {
+    const onFinish = async () => {
 
         try {
 
-            // Validate form fields
             const values = await form.validateFields();
-
-            // Get authentication token from local storage
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error("Authentication failed. Please log in again");
@@ -95,12 +95,13 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
             let requestData = {
                 adName: values.advertisementName,
                 campaignId: values.campaign,
-                status: values.status,
+                status: values.status===true ? 1 : 0,
                 mode: values.mode,
                 rate: values.rate,
                 dimW: values.width,
                 dimH: values.height,
                 adScript: values.adCode,
+                currency: values.currency,
             };
 
             console.log("📤 Sending Data:", requestData);
@@ -122,8 +123,8 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
             // Handle API response
             if (response?.status === 1) {
                 message.success(response.message);
-
-                // setDrawerOpen(false)
+                fetchAdvertiment()
+                setDrawerOpen(false)
                 form.resetFields();
 
             }
@@ -133,7 +134,10 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
     };
 
     return (
-        <Form form={form} layout="vertical" >
+        <Form  form={form}
+        name="addContentForm"
+        layout="vertical"
+        onFinish={onFinish} >
 
             <div className="">
                 <Form.Item label="Advertisement Name" name="advertisementName" rules={[{ required: true, message: "Enter Advertisement Name" }]}>
@@ -167,10 +171,25 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
                 <Form.Item label="Mode" name="mode" rules={[{ required: true }]}>
                     <Input disabled />
                 </Form.Item>
-
-                <Form.Item label="Rate" name="rate" rules={[{ required: true }]}>
+                 <div className="flex gap-4">
+                <Form.Item label="Rate" name="rate" rules={[{ required: true }]} className="w-1/2">
                     <Input />
                 </Form.Item>
+                {/* <Form.Item label="Rate" name="rate" rules={[{ required: true }]} className="w-1/2">
+                    <Input />
+                </Form.Item> */}
+                <Form.Item
+                             className="w-1/2"
+                              name="currency"
+                              label="Currency"
+                              rules={[{ required: true, message: "Please select a currency" }]}
+                            >
+                              <Select className="w-full" placeholder="Select Currency">
+                                <Select.Option value="INR">INR</Select.Option>
+                                <Select.Option value="USD">USD</Select.Option>
+                              </Select>
+                            </Form.Item>
+                </div>
             </div >
             <div className="grid grid-cols-3 gap-4">
                 <Form.Item label="Dimension" required className="col-span-1 w-full">
@@ -205,17 +224,8 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
                             onChange={(checked) => form.setFieldsValue({ status: checked ? 1 : 0 })}
                         />
                     </Form.Item>
-
-
                 </Form.Item>
 
-
-                {/* <Form.Item label="Status" name="status">
-                    <Select>
-                        <Option value="active">Active</Option>
-                        <Option value="inactive">Inactive</Option>
-                    </Select>
-                </Form.Item> */}
 
                 <Form.Item label="Ad Code" name="adCode" className="col-span-2" rules={[{ required: true }]}>
                     <Input.TextArea rows={5} />
@@ -223,14 +233,10 @@ export default function AddAdForm({ form, setDrawerOpen }: FormProps) {
 
             </div>
 
-
-
-
-
             <Form.Item>
-                <button type="button" className="btn" onClick={handleSave}>
-                    Save
-                </button>
+                    <div className="flex justify-end">
+          <button type="submit" className="btn mt-10">Save</button>
+        </div>
             </Form.Item>
         </Form >
     );

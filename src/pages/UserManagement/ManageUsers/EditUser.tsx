@@ -56,11 +56,6 @@ const EditUser: React.FC<AddUserProps> = ({
 
   const fetchPermissions = async () => {
     try {
-      // Check if we have any selected roles
-      // if (!selectedRoleIds || selectedRoleIds.length === 0) {
-      //   localStorage.removeItem("modulePermissions");
-      //   return;
-      // }
 
       const queryString =
         selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") +

@@ -142,13 +142,13 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
         message.error(response.message || "Failed to add board member.");
       }
     }
-    catch (error:any) {
-      message.error("Error adding page:", error);
-          error.map((e:any)=>{
-            console.log(e)
-            message.error(e.trim())
-          })
-        }
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.log(error);
+    }
   };
 
   return (
@@ -275,8 +275,8 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
             >
               <ReactQuill
                 theme="snow"
-                className="font-normal"
-                style={{ height: "100px", marginBottom: "45px" }}
+                className="font-normal h-44"
+                style={{ marginBottom: "45px" }}
                 placeholder="Enter Details..."
               />
             </Form.Item>

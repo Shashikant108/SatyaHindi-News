@@ -343,7 +343,7 @@ const hasPermission = canEdit || canDelete;
               "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
             }
             alt="User Avatar"
-            className="w-9 h-9 rounded-md"
+            className="w-9 h-9 rounded-md object-cover"
             // crossOrigin="anonymous"
           />
           <div className="flex flex-col">

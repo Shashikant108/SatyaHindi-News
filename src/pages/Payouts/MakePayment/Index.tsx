@@ -282,12 +282,14 @@ const Index: React.FC = () => {
         },
       });
 
-      if (uploadResponse.status !== 1 || !uploadResponse.payload?.length) {
+      console.log(uploadResponse)
+
+      if (uploadResponse.status !== 1) {
         message.error(uploadResponse.message || 'Failed to upload file.');
         return;
       }
 
-      const fileUrl = uploadResponse.payload[0].url;
+      const fileUrl = uploadResponse.payload.filePath;
       console.log("fileUrl",fileUrl)
 
       // Step 2: Send the file URL to the payment API
@@ -388,7 +390,9 @@ const Index: React.FC = () => {
       dataIndex: 'sno',
       key: 'sno',
       width: "7%",
-      render: (_: any, __: any, index: number) => index + 1,
+      render: (_: any, __:any, index: number) => {
+        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+      },
     },
     {
       title: 'Name',

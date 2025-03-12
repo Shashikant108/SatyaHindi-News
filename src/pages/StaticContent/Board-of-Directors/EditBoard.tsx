@@ -212,8 +212,8 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
             >
               <ReactQuill
                 theme="snow"
-                className="font-normal"
-                style={{ height: "100px", marginBottom: "45px" }}
+                className="font-normal h-40"
+                style={{marginBottom: "45px" }}
                 placeholder="Enter Details..."
               />
             </Form.Item>

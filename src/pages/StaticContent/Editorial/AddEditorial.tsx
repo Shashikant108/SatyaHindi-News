@@ -107,9 +107,13 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
       } else {
         message.error(response.message || "Failed to add Editorial member.");
       }
-    } catch (error) {
-      console.error("Error:", error);
-      message.error("Something went wrong.");
+    } 
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.log(error);
     }
   };
 
@@ -232,8 +236,8 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
             >
               <ReactQuill
                 theme="snow"
-                className="font-normal"
-                style={{ height: "100px", marginBottom: "45px" }}
+                className="font-normal h-44"
+                style={{  marginBottom: "45px" }}
                 placeholder="Enter Details..."
               />
             </Form.Item>

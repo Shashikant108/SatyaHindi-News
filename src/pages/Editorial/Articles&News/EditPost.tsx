@@ -99,11 +99,18 @@ export default function EditPost() {
   const [imgPerPage, setImgPerPage] = useState(51);
   const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
 
-  const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null); // ✅ State to store fetched data
-  const [isPublished, setIsPublished] = useState<boolean>(false); // ✅ State to store fetched data
+
+  const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
+  const [isPublished, setIsPublished] = useState<boolean>(false);
   const [leadVideoURL, setLeadVideoURL] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const recPerPage = 16; // Fixed images per page
+  const recPerPage = 16;
+
+
+
+
+  const location = useLocation();
+  const selectedStory = location.state?.selectedStory;
 
 
 
@@ -117,8 +124,6 @@ export default function EditPost() {
 
 
 
-  const location = useLocation();
-  const selectedStory = location.state?.selectedStory;
 
 
 
@@ -317,6 +322,47 @@ export default function EditPost() {
   };
 
 
+  // useEffect(() => {
+  //   if (selectedFields.length > 0) {
+  //     setSelectedFields((prevFields: any) =>
+  //       prevFields.map((field: any) => ({
+  //         ...field,
+  //         // menu: [...menuItems], 
+  //         menu: Array.isArray(menuItems) ? [...menuItems] : [], // ✅ Ensure menuItems is an array
+
+  //       }))
+  //     );
+
+  //     const formValues: any = {};
+  //     selectedFields.forEach((item: any) => {
+  //       const key = `${item.key}-${item.id}`;
+  //       formValues[key] = item.value;
+  //     });
+  //     form.setFieldsValue(formValues);
+  //   }
+  // }, [selectedFields, menuItems])
+
+
+  useEffect(() => {
+    if (selectedFields.length > 0) {
+      const updatedFields = selectedFields.map((field: any) => ({
+        ...field,
+        menu: Array.isArray(menuItems) ? [...menuItems] : [],
+      }));
+
+      setSelectedFields(updatedFields);
+
+      const formValues: any = {};
+      updatedFields.forEach((item: any) => {
+        const key = `${item.key}-${item.id}`;
+        formValues[key] = item.value;
+      });
+      form.setFieldsValue(formValues);
+    }
+  }, [existingArticleDetails]);
+
+
+
   const fetchArticleDetails = async () => {
 
     try {
@@ -337,6 +383,8 @@ export default function EditPost() {
 
         const data = response.payload;
         const { writerNames, editorIds, reporters } = data.author;
+        const { newsBody } = data;
+
 
         if (editorIds?.length && writerNames) {
           // Convert writerNames string to an array
@@ -362,7 +410,6 @@ export default function EditPost() {
             amount: reporter.amount
           }));
 
-          console.log(prefilledReporters, "prefilledReporters")
 
           // Set Form Fields for Reporters
           prefilledReporters.forEach((rep: any, idx: number) => {
@@ -385,6 +432,18 @@ export default function EditPost() {
         setSelectedSecondaryCategories(selectedCategoryIds);
 
 
+        const Fields = newsBody.map((item: any, index: any) => ({
+          id: `field-${index}`,
+          key: item.key,
+          value: item.val,
+          label: item.key,
+          // html: item.html,
+          // menu: [...menuItems],
+        }));
+
+        setSelectedFields(Fields || []);
+
+
         form.setFieldsValue({
           titleHindi: data.titleLng,
           titleEnglish: data.title,
@@ -401,36 +460,9 @@ export default function EditPost() {
           timeLimit: data.miscellaneous.breakingTime
         });
 
-        // if (newsBody?.length) {
-        //   setSelectedFields(
-        //     newsBody.map((item:any, index:any) => ({
-        //       id: `field-${index}`, // Unique ID
-        //       key: item.key, // Paragraph, Video, Audio, etc.
-        //       value: item.val, // Actual content
-        //     }))
-        //   );
-        // }
 
-        const Fields = data.newsBody
 
-          ?.filter((item: any) => item.key === item.key)
-          ?.map((item: any, index: any) => ({
-            id: `para-${index}`, // Unique ID
-            key: item.key,
-            value: item.val,
-            menu: [...menuItems]
-          }));
 
-        // ✅ **Set filtered paragraphs in state**
-        setSelectedFields(Fields || []);
-
-        // ✅ **Prefill form fields**
-        const formValues: any = {};
-        Fields?.forEach((item: any) => {
-          formValues[`${item.key}-${item.id}`] = item.value;
-        });
-
-        form.setFieldsValue(formValues);
 
         const v = data.timestamps.publishedOn === 0 || data.timestamps.publishedOn === null
         setIsPublished(!v)
@@ -538,7 +570,22 @@ export default function EditPost() {
       //     });
       // }
 
+      let ImageKeys = Object.keys(values).filter((key) =>
+        key.startsWith("image-")
+      );
+      if (ImageKeys.length) {
+        ImageKeys.forEach((key) => {
 
+          let fieldId = key.replace("image-", ""); // Extracting ID from key
+          newsBody.push({
+            key: "image",
+            val: values[key],
+            html: values[key],
+            caption: values[`caption-${fieldId}`]
+
+          });
+        });
+      }
 
       let VideoKeys = Object.keys(values).filter((key) =>
         key.startsWith("video-")
@@ -928,23 +975,18 @@ export default function EditPost() {
 
 
   // Define dynamic spans based on index
-  const getGridStyles = (index: number) => {
-    const patterns = [
-      "col-span-2 row-span-2", // Large
-      "col-span-1 row-span-1", // Small
-      "col-span-1 row-span-1", // Medium Tall
-      "col-span-3 row-span-2", // Medium Wide
-    ];
-    return patterns[index % patterns.length];
-  };
+  // const getGridStyles = (index: number) => {
+  //   const patterns = [
+  //     "col-span-2 row-span-2", // Large
+  //     "col-span-1 row-span-1", // Small
+  //     "col-span-1 row-span-1", // Medium Tall
+  //     "col-span-3 row-span-2", // Medium Wide
+  //   ];
+  //   return patterns[index % patterns.length];
+  // };
 
 
 
-  useEffect(() => {
-    if (open) {
-      fetchImages(currentPage); // Fetch images when Drawer opens
-    }
-  }, [open, currentPage]);
 
   const fetchArticles = async () => {
     try {
@@ -1143,6 +1185,24 @@ export default function EditPost() {
 
 
 
+
+
+  useEffect(() => {
+
+    console.log("selectedStory1", selectedStory)
+    fetchArticleDetails()
+    console.log("selectedStory2", selectedStory)
+
+  }, [selectedStory])
+
+
+
+  useEffect(() => {
+    if (open) {
+      fetchImages(currentPage); // Fetch images when Drawer opens
+    }
+  }, [open, currentPage]);
+
   useEffect(() => {
     fetchBlockOption()
     fetchStoryType()
@@ -1151,19 +1211,14 @@ export default function EditPost() {
     fetchArticles()
   }, [])
 
+
   useEffect(() => {
     form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
   }, [imageUrl]);
 
   useEffect(() => {
     fetchArticles();
-
   }, [page, pageSize, search]);
-
-  useEffect(() => {
-    fetchArticleDetails()
-  }, [selectedStory])
-
 
 
 
@@ -1335,6 +1390,7 @@ export default function EditPost() {
             )}
 
 
+
             <Form.Item className='flex justify-center '>
               <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
                 <div className="flex p-1">
@@ -1397,17 +1453,20 @@ export default function EditPost() {
             </Form.Item>
 
 
+
             <div className="mt-4 rounded-lg ">
               {selectedFields.map((field) => (
                 <>
                   <div key={field.id} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
-                    {/* Field Header */}
+
 
                     <div className='relative w-full'>
-
                       <div className='flex justify-between items-center '>
-                        <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
+                        <h2 className="text-md text-gray-700 mb-2 font-semibold capitalize">
+                          {field.label}
+                        </h2>
                       </div>
+
 
 
                       {field.key === "paragraph" && (
@@ -1428,20 +1487,22 @@ export default function EditPost() {
                         </Form.Item>
                       )}
 
+
+
                       {field.key === "image" && (
                         <>
                           <div className="flex items-center gap-2">
-                            {/* Image URL Input */}
-                            <Form.Item name="imageUrl" className="w-full">
+                            <Form.Item key={field.id} name={`image-${field.id}`}
+                              className="w-full">
                               <Input
                                 placeholder="Image URL"
                                 disabled
                                 onChange={(e) => setImageUrl(e.target.value)}
+                                value={field.value}
                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                               />
                             </Form.Item>
 
-                            {/* Browse Button */}
                             <button
                               className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
                               onClick={() => setOpen(true)}
@@ -1450,15 +1511,16 @@ export default function EditPost() {
                             </button>
                           </div>
 
-                          {/* Caption Input */}
-                          <Form.Item name="caption">
+
+                          <Form.Item key={field.id} name={`caption-${field.id}`}>
                             <Input
                               placeholder="Caption of image"
+                              value={field.caption || ""}
+
                               onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                             />
                           </Form.Item>
 
-                          {/* Image Preview */}
                           {preview && (
                             <div className="mt-4">
                               <img
@@ -2180,12 +2242,17 @@ export default function EditPost() {
 
 
               <div>
-                <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[100px] md:auto-rows-[150px] lg:auto-rows-[140px]">
+                <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[140px] md:auto-rows-[150px] lg:auto-rows-[140px]">
                   {imageList.length > 0 ? (
                     imageList.map((image: any, index: number) => (
                       <div
                         key={index}
-                        className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm ${getGridStyles(index)}`}
+                        className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+                        onClick={() => {
+                          setPreview(image.filePath); // ✅ Set selected image as preview
+                          setOpen(false); // ✅ Close the Drawer
+                          setImageUrl(image.filePath)
+                        }}
                       >
                         <img
                           src={image.filePath}
@@ -2215,9 +2282,6 @@ export default function EditPost() {
                   </div>
                 )}
               </div>
-
-
-
             </Drawer>
 
             {/* Photo Caption */}

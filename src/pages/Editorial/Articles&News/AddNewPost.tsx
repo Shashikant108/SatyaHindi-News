@@ -77,7 +77,6 @@ export default function AddNewPost() {
     };
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    // console.log("image", imageUrl)
 
 
     const [form] = Form.useForm();
@@ -128,7 +127,7 @@ export default function AddNewPost() {
                 : [...prevSelected, id] // ✅ Add if not selected
         );
     };
-    
+
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
@@ -192,7 +191,6 @@ export default function AddNewPost() {
 
     const handleMenuClick = async ({ key }: { key: string }) => {
         if (key === "exit") {
-            console.log("Exiting without saving...");
             return; // No validation or API call
         }
 
@@ -204,7 +202,6 @@ export default function AddNewPost() {
             await handleSave();
 
             if (key === "save_exit") {
-                console.log("Saving & Exiting...");
                 // Add navigation logic if needed
             }
         } catch (error) {
@@ -348,6 +345,7 @@ export default function AddNewPost() {
             if (response?.status === 1 && response?.payload?.data) {
                 setImageList(response.payload.data); // ✅ Store full media object (not just title)
                 setTotalImages(response.payload.paginationInfo?.total || 0);
+
             } else {
                 message.error(response?.message || "Failed to load images");
             }
@@ -359,15 +357,15 @@ export default function AddNewPost() {
     };
 
     // Define dynamic spans based on index
-    const getGridStyles = (index: number) => {
-        const patterns = [
-            "col-span-2 row-span-2", // Large
-            "col-span-1 row-span-1", // Small
-            "col-span-1 row-span-1", // Medium Tall
-            "col-span-3 row-span-2", // Medium Wide
-        ];
-        return patterns[index % patterns.length];
-    };
+    // const getGridStyles = (index: number) => {
+    //     const patterns = [
+    //         "col-span-2 row-span-2", // Large
+    //         "col-span-1 row-span-1", // Small
+    //         "col-span-1 row-span-1", // Medium Tall
+    //         "col-span-3 row-span-2", // Medium Wide
+    //     ];
+    //     return patterns[index % patterns.length];
+    // };
 
 
 
@@ -432,6 +430,22 @@ export default function AddNewPost() {
             // }
 
 
+            let ImageKeys = Object.keys(values).filter((key) =>
+                key.startsWith("image-")
+              );
+              if (ImageKeys.length) {
+                ImageKeys.forEach((key) => {
+        
+                  let fieldId = key.replace("image-", ""); // Extracting ID from key
+                  newsBody.push({
+                    key: "image",
+                    val: values[key],
+                    html: values[key],
+                    caption: values[`caption-${fieldId}`]
+        
+                  });
+                });
+              }
 
             let VideoKeys = Object.keys(values).filter((key) =>
                 key.startsWith("video-")
@@ -589,14 +603,14 @@ export default function AddNewPost() {
                     });
                 });
             }
-            
+
 
             let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
 
             if (storiesKeys.length) {
                 storiesKeys.forEach((key) => {
-                    let titleValue = values[key] ? values[key] : "सम्बंधित खबरें"; 
-                    let htmlContent = titleValue ? `<p>${titleValue}</p>` : ""; 
+                    let titleValue = values[key] ? values[key] : "सम्बंधित खबरें";
+                    let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
 
                     newsBody.push({
                         key: "relpost",
@@ -773,7 +787,6 @@ export default function AddNewPost() {
                     value: category.ID,
                 }));
 
-                console.log(secondaryData, "jhgyfxcghbjkhn d")
 
                 setPrimaryCategory(categoryData)
                 setSecondaryCategory(secondaryData)
@@ -839,7 +852,6 @@ export default function AddNewPost() {
                     storyTypeNameHindi: storyType.nameLng
                 }));
 
-                console.log(StoryTypeData)
                 setStoryType(StoryTypeData)
             }
         } catch (error: any) {
@@ -963,7 +975,6 @@ export default function AddNewPost() {
             ),
         },
 
-        
 
         {
             title: "Title",
@@ -1191,8 +1202,6 @@ export default function AddNewPost() {
                                             <div className='flex justify-between items-center '>
                                                 <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
 
-
-
                                             </div>
 
                                             {field.key === "paragraph" && (
@@ -1213,20 +1222,20 @@ export default function AddNewPost() {
                                                 </Form.Item>
                                             )}
 
+
                                             {field.key === "image" && (
                                                 <>
                                                     <div className="flex items-center gap-2">
-                                                        {/* Image URL Input */}
-                                                        <Form.Item name="imageUrl" className="w-full">
+                                                        <Form.Item key={field.id} name={`image-${field.id}`}
+                                                            className="w-full">
                                                             <Input
                                                                 placeholder="Image URL"
                                                                 disabled
                                                                 onChange={(e) => setImageUrl(e.target.value)}
+                                                                value={field.value}
                                                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                             />
                                                         </Form.Item>
-
-                                                        {/* Browse Button */}
                                                         <button
                                                             className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
                                                             onClick={() => setOpen(true)}
@@ -1235,15 +1244,16 @@ export default function AddNewPost() {
                                                         </button>
                                                     </div>
 
-                                                    {/* Caption Input */}
-                                                    <Form.Item name="caption">
+
+                                                    <Form.Item key={field.id} name={`caption-${field.id}`}>
                                                         <Input
                                                             placeholder="Caption of image"
+                                                            value={field.caption || ""}
+
                                                             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                         />
                                                     </Form.Item>
 
-                                                    {/* Image Preview */}
                                                     {preview && (
                                                         <div className="mt-4">
                                                             <img
@@ -1890,6 +1900,7 @@ export default function AddNewPost() {
                                 className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
                                 onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
                             >
+
                                 {preview ? (
                                     <img
                                         src={preview}
@@ -1902,6 +1913,8 @@ export default function AddNewPost() {
                                         Add Lead
                                     </>
                                 )}
+
+
                             </label>
 
                         </Form.Item>
@@ -1943,12 +1956,19 @@ export default function AddNewPost() {
 
                             <div>
 
-                                <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[100px] md:auto-rows-[150px] lg:auto-rows-[140px]">
+
+
+                                <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
                                     {imageList.length > 0 ? (
                                         imageList.map((image: any, index: number) => (
                                             <div
                                                 key={index}
-                                                className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm ${getGridStyles(index)}`}
+                                                className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+                                                onClick={() => {
+                                                    setPreview(image.filePath);
+                                                    setOpen(false);
+                                                    setImageUrl(image.filePath)
+                                                }}
                                             >
                                                 <img
                                                     src={image.filePath}

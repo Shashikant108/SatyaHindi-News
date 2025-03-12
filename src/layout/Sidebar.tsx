@@ -681,10 +681,14 @@ const transformMenuItems = (modules: any[]): any[] => {
         type: "group",
         children: module.children?.map((child: any) => ({
           key: child.moduleId,
-          // label: child.modulePath ? <Link to={child.modulePath.trim()}>{child.moduleName}</Link> : child.moduleName,
+         
           label: (
             < Tooltip title={child.moduleName} >
-              {child.moduleName}
+              {child.modulePath && child.modulePath.trim() === "/settings/global-settings" ? (
+                <Link to={child.modulePath.trim()}>{child.moduleName}</Link>
+              ) : (
+                child.moduleName
+              )}
             </ Tooltip >
           ),
 

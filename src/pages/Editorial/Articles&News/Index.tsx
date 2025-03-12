@@ -54,6 +54,7 @@ export default function ArticlesAndNews() {
   const { checkPermission } = usePermissions();
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
+  // const [picture, setPicture] = useState<number>(0);
 
 
 
@@ -127,7 +128,8 @@ export default function ArticlesAndNews() {
           status: Article.status,
           publishedDate: Article.timestamps.publishedOn,
           draftedDate: Article.timestamps.lastModifiedOn,
-          scheduleDate: Article.timestamps.publishedOn
+          scheduleDate: Article.timestamps.publishedOn,
+          picture:Article.postImg
 
 
         }));
@@ -325,12 +327,11 @@ export default function ArticlesAndNews() {
 
         return (
           <div className="flex items-center gap-3">
-
             <img
-              // key={imageUrl} // Force re-rendering in React
+              // key=picture // Force re-rendering in React
               src={record.picture}
               alt="User Avatar"
-              className="w-10 h-10 rounded-md object-cover"
+              className="w-16 h-16 rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
                 // console.error("Image failed to load:", imageUrl);
@@ -340,7 +341,7 @@ export default function ArticlesAndNews() {
             <div>
               <div className="font-semibold text-gray-600">{record.titleLng}</div>
               <div className="text-gray-600">{record.title}</div>
-            {details && <div className="text-gray-900 mt-2">{details}</div>}
+              {details && <div className="text-gray-900 mt-2">{details}</div>}
             </div>
           </div>
         );
@@ -396,7 +397,7 @@ export default function ArticlesAndNews() {
                 key="edit"
                 icon={<EditOutlined />}
               >
-                <Link to="/editorial/articles-news/edit-post"
+                <Link to={`/editorial/articles-news/edit-post/?Id=${record?.ID}`}
                   state={{ selectedStory: record }}
                 >
                   Edit

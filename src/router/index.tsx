@@ -34,7 +34,7 @@ import Menu from "../pages/Menu/MenuPage";
 import Member from "../pages/Payouts/Member/member";
 import Subscribers from "../pages/Newsletter/Subscribers/Subscribers";
 import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
-import ManageStory from "../pages/Webmaster/ManageStory";
+import ManageStory from "../pages/Webmaster/ManageStory/ManageStory.tsx";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
 import Static from "../pages/StaticContent/Static.tsx";
 import Grievances from '../pages/Help&Support/Grievances/Index.tsx';

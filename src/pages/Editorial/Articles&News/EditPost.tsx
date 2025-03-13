@@ -1,6 +1,6 @@
 
 import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, } from 'antd';
-import { LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown, IoMdEye } from 'react-icons/io';
@@ -241,36 +241,69 @@ export default function EditPost() {
     return url; // Return original URL for direct .mp4/.webm links
   };
 
+  // const handleRemove = () => {
+  //   setPreview(null);
+  //   setImageUrl(null)
+  // };
 
   const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0] || null;
-    if (!selectedFile) return;
 
-    // ✅ Image validation using HTML5 Image object
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFiles(files);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      handleFiles(files);
+    }
+  };
+
+  const handleFiles = async (files: FileList) => {
+    const selectedFile = files[0];
+
+
     const img = new Image();
     const objectUrl = URL.createObjectURL(selectedFile);
     img.src = objectUrl;
 
     img.onload = async () => {
-      if (img.width < 300 || img.height < 300) {
-        message.destroy();
-        message.error("Image dimensions must be at least 300x300px.");
+      const width = img.width;
+      const height = img.height;
+      const aspectRatio = width / height;
+
+      // ✅ Validate image dimensions and aspect ratio
+      if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
+        message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
         URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
         return;
       }
 
-      message.destroy();
       setPreview(objectUrl); // ✅ Show temporary preview before upload
-      setIsUploading(true); // ✅ Show "Uploading..." message
+      setIsUploading(true);
 
       try {
         await uploadImage(selectedFile); // ✅ Upload image
-        setPreview(objectUrl); // ✅ Final preview update
         message.success("Image uploaded successfully!");
-        e.target.value = ""; // ✅ Reset input field after successful upload
-
+        fetchImages()
       } catch (error: any) {
         message.error(error.message || "Image upload failed.");
       } finally {
@@ -280,16 +313,10 @@ export default function EditPost() {
     };
 
     img.onerror = () => {
-      message.error("Invalid image file.");
+      alert("Invalid image file.");
       URL.revokeObjectURL(objectUrl); // ✅ Cleanup
     };
   };
-  // const handleRemove = () => {
-  //   setPreview(null);
-  //   setImageUrl(null)
-  // };
-
-
 
   const uploadImage = async (file: File) => {
     try {
@@ -302,22 +329,21 @@ export default function EditPost() {
         init: {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
+            Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
             source: "web-admin",
           },
-          body: formData,  // ✅ FormData pass kiya
+          body: formData, // ✅ Pass FormData directly
         },
       });
 
       if (response && response.status === 1) {
         setImageUrl(response.payload.filePath);
         form.setFieldValue("leadImage", response.payload.filePath)
-
       } else {
-        message.error(response?.message || "File upload failed.");
+        throw new Error(response?.message || "File upload failed.");
       }
     } catch (error: any) {
-      message.error(error);
+      throw new Error(error.message || "Error while uploading.");
     }
   };
 
@@ -945,6 +971,8 @@ export default function EditPost() {
         page,
         recPerPage: imgPerPage,
         q: search,
+        fileType: "image"
+
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -974,16 +1002,6 @@ export default function EditPost() {
   };
 
 
-  // Define dynamic spans based on index
-  // const getGridStyles = (index: number) => {
-  //   const patterns = [
-  //     "col-span-2 row-span-2", // Large
-  //     "col-span-1 row-span-1", // Small
-  //     "col-span-1 row-span-1", // Medium Tall
-  //     "col-span-3 row-span-2", // Medium Wide
-  //   ];
-  //   return patterns[index % patterns.length];
-  // };
 
 
 
@@ -1210,6 +1228,8 @@ export default function EditPost() {
     fetchReporterAndTranslator()
     fetchArticles()
   }, [])
+
+
 
 
   useEffect(() => {
@@ -2209,35 +2229,41 @@ export default function EditPost() {
             {/* Drawer Component */}
             <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
-              <div className="flex items-start gap-3">
-                {/* ✅ Hidden File Input */}
-                <input
-                  type="file"
-                  id="category-image"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  onChange={handleFileChange}
-                />
-                <label
-                  htmlFor="category-image"
-                  className="bg-blue-100 text-blue-700 border-blue-300 border flex items-center gap-2 w-fit rounded-md px-3 py-2 cursor-pointer transition-all duration-300"
-                >
-                  {isUploading ? (
-                    <>
-                      {/* ✅ Spinning Loader */}
-                      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                
+              <div
+                className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
+                            border-dashed transition duration-200`}
+                onDragEnter={handleDragEnter}
+                onDragLeave={handleDragLeave}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleDrop}
+              >
+                <div className="flex flex-col items-center justify-center">
+                  <InboxOutlined className="text-4xl text-red-500" />
+                  <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                </div>
+                <div className="mt-4 flex justify-center">
+                  <label
+                    htmlFor="fileInput"
+                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                  >
 
-                      {/* ✅ Uploading Text */}
-                      <span className="text-gray-500 text-sm animate-pulse">Uploading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <PlusOutlined />
-                      <span>Upload file</span>
-                    </>
-                  )}
-                </label>
+                    {isUploading ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
 
+                        <span className="text-gray-500 text-sm animate-pulse">Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <PlusOutlined />
+                        <span>Upload Image</span>
+                      </>
+                    )}
+                   
+                  </label>
+                  <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                </div>
               </div>
 
 

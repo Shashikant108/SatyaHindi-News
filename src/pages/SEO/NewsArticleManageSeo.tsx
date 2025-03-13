@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, } from "antd";
-import { SearchOutlined,  LoadingOutlined, } from "@ant-design/icons";
+import { SearchOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
 import { useQueryState } from "nuqs";
@@ -11,7 +11,6 @@ import { ApiResult } from "../../utils/api-common";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { GiNewspaper } from "react-icons/gi";
 import { SiNginxproxymanager } from "react-icons/si";
-import ReactQuill from "react-quill";
 
 
 interface Article {
@@ -435,7 +434,7 @@ export default function ManageSeo() {
                                 allowClear
                             />
 
-                           
+
 
                         </div>
 
@@ -556,7 +555,7 @@ export default function ManageSeo() {
                                     standout: "No",
                                 }}
                             >
-                                <div className='grid grid-cols-2 gap-4'>
+                                <div className='grid grid-cols-3 gap-4'>
 
                                     {/* Page URL */}
 
@@ -568,19 +567,21 @@ export default function ManageSeo() {
                                     <Form.Item label="Meta Title" name="metaTitle">
                                         <Input placeholder="Enter meta title" />
                                     </Form.Item>
+                                    <Form.Item label="Is standout article?" name="standout">
+                                        <Select>
+                                            <Select.Option value="Yes">Yes</Select.Option>
+                                            <Select.Option value="No">No</Select.Option>
+                                        </Select>
+                                    </Form.Item>
                                 </div>
 
                                 {/* Description */}
                                 <Form.Item label="Description" name="metaDescription">
-
-                                    <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter meta description" />
+                                <Input placeholder="Enter description" />
 
                                 </Form.Item>
 
-                                <div className='grid grid-cols-3 gap-4'>
-
-
-
+                                <div className='grid grid-cols-2 gap-4'>
                                     {/* Keywords */}
                                     <Form.Item label="Keywords" name="keywords">
                                         <Input placeholder="Comma separated" />
@@ -592,12 +593,7 @@ export default function ManageSeo() {
                                     </Form.Item>
 
                                     {/* Standout Article */}
-                                    <Form.Item label="Is standout article?" name="standout">
-                                        <Select>
-                                            <Select.Option value="Yes">Yes</Select.Option>
-                                            <Select.Option value="No">No</Select.Option>
-                                        </Select>
-                                    </Form.Item>
+
                                 </div>
 
                                 {/* Save Button */}

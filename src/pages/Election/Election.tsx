@@ -40,6 +40,7 @@ export default function Election() {
   const [selectedElection, setSelectedElection] = useState<Election | null>(null);
   const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
   const { checkPermission } = usePermissions();
+  
   const [form] = Form.useForm();
 
   const [query, setQuery] = useState("");

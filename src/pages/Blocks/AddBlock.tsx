@@ -2,7 +2,6 @@ import { SetStateAction, useEffect, useState } from "react";
 import {
   Input,
   Switch,
-  // Select,
   Form,
   notification,
   Checkbox,
@@ -297,12 +296,12 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex">
-        <div className="w-1/4 p-4 border-r bg-white">
+        <div className="w-1/4 p-4 border-r bg-white ">
           {steps.map((step, index) => (
-            <div key={index} className="flex flex-col w-full">
+            <div key={index} className="flex flex-col w-full ">
               {/* Step Item */}
               <div
-                className={`flex items-center gap-4 group px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer ${
+                className={`flex items-center gap-4 group px-4 py-2 transition-all duration-300 cursor-pointer ${
                   currentStep === index
                     ? "bg-[#FCE9E6] !text-red-500" 
                     : "text-gray-600 hover:bg-[#FCE9E6]"

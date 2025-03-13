@@ -36,8 +36,12 @@ import Subscribers from "../pages/Newsletter/Subscribers/Subscribers";
 import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
 import ManageStory from "../pages/Webmaster/ManageStory";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
-import Static from "../pages/StaticContent/Static.tsx"
+import Static from "../pages/StaticContent/Static.tsx";
+import Grievances from '../pages/Help&Support/Grievances/Index.tsx';
+import GlobalSetting from '../pages/GlobalSettings/Index.tsx';
+import React from "react";
 import AdManagement from "../pages/Monetization/AdManagement"
+import AdChampaign from "../pages/AdChampaign/Index.tsx";
 
 
 
@@ -98,6 +102,17 @@ const router = createBrowserRouter([
                 path: "settings/user-management/modules",
                 element: <DeleteRequest />,
             },
+
+            {
+                path: "settings/help-support/grievances",
+                element: <Grievances />,
+            },
+
+            {
+                path: "/settings/global-settings",
+                element: <GlobalSetting />,
+            },
+
             {
                 path: "editorial/articles-news",
                 element: <ArticlesAndNews />,
@@ -162,6 +177,15 @@ const router = createBrowserRouter([
                 element: <Contribution />
             },
             {
+                path: "monetization/ad-management",
+                element: <AdManagement />
+            },
+
+            {
+                path: "/monetization/ad-campaign",
+                element: <AdChampaign/>
+            },
+            {
                 path: "payouts/makepayment",
                 element: <MakePayment />
             },
@@ -176,10 +200,6 @@ const router = createBrowserRouter([
             {
                 path: "monetization/membership",
                 element: <Membership />
-            },
-            {
-                path: "monetization/ad-management",
-                element: <AdManagement />
             },
             {
                 path: "monetization/member",

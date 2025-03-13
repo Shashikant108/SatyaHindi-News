@@ -158,7 +158,7 @@ const Index = () => {
           <img
             src={record.media || "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"}
             alt="Board Member"
-            className="w-9 h-9 rounded-md"
+            className="w-9 h-9 rounded-md object-cover"
           />
           <div>
             <div className="text-gray-500 font-semibold">{record.nameLng}</div>

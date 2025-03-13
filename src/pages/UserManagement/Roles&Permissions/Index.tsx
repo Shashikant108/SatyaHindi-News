@@ -120,7 +120,6 @@ const Index: React.FC = () => {
         data: Role[];
       }> | null>({
         input: `role/list?${query}`,
-        // input: searchTerm ? `role/list?searchKey=${searchTerm}` : `role/list`,
         init: {
           method: "GET",
           headers: {
@@ -309,7 +308,6 @@ const Index: React.FC = () => {
                   prefix={<SearchOutlined />}
                   className="w-[302px]"
                   value={inputSearchText}
-                  // onChange={(e) => setInputSearchText(e.target.value)}
                   onChange={(e) => {
                     setInputSearchText(e.target.value);
                     if (e.target.value === "") {

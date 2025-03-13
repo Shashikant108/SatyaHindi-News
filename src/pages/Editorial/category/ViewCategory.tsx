@@ -72,7 +72,6 @@ export default function ViewCategory() {
 
 
 
-
   const fetchCategories = async () => {
     try {
       setLoading(true);
@@ -143,7 +142,6 @@ export default function ViewCategory() {
         },
       });
 
-
       if (response && response.status === 1 && response.payload) {
         const fetchedParentData = response.payload.map((category: any) => ({
           parentID: category.ID,
@@ -185,10 +183,10 @@ export default function ViewCategory() {
     try {
         const token = localStorage.getItem("CMS_TOKEN");
         const formData = new FormData();
-        formData.append("imageFile", file);
+        formData.append("file", file);
 
         const response = await featuredFetch<ApiResult<any>>({
-            input: `media/upload`, // API URL
+            input: `media/upload/image`, // API URL
             init: {
                 method: "POST",
                 headers: {
@@ -200,7 +198,7 @@ export default function ViewCategory() {
         });
 
         if (response && response.status === 1) {
-            setImageUrl(response.payload.imageURL);
+            setImageUrl(response.payload.filePath);
         } else {
             message.error(response?.message || "File upload failed.");
         }

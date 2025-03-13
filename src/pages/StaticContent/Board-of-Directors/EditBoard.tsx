@@ -66,10 +66,10 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
       const token = localStorage.getItem("CMS_TOKEN");
       const { file } = info;
       const formData = new FormData();
-      formData.append("imageFile", file);
+      formData.append("file", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload`, 
+        input: `media/upload/image`, 
         init: {
           method: "POST",
           headers: {
@@ -80,8 +80,8 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
         },
       });
 
-      if (response.status === 1 && response.payload?.imageURL) {
-        const uploadedImageUrl = response.payload.imageURL;
+      if (response.status === 1 && response.payload?.filePath) {
+        const uploadedImageUrl = response.payload.filePath;
         setImage(uploadedImageUrl);
         setFileList([
           {
@@ -98,10 +98,14 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
       } else {
         message.error(response.message || "Failed to upload image.");
       }
-    } catch (error) {
-      console.error("Upload error:", error);
-      message.error("Failed to upload the image.");
-    }
+    } 
+    catch (error: any) {
+         error
+           ?.split(",")
+           .map((e: string) => e.trim())
+           .forEach((err: string) => message.error(err));
+         console.log(error);
+       }
   };
 
   const defaultImage =
@@ -208,8 +212,8 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
             >
               <ReactQuill
                 theme="snow"
-                className="font-normal"
-                style={{ height: "100px", marginBottom: "45px" }}
+                className="font-normal h-40"
+                style={{marginBottom: "45px" }}
                 placeholder="Enter Details..."
               />
             </Form.Item>

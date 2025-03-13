@@ -339,10 +339,10 @@ export default function PartyResults(partyData: any) {
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append("imageFile", file);
+      formData.append("file", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: "media/upload",
+        input: "media/upload/image",
         init: {
           method: "POST",
           headers: {
@@ -354,7 +354,7 @@ export default function PartyResults(partyData: any) {
 
       if (response && response.status === 1) {
 
-        setImageUrl(response.payload.imageURL);
+        setImageUrl(response.payload.filePath);
       }
     } catch (error: any) {
       message.error(error)

@@ -36,6 +36,8 @@ export default function NewAndArticles() {
     };
 
 
+    
+
     const handleClear = () => {
         setQuery("");
         setSearch("");

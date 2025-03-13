@@ -203,21 +203,21 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
       const token = localStorage.getItem("CMS_TOKEN");
       const { file } = info;
       const formData = new FormData();
-      formData.append("imageFile", file);
+      formData.append("file", file);
 
       const response = await featuredFetch<ApiResult<any>>({
-          input: `media/upload`, // API URL
+          input: `media/upload/image`, 
           init: {
               method: "POST",
               headers: {
-                  Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
+                  Authorization: `Bearer ${token}`, 
                   source: "web-admin",
               },
-              body: formData,  // ✅ FormData pass kiya
+              body: formData, 
           },
       });
-      if (response.status === 1 && response.payload?.imageURL) {
-        const uploadedImageUrl = response.payload.imageURL;
+      if (response.status === 1 && response.payload?.filePath) {
+        const uploadedImageUrl = response.payload.filePath;
         setImage(uploadedImageUrl);
         setFileList([
           {
@@ -234,9 +234,13 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
       } else {
         message.error(response.message || "Failed to upload image.");
       }
-    } catch (error) {
-      console.error("Upload error:", error);
-      message.error("Failed to upload the image.");
+    } 
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.log(error);
     }
   };
 

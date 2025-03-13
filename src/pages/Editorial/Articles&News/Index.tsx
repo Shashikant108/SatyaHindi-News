@@ -100,7 +100,7 @@ export default function ArticlesAndNews() {
         startDate,
         endDate
       });
-
+ 
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/list?${query}`,
         init: {

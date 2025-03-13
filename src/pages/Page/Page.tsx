@@ -508,15 +508,8 @@ const Page: React.FC = () => {
             )}
           </Drawer>
 
-          {/* <Drawer
-            width="82%"
-            onClose={() => setOpenPageBlocks(false)}
-            open={openPageBlocks}
-          >
-            <PageBlocks />
-          </Drawer> */}
 
-<Drawer width="82%" onClose={() => setOpenPageBlocks(false)} open={openPageBlocks}>
+<Drawer width="84%" onClose={() => setOpenPageBlocks(false)} open={openPageBlocks}>
   <PageBlocks record={selectedRecord} setOpenPageBlocks = {setOpenPageBlocks} />
 </Drawer>
 

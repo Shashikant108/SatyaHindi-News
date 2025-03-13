@@ -170,8 +170,6 @@ export default function ManageStory() {
   ];
 
   return (
-
-
     <>
       {checkPermission(1000031, "aView") ? (
         <div className="bg-gray-100">

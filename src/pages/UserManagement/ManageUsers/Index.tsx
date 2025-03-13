@@ -557,7 +557,7 @@ const hasPermission = canEdit || canDelete;
               rowClassName={(_, index) =>
                 index % 2 !== 0 ? "bg-gray-100" : "bg-white"
               }
-              bordered={false}
+              // bordered={false}
             />
           </div>
           <Drawer

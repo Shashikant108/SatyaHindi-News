@@ -237,9 +237,8 @@ export default function AdManagement() {
       title: "Title",
       dataIndex: "title",
       key: "title",
-      width: "50%",
+      width: "40%",
       render: (_, record) => {
-        // ✅ Sirf available values ko filter karke join karein
         const details = [
           // record.lastModifiedOn,
           record.code
@@ -249,8 +248,8 @@ export default function AdManagement() {
             ? `<span class="font-bold">Dimensions:</span> ${record.adWidth}x${record.adHeight}`
             : null,
         ]
-          .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-          .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+          .filter(Boolean) 
+          .join(" | ");
 
         return (
           <div>
@@ -258,7 +257,7 @@ export default function AdManagement() {
             {details && (
               <div
                 className="text-gray-900 mt-2"
-                dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
+                dangerouslySetInnerHTML={{ __html: details }} 
               />
             )}{" "}
           </div>
@@ -278,7 +277,7 @@ export default function AdManagement() {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: "5%",
+      width: "20%",
       render: (value: number, record:any) => (
         <Popconfirm
                  title={`Are you sure you want to ${
@@ -297,7 +296,7 @@ export default function AdManagement() {
     {
       title: "Action",
       key: "action",
-      width: 100,
+      width: '15%',
       render: (_, record) => {
         const canEdit = checkPermission(1000082, "aEdit");
         const canDelete = checkPermission(1000082, "aDelete");

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Row, Col, message} from "antd";
+import { Row, Col, message } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 
@@ -9,7 +9,6 @@ interface DetailsProps {
 
 const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
   const [datalist, setDataList] = useState<Record<string, any>>({});
-  // const [form] = Form.useForm();
 
   useEffect(() => {
     if (selectedUser?.id) {
@@ -32,31 +31,51 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
       });
 
       if (response.status === 1) {
-        const dat = response.payload[0];
+        const payload = response.payload;
+        const personalInfo = payload.personalInformation || {};
+        const submissionDetails = payload.submissionDetails || {};
+        const quoteLineInfo = submissionDetails.quoteLineInformation || {};
+        const additionalDetails = submissionDetails.additionalDetails || {};
+        const videoProofDetails = additionalDetails.videoProofDetails || {};
 
         const data = {
-          firstName: dat.firstName ?? "-",
-          lastName: dat.lastName ?? "-",
-          phoneNumber: dat.phone ?? "-",
-          email: dat.email ?? "-",
-          fullAddress: dat.address ?? "-",
-          state: dat.state ?? "-",
-          pinCode: dat.pincode ?? "-",
-          publicationDate: dat.dateOfPublication ?? "-",
-          grievanceLink: dat.submitLink ?? "-",
-          grievanceType: dat.quoteLineOption ?? "-",
-          grievanceSummary: dat.summary ?? "-",
-          grievanceOption: dat.options ?? "-",
-          documentaryProofLink: dat.webLink ?? "-",
-          uploadedFile: dat.ufIDName ?? "-",
-          videoProofLink: dat.videoProof ?? "-",
-          timeStampFrom: dat.videoProofTSFrom ?? "-",
-          timeStampTo: dat.videoProofTSTo ?? "-",
-          name: dat.fullName ?? "-",
-          date: dat.createdOn ?? "-",
+          firstName: personalInfo.firstName || null,
+          lastName: personalInfo.lastName || null,
+          phoneNumber: personalInfo.phone || null,
+          email: personalInfo.email || null,
+          fullAddress: personalInfo.address || null,
+          state: personalInfo.state || null,
+          pinCode: personalInfo.pincode || null,
+          publicationDate: submissionDetails.dateOfPublication || null,
+          grievanceLink: submissionDetails.submitLink || null,
+          grievanceType: quoteLineInfo.quoteLineOption || null,
+         
+          grievanceSummary: quoteLineInfo.quoteLineText || null,
+          weblink: quoteLineInfo.webLink || null,
+          quoteLineVideo: quoteLineInfo.quoteLineVideo || null,
+          videoProofTSFrom: quoteLineInfo.timeStampFrom || null,
+          videoProofTSTo: quoteLineInfo.timeStampTo || null,
+          Summary: submissionDetails.summary || null,
+          // grievanceSummary: submissionDetails.summary || null,
+          grievanceOption: additionalDetails.option || null,
+          documentaryProofLink: additionalDetails.webLink || null,
+          uploadedFile: additionalDetails.ufIDName || null,
+          videoProofLink: videoProofDetails.videoProof || null,
+          proofDetail: submissionDetails.proofDetail || null,
+          videoProofTS: videoProofDetails.videoProofTSFrom || null,
+          videoProofTST: videoProofDetails.videoProofTSTo || null,
+         
+          name: personalInfo.fullName || null,
+          date: submissionDetails.dateOfSubmission || null,
+          // createdOn: submissionDetails.createdOn || null,
         };
 
-        setDataList(data);
+        // Filter out null values
+        const filteredData = Object.fromEntries(
+          Object.entries(data).filter(([_, value]) => value !== null)
+        );
+
+        setDataList(filteredData);
       } else {
         message.error(response?.message);
       }
@@ -65,36 +84,42 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
     }
   };
 
-  const renderGrievanceDetails = (grievanceType: string, data: any) => {
+  const rendercontentDetails = (grievanceType: string, data: any) => {
     if (!grievanceType) return null;
 
-    if (grievanceType === "छपी सामग्री (Text)") {
+    if (grievanceType === "Text" && data.quoteLineText) {
       return (
         <Col span={24}>
-          <strong>Please quote exact lines/paras that violate the Code of Ethics:</strong>
-          <div style={{ marginTop: 2 }}>{data.grievanceSummary || "-"}</div>
+          <strong>Please quote exact lines/paras that violate the Code of Ethics</strong>
+          <div style={{ marginTop: 2 }}>{data.quoteLineText}</div>
         </Col>
       );
     }
 
-    if (grievanceType === "वीडियो (Video)") {
-      return (
-        <>
-          <Col span={24}>
-            <strong>Video Proof Link</strong>
-            <div style={{ marginTop: 2 }}>{data.videoProofLink || "-"}</div>
-          </Col>
-          <Col span={12}>
-            <strong>Time Stamp From</strong>
-            <div style={{ marginTop: 2 }}>{data.timeStampFrom || "-"}</div>
-          </Col>
-          <Col span={12}>
-            <strong>Time Stamp To</strong>
-            <div style={{ marginTop: 2 }}>{data.timeStampTo || "-"}</div>
-          </Col>
-        </>
-      );
-    }
+    // if (grievanceType === "Video") {
+    //   return (
+    //     <>
+    //       {data.quoteLineVideo && (
+    //         <Col span={24}>
+    //           <strong>Video Proof Link</strong>
+    //           <div style={{ marginTop: 2 }}>{data.quoteLineVideo}</div>
+    //         </Col>
+    //       )}
+    //       {data.videoProofTSFrom && (
+    //         <Col span={12}>
+    //           <strong>Time Stamp From</strong>
+    //           <div style={{ marginTop: 2 }}>{data.videoProofTSFrom}</div>
+    //         </Col>
+    //       )}
+    //       {data.videoProofTSTo && (
+    //         <Col span={12}>
+    //           <strong>Time Stamp To</strong>
+    //           <div style={{ marginTop: 2 }}>{data.videoProofTSTo}</div>
+    //         </Col>
+    //       )}
+    //     </>
+    //   );
+    // }
 
     return null;
   };
@@ -103,6 +128,8 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
     <div style={{ maxWidth: 900, margin: "auto" }}>
       <Row gutter={[16, 16]}>
         {Object.entries(datalist).map(([key, value]) => {
+          if (!value) return null; // Skip rendering if value is empty
+          
           const isLongText = formatLabel(key).length > 60;
 
           if (key === "grievanceType") {
@@ -110,7 +137,7 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
               <Col span={24} key={key}>
                 <strong>{formatLabel(key)}</strong>
                 <div style={{ marginTop: 2, padding: "0px" }}>{value}</div>
-                {renderGrievanceDetails(value as string, datalist)}
+                {rendercontentDetails(value as string, datalist)}
               </Col>
             );
           }
@@ -139,17 +166,29 @@ const formatLabel = (key: string) => {
     pinCode: "Pin Code",
     grievanceLink: "Submit the Link to the content for which grievance is being filed",
     grievanceType: "Please select an option if your grievance is about content published in text form or video.",
-    grievanceSummary:
-      "Please quote exact lines/paras of the content that violate the Code of Ethics.",
-    grievanceOption:
-      "If you think that any fact, data, document, research material, speech, or statement is wrongly reported/misquoted/misrepresented, please upload or link the correct version.",
+    quoteLineVideo: 'Please quote the exact URL of the video and timestamp of that part of the video which in your view violates the Code of Ethics.',
+    videoProofTSFrom: 'Time Stamp From',
+    videoProofTSTo: 'Time Stamp To',
+    Summary: "Please summarise details of the content which is in violation and specify how it is a violation with respect to the Code of Ethics. Please specify the exact provision from the Code of Ethics that you consider has been violated.",
+    grievanceSummary: "Please quote exact lines/ paras of the content that according to you is in violation of the Code of Ethics. Please specify the exact words or para of the article.",
+    grievanceOption: "If you think that any fact, data, document, research material, speech, or statement is wrongly reported/misquoted/misrepresented, please upload or link the correct version.",
+    documentaryProofLink: "Submit a web Link for documentary proof",
+    uploadedFile: "Uploaded File",
+    videoProofLink: "Video Proof Link",
+    // weblink: "Submit a web Link for documentary proof",
+    proofDetail: "Please give a brief detail of proof submitted you",
+    videoProofTS: 'Time Stamp From',
+    videoProofTST: 'Time Stamp To',
+  
     name: "Name",
     date: "Date",
+    // createdOn: "Created On",
   };
   return labels[key] || key;
 };
 
 export default Details;
+
 
 
 

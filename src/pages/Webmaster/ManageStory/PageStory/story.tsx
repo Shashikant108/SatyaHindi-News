@@ -9,7 +9,14 @@ interface StoryData {
   title: string;
 }
 
-const Story: FC = () => {
+interface PageStoryProps {
+  record: any | null;
+  setOpenDrawer: any
+}
+
+const Story: FC<PageStoryProps> = ({record,setOpenDrawer}) => {
+
+  console.log(record,setOpenDrawer)
   const [selectedStories, setSelectedStories] = useState<StoryData[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
 

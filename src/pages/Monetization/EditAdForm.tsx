@@ -30,12 +30,12 @@ export default function EditAdForm({
 
   useEffect(() => {
     fetchCampaignList();
-    
+
   }, [initialData]);
 
   useEffect(() => {
     fetchAdvertismentDetails();
-    
+
   }, [initialData]);
 
   const fetchCampaignList = async () => {
@@ -105,10 +105,10 @@ export default function EditAdForm({
 
       if (response && response.status === 1) {
         const data = response.payload;
-  
+
         form.setFieldsValue({
           advertisementName: data.name || "",
-          campaign: data.campaignId || "", 
+          campaign: data.campaignId || "",
           status: data.status === 1,
           mode: data.mode || "",
           rate: data.rate || "",
@@ -127,58 +127,58 @@ export default function EditAdForm({
 
   const onFinish = async () => {
     try {
-        const values = await form.validateFields();
-        const token = localStorage.getItem("CMS_TOKEN");
-        if (!token) {
-            message.error("Authentication failed. Please log in again");
-            return;
-        }
+      const values = await form.validateFields();
+      const token = localStorage.getItem("CMS_TOKEN");
+      if (!token) {
+        message.error("Authentication failed. Please log in again");
+        return;
+      }
 
-        // Prepare the request data based on the form values
-        let requestData = {
-            adName: values.advertisementName,
-            campaignId: values.campaign,
-            status: values.status === true ? 1 : 0,
-            mode: values.mode,
-            rate: values.rate,
-            dimW: values.width,
-            dimH: values.height,
-            adScript: values.adCode,
-            currency: values.currency,
-        };
+      // Prepare the request data based on the form values
+      let requestData = {
+        adName: values.advertisementName,
+        campaignId: values.campaign,
+        status: values.status === true ? 1 : 0,
+        mode: values.mode,
+        rate: values.rate,
+        dimW: values.width,
+        dimH: values.height,
+        adScript: values.adCode,
+        currency: values.currency,
+      };
 
-        console.log("📤 Sending Data:", requestData);
+      console.log("📤 Sending Data:", requestData);
 
-        const response = await featuredFetch<ApiResult<any>>({
-            input: `/advertisement/${initialData.ID}/update`,
-            init: {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                    source: "web-admin",
-                },
-                body: JSON.stringify(requestData),
-            },
-        });
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `/advertisement/${initialData.ID}/update`,
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
 
-        // Handle API response
-        if (response?.status === 1) {
-            message.success(response.message);
-            fetchAdvertiment();
-            setDrawerOpen(false)
-            form.resetFields();
+      // Handle API response
+      if (response?.status === 1) {
+        message.success(response.message);
+        fetchAdvertiment();
+        setDrawerOpen(false)
+        form.resetFields();
 
-        }
+      }
     } catch (error: any) {
-        message.error(error);
+      message.error(error);
     }
-};
- 
+  };
+
   return (
-    <Form form={form}   name="addContentForm"
-    layout="vertical"
-    onFinish={onFinish}>
+    <Form form={form} name="addContentForm"
+      layout="vertical"
+      onFinish={onFinish}>
       <div className="">
         <Form.Item
           label="Advertisement Name"
@@ -206,7 +206,7 @@ export default function EditAdForm({
                 .toLowerCase()
                 .includes(input.toLowerCase())
             }
-            onChange={handleCampaignChange} 
+            onChange={handleCampaignChange}
             onClear={handleCampaignClear}
           >
             {campaignList?.map((campaign) => (
@@ -285,14 +285,14 @@ export default function EditAdForm({
             </Form.Item>
           </div>
 
-           <Form.Item
-                     name="status"
-                     label="Status"
-                     className="font-semibold text-grey-500"
-                     valuePropName="checked"
-                   >
-                     <Switch />
-                   </Form.Item>
+          <Form.Item
+            name="status"
+            label="Status"
+            className="font-semibold text-grey-500"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
         </Form.Item>
 
         <Form.Item
@@ -306,7 +306,7 @@ export default function EditAdForm({
       </div>
 
       <Form.Item>
-      <div className="flex justify-end">
+        <div className="flex justify-end">
           <button type="submit" className="btn mt-10">Update</button>
         </div>
       </Form.Item>

@@ -346,9 +346,9 @@ export default function ViewCategory() {
         requestData.status = values.status || 1; // केवल Edit के समय ही status जोड़ें
       }
 
-
       let apiUrl = "category/add";
       let methodType: "POST" | "PUT" = "POST";
+
 
       if (editingCategory) {
         apiUrl = `category/${editingCategory}/update/details`;

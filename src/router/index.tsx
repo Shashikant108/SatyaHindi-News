@@ -42,6 +42,8 @@ import GlobalSetting from '../pages/GlobalSettings/Index.tsx';
 import React from "react";
 import AdManagement from "../pages/Monetization/AdManagement"
 import AdChampaign from "../pages/AdChampaign/Index.tsx";
+import Images from "../pages/Media/Images";
+import Video from "../pages/Media/Video";
 
 
 
@@ -175,6 +177,14 @@ const router = createBrowserRouter([
             {
                 path: "payouts/contributions",
                 element: <Contribution />
+            },
+            {
+                path: "media/images",
+                element: <Images />
+            },
+            {
+                path: "media/videos",
+                element: <Video />
             },
             {
                 path: "monetization/ad-management",

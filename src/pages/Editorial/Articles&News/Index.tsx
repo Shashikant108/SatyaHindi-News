@@ -331,7 +331,7 @@ export default function ArticlesAndNews() {
               // key=picture // Force re-rendering in React
               src={record.picture}
               alt="User Avatar"
-              className="w-16 h-16 rounded-md object-cover"
+              className="w-20  rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
                 // console.error("Image failed to load:", imageUrl);

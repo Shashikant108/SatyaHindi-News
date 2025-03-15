@@ -62,7 +62,10 @@ export default function EditPost() {
     AiOutlineBarChart,
   };
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [browseUrl, setBrowseUrl] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [browsePreview, setBrowsePreview] = useState<string | null>(null);
+
 
 
   const [form] = Form.useForm();
@@ -90,6 +93,8 @@ export default function EditPost() {
   const [data, setData] = useState<Article[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+  const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
+
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [writers, setWriters] = useState([]); // API fetched options
   const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
@@ -98,6 +103,8 @@ export default function EditPost() {
   const [totalImages, setTotalImages] = useState(0); // Total 
   const [imgPerPage, setImgPerPage] = useState(51);
   const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
+  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
+  const [activeUploader, setActiveUploader] = useState(false);
 
 
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
@@ -123,10 +130,6 @@ export default function EditPost() {
   };
 
 
-
-
-
-
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearch(query);
@@ -142,7 +145,6 @@ export default function EditPost() {
   };
 
 
-  // Function to detect if the URL is a SoundCloud link
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
 
 
@@ -169,11 +171,16 @@ export default function EditPost() {
       delete updated[id];
       return updated;
     });
+
+
+    // if (activeUploader) {
+    //   setBrowseUrl("")
+    //   setBrowsePreview("")
+    // }
+
   };
 
 
-
-  // ✅ Specific field ke submenu open/close karne ka function
   const toggleSubmenu = (fieldId: string, label: string | null) => {
     setOpenSubmenus((prev) => ({
       ...prev,
@@ -181,41 +188,6 @@ export default function EditPost() {
     }));
   };
 
-  // useEffect(() => {
-  //   if (existingArticleDetails?.newsBody?.length) {
-  //     // ✅ Extracting paragraphs and setting with menu items
-  //     const prefilledFields = existingArticleDetails.newsBody.map((item: any) => ({
-  //       id: uuidv4(),
-  //       key: item.key,
-  //       label: item.key,  // ✅ You can change this as per the key
-  //       value: item.val, // ✅ Prefilled value from API
-  //       menu: [...menuItems], // ✅ Add menu items here
-  //     }));
-
-  //     setSelectedFields(prefilledFields);
-  //   }
-  // }, [existingArticleDetails]);
-
-
-  // useEffect(() => {
-  //   if (existingArticleDetails?.newsBody?.length) {
-  //     const prefilledFields = existingArticleDetails.newsBody.map((item: any) => ({
-  //       id: uuidv4(),
-  //       key: item.key,
-  //       label: item.key, // ✅ Key ke according label set karein
-  //       value: item.val, // ✅ API se value set karein
-  //       menu: [...menuItems], // ✅ Menu ensure karein
-  //     }));
-
-
-  //     setSelectedFields(prefilledFields);
-  //   }
-  // }, [existingArticleDetails]);
-
-
-
-
-  // ✅ Key se Label assign karne ka function
 
 
 
@@ -240,14 +212,6 @@ export default function EditPost() {
 
     return url; // Return original URL for direct .mp4/.webm links
   };
-
-  // const handleRemove = () => {
-  //   setPreview(null);
-  //   setImageUrl(null)
-  // };
-
-  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
-
 
 
   const handleDragEnter = (e: React.DragEvent) => {
@@ -280,7 +244,6 @@ export default function EditPost() {
   const handleFiles = async (files: FileList) => {
     const selectedFile = files[0];
 
-
     const img = new Image();
     const objectUrl = URL.createObjectURL(selectedFile);
     img.src = objectUrl;
@@ -290,14 +253,17 @@ export default function EditPost() {
       const height = img.height;
       const aspectRatio = width / height;
 
-      // ✅ Validate image dimensions and aspect ratio
       if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
         message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
         URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
         return;
       }
-
-      setPreview(objectUrl); // ✅ Show temporary preview before upload
+      if (activeUploader) {
+        setBrowsePreview(objectUrl);
+        
+      } else {
+        setPreview(objectUrl); // ✅ Show temporary preview before upload
+      }
       setIsUploading(true);
 
       try {
@@ -336,9 +302,20 @@ export default function EditPost() {
         },
       });
 
+
       if (response && response.status === 1) {
-        setImageUrl(response.payload.filePath);
-        form.setFieldValue("leadImage", response.payload.filePath)
+
+        if (activeUploader) {
+          setBrowseUrl(response.payload.filePath)
+
+
+
+        } else {
+          setImageUrl(response.payload.filePath);
+          form.setFieldValue("leadImage", response.payload.filePath)
+
+        }
+
       } else {
         throw new Error(response?.message || "File upload failed.");
       }
@@ -348,29 +325,9 @@ export default function EditPost() {
   };
 
 
-  // useEffect(() => {
-  //   if (selectedFields.length > 0) {
-  //     setSelectedFields((prevFields: any) =>
-  //       prevFields.map((field: any) => ({
-  //         ...field,
-  //         // menu: [...menuItems], 
-  //         menu: Array.isArray(menuItems) ? [...menuItems] : [], // ✅ Ensure menuItems is an array
-
-  //       }))
-  //     );
-
-  //     const formValues: any = {};
-  //     selectedFields.forEach((item: any) => {
-  //       const key = `${item.key}-${item.id}`;
-  //       formValues[key] = item.value;
-  //     });
-  //     form.setFieldsValue(formValues);
-  //   }
-  // }, [selectedFields, menuItems])
-
-
   useEffect(() => {
     if (selectedFields.length > 0) {
+      console.log(selectedFields, 'selectedFields')
       const updatedFields = selectedFields.map((field: any) => ({
         ...field,
         menu: Array.isArray(menuItems) ? [...menuItems] : [],
@@ -382,7 +339,16 @@ export default function EditPost() {
       updatedFields.forEach((item: any) => {
         const key = `${item.key}-${item.id}`;
         formValues[key] = item.value;
+        if (item.key === "image") {
+          setBrowsePreview(item.value)
+          if (item.caption) formValues[`caption-${item.id}`] = item.caption;
+        }
+        if (item.key === "blockquote") {
+          if (item.title) formValues[`title-${item.id}`] = item.title;
+          if (item.subTitle) formValues[`subTitle-${item.id}`] = item.subTitle;
+        }
       });
+
       form.setFieldsValue(formValues);
     }
   }, [existingArticleDetails]);
@@ -422,7 +388,6 @@ export default function EditPost() {
             label: writerNamesArray[index] || `Writer ${id}` // Fallback to ID if no name found
           }));
 
-          // Set form values
           form.setFieldsValue({ writers: prefilledWriters });
 
           // Update selected writers state
@@ -464,11 +429,13 @@ export default function EditPost() {
           value: item.val,
           label: item.key,
           // html: item.html,
-          // menu: [...menuItems],
+          image: item.image || "", // Image handle karna
+          caption: item.caption || "", // Caption handle karna
+          title: item.source?.title || "", // Source title handle karna
+          subTitle: item.source?.subTitle || "", // Source subtitle handle karna
         }));
 
         setSelectedFields(Fields || []);
-
 
         form.setFieldsValue({
           titleHindi: data.titleLng,
@@ -485,11 +452,6 @@ export default function EditPost() {
           leadVideoURL: data.media.heroVideo.src,
           timeLimit: data.miscellaneous.breakingTime
         });
-
-
-
-
-
         const v = data.timestamps.publishedOn === 0 || data.timestamps.publishedOn === null
         setIsPublished(!v)
         setImageUrl(data.media.heroImage.src)
@@ -509,20 +471,17 @@ export default function EditPost() {
 
   const handleMenuClick = async ({ key }: { key: string }) => {
     if (key === "exit") {
-      console.log("Exiting without saving...");
       return; // No validation or API call
     }
 
     try {
-      // Validate form fields
-      await form.validateFields();
-
-      // Call handleSave API
-      await handleSave();
-
+      if (key === "save") {
+        await form.validateFields();
+        await handleSave();
+      }
       if (key === "save_exit") {
         console.log("Saving & Exiting...");
-        // Add navigation logic if needed
+        return; // No validation or API call
       }
     } catch (error) {
       console.log("Validation failed:", error);
@@ -547,8 +506,6 @@ export default function EditPost() {
       // Validate form fields
       const values = await form.validateFields();
 
-      console.log("values form ka", values)
-      // Get authentication token from local storage
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         message.error(
@@ -587,15 +544,6 @@ export default function EditPost() {
         });
       }
 
-      // if (values.leadImage) {
-      //     newsBody.push({
-      //         key: "image",
-      //         val: values.leadImage,
-      //         html: values.leadImage,
-      //         caption: values.photoCaption || ""
-      //     });
-      // }
-
       let ImageKeys = Object.keys(values).filter((key) =>
         key.startsWith("image-")
       );
@@ -620,7 +568,7 @@ export default function EditPost() {
         VideoKeys.forEach((key) => {
           let videoHtml = values[key]
             ? `
-            <iframe width='200' height='113' src="${values[key]}" frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen title='Trump Gaza Plan। Israel Hamas Ceasefire। Latest Hindi News । Satya Hindi Bulletin'></iframe>`
+            <iframe width='200' height='113' src="${values[key]}" frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen title=''></iframe>`
             : null;
           newsBody.push({
             key: "video",
@@ -860,6 +808,7 @@ export default function EditPost() {
     }
   };
 
+
   const handlePublish = async () => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -1000,9 +949,6 @@ export default function EditPost() {
       setLoading(false);
     }
   };
-
-
-
 
 
 
@@ -1159,7 +1105,6 @@ export default function EditPost() {
 
 
         setStoryType(StoryTypeData)
-        console.log(storyType)
       }
     } catch (error: any) {
       message.error(error);
@@ -1207,9 +1152,7 @@ export default function EditPost() {
 
   useEffect(() => {
 
-    console.log("selectedStory1", selectedStory)
     fetchArticleDetails()
-    console.log("selectedStory2", selectedStory)
 
   }, [selectedStory])
 
@@ -1233,13 +1176,27 @@ export default function EditPost() {
 
 
   useEffect(() => {
-    form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
+    form.setFieldsValue({ imageUrl });
   }, [imageUrl]);
+
+
 
   useEffect(() => {
     fetchArticles();
   }, [page, pageSize, search]);
 
+  const [activeFieldId, setActiveFieldId] = useState(null);
+
+  useEffect(() => {
+    if (browseUrl && activeFieldId) {
+      form.setFieldsValue({ [`image-${activeFieldId}`]: browseUrl });
+      setSelectedFields((prevFields) =>
+        prevFields.map((f) =>
+          f.id === activeFieldId ? { ...f, value: browseUrl } : f
+        )
+      );
+    }
+  }, [browseUrl, activeFieldId]);
 
 
   const columns: ColumnsType<Article> = [
@@ -1288,6 +1245,7 @@ export default function EditPost() {
 
 
   ];
+
 
   return (
     <div className=" p-4 bg-white  rounded-md ">
@@ -1374,7 +1332,6 @@ export default function EditPost() {
               />
             </Form.Item>
 
-
             {selectedStoryType === 3 && (
               <Form.Item label="Lead Video URL" name="leadVideoURL">
                 <Input
@@ -1388,7 +1345,6 @@ export default function EditPost() {
               </Form.Item>
             )}
 
-            {/* Video Preview - Only if a valid URL is entered */}
             {selectedStoryType === 3 && leadVideoURL && (
               <div className="mt-4">
                 {isYouTube(leadVideoURL) ? (
@@ -1410,7 +1366,6 @@ export default function EditPost() {
             )}
 
 
-
             <Form.Item className='flex justify-center '>
               <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
                 <div className="flex p-1">
@@ -1423,7 +1378,6 @@ export default function EditPost() {
                         onMouseEnter={() => setOpenSubmenu(item.label)}
                         onMouseLeave={() => setOpenSubmenu(null)}
                       >
-                        {/* Parent Icon with Tooltip */}
                         <button
                           className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
                           onClick={() => {
@@ -1431,21 +1385,18 @@ export default function EditPost() {
                               addField(item.key, item.label);
                             }
                           }}
-                          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
+                          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
 
                         >
                           {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
                         </button>
 
-                        {/* Divider except for last item */}
                         {index !== menuItems.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
 
-                        {/* Tooltip */}
                         <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                           {item.label}
                         </div>
 
-                        {/* Vertical Submenu */}
                         {openSubmenu === item.label && item.items && (
                           <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
                             {item.items?.map((sub: any) => {
@@ -1477,7 +1428,8 @@ export default function EditPost() {
             <div className="mt-4 rounded-lg ">
               {selectedFields.map((field) => (
                 <>
-                  <div key={field.id} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
+
+                  <div key={`container-${field.id}`} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
 
 
                     <div className='relative w-full'>
@@ -1490,7 +1442,7 @@ export default function EditPost() {
 
 
                       {field.key === "paragraph" && (
-                        <Form.Item key={field.id} name={`paragraph-${field.id}`}>
+                        <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}>
                           <ReactQuill
                             className="mb-3"
                             theme="snow"
@@ -1508,31 +1460,39 @@ export default function EditPost() {
                       )}
 
 
-
                       {field.key === "image" && (
                         <>
+
                           <div className="flex items-center gap-2">
-                            <Form.Item key={field.id} name={`image-${field.id}`}
+                            <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
                               className="w-full">
                               <Input
                                 placeholder="Image URL"
-                                disabled
-                                onChange={(e) => setImageUrl(e.target.value)}
-                                value={field.value}
+                                readOnly
+                                value={field.value || ""}
+                                onChange={(e) =>
+                                  setSelectedFields((prevFields) =>
+                                    prevFields.map((f) =>
+                                      f.id === field.id ? { ...f, value: e.target.value } : f
+                                    )
+                                  )
+                                }
                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                               />
+
                             </Form.Item>
+
 
                             <button
                               className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                              onClick={() => setOpen(true)}
+                              onClick={() => { setOpen(true); setActiveUploader(true); setActiveFieldId(field.id) }}
                             >
-                              Browser
+                              Browse
                             </button>
                           </div>
 
 
-                          <Form.Item key={field.id} name={`caption-${field.id}`}>
+                          <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
                             <Input
                               placeholder="Caption of image"
                               value={field.caption || ""}
@@ -1541,10 +1501,11 @@ export default function EditPost() {
                             />
                           </Form.Item>
 
-                          {preview && (
-                            <div className="mt-4">
+
+                          {browsePreview  && (
+                            <div className="mt-4" key={`img-preview-${field.id}`}>
                               <img
-                                src={preview}
+                                src={browsePreview}
                                 alt="Selected Preview"
                                 className="w-full rounded-lg shadow-lg h-96"
                               />
@@ -1556,7 +1517,7 @@ export default function EditPost() {
 
                       {field.key === "video" && (
                         <>
-                          <Form.Item key={field.id} name={`video-${field.id}`}>
+                          <Form.Item key={`video-${field.id}`} name={`video-${field.id}`}>
                             <Input
                               type="text"
                               placeholder="Enter Video URL..."
@@ -1597,7 +1558,7 @@ export default function EditPost() {
 
                       {field.key === "audio" && (
                         <>
-                          <Form.Item key={field.id} name={`audio-${field.id}`}>
+                          <Form.Item key={`audio-${field.id}`} name={`audio-${field.id}`}>
                             <Input
                               type="text"
                               placeholder="Enter SoundCloud URL..."
@@ -1666,7 +1627,7 @@ export default function EditPost() {
 
                       {field.key === "twitter" && (
                         <>
-                          <Form.Item key={field.id} name={`twitter-${field.id}`}>
+                          <Form.Item key={`twitter-${field.id}`} name={`twitter-${field.id}`}>
                             <Input
                               type="text"
                               placeholder="Enter Twitter URL..."
@@ -1690,7 +1651,7 @@ export default function EditPost() {
 
                       {field.key === "instagram" && (
                         <>
-                          <Form.Item key={field.id} name={`instagram-${field.id}`}>
+                          <Form.Item key={`instagram-${field.id}`} name={`instagram-${field.id}`}>
                             <Input
                               type="text"
                               placeholder="Enter Instagram URL..."
@@ -1714,7 +1675,7 @@ export default function EditPost() {
 
 
                       {field.key === "highlight" && (
-                        <Form.Item key={field.id} name={`highlight-${field.id}`}>
+                        <Form.Item key={`highlight-${field.id}`} name={`highlight-${field.id}`}>
                           <Input.TextArea
                             placeholder="Enter highlighted text..."
                             autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
@@ -1735,7 +1696,7 @@ export default function EditPost() {
 
                       {field.key === "blockquote" && (
                         <>
-                          <Form.Item key={field.id} name={`blockquote-${field.id}`}>
+                          <Form.Item key={`blockquote-${field.id}`} name={`blockquote-${field.id}`}>
                             <Input.TextArea
                               placeholder="Enter blockquote..."
                               autoSize={{ minRows: 3, maxRows: 6 }}
@@ -1804,7 +1765,7 @@ export default function EditPost() {
 
 
                       {field.key === "latest-news" && (
-                        <Form.Item key={field.id} name={`latest-news-${field.id}`}>
+                        <Form.Item key={`latest-news-${field.id}`} name={`latest-news-${field.id}`}>
                           <Input
                             type="text"
                             placeholder="Enter heading"
@@ -1822,7 +1783,7 @@ export default function EditPost() {
                       )}
 
                       {field.key === "category-news" && (
-                        <Form.Item key={field.id} name={`category-news-${field.id}`}>
+                        <Form.Item key={`category-news-${field.id}`} name={`category-news-${field.id}`}>
                           <Input
                             type="text"
                             placeholder="Enter heading"
@@ -1840,7 +1801,7 @@ export default function EditPost() {
                       )}
 
                       {field.key === "most-read-news" && (
-                        <Form.Item key={field.id} name={`most-read-news-${field.id}`}>
+                        <Form.Item key={`most-read-news-${field.id}`} name={`most-read-news-${field.id}`}>
                           <Input
                             type="text"
                             placeholder="Enter heading"
@@ -1862,7 +1823,7 @@ export default function EditPost() {
 
                           <div className='mb-2'>
 
-                            <Form.Item key={field.id} name={`relpost-${field.id}`}>
+                            <Form.Item key={`relpost-${field.id}`} name={`relpost-${field.id}`}>
 
                               <Input
                                 type="text"
@@ -2229,7 +2190,7 @@ export default function EditPost() {
             {/* Drawer Component */}
             <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
-                
+
               <div
                 className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
                             border-dashed transition duration-200`}
@@ -2248,19 +2209,11 @@ export default function EditPost() {
                     className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
                   >
 
-                    {isUploading ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
 
-                        <span className="text-gray-500 text-sm animate-pulse">Uploading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <PlusOutlined />
-                        <span>Upload Image</span>
-                      </>
-                    )}
-                   
+                    {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                    {isUploading ? "Uploading..." : "Upload Image"}
+
+
                   </label>
                   <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
                 </div>
@@ -2275,9 +2228,14 @@ export default function EditPost() {
                         key={index}
                         className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
                         onClick={() => {
-                          setPreview(image.filePath); // ✅ Set selected image as preview
+                          if (activeUploader) {
+                            setBrowseUrl(image.filePath);
+                            setBrowsePreview(image.filePath);
+                          } else {
+                            setPreview(image.filePath); // ✅ Set selected image as preview
+                            setImageUrl(image.filePath)
+                          }
                           setOpen(false); // ✅ Close the Drawer
-                          setImageUrl(image.filePath)
                         }}
                       >
                         <img

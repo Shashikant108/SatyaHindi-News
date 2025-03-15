@@ -340,7 +340,7 @@ export default function Images() {
             title: "S. No",
             dataIndex: "serial",
             key: "serial",
-            width: "5%",
+            width: "7%",
             render: (_: any, __: MediaImages, index: number) => {
                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
             },
@@ -475,7 +475,7 @@ export default function Images() {
                                 className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
                             >
                                 <PlusOutlined className="mr-2" />
-                                Upload
+                                Upload Image
                             </label>
                             <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
                         </div>

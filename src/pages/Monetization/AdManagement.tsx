@@ -384,12 +384,11 @@ export default function AdManagement() {
 
       if (response?.status === 1) {
         fetchAdvertiment();
-        message.success("User status updated successfully.");
+        message.success("Management status updated successfully.");
       } else {
         message.error(
-          response?.payload?.message || "Failed to update user status."
+          response?.payload?.message || "Failed to update Management status."
         );
-        // Revert local state on failure
         setData((prev) =>
           prev.map((user) =>
             user.ID === userId
@@ -399,10 +398,9 @@ export default function AdManagement() {
         );
       }
     } catch (error) {
-      console.error("Error updating user status:", error);
-      message.error("Failed to update user status.");
+      console.error("Error updating Management status:", error);
+      message.error("Failed to update Management status.");
 
-      // Revert local state on error
       setData((prev) =>
         prev.map((user) =>
           user.ID === userId ? { ...user, userStatus: currentStatus } : user

@@ -20,9 +20,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
-
-  console.log("editInfo",editInfo)
-
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
 

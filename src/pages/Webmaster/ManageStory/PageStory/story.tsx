@@ -27,6 +27,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer,pageId }) => {
   const [selectedStories, setSelectedStories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [storyData, setStory] = useState<any[]>([]);
+  const [editInfo, setEditInfo] = useState<any []>([]);
   const block = blockData.layout[0];
   
   const filteredStories = storyData.filter((story) =>
@@ -121,10 +122,12 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer,pageId }) => {
         },
       ];
       const finalData = { locations: groupedStories };
+     
+      const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
       const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input:`/block/block-story?pageId=${pageId}`,
+        input: isEditMode ? `/block/block-story-update?pageId=${pageId}` : `/block/block-story?pageId=${pageId}`,
         init: {
-          method:  "POST",
+          method: isEditMode ? "PUT" : "POST",
           headers: {
             source: "web-admin",
             "Content-Type": "application/json",
@@ -134,14 +137,51 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer,pageId }) => {
         },
       });
   
-      if (response) {
+      if (response.status==1) {
         message.success(response.message);
+        setOpenDrawer(false);
+        setSelectedStories([])
+
       }
     } catch (error) {
       console.error("Validation Error:", error);
       message.error("Please fill all required fields!");
     }
   };
+
+
+  const fetchPageStoryDetails = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+        input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        setSelectedStories(response.payload.data);
+        setEditInfo(response.payload.data);
+
+      } else {
+        console.error("Blocks is not an array");
+      }
+
+
+    } catch (error) {
+      console.error("Error fetching active blocks:", error);
+    }
+  };
+
+
+  useEffect(()=>{
+    fetchPageStoryDetails();
+  },[block.blockId])
   
   return (
     <>

@@ -20,6 +20,7 @@ interface PageBlockProps {
   setOpenPageBlocks: any
 }
 const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
+  
 
 
   const [form] = Form.useForm();
@@ -174,58 +175,7 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
     fetchPageBlocksDetails();
   }, []);
 
-  // const handleSave = async () => {
-  //   try {
-  //     const formValues = form.getFieldsValue(true);
-
-  //     const formattedBlocks = formValues.rows.flatMap((row: any) =>
-  //       row.layout.map((block: any) => ({
-  //         blockId: block.blockId || null,
-  //         templateId: block.templateId || null,
-  //         contentCount: block.contentCount ?? 0,
-  //         displayLogic: block.displayLogic ?? 0,
-  //         isPaged: block.isPaged ?? 0,
-  //         redirect_url: block.redirect_url || "",
-  //         title: block.title || "",
-  //         linkText: block.linkText || "",
-  //         targetWindow: block.targetWindow || "self",
-  //         desktopWidth: block.desktopWidth || "full",
-  //         mobileWidth: block.mobileWidth || "full",
-  //         appWidth: block.appWidth || "full",
-  //       }))
-  //     );
-
-  //     const finalData = {
-  //       pageId: pageId,
-  //       blocks: formattedBlocks.filter((block: any) => block.blockId),
-  //     };
-
-  //     const isEditMode = editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0;
-  //     const response = await featuredFetch<ApiResult<{ message: string }>>({
-  //       input: isEditMode ? `/block/page-block-update` : `/block/page-block`,
-  //       init: {
-  //         method: isEditMode ? "PUT" : "POST",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //         },
-  //         body: JSON.stringify(finalData),
-  //       },
-  //     });
-
-  //     if (response) {
-  //       setOpenPageBlocks(false);
-  //       form.resetFields();
-  //       message.success(response.message);
-  //       setEditInfo({})
-  //     }
-  //   } catch (error) {
-  //     console.error("Validation Error:", error);
-  //     message.error("Please fill all required fields!");
-  //   }
-  // };
-
+  
   const fetchActiveBlocks = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -483,7 +433,7 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
         </Row>
       </Form>
       <Drawer width="80%" onClose={() => setOpenDrawer(false)} open={openDrawer}>
-        <Story blockData={selectedRecord} setOpenDrawer={setOpenDrawer} />
+        <Story blockData={selectedRecord} setOpenDrawer={setOpenDrawer} pageId= {pageId} />
       </Drawer>
 
     </>

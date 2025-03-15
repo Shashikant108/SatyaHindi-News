@@ -11,20 +11,24 @@ import { ApiResult } from "../../../../utils/api-common";
 //   key: string;
 //   title: string;
 // }
+const VITE_BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
+
 
 interface PageStoryProps {
   blockData: any | null;
   setOpenDrawer: any
+  pageId:any
 }
 
 
 
-const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer }) => {
-  console.log(blockData,setOpenDrawer)
+const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer,pageId }) => {
+  
   const [selectedStories, setSelectedStories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [storyData, setStory] = useState<any[]>([]);
-
+  const block = blockData.layout[0];
+  
   const filteredStories = storyData.filter((story) =>
     story.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -96,10 +100,53 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer }) => {
     }
   };
 
+  const handleSave = async () => {
+    try {
+      if (!block?.locationId) {
+        message.error("Location ID is missing!");
+        return;
+      }
+  
+      const locationId = block.locationId;
+      const groupedStories = [
+        {
+          locationId: locationId,
+          story: selectedStories.map((story: any) => ({
+            storyId: story.ID,
+            image: story.image,
+            title: story.titleLng,
+            redirect_url: `${VITE_BASE_API_URL}/${story.categorySlug}/${story.storySlug}/${story.ID}`,
+            priority: story.priority || 1,
+          })),
+        },
+      ];
+      const finalData = { locations: groupedStories };
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input:`/block/block-story?pageId=${pageId}`,
+        init: {
+          method:  "POST",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify(finalData),
+        },
+      });
+  
+      if (response) {
+        message.success(response.message);
+      }
+    } catch (error) {
+      console.error("Validation Error:", error);
+      message.error("Please fill all required fields!");
+    }
+  };
+  
   return (
     <>
       <p className="text-gray-600 font-medium mb-3">
-        You need to choose 10 stories for this block
+        You need to choose {block.contentCount} stories for this block
       </p>
 
       <Input
@@ -146,7 +193,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer }) => {
                                 onChange={(e) => handleSelectStory(story, e.target.checked)}
                               />
                             </td>
-                            <td className="p-2 pt-3 pb-3  ">{story.title}</td>
+                            <td className="p-2 pt-3 pb-3  ">{story.titleLng}</td>
                           </tr>
                         )}
                       </Draggable>
@@ -192,7 +239,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer }) => {
 
 
 
-                              <td className="p-2 pt-3 pb-3">{story.title}</td>
+                              <td className="p-2 pt-3 pb-3">{story.titleLng}</td>
                               <td className="p-2">
                                 <AiOutlineDelete
                                   className="cursor-pointer"
@@ -217,6 +264,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer }) => {
                     type="button"
                     className={`btn ${selectedStories.length === 0 ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white"}`}
                     disabled={selectedStories.length === 0}
+                    onClick={handleSave}
                   >
                     Save
                   </button>

@@ -61,7 +61,7 @@ export default function AddNewPost() {
         MdOutlineCategory,
         AiOutlineBarChart,
     };
-   
+
 
 
     const [form] = Form.useForm();
@@ -90,6 +90,8 @@ export default function AddNewPost() {
     const [data, setData] = useState<Article[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+    const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
+
     const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
 
     const [writers, setWriters] = useState([]); // API fetched options
@@ -102,7 +104,7 @@ export default function AddNewPost() {
     const recPerPage = 16; // Fixed images per page
     const [selectedStoryType, setSelectedStoryType] = useState(null);
 
-    
+
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
 
@@ -183,14 +185,16 @@ export default function AddNewPost() {
         }
 
         try {
-            // Validate form fields
-            await form.validateFields();
 
-            // Call handleSave API
-            await handleSave();
+            if (key === "save") {
+                await form.validateFields();
+                await handleSave();
+            }
+
 
             if (key === "save_exit") {
-                // Add navigation logic if needed
+                console.log("saving and exit");
+
             }
         } catch (error) {
             console.log("Validation failed:", error);
@@ -355,7 +359,6 @@ export default function AddNewPost() {
                 },
             });
 
-            console.log(response.payload.data, "Fetched Media");
 
             if (response?.status === 1 && response?.payload?.data) {
                 setImageList(response.payload.data); // ✅ Store full media object (not just title)
@@ -386,7 +389,6 @@ export default function AddNewPost() {
             // Validate form fields
             const values = await form.validateFields();
 
-            console.log("values form ka", values)
             // Get authentication token from local storage
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
@@ -674,7 +676,6 @@ export default function AddNewPost() {
             if (newsBody.length > 0) {
                 requestData.newsBody = newsBody; // ✅ Only add if it's not empty
             }
-            console.log("📤Articles Sending Data:", requestData);
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: "article/new",
@@ -1899,7 +1900,7 @@ export default function AddNewPost() {
                         <Form.Item
                             name="leadImage"
                             className="h-32 border-dashed border flex items-center justify-center"
-                            // rules={[{ required: true, message: 'Select lead image' }]}
+                        // rules={[{ required: true, message: 'Select lead image' }]}
                         >
                             <label
                                 className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
@@ -1943,21 +1944,8 @@ export default function AddNewPost() {
                                         htmlFor="fileInput"
                                         className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
                                     >
-                                        {isUploading ? (
-                                            <>
-                                                {/* ✅ Spinning Loader */}
-                                                <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-
-                                                {/* ✅ Uploading Text */}
-                                                <span className="text-gray-500 text-sm animate-pulse">Uploading...</span>
-                                            </>
-                                        ) : (
-                                            < >
-                                                <PlusOutlined />
-                                                <span>Upload Image</span>
-                                            </>
-                                        )}
-
+                                         {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                                         {isUploading ? "Uploading..." : "Upload Image"}
                                     </label>
                                     <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
                                 </div>
@@ -1992,7 +1980,7 @@ export default function AddNewPost() {
                                     )}
                                 </div>
 
-                                {/* Pagination */}
+
                                 {totalImages > recPerPage && (
                                     <div className="mt-5 flex justify-center">
                                         <Pagination

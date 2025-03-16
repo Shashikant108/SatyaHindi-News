@@ -44,6 +44,7 @@ import AdManagement from "../pages/Monetization/AdManagement"
 import AdChampaign from "../pages/AdChampaign/Index.tsx";
 import Images from "../pages/Media/Images";
 import Video from "../pages/Media/Video";
+import Document from "../pages/Media/Document";
 
 
 
@@ -185,6 +186,10 @@ const router = createBrowserRouter([
             {
                 path: "media/videos",
                 element: <Video />
+            },
+            {
+                path: "media/documents",
+                element: <Document />
             },
             {
                 path: "monetization/ad-management",

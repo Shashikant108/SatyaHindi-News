@@ -174,26 +174,24 @@ const Index: React.FC = () => {
       });
 
       if (response) {
-        const formattedData: any = response.payload.data.map(
-          (item: ContributorData, index: number) => ({
-            key: String(index + 1),
-            name: item.beneficiary || "N/A",
-            nameInNative: item.nameInNative || "",
-            storiesCount: item.storiesCount,
-            rate: item.rate,
-            amount: Number(item.amount) || 0,
-            accountNumber: item.accountNumber,
-            ifsc: item.ifsc,
-            branchName: item.branchName,
-            bankName: item.bankName,
-            writerNameLng: item.writerNameLng,
-            writerName: item.writerName,
-            storyCount: item.storyCount,
-          })
-        );
+        const formattedData = response.payload.data.map((item: any) => ({
+          key: String(item.ID), // Unique identifier instead of index
+          name: item.Beneficiary || "N/A",
+          writerNameLng: item["Writer Name (Hindi)"] || "",
+          writerName: item["Writer Name"] || "",
+          storyCount: item["Story Count"] || 0,
+          rate: item["Rate"] || 0,
+          amount: Number(item["Amount"]) || 0,
+          accountNumber: item["Account Number"] || null,
+          ifsc: item.IFSC || null,
+          branchName: item["Branch Name"] || null,
+          bankName: item["Bank Name"] || null,
+        }));
+      
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       }
+      
     } catch (error) {
       console.error("Error fetching contributors:", error);
     }

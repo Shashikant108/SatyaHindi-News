@@ -433,7 +433,7 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
         </Row>
       </Form>
       <Drawer width="80%" onClose={() => setOpenDrawer(false)} open={openDrawer}>
-        <Story blockData={selectedRecord} setOpenDrawer={setOpenDrawer} pageId= {pageId} />
+        <Story blockData={selectedRecord} setOpenDrawer={setOpenDrawer} openDrawer={openDrawer} pageId= {pageId} />
       </Drawer>
 
     </>

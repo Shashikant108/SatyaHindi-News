@@ -17,34 +17,25 @@ const VITE_BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 interface PageStoryProps {
   blockData: any | null;
-  setOpenDrawer: any
+  setOpenDrawer: any;
+  openDrawer: any;
+  
   pageId: any
 }
 
 
 
-const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId }) => {
+const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer }) => {
 
   const [selectedStories, setSelectedStories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [storyData, setStory] = useState<any[]>([]);
   const [editInfo, setEditInfo] = useState<any[]>([]);
-  // const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-  // const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
   const [totalImages, setTotalImages] = useState(0);
-
   const block = blockData.layout[0];
-  console.log("storyData", storyData)
-  console.log("selectedStories", selectedStories)
-
-  // const filteredStories = storyData.filter((story) =>
-  //   story.title.toLowerCase().includes(searchTerm.toLowerCase())
-  // );
   const filteredStories = storyData
-
 
   const fetchActiveStory = async (searchKey = "") => {
     try {
@@ -53,8 +44,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId }) => {
         message.error("Authentication failed. Please log in again.");
         return;
       }
-
-
       const query = createQueryString({
         page: currentPage,
         recPerPage: pageSize,
@@ -87,102 +76,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId }) => {
     fetchActiveStory();
   }, [searchTerm, currentPage, pageSize]);
 
-  // const handleSelectStory = (story: any, checked: boolean) => {
-  //   if (checked) {
-  //     if (!selectedStories.some((s: any) => s.ID === story.ID) && selectedStories.length < 10) {
-  //       setSelectedStories((prev) => [...prev, story]);
-  //     }
-  //   } else {
-  //     setSelectedStories((prev) => prev.filter((item: any) => item.ID !== story.ID));
-  //   }
-  // };
-
-  // const handleDragEnd = (result: any) => {
-  //   if (!result.destination) return;
-  //   const { source, destination } = result;
-
-  //   if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
-  //     const storyToAdd: any = filteredStories[source.index];
-  //     if (storyToAdd && !selectedStories.some((s: any) => s.ID === storyToAdd.ID) && selectedStories.length < 10) {
-  //       setSelectedStories((prev) => [...prev, storyToAdd]);
-  //     }
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
-  //     const reorderedList = Array.from(selectedStories);
-  //     const [movedItem] = reorderedList.splice(source.index, 1);
-  //     reorderedList.splice(destination.index, 0, movedItem);
-  //     setSelectedStories(reorderedList);
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
-  //     setSelectedStories((prev) => prev.filter((s: any) => s.ID !== selectedStories[source.index].ID));
-  //   }
-  // };
-
-  // const handleSave = async () => {
-  //   try {
-  //     if (!block?.locationId) {
-  //       message.error("Location ID is missing!");
-  //       return;
-  //     }
-
-  //     const locationId = block.locationId;
-  //     const groupedStories = [
-  //       {
-  //         locationId: locationId,
-  //         story: selectedStories.map((story: any) => ({
-  //           storyId: story.ID,
-  //           image: story.image,
-  //           title: story.titleLng,
-  //           redirect_url: `${VITE_BASE_API_URL}/${story.categorySlug}/${story.storySlug}/${story.ID}`,
-  //           priority: story.priority || 1,
-  //         })),
-  //       },
-  //     ];
-  //     const finalData = { locations: groupedStories };
-
-  //     const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
-  //     const response = await featuredFetch<ApiResult<{ message: string }>>({
-  //       input: isEditMode ? `/block/block-story-update?pageId=${pageId}` : `/block/block-story?pageId=${pageId}`,
-  //       init: {
-  //         method: isEditMode ? "PUT" : "POST",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //         },
-  //         body: JSON.stringify(finalData),
-  //       },
-  //     });
-
-  //     if (response.status == 1) {
-  //       message.success(response.message);
-  //       setOpenDrawer(false);
-  //       setSelectedStories([])
-
-  //     }
-  //   } catch (error) {
-  //     console.error("Validation Error:", error);
-  //     message.error("Please fill all required fields!");
-  //   }
-  // };
-
-  // const handleSelectStory = (story: any, checked: boolean) => {
-  //   if (checked) {
-  //     if (!selectedStories.some((s: any) => s.ID === story.ID) && selectedStories.length < 10) {
-  //       setSelectedStories((prev) => [
-  //         ...prev,
-  //         { ...story, priority: prev.length + 1 }, 
-  //       ]);
-  //     }
-  //   } else {
-  //     setSelectedStories((prev) => {
-  //       const filteredStories = prev.filter((item: any) => item.ID !== story.ID);
-  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 })); 
-  //     });
-  //   }
-  // };
 
   const handleSelectStory = (story: any, checked: boolean) => {
     if (checked) {
@@ -203,37 +96,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId }) => {
       });
     }
   };
-
-
-  // const handleDragEnd = (result: any) => {
-  //   if (!result.destination) return;
-  //   const { source, destination } = result;
-
-  //   if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
-  //     const storyToAdd: any = filteredStories[source.index];
-  //     if (storyToAdd && !selectedStories.some((s: any) => s.ID === storyToAdd.ID) && selectedStories.length < block.contentCount) {
-  //       setSelectedStories((prev) => [
-  //         ...prev,
-  //         { ...storyToAdd, priority: prev.length + 1 },
-  //       ]);
-  //     }
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
-  //     const reorderedList = Array.from(selectedStories);
-  //     const [movedItem] = reorderedList.splice(source.index, 1);
-  //     reorderedList.splice(destination.index, 0, movedItem);
-  //     setSelectedStories(reorderedList.map((s, index) => ({ ...s, priority: index + 1 })));
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
-  //     setSelectedStories((prev) => {
-  //       const filteredStories = prev.filter((s: any) => s.ID !== selectedStories[source.index].ID);
-  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 })); // Update priorities
-  //     });
-  //   }
-  // };
-
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
     const { source, destination } = result;
@@ -268,7 +130,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId }) => {
     }
   };
   
-
   const handleSave = async () => {
     try {
       if (!block?.locationId) {
@@ -318,8 +179,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId }) => {
     }
   };
 
-
-
   const fetchPageStoryDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -348,10 +207,11 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId }) => {
     }
   };
 
-
   useEffect(() => {
-    fetchPageStoryDetails();
-  }, [block.blockId])
+    if (openDrawer === true) {
+      fetchPageStoryDetails();
+    }
+  }, [setOpenDrawer, block.blockId]);
 
   return (
     <>

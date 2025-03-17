@@ -21,11 +21,11 @@ interface PageStoryProps {
   openDrawer: any;
 
   pageId: any
+  fetchManageStory:any
+  setOpenPageBlocks:any
 }
 
-
-
-const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawer }) => {
+const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawer,setOpenPageBlocks, fetchManageStory, }) => {
 
   const [selectedStories, setSelectedStories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -36,6 +36,39 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [totalImages, setTotalImages] = useState(0);
   const block = blockData.layout[0];
   const filteredStories = storyData
+  const fetchPageStoryDetails = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+        input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        setSelectedStories(response.payload.data);
+        setEditInfo(response.payload.data);
+
+      } else {
+        console.error("Blocks is not an array");
+      }
+
+
+    } catch (error) {
+      console.error("Error fetching active blocks:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (openDrawer) {
+      fetchPageStoryDetails();
+    }
+  }, [openDrawer]);
 
   const fetchActiveStory = async (searchKey = "") => {
     try {
@@ -146,13 +179,11 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
             image: story.image,
             title: story.titleLng,
             redirect_url: `${VITE_BASE_API_URL}/${story.categorySlug}/${story.storySlug}/${story.ID}.html`,
-            priority: story.priority, // Send updated priority
+            priority: story.priority, 
           })),
         },
       ];
       const finalData = { locations: groupedStories };
-
-      console.log("finalData", finalData)
 
       const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
       const response = await featuredFetch<ApiResult<{ message: string }>>({
@@ -171,7 +202,10 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       if (response.status == 1) {
         message.success(response.message);
         setOpenDrawer(false);
+        setOpenPageBlocks(false)
         setSelectedStories([]);
+        fetchManageStory();
+        // window.location.reload();
       }
     } catch (error) {
       console.error("Validation Error:", error);
@@ -179,39 +213,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     }
   };
 
-  const fetchPageStoryDetails = async () => {
-    try {
-      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
-        input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-      if (response && response.status === 1) {
-        setSelectedStories(response.payload.data);
-        setEditInfo(response.payload.data);
-
-      } else {
-        console.error("Blocks is not an array");
-      }
-
-
-    } catch (error) {
-      console.error("Error fetching active blocks:", error);
-    }
-  };
-
-  useEffect(() => {
-    if (openDrawer === true) {
-      fetchPageStoryDetails();
-    }
-  }, [setOpenDrawer, block.blockId]);
 
   return (
     <>

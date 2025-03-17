@@ -562,8 +562,9 @@ interface BlockRow {
 interface PageBlockProps {
   record: any | null;
   setOpenPageBlocks: any
+  fetchPages:any
 }
-const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
+const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }) => {
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
@@ -591,6 +592,39 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
   ]);
 
 
+  
+  const fetchPageBlocksDetails = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
+        input: `/block/page-block-details?pageId=${record.key}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload?.blocks) {
+        setEditInfo(response);
+
+      } else {
+        console.error("Blocks is not an array");
+      }
+
+
+    } catch (error) {
+      console.error("Error fetching active blocks:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchPageBlocksDetails();
+  }, [record, form]);
+
+
   useEffect(() => {
     if (record) {
 
@@ -614,7 +648,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
       form.setFieldsValue({
         pageNameHindi: record.pageNameHindi || "",
         pageNameEnglish: record.pageNameEnglish || "",
-        blocks: formattedBlocks, // Set blocks correctly
+        blocks: formattedBlocks, 
       });
 
       setPageId(record.key);
@@ -675,39 +709,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
     }
   }, [editInfo, form]);
 
-
-
-  const fetchPageBlocksDetails = async () => {
-    try {
-      const response = await featuredFetch<ApiResult<{ data: any[] }>>({
-        input: `/block/page-block-details?pageId=${record.key}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-      if (response && response.status === 1 && response.payload?.blocks) {
-        setEditInfo(response);
-
-      } else {
-        console.error("Blocks is not an array");
-      }
-
-
-    } catch (error) {
-      console.error("Error fetching active blocks:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchPageBlocksDetails();
-  }, []);
-
   const handleSave = async () => {
     try {
       const formValues = form.getFieldsValue(true);
@@ -733,8 +734,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
         blocks: formattedBlocks.filter((block: any) => block.blockId),
       };
 
-
-      console.log("finalData", finalData)
       const isEditMode = editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0;
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: isEditMode ? `/block/page-block-update` : `/block/page-block`,
@@ -754,6 +753,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks }) => {
         form.resetFields();
         message.success(response.message);
         setEditInfo({})
+        fetchPages();
       }
     } catch (error) {
       console.error("Validation Error:", error);

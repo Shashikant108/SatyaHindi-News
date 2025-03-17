@@ -315,6 +315,7 @@ export default function ProjectsByStage() {
                 items: timeRangeItems,
                 onClick: ({ key }) => setChartTimeRange(key),
               }}
+              
             >
               <Button className="flex items-center border border-gray-300 font-medium">
                 <Space>
@@ -351,6 +352,11 @@ export default function ProjectsByStage() {
                   items: timeRangeItems,
                   onClick: ({ key }) => setChannelTimeRange(key),
                 }}
+                className={`transform transition-all duration-700 ease-in-out ${
+                  channelTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 delay-[50ms] "
+                    : "opacity-100 translate-x-72 delay-0 !duration-500"
+                }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
                   <Space>
@@ -361,15 +367,21 @@ export default function ProjectsByStage() {
                   </Space>
                 </Button>
               </Dropdown>
-              {channelTimeRange === "custom" && (
-            <div className="flex justify-end">
+              {/* {channelTimeRange === "custom" && ( */}
+              <div
+              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                channelTimeRange === "custom"
+                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+              }`}
+            >
               <RangePicker
                className="w-[260px]"
                 onChange={handleChannelCustomDateChange}
                 // value={channelCustomDateRange}
               />
             </div>
-          )}
+          {/* )} */}
             </div>
           </div>
 

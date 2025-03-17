@@ -223,7 +223,7 @@ export default function ManageStory() {
 
           </div>   
 <Drawer width="84%" onClose={() => setOpenPageBlocks(false)} open={openPageBlocks}>
-  <PageStory record={selectedRecord} setOpenPageBlocks = {setOpenPageBlocks} />
+  <PageStory record={selectedRecord} setOpenPageBlocks = {setOpenPageBlocks} fetchManageStory= {fetchManageStory}/>
 </Drawer>
 
         </div>

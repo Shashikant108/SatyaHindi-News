@@ -110,7 +110,6 @@ export default function EditPost() {
   const [currentPage, setCurrentPage] = useState(1);
   const recPerPage = 16;
 
-
   const location = useLocation();
   const selectedStory = location.state?.selectedStory;
 
@@ -123,6 +122,8 @@ export default function EditPost() {
         : [...prevSelected, id] // ✅ Add if not selected
     );
   };
+
+
 
 
 
@@ -139,6 +140,7 @@ export default function EditPost() {
     setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
     form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
   };
+
 
 
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
@@ -167,9 +169,6 @@ export default function EditPost() {
       delete updated[id];
       return updated;
     });
-
-
-
   };
 
 
@@ -179,8 +178,6 @@ export default function EditPost() {
       [fieldId]: prev[fieldId] === label ? null : label,
     }));
   };
-
-
 
 
   const addReporter = () => {
@@ -201,8 +198,7 @@ export default function EditPost() {
       const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
       return `https://www.youtube.com/embed/${videoId}`;
     }
-
-    return url; // Return original URL for direct .mp4/.webm links
+    return url;   
   };
 
 
@@ -329,6 +325,7 @@ export default function EditPost() {
         menu: Array.isArray(menuItems) ? [...menuItems] : [],
       }));
 
+
       setSelectedFields(updatedFields);
 
       const formValues: any = {};
@@ -347,8 +344,13 @@ export default function EditPost() {
 
         }
         if (item.key === "relpost") {
-          if (item.relPostTitle) formValues[`relpost-${item.id}`] = item.title;
+          if (item.relPostTitle) formValues[`relpost-${item.id}`] = item.relPostTitle;
+          // if (item.value) setSelectedRowIds(item.value)
 
+          if (item.value) {
+            const selectedIds = item.value.split(",").map((id: string) => id.trim());
+            setSelectedRowIds(selectedIds);
+          }
         }
       });
 
@@ -376,7 +378,6 @@ export default function EditPost() {
         },
       });
 
-      console.log(response, "iuhbn")
 
       if (response && response.status === 1) {
         setExistingArticleDetails(response.payload); // ✅ Store API data in state
@@ -436,7 +437,6 @@ export default function EditPost() {
           key: item.key,
           value: item.val,
           label: item.key,
-          // html: item.html,
           image: item.image || "", // Image handle karna
           caption: item.caption || "", // Caption handle karna
           title: item.source?.title || "", // Source title handle karna
@@ -977,7 +977,7 @@ export default function EditPost() {
         setWriters(writerOptions);
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
     setLoading(false);
   };
@@ -1025,8 +1025,6 @@ export default function EditPost() {
     }
   };
 
-
-
   const fetchArticles = async () => {
     try {
       setLoading(true);
@@ -1036,7 +1034,6 @@ export default function EditPost() {
         page,
         recPerPage: pageSize,
         q: search,
-
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -1077,7 +1074,7 @@ export default function EditPost() {
         message.error(response?.message)
       }
     } catch (error: any) {
-      message.error(error)
+      // message.error(error)
     } finally {
       setLoading(false);
     }
@@ -1118,7 +1115,7 @@ export default function EditPost() {
         setSecondaryCategory(secondaryData)
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
   };
 
@@ -1151,7 +1148,6 @@ export default function EditPost() {
       }
     } catch (error: any) {
       //  message.error(error);
-      console.log(error, "stateIdError")
 
     }
   };
@@ -1182,7 +1178,7 @@ export default function EditPost() {
         setStoryType(StoryTypeData)
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
   };
   const fetchReporterAndTranslator = async () => {
@@ -1217,7 +1213,7 @@ export default function EditPost() {
 
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
   };
 
@@ -1227,7 +1223,7 @@ export default function EditPost() {
 
     fetchArticleDetails()
 
-  }, [ articleId])
+  }, [articleId, isPublished])
 
 
 
@@ -1289,12 +1285,15 @@ export default function EditPost() {
       key: "ID",
       width: "7%",
       render: (_: any, record: Article) => (
+       
         <Checkbox
-          checked={selectedRowIds.includes(record.ID)}
-          onChange={() => handleRowSelection(record.ID)}
+          checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
+          onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
         />
       ),
     },
+
+
 
 
     {
@@ -2118,8 +2117,7 @@ export default function EditPost() {
 
               <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
                 Published on <span className='font-medium '>
-                  {isPublished ? existingArticleDetails.
-                    timestamps.publishedOn
+                  {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
                     : "-/-/-"}
                 </span>
               </div>

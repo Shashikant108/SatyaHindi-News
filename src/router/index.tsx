@@ -34,6 +34,7 @@ import Menu from "../pages/Menu/MenuPage";
 import Member from "../pages/Payouts/Member/member";
 import Subscribers from "../pages/Newsletter/Subscribers/Subscribers";
 import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
+import ManageWebinar from "../pages/Webinar/ManageWebinar/ManageWebinar";
 import ManageStory from "../pages/Webmaster/ManageStory/ManageStory.tsx";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
 import Static from "../pages/StaticContent/Static.tsx";
@@ -239,6 +240,10 @@ const router = createBrowserRouter([
             {
                 path: "webinar/subscribers",
                 element: <Subscriber />
+            },
+            {
+                path: "webinar/manage-webinar",
+                element: <ManageWebinar />
             },
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**
             {

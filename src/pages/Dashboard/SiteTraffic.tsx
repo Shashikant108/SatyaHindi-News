@@ -2,32 +2,13 @@ import { useState, useEffect } from "react";
 import { Line } from "react-chartjs-2";
 import { LiaSitemapSolid } from "react-icons/lia";
 
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Filler,
+import { Chart as ChartJS,CategoryScale,LinearScale,PointElement,LineElement,Title,Tooltip,Filler,
 } from "chart.js";
-import {
-  Button,
-  Card,
-  Dropdown,
-  Space,
-  Table,
-  Typography,
-  DatePicker,
+import { Button, Card, Dropdown, Space, Table, Typography, DatePicker,
 } from "antd";
-import {
-  ArrowDownOutlined,
-  ArrowUpOutlined,
-  DownOutlined,
+import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
-// import React from "react";
 // import React from "react";
 
 // Register Chart.js components
@@ -72,15 +53,9 @@ export default function ProjectsByStage() {
 
   // Separate date ranges for each section
   const [chartData, setChartData] = useState<DataPoint[]>([]);
-  const [chartCustomDateRange, setChartCustomDateRange] = useState<
-    [moment.Moment | null, moment.Moment | null] | null
-  >(null);
-  const [channelCustomDateRange, setChannelCustomDateRange] = useState<
-    [moment.Moment | null, moment.Moment | null] | null
-  >(null);
-  const [manualCustomDateRange, setManualCustomDateRange] = useState<
-    [moment.Moment | null, moment.Moment | null] | null
-  >(null);
+  const [chartCustomDateRange, setChartCustomDateRange] = useState< [moment.Moment | null, moment.Moment | null] | null >(null);
+  const [channelCustomDateRange, setChannelCustomDateRange] = useState<[moment.Moment | null, moment.Moment | null] | null>(null);
+  const [manualCustomDateRange, setManualCustomDateRange] = useState<[moment.Moment | null, moment.Moment | null] | null>(null);
 
   console.log(
     chartCustomDateRange,
@@ -116,9 +91,7 @@ export default function ProjectsByStage() {
     for (let i = days - 1; i >= 0; i--) {
       const date = new Date();
       date.setDate(today.getDate() - i);
-      const formattedDate = `${date.getDate()}-${date.toLocaleString("en-us", {
-        month: "short",
-      })}`;
+      const formattedDate = `${date.getDate()}-${date.toLocaleString("en-us", {month: "short",})}`;
 
       tempData.push({
         date: formattedDate,
@@ -170,7 +143,7 @@ export default function ProjectsByStage() {
     labels: chartData.map((d) => d.date),
     datasets: [
       {
-        label: "Project Stages",
+        label: "website traffic",
         data: chartData.map((d) => d.value),
         borderColor: "#ff0000",
         backgroundColor: "rgba(255, 0, 0, 0.3)",
@@ -400,8 +373,6 @@ export default function ProjectsByStage() {
             </div>
           </div>
 
-
-
           <Table
             columns={columns}
             dataSource={sourceData}
@@ -445,9 +416,6 @@ export default function ProjectsByStage() {
           )}
             </div>
           </div>
-
-
-
           <Table
             columns={columns}
             dataSource={mannualData}

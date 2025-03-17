@@ -114,23 +114,15 @@ export default function AddNewPost() {
     const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
 
 
-    // const handleRowSelection = (id: string) => {
-    //     setSelectedRowIds((prevSelected) =>
-    //         prevSelected.includes(id)
-    //             ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
-    //             : [...prevSelected, id] // ✅ Add if not selected
-    //     );
-    // };
-
-    const handleRowSelection = (fieldId: string, rowId: number) => {
-        setSelectedFields((prevFields) =>
-            prevFields.map((f) =>
-                f.id === fieldId
-                    ? { ...f, selectedRowIds: f.selectedRowIds?.includes(rowId) ? f.selectedRowIds.filter((id: any) => id !== rowId) : [...(f.selectedRowIds || []), rowId] }
-                    : f
-            )
+    const handleRowSelection = (id: string) => {
+        setSelectedRowIds((prevSelected) =>
+            prevSelected.includes(id)
+                ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
+                : [...prevSelected, id] // ✅ Add if not selected
         );
     };
+
+    
 
 
     const [query, setQuery] = useState("");
@@ -750,7 +742,7 @@ export default function AddNewPost() {
             });
             if (response?.status === 1) {
                 message.success(response.message);
-                // form.resetFields();
+                form.resetFields();
                 setImageUrl("")
 
             } else {
@@ -812,7 +804,7 @@ export default function AddNewPost() {
                 message.error(response?.message)
             }
         } catch (error: any) {
-            message.error(error)
+            // message.error(error)
         } finally {
             setLoading(false);
         }
@@ -853,7 +845,7 @@ export default function AddNewPost() {
                 setSecondaryCategory(secondaryData)
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
     };
 
@@ -886,7 +878,6 @@ export default function AddNewPost() {
             }
         } catch (error: any) {
             //  message.error(error);
-            console.log(error, "stateIdError")
 
         }
     };
@@ -916,7 +907,7 @@ export default function AddNewPost() {
                 setStoryType(StoryTypeData)
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
     };
 
@@ -959,7 +950,7 @@ export default function AddNewPost() {
                 setWriters(writerOptions);
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
         setLoading(false);
     };
@@ -999,7 +990,7 @@ export default function AddNewPost() {
 
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
     };
 
@@ -1022,7 +1013,7 @@ export default function AddNewPost() {
 
 
 
-    const columns = (field: any): ColumnsType<Article> => [
+    const columns : ColumnsType<Article> = [
         {
             title: "#",
             dataIndex: "ID",
@@ -1030,10 +1021,9 @@ export default function AddNewPost() {
             width: "7%",
             render: (_: any, record: Article) => (
                 <Checkbox
-                    // checked={selectedRowIds.includes(record.ID)}
-                    // onChange={() => handleRowSelection(record.ID)}
-                    checked={field.selectedRowIds?.includes(record.ID)} // Ensure unique state for each field
-                    onChange={() => handleRowSelection(field.id, record.ID as any)}
+                    checked={selectedRowIds.includes(record.ID)}
+                    onChange={() => handleRowSelection(record.ID)}
+                  
                 />
             ),
         },
@@ -1718,8 +1708,7 @@ export default function AddNewPost() {
 
                                                         <Table
                                                             className="border rounded-md"
-                                                            // columns={columns}
-                                                            columns={columns(field)} // Pass 'field' as a parameter
+                                                            columns={columns}
 
                                                             dataSource={data}
                                                             loading={{

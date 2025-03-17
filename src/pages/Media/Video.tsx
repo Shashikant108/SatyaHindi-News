@@ -328,7 +328,9 @@ export default function Video() {
       render: (_: any, __: MediaVideos, index: number) => {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
-    }, {
+    },
+
+    {
       title: "Title",
       dataIndex: "title",
       key: "title",
@@ -338,7 +340,7 @@ export default function Video() {
 
         const details = [
           record.mimeType
-            ? `<span class=" font-bold">Mimetype:</span> ${record.mimeType}`
+            ? `<span class=" font-bold">filetype:</span> ${record.mimeType}`
             : null,
           record.altText
             ? `<span class="font-bold">Alt Text:</span> ${record.altText}`
@@ -357,7 +359,7 @@ export default function Video() {
                 onError={() => setVideoError(true)}
               />
             ) : (
-              <RxVideo className="text-4xl text-gray-700" />
+              <RxVideo className="text-3xl text-gray-700" />
             )}
 
 

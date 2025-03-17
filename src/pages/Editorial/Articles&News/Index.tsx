@@ -57,6 +57,7 @@ export default function ArticlesAndNews() {
   // const [picture, setPicture] = useState<number>(0);
 
 
+  // const navigate = useNavigate()
 
   const [query, setQuery] = useState("");
   const handleSearch = () => {
@@ -100,7 +101,7 @@ export default function ArticlesAndNews() {
         startDate,
         endDate
       });
- 
+
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/list?${query}`,
         init: {
@@ -129,7 +130,7 @@ export default function ArticlesAndNews() {
           publishedDate: Article.timestamps.publishedOn,
           draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn,
-          picture:Article.postImg
+          picture: Article.postImg
 
 
         }));
@@ -292,7 +293,37 @@ export default function ArticlesAndNews() {
 
 
 
+  // const [canAccess, setCanAccess] = useState(false)
+  // const handleCheckAccess = async (articleId: any) => {
+  //   try {
+  //     const token = localStorage.getItem("CMS_TOKEN");
 
+  //     const res = await featuredFetch<ApiResult<any>>({
+  //       input: `article/${articleId}/check/story-access`, // API URL
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //           source: "web-admin",
+  //         },
+  //       },
+  //     });
+
+
+  //     if (res && res.status === 1) {
+  //       if (res.payload.canAccess) {
+  //         setCanAccess(res.payload.canAccess)
+  //         // navigate(`/editorial/articles-news/edit-post/?Id=${articleId}`)
+
+  //       } else {
+  //         message.error(res.payload.errorMessage);
+  //       }
+  //     }
+  //   } catch (error: any) {
+  //     message.error(error);
+  //   }
+  // }
 
 
 

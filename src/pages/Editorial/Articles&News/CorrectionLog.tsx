@@ -6,7 +6,7 @@ import { Link, useLocation, } from 'react-router-dom';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { useQueryState } from 'nuqs';
-import { createQueryString } from '../../../utils/helpers';
+import { createQueryString, usePermissions } from '../../../utils/helpers';
 import { DeleteOutlined, LoadingOutlined } from '@ant-design/icons';
 import { ColumnsType } from 'antd/es/table';
 
@@ -33,6 +33,7 @@ export default function CorrectionLog() {
     const [data, setData] = useState<correctionLog[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [totalRecords, setTotalRecords] = useState<number>(0);
+    const { checkPermission } = usePermissions();
 
     useEffect(() => {
         if (selectedStory) {
@@ -102,7 +103,7 @@ export default function CorrectionLog() {
         setDates(dateString); // Update input value
     };
 
-   
+
 
 
     const handleDelete = async (correction: any) => {
@@ -125,7 +126,7 @@ export default function CorrectionLog() {
             if (response && response.status === 1) {
                 setData((prevData) => prevData.filter((item) => item.ID !== correction.ID));
             }
-            message.success(response.message|| "Log Deleted successfull");
+            message.success(response.message || "Log Deleted successfull");
             fetchCorrectioLogs();
         } catch (error: any) {
             message.error(error);
@@ -235,6 +236,7 @@ export default function CorrectionLog() {
         },
     ];
 
+    const canEdit = checkPermission(1000029, "aEdit");
 
 
     return (
@@ -243,13 +245,16 @@ export default function CorrectionLog() {
                 <div className=' font-semibold text-gray-600 flex gap-10'>
 
                     <div className="mb-10 font-semibold text-red-600 underline">Correction Log</div>
-                    <div className="">
-                        <Link to={`/editorial/articles-news/edit-post/?Id=${selectedStory?.ID}`}
-                            state={{ selectedStory }}
-                        >
-                            Edit Post
-                        </Link>
-                    </div>
+
+                    {canEdit && (
+                        <div className="">
+                            <Link to={`/editorial/articles-news/edit-post/?Id=${selectedStory?.ID}`}
+                                state={{ selectedStory }}
+                            >
+                                Edit Post
+                            </Link>
+                        </div>
+                    )}
                 </div>
 
                 <Form

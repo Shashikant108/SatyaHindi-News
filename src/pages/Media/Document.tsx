@@ -329,7 +329,7 @@ export default function Document() {
 
                 const details = [
                     record.mimeType
-                        ? `<span class=" font-bold">Mimetype:</span> ${record.mimeType}`
+                        ? `<span class=" font-bold">filetype:</span> ${record.mimeType}`
                         : null,
                     record.altText
                         ? `<span class="font-bold">Alt Text:</span> ${record.altText}`

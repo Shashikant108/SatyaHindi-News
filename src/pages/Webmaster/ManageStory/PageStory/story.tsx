@@ -19,13 +19,13 @@ interface PageStoryProps {
   blockData: any | null;
   setOpenDrawer: any;
   openDrawer: any;
-  
+
   pageId: any
 }
 
 
 
-const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer }) => {
+const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawer }) => {
 
   const [selectedStories, setSelectedStories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -99,13 +99,13 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
     const { source, destination } = result;
-  
+
     if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
       if (selectedStories.length >= block.contentCount) {
         message.error(`You can select only ${block.contentCount} stories.`);
         return;
       }
-  
+
       const storyToAdd: any = filteredStories[source.index];
       if (storyToAdd && !selectedStories.some((s: any) => s.ID === storyToAdd.ID)) {
         setSelectedStories((prev) => [
@@ -114,14 +114,14 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
         ]);
       }
     }
-  
+
     if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
       const reorderedList = Array.from(selectedStories);
       const [movedItem] = reorderedList.splice(source.index, 1);
       reorderedList.splice(destination.index, 0, movedItem);
       setSelectedStories(reorderedList.map((s, index) => ({ ...s, priority: index + 1 })));
     }
-  
+
     if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
       setSelectedStories((prev) => {
         const filteredStories = prev.filter((s: any) => s.ID !== selectedStories[source.index].ID);
@@ -129,7 +129,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
       });
     }
   };
-  
+
   const handleSave = async () => {
     try {
       if (!block?.locationId) {
@@ -224,7 +224,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
         onChange={(e) => setSearchTerm(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
-            fetchActiveStory(searchTerm); 
+            fetchActiveStory(searchTerm);
           }
         }}
       />
@@ -239,7 +239,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
                 ref={provided.innerRef}
                 {...provided.droppableProps}
               >
-                <h3 className="text-lg font-semibold mb-2">Story List</h3>
+                <h3 className="text-lg font-semibold ">Story List</h3>
                 <table className="w-full border-collapse">
 
                   <thead>
@@ -265,7 +265,27 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
                                 onChange={(e) => handleSelectStory(story, e.target.checked)}
                               />
                             </td>
-                            <td className="p-2 pt-3 pb-3  ">{story.titleLng}</td>
+
+                            <td className="p-3 text-left align-middle border-b border-gray-300">
+                              <div className="flex flex-col space-y-1">
+                                <div className="text-sm font-semibold text-gray-800">
+                                  {story.titleLng}
+                                </div>
+                                <div className="text-sm font-semibold text-gray-600">
+                                   {story.title}
+                                </div>
+
+                                <div className="text-sm text-gray-600">
+                                  <span className="font-medium">{story.categoryLng}</span> | {story.category} | <span className="font-medium">{story.writerNames}</span>
+                                </div>
+
+
+                                <div className="text-xs text-gray-400">
+                                  Created On: {story.createdOn} |  Published On: {story.publishedOn}
+                                </div>
+                              </div>
+                            </td>
+
                           </tr>
                         )}
                       </Draggable>
@@ -309,6 +329,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
 
                   <thead>
                     <tr className="bg-gray-300">
+                      <th className="text-left text-[14px] font-semibold p-2 rounded-tl-md">S.No</th>
                       <th className="text-left text-[14px] font-semibold p-2 rounded-tl-md">Title</th>
                       <th className="text-left text-[14px] font-semibold p-2 rounded-tr-md">Action</th>
                     </tr>
@@ -327,10 +348,26 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId,openDrawer
                               className={`cursor-grab p-2 border ${snapshot.isDragging ? "bg-blue-100 scale-105 shadow-md" : "bg-white"
                                 }`}
                             >
+                              <td className="p-3 text-left align-middle border-b border-gray-300 font-semibold text-gray-700">
+                                {index + 1}
+                              </td>
+                              <td className="p-3 text-left align-middle border-b border-gray-300">
+                                <div className="flex flex-col space-y-1">
+                                  <div className="text-sm font-semibold text-gray-800">
+                                    {story.titleLng} | <span className="text-gray-600">{story.title}</span>
+                                  </div>
 
+                                  
 
+                                  <div className="text-sm text-gray-600">
+                                    <span className="font-medium">{story.categoryLng}</span> | {story.category} | <span className="font-medium">{story.writerNames}</span>
+                                  </div>
 
-                              <td className="p-2 pt-3 pb-3">{story.titleLng}</td>
+                                  <div className="text-xs text-gray-400">
+                                    Created On: {story.createdOn} |  Published On: {story.publishedOn}
+                                  </div>
+                                </div>
+                              </td>
                               <td className="p-2">
                                 <AiOutlineDelete
                                   className="cursor-pointer"

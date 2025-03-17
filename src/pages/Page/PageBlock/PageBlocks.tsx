@@ -1155,7 +1155,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }
                               { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
                               { label: "Link Text", name: "linkText", type: "input" },
                               { label: "Redirect URL", name: "redirect_url", type: "input" },
-                              { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "self", label: "Self" }, { value: "new", label: "New" }] },
+                              { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "_self", label: "Self" }, { value: "_blank", label: "New" }] },
                               { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }] },
                               { label: "Mobile Width", name: "mobileWidth", type: "input", disabled: true, placeholder: "Full" },
                               { label: "App Width", name: "appWidth", type: "input", disabled: true, placeholder: "Full" },

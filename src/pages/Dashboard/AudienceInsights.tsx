@@ -45,31 +45,6 @@ export default function AudienceInsights() {
     { key: "custom", label: "Custom" },
   ];
 
-  // **State Management**
-
-  // // Separate state for each section
-  // const [chartTimeRange, setChartTimeRange] = useState<string>("30");
-  // const [channelTimeRange, setChannelTimeRange] = useState<string>("30");
-  // const [manualTimeRange, setManualTimeRange] = useState<string>("30");
-
-  // // Separate date ranges for each section
-  // const [chartData, setChartData] = useState<DataPoint[]>([]);
-  // const [chartCustomDateRange, setChartCustomDateRange] = useState<
-  //   [moment.Moment | null, moment.Moment | null] | null
-  // >(null);
-  // const [channelCustomDateRange, setChannelCustomDateRange] = useState<
-  //   [moment.Moment | null, moment.Moment | null] | null
-  // >(null);
-  // const [manualCustomDateRange, setManualCustomDateRange] = useState<
-  //   [moment.Moment | null, moment.Moment | null] | null
-  // >(null);
-
-  // console.log(
-  //   chartCustomDateRange,
-  //   channelCustomDateRange,
-  //   manualCustomDateRange
-  // );
-
       const [chartTimeRange] = useState<string>("30");
       const [browerTimeRange, setBrowerTimeRange] = useState<string>("30");
         const [langTimeRange, setLangTimeRange] = useState<string>("30");
@@ -94,19 +69,6 @@ export default function AudienceInsights() {
     }
   }, [chartTimeRange]);
 
-  // // **Generate Data on Load & Time Range Change for Channel Source**
-  // useEffect(() => {
-  //   if (channelTimeRange !== "custom") {
-  //     // You could add specific data generation for channel source if needed
-  //   }
-  // }, [channelTimeRange]);
-
-  // // **Generate Data on Load & Time Range Change for Manual Source**
-  // useEffect(() => {
-  //   if (manualTimeRange !== "custom") {
-  //     // You could add specific data generation for manual source if needed
-  //   }
-  // }, [manualTimeRange]);
 
   // **Generate Dynamic Chart Data**
   const generateChartData = (days: number) => {
@@ -129,22 +91,6 @@ export default function AudienceInsights() {
     setChartData(tempData);
   };
 
-  // **Handle Custom Date Selection for Chart**
-  // const handleChartCustomDateChange: any = (
-  //   dates: [moment.Moment | null, moment.Moment | null] | null
-  // ) => {
-  //   setChartCustomDateRange(dates);
-  //   if (dates && dates[0] && dates[1]) {
-  //     const startDate = dates[0].toDate();
-  //     const endDate = dates[1].toDate();
-  //     const diffDays =
-  //       Math.ceil(
-  //         (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
-  //       ) + 1;
-  //     generateChartData(diffDays);
-  //   }
-  // };
-
   // **Handle Custom Date Selection for Channel Source**
   const handleChannelCustomDateChange: any = (
     dates: [moment.Moment | null, moment.Moment | null] | null
@@ -164,22 +110,6 @@ export default function AudienceInsights() {
     }
   };
 
-  // **Chart Data Configuration**
-  // const chartDataConfig = {
-  //   labels: chartData.map((d) => d.date),
-  //   datasets: [
-  //     {
-  //       label: "Project Stages",
-  //       data: chartData.map((d) => d.value),
-  //       borderColor: "#ff0000",
-  //       backgroundColor: "rgba(255, 0, 0, 0.3)",
-  //       fill: true,
-  //       tension: 0,
-  //       borderWidth: 2,
-  //       pointRadius: 3,
-  //     },
-  //   ],
-  // };
 
   const options = {
     responsive: true,

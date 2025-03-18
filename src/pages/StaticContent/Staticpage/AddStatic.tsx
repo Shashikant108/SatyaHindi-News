@@ -59,7 +59,7 @@ const AddStatic: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
   };
 
   return (
-    <div className="bg-white rounded p-4">
+    <div className="bg-white rounded ">
       <Form
         form={form}
         layout="vertical"
@@ -96,7 +96,7 @@ const AddStatic: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
           label="Content"
           rules={[{ required: true, message: "Please enter page content" }]}
         >
-          <ReactQuill theme="snow" placeholder="Enter page description..." className="h-44" />
+          <ReactQuill theme="snow" placeholder="Enter page description..." className="h-[375px]" />
         </Form.Item>
 
         <div className="flex justify-end">

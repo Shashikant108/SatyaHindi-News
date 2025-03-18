@@ -155,7 +155,7 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
   };
 
   return (
-    <div className="bg-white rounded p-4">
+    <div className="bg-white rounded">
       <Form
         form={form}
         name="addContentForm"
@@ -204,23 +204,8 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
         </Row>
 
         <Row gutter={16}>
-          <Col span={12}>
-            <Form.Item
-              label="Content"
-              name="pagecontent"
-              className="font-semibold text-gray-700"
-            >
-              <ReactQuill
-                theme="snow"
-                className="font-normal h-40"
-                style={{marginBottom: "45px" }}
-                placeholder="Enter Details..."
-              />
-            </Form.Item>
-          </Col>
-
-          <Col span={12}>
-            <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mt-12">
+        <Col span={12}>
+            <div style={{ display: "flex", alignItems: "center", gap: "16px" }} >
               <div
                 style={{
                   height: "101px",
@@ -287,8 +272,26 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
           </Col>
         </Row>
 
+        <Row gutter={16}>
+          <Col span={24}>
+            <Form.Item
+              label="Content"
+              name="pagecontent"
+              className="font-semibold text-gray-700 mt-3"
+            >
+              <ReactQuill
+                theme="snow"
+                className="font-normal h-52"
+                style={{marginBottom: "20px" }}
+                placeholder="Enter Details..."
+              />
+            </Form.Item>
+          </Col>
+
+        </Row>
+
         <div className="flex justify-end">
-          <button type="submit" className="btn mt-10">Save</button>
+          <button type="submit" className="btn mt-2">Update</button>
         </div>
       </Form>
     </div>

@@ -40,8 +40,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   console.log(submitting);
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
-  console.log("paglist",paglist)
-
+  console.log("paglist", paglist);
 
   useEffect(() => {
     fetchDetails();
@@ -72,7 +71,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           name: cat.name,
           nameLng: cat.nameLng,
         }));
-         setCatList(Listpage);
+        setCatList(Listpage);
       } else {
         console.error("Failed to fetch menu details or invalid status");
       }
@@ -257,20 +256,18 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
       } else {
         message.error("Failed to update menu.");
       }
-    }
-    catch (error:any) {
-         error
-         .map((e: string) => e.trim())
-         .forEach((err: string) => message.error(err));
-               } 
-    // catch (error: any) {
-    //       error
-    //         ?.split(",")
-    //         .map((e: string) => e.trim())
-    //         .forEach((err: string) => message.error(err));
-    //       console.log(error);
-    //     }
-    finally {
+    } catch (error: any) {
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+    } finally {
+      // catch (error: any) {
+      //       error
+      //         ?.split(",")
+      //         .map((e: string) => e.trim())
+      //         .forEach((err: string) => message.error(err));
+      //       console.log(error);
+      //     }
       setSubmitting(false);
     }
   };
@@ -292,193 +289,208 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           You can add items to a menu by choosing a category or page.
         </p>
         <div className="grid grid-cols-2 gap-4">
-        <DragDropContext onDragEnd={handleDragEnd}>
-          <Droppable droppableId="droppable">
-            {(provided) => (
-              <div {...provided.droppableProps} ref={provided.innerRef}>
-                {items.map((item, index) => (
-                  <Draggable key={item.id} draggableId={item.id} index={index}>
-                    {(provided) => (
-                      <Space
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        className="flex mb-4 items-center"
-                      >
-                        {/* Drag Handle */}
-                        <span
-                          {...provided.dragHandleProps}
-                          className="cursor-grab text-gray-500"
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <Droppable droppableId="droppable">
+              {(provided) => (
+                <div {...provided.droppableProps} ref={provided.innerRef}>
+                  {items.map((item, index) => (
+                    <Draggable
+                      key={item.id}
+                      draggableId={item.id}
+                      index={index}
+                    >
+                      {(provided) => (
+                        <Space
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          className="flex mb-4 items-center"
                         >
-                          <MdOutlineDragIndicator size={20} />
-                        </span>
+                          {/* Drag Handle */}
+                          <span
+                            {...provided.dragHandleProps}
+                            className="cursor-grab text-gray-500"
+                          >
+                            <MdOutlineDragIndicator size={20} />
+                          </span>
 
-                        {/* Select Type */}
-                        <Select
-                          value={item.type}
-                          placeholder="Link to"
-                          className="w-[170px]"
-                          onChange={(value) => {
-                            const newItems = [...items];
-                            newItems[index] = {
-                              ...newItems[index],
-                              type: value,
-                              value: "",
-                              selectedValue: "",
-                            };
-                            setItems(newItems);
-                          }}
-                        >
-                          <Option value="Category">Category</Option>
-                          <Option value="Page">Page</Option>
-                          <Option value="Link">Link</Option>
-                        </Select>
+                          {/* Select Type */}
+                          <Select
+                            value={item.type}
+                            placeholder="Link to"
+                            className="w-[170px]"
+                            onChange={(value) => {
+                              const newItems = [...items];
+                              newItems[index] = {
+                                ...newItems[index],
+                                type: value,
+                                value: "",
+                                selectedValue: "",
+                              };
+                              setItems(newItems);
+                            }}
+                          >
+                            <Option value="Category">Category</Option>
+                            <Option value="Page">Page</Option>
+                            <Option value="Link">Link</Option>
+                          </Select>
 
-                        {/* Dynamic Inputs Based on Type */}
-                        {item.type === "Category" && (
-                          <>
-                            <Select
-                              placeholder="Choose Category"
-                              className="w-[170px]"
-                              value={item.value || undefined}
-                              onChange={(value) => {
-                                const category = catlist.find(
-                                  (cat: any) => cat.name === value
-                                ); 
-                                const newItems = [...items];
+                          {/* Dynamic Inputs Based on Type */}
+                          {item.type === "Category" && (
+                            <>
+                              <Select
+                                placeholder="Choose Category"
+                                className="w-[170px]"
+                                value={item.value || undefined}
+                                onChange={(value) => {
+                                  const category = catlist.find(
+                                    (cat: any) => cat.name === value
+                                  );
+                                  const newItems = [...items];
 
-                                if (category) {
-                                  newItems[index].value = category.name;
-                                  newItems[index].selectedValue =
-                                    category.nameLng;
-                                } else {
-                                  newItems[index].selectedValue = "";
-                                }
+                                  if (category) {
+                                    newItems[index].value = category.name;
+                                    newItems[index].selectedValue =
+                                      category.nameLng;
+                                  } else {
+                                    newItems[index].selectedValue = "";
+                                  }
 
-                                setItems(newItems);
-                              }}
-                            >
-                              {catlist.map((category) => (
-                                <Option key={category.ID} value={category.name}>
-                                  {category.name}
+                                  setItems(newItems);
+                                }}
+                              >
+                                {catlist.map((category) => (
+                                  <Option key={category.ID} value={category.name}>
+                                    <div className="flex flex-col leading-tight min-h-[32px]">
+                                       <span>{category.nameLng}</span>
+                                      <span className="text-gray-400 text-[12px]">{category.name}</span>
+                                    </div>
                                 </Option>
-                              ))}
-                            </Select>
+                                ))}
+                              </Select>
 
-                            <Input
-                              className="w-[170px]"
-                              value={item.selectedValue}
-                              onChange={(e) => {
-                                const newItems = [...items];
-                                newItems[index].selectedValue = e.target.value;
-                                setItems(newItems);
-                              }}
-                              placeholder="Enter manually"
-                            />
-                          </>
-                        )}
-
-                        {item.type === "Page" && (
-                          <>
-                            <Select
-                              placeholder="Choose Page"
-                              className="w-[170px]"
-                              value={item.value || undefined}
-                              onChange={(value) => {
-                                const category = paglist.find(
-                                  (cat: any) => cat.name === value
-                                ); 
-                                const newItems = [...items];
-
-                                if (category) {
-                                  newItems[index].value = category.name;
+                              <Input
+                                className="w-[170px]"
+                                value={item.selectedValue}
+                                onChange={(e) => {
+                                  const newItems = [...items];
                                   newItems[index].selectedValue =
-                                    category.nameLng;
-                                } else {
-                                  newItems[index].selectedValue = "";
-                                }
+                                    e.target.value;
+                                  setItems(newItems);
+                                }}
+                                placeholder="Enter manually"
+                              />
+                            </>
+                          )}
 
-                                setItems(newItems);
-                              }}
+                          {item.type === "Page" && (
+                            <>
+                              <Select
+                                placeholder="Choose Page"
+                                className="w-[170px]"
+                                value={item.value || undefined}
+                                onChange={(value) => {
+                                  const category = paglist.find(
+                                    (cat: any) => cat.name === value
+                                  );
+                                  const newItems = [...items];
+
+                                  if (category) {
+                                    newItems[index].value = category.name;
+                                    newItems[index].selectedValue =
+                                      category.nameLng;
+                                  } else {
+                                    newItems[index].selectedValue = "";
+                                  }
+
+                                  setItems(newItems);
+                                }}
+                              >
+                                {paglist.map((page) => (
+                                  <Option key={page.ID} value={page.name}>
+                                  <div className="flex flex-col leading-tight min-h-[32px]">
+                                     <span>{page.nameLng}</span>
+                                    <span className="text-gray-400 text-[12px]">{page.name}</span>
+                                  </div>
+                              </Option>
+                                ))}
+                              </Select>
+                              <Input
+                                className="w-[170px]"
+                                value={item.selectedValue}
+                                onChange={(e) => {
+                                  const newItems = [...items];
+                                  newItems[index].selectedValue =
+                                    e.target.value;
+                                  setItems(newItems);
+                                }}
+                                placeholder="Enter manually"
+                              />
+                            </>
+                          )}
+                          {item.type === "Link" && (
+                            <>
+                              <Input
+                                placeholder="Title"
+                                className="w-[170px]"
+                                value={item.value}
+                                onChange={(e) => {
+                                  const newItems = [...items];
+                                  newItems[index].value = e.target.value;
+                                  setItems(newItems);
+                                }}
+                              />
+                              <Input
+                                placeholder="URL"
+                                className="w-[170px]"
+                                value={item.selectedValue}
+                                onChange={(e) => {
+                                  const newItems = [...items];
+                                  newItems[index].selectedValue =
+                                    e.target.value;
+                                  setItems(newItems);
+                                }}
+                              />
+                            </>
+                          )}
+
+                          {/* Target Selection */}
+                          <Select
+                            value={item.target}
+                            className="w-[170px]"
+                            onChange={(value) => {
+                              const newItems = [...items];
+                              newItems[index].target = value;
+                              setItems(newItems);
+                            }}
+                          >
+                            <Option value="Same Window">Same Window</Option>
+                            <Option value="New Window">New Window</Option>
+                          </Select>
+
+                          {/* Add & Delete Buttons */}
+                          <div className="flex gap-3 ml-7">
+                            <button
+                              className="btn"
+                              // icon={<PlusOutlined />}
+                              onClick={() => handleAdd(index)}
                             >
-                              {paglist.map((category) => (
-                                <Option key={category.ID} value={category.name}>
-                                  {category.name}
-                                </Option>
-                              ))}
-                            </Select>
-                            <Input
-                              className="w-[170px]"
-                              value={item.selectedValue}
-                              onChange={(e) => {
-                                const newItems = [...items];
-                                newItems[index].selectedValue = e.target.value;
-                                setItems(newItems);
-                              }}
-                              placeholder="Enter manually"
+                              <PlusOutlined />
+                            </button>
+                            <Button
+                              danger
+                              icon={<DeleteOutlined />}
+                              onClick={() => handleMenuItemDelete(item.id)}
                             />
-                          </>
-                        )}
-                        {item.type === "Link" && (
-                          <>
-                            <Input
-                              placeholder="Title"
-                              className="w-[170px]"
-                              value={item.value}
-                              onChange={(e) => {
-                                const newItems = [...items];
-                                newItems[index].value = e.target.value;
-                                setItems(newItems);
-                              }}
-                            />
-                            <Input
-                              placeholder="URL"
-                              className="w-[170px]"
-                              value={item.selectedValue}
-                              onChange={(e) => {
-                                const newItems = [...items];
-                                newItems[index].selectedValue = e.target.value;
-                                setItems(newItems);
-                              }}
-                            />
-                          </>
-                        )}
-
-                        {/* Target Selection */}
-                        <Select
-                          value={item.target}
-                          className="w-[170px]"
-                          onChange={(value) => {
-                            const newItems = [...items];
-                            newItems[index].target = value;
-                            setItems(newItems);
-                          }}
-                        >
-                          <Option value="Same Window">Same Window</Option>
-                          <Option value="New Window">New Window</Option>
-                        </Select>
-
-                        {/* Add & Delete Buttons */}
-                        <div className="flex gap-3 ml-7">
-                          <button
-                            className="btn"
-                            // icon={<PlusOutlined />}
-                            onClick={() => handleAdd(index)}
-                          ><PlusOutlined /></button>
-                          <Button
-                            danger
-                            icon={<DeleteOutlined />}
-                            onClick={() => handleMenuItemDelete(item.id)}
-                          />
-                        </div>
-                      </Space>
-                    )}
-                  </Draggable>
-                ))}
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </DragDropContext>
+                          </div>
+                        </Space>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
         </div>
         {items.length === 0 && (
           <button
@@ -486,7 +498,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
             onClick={() => handleAdd()}
             className="border border-dashed border-gray-300 bg-transparent px-4 py-2 rounded-md flex items-center justify-center w-full hover:bg-gray-100"
           >
-           <PlusOutlined /> Add New 
+            <PlusOutlined /> Add New
           </button>
         )}
 

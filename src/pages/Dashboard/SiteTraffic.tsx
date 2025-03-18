@@ -10,7 +10,6 @@ import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
 // import React from "react";
-// import React from "react";
 
 // Register Chart.js components
 ChartJS.register(

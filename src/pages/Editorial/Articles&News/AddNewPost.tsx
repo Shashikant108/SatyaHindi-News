@@ -19,6 +19,7 @@ import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed'
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
+import { useNavigate } from 'react-router-dom';
 
 
 // }
@@ -82,17 +83,17 @@ export default function AddNewPost() {
     const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
     const [open, setOpen] = useState(false);
 
+    const [page, setPage] = useState<Record<string, number>>({}); 
+    const [pageSize, setPageSize] = useState<Record<string, number>>({});
+    const [tablesearch, setTableSearch] = useState<Record<string, string>>({});
+    const [tableloading, settableLoading] = useState<Record<string, boolean>>({}); 
+    const [data, setData] = useState<Record<string, Article[]>>({}); 
+    const [totalRecords, setTotalRecords] = useState<Record<string, number>>({});
 
-    const [search, setSearch] = useState("");
-    const [page, setPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
-    const [totalRecords, setTotalRecords] = useState<number>(0);
-    const [data, setData] = useState<Article[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
     const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
-    const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
 
     const [writers, setWriters] = useState([]); // API fetched options
     const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
@@ -112,36 +113,87 @@ export default function AddNewPost() {
     const [activeBlockQuote, setActiveBlockQuote] = useState(false);
     const [activeBlockQuoteFieldId, setActiveBlockQuoteFieldId] = useState(null);
     const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
+    const [selectedRowIds, setSelectedRowIds] = useState<{ [key: string]: string[] }>({});
+
+    const navigate = useNavigate()
 
 
-    // const handleRowSelection = (id: string) => {
-    //     setSelectedRowIds((prevSelected) =>
-    //         prevSelected.includes(id)
-    //             ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
-    //             : [...prevSelected, id] // ✅ Add if not selected
-    //     );
-    // };
-
-    
-  const handleRowSelection = (id: string) => {
-    setSelectedRowIds((prevSelected) =>
-      prevSelected.includes(id)
-        ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
-        : [...prevSelected, id] // ✅ Add if not selected
-    );
-  };
-    
+  
 
 
-    const [query, setQuery] = useState("");
-    const handleSearch = () => {
-        setSearch(query);
+
+
+
+    const fetchArticles = async (fieldId: string) => {
+        try {
+            console.log(`Calling API for field ID: ${fieldId}`); // Debugging
+
+            settableLoading((prev: any) => ({ ...prev, [fieldId]: true }));
+            setData((prev: any) => ({ ...prev, [fieldId]: [] }));
+
+            const query = createQueryString({
+                page: page[fieldId] || 1,
+                recPerPage: pageSize[fieldId] || 10,
+                q: tablesearch[fieldId] || "",
+            });
+
+            console.log(`Fetching with query: ${query}`); // Debugging
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/list?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response && response.status === 1 && response.payload) {
+                const fetchedData = response.payload.data.map((Article: any) => ({
+                    ID: Article.ID,
+                    title: Article.title,
+                    titleLng: Article.titleLng,
+                    lastModifiedOn: Article.timestamps.lastModifiedOn,
+                    categoryNameLng: Article.category.nameLng,
+                    categoryName: Article.category.name,
+                    writerName: Article.author.writerNames,
+                    storyType: Article.storyType,
+                    status: Article.status,
+                    publishedDate: Article.timestamps.publishedOn,
+                    draftedDate: Article.timestamps.lastModifiedOn,
+                    scheduleDate: Article.timestamps.publishedOn,
+                }));
+
+
+                setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
+                setTotalRecords((prev: any) => ({ ...prev, [fieldId]: response.payload.paginationInfo?.total || 0 }));
+            } else {
+                message.error(response?.message);
+            }
+        } catch (error: any) {
+            console.error(`Error fetching articles for field ID: ${fieldId}`, error);
+        } finally {
+            settableLoading((prev: any) => ({ ...prev, [fieldId]: false }));
+        }
     };
-    const handleClear = () => {
-        setQuery("");
-        setSearch("");
+
+
+    const handleRowSelection = (fieldId: string, id: string) => {
+        setSelectedRowIds((prev) => ({
+            ...prev,
+            [fieldId]: prev[fieldId]?.includes(id)
+                ? prev[fieldId].filter((selectedId) => selectedId !== id)
+                : [...(prev[fieldId] || []), id],
+        }));
     };
 
+
+
+   
 
     const handleSecondaryCategoryChange = (checkedValues: any) => {
         setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
@@ -163,13 +215,11 @@ export default function AddNewPost() {
     };
 
 
-
     const removeField = (id: string) => {
         setSelectedFields((prevFields) =>
             prevFields
                 .filter((field) => field.id !== id) // ❌ Remove only the selected field
         );
-
         // Submenu bhi remove karna zaroori hai
         setOpenSubmenus((prev) => {
             const updated = { ...prev };
@@ -177,9 +227,7 @@ export default function AddNewPost() {
             return updated;
         });
 
-       
     };
-
 
 
     // ✅ Specific field ke submenu open/close karne ka function
@@ -203,6 +251,7 @@ export default function AddNewPost() {
 
     const handleMenuClick = async ({ key }: { key: string }) => {
         if (key === "exit") {
+            navigate("/editorial/articles-news")
             return;
         }
 
@@ -213,16 +262,23 @@ export default function AddNewPost() {
                 await handleSave();
             }
 
-
             if (key === "save_exit") {
-                console.log("saving and exit");
-
+                const isSuccess: any = await handleSave();
+                if (isSuccess) {
+                    navigate("/editorial/articles-news")
+                }
+                return;
             }
-        } catch (error) {
+        }
+
+
+
+
+
+        catch (error) {
             console.log("Validation failed:", error);
         }
     };
-
     const addHandler = (
         <Menu onClick={handleMenuClick}>
             <Menu.Item key="save">Save</Menu.Item>
@@ -250,7 +306,6 @@ export default function AddNewPost() {
 
 
 
-    const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
 
 
 
@@ -305,14 +360,14 @@ export default function AddNewPost() {
 
             if (activeBrowse) {
                 setBrowseUrl(objectUrl)
-        
-              } else if (activeBlockQuote) {
+
+            } else if (activeBlockQuote) {
                 setBlockQuoteUrl(objectUrl)
-              }
-        
-              else {
+            }
+
+            else {
                 setImageUrl(objectUrl); // ✅ Show temporary preview before upload
-              }
+            }
             setIsUploading(true);
 
             try {
@@ -354,15 +409,15 @@ export default function AddNewPost() {
             if (response && response.status === 1) {
                 if (activeBrowse) {
                     setBrowseUrl(response.payload.filePath)
-                  }
-          
-                  else if (activeBlockQuote) {
+                }
+
+                else if (activeBlockQuote) {
                     setBlockQuoteUrl(response.payload.filePath)
-                  }
-                  else {
+                }
+                else {
                     setImageUrl(response.payload.filePath);
                     form.setFieldValue("leadImage", response.payload.filePath)
-                  }
+                }
 
             } else {
                 throw new Error(response?.message || "File upload failed.");
@@ -374,9 +429,6 @@ export default function AddNewPost() {
 
 
 
-
-
-
     const fetchImages = async (page = 1) => {
         try {
             setLoading(true);
@@ -384,7 +436,7 @@ export default function AddNewPost() {
             const query = createQueryString({
                 page,
                 recPerPage: imgPerPage,
-                q: search,
+                // q: search,
                 fileType: "image"
 
             });
@@ -427,16 +479,17 @@ export default function AddNewPost() {
             );
         }
     }, [browseUrl]);
+
     useEffect(() => {
         if (blockQuoteUrl && activeBlockQuoteFieldId) {
-          form.setFieldsValue({ [`blockQuoteimage-${activeBlockQuoteFieldId}`]: blockQuoteUrl });
-          setSelectedFields((prevFields) =>
-            prevFields.map((f) =>
-              f.id === activeBlockQuoteFieldId ? { ...f, image: blockQuoteUrl } : f
-            )
-          );
+            form.setFieldsValue({ [`blockQuoteimage-${activeBlockQuoteFieldId}`]: blockQuoteUrl });
+            setSelectedFields((prevFields) =>
+                prevFields.map((f) =>
+                    f.id === activeBlockQuoteFieldId ? { ...f, image: blockQuoteUrl } : f
+                )
+            );
         }
-      }, [blockQuoteUrl]);
+    }, [blockQuoteUrl]);
 
 
     useEffect(() => {
@@ -667,21 +720,46 @@ export default function AddNewPost() {
             }
 
 
+            // let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
+
+            // if (storiesKeys.length) {
+            //     storiesKeys.forEach((key) => {
+            //         let titleValue = values[key] ? values[key] : "सम्बंधित खबरें";
+            //         let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
+
+            //         newsBody.push({
+            //             key: "relpost",
+            //             html: htmlContent, // Store HTML content
+            //             title: titleValue, // Store plain title text
+            //             val: selectedRowIds.join(","), // ✅ Convert to "1, 2, 3"
+            //         });
+            //     });
+            // }
+
+
             let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
 
             if (storiesKeys.length) {
                 storiesKeys.forEach((key) => {
-                    let titleValue = values[key] ? values[key] : "सम्बंधित खबरें";
-                    let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
+                    let fieldId = key.replace("relpost-", ""); // Extract unique field ID
+                    let titleValue = values[key] || "सम्बंधित खबरें";
+                    let htmlContent = `<p>${titleValue}</p>`;
 
-                    newsBody.push({
-                        key: "relpost",
-                        html: htmlContent, // Store HTML content
-                        title: titleValue, // Store plain title text
-                        val: selectedRowIds.join(","), // ✅ Convert to "1, 2, 3"
-                    });
+                    // Get selected row IDs specific to this `relpost`
+                    let selectedIds = selectedRowIds[fieldId]?.join(",") || "";
+
+                    if (selectedIds) { // ✅ Only push if rows are selected
+                        newsBody.push({
+                            key: "relpost",
+                            val: selectedIds,  // ✅ Sends unique selected row IDs
+                            html: htmlContent,  // ✅ Stores HTML content
+                            title: titleValue,  // ✅ Stores title text
+                        });
+                    }
                 });
             }
+
+
 
 
             // Prepare the request data based on the form values
@@ -758,62 +836,6 @@ export default function AddNewPost() {
     };
 
 
-    const fetchArticles = async () => {
-        try {
-            setLoading(true);
-            setData([]);
-
-            const query = createQueryString({
-                page,
-                recPerPage: pageSize,
-                q: search,
-
-            });
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `article/list?${query}`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-
-            if (response && response.status === 1 && response.payload) {
-                const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-
-                    ID: Article.ID,
-                    title: Article.title,
-                    titleLng: Article.titleLng,
-                    lastModifiedOn: Article.timestamps.lastModifiedOn,
-                    categoryNameLng: Article.category.nameLng,
-                    categoryName: Article.category.name,
-                    writerName: Article.author.writerNames,
-                    storyType: Article.storyType,
-                    status: Article.status,
-                    publishedDate: Article.timestamps.publishedOn,
-                    draftedDate: Article.timestamps.lastModifiedOn,
-                    scheduleDate: Article.timestamps.publishedOn
-
-
-                }));
-                setData(fetchedData);
-                setTotalRecords(response.payload.paginationInfo?.total || 0);
-
-            } else {
-                message.error(response?.message)
-            }
-        } catch (error: any) {
-            // message.error(error)
-        } finally {
-            setLoading(false);
-        }
-
-    };
 
     const fetchCategoryList = async () => {
         try {
@@ -1003,50 +1025,50 @@ export default function AddNewPost() {
         fetchStoryType()
         fetchCategoryList()
         fetchReporterAndTranslator()
-        fetchArticles()
+        // fetchArticles()
+        selectedFields.forEach((field) => {
+            if (field.key === "relpost") {
+                fetchArticles(field.id);
+            }
+        });
     }, [])
 
     useEffect(() => {
         form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
     }, [imageUrl]);
+  
+
+
     useEffect(() => {
-        fetchArticles();
+        selectedFields.forEach((field) => {
+            if (field.key === "relpost") {
+                console.log(`Fetching articles for field ID: ${field.id}`); // Debugging line
+                fetchArticles(field.id);
+            }
+        });
+    }, [selectedFields, page, pageSize]);
 
-    }, [page, pageSize, search]);
+
+    useEffect(() => {
+        Object.keys(tablesearch).forEach((fieldId) => {
+            fetchArticles(fieldId);
+        });
+    }, [tablesearch]);
 
 
-
-
-    const columns : ColumnsType<Article> = [
-        // {
-        //     title: "#",
-        //     dataIndex: "ID",
-        //     key: "ID",
-        //     width: "7%",
-        //     render: (_: any, record: Article) => (
-        //         <Checkbox
-        //             checked={selectedRowIds.includes(record.ID)}
-        //             onChange={() => handleRowSelection(record.ID)}
-                  
-        //         />
-        //     ),
-        // },
-
+    const columns = (fieldId: string): ColumnsType<Article> => [
         {
             title: "#",
             dataIndex: "ID",
             key: "ID",
             width: "7%",
             render: (_: any, record: Article) => (
-             
-              <Checkbox
-                checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
-                onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
-              />
+                <Checkbox
+                    checked={selectedRowIds[fieldId]?.includes(record.ID.toString()) || false}
+                    onChange={() => handleRowSelection(fieldId, record.ID.toString())}
+                />
             ),
-          },
-
-
+        },
         {
             title: "Title",
             dataIndex: "title",
@@ -1061,8 +1083,8 @@ export default function AddNewPost() {
                     record.storyType,
                     record.writerName,
                 ]
-                    .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-                    .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+                    .filter(Boolean)
+                    .join(" | ");
 
                 return (
                     <div>
@@ -1074,11 +1096,7 @@ export default function AddNewPost() {
             },
         },
         { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
-
-
-
     ];
-
     return (
 
         <div className=" p-4 bg-white  rounded-md ">
@@ -1320,9 +1338,11 @@ export default function AddNewPost() {
 
                                                         <button
                                                             className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                                            onClick={() => { setOpen(true); 
-                                                                setactiveBrowse(true); 
-                                                                setActiveFieldId(field.id) }}
+                                                            onClick={() => {
+                                                                setOpen(true);
+                                                                setactiveBrowse(true);
+                                                                setActiveFieldId(field.id)
+                                                            }}
                                                         >
                                                             Browse
                                                         </button>
@@ -1688,7 +1708,6 @@ export default function AddNewPost() {
 
                                             {field.key === "relpost" && (
                                                 <>
-
                                                     <div className='mb-2'>
 
                                                         <Form.Item key={field.id} name={`relpost-${field.id}`}>
@@ -1711,45 +1730,43 @@ export default function AddNewPost() {
                                                         </Form.Item>
                                                     </div>
 
-                                                    <div className='flex flex-col  border p-4 rounded-md mb-4'>
+                                                    <div key={field.id} className="flex flex-col border p-4 rounded-md mb-4">
                                                         <Input
                                                             placeholder="Search here"
                                                             className="w-full lg:w-1/4 rounded-md mb-2"
                                                             prefix={<SearchOutlined />}
-                                                            value={query}
-                                                            onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                                                            onPressEnter={handleSearch}
-                                                            onClear={handleClear}
+                                                            value={tablesearch[field.id] || ""}
+                                                            onChange={(e) =>
+                                                                setTableSearch((prev) => ({ ...prev, [field.id]: e.target.value.toLowerCase() }))
+                                                            }
+                                                            onPressEnter={() => fetchArticles(field.id)}
                                                             allowClear
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
                                                         />
 
                                                         <Table
                                                             className="border rounded-md"
-                                                            columns={columns}
-
-                                                            dataSource={data}
+                                                            columns={columns(field.id)}
+                                                            dataSource={data[field.id] || []}
                                                             loading={{
-                                                                spinning: loading,
+                                                                spinning: tableloading[field.id] || false,
                                                                 indicator: <Spin indicator={redLoaderIcon} />,
                                                             }}
-
                                                             rowKey="ID"
                                                             pagination={{
-                                                                current: page,
-                                                                pageSize: pageSize,
-                                                                total: totalRecords,
+                                                                current: page[field.id] || 1,
+                                                                pageSize: pageSize[field.id] || 10,
+                                                                total: totalRecords[field.id] || 0,
                                                                 showSizeChanger: true,
                                                                 pageSizeOptions: ["10", "20", "50", "100"],
                                                                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-
                                                                 onChange: (newPage, newSize) => {
-                                                                    setData([]);
-                                                                    setPage(newPage);
-                                                                    setPageSize(newSize);
+                                                                    setData((prev: any) => ({ ...prev, [field.id]: [] }));
+                                                                    setPage((prev) => ({ ...prev, [field.id]: newPage }));
+                                                                    setPageSize((prev) => ({ ...prev, [field.id]: newSize }));
+                                                                    fetchArticles(field.id);
                                                                 },
                                                             }}
-
                                                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
                                                             bordered={false}
                                                         />
@@ -2075,18 +2092,18 @@ export default function AddNewPost() {
 
                                                 onClick={() => {
                                                     if (activeBrowse) {
-                                                      setBrowseUrl(image.filePath);
-                                                      setactiveBrowse(false)
+                                                        setBrowseUrl(image.filePath);
+                                                        setactiveBrowse(false)
                                                     }
                                                     else if (activeBlockQuote) {
-                                                      setBlockQuoteUrl(image.filePath)
-                                                      setActiveBlockQuote(false)
+                                                        setBlockQuoteUrl(image.filePath)
+                                                        setActiveBlockQuote(false)
                                                     }
                                                     else {
-                                                      setImageUrl(image.filePath)
+                                                        setImageUrl(image.filePath)
                                                     }
                                                     setOpen(false); // ✅ Close the Drawer
-                                                  }}
+                                                }}
                                             >
                                                 <img
                                                     src={image.filePath}

@@ -158,7 +158,7 @@ export default function NewAndArticles() {
                 </div>
             ),
         },
-        { title: "Created By", dataIndex: "createdBy", align: "center", width: "20%", key: "createdBy" },
+        { title: "Accessed By", dataIndex: "createdBy", align: "center", width: "20%", key: "createdBy" },
         // { title: "Created On", dataIndex: "createdOn", key: "createdOn", width: "15%", align: "center" },
 
 

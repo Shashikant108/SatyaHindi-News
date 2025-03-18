@@ -114,14 +114,22 @@ export default function AddNewPost() {
     const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
 
 
-    const handleRowSelection = (id: string) => {
-        setSelectedRowIds((prevSelected) =>
-            prevSelected.includes(id)
-                ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
-                : [...prevSelected, id] // ✅ Add if not selected
-        );
-    };
+    // const handleRowSelection = (id: string) => {
+    //     setSelectedRowIds((prevSelected) =>
+    //         prevSelected.includes(id)
+    //             ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
+    //             : [...prevSelected, id] // ✅ Add if not selected
+    //     );
+    // };
 
+    
+  const handleRowSelection = (id: string) => {
+    setSelectedRowIds((prevSelected) =>
+      prevSelected.includes(id)
+        ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
+        : [...prevSelected, id] // ✅ Add if not selected
+    );
+  };
     
 
 
@@ -169,11 +177,7 @@ export default function AddNewPost() {
             return updated;
         });
 
-        setSelectedRowIds((prev) => {
-            const updated = { ...prev };
-            delete updated[id as any];
-            return updated;
-        });
+       
     };
 
 
@@ -742,7 +746,7 @@ export default function AddNewPost() {
             });
             if (response?.status === 1) {
                 message.success(response.message);
-                form.resetFields();
+                // form.resetFields();
                 setImageUrl("")
 
             } else {
@@ -1014,19 +1018,33 @@ export default function AddNewPost() {
 
 
     const columns : ColumnsType<Article> = [
+        // {
+        //     title: "#",
+        //     dataIndex: "ID",
+        //     key: "ID",
+        //     width: "7%",
+        //     render: (_: any, record: Article) => (
+        //         <Checkbox
+        //             checked={selectedRowIds.includes(record.ID)}
+        //             onChange={() => handleRowSelection(record.ID)}
+                  
+        //         />
+        //     ),
+        // },
+
         {
             title: "#",
             dataIndex: "ID",
             key: "ID",
             width: "7%",
             render: (_: any, record: Article) => (
-                <Checkbox
-                    checked={selectedRowIds.includes(record.ID)}
-                    onChange={() => handleRowSelection(record.ID)}
-                  
-                />
+             
+              <Checkbox
+                checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
+                onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
+              />
             ),
-        },
+          },
 
 
         {

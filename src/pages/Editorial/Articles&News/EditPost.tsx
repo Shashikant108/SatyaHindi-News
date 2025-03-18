@@ -114,7 +114,7 @@ export default function EditPost() {
   const selectedStory = location.state?.selectedStory;
 
 
-  
+
   const handleRowSelection = (id: string) => {
     setSelectedRowIds((prevSelected) =>
       prevSelected.includes(id)

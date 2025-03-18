@@ -31,6 +31,8 @@ interface Article {
   draftedDate: string
   scheduleDate: string
   picture?: string;
+  currentAccess: string
+
 
 
 }
@@ -130,9 +132,8 @@ export default function ArticlesAndNews() {
           publishedDate: Article.timestamps.publishedOn,
           draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn,
-          picture: Article.postImg
-
-
+          picture: Article.postImg,
+          currentAccess: Article.access.accessorName
         }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -291,8 +292,7 @@ export default function ArticlesAndNews() {
   };
 
 
-
-
+  
   // const [canAccess, setCanAccess] = useState(false)
   // const handleCheckAccess = async (articleId: any) => {
   //   try {
@@ -373,6 +373,12 @@ export default function ArticlesAndNews() {
               <div className="font-semibold text-gray-600">{record.titleLng}</div>
               <div className="text-gray-600">{record.title}</div>
               {details && <div className="text-gray-900 mt-2">{details}</div>}
+              
+              {record.currentAccess && (
+                <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
+                  Currently Accessed by {record.currentAccess}
+                </div>
+              )}
             </div>
           </div>
         );

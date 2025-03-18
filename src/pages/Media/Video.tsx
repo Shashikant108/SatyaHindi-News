@@ -340,7 +340,7 @@ export default function Video() {
 
         const details = [
           record.mimeType
-            ? `<span class=" font-bold">filetype:</span> ${record.mimeType}`
+            ? `<span class=" font-bold">File Type:</span> <span class="uppercase">${record.mimeType}</span>`
             : null,
           record.altText
             ? `<span class="font-bold">Alt Text:</span> ${record.altText}`

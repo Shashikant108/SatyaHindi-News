@@ -26,6 +26,7 @@ import {
 } from "@ant-design/icons";
 import moment from "moment";
 // import React from "react";
+// import React from "react";
 
 ChartJS.register(CategoryScale,LinearScale,PointElement,LineElement);
 Chart.register(ArcElement, Tooltip, Legend);
@@ -289,6 +290,11 @@ const pieOptions = {
                   items: timeRangeItems,
                   onClick: ({ key }) => setBrowerTimeRange(key),
                 }}
+                className={`transform transition-all duration-700 ease-in-out ${
+                  browerTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 delay-[50ms]"
+                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-5"
+                }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
                   <Space>
@@ -299,15 +305,21 @@ const pieOptions = {
                   </Space>
                 </Button>
               </Dropdown>
-              {browerTimeRange === "custom" && (
-            <div className="mb-4 flex justify-end">
+              {/* {browerTimeRange === "custom" && ( */}
+                <div
+                className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                  browerTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                    : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                }`}
+              >
               <RangePicker
               className="w-[260px]"
                 onChange={handleChannelCustomDateChange}
                 // value={manualCustomDateRange}
               />
             </div>
-          )}
+          {/* )} */}
             </div>
       </div>
 
@@ -342,6 +354,11 @@ const pieOptions = {
                   items: timeRangeItems,
                   onClick: ({ key }) => setLangTimeRange(key),
                 }}
+                className={`transform transition-all duration-700 ease-in-out ${
+                  langTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 delay-[50ms]"
+                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-6"
+                }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
                   <Space>
@@ -352,15 +369,21 @@ const pieOptions = {
                   </Space>
                 </Button>
               </Dropdown>
-              {langTimeRange === "custom" && (
-            <div className="mb-4 flex justify-end">
+              {/* {langTimeRange === "custom" && ( */}
+                <div
+                className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                  langTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                    : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                }`}
+              >
               <RangePicker
               className="w-[260px]"
                 onChange={handleManualCustomDateChange}
                 // value={manualCustomDateRange}
               />
             </div>
-          )}
+          {/* )} */}
             </div>
           </div>
           <div className="h-[300px] flex justify-center">
@@ -379,6 +402,11 @@ const pieOptions = {
                   items: timeRangeItems,
                   onClick: ({ key }) => setCityTimeRange(key),
                 }}
+                className={`transform transition-all duration-700 ease-in-out ${
+                  cityTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 delay-[50ms]"
+                    : "opacity-100 translate-x-72 delay-0 !duration-500"
+                }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
                   <Space>
@@ -387,14 +415,20 @@ const pieOptions = {
                   </Space>
                 </Button>
               </Dropdown>
-              {cityTimeRange === "custom" && (
-            <div className="mb-4 flex justify-end">
+              {/* {cityTimeRange === "custom" && ( */}
+              <div
+              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                cityTimeRange === "custom"
+                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+              }`}
+            >
               <RangePicker
                 onChange={handleManualCustomDateChange}
                 // value={manualCustomDateRange}
               />
             </div>
-          )}
+          {/* )} */}
             </div>
           </div>
           
@@ -420,6 +454,11 @@ const pieOptions = {
                     items: timeRangeItems,
                     onClick: ({ key }) => setGenTimeRange(key),
                   }}
+                  className={`transform transition-all duration-700 ease-in-out ${
+                    genTimeRange === "custom"
+                      ? "opacity-100 translate-x-0 delay-[50ms]"
+                      : "opacity-100 translate-x-72 delay-0 !duration-500 mr-5"
+                  }`}
                 >
                   <Button className="flex items-center border border-gray-300 font-medium">
                     <Space>
@@ -430,20 +469,25 @@ const pieOptions = {
                     </Space>
                   </Button>
                 </Dropdown>
-                {genTimeRange === "custom" && (
-              <div className="mb-4 flex justify-end">
+                {/* {genTimeRange === "custom" && ( */}
+                 <div
+                 className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                  genTimeRange === "custom"
+                     ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                     : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                 }`}
+               >
                 <RangePicker
                 className="w-[260px]"
                   onChange={handleChannelCustomDateChange}
                   // value={manualCustomDateRange}
                 />
               </div>
-            )}
+            {/* )} */}
               </div>
         </div>
   
         <div className="h-[260px] flex justify-center mt-8">
-          {/* <Pie data={data}/> */}
           <Pie data={Gendata} options={options} />
         </div>
   
@@ -472,6 +516,11 @@ const pieOptions = {
                     items: timeRangeItems,
                     onClick: ({ key }) => setAgeTimeRange(key),
                   }}
+                  className={`transform transition-all duration-700 ease-in-out ${
+                    ageTimeRange === "custom"
+                      ? "opacity-100 translate-x-0 delay-[50ms]"
+                      : "opacity-100 translate-x-72 delay-0 !duration-500 mr-6"
+                  }`}
                 >
                   <Button className="flex items-center border border-gray-300 font-medium">
                     <Space>
@@ -482,15 +531,21 @@ const pieOptions = {
                     </Space>
                   </Button>
                 </Dropdown>
-                {ageTimeRange === "custom" && (
-              <div className="mb-4 flex justify-end">
+                {/* {ageTimeRange === "custom" && ( */}
+                <div
+                className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                  ageTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                    : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                }`}
+              >
                 <RangePicker
                 className="w-[260px]"
                   onChange={handleManualCustomDateChange}
                   // value={manualCustomDateRange}
                 />
               </div>
-            )}
+            {/* )} */}
               </div>
             </div>
             <div className="h-[300px] flex justify-center">

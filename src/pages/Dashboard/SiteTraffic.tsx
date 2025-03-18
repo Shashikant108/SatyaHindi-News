@@ -4,11 +4,12 @@ import { LiaSitemapSolid } from "react-icons/lia";
 
 import { Chart as ChartJS,CategoryScale,LinearScale,PointElement,LineElement,Title,Tooltip,Filler,
 } from "chart.js";
-import { Button, Card, Dropdown, Space, Table, Typography, DatePicker,
+import { Button, Card, Dropdown, Space, Table, Typography, DatePicker, Select,
 } from "antd";
 import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
+// import React from "react";
 // import React from "react";
 
 // Register Chart.js components
@@ -292,46 +293,38 @@ export default function ProjectsByStage() {
             Website Traffic
           </h2>
           <div className="flex gap-2">
-            <Dropdown
-              menu={{
-                items: pipelineItems,
-                onClick: ({ key }) =>
-                  setPipelineType(
-                    pipelineItems.find((item) => item.key === key)?.label ||
-                      "Users"
-                  ),
-              }}
-            >
-              <Button className="flex items-center border border-gray-300 text-red-500 font-medium">
-                <Space>
-                  {pipelineType}
-                  <DownOutlined />
-                </Space>
-              </Button>
-            </Dropdown>
+  <Select
+    value={pipelineType}
+    onChange={(value) => setPipelineType(value)}
+    options={pipelineItems.map((item) => ({ label: item.label, value: item.key }))}
+    className={`w-28 transform transition-all duration-700 ease-in-out ${
+      chartTimeRange === "custom"
+        ? "opacity-100 translate-x-0 delay-[50ms]"
+        : "opacity-100 translate-x-72 delay-0 !duration-500"
+    }`}
+  />
 
-            <Dropdown
-              menu={{
-                items: timeRangeItems,
-                onClick: ({ key }) => setChartTimeRange(key),
-              }}
-              
-            >
-              <Button className="flex items-center border border-gray-300 font-medium">
-                <Space>
-                  {chartTimeRange === "custom"
-                    ? "Custom Range"
-                    : `Last ${chartTimeRange} Days`}
-                  <DownOutlined />
-                </Space>
-              </Button>
-            </Dropdown>
-            {chartTimeRange === "custom" && (
-              <div className=" flex justify-start">
-                <RangePicker onChange={handleChartCustomDateChange} />
-              </div>
-            )}
-          </div>
+  <Select
+    value={chartTimeRange}
+    onChange={(value) => setChartTimeRange(value)}
+    options={timeRangeItems.map((item) => ({ label: item.label === 'custom' ? 'Custom Range' : ` ${item.label}`, value: item.key }))}
+    className={`w-32 transform transition-all duration-700 ease-in-out ${
+      chartTimeRange === "custom"
+        ? "opacity-100 translate-x-0 delay-[50ms]"
+        : "opacity-100 translate-x-72 delay-0 !duration-500"
+    }`}
+  />
+
+  <div
+    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+      chartTimeRange === "custom"
+        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+    }`}
+  >
+    <RangePicker onChange={handleChartCustomDateChange} />
+  </div>
+</div>
         </div>
 
         <div style={{ height: 380 }}>
@@ -354,8 +347,8 @@ export default function ProjectsByStage() {
                 }}
                 className={`transform transition-all duration-700 ease-in-out ${
                   channelTimeRange === "custom"
-                    ? "opacity-100 translate-x-0 delay-[50ms] "
-                    : "opacity-100 translate-x-72 delay-0 !duration-500"
+                    ? "opacity-100 translate-x-0 delay-[50ms]"
+                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-10"
                 }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
@@ -367,7 +360,6 @@ export default function ProjectsByStage() {
                   </Space>
                 </Button>
               </Dropdown>
-              {/* {channelTimeRange === "custom" && ( */}
               <div
               className={`flex justify-end transform transition-all duration-700 ease-in-out ${
                 channelTimeRange === "custom"
@@ -376,12 +368,11 @@ export default function ProjectsByStage() {
               }`}
             >
               <RangePicker
-               className="w-[260px]"
+               className="w-[230px]"
                 onChange={handleChannelCustomDateChange}
                 // value={channelCustomDateRange}
               />
             </div>
-          {/* )} */}
             </div>
           </div>
 
@@ -407,6 +398,11 @@ export default function ProjectsByStage() {
                   items: timeRangeItems,
                   onClick: ({ key }) => setManualTimeRange(key),
                 }}
+                className={`transform transition-all duration-700 ease-in-out ${
+                  manualTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 delay-[50ms]"
+                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-4"
+                }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
                   <Space>
@@ -417,15 +413,21 @@ export default function ProjectsByStage() {
                   </Space>
                 </Button>
               </Dropdown>
-              {manualTimeRange === "custom" && (
-            <div className=" flex justify-end">
+              {/* {manualTimeRange === "custom" && ( */}
+              <div
+              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                manualTimeRange === "custom"
+                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+              }`}
+            >
               <RangePicker
               className="w-[260px]"
                 onChange={handleManualCustomDateChange}
                 // value={manualCustomDateRange}
               />
             </div>
-          )}
+          {/* )} */}
             </div>
           </div>
           <Table

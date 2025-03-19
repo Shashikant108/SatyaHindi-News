@@ -152,7 +152,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
   };
 
   return (
-    <div className="bg-white rounded p-4">
+    <div className="bg-white rounded">
       <Form
         form={form}
         name="addContentForm"
@@ -275,8 +275,8 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
             >
               <ReactQuill
                 theme="snow"
-                className="font-normal h-44"
-                style={{ marginBottom: "45px" }}
+                className="font-normal h-72"
+                style={{ marginBottom: "35px" }}
                 placeholder="Enter Details..."
               />
             </Form.Item>
@@ -286,7 +286,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
         </Row>
 
         <div className="flex justify-end">
-          <button type="submit" className="btn mt-10">Save</button>
+          <button type="submit" className="btn mt-0">Update</button>
         </div>
       </Form>
     </div>

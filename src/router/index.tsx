@@ -46,6 +46,7 @@ import AdChampaign from "../pages/AdChampaign/Index.tsx";
 import Images from "../pages/Media/Images";
 import Video from "../pages/Media/Video";
 import Document from "../pages/Media/Document";
+import Pagetag from "../pages/SEO/PageMeta/PageTag.tsx"
 
 
 
@@ -137,6 +138,11 @@ const router = createBrowserRouter([
             {
                 path: "seo/articles-news-meta-tag",
                 element: <ManageSeo />,
+            },
+
+            {
+              path: "/seo/page-meta-tag",
+              element: <Pagetag/>,
             },
             {
                 path: "editorial/category",

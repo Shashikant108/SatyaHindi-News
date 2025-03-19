@@ -187,7 +187,7 @@ export default function Document() {
                     altText: Media.altText,
                     mimeType: Media.mimeType.replace("application/", ""),
                     description: Media.description,
-                    picture: Media.filePath
+                    // picture: Media.filePath
                 }));
 
                 setData(fetchedData);
@@ -197,8 +197,8 @@ export default function Document() {
             } else {
                 message.error(response?.message || "Failed to load document");
             }
-        } catch (err) {
-            message.error("Failed to load images");
+        } catch (err:any) {
+            message.error(err);
         } finally {
             setLoading(false);
         }
@@ -319,12 +319,14 @@ export default function Document() {
             render: (_: any, __: MediaDocuments, index: number) => {
                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
             },
-        }, {
+        }, 
+        {
             title: "Title",
             dataIndex: "title",
             key: "title",
             width: "40%",
 
+            
             render: (_, record) => {
 
                 const details = [

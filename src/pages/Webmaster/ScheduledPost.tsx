@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, Modal, } from "antd";
-import { SearchOutlined, EllipsisOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
+import { SearchOutlined, EllipsisOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
 import { useQueryState, parseAsString } from "nuqs";
@@ -197,32 +197,32 @@ export default function ScheduledPost() {
     };
 
 
-    const handleDelete = async (articleId: any) => {
+    // const handleDelete = async (articleId: any) => {
 
-        try {
-            const token = localStorage.getItem("CMS_TOKEN");
+    //     try {
+    //         const token = localStorage.getItem("CMS_TOKEN");
 
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `article/${articleId.ID}/delete`, // API URL
-                init: {
-                    method: "DELETE",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                        source: "web-admin",
-                    },
-                },
-            });
+    //         const response = await featuredFetch<ApiResult<any>>({
+    //             input: `article/${articleId.ID}/delete`, // API URL
+    //             init: {
+    //                 method: "DELETE",
+    //                 headers: {
+    //                     "Content-Type": "application/json",
+    //                     Authorization: `Bearer ${token}`,
+    //                     source: "web-admin",
+    //                 },
+    //             },
+    //         });
 
-            if (response && response.status === 1) {
-                setData((prevData) => prevData.filter((item) => item.ID !== articleId.ID));
-                message.success(response.message || "Category deleted successfully.");
-            }
-        } catch (error: any) {
-            message.error(error);
-        }
-        fetchArticles();
-    }
+    //         if (response && response.status === 1) {
+    //             setData((prevData) => prevData.filter((item) => item.ID !== articleId.ID));
+    //             message.success(response.message || "Category deleted successfully.");
+    //         }
+    //     } catch (error: any) {
+    //         message.error(error);
+    //     }
+    //     fetchArticles();
+    // }
 
 
     const handlePublish = async (articleId: any) => {
@@ -416,7 +416,6 @@ export default function ScheduledPost() {
             render: (_, record) => {
 
                 // const canEdit = checkPermission(1000029, "aEdit");
-                const canDelete = checkPermission(1000029, "aDelete");
                 const menu = (
                     <Menu>
 
@@ -464,7 +463,7 @@ export default function ScheduledPost() {
                                 {/* DatePicker inside Modal */}
                                 <DatePicker
                                     showTime
-                                    format="DD-MM-YYYY HH:mm:ss"
+                                    format="DD MMM YYYY, h:mm A" // Updated format
                                     className="w-full"
                                     onChange={handleRescheduleTime}  // ✅ Directly passing function
                                     value={rescheduleDate}
@@ -492,7 +491,7 @@ export default function ScheduledPost() {
 
                             </button>
                         </Popconfirm>
-
+{/* 
                         {canDelete && (
                             <Popconfirm
                                 title="Are you sure you want to delete this acticle?"
@@ -506,7 +505,7 @@ export default function ScheduledPost() {
                                 </button>
                             </Popconfirm>
 
-                        )}
+                        )} */}
                     </Menu>
                 );
 

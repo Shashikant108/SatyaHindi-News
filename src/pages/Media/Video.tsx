@@ -106,10 +106,10 @@ export default function Video() {
         setTotalRecords(response.payload.paginationInfo?.total || 0);
 
       } else {
-        message.error(response?.message || "Failed to load images");
+        message.error(response?.message || "Failed to load ");
       }
-    } catch (err) {
-      message.error("Failed to load images");
+    } catch (err:any) {
+      message.error(err);
     } finally {
       setLoading(false);
     }

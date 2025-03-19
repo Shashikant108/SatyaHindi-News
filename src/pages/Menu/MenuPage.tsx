@@ -578,7 +578,7 @@ export default function MenuPage() {
               drawerTitle === "Edit Category" ||
               drawerTitle === "Add New Category"
                 ? "50%"
-                : "63%"
+                : "65%"
             }
             onClose={handleDrawerClose}
             open={isDrawerOpen}

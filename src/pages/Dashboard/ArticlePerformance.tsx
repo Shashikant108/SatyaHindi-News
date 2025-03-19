@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Bar } from "react-chartjs-2";
 import { RiArticleFill } from "react-icons/ri";
+import { ChartOptions } from "chart.js";
+
 
 import {
   Chart as ChartJS,
@@ -12,11 +14,11 @@ import {
   Tooltip,
   Filler,
   BarElement,
-  ChartOptions,
 } from "chart.js";
 import { Button, Card, Dropdown, Space, Table, DatePicker } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import moment from "moment";
+// import React from "react";
 // import React from "react";
 
 // Register Chart.js components
@@ -125,26 +127,26 @@ export default function ArticlePerformance() {
   // **Categories Bar Chart Data**
   const categoryData = {
     labels: [
-      "दुनिया (World)",
-      "राज्य (States)",
-      "शहर (Cities)",
-      "शिक्षा (Education)",
-      "स्वास्थ्य (Health)",
-      "धर्म (Religion)",
-      "दुनिया (World)",
-      "राज्य (States)",
-      "शहर (Cities)",
-      "शिक्षा (Education)",
-      "दुनिया (World)",
-      "राज्य (States)",
-      "शहर (Cities)",
-      "शिक्षा (Education)",
-      "स्वास्थ्य (Health)",
-      "धर्म (Religion)",
-      "दुनिया (World)",
-      "राज्य (States)",
-      "शहर (Cities)",
-      "शिक्षा (Education)",
+      ["दुनिया", "World"],
+      ["राज्य", "States"],
+      ["शहर", "Cities"],
+      ["शिक्षा", "Education"],
+      ["स्वास्थ्य", "Health"],
+      ["धर्म", "Religion"],
+      ["दुनिया", "World"],
+      ["राज्य", "States"],
+      ["शहर", "Cities"],
+      ["शिक्षा", "Education"],
+      ["दुनिया", "World"],
+      ["राज्य", "States"],
+      ["शहर", "Cities"],
+      ["शिक्षा", "Education"],
+      ["स्वास्थ्य", "Health"],
+      ["धर्म", "Religion"],
+      ["दुनिया", "World"],
+      ["राज्य", "States"],
+      ["शहर", "Cities"],
+      ["शिक्षा", "Education"],
     ],
     datasets: [
       {
@@ -159,36 +161,34 @@ export default function ArticlePerformance() {
     ],
   };
 
-  const writerData = {
+  const writerData = { 
     labels: [
-      "Rajesh Sharma",
-      "Sangeeta Verma",
-      "Amit Trivedi",
-      "Neeraj Chauhan",
-      "Sonali Mishra",
-      "Prakash Singh",
-      "Kiran Gupta",
-      "Vivek Agarwal",
-      "Rohit Mehta",
-      "Preeti Kashyap",
-      "Rajesh Sharma",
-      "Sangeeta Verma",
-      "Amit Trivedi",
-      "Neeraj Chauhan",
-      "Sonali Mishra",
-      "Prakash Singh",
-      "Kiran Gupta",
-      "Vivek Agarwal",
-      "Rohit Mehta",
-      "Preeti Kashyap",
+      ["राजेश शर्मा", "Rajesh Sharma"], 
+      ["संगीता वर्मा", "Sangeeta Verma"], 
+      ["अमित त्रिवेदी", "Amit Trivedi"], 
+      ["नीरज चौहान", "Neeraj Chauhan"], 
+      ["सोनाली मिश्रा", "Sonali Mishra"], 
+      ["प्रकाश सिंह", "Prakash Singh"], 
+      ["किरण गुप्ता", "Kiran Gupta"], 
+      ["विवेक अग्रवाल", "Vivek Agarwal"], 
+      ["रोहित मेहता", "Rohit Mehta"], 
+      ["प्रीति कश्यप", "Preeti Kashyap"],
+      ["राजेश शर्मा", "Rajesh Sharma"], 
+      ["संगीता वर्मा", "Sangeeta Verma"], 
+      ["अमित त्रिवेदी", "Amit Trivedi"], 
+      ["नीरज चौहान", "Neeraj Chauhan"], 
+      ["सोनाली मिश्रा", "Sonali Mishra"], 
+      ["प्रकाश सिंह", "Prakash Singh"], 
+      ["किरण गुप्ता", "Kiran Gupta"], 
+      ["विवेक अग्रवाल", "Vivek Agarwal"], 
+      ["रोहित मेहता", "Rohit Mehta"], 
+      ["प्रीति कश्यप", "Preeti Kashyap"],
     ],
     datasets: [
       {
         label: "Number of Writer",
         data: [
-          120, 300, 130, 248, 40, 270, 300, 87, 44, 90, 81, 100, 104, 205, 270,
-          300, 87, 44, 90, 81, 100, 104, 205, 120, 300, 130, 248, 40, 270, 300,
-          87, 44,
+          120, 300, 130, 248, 40, 270, 300, 87, 44, 90, 81, 100, 104, 205, 270, 300, 87, 44, 90, 81, 100, 104, 205, 120, 300, 130, 248, 40, 270, 300, 87, 44,
         ],
         backgroundColor: "#13534d",
         borderWidth: 0,
@@ -199,32 +199,87 @@ export default function ArticlePerformance() {
   const barOptions: ChartOptions<"bar"> = {
     responsive: true,
     maintainAspectRatio: false,
+    scales: {
+      x: {
+        ticks: {
+          callback: function (val, index) {
+            console.log(val)
+            const labelPair = writerData?.labels?.[index] || ["", ""];
+            return [labelPair[0], labelPair[1]]; 
+          },
+          font: (context) => {
+            console.log(context)
+            return {
+              size: 12, // Adjust size for readability
+              weight: "bold",
+            };
+          },
+        },
+      },
+      y: {
+        beginAtZero: true,
+      },
+    },
     plugins: {
+      legend: {
+        display: true,
+        position: "top",
+      },
       tooltip: {
         callbacks: {
-          label: (context) => {
-            return String(context.raw);
+          title: (tooltipItems) => {
+            const index = tooltipItems[0]?.dataIndex;
+            return writerData?.labels?.[index]?.join(" / ") || "";
           },
         },
       },
     },
+  };
+
+  const catbarOptions: ChartOptions<"bar"> = {
+    responsive: true,
+    maintainAspectRatio: false,
     scales: {
-      y: {
-        type: "linear",
-        beginAtZero: true,
-        grid: {
-          color: "transparent", // Hides grid lines
-          // borderColor: "transparent", // Hides the axis border properly
+      x: {
+        ticks: {
+          callback: function (val, index) {
+            console.log(val)
+            const labelPair = categoryData?.labels?.[index] || ["", ""];
+            return [labelPair[0], labelPair[1]]; // English on top, Hindi below
+          },
+          font: (context) => {
+            console.log(context)
+            return {
+              size: 12, // Adjust size for readability
+              weight: "bold",
+            };
+          },
         },
       },
-      x: {
-        type: "category",
-        grid: {
-          display: false,
+      y: {
+        beginAtZero: true,
+      },
+    },
+    plugins: {
+      legend: {
+        display: true,
+        position: "top",
+      },
+      tooltip: {
+        callbacks: {
+          title: (tooltipItems) => {
+            const index = tooltipItems[0]?.dataIndex;
+            return writerData?.labels?.[index]?.join(" / ") || "";
+          },
         },
       },
     },
   };
+  
+
+  
+  
+  
 
   // **Table Columns**
   const columns = [
@@ -240,6 +295,56 @@ export default function ArticlePerformance() {
 
   // **Table Data with Serial Number**
   const sourceData = [
+    {
+      key: "1",
+      serialNumber: 1,
+      title: "सर्वर प्रतिक्रिया समय को अनुकूलित करें Response Time",
+      stage: "Conversation",
+      value: "$4,51,000",
+      probability: "85%",
+      status: "Lost",
+      views: "4578",
+    },
+    {
+      key: "2",
+      serialNumber: 2,
+      title: "होस्टिंग प्लान को अपग्रेड करें और तेज़ प्रदाता पर स्विच करें",
+      stage: "Pipeline",
+      value: "$14,51,000",
+      probability: "56%",
+      status: "Won",
+      views: "65858",
+    },
+    {
+      key: "3",
+      serialNumber: 3,
+      title: "सर्वर प्रतिक्रिया समय को अनुकूलित करें",
+      stage: "Won",
+      value: "$12,51,000",
+      probability: "115%",
+      status: "Won",
+      views: "98878",
+    },
+    {
+      key: "4",
+      serialNumber: 4,
+      title: "होस्टिंग प्लान को अपग्रेड करें और तेज़ प्रदाता पर स्विच करें",
+      stage: "Lost",
+      value: "$51,000",
+      probability: "45%",
+      status: "Lost",
+      views: "0",
+    },
+    {
+      key: "5",
+      serialNumber: 5,
+      title: "सर्वर प्रतिक्रिया समय को अनुकूलित करें",
+      stage: "Follow Up",
+      value: "$67,000",
+      probability: "5%",
+      status: "Won",
+      views: "0",
+    },
     {
       key: "1",
       serialNumber: 1,
@@ -437,7 +542,7 @@ export default function ArticlePerformance() {
 
           {/* Bar Chart for Top Categories */}
           <div style={{ height: 380, marginBottom: 20 }}>
-            <Bar data={categoryData} options={barOptions} />
+            <Bar data={categoryData} options={catbarOptions} />
           </div>
         </Card>
       </div>

@@ -208,7 +208,7 @@ export default function ProjectsByStage() {
       name: "Konopelski",
       stage: "Pipeline",
       value: "$14,51,000",
-      probability: "56%",
+      probability: "-56%",
       status: "Won",
     },
     {
@@ -224,7 +224,7 @@ export default function ProjectsByStage() {
       name: "Schumm",
       stage: "Lost",
       value: "$51,000",
-      probability: "45%",
+      probability: "-45%",
       status: "Lost",
     },
     {
@@ -243,7 +243,7 @@ export default function ProjectsByStage() {
       name: "Collins",
       stage: "Conversation",
       value: "$4,51,000",
-      probability: "87%",
+      probability: "-87%",
       status: "Lost",
     },
     {
@@ -267,7 +267,7 @@ export default function ProjectsByStage() {
       name: "Schumm",
       stage: "Lost",
       value: "$51,000",
-      probability: "48%",
+      probability: "-48%",
       status: "Lost",
     },
     {

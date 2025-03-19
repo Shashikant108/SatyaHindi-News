@@ -54,6 +54,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const recPerPage = 16; // Fixed images per page
   // const [activeBrowse, setactiveBrowse] = useState(false);
 
+  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
+
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   console.log("imageUrl", imageUrl)
 
@@ -251,18 +253,14 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     );
   };
 
-  // Function to update the image for a specific story
-  const handleImageChange = (id: number, newImage: string) => {
+
+  const handleUpdateStoryImage = (storyId: number, newImageUrl: string) => {
     setSelectedStories((prev) =>
       prev.map((story) =>
-        story.ID === id ? { ...story, image: newImage } : story
+        story.ID === storyId ? { ...story, image: newImageUrl } : story
       )
     );
   };
-
-
-
-
 
   // upload feature 
 
@@ -434,7 +432,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   useEffect(() => {
     if (open) {
-      fetchImages(currentPage); // Fetch images when Drawer opens
+      fetchImages(currentPage);
     }
 
   }, [open, currentPage]);
@@ -596,61 +594,55 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                                 {index + 1}
                               </td>
 
-                              <div className="py-3 flex items-center space-x-4">
-
-                                {/* <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center  rounded-md">
-                                  {story.image ? (
-                                    <img src={story.image} alt="Story" className="w-[60px] object-cover rounded-md" />
-                                  ) : (
-                                    <CiImageOn className="text-gray-500 text-2xl" />
-                                  )}
-                                  <p onClick={() => setOpen(true)}>Change</p>
-                                </div> */}
-
-
-                                <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center rounded-md">
+                              <div className="py-3 flex items-center space-x-4 border-b pb-3">
+                                {/* Image Section */}
+                                <div className="w-[60px]  flex-shrink-0 flex flex-col items-center">
                                   {imageUrl || story.image ? (
                                     <img
                                       src={imageUrl || story.image}
                                       alt="Story"
-                                      className="w-[60px] object-cover rounded-md"
+                                      className="w-[70px]  object-cover rounded-md shadow-md"
                                     />
                                   ) : (
-                                    <CiImageOn className="text-gray-500 text-2xl" />
+                                    <CiImageOn className="text-gray-400 text-3xl" />
                                   )}
-                                  <p onClick={() => setOpen(true)}>Change</p>
-                                  {/* <p onClick={() => handleImageChange(story.ID, )}>Change</p> */}
-                                </div>;
+                                  <p
+                                    className="text-xs text-blue-500 mt-1 cursor-pointer hover:underline"
+                                    onClick={() => {
+                                      setSelectedStoryId(story.ID);
+                                      setOpen(true);
+                                    }}
+                                  >
+                                    Change
+                                  </p>
+                                </div>
 
-                                {/* Content on the Right */}
-                                <div className="flex flex-col space-y-1 flex-1">
+                                {/* Content Section */}
+                                <div className="flex flex-col flex-1 space-y-1">
                                   <input
                                     type="text"
-                                    className="border p-2 w-full"
+                                    className="border p-2 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400"
                                     value={story.titleLng}
                                     onChange={(e) => handleEditTitle(story.ID, e.target.value)}
                                   />
-                                  <div className="text-sm font-semibold text-gray-600">{story.title}</div>
+                                  <div className="text-sm font-semibold text-gray-700">{story.title}</div>
 
-                                  <div className="text-sm text-gray-600">
+                                  <div className="text-sm text-gray-600 leading-tight">
                                     {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
                                     {story.categoryLng && story.category && " | "}
-
                                     {story.category && <span className="font-medium">{story.category}</span>}
                                     {story.category && story.writerNames && " | "}
-
                                     {story.writerNames && <span className="font-medium">{story.writerNames}</span>}
                                     {story.writerNames && story.storyType && " | "}
-
                                     {story.storyType && <span className="font-medium">{story.storyType}</span>}
                                   </div>
-
 
                                   <div className="text-xs text-gray-400">
                                     Created On: {story.createdOn} | Published On: {story.publishedOn}
                                   </div>
                                 </div>
                               </div>
+
 
 
                               <td className="p-2">
@@ -723,12 +715,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
             <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
           </div>
         </div>
-
-
         <div>
-
-
-
           <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
             {imageList.length > 0 ? (
               imageList.map((image: any, index: number) => (
@@ -737,18 +724,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                   className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
 
                   onClick={() => {
-                    // if (activeBrowse) {
-                    //     setBrowseUrl(image.filePath);
-                    //     setactiveBrowse(false)
-                    // }
-                    // else if (activeBlockQuote) {
-                    //     setBlockQuoteUrl(image.filePath)
-                    //     setActiveBlockQuote(false)
-                    // }
-                    // else {
-                    // }
-                    setImageUrl(image.filePath)
-                    setOpen(false); // ✅ Close the Drawer
+                    // setImageUrl(image.filePath)
+                    handleUpdateStoryImage(selectedStoryId, image.filePath);
+                    setOpen(false);
                   }}
                 >
                   <img

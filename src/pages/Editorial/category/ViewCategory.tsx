@@ -44,10 +44,11 @@ export default function ViewCategory() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
   const [parentCategories, setParentCategories] = useState<{ parentID: number; parentName: string; }[]>([]);
+  
+
 
   const [form] = Form.useForm(); // Ant Design form hook
   const { checkPermission } = usePermissions();
-
 
   const [query, setQuery] = useState("");
   const handleSearch = () => {
@@ -67,7 +68,6 @@ export default function ViewCategory() {
       setPreview("");
     }, 300); // Small delay to prevent UI flicker
   };
-
 
 
 
@@ -150,10 +150,10 @@ export default function ViewCategory() {
 
         setParentCategories(fetchedParentData)
       } else {
-        console.error("Failed to fetch parentcategories.");
+        // console.error("Failed to fetch parentcategories.");
       }
     } catch (error) {
-      console.error("Error fetching parentcategories:", error);
+      // console.error("Error fetching parentcategories:", error);
     } finally {
       setLoading(false);
     }
@@ -178,6 +178,7 @@ export default function ViewCategory() {
     setPreview(null);
     setImageUrl(null)
   };
+
 
   const uploadImage = async (file: File) => {
     try {
@@ -206,7 +207,6 @@ export default function ViewCategory() {
         message.error("Error uploading file: " + error.message);
     }
 };
-
 
 
   const PinnedToggleStatus = async (categoryId: number, currentStatus: number) => {
@@ -417,8 +417,8 @@ export default function ViewCategory() {
       } else {
         message.error("Failed to delete category.");
       }
-    } catch (error) {
-      message.error("An error occurred while deleting the category.");
+    } catch (error:any) {
+      message.error(error);
     }
     fetchCategories();
   }

@@ -31,6 +31,8 @@ interface Article {
   draftedDate: string
   scheduleDate: string
   picture?: string;
+  currentAccess: string
+
 
 
 }
@@ -57,6 +59,7 @@ export default function ArticlesAndNews() {
   // const [picture, setPicture] = useState<number>(0);
 
 
+  // const navigate = useNavigate()
 
   const [query, setQuery] = useState("");
   const handleSearch = () => {
@@ -100,7 +103,7 @@ export default function ArticlesAndNews() {
         startDate,
         endDate
       });
- 
+
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/list?${query}`,
         init: {
@@ -129,9 +132,8 @@ export default function ArticlesAndNews() {
           publishedDate: Article.timestamps.publishedOn,
           draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn,
-          picture:Article.postImg
-
-
+          picture: Article.postImg,
+          currentAccess: Article.access.accessorName
         }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -290,9 +292,38 @@ export default function ArticlesAndNews() {
   };
 
 
+  
+  // const [canAccess, setCanAccess] = useState(false)
+  // const handleCheckAccess = async (articleId: any) => {
+  //   try {
+  //     const token = localStorage.getItem("CMS_TOKEN");
+
+  //     const res = await featuredFetch<ApiResult<any>>({
+  //       input: `article/${articleId}/check/story-access`, // API URL
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //           source: "web-admin",
+  //         },
+  //       },
+  //     });
 
 
+  //     if (res && res.status === 1) {
+  //       if (res.payload.canAccess) {
+  //         setCanAccess(res.payload.canAccess)
+  //         // navigate(`/editorial/articles-news/edit-post/?Id=${articleId}`)
 
+  //       } else {
+  //         message.error(res.payload.errorMessage);
+  //       }
+  //     }
+  //   } catch (error: any) {
+  //     message.error(error);
+  //   }
+  // }
 
 
 
@@ -342,6 +373,12 @@ export default function ArticlesAndNews() {
               <div className="font-semibold text-gray-600">{record.titleLng}</div>
               <div className="text-gray-600">{record.title}</div>
               {details && <div className="text-gray-900 mt-2">{details}</div>}
+              
+              {record.currentAccess && (
+                <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
+                  Currently Accessed by {record.currentAccess}
+                </div>
+              )}
             </div>
           </div>
         );

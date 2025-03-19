@@ -1,5 +1,5 @@
 import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
+import { Button, Drawer, Dropdown, Form, Input, Menu, message, Modal, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
@@ -35,6 +35,8 @@ export default function Images() {
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
     const [isDrawerVisible, setIsDrawerVisible] = useState(false);
     const [editingMedia, setEditingMedia] = useState<MediaImages | null>(null);
+    const [modalVisible, setModalVisible] = useState(false);
+    const [previewImage, setPreviewImage] = useState("");
 
     const [form] = Form.useForm();
 
@@ -45,6 +47,10 @@ export default function Images() {
         setSearch(query);
     };
 
+    const handleImageClick = (imageUrl: any) => {
+        setPreviewImage(imageUrl);
+        setModalVisible(true);
+    };
 
     const handleClear = () => {
         setQuery("");
@@ -344,7 +350,8 @@ export default function Images() {
             render: (_: any, __: MediaImages, index: number) => {
                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
             },
-        }, {
+        },
+        {
             title: "Title",
             dataIndex: "title",
             key: "title",
@@ -354,7 +361,7 @@ export default function Images() {
 
                 const details = [
                     record.mimeType
-                        ? `<span class=" font-bold">Mimetype:</span> ${record.mimeType}`
+                        ? `<span class=" font-bold">File Type:</span>  <span class ="uppercase"> ${record.mimeType} </span> `
                         : null,
                     record.altText
                         ? `<span class="font-bold">Alt Text:</span> ${record.altText}`
@@ -364,30 +371,49 @@ export default function Images() {
                     .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
 
                 return (
-                    <div className="flex items-center gap-3">
-                        <img
-                            src={record.picture}
-                            alt="User Avatar"
-                            className="w-14 h-14 rounded-md object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
-                            }}
-                        />
+                    <div>
+
+                        <div className="flex items-center gap-3">
+                            <img
+                                src={record.picture}
+                                alt="User Avatar"
+                                className="w-14 h-14 rounded-md object-cover cursor-pointer"
+                                loading="lazy"
+                                onError={(e) => {
+                                    e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
+                                }}
+                                onClick={() => handleImageClick(record.picture)}
+                            />
 
 
 
-                        <div className="flex flex-col">
-                            <div className=" font-semibold text-gray-600">{record.titleLng}</div>
-                            <div className="  text-gray-600">{record.title}</div>
-                            {/* <div className="  text-gray-600">{record.lastModifiedOn}</div> */}
-                            {details && (
-                                <div
-                                    className="text-gray-900 mt-2"
-                                    dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
-                                />
-                            )}{" "}
+                            <div className="flex flex-col">
+                                <div className=" font-semibold text-gray-600">{record.titleLng}</div>
+                                <div className="  text-gray-600">{record.title}</div>
+                                {/* <div className="  text-gray-600">{record.lastModifiedOn}</div> */}
+                                {details && (
+                                    <div
+                                        className="text-gray-900 mt-2"
+                                        dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
+                                    />
+                                )}{" "}
+                            </div>
                         </div>
+                        <Modal
+                            open={modalVisible}
+                            footer={null}
+                            onCancel={() => setModalVisible(false)}
+                            centered
+                            className="flex items-center justify-center opacity-5"
+                        >
+                            <div className=" h-screen flex items-center justify-center  ">
+                                <img
+                                    src={previewImage}
+                                    alt="Preview"
+                                    className=" max-h-screen object-contain rounded-lg shadow-lg"
+                                />
+                            </div>
+                        </Modal>
                     </div>
                 );
             },

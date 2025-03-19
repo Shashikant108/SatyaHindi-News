@@ -18,7 +18,7 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { debounce } from 'lodash';
 
 
@@ -63,10 +63,9 @@ export default function EditPost() {
   };
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [browseUrl, setBrowseUrl] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [browsePreview, setBrowsePreview] = useState<string | null>(null);
+  const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
 
-
+  const navigate = useNavigate()
 
   const [form] = Form.useForm();
   const [menuItems, setMenuItems] = useState<any | null>(null);
@@ -75,17 +74,12 @@ export default function EditPost() {
   const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
   const [tranlator, setTranlator] = useState<{ tranlatorID: number; tranlatorName: string; tranlatorNameHindi: string; }[]>([]);
   const [secondaryCategory, setSecondaryCategory] = useState([]);
-
   const [reporters, setReporters] = useState([{ id: Date.now(), reporter: "", contributionAmount: "" }]);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
-
   const [selectedFields, setSelectedFields] = useState<any[]>([]); // Multiple fields
   const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
-
   const [open, setOpen] = useState(false);
-
   const [selectedStoryType, setSelectedStoryType] = useState(null);
-
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -104,17 +98,17 @@ export default function EditPost() {
   const [imgPerPage, setImgPerPage] = useState(51);
   const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
   const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
-  const [activeUploader, setActiveUploader] = useState(false);
+  const [activeBrowse, setActiveBrowse] = useState(false);
 
+  const [activeFieldId, setActiveFieldId] = useState(null);
+  const [activeBlockQuote, setActiveBlockQuote] = useState(false);
+  const [activeBlockQuoteFieldId, setActiveBlockQuoteFieldId] = useState(null);
 
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
   const [isPublished, setIsPublished] = useState<boolean>(false);
   const [leadVideoURL, setLeadVideoURL] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const recPerPage = 16;
-
-
-
 
   const location = useLocation();
   const selectedStory = location.state?.selectedStory;
@@ -130,6 +124,9 @@ export default function EditPost() {
   };
 
 
+
+
+
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearch(query);
@@ -143,6 +140,7 @@ export default function EditPost() {
     setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
     form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
   };
+
 
 
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
@@ -171,13 +169,6 @@ export default function EditPost() {
       delete updated[id];
       return updated;
     });
-
-
-    // if (activeUploader) {
-    //   setBrowseUrl("")
-    //   setBrowsePreview("")
-    // }
-
   };
 
 
@@ -187,8 +178,6 @@ export default function EditPost() {
       [fieldId]: prev[fieldId] === label ? null : label,
     }));
   };
-
-
 
 
   const addReporter = () => {
@@ -209,8 +198,7 @@ export default function EditPost() {
       const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
       return `https://www.youtube.com/embed/${videoId}`;
     }
-
-    return url; // Return original URL for direct .mp4/.webm links
+    return url;   
   };
 
 
@@ -258,11 +246,15 @@ export default function EditPost() {
         URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
         return;
       }
-      if (activeUploader) {
-        setBrowsePreview(objectUrl);
-        
-      } else {
-        setPreview(objectUrl); // ✅ Show temporary preview before upload
+      if (activeBrowse) {
+        setBrowseUrl(objectUrl)
+
+      } else if (activeBlockQuote) {
+        setBlockQuoteUrl(objectUrl)
+      }
+
+      else {
+        setImageUrl(objectUrl); // ✅ Show temporary preview before upload
       }
       setIsUploading(true);
 
@@ -302,18 +294,18 @@ export default function EditPost() {
         },
       });
 
-
       if (response && response.status === 1) {
 
-        if (activeUploader) {
+        if (activeBrowse) {
           setBrowseUrl(response.payload.filePath)
+        }
 
-
-
-        } else {
+        else if (activeBlockQuote) {
+          setBlockQuoteUrl(response.payload.filePath)
+        }
+        else {
           setImageUrl(response.payload.filePath);
           form.setFieldValue("leadImage", response.payload.filePath)
-
         }
 
       } else {
@@ -333,6 +325,7 @@ export default function EditPost() {
         menu: Array.isArray(menuItems) ? [...menuItems] : [],
       }));
 
+
       setSelectedFields(updatedFields);
 
       const formValues: any = {};
@@ -340,12 +333,24 @@ export default function EditPost() {
         const key = `${item.key}-${item.id}`;
         formValues[key] = item.value;
         if (item.key === "image") {
-          setBrowsePreview(item.value)
+          setBrowseUrl(item.value)
+
           if (item.caption) formValues[`caption-${item.id}`] = item.caption;
         }
         if (item.key === "blockquote") {
           if (item.title) formValues[`title-${item.id}`] = item.title;
           if (item.subTitle) formValues[`subTitle-${item.id}`] = item.subTitle;
+          if (item.image) formValues[`blockQuoteimage-${item.id}`] = item.image;
+
+        }
+        if (item.key === "relpost") {
+          if (item.relPostTitle) formValues[`relpost-${item.id}`] = item.relPostTitle;
+          // if (item.value) setSelectedRowIds(item.value)
+
+          if (item.value) {
+            const selectedIds = item.value.split(",").map((id: string) => id.trim());
+            setSelectedRowIds(selectedIds);
+          }
         }
       });
 
@@ -354,12 +359,15 @@ export default function EditPost() {
   }, [existingArticleDetails]);
 
 
+  const searchParams = new URLSearchParams(location.search);
+  const articleId = searchParams.get("Id");
+
 
   const fetchArticleDetails = async () => {
 
     try {
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/details`,
+        input: `article/${articleId}/details`,
         init: {
           method: "GET",
           headers: {
@@ -369,6 +377,7 @@ export default function EditPost() {
           },
         },
       });
+
 
       if (response && response.status === 1) {
         setExistingArticleDetails(response.payload); // ✅ Store API data in state
@@ -428,11 +437,12 @@ export default function EditPost() {
           key: item.key,
           value: item.val,
           label: item.key,
-          // html: item.html,
           image: item.image || "", // Image handle karna
           caption: item.caption || "", // Caption handle karna
           title: item.source?.title || "", // Source title handle karna
           subTitle: item.source?.subTitle || "", // Source subtitle handle karna
+          relPostTitle: item.title || "", // Source title handle karna
+
         }));
 
         setSelectedFields(Fields || []);
@@ -451,13 +461,14 @@ export default function EditPost() {
           imageUrl: data.media.heroImage.src,
           leadVideoURL: data.media.heroVideo.src,
           timeLimit: data.miscellaneous.breakingTime
+
         });
         const v = data.timestamps.publishedOn === 0 || data.timestamps.publishedOn === null
         setIsPublished(!v)
         setImageUrl(data.media.heroImage.src)
         setLeadVideoURL(data.media.heroVideo.src);
         setSelectedStoryType(data.story?.typeId);
-        setPreview(data.media.heroImage.src)
+        setImageUrl(data.media.heroImage.src)
 
 
       } else {
@@ -471,7 +482,9 @@ export default function EditPost() {
 
   const handleMenuClick = async ({ key }: { key: string }) => {
     if (key === "exit") {
-      return; // No validation or API call
+      await handleUnsetAccess()
+      navigate("/editorial/articles-news")
+      return;
     }
 
     try {
@@ -480,8 +493,12 @@ export default function EditPost() {
         await handleSave();
       }
       if (key === "save_exit") {
-        console.log("Saving & Exiting...");
-        return; // No validation or API call
+        const isSuccess = await handleSave();
+        if (isSuccess) {
+          await handleUnsetAccess()
+          navigate("/editorial/articles-news")
+        }
+        return;
       }
     } catch (error) {
       console.log("Validation failed:", error);
@@ -498,6 +515,64 @@ export default function EditPost() {
   );
 
 
+
+  const handleSetAccess = async () => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      await featuredFetch<ApiResult<any>>({
+        input: `article/${articleId}/set/story-access`, // API URL
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+
+    } catch (error: any) {
+      message.error(error);
+    }
+  }
+
+  useEffect(() => {
+    // Call immediately when component mounts
+    handleSetAccess();
+
+    // Set interval to call every 10 minutes
+    const intervalId = setInterval(() => {
+      handleSetAccess();
+    }, 600000); // 10 minutes
+
+    return () => clearInterval(intervalId); // Cleanup when component unmounts
+  }, []); // Empty dependency array to run only once when component mounts
+
+  const handleUnsetAccess = async () => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/${articleId}/unset/story-access`, // API URL
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        // message.success(response.message || "Article Publish successfully.");
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  }
 
 
   const handleSave = async () => {
@@ -653,7 +728,7 @@ export default function EditPost() {
             key: "blockquote",
             val: values[key] || "", // Blockquote text
             html: values[key] || "",
-            image: values[`image-${fieldId}`] || "", // Get the image for this blockquote
+            image: values[`blockQuoteimage-${fieldId}`] || "", // Get the image for this blockquote
             source: {
               title: values[`title-${fieldId}`] || "", // Get title specific to this blockquote
               subTitle: values[`subTitle-${fieldId}`] || "", // Get subtitle specific to this blockquote
@@ -786,7 +861,7 @@ export default function EditPost() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/update`,
+        input: `article/${articleId}/update`,
         init: {
           method: "PUT",
           headers: {
@@ -799,7 +874,7 @@ export default function EditPost() {
       });
       if (response?.status === 1) {
         message.success(response.message);
-
+        return true;
       } else {
         message.error(response?.message);
       }
@@ -814,7 +889,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/publish`, // API URL
+        input: `article/${articleId}/publish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -826,7 +901,7 @@ export default function EditPost() {
       });
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setData((prevData) => prevData.filter((item) => item.ID !== articleId));
         setIsPublished(true)
         message.success(response.message || "Article Publish successfully.");
       }
@@ -841,7 +916,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/unpublish`, // API URL
+        input: `article/${articleId}/unpublish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -854,7 +929,7 @@ export default function EditPost() {
 
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setData((prevData) => prevData.filter((item) => item.ID !== articleId));
         setIsPublished(false)
         message.success(response.message || "Article Unpublish successfully.");
       }
@@ -902,7 +977,7 @@ export default function EditPost() {
         setWriters(writerOptions);
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
     setLoading(false);
   };
@@ -950,8 +1025,6 @@ export default function EditPost() {
     }
   };
 
-
-
   const fetchArticles = async () => {
     try {
       setLoading(true);
@@ -961,7 +1034,6 @@ export default function EditPost() {
         page,
         recPerPage: pageSize,
         q: search,
-
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -1002,7 +1074,7 @@ export default function EditPost() {
         message.error(response?.message)
       }
     } catch (error: any) {
-      message.error(error)
+      // message.error(error)
     } finally {
       setLoading(false);
     }
@@ -1043,7 +1115,7 @@ export default function EditPost() {
         setSecondaryCategory(secondaryData)
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
   };
 
@@ -1076,7 +1148,6 @@ export default function EditPost() {
       }
     } catch (error: any) {
       //  message.error(error);
-      console.log(error, "stateIdError")
 
     }
   };
@@ -1107,7 +1178,7 @@ export default function EditPost() {
         setStoryType(StoryTypeData)
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
   };
   const fetchReporterAndTranslator = async () => {
@@ -1142,11 +1213,9 @@ export default function EditPost() {
 
       }
     } catch (error: any) {
-      message.error(error);
+      // message.error(error);
     }
   };
-
-
 
 
 
@@ -1154,7 +1223,7 @@ export default function EditPost() {
 
     fetchArticleDetails()
 
-  }, [selectedStory])
+  }, [articleId, isPublished])
 
 
 
@@ -1185,7 +1254,6 @@ export default function EditPost() {
     fetchArticles();
   }, [page, pageSize, search]);
 
-  const [activeFieldId, setActiveFieldId] = useState(null);
 
   useEffect(() => {
     if (browseUrl && activeFieldId) {
@@ -1196,7 +1264,18 @@ export default function EditPost() {
         )
       );
     }
-  }, [browseUrl, activeFieldId]);
+  }, [browseUrl]);
+
+  useEffect(() => {
+    if (blockQuoteUrl && activeBlockQuoteFieldId) {
+      form.setFieldsValue({ [`blockQuoteimage-${activeBlockQuoteFieldId}`]: blockQuoteUrl });
+      setSelectedFields((prevFields) =>
+        prevFields.map((f) =>
+          f.id === activeBlockQuoteFieldId ? { ...f, image: blockQuoteUrl } : f
+        )
+      );
+    }
+  }, [blockQuoteUrl]);
 
 
   const columns: ColumnsType<Article> = [
@@ -1206,12 +1285,15 @@ export default function EditPost() {
       key: "ID",
       width: "7%",
       render: (_: any, record: Article) => (
+       
         <Checkbox
-          checked={selectedRowIds.includes(record.ID)}
-          onChange={() => handleRowSelection(record.ID)}
+          checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
+          onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
         />
       ),
     },
+
+
 
 
     {
@@ -1305,7 +1387,7 @@ export default function EditPost() {
             </Form.Item>
 
             {/* Writers */}
-            <Form.Item label="Writers" name="writers">
+            <Form.Item label="Writers" name="writers" rules={[{ required: true }]}>
               <Select
                 mode="multiple"
                 showSearch
@@ -1468,7 +1550,7 @@ export default function EditPost() {
                               className="w-full">
                               <Input
                                 placeholder="Image URL"
-                                readOnly
+                                disabled
                                 value={field.value || ""}
                                 onChange={(e) =>
                                   setSelectedFields((prevFields) =>
@@ -1482,10 +1564,9 @@ export default function EditPost() {
 
                             </Form.Item>
 
-
                             <button
                               className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                              onClick={() => { setOpen(true); setActiveUploader(true); setActiveFieldId(field.id) }}
+                              onClick={() => { setOpen(true); setActiveBrowse(true); setActiveFieldId(field.id) }}
                             >
                               Browse
                             </button>
@@ -1502,10 +1583,10 @@ export default function EditPost() {
                           </Form.Item>
 
 
-                          {browsePreview  && (
+                          {field.value && (
                             <div className="mt-4" key={`img-preview-${field.id}`}>
                               <img
-                                src={browsePreview}
+                                src={field.value}
                                 alt="Selected Preview"
                                 className="w-full rounded-lg shadow-lg h-96"
                               />
@@ -1696,6 +1777,7 @@ export default function EditPost() {
 
                       {field.key === "blockquote" && (
                         <>
+
                           <Form.Item key={`blockquote-${field.id}`} name={`blockquote-${field.id}`}>
                             <Input.TextArea
                               placeholder="Enter blockquote..."
@@ -1725,7 +1807,6 @@ export default function EditPost() {
                                   )
                                 )
                               }
-                              style={{ marginTop: "8px" }}
                             />
                           </Form.Item>
 
@@ -1742,24 +1823,58 @@ export default function EditPost() {
                                   )
                                 )
                               }
-                              style={{ marginTop: "8px" }}
                             />
                           </Form.Item>
 
-                          <Form.Item name={`image-${field.id}`} className="w-full">
-                            <Input
-                              placeholder="Image URL"
-                              value={field.image || ""}
-                              onChange={(e) =>
-                                setSelectedFields((prevFields) =>
-                                  prevFields.map((f) =>
-                                    f.id === field.id ? { ...f, image: e.target.value } : f
-                                  )
-                                )
-                              }
-                            />
-                          </Form.Item>
 
+
+
+
+                          <div>
+
+                            <div className="flex items-center gap-2">
+
+                              <Form.Item key={`blockQuoteimage-${field.id}`} name={`blockQuoteimage-${field.id}`}
+                                className="w-full">
+
+                                <>
+
+                                  <Input
+                                    placeholder="Image URL"
+                                    disabled
+                                    value={field.image || ""}
+                                    onChange={(e) =>
+                                      setSelectedFields((prevFields) =>
+                                        prevFields.map((f) =>
+                                          f.id === field.id ? { ...f, value: e.target.value } : f
+                                        )
+                                      )
+                                    }
+                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                  />
+
+                                </>
+                              </Form.Item>
+
+
+                              <button
+                                className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
+                              >
+                                Blockquote Image
+                              </button>
+                            </div>
+
+                            {field.image && (
+                              <div className="mt-4" key={`blockQuoteimg-preview-${field.id}`}>
+                                <img
+                                  src={field.image}
+                                  alt="Selected Preview"
+                                  className="w-full rounded-lg shadow-lg h-96"
+                                />
+                              </div>
+                            )}
+                          </div>
                         </>
                       )}
 
@@ -1800,6 +1915,7 @@ export default function EditPost() {
                         </Form.Item>
                       )}
 
+
                       {field.key === "most-read-news" && (
                         <Form.Item key={`most-read-news-${field.id}`} name={`most-read-news-${field.id}`}>
                           <Input
@@ -1825,10 +1941,11 @@ export default function EditPost() {
 
                             <Form.Item key={`relpost-${field.id}`} name={`relpost-${field.id}`}>
 
+
                               <Input
                                 type="text"
                                 placeholder="Enter title"
-                                value={field.value}
+                                value={field.relPostTitle}
                                 defaultValue="सम्बंधित खबरें"
                                 onChange={(e) =>
                                   setSelectedFields((prevFields) =>
@@ -2000,7 +2117,8 @@ export default function EditPost() {
 
               <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
                 Published on <span className='font-medium '>
-                  12/12/2023
+                  {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
+                    : "-/-/-"}
                 </span>
               </div>
               <div className='w-full'>
@@ -2169,10 +2287,10 @@ export default function EditPost() {
                 className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
                 onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
               >
-                {preview ? (
+                {imageUrl ? (
                   <div className='relative'>
                     <img
-                      src={preview}
+                      src={imageUrl}
                       alt="Preview"
                       className="h-28 w-auto object-cover rounded-md shadow-md"
                     />
@@ -2228,11 +2346,15 @@ export default function EditPost() {
                         key={index}
                         className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
                         onClick={() => {
-                          if (activeUploader) {
+                          if (activeBrowse) {
                             setBrowseUrl(image.filePath);
-                            setBrowsePreview(image.filePath);
-                          } else {
-                            setPreview(image.filePath); // ✅ Set selected image as preview
+                            setActiveBrowse(false)
+                          }
+                          else if (activeBlockQuote) {
+                            setBlockQuoteUrl(image.filePath)
+                            console.log(image.filepath, "jihugv")
+                          }
+                          else {
                             setImageUrl(image.filePath)
                           }
                           setOpen(false); // ✅ Close the Drawer

@@ -384,7 +384,7 @@ export default function AdManagement() {
 
       if (response?.status === 1) {
         fetchAdvertiment();
-        message.success("Management status updated successfully.");
+        message.success("Ad status updated successfully.");
       } else {
         message.error(
           response?.payload?.message || "Failed to update Management status."
@@ -398,8 +398,8 @@ export default function AdManagement() {
         );
       }
     } catch (error) {
-      console.error("Error updating Management status:", error);
-      message.error("Failed to update Management status.");
+      console.error("Error updating Ad status:", error);
+      message.error("Failed to update Ad status.");
 
       setData((prev) =>
         prev.map((user) =>

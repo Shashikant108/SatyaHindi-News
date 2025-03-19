@@ -155,8 +155,9 @@ const StaticPagesBoard = () => {
       width: "60%",
       render: (text: string, record: StaticPage) => (
         <div>
-          <div className="text-gray-500 font-semibold">{text}</div>
-          <div className="text-gray-500 text-sm">{record.title}</div>
+           <div  className="text-gray-500 font-semibold">{record.title}</div>
+          <div className="text-gray-500 text-sm">{text}</div>
+         
         </div>
       ),
     },

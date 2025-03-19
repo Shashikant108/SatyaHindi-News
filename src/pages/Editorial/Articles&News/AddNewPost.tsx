@@ -19,6 +19,7 @@ import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed'
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
+import { useNavigate } from 'react-router-dom';
 
 
 // }
@@ -82,17 +83,17 @@ export default function AddNewPost() {
     const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
     const [open, setOpen] = useState(false);
 
+    const [page, setPage] = useState<Record<string, number>>({}); 
+    const [pageSize, setPageSize] = useState<Record<string, number>>({});
+    const [tablesearch, setTableSearch] = useState<Record<string, string>>({});
+    const [tableloading, settableLoading] = useState<Record<string, boolean>>({}); 
+    const [data, setData] = useState<Record<string, Article[]>>({}); 
+    const [totalRecords, setTotalRecords] = useState<Record<string, number>>({});
 
-    const [search, setSearch] = useState("");
-    const [page, setPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
-    const [totalRecords, setTotalRecords] = useState<number>(0);
-    const [data, setData] = useState<Article[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
     const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
-    const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
 
     const [writers, setWriters] = useState([]); // API fetched options
     const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
@@ -103,30 +104,96 @@ export default function AddNewPost() {
     const [currentPage, setCurrentPage] = useState(1);
     const recPerPage = 16; // Fixed images per page
     const [selectedStoryType, setSelectedStoryType] = useState(null);
+    const [activeBrowse, setactiveBrowse] = useState(false);
+    const [activeFieldId, setActiveFieldId] = useState(null);
 
-
+    const [browseUrl, setBrowseUrl] = useState<string | null>(null);
     const [imageUrl, setImageUrl] = useState<string | null>(null);
-    const [preview, setPreview] = useState<string | null>(null);
+
+    const [activeBlockQuote, setActiveBlockQuote] = useState(false);
+    const [activeBlockQuoteFieldId, setActiveBlockQuoteFieldId] = useState(null);
+    const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
+    const [selectedRowIds, setSelectedRowIds] = useState<{ [key: string]: string[] }>({});
+
+    const navigate = useNavigate()
+
+
+  
 
 
 
-    const handleRowSelection = (id: string) => {
-        setSelectedRowIds((prevSelected) =>
-            prevSelected.includes(id)
-                ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
-                : [...prevSelected, id] // ✅ Add if not selected
-        );
+
+
+    const fetchArticles = async (fieldId: string) => {
+        try {
+            console.log(`Calling API for field ID: ${fieldId}`); // Debugging
+
+            settableLoading((prev: any) => ({ ...prev, [fieldId]: true }));
+            setData((prev: any) => ({ ...prev, [fieldId]: [] }));
+
+            const query = createQueryString({
+                page: page[fieldId] || 1,
+                recPerPage: pageSize[fieldId] || 10,
+                q: tablesearch[fieldId] || "",
+            });
+
+            console.log(`Fetching with query: ${query}`); // Debugging
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/list?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response && response.status === 1 && response.payload) {
+                const fetchedData = response.payload.data.map((Article: any) => ({
+                    ID: Article.ID,
+                    title: Article.title,
+                    titleLng: Article.titleLng,
+                    lastModifiedOn: Article.timestamps.lastModifiedOn,
+                    categoryNameLng: Article.category.nameLng,
+                    categoryName: Article.category.name,
+                    writerName: Article.author.writerNames,
+                    storyType: Article.storyType,
+                    status: Article.status,
+                    publishedDate: Article.timestamps.publishedOn,
+                    draftedDate: Article.timestamps.lastModifiedOn,
+                    scheduleDate: Article.timestamps.publishedOn,
+                }));
+
+
+                setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
+                setTotalRecords((prev: any) => ({ ...prev, [fieldId]: response.payload.paginationInfo?.total || 0 }));
+            } else {
+                message.error(response?.message);
+            }
+        } catch (error: any) {
+            console.error(`Error fetching articles for field ID: ${fieldId}`, error);
+        } finally {
+            settableLoading((prev: any) => ({ ...prev, [fieldId]: false }));
+        }
     };
 
-    const [query, setQuery] = useState("");
-    const handleSearch = () => {
-        setSearch(query);
-    };
-    const handleClear = () => {
-        setQuery("");
-        setSearch("");
+
+    const handleRowSelection = (fieldId: string, id: string) => {
+        setSelectedRowIds((prev) => ({
+            ...prev,
+            [fieldId]: prev[fieldId]?.includes(id)
+                ? prev[fieldId].filter((selectedId) => selectedId !== id)
+                : [...(prev[fieldId] || []), id],
+        }));
     };
 
+
+
+   
 
     const handleSecondaryCategoryChange = (checkedValues: any) => {
         setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
@@ -139,8 +206,6 @@ export default function AddNewPost() {
 
 
 
-
-
     const addField = (key: string, label: string) => {
         const newField = { id: uuidv4(), key, label, menu: [...menuItems] };
         setSelectedFields((prevFields) => [...prevFields, newField]);
@@ -149,16 +214,21 @@ export default function AddNewPost() {
         setOpenSubmenus((prev) => ({ ...prev, [newField.id]: null }));
     };
 
-    const removeField = (id: string) => {
-        setSelectedFields((prevFields) => prevFields.filter((field) => field.id !== id));
 
+    const removeField = (id: string) => {
+        setSelectedFields((prevFields) =>
+            prevFields
+                .filter((field) => field.id !== id) // ❌ Remove only the selected field
+        );
         // Submenu bhi remove karna zaroori hai
         setOpenSubmenus((prev) => {
             const updated = { ...prev };
             delete updated[id];
             return updated;
         });
+
     };
+
 
     // ✅ Specific field ke submenu open/close karne ka function
     const toggleSubmenu = (fieldId: string, label: string | null) => {
@@ -181,7 +251,8 @@ export default function AddNewPost() {
 
     const handleMenuClick = async ({ key }: { key: string }) => {
         if (key === "exit") {
-            return; // No validation or API call
+            navigate("/editorial/articles-news")
+            return;
         }
 
         try {
@@ -191,16 +262,23 @@ export default function AddNewPost() {
                 await handleSave();
             }
 
-
             if (key === "save_exit") {
-                console.log("saving and exit");
-
+                const isSuccess: any = await handleSave();
+                if (isSuccess) {
+                    navigate("/editorial/articles-news")
+                }
+                return;
             }
-        } catch (error) {
+        }
+
+
+
+
+
+        catch (error) {
             console.log("Validation failed:", error);
         }
     };
-
     const addHandler = (
         <Menu onClick={handleMenuClick}>
             <Menu.Item key="save">Save</Menu.Item>
@@ -228,7 +306,6 @@ export default function AddNewPost() {
 
 
 
-    const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
 
 
 
@@ -280,7 +357,17 @@ export default function AddNewPost() {
                 return;
             }
 
-            setPreview(objectUrl); // ✅ Show temporary preview before upload
+
+            if (activeBrowse) {
+                setBrowseUrl(objectUrl)
+
+            } else if (activeBlockQuote) {
+                setBlockQuoteUrl(objectUrl)
+            }
+
+            else {
+                setImageUrl(objectUrl); // ✅ Show temporary preview before upload
+            }
             setIsUploading(true);
 
             try {
@@ -320,8 +407,18 @@ export default function AddNewPost() {
             });
 
             if (response && response.status === 1) {
-                setImageUrl(response.payload.filePath);
-                form.setFieldValue("leadImage", response.payload.filePath)
+                if (activeBrowse) {
+                    setBrowseUrl(response.payload.filePath)
+                }
+
+                else if (activeBlockQuote) {
+                    setBlockQuoteUrl(response.payload.filePath)
+                }
+                else {
+                    setImageUrl(response.payload.filePath);
+                    form.setFieldValue("leadImage", response.payload.filePath)
+                }
+
             } else {
                 throw new Error(response?.message || "File upload failed.");
             }
@@ -332,9 +429,6 @@ export default function AddNewPost() {
 
 
 
-
-
-
     const fetchImages = async (page = 1) => {
         try {
             setLoading(true);
@@ -342,7 +436,7 @@ export default function AddNewPost() {
             const query = createQueryString({
                 page,
                 recPerPage: imgPerPage,
-                q: search,
+                // q: search,
                 fileType: "image"
 
             });
@@ -375,18 +469,39 @@ export default function AddNewPost() {
     };
 
 
+    useEffect(() => {
+        if (browseUrl && activeFieldId) {
+            form.setFieldsValue({ [`image-${activeFieldId}`]: browseUrl });
+            setSelectedFields((prevFields) =>
+                prevFields.map((f) =>
+                    f.id === activeFieldId ? { ...f, value: browseUrl } : f
+                )
+            );
+        }
+    }, [browseUrl]);
+
+    useEffect(() => {
+        if (blockQuoteUrl && activeBlockQuoteFieldId) {
+            form.setFieldsValue({ [`blockQuoteimage-${activeBlockQuoteFieldId}`]: blockQuoteUrl });
+            setSelectedFields((prevFields) =>
+                prevFields.map((f) =>
+                    f.id === activeBlockQuoteFieldId ? { ...f, image: blockQuoteUrl } : f
+                )
+            );
+        }
+    }, [blockQuoteUrl]);
 
 
     useEffect(() => {
         if (open) {
             fetchImages(currentPage); // Fetch images when Drawer opens
         }
+
     }, [open, currentPage]);
 
     const handleSave = async () => {
         try {
 
-            // Validate form fields
             const values = await form.validateFields();
 
             // Get authentication token from local storage
@@ -427,14 +542,7 @@ export default function AddNewPost() {
                 });
             }
 
-            // if (values.leadImage) {
-            //     newsBody.push({
-            //         key: "image",
-            //         val: values.leadImage,
-            //         html: values.leadImage,
-            //         caption: values.photoCaption || ""
-            //     });
-            // }
+
 
 
             let ImageKeys = Object.keys(values).filter((key) =>
@@ -546,7 +654,7 @@ export default function AddNewPost() {
                         key: "blockquote",
                         val: values[key] || "", // Blockquote text
                         html: values[key] || "",
-                        image: values[`image-${fieldId}`] || "", // Get the image for this blockquote
+                        image: values[`blockQuoteimage-${fieldId}`] || "", // Get the image for this blockquote
                         source: {
                             title: values[`title-${fieldId}`] || "", // Get title specific to this blockquote
                             subTitle: values[`subTitle-${fieldId}`] || "", // Get subtitle specific to this blockquote
@@ -612,21 +720,46 @@ export default function AddNewPost() {
             }
 
 
+            // let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
+
+            // if (storiesKeys.length) {
+            //     storiesKeys.forEach((key) => {
+            //         let titleValue = values[key] ? values[key] : "सम्बंधित खबरें";
+            //         let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
+
+            //         newsBody.push({
+            //             key: "relpost",
+            //             html: htmlContent, // Store HTML content
+            //             title: titleValue, // Store plain title text
+            //             val: selectedRowIds.join(","), // ✅ Convert to "1, 2, 3"
+            //         });
+            //     });
+            // }
+
+
             let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
 
             if (storiesKeys.length) {
                 storiesKeys.forEach((key) => {
-                    let titleValue = values[key] ? values[key] : "सम्बंधित खबरें";
-                    let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
+                    let fieldId = key.replace("relpost-", ""); // Extract unique field ID
+                    let titleValue = values[key] || "सम्बंधित खबरें";
+                    let htmlContent = `<p>${titleValue}</p>`;
 
-                    newsBody.push({
-                        key: "relpost",
-                        html: htmlContent, // Store HTML content
-                        title: titleValue, // Store plain title text
-                        val: selectedRowIds.join(","), // ✅ Convert to "1, 2, 3"
-                    });
+                    // Get selected row IDs specific to this `relpost`
+                    let selectedIds = selectedRowIds[fieldId]?.join(",") || "";
+
+                    if (selectedIds) { // ✅ Only push if rows are selected
+                        newsBody.push({
+                            key: "relpost",
+                            val: selectedIds,  // ✅ Sends unique selected row IDs
+                            html: htmlContent,  // ✅ Stores HTML content
+                            title: titleValue,  // ✅ Stores title text
+                        });
+                    }
                 });
             }
+
+
 
 
             // Prepare the request data based on the form values
@@ -643,7 +776,7 @@ export default function AddNewPost() {
                 },
                 media: {
                     heroMedia: {
-                        heroMediaSrc: values.leadImage,
+                        heroMediaSrc: imageUrl,
                         heroMediaCaption: values.photoCaption
                     },
 
@@ -692,7 +825,7 @@ export default function AddNewPost() {
             if (response?.status === 1) {
                 message.success(response.message);
                 // form.resetFields();
-                setPreview("")
+                setImageUrl("")
 
             } else {
                 message.error(response?.message);
@@ -703,66 +836,6 @@ export default function AddNewPost() {
     };
 
 
-
-
-
-
-    const fetchArticles = async () => {
-        try {
-            setLoading(true);
-            setData([]);
-
-            const query = createQueryString({
-                page,
-                recPerPage: pageSize,
-                q: search,
-
-            });
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `article/list?${query}`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-
-            if (response && response.status === 1 && response.payload) {
-                const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-
-                    ID: Article.ID,
-                    title: Article.title,
-                    titleLng: Article.titleLng,
-                    lastModifiedOn: Article.timestamps.lastModifiedOn,
-                    categoryNameLng: Article.category.nameLng,
-                    categoryName: Article.category.name,
-                    writerName: Article.author.writerNames,
-                    storyType: Article.storyType,
-                    status: Article.status,
-                    publishedDate: Article.timestamps.publishedOn,
-                    draftedDate: Article.timestamps.lastModifiedOn,
-                    scheduleDate: Article.timestamps.publishedOn
-
-
-                }));
-                setData(fetchedData);
-                setTotalRecords(response.payload.paginationInfo?.total || 0);
-
-            } else {
-                message.error(response?.message)
-            }
-        } catch (error: any) {
-            message.error(error)
-        } finally {
-            setLoading(false);
-        }
-
-    };
 
     const fetchCategoryList = async () => {
         try {
@@ -798,7 +871,7 @@ export default function AddNewPost() {
                 setSecondaryCategory(secondaryData)
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
     };
 
@@ -831,7 +904,6 @@ export default function AddNewPost() {
             }
         } catch (error: any) {
             //  message.error(error);
-            console.log(error, "stateIdError")
 
         }
     };
@@ -861,7 +933,7 @@ export default function AddNewPost() {
                 setStoryType(StoryTypeData)
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
     };
 
@@ -904,7 +976,7 @@ export default function AddNewPost() {
                 setWriters(writerOptions);
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
         setLoading(false);
     };
@@ -944,7 +1016,7 @@ export default function AddNewPost() {
 
             }
         } catch (error: any) {
-            message.error(error);
+            // message.error(error);
         }
     };
 
@@ -953,21 +1025,38 @@ export default function AddNewPost() {
         fetchStoryType()
         fetchCategoryList()
         fetchReporterAndTranslator()
-        fetchArticles()
+        // fetchArticles()
+        selectedFields.forEach((field) => {
+            if (field.key === "relpost") {
+                fetchArticles(field.id);
+            }
+        });
     }, [])
 
     useEffect(() => {
         form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
     }, [imageUrl]);
+  
+
+
     useEffect(() => {
-        fetchArticles();
+        selectedFields.forEach((field) => {
+            if (field.key === "relpost") {
+                console.log(`Fetching articles for field ID: ${field.id}`); // Debugging line
+                fetchArticles(field.id);
+            }
+        });
+    }, [selectedFields, page, pageSize]);
 
-    }, [page, pageSize, search]);
+
+    useEffect(() => {
+        Object.keys(tablesearch).forEach((fieldId) => {
+            fetchArticles(fieldId);
+        });
+    }, [tablesearch]);
 
 
-
-
-    const columns: ColumnsType<Article> = [
+    const columns = (fieldId: string): ColumnsType<Article> => [
         {
             title: "#",
             dataIndex: "ID",
@@ -975,13 +1064,11 @@ export default function AddNewPost() {
             width: "7%",
             render: (_: any, record: Article) => (
                 <Checkbox
-                    checked={selectedRowIds.includes(record.ID)}
-                    onChange={() => handleRowSelection(record.ID)}
+                    checked={selectedRowIds[fieldId]?.includes(record.ID.toString()) || false}
+                    onChange={() => handleRowSelection(fieldId, record.ID.toString())}
                 />
             ),
         },
-
-
         {
             title: "Title",
             dataIndex: "title",
@@ -996,8 +1083,8 @@ export default function AddNewPost() {
                     record.storyType,
                     record.writerName,
                 ]
-                    .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-                    .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+                    .filter(Boolean)
+                    .join(" | ");
 
                 return (
                     <div>
@@ -1009,11 +1096,7 @@ export default function AddNewPost() {
             },
         },
         { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
-
-
-
     ];
-
     return (
 
         <div className=" p-4 bg-white  rounded-md ">
@@ -1069,8 +1152,8 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Writers */}
-
-                        <Form.Item label="Writers" name="writers">
+                        <Form.Item label="Writers" name="writers" rules={[{ required: true }]}
+                        >
                             <Select
                                 mode="multiple"
                                 showSearch
@@ -1229,29 +1312,44 @@ export default function AddNewPost() {
                                             )}
 
 
+
                                             {field.key === "image" && (
                                                 <>
+
                                                     <div className="flex items-center gap-2">
-                                                        <Form.Item key={field.id} name={`image-${field.id}`}
+                                                        <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
                                                             className="w-full">
                                                             <Input
                                                                 placeholder="Image URL"
-                                                                disabled
-                                                                onChange={(e) => setImageUrl(e.target.value)}
-                                                                value={field.value}
+                                                                readOnly
+                                                                value={field.value || ""}
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                        )
+                                                                    )
+                                                                }
                                                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                             />
+
                                                         </Form.Item>
+
+
                                                         <button
                                                             className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                                            onClick={() => setOpen(true)}
+                                                            onClick={() => {
+                                                                setOpen(true);
+                                                                setactiveBrowse(true);
+                                                                setActiveFieldId(field.id)
+                                                            }}
                                                         >
-                                                            Browser
+                                                            Browse
                                                         </button>
                                                     </div>
 
 
-                                                    <Form.Item key={field.id} name={`caption-${field.id}`}>
+                                                    <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
                                                         <Input
                                                             placeholder="Caption of image"
                                                             value={field.caption || ""}
@@ -1260,10 +1358,11 @@ export default function AddNewPost() {
                                                         />
                                                     </Form.Item>
 
-                                                    {preview && (
-                                                        <div className="mt-4">
+
+                                                    {field.value && (
+                                                        <div className="mt-4" key={`img-preview-${field.id}`}>
                                                             <img
-                                                                src={preview}
+                                                                src={field.value}
                                                                 alt="Selected Preview"
                                                                 className="w-full rounded-lg shadow-lg h-96"
                                                             />
@@ -1290,6 +1389,7 @@ export default function AddNewPost() {
                                                             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                         />
                                                     </Form.Item>
+
 
                                                     {field.value && (
                                                         <div className="mt-4">
@@ -1357,7 +1457,6 @@ export default function AddNewPost() {
                                             )}
 
 
-
                                             {field.key === "facebook" && (
                                                 <>
                                                     <Form.Item key={field.id} name={`facebook-${field.id}`}>
@@ -1381,7 +1480,6 @@ export default function AddNewPost() {
                                                     )}
                                                 </>
                                             )}
-
 
 
                                             {field.key === "twitter" && (
@@ -1431,7 +1529,6 @@ export default function AddNewPost() {
                                                     )}
                                                 </>
                                             )}
-
 
 
 
@@ -1486,7 +1583,6 @@ export default function AddNewPost() {
                                                                     )
                                                                 )
                                                             }
-                                                            style={{ marginTop: "8px" }}
                                                         />
                                                     </Form.Item>
 
@@ -1503,23 +1599,54 @@ export default function AddNewPost() {
                                                                     )
                                                                 )
                                                             }
-                                                            style={{ marginTop: "8px" }}
                                                         />
                                                     </Form.Item>
 
-                                                    <Form.Item name={`image-${field.id}`} className="w-full">
-                                                        <Input
-                                                            placeholder="Image URL"
-                                                            value={field.image || ""}
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id ? { ...f, image: e.target.value } : f
-                                                                    )
-                                                                )
-                                                            }
-                                                        />
-                                                    </Form.Item>
+                                                    <div>
+
+                                                        <div className="flex items-center gap-2">
+
+                                                            <Form.Item key={`blockQuoteimage-${field.id}`} name={`blockQuoteimage-${field.id}`}
+                                                                className="w-full">
+
+                                                                <>
+
+                                                                    <Input
+                                                                        placeholder="Image URL"
+                                                                        disabled
+                                                                        value={field.image || ""}
+                                                                        onChange={(e) =>
+                                                                            setSelectedFields((prevFields) =>
+                                                                                prevFields.map((f) =>
+                                                                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                                )
+                                                                            )
+                                                                        }
+                                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                                    />
+
+                                                                </>
+                                                            </Form.Item>
+
+
+                                                            <button
+                                                                className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                                                onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
+                                                            >
+                                                                Blockquote Image
+                                                            </button>
+                                                        </div>
+
+                                                        {field.image && (
+                                                            <div className="mt-4" key={`blockQuoteimg-preview-${field.id}`}>
+                                                                <img
+                                                                    src={field.image}
+                                                                    alt="Selected Preview"
+                                                                    className="w-full rounded-lg shadow-lg h-96"
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </div>
 
                                                 </>
                                             )}
@@ -1581,7 +1708,6 @@ export default function AddNewPost() {
 
                                             {field.key === "relpost" && (
                                                 <>
-
                                                     <div className='mb-2'>
 
                                                         <Form.Item key={field.id} name={`relpost-${field.id}`}>
@@ -1604,44 +1730,43 @@ export default function AddNewPost() {
                                                         </Form.Item>
                                                     </div>
 
-                                                    <div className='flex flex-col  border p-4 rounded-md mb-4'>
+                                                    <div key={field.id} className="flex flex-col border p-4 rounded-md mb-4">
                                                         <Input
                                                             placeholder="Search here"
                                                             className="w-full lg:w-1/4 rounded-md mb-2"
                                                             prefix={<SearchOutlined />}
-                                                            value={query}
-                                                            onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                                                            onPressEnter={handleSearch}
-                                                            onClear={handleClear}
+                                                            value={tablesearch[field.id] || ""}
+                                                            onChange={(e) =>
+                                                                setTableSearch((prev) => ({ ...prev, [field.id]: e.target.value.toLowerCase() }))
+                                                            }
+                                                            onPressEnter={() => fetchArticles(field.id)}
                                                             allowClear
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
                                                         />
 
                                                         <Table
                                                             className="border rounded-md"
-                                                            columns={columns}
-                                                            dataSource={data}
+                                                            columns={columns(field.id)}
+                                                            dataSource={data[field.id] || []}
                                                             loading={{
-                                                                spinning: loading,
+                                                                spinning: tableloading[field.id] || false,
                                                                 indicator: <Spin indicator={redLoaderIcon} />,
                                                             }}
-
                                                             rowKey="ID"
                                                             pagination={{
-                                                                current: page,
-                                                                pageSize: pageSize,
-                                                                total: totalRecords,
+                                                                current: page[field.id] || 1,
+                                                                pageSize: pageSize[field.id] || 10,
+                                                                total: totalRecords[field.id] || 0,
                                                                 showSizeChanger: true,
                                                                 pageSizeOptions: ["10", "20", "50", "100"],
                                                                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-
                                                                 onChange: (newPage, newSize) => {
-                                                                    setData([]);
-                                                                    setPage(newPage);
-                                                                    setPageSize(newSize);
+                                                                    setData((prev: any) => ({ ...prev, [field.id]: [] }));
+                                                                    setPage((prev) => ({ ...prev, [field.id]: newPage }));
+                                                                    setPageSize((prev) => ({ ...prev, [field.id]: newSize }));
+                                                                    fetchArticles(field.id);
                                                                 },
                                                             }}
-
                                                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
                                                             bordered={false}
                                                         />
@@ -1907,12 +2032,14 @@ export default function AddNewPost() {
                                 onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
                             >
 
-                                {preview ? (
-                                    <img
-                                        src={preview}
-                                        alt="Preview"
-                                        className="h-28 w-auto object-cover rounded-md shadow-md"
-                                    />
+                                {imageUrl ? (
+                                    <>
+                                        <img
+                                            src={imageUrl}
+                                            alt="Preview"
+                                            className="h-28 w-auto object-cover rounded-md shadow-md"
+                                        />
+                                    </>
                                 ) : (
                                     <>
                                         <PlusOutlined />
@@ -1944,8 +2071,8 @@ export default function AddNewPost() {
                                         htmlFor="fileInput"
                                         className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
                                     >
-                                         {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                                         {isUploading ? "Uploading..." : "Upload Image"}
+                                        {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                                        {isUploading ? "Uploading..." : "Upload Image"}
                                     </label>
                                     <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
                                 </div>
@@ -1962,10 +2089,20 @@ export default function AddNewPost() {
                                             <div
                                                 key={index}
                                                 className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+
                                                 onClick={() => {
-                                                    setPreview(image.filePath);
-                                                    setOpen(false);
-                                                    setImageUrl(image.filePath)
+                                                    if (activeBrowse) {
+                                                        setBrowseUrl(image.filePath);
+                                                        setactiveBrowse(false)
+                                                    }
+                                                    else if (activeBlockQuote) {
+                                                        setBlockQuoteUrl(image.filePath)
+                                                        setActiveBlockQuote(false)
+                                                    }
+                                                    else {
+                                                        setImageUrl(image.filePath)
+                                                    }
+                                                    setOpen(false); // ✅ Close the Drawer
                                                 }}
                                             >
                                                 <img
@@ -2007,8 +2144,8 @@ export default function AddNewPost() {
                         </Form.Item>
                     </div>
                 </div>
-            </Form>
-        </div>
+            </Form >
+        </div >
     );
 }
 

@@ -2,32 +2,13 @@ import { useState, useEffect } from "react";
 import { Line } from "react-chartjs-2";
 import { LiaSitemapSolid } from "react-icons/lia";
 
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Filler,
+import { Chart as ChartJS,CategoryScale,LinearScale,PointElement,LineElement,Title,Tooltip,Filler,
 } from "chart.js";
-import {
-  Button,
-  Card,
-  Dropdown,
-  Space,
-  Table,
-  Typography,
-  DatePicker,
+import { Button, Card, Dropdown, Space, Table, Typography, DatePicker, Select,
 } from "antd";
-import {
-  ArrowDownOutlined,
-  ArrowUpOutlined,
-  DownOutlined,
+import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
-// import React from "react";
 // import React from "react";
 
 // Register Chart.js components
@@ -72,15 +53,9 @@ export default function ProjectsByStage() {
 
   // Separate date ranges for each section
   const [chartData, setChartData] = useState<DataPoint[]>([]);
-  const [chartCustomDateRange, setChartCustomDateRange] = useState<
-    [moment.Moment | null, moment.Moment | null] | null
-  >(null);
-  const [channelCustomDateRange, setChannelCustomDateRange] = useState<
-    [moment.Moment | null, moment.Moment | null] | null
-  >(null);
-  const [manualCustomDateRange, setManualCustomDateRange] = useState<
-    [moment.Moment | null, moment.Moment | null] | null
-  >(null);
+  const [chartCustomDateRange, setChartCustomDateRange] = useState< [moment.Moment | null, moment.Moment | null] | null >(null);
+  const [channelCustomDateRange, setChannelCustomDateRange] = useState<[moment.Moment | null, moment.Moment | null] | null>(null);
+  const [manualCustomDateRange, setManualCustomDateRange] = useState<[moment.Moment | null, moment.Moment | null] | null>(null);
 
   console.log(
     chartCustomDateRange,
@@ -116,9 +91,7 @@ export default function ProjectsByStage() {
     for (let i = days - 1; i >= 0; i--) {
       const date = new Date();
       date.setDate(today.getDate() - i);
-      const formattedDate = `${date.getDate()}-${date.toLocaleString("en-us", {
-        month: "short",
-      })}`;
+      const formattedDate = `${date.getDate()}-${date.toLocaleString("en-us", {month: "short",})}`;
 
       tempData.push({
         date: formattedDate,
@@ -170,7 +143,7 @@ export default function ProjectsByStage() {
     labels: chartData.map((d) => d.date),
     datasets: [
       {
-        label: "Project Stages",
+        label: "website traffic",
         data: chartData.map((d) => d.value),
         borderColor: "#ff0000",
         backgroundColor: "rgba(255, 0, 0, 0.3)",
@@ -235,7 +208,7 @@ export default function ProjectsByStage() {
       name: "Konopelski",
       stage: "Pipeline",
       value: "$14,51,000",
-      probability: "56%",
+      probability: "-56%",
       status: "Won",
     },
     {
@@ -251,7 +224,7 @@ export default function ProjectsByStage() {
       name: "Schumm",
       stage: "Lost",
       value: "$51,000",
-      probability: "45%",
+      probability: "-45%",
       status: "Lost",
     },
     {
@@ -270,7 +243,7 @@ export default function ProjectsByStage() {
       name: "Collins",
       stage: "Conversation",
       value: "$4,51,000",
-      probability: "87%",
+      probability: "-87%",
       status: "Lost",
     },
     {
@@ -294,7 +267,7 @@ export default function ProjectsByStage() {
       name: "Schumm",
       stage: "Lost",
       value: "$51,000",
-      probability: "48%",
+      probability: "-48%",
       status: "Lost",
     },
     {
@@ -319,45 +292,38 @@ export default function ProjectsByStage() {
             Website Traffic
           </h2>
           <div className="flex gap-2">
-            <Dropdown
-              menu={{
-                items: pipelineItems,
-                onClick: ({ key }) =>
-                  setPipelineType(
-                    pipelineItems.find((item) => item.key === key)?.label ||
-                      "Users"
-                  ),
-              }}
-            >
-              <Button className="flex items-center border border-gray-300 text-red-500 font-medium">
-                <Space>
-                  {pipelineType}
-                  <DownOutlined />
-                </Space>
-              </Button>
-            </Dropdown>
+  <Select
+    value={pipelineType}
+    onChange={(value) => setPipelineType(value)}
+    options={pipelineItems.map((item) => ({ label: item.label, value: item.key }))}
+    className={`w-28 transform transition-all duration-700 ease-in-out ${
+      chartTimeRange === "custom"
+        ? "opacity-100 translate-x-0 delay-[50ms]"
+        : "opacity-100 translate-x-72 delay-0 !duration-500"
+    }`}
+  />
 
-            <Dropdown
-              menu={{
-                items: timeRangeItems,
-                onClick: ({ key }) => setChartTimeRange(key),
-              }}
-            >
-              <Button className="flex items-center border border-gray-300 font-medium">
-                <Space>
-                  {chartTimeRange === "custom"
-                    ? "Custom Range"
-                    : `Last ${chartTimeRange} Days`}
-                  <DownOutlined />
-                </Space>
-              </Button>
-            </Dropdown>
-            {chartTimeRange === "custom" && (
-              <div className="mb-4 flex justify-start">
-                <RangePicker onChange={handleChartCustomDateChange} />
-              </div>
-            )}
-          </div>
+  <Select
+    value={chartTimeRange}
+    onChange={(value) => setChartTimeRange(value)}
+    options={timeRangeItems.map((item) => ({ label: item.label === 'custom' ? 'Custom Range' : ` ${item.label}`, value: item.key }))}
+    className={`w-32 transform transition-all duration-700 ease-in-out ${
+      chartTimeRange === "custom"
+        ? "opacity-100 translate-x-0 delay-[50ms]"
+        : "opacity-100 translate-x-72 delay-0 !duration-500"
+    }`}
+  />
+
+  <div
+    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+      chartTimeRange === "custom"
+        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+    }`}
+  >
+    <RangePicker onChange={handleChartCustomDateChange} />
+  </div>
+</div>
         </div>
 
         <div style={{ height: 380 }}>
@@ -378,6 +344,11 @@ export default function ProjectsByStage() {
                   items: timeRangeItems,
                   onClick: ({ key }) => setChannelTimeRange(key),
                 }}
+                className={`transform transition-all duration-700 ease-in-out ${
+                  channelTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 delay-[50ms]"
+                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-10"
+                }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
                   <Space>
@@ -388,19 +359,21 @@ export default function ProjectsByStage() {
                   </Space>
                 </Button>
               </Dropdown>
-              {channelTimeRange === "custom" && (
-            <div className="mb-4 flex justify-end">
+              <div
+              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                channelTimeRange === "custom"
+                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+              }`}
+            >
               <RangePicker
-               className="w-[260px]"
+               className="w-[230px]"
                 onChange={handleChannelCustomDateChange}
                 // value={channelCustomDateRange}
               />
             </div>
-          )}
             </div>
           </div>
-
-
 
           <Table
             columns={columns}
@@ -424,6 +397,11 @@ export default function ProjectsByStage() {
                   items: timeRangeItems,
                   onClick: ({ key }) => setManualTimeRange(key),
                 }}
+                className={`transform transition-all duration-700 ease-in-out ${
+                  manualTimeRange === "custom"
+                    ? "opacity-100 translate-x-0 delay-[50ms]"
+                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-4"
+                }`}
               >
                 <Button className="flex items-center border border-gray-300 font-medium">
                   <Space>
@@ -434,20 +412,23 @@ export default function ProjectsByStage() {
                   </Space>
                 </Button>
               </Dropdown>
-              {manualTimeRange === "custom" && (
-            <div className="mb-4 flex justify-end">
+              {/* {manualTimeRange === "custom" && ( */}
+              <div
+              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                manualTimeRange === "custom"
+                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+              }`}
+            >
               <RangePicker
               className="w-[260px]"
                 onChange={handleManualCustomDateChange}
                 // value={manualCustomDateRange}
               />
             </div>
-          )}
+          {/* )} */}
             </div>
           </div>
-
-
-
           <Table
             columns={columns}
             dataSource={mannualData}
@@ -462,250 +443,3 @@ export default function ProjectsByStage() {
     </div>
   );
 }
-
-// import React, { useState, useEffect } from "react";
-// import { Line } from "react-chartjs-2";
-// import {
-//   Chart as ChartJS,
-//   CategoryScale,
-//   LinearScale,
-//   PointElement,
-//   LineElement,
-//   Title,
-//   Tooltip,
-//   Filler,
-// } from "chart.js";
-// import { Button, Card, Dropdown, Space, Table, Typography } from "antd";
-// import { IoCreateOutline } from "react-icons/io5";
-// import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined } from "@ant-design/icons";
-
-// // Register Chart.js components
-// ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Filler);
-
-// interface DataPoint {
-//   date: string;
-//   value: number;
-// }
-
-// export default function ProjectsByStage() {
-//   const pipelineItems = [
-//     { key: "users", label: "Users" },
-//     { key: "newusers", label: "New Users" },
-//     { key: "pages", label: "Page Views" },
-//   ];
-
-//   const timeRangeItems = [
-//     { key: "30", label: "Last 30 Days" },
-//     { key: "15", label: "Last 15 Days" },
-//     { key: "7", label: "Last 7 Days" },
-//     {key: 'custom', label: "Custom"}
-//   ];
-
-//   // **State Management**
-//   const [pipelineType, setPipelineType] = useState<string>("Users");
-//   const [timeRange, setTimeRange] = useState<number>(30);
-//   const [data, setData] = useState<DataPoint[]>([]);
-
-//   // **Generate Data on Load & Time Range Change**
-//   useEffect(() => {
-//     generateData(timeRange);
-//   }, [timeRange]);
-
-//   // **Generate Dynamic Data**
-//   const generateData = (days: number) => {
-//     const today = new Date();
-//     const tempData: DataPoint[] = [];
-
-//     for (let i = days - 1; i >= 0; i--) {
-//       const date = new Date();
-//       date.setDate(today.getDate() - i);
-//       const formattedDate = `${date.getDate()}-${date.toLocaleString("en-us", { month: "short" })}`;
-
-//       tempData.push({
-//         date: formattedDate,
-//         value: Math.floor(Math.random() * (50000 - 10000) + 10000), // Random values
-//       });
-//     }
-
-//     setData(tempData);
-//   };
-
-//   // **Chart Data**
-//   const chartData = {
-//     labels: data.map((d) => d.date),
-//     datasets: [
-//       {
-//         label: "Project Stages",
-//         data: data.map((d) => d.value),
-//         borderColor: "#ff0000",
-//         backgroundColor: "rgba(255, 0, 0, 0.3)",
-//         fill: true,
-//         tension: 0,
-//         borderWidth: 2,
-//         pointRadius: 3,
-//       },
-//     ],
-//   };
-
-//   const options = {
-//     responsive: true,
-//     maintainAspectRatio: false,
-//     scales: {
-//       x: { grid: { display: false } },
-//       y: {
-//         beginAtZero: false,
-//         min: 10000,
-//         max: 60000,
-//         ticks: { callback: (value: any) => `${value / 1000}K` },
-//       },
-//     },
-//   };
-
-// // **Table Columns**
-// const columns = [
-//   { title: "Source", dataIndex: "name", key: "name", width: "30%" },
-//   { title: "Session", dataIndex: "stage", key: "stage" },
-//   {
-//     title: "Change",
-//     dataIndex: "probability",
-//     key: "probability",
-//     render: (value: string) => {
-//       const probabilityValue = parseInt(value); // Convert to number
-//       return (
-//         <Typography.Text type={probabilityValue >= 0 ? "success" : "danger"}>
-//           {value}
-//           {probabilityValue >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
-//         </Typography.Text>
-//       );
-//     },
-//   },
-// ];
-
-//   // **Table Data**
-//   const sourceData = [
-//     { key: "1", name: "Collins", stage: "Conversation", value: "$4,51,000", probability: "85%", status: "Lost" },
-//     { key: "2", name: "Konopelski", stage: "Pipeline", value: "$14,51,000", probability: "56%", status: "Won" },
-//     { key: "3", name: "Adams", stage: "Won", value: "$12,51,000", probability: "115%", status: "Won" },
-//     { key: "4", name: "Schumm", stage: "Lost", value: "$51,000", probability: "45%", status: "Lost" },
-//     { key: "5", name: "Wisozk", stage: "Follow Up", value: "$67,000", probability: "5%", status: "Won" },
-//   ];
-
-//   const mannualData = [
-//     { key: "1", name: "Collins", stage: "Conversation", value: "$4,51,000", probability: "87%", status: "Lost" },
-//     { key: "2", name: "Konopelski", stage: "Pipeline", value: "$14,51,000", probability: "50%", status: "Won" },
-//     { key: "3", name: "Adams", stage: "Won", value: "$12,51,000", probability: "115%", status: "Won" },
-//     { key: "4", name: "Schumm", stage: "Lost", value: "$51,000", probability: "48%", status: "Lost" },
-//     { key: "5", name: "Wisozk", stage: "Follow Up", value: "$67,000", probability: "3%", status: "Won" },
-//   ];
-
-//   return (
-//     <div>
-//       <h1 className="text-lg font-bold mb-4 flex">
-//         <IoCreateOutline className="mr-1 mt-[6px] text-[18px]" /> Site Traffic
-//       </h1>
-
-//       <div className="p-6 bg-white rounded-lg shadow-sm">
-//         {/* <h2 className="text-lg font-semibold text-gray-800 mb-4">Website Traffic</h2> */}
-//         <div className="flex justify-between items-center mb-4">
-//           <h2 className="text-lg font-semibold text-gray-800">Website Traffic</h2>
-//           <div className="flex gap-2">
-//             <Dropdown
-//               menu={{
-//                 items: pipelineItems,
-//                 onClick: ({ key }) =>
-//                   setPipelineType(pipelineItems.find((item) => item.key === key)?.label || "Users"),
-//               }}
-//             >
-//               <Button className="flex items-center border border-gray-300 text-red-500 font-medium">
-//                 <Space>
-//                   {pipelineType}
-//                   <DownOutlined />
-//                 </Space>
-//               </Button>
-//             </Dropdown>
-
-//             <Dropdown
-//               menu={{
-//                 items: timeRangeItems,
-//                 onClick: ({ key }) => setTimeRange(parseInt(key, 10)),
-//               }}
-//             >
-//               <Button className="flex items-center border border-gray-300 font-medium">
-//                 <Space>
-//                   {`Last ${timeRange} Days`}
-//                   <DownOutlined />
-//                 </Space>
-//               </Button>
-//             </Dropdown>
-//           </div>
-//         </div>
-//         <div style={{ height: 380 }}>
-//           <Line data={chartData} options={options} />
-//         </div>
-//       </div>
-
-//       {/* Updated Table Layout */}
-//       <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
-//         <Card className="flex-1 min-w-[300px]">
-//           {/* <h2 className="text-lg font-semibold text-gray-800 mb-3">Channel Source</h2> */}
-//           <div className="flex justify-between items-center mb-4">
-//           <h2 className="text-lg font-semibold text-gray-800">Channel Source</h2>
-//           <div className="flex gap-2">
-
-//             <Dropdown
-//               menu={{
-//                 items: timeRangeItems,
-//                 onClick: ({ key }) => setTimeRange(parseInt(key, 10)),
-//               }}
-//             >
-//               <Button className="flex items-center border border-gray-300 font-medium">
-//                 <Space>
-//                   {`Last ${timeRange} Days`}
-//                   <DownOutlined />
-//                 </Space>
-//               </Button>
-//             </Dropdown>
-//           </div>
-//         </div>
-//           <Table
-//             columns={columns}
-//             dataSource={sourceData}
-//             pagination={false}
-//             rowClassName={(_, index) => (index % 2 === 0 ? "bg-gray-50" : "bg-white")}
-//             className="border rounded-md"
-//           />
-//         </Card>
-
-//         <Card className="flex-1 min-w-[300px]">
-//           {/* <h2 className="text-lg font-semibold text-gray-800 mb-3">Manual Source</h2> */}
-//           <div className="flex justify-between items-center mb-4">
-//           <h2 className="text-lg font-semibold text-gray-800">Manual Source</h2>
-//           <div className="flex gap-2">
-
-//             <Dropdown
-//               menu={{
-//                 items: timeRangeItems,
-//                 onClick: ({ key }) => setTimeRange(parseInt(key, 10)),
-//               }}
-//             >
-//               <Button className="flex items-center border border-gray-300 font-medium">
-//                 <Space>
-//                   {`Last ${timeRange} Days`}
-//                   <DownOutlined />
-//                 </Space>
-//               </Button>
-//             </Dropdown>
-//           </div>
-//         </div>
-//           <Table
-//             columns={columns}
-//             dataSource={mannualData}
-//             pagination={false}
-//             rowClassName={(_, index) => (index % 2 === 0 ? "bg-gray-50" : "bg-white")}
-//             className="border rounded-md"
-//           />
-//         </Card>
-//       </div>
-//     </div>
-//   );
-// }

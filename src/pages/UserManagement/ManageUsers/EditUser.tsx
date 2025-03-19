@@ -297,6 +297,7 @@ const EditUser: React.FC<AddUserProps> = ({
       const { file } = info;
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("imageType", "profile");
 
       const response = await featuredFetch<ApiResult<any>>({
           input: `media/upload/image`, 

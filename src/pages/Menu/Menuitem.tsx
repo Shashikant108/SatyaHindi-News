@@ -14,15 +14,15 @@ interface Category {
   nameLng: string;
 }
 
-interface MenuItem {
-  id: string;
-  type: string;
-  value: string;
-  selectedValue: string;
-  target: string;
-  ID?: number;
-  // showSubCategory: boolean;
-}
+// interface MenuItem {
+//   id: string;
+//   type: string;
+//   value: string;
+//   selectedValue: string;
+//   target: string;
+//   ID?: number;
+//   showSubCategory: boolean;
+// }
 
 interface AddRoleProps {
   fetchMenu: () => void;
@@ -36,21 +36,52 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   fetchMenu,
 }) => {
   const [form] = Form.useForm();
-  const [items, setItems] = useState<MenuItem[]>([]);
+  const [items, setItems] = useState<any>([]);
   const [submitting, setSubmitting] = useState<boolean>(false);
   console.log(submitting);
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
-  console.log("paglist", paglist);
+  const [menutype, setMenutype] = useState<any[]>([]);
 
   useEffect(() => {
     fetchDetails();
+    fetchmenu();
   }, [record, form]);
 
   useEffect(() => {
     fetchcategory();
     fetchpage();
+    fetchmenu();
   }, []);
+
+  const fetchmenu = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any> | null>({
+        input: `/menu/list/menu-types`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+      if (response && response.status === 1) {
+        const Listpage = response.payload.map((cat: any) => ({
+          ID: cat.uniqueId,
+          key: cat.key,
+          label: cat.label,
+        }));
+        // setCatList(Listpage);
+        setMenutype(Listpage);
+      } else {
+        console.error("Failed to fetch menu details or invalid status");
+      }
+    } catch (error) {
+      console.error("Error fetching menu details:", error);
+    }
+  };
 
   const fetchcategory = async () => {
     try {
@@ -124,7 +155,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           },
         },
       });
-
       if (response && response.status === 1 && response.payload) {
         const data = response.payload;
         form.setFieldsValue({
@@ -133,15 +163,16 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         });
 
         if (data.items && Array.isArray(data.items)) {
+          console.log("data.items", data.items);
           const formattedItems = data.items.map((item: any) => ({
             id: item.ID?.toString() || "",
             type:
-              item.type === "Category"
-                ? "Category"
-                : item.type === "Page"
-                ? "Page"
-                : item.type === "Link"
-                ? "Link"
+              item.type === "categories"
+                ? "categories"
+                : item.type === "page"
+                ? "page"
+                : item.type === "link"
+                ? "link"
                 : "",
             value: item.text || "",
             selectedValue: item.textLng ? item.textLng : item.path,
@@ -161,7 +192,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const handleAdd = (index?: number) => {
     const newItem = {
       id: Date.now().toString(),
-      type: "Link",
+      type: "link",
       value: "",
       selectedValue: "",
       target: "Same Window",
@@ -177,7 +208,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   };
 
   const handleMenuItemDelete = (id: string) => {
-    setItems(items.filter((item) => item.id !== id));
+    setItems(items.filter((item:any) => item.id !== id));
   };
 
   const handleDragEnd = (result: any) => {
@@ -191,33 +222,35 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const handleSubmit = async () => {
     try {
       setSubmitting(true);
-      const formattedItems = items.map((item, index) => {
+      const formattedItems = items.map((item:any, index:any) => {
         let menuText = "";
         let menuTextLng = "";
         let menuTypeName = item.type;
         let menuTypeId: number | null = null;
         let menuPath: string | null = null;
+        let showSubCategory: number | null = null;
 
-        if (item.type === "Category") {
+        if (item.type === "categories") {
           menuText = item.value;
           menuTextLng = item.selectedValue ? String(item.selectedValue) : "";
           const matchedCategory = catlist.find(
             (cat) => cat.name === item.value
           );
           menuTypeId = matchedCategory ? matchedCategory.ID : null;
-        } else if (item.type === "Page") {
+          showSubCategory = item.showSubCategory === true ? 1 : 0;
+        } else if (item.type === "page") {
           menuText = item.value;
           menuTextLng = item.selectedValue ? String(item.selectedValue) : "";
           const matchedCategory = paglist.find(
             (cat) => cat.name === item.value
           );
           menuTypeId = matchedCategory ? matchedCategory.ID : null;
-        } else if (item.type === "Link") {
+        } else if (item.type === "link") {
           menuText = item.value;
           menuPath = item.selectedValue;
         }
 
-        return {
+        const formattedItem: any = {
           ID: 0,
           menuType: menuTypeName,
           menuTypeId: menuTypeId,
@@ -226,8 +259,14 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           menuPath: menuPath,
           isTragetBlank: item.target === "New Window" ? 1 : 0,
           priority: index + 1,
-          // showSubCategory: item.showSubCategory ? 1 : 0,
         };
+
+        // Add showSubCategory only if item type is "categories"
+        if (item.type === "categories") {
+          formattedItem.showSubCategory = showSubCategory;
+        }
+
+        return formattedItem;
       });
 
       console.log("formattedItems", formattedItems);
@@ -238,6 +277,8 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         },
         items: formattedItems,
       };
+
+      console.log("payload", payload);
 
       const response = await featuredFetch({
         input: "menu/update/submenu",
@@ -293,10 +334,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         </p>
         <div className="grid grid-cols-1 gap-4">
           <DragDropContext onDragEnd={handleDragEnd}>
-            <Droppable droppableId="droppable" >
+            <Droppable droppableId="droppable">
               {(provided) => (
                 <div {...provided.droppableProps} ref={provided.innerRef}>
-                  {items.map((item, index) => (
+                  {items.map((item:any, index:any) => (
                     <Draggable
                       key={item.id}
                       draggableId={item.id}
@@ -316,9 +357,31 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                             <MdOutlineDragIndicator size={20} />
                           </span>
 
-                    
                           {/* Select Type */}
                           <Select
+                            value={item.type}
+                            placeholder="Link to"
+                            className="w-[11rem]"
+                            onChange={(value) => {
+                              const newItems = [...items];
+                              newItems[index] = {
+                                ...newItems[index],
+                                type: value,
+                                value: "",
+                                selectedValue: "",
+                              };
+                              setItems(newItems);
+                            }}
+                          >
+                            {menutype.map((menu) => (
+                              <Select.Option key={menu.key} value={menu.key}>
+                                {menu.label}
+                              </Select.Option>
+                            ))}
+                          </Select>
+
+                          {/* Select Type */}
+                          {/* <Select
                             value={item.type}
                             placeholder="Link to"
                             className="w-[11rem]"
@@ -336,10 +399,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                             <Option value="Category">Category</Option>
                             <Option value="Page">Page</Option>
                             <Option value="Link">Link</Option>
-                          </Select>
+                          </Select> */}
 
                           {/* Dynamic Inputs Based on Type */}
-                          {item.type === "Category" && (
+                          {item.type === "categories" && (
                             <>
                               <Select
                                 placeholder="Choose Category"
@@ -363,12 +426,17 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 }}
                               >
                                 {catlist.map((category) => (
-                                  <Option key={category.ID} value={category.name}>
+                                  <Option
+                                    key={category.ID}
+                                    value={category.name}
+                                  >
                                     <div className="flex flex-col leading-tight min-h-[32px]">
-                                       <span>{category.nameLng}</span>
-                                      <span className="text-gray-400 text-[12px]">{category.name}</span>
+                                      <span>{category.nameLng}</span>
+                                      <span className="text-gray-400 text-[12px]">
+                                        {category.name}
+                                      </span>
                                     </div>
-                                </Option>
+                                  </Option>
                                 ))}
                               </Select>
 
@@ -383,12 +451,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 }}
                                 placeholder="Enter manually"
                               />
-
-
                             </>
                           )}
 
-                          {item.type === "Page" && (
+                          {item.type === "page" && (
                             <>
                               <Select
                                 placeholder="Choose Page"
@@ -413,11 +479,13 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               >
                                 {paglist.map((page) => (
                                   <Option key={page.ID} value={page.name}>
-                                  <div className="flex flex-col leading-tight min-h-[32px]">
-                                     <span>{page.nameLng}</span>
-                                    <span className="text-gray-400 text-[12px]">{page.name}</span>
-                                  </div>
-                              </Option>
+                                    <div className="flex flex-col leading-tight min-h-[32px]">
+                                      <span>{page.nameLng}</span>
+                                      <span className="text-gray-400 text-[12px]">
+                                        {page.name}
+                                      </span>
+                                    </div>
+                                  </Option>
                                 ))}
                               </Select>
                               <Input
@@ -433,11 +501,11 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               />
                             </>
                           )}
-                          {item.type === "Link" && (
+                          {item.type === "link" && (
                             <>
                               <Input
                                 placeholder="Title"
-                               className="w-[11rem]"
+                                className="w-[11rem]"
                                 value={item.value}
                                 onChange={(e) => {
                                   const newItems = [...items];
@@ -474,18 +542,22 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                           </Select>
 
                           {/* Add & Delete Buttons */}
-                          <div className="flex gap-3 ml-2">
-                          {item.type === "Category" && ( 
-  <Checkbox
-  // checked={item.showSubCategory}
-  // onChange={(e) => {
-  //   const newItems = [...items];
-  //   newItems[index].showSubCategory = e.target.checked;
-  //   setItems(newItems);
-  // }}
->
-</Checkbox>
-  )}
+                          <div
+                            className={`flex gap-3 ${
+                              item.type === "categories" ? "ml-3" : "ml-10"
+                            }`}
+                          >
+                            {item.type === "categories" && (
+                              <Checkbox
+                                checked={item.showSubCategory}
+                                onChange={(e) => {
+                                  const newItems = [...items];
+                                  newItems[index].showSubCategory =
+                                    e.target.checked;
+                                  setItems(newItems);
+                                }}
+                              />
+                            )}
                             <button
                               className="btn"
                               onClick={() => handleAdd(index)}
@@ -498,7 +570,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               onClick={() => handleMenuItemDelete(item.id)}
                             />
                           </div>
-
                         </Space>
                       )}
                     </Draggable>

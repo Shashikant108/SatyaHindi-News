@@ -17,16 +17,16 @@ interface BlockRow {
 interface PageBlockProps {
   record: any | null;
   setOpenPageBlocks: any
-  fetchPages:any
+  fetchPages: any
 }
-const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }) => {
+const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages }) => {
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
 
-
+console.log("editInfo",editInfo)
 
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
@@ -47,7 +47,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }
   ]);
 
 
-  
+
   const fetchPageBlocksDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -103,7 +103,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }
       form.setFieldsValue({
         pageNameHindi: record.pageNameHindi || "",
         pageNameEnglish: record.pageNameEnglish || "",
-        blocks: formattedBlocks, 
+        blocks: formattedBlocks,
       });
 
       setPageId(record.key);
@@ -439,8 +439,9 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }
                         }}
                       >
                         <Row align="middle" style={{ width: "100%" }}>
+
                           <Col flex="auto" style={{ marginRight: "16px" }}>
-                            <Input
+                            {/* <Input
                               placeholder="Enter title of the row (Optional)"
                               bordered={false}
                               style={{
@@ -451,7 +452,23 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }
                                 display: "inline-block",
                               }}
                               readOnly={true}
-                            />
+                            /> */}
+
+                            { editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0 ? (
+                              <Input
+                                placeholder="Enter title of the row (Optional)"
+                                bordered={false}
+                                style={{
+                                  paddingLeft: 0,
+                                  borderRadius: 0,
+                                  borderBottom: "1.5px solid #ff4d4f",
+                                  width: "50%",
+                                  display: "inline-block",
+                                }}
+                                readOnly={true}
+                                value={editInfo?.title || ""}
+                              />
+                            ) : null}
                           </Col>
                           <Col>
                             <Space>
@@ -469,8 +486,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchPages }
                           </Col>
                         </Row>
                       </div>
-
-
                       {row.isExpanded && (
                         <Row gutter={16}>
                           {row.layout.map((col: any, colIndex) => {

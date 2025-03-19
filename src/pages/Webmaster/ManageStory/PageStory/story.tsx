@@ -1,12 +1,13 @@
 
 import { useState, FC, useEffect } from "react";
-import { Input, Checkbox, message, Pagination } from "antd";
+import { Input, Checkbox, message, Pagination, Drawer, Spin } from "antd";
 import { AiOutlineDelete } from "react-icons/ai";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import featuredFetch from "../../../../utils/featured-fetch";
 import { ApiResult } from "../../../../utils/api-common";
 import { createQueryString } from "../../../../utils/helpers";
 import { CiImageOn } from "react-icons/ci";
+import { InboxOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 const VITE_BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 
@@ -26,11 +27,39 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [storyData, setStory] = useState<any[]>([]);
   const [editInfo, setEditInfo] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
-  const [totalImages, setTotalImages] = useState(0);
+  const [current, setCurrent] = useState(1);
+  const [pageStory, setPageStory] = useState(15);
+  const [total, setTotal] = useState(0);
   const block = blockData.layout[0];
   const filteredStories = storyData
+
+  // upload feature 
+
+
+
+
+  const [open, setOpen] = useState(false);
+
+  // const [page, setPage] = useState<Record<string, number>>({});
+  // const [pageSize, setPageSize] = useState<Record<string, number>>({});
+
+  const [loading, setLoading] = useState<boolean>(false);
+  const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
+
+
+  const [imageList, setImageList] = useState<string[]>([]);
+  const [totalImages, setTotalImages] = useState(0); // Total 
+  const [imgPerPage, setImgPerPage] = useState(51);
+  const [currentPage, setCurrentPage] = useState(1);
+  const recPerPage = 16; // Fixed images per page
+  // const [activeBrowse, setactiveBrowse] = useState(false);
+
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  console.log("imageUrl", imageUrl)
+
+  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
+
+
   const fetchPageStoryDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -73,8 +102,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         return;
       }
       const query = createQueryString({
-        page: currentPage,
-        recPerPage: pageSize,
+        page: current,
+        recPerPage: pageStory,
         searchKeyword: searchKey,
         status: "publish",
       });
@@ -92,7 +121,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
       if (response?.status === 1) {
         setStory(response.payload.data);
-        setTotalImages(response.payload.paginationInfo.total);
+        setTotal(response.payload.paginationInfo.total);
       } else {
         message.error(response?.message);
       }
@@ -103,7 +132,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   useEffect(() => {
     fetchActiveStory();
-  }, [searchTerm, currentPage, pageSize]);
+  }, [searchTerm, currentPage, pageStory]);
 
 
   const handleSelectStory = (story: any, checked: boolean) => {
@@ -214,6 +243,203 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
 
+  const handleEditTitle = (id: number, newTitle: string) => {
+    setSelectedStories((prev) =>
+      prev.map((story) =>
+        story.ID === id ? { ...story, titleLng: newTitle } : story
+      )
+    );
+  };
+
+  // Function to update the image for a specific story
+  const handleImageChange = (id: number, newImage: string) => {
+    setSelectedStories((prev) =>
+      prev.map((story) =>
+        story.ID === id ? { ...story, image: newImage } : story
+      )
+    );
+  };
+
+
+
+
+
+  // upload feature 
+
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFiles(files);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      handleFiles(files);
+    }
+  };
+
+  const handleFiles = async (files: FileList) => {
+    const selectedFile = files[0];
+
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(selectedFile);
+    img.src = objectUrl;
+
+    img.onload = async () => {
+      const width = img.width;
+      const height = img.height;
+      const aspectRatio = width / height;
+
+      // ✅ Validate image dimensions and aspect ratio
+      if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
+        message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
+        URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
+        return;
+      }
+
+
+      setImageUrl(objectUrl);
+
+      // if (activeBrowse) {
+      //     setBrowseUrl(objectUrl)
+
+      // } else if (activeBlockQuote) {
+      //     setBlockQuoteUrl(objectUrl)
+      // }
+
+      // else {
+      //     setImageUrl(objectUrl); // ✅ Show temporary preview before upload
+      // }
+      setIsUploading(true);
+
+      try {
+        await uploadImage(selectedFile); // ✅ Upload image
+        message.success("Image uploaded successfully!");
+        fetchImages()
+      } catch (error: any) {
+        message.error(error.message || "Image upload failed.");
+      } finally {
+        setIsUploading(false); // ✅ Hide "Uploading..." message
+        URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
+      }
+    };
+
+    img.onerror = () => {
+      alert("Invalid image file.");
+      URL.revokeObjectURL(objectUrl); // ✅ Cleanup
+    };
+  };
+
+  const uploadImage = async (file: File) => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `media/upload/image`, // API URL
+        init: {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
+            source: "web-admin",
+          },
+          body: formData, // ✅ Pass FormData directly
+        },
+      });
+
+      if (response && response.status === 1) {
+
+
+        setImageUrl(response.payload.filePath);
+        // if (activeBrowse) {
+        //     setBrowseUrl(response.payload.filePath)
+        // }
+
+        // else if (activeBlockQuote) {
+        //     setBlockQuoteUrl(response.payload.filePath)
+        // }
+        // else {
+        //     setImageUrl(response.payload.filePath);
+        //     form.setFieldValue("leadImage", response.payload.filePath)
+        // }
+
+      } else {
+        throw new Error(response?.message || "File upload failed.");
+      }
+    } catch (error: any) {
+      throw new Error(error.message || "Error while uploading.");
+    }
+  };
+
+
+
+  const fetchImages = async (page = 1) => {
+    try {
+      setLoading(true);
+
+      const query = createQueryString({
+        page,
+        recPerPage: imgPerPage,
+        // q: search,
+        fileType: "image"
+
+      });
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `media/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+
+      if (response?.status === 1 && response?.payload?.data) {
+        setImageList(response.payload.data); // ✅ Store full media object (not just title)
+        setTotalImages(response.payload.paginationInfo?.total || 0);
+
+      } else {
+        message.error(response?.message || "Failed to load images");
+      }
+    } catch (err) {
+      message.error("Failed to load images");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+
+  useEffect(() => {
+    if (open) {
+      fetchImages(currentPage); // Fetch images when Drawer opens
+    }
+
+  }, [open, currentPage]);
+
+
   return (
     <>
       <Input
@@ -271,16 +497,18 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
                               <div className="flex items-center space-x-4">
 
-                                <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center bg-gray-200 rounded-md">
+                                <div className="w-[60px] flex-shrink-0 flex items-center justify-center  rounded-md">
                                   {story.image ? (
-                                    <img src={story.image} alt="Story" className="w-[50px] h-[50px] object-cover rounded-md" />
+                                    <img src={story.image} alt="Story" className="w-[60px] object-cover rounded-md" />
                                   ) : (
-                                    <CiImageOn className="text-gray-500 text-2xl" />
+                                    <CiImageOn size={40} className="text-gray-500 text-2xl" />
                                   )}
                                 </div>
 
                                 <div className="flex flex-col space-y-1 flex-1">
-                                  <div className="text-sm font-semibold text-gray-800">{story.titleLng}</div>
+                                  <div className="text-sm font-semibold text-gray-800">
+                                    {story.shortTitle ? story.shortTitle : story.titleLng}
+                                  </div>
                                   <div className="text-sm font-semibold text-gray-600">{story.title}</div>
                                   <div className="text-sm text-gray-600">
                                     {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
@@ -315,12 +543,12 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                 </table>
                 <div className="mt-5 flex justify-end">
                   <Pagination
-                    current={currentPage}
-                    pageSize={pageSize}
-                    total={totalImages}
+                    current={current}
+                    pageSize={pageStory}
+                    total={total}
                     onChange={(page: number, size: number) => {
-                      setCurrentPage(page); // Update state
-                      setPageSize(size);
+                      setCurrent(page); // Update state
+                      setPageStory(size);
                     }}
                     showSizeChanger={false}
                   />
@@ -370,17 +598,38 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
                               <div className="py-3 flex items-center space-x-4">
 
-                                <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center bg-gray-200 rounded-md">
+                                {/* <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center  rounded-md">
                                   {story.image ? (
-                                    <img src={story.image} alt="Story" className="w-[50px] h-[50px] object-cover rounded-md" />
+                                    <img src={story.image} alt="Story" className="w-[60px] object-cover rounded-md" />
                                   ) : (
                                     <CiImageOn className="text-gray-500 text-2xl" />
                                   )}
-                                </div>
+                                  <p onClick={() => setOpen(true)}>Change</p>
+                                </div> */}
+
+
+                                <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center rounded-md">
+                                  {imageUrl || story.image ? (
+                                    <img
+                                      src={imageUrl || story.image}
+                                      alt="Story"
+                                      className="w-[60px] object-cover rounded-md"
+                                    />
+                                  ) : (
+                                    <CiImageOn className="text-gray-500 text-2xl" />
+                                  )}
+                                  <p onClick={() => setOpen(true)}>Change</p>
+                                  {/* <p onClick={() => handleImageChange(story.ID, )}>Change</p> */}
+                                </div>;
 
                                 {/* Content on the Right */}
                                 <div className="flex flex-col space-y-1 flex-1">
-                                  <div className="text-sm font-semibold text-gray-800">{story.titleLng}</div>
+                                  <input
+                                    type="text"
+                                    className="border p-2 w-full"
+                                    value={story.titleLng}
+                                    onChange={(e) => handleEditTitle(story.ID, e.target.value)}
+                                  />
                                   <div className="text-sm font-semibold text-gray-600">{story.title}</div>
 
                                   <div className="text-sm text-gray-600">
@@ -421,29 +670,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                     {provided.placeholder}
                   </tbody>
                 </table>
-                {/* 
-                <div className="flex justify-end mt-2">
-
-                  <button
-                    type="button"
-                    className={`btn ${selectedStories.length === 0 ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white"}`}
-                    disabled={selectedStories.length === 0}
-                    onClick={handleSave}
-                  >
-                    Save
-                  </button>
-
-                </div> */}
 
                 <div className="flex justify-end mt-2">
-                  {/* <button
-                    type="button"
-                    className={`InactiveBTN ${selectedStories.length !== block.contentCount ? "bg-gray-400 cursor-not-allowed" : "btn"}`}
-                    disabled={selectedStories.length !== block.contentCount}
-                    onClick={handleSave}
-                  >
-                    Save
-                  </button> */}
+
                   <button
                     type="button"
                     className={`${selectedStories.length !== block.contentCount
@@ -466,6 +695,94 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
         </div>
       </DragDropContext>
+
+
+
+
+      <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+
+        <div
+          className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={handleDrop}
+        >
+          <div className="flex flex-col items-center justify-center">
+            <InboxOutlined className="text-4xl text-red-500" />
+            <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+          </div>
+          <div className="mt-4 flex justify-center">
+            <label
+              htmlFor="fileInput"
+              className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+            >
+              {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+              {isUploading ? "Uploading..." : "Upload Image"}
+            </label>
+            <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+          </div>
+        </div>
+
+
+        <div>
+
+
+
+          <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
+            {imageList.length > 0 ? (
+              imageList.map((image: any, index: number) => (
+                <div
+                  key={index}
+                  className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+
+                  onClick={() => {
+                    // if (activeBrowse) {
+                    //     setBrowseUrl(image.filePath);
+                    //     setactiveBrowse(false)
+                    // }
+                    // else if (activeBlockQuote) {
+                    //     setBlockQuoteUrl(image.filePath)
+                    //     setActiveBlockQuote(false)
+                    // }
+                    // else {
+                    // }
+                    setImageUrl(image.filePath)
+                    setOpen(false); // ✅ Close the Drawer
+                  }}
+                >
+                  <img
+                    src={image.filePath}
+                    alt={image.title || `Uploaded-${index}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))
+            ) : (
+              <p className="text-gray-500 col-span-3 text-center">No images found</p>
+            )}
+          </div>
+
+
+          {totalImages > recPerPage && (
+            <div className="mt-5 flex justify-center">
+              <Pagination
+                current={currentPage}
+                pageSize={imgPerPage}
+                total={totalImages}
+                onChange={(page: number, size: number) => {
+                  setCurrentPage(page)
+                  setImgPerPage(size);
+                }}
+                showSizeChanger={false}
+              />
+            </div>
+          )}
+        </div>
+
+
+
+      </Drawer>
     </>
   );
 };

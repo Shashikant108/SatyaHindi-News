@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, } from "antd";
 import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, } from "react-router-dom";
 
 import { useQueryState, parseAsString } from "nuqs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
@@ -12,7 +12,6 @@ import Permissiondenied from "../../notFound/Permissiondenied";
 import { GiNewspaper } from "react-icons/gi";
 import { SiNginxproxymanager } from "react-icons/si";
 import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
-
 
 
 interface Article {
@@ -31,7 +30,8 @@ interface Article {
   draftedDate: string
   scheduleDate: string
   picture?: string;
-  currentAccess: string
+  currentAccessName: string
+  currentAccessID: Number
 
 
 
@@ -58,8 +58,16 @@ export default function ArticlesAndNews() {
   const [totalRecords, setTotalRecords] = useState<number>(0);
   // const [picture, setPicture] = useState<number>(0);
 
+  const [userID, setUserID] = useState<number>(0);
 
-  // const navigate = useNavigate()
+
+  useEffect(() => {
+    const userInfo = localStorage.getItem("CMS_USERINFO")
+    const userData = JSON.parse(userInfo || "")
+    setUserID(userData.ID)
+  }, [])
+
+
 
   const [query, setQuery] = useState("");
   const handleSearch = () => {
@@ -133,7 +141,8 @@ export default function ArticlesAndNews() {
           draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn,
           picture: Article.postImg,
-          currentAccess: Article.access.accessorName
+          currentAccessName: Article.access.accessorName,
+          currentAccessID: Article.access.currAccessedBy
         }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -292,38 +301,44 @@ export default function ArticlesAndNews() {
   };
 
 
-  
-  // const [canAccess, setCanAccess] = useState(false)
-  // const handleCheckAccess = async (articleId: any) => {
-  //   try {
-  //     const token = localStorage.getItem("CMS_TOKEN");
+  const [canAccess, setCanAccess] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState<any>(null);
+  const navigate = useNavigate(); // Ensure useNavigate is imported
 
-  //     const res = await featuredFetch<ApiResult<any>>({
-  //       input: `article/${articleId}/check/story-access`, // API URL
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //           source: "web-admin",
-  //         },
-  //       },
-  //     });
+  const handleCheckAccess = async (article: any) => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
 
+      const res = await featuredFetch<ApiResult<any>>({
+        input: `article/${article.ID}/check/story-access`,
+        init: {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
 
-  //     if (res && res.status === 1) {
-  //       if (res.payload.canAccess) {
-  //         setCanAccess(res.payload.canAccess)
-  //         // navigate(`/editorial/articles-news/edit-post/?Id=${articleId}`)
+      if (res && res.status === 1) {
+        if (res.payload.canAccess) {
+          setCanAccess(true);
+          setSelectedArticle(article); // Store the article in state
+        } else {
+          message.error(res.payload.errorMessage);
+        }
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  };
 
-  //       } else {
-  //         message.error(res.payload.errorMessage);
-  //       }
-  //     }
-  //   } catch (error: any) {
-  //     message.error(error);
-  //   }
-  // }
+  useEffect(() => {
+    if (canAccess && selectedArticle) {
+      navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`);
+    }
+  }, [canAccess, selectedArticle, navigate]);
 
 
 
@@ -373,10 +388,10 @@ export default function ArticlesAndNews() {
               <div className="font-semibold text-gray-600">{record.titleLng}</div>
               <div className="text-gray-600">{record.title}</div>
               {details && <div className="text-gray-900 mt-2">{details}</div>}
-              
-              {record.currentAccess && (
+
+              {record.currentAccessName && userID != record.currentAccessID && (
                 <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
-                  Currently Accessed by {record.currentAccess}
+                  Currently Accessed by {record.currentAccessName}
                 </div>
               )}
             </div>
@@ -425,21 +440,21 @@ export default function ArticlesAndNews() {
 
         const canEdit = checkPermission(1000029, "aEdit");
         const canDelete = checkPermission(1000029, "aDelete");
+
         const menu = (
           <Menu>
 
             {canEdit && (
-
+              
               <Menu.Item
                 key="edit"
-                icon={<EditOutlined />}
               >
-                <Link to={`/editorial/articles-news/edit-post/?Id=${record?.ID}`}
-                  state={{ selectedStory: record }}
-                >
-                  Edit
-                </Link>
+               
+                <button className="w-full flex gap-2" onClick={() => handleCheckAccess(record)}> <EditOutlined />Edit</button>
+
               </Menu.Item>
+
+
             )}
             <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
               <Link

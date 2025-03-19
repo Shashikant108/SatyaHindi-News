@@ -83,11 +83,11 @@ export default function AddNewPost() {
     const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
     const [open, setOpen] = useState(false);
 
-    const [page, setPage] = useState<Record<string, number>>({}); 
+    const [page, setPage] = useState<Record<string, number>>({});
     const [pageSize, setPageSize] = useState<Record<string, number>>({});
     const [tablesearch, setTableSearch] = useState<Record<string, string>>({});
-    const [tableloading, settableLoading] = useState<Record<string, boolean>>({}); 
-    const [data, setData] = useState<Record<string, Article[]>>({}); 
+    const [tableloading, settableLoading] = useState<Record<string, boolean>>({});
+    const [data, setData] = useState<Record<string, Article[]>>({});
     const [totalRecords, setTotalRecords] = useState<Record<string, number>>({});
 
     const [loading, setLoading] = useState<boolean>(false);
@@ -115,14 +115,62 @@ export default function AddNewPost() {
     const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
     const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
     const [selectedRowIds, setSelectedRowIds] = useState<{ [key: string]: string[] }>({});
-
     const navigate = useNavigate()
+    const [imagequery, setImageQuery] = useState("");
+    const [imageSearch, setImageSearch] = useState("");
 
 
-  
+
+
+    const handleImageSearch = () => {
+        setImageSearch(imagequery);
+    };
+    const handleImageClear = () => {
+        setImageQuery("");
+        setImageSearch("");
+    };
 
 
 
+    const fetchImages = async (page = 1) => {
+        try {
+            setImageList([])
+            setTotalImages(0)
+            setLoading(true);
+
+            const query = createQueryString({
+                page,
+                recPerPage: imgPerPage,
+                q: imageSearch,
+                fileType: "image"
+
+            });
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `media/list?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response?.status === 1 && response?.payload?.data) {
+                setImageList(response.payload.data); // ✅ Store full media object (not just title)
+                setTotalImages(response.payload.paginationInfo?.total || 0);
+
+            } else {
+                message.error(response?.message || "Failed to load images");
+            }
+        } catch (err:any) {
+            // message.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     const fetchArticles = async (fieldId: string) => {
@@ -193,8 +241,6 @@ export default function AddNewPost() {
 
 
 
-   
-
     const handleSecondaryCategoryChange = (checkedValues: any) => {
         setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
         form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
@@ -206,13 +252,31 @@ export default function AddNewPost() {
 
 
 
-    const addField = (key: string, label: string) => {
-        const newField = { id: uuidv4(), key, label, menu: [...menuItems] };
-        setSelectedFields((prevFields) => [...prevFields, newField]);
 
-        // Har naye field ke liye submenu state initialize karo
-        setOpenSubmenus((prev) => ({ ...prev, [newField.id]: null }));
+    const addField = (key: string, label: string, parentId?: string) => {
+        const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
+        const newField = { id: newFieldId, key, label, menu: [...menuItems] };
+
+        setSelectedFields((prevFields) => {
+            if (parentId) {
+                const parentIndex = prevFields.findIndex((field) => field.id === parentId);
+                if (parentIndex !== -1) {
+                    return [
+                        ...prevFields.slice(0, parentIndex + 1), // ✅ Parent tak ka data
+                        newField, // ✅ Parent ke just niche insert karo
+                        ...prevFields.slice(parentIndex + 1), // ✅ Baaki fields maintain rakho
+                    ];
+                }
+            }
+
+            return [newField, ...prevFields];
+        });
+
+        // ✅ Yahi ID submenu ke liye use karo
+        setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
     };
+
+
 
 
     const removeField = (id: string) => {
@@ -270,11 +334,6 @@ export default function AddNewPost() {
                 return;
             }
         }
-
-
-
-
-
         catch (error) {
             console.log("Validation failed:", error);
         }
@@ -286,6 +345,7 @@ export default function AddNewPost() {
             <Menu.Item key="exit">Exit</Menu.Item>
         </Menu>
     );
+
 
     const isYouTube = (url: string) =>
         url.includes("youtube.com") || url.includes("youtu.be");
@@ -429,44 +489,6 @@ export default function AddNewPost() {
 
 
 
-    const fetchImages = async (page = 1) => {
-        try {
-            setLoading(true);
-
-            const query = createQueryString({
-                page,
-                recPerPage: imgPerPage,
-                // q: search,
-                fileType: "image"
-
-            });
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `media/list?${query}`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-
-            if (response?.status === 1 && response?.payload?.data) {
-                setImageList(response.payload.data); // ✅ Store full media object (not just title)
-                setTotalImages(response.payload.paginationInfo?.total || 0);
-
-            } else {
-                message.error(response?.message || "Failed to load images");
-            }
-        } catch (err) {
-            message.error("Failed to load images");
-        } finally {
-            setLoading(false);
-        }
-    };
 
 
     useEffect(() => {
@@ -497,7 +519,7 @@ export default function AddNewPost() {
             fetchImages(currentPage); // Fetch images when Drawer opens
         }
 
-    }, [open, currentPage]);
+    }, [open, currentPage, imageSearch]);
 
     const handleSave = async () => {
         try {
@@ -719,22 +741,6 @@ export default function AddNewPost() {
                 });
             }
 
-
-            // let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
-
-            // if (storiesKeys.length) {
-            //     storiesKeys.forEach((key) => {
-            //         let titleValue = values[key] ? values[key] : "सम्बंधित खबरें";
-            //         let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
-
-            //         newsBody.push({
-            //             key: "relpost",
-            //             html: htmlContent, // Store HTML content
-            //             title: titleValue, // Store plain title text
-            //             val: selectedRowIds.join(","), // ✅ Convert to "1, 2, 3"
-            //         });
-            //     });
-            // }
 
 
             let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
@@ -1036,7 +1042,7 @@ export default function AddNewPost() {
     useEffect(() => {
         form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
     }, [imageUrl]);
-  
+
 
 
     useEffect(() => {
@@ -1108,9 +1114,6 @@ export default function AddNewPost() {
             >
                 <div className="flex justify-between gap-4">
 
-
-
-
                     <div className="w-[70%]">
                         {/* Title in Hindi */}
                         <Form.Item
@@ -1125,7 +1128,6 @@ export default function AddNewPost() {
                         <Form.Item
                             label="Short Title (In Hindi)"
                             name="shortTitle"
-                            rules={[{ required: true, message: 'Please enter short title in Hindi' }]}
                             className='mb-4'
 
                         >
@@ -1216,507 +1218,168 @@ export default function AddNewPost() {
                             </div>
                         )}
 
-                        <Form.Item className='flex justify-center '>
-                            <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
-                                <div className="flex p-1">
-                                    {menuItems?.map((item: any, index: number) => {
-                                        const IconComponent = iconsMap[item.icon];
-                                        return (
-                                            <div
-                                                key={item.key}
-                                                className="relative group flex items-center"
-                                                onMouseEnter={() => setOpenSubmenu(item.label)}
-                                                onMouseLeave={() => setOpenSubmenu(null)}
-                                            >
-                                                {/* Parent Icon with Tooltip */}
-                                                <button
-                                                    className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
-                                                    onClick={() => {
-                                                        if (!item.items) {
-                                                            addField(item.key, item.label);
-                                                        }
-                                                    }}
-                                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
+                        <div>
 
+
+                            <Form.Item className='flex justify-center '>
+                                <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
+                                    <div className="flex p-1">
+                                        {menuItems?.map((item: any, index: number) => {
+                                            const IconComponent = iconsMap[item.icon];
+                                            return (
+                                                <div
+                                                    key={item.key}
+                                                    className="relative group flex items-center"
+                                                    onMouseEnter={() => setOpenSubmenu(item.label)}
+                                                    onMouseLeave={() => setOpenSubmenu(null)}
                                                 >
-                                                    {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                                                </button>
+                                                    {/* Parent Icon with Tooltip */}
+                                                    <button
+                                                        className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
+                                                        onClick={() => {
+                                                            if (!item.items) {
+                                                                addField(item.key, item.label);
+                                                            }
+                                                        }}
+                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
 
-                                                {/* Divider except for last item */}
-                                                {index !== menuItems.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
+                                                    >
+                                                        {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
+                                                    </button>
 
-                                                {/* Tooltip */}
-                                                <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                                    {item.label}
+                                                    {/* Divider except for last item */}
+                                                    {index !== menuItems.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
+
+                                                    {/* Tooltip */}
+                                                    <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                        {item.label}
+                                                    </div>
+
+                                                    {/* Vertical Submenu */}
+                                                    {openSubmenu === item.label && item.items && (
+                                                        <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
+                                                            {item.items?.map((sub: any) => {
+                                                                const SubIconComponent = iconsMap[sub.icon];
+                                                                return (
+                                                                    <button
+                                                                        key={sub.key}
+                                                                        className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                                                        onClick={() => addField(sub.key, sub.label)}
+                                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
+
+                                                                    >
+                                                                        {SubIconComponent && <SubIconComponent className="text-gray-600" />}
+                                                                        <span>{sub.label}</span>
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </Form.Item>
+
+                            <div className="mt-4 rounded-lg ">
+                                {selectedFields.map((field) => (
+                                    <>
+                                        <div key={field.id} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
+                                            {/* Field Header */}
+
+                                            <div className='relative w-full'>
+
+                                                <div className='flex justify-between items-center '>
+                                                    <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
+
                                                 </div>
 
-                                                {/* Vertical Submenu */}
-                                                {openSubmenu === item.label && item.items && (
-                                                    <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
-                                                        {item.items?.map((sub: any) => {
-                                                            const SubIconComponent = iconsMap[sub.icon];
-                                                            return (
-                                                                <button
-                                                                    key={sub.key}
-                                                                    className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
-                                                                    onClick={() => addField(sub.key, sub.label)}
-                                                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
-
-                                                                >
-                                                                    {SubIconComponent && <SubIconComponent className="text-gray-600" />}
-                                                                    <span>{sub.label}</span>
-                                                                </button>
-                                                            );
-                                                        })}
-                                                    </div>
+                                                {field.key === "paragraph" && (
+                                                    <Form.Item key={field.id} name={`paragraph-${field.id}`}>
+                                                        <ReactQuill
+                                                            className="mb-3 h-28"
+                                                            theme="snow"
+                                                            placeholder="Enter paragraph"
+                                                            value={field.value || ""} // Ensure empty string if undefined
+                                                            onChange={(val) =>
+                                                                setSelectedFields((prevFields) =>
+                                                                    prevFields.map((f) =>
+                                                                        f.id === field.id ? { ...f, value: val } : f
+                                                                    )
+                                                                )
+                                                            }
+                                                        />
+                                                    </Form.Item>
                                                 )}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        </Form.Item>
 
 
-
-
-                        <div className="mt-4 rounded-lg ">
-                            {selectedFields.map((field) => (
-                                <>
-                                    <div key={field.id} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
-                                        {/* Field Header */}
-
-                                        <div className='relative w-full'>
-
-                                            <div className='flex justify-between items-center '>
-                                                <h2 className="text-md text-gray-700 mb-2 font-semibold">{field.label}</h2>
-
-                                            </div>
-
-                                            {field.key === "paragraph" && (
-                                                <Form.Item key={field.id} name={`paragraph-${field.id}`}>
-                                                    <ReactQuill
-                                                        className="mb-3"
-                                                        theme="snow"
-                                                        placeholder="Enter paragraph"
-                                                        value={field.value || ""} // Ensure empty string if undefined
-                                                        onChange={(val) =>
-                                                            setSelectedFields((prevFields) =>
-                                                                prevFields.map((f) =>
-                                                                    f.id === field.id ? { ...f, value: val } : f
-                                                                )
-                                                            )
-                                                        }
-                                                    />
-                                                </Form.Item>
-                                            )}
-
-
-
-                                            {field.key === "image" && (
-                                                <>
-
-                                                    <div className="flex items-center gap-2">
-                                                        <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
-                                                            className="w-full">
-                                                            <Input
-                                                                placeholder="Image URL"
-                                                                readOnly
-                                                                value={field.value || ""}
-                                                                onChange={(e) =>
-                                                                    setSelectedFields((prevFields) =>
-                                                                        prevFields.map((f) =>
-                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                        )
-                                                                    )
-                                                                }
-                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                            />
-
-                                                        </Form.Item>
-
-
-                                                        <button
-                                                            className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                                            onClick={() => {
-                                                                setOpen(true);
-                                                                setactiveBrowse(true);
-                                                                setActiveFieldId(field.id)
-                                                            }}
-                                                        >
-                                                            Browse
-                                                        </button>
-                                                    </div>
-
-
-                                                    <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
-                                                        <Input
-                                                            placeholder="Caption of image"
-                                                            value={field.caption || ""}
-
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                        />
-                                                    </Form.Item>
-
-
-                                                    {field.value && (
-                                                        <div className="mt-4" key={`img-preview-${field.id}`}>
-                                                            <img
-                                                                src={field.value}
-                                                                alt="Selected Preview"
-                                                                className="w-full rounded-lg shadow-lg h-96"
-                                                            />
-                                                        </div>
-                                                    )}
-                                                </>
-                                            )}
-
-
-                                            {field.key === "video" && (
-                                                <>
-                                                    <Form.Item key={field.id} name={`video-${field.id}`}>
-                                                        <Input
-                                                            type="text"
-                                                            placeholder="Enter Video URL..."
-                                                            value={field.value} // ✅ Unique value per field
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                    )
-                                                                )
-                                                            }
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                        />
-                                                    </Form.Item>
-
-
-                                                    {field.value && (
-                                                        <div className="mt-4">
-                                                            {isYouTube(field.value) ? (
-                                                                <iframe
-                                                                    src={getEmbedUrl(field.value)}
-                                                                    title="Video Preview"
-                                                                    className="w-full h-96 rounded-lg shadow-lg"
-                                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                                    allowFullScreen
-                                                                />
-                                                            ) : (
-                                                                <video
-                                                                    src={field.value}
-                                                                    controls
-                                                                    className="w-full  rounded-lg shadow-lg"
-                                                                />
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </>
-                                            )}
-
-
-                                            {field.key === "audio" && (
-                                                <>
-                                                    <Form.Item key={field.id} name={`audio-${field.id}`}>
-                                                        <Input
-                                                            type="text"
-                                                            placeholder="Enter SoundCloud URL..."
-                                                            value={field.value} // ✅ Unique value per field
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                    )
-                                                                )
-                                                            }
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                        />
-                                                    </Form.Item>
-
-                                                    {field.value && (
-                                                        <div className="mt-4">
-                                                            {isSoundCloud(field.value) ? (
-                                                                <iframe
-                                                                    width="100%"
-                                                                    height="100%"
-                                                                    scrolling="no"
-                                                                    frameBorder="no"
-                                                                    allow="autoplay"
-                                                                    src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(field.value)}`}
-                                                                    className="rounded-lg shadow-lg"
-                                                                ></iframe>
-                                                            ) : (
-                                                                <audio
-                                                                    src={field.value}
-                                                                    controls
-                                                                    className="w-full rounded-lg shadow-lg"
-                                                                />
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </>
-                                            )}
-
-
-                                            {field.key === "facebook" && (
-                                                <>
-                                                    <Form.Item key={field.id} name={`facebook-${field.id}`}>
-                                                        <Input
-                                                            type="text"
-                                                            placeholder="Enter Facebook URL..."
-                                                            value={field.value} // ✅ Unique value per field
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                    )
-                                                                )
-                                                            }
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                        />
-                                                    </Form.Item>
-
-                                                    {field.value && (
-                                                        <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
-                                                    )}
-                                                </>
-                                            )}
-
-
-                                            {field.key === "twitter" && (
-                                                <>
-                                                    <Form.Item key={field.id} name={`twitter-${field.id}`}>
-                                                        <Input
-                                                            type="text"
-                                                            placeholder="Enter Twitter URL..."
-                                                            value={field.value} // ✅ Unique value per field
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                    )
-                                                                )
-                                                            }
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                        />
-                                                    </Form.Item>
-
-                                                    {field.value && (
-                                                        <XEmbed url={field.value} width={500} key={field.value} />
-                                                    )}
-                                                </>
-                                            )}
-
-                                            {field.key === "instagram" && (
-                                                <>
-                                                    <Form.Item key={field.id} name={`instagram-${field.id}`}>
-                                                        <Input
-                                                            type="text"
-                                                            placeholder="Enter Instagram URL..."
-                                                            value={field.value} // ✅ Unique value per field
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                    )
-                                                                )
-                                                            }
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                        />
-                                                    </Form.Item>
-
-                                                    {field.value && (
-                                                        <InstagramEmbed url={field.value} width={500} key={field.value} />
-                                                    )}
-                                                </>
-                                            )}
-
-
-
-                                            {field.key === "highlight" && (
-                                                <Form.Item key={field.id} name={`highlight-${field.id}`}>
-                                                    <Input.TextArea
-                                                        placeholder="Enter highlighted text..."
-                                                        autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
-                                                        value={field.value} // ✅ Unique value per field
-                                                        onChange={(e) =>
-                                                            setSelectedFields((prevFields) =>
-                                                                prevFields.map((f) =>
-                                                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                )
-                                                            )
-                                                        }
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                    />
-                                                </Form.Item>
-                                            )}
-
-
-
-                                            {field.key === "blockquote" && (
-                                                <>
-                                                    <Form.Item key={field.id} name={`blockquote-${field.id}`}>
-                                                        <Input.TextArea
-                                                            placeholder="Enter blockquote..."
-                                                            autoSize={{ minRows: 3, maxRows: 6 }}
-                                                            value={field.value}
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                    )
-                                                                )
-                                                            }
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // Prevent Enter
-                                                        />
-                                                    </Form.Item>
-
-                                                    <Form.Item name={`title-${field.id}`}>
-                                                        <Input
-                                                            placeholder="Enter title..."
-                                                            value={field.source?.title || ""}
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id
-                                                                            ? { ...f, source: { ...f.source, title: e.target.value } }
-                                                                            : f
-                                                                    )
-                                                                )
-                                                            }
-                                                        />
-                                                    </Form.Item>
-
-                                                    <Form.Item name={`subTitle-${field.id}`}>
-                                                        <Input
-                                                            placeholder="Enter subtitle..."
-                                                            value={field.source?.subTitle || ""}
-                                                            onChange={(e) =>
-                                                                setSelectedFields((prevFields) =>
-                                                                    prevFields.map((f) =>
-                                                                        f.id === field.id
-                                                                            ? { ...f, source: { ...f.source, subTitle: e.target.value } }
-                                                                            : f
-                                                                    )
-                                                                )
-                                                            }
-                                                        />
-                                                    </Form.Item>
-
-                                                    <div>
+                                                {field.key === "image" && (
+                                                    <>
 
                                                         <div className="flex items-center gap-2">
-
-                                                            <Form.Item key={`blockQuoteimage-${field.id}`} name={`blockQuoteimage-${field.id}`}
+                                                            <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
                                                                 className="w-full">
-
-                                                                <>
-
-                                                                    <Input
-                                                                        placeholder="Image URL"
-                                                                        disabled
-                                                                        value={field.image || ""}
-                                                                        onChange={(e) =>
-                                                                            setSelectedFields((prevFields) =>
-                                                                                prevFields.map((f) =>
-                                                                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                                )
+                                                                <Input
+                                                                    placeholder="Image URL"
+                                                                    readOnly
+                                                                    value={field.value || ""}
+                                                                    onChange={(e) =>
+                                                                        setSelectedFields((prevFields) =>
+                                                                            prevFields.map((f) =>
+                                                                                f.id === field.id ? { ...f, value: e.target.value } : f
                                                                             )
-                                                                        }
-                                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                                    />
+                                                                        )
+                                                                    }
+                                                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                                />
 
-                                                                </>
                                                             </Form.Item>
 
 
                                                             <button
-                                                                className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                                                onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
+                                                                className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                                                onClick={() => {
+                                                                    setOpen(true);
+                                                                    setactiveBrowse(true);
+                                                                    setActiveFieldId(field.id)
+                                                                }}
                                                             >
-                                                                Blockquote Image
+                                                                Browse
                                                             </button>
                                                         </div>
 
-                                                        {field.image && (
-                                                            <div className="mt-4" key={`blockQuoteimg-preview-${field.id}`}>
+
+                                                        <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
+                                                            <Input
+                                                                placeholder="Caption of image"
+                                                                value={field.caption || ""}
+
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                            />
+                                                        </Form.Item>
+
+
+                                                        {field.value && (
+                                                            <div className="mt-4" key={`img-preview-${field.id}`}>
                                                                 <img
-                                                                    src={field.image}
+                                                                    src={field.value}
                                                                     alt="Selected Preview"
                                                                     className="w-full rounded-lg shadow-lg h-96"
                                                                 />
                                                             </div>
                                                         )}
-                                                    </div>
-
-                                                </>
-                                            )}
+                                                    </>
+                                                )}
 
 
-                                            {field.key === "latest-news" && (
-                                                <Form.Item key={field.id} name={`latest-news-${field.id}`}>
-                                                    <Input
-                                                        type="text"
-                                                        placeholder="Enter heading"
-                                                        value={field.value} // ✅ Unique value per field
-                                                        onChange={(e) =>
-                                                            setSelectedFields((prevFields) =>
-                                                                prevFields.map((f) =>
-                                                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                )
-                                                            )
-                                                        }
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                    />
-                                                </Form.Item>
-                                            )}
-
-                                            {field.key === "category-news" && (
-                                                <Form.Item key={field.id} name={`category-news-${field.id}`}>
-                                                    <Input
-                                                        type="text"
-                                                        placeholder="Enter heading"
-                                                        value={field.value} // ✅ Unique value per field
-                                                        onChange={(e) =>
-                                                            setSelectedFields((prevFields) =>
-                                                                prevFields.map((f) =>
-                                                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                )
-                                                            )
-                                                        }
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                    />
-                                                </Form.Item>
-                                            )}
-
-                                            {field.key === "most-read-news" && (
-                                                <Form.Item key={field.id} name={`most-read-news-${field.id}`}>
-                                                    <Input
-                                                        type="text"
-                                                        placeholder="Enter heading"
-                                                        value={field.value} // ✅ Unique value per field
-                                                        onChange={(e) =>
-                                                            setSelectedFields((prevFields) =>
-                                                                prevFields.map((f) =>
-                                                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                )
-                                                            )
-                                                        }
-                                                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                    />
-                                                </Form.Item>
-                                            )}
-
-                                            {field.key === "relpost" && (
-                                                <>
-                                                    <div className='mb-2'>
-
-                                                        <Form.Item key={field.id} name={`relpost-${field.id}`}>
-
+                                                {field.key === "video" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`video-${field.id}`}>
                                                             <Input
                                                                 type="text"
-                                                                placeholder="Enter title"
-                                                                value={field.value}
-                                                                defaultValue="सम्बंधित खबरें"
+                                                                placeholder="Enter Video URL..."
+                                                                value={field.value} // ✅ Unique value per field
                                                                 onChange={(e) =>
                                                                     setSelectedFields((prevFields) =>
                                                                         prevFields.map((f) =>
@@ -1724,138 +1387,478 @@ export default function AddNewPost() {
                                                                         )
                                                                     )
                                                                 }
-                                                                className="border p-2 rounded w-full mt-2"
                                                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                             />
                                                         </Form.Item>
-                                                    </div>
-
-                                                    <div key={field.id} className="flex flex-col border p-4 rounded-md mb-4">
-                                                        <Input
-                                                            placeholder="Search here"
-                                                            className="w-full lg:w-1/4 rounded-md mb-2"
-                                                            prefix={<SearchOutlined />}
-                                                            value={tablesearch[field.id] || ""}
-                                                            onChange={(e) =>
-                                                                setTableSearch((prev) => ({ ...prev, [field.id]: e.target.value.toLowerCase() }))
-                                                            }
-                                                            onPressEnter={() => fetchArticles(field.id)}
-                                                            allowClear
-                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                                                        />
-
-                                                        <Table
-                                                            className="border rounded-md"
-                                                            columns={columns(field.id)}
-                                                            dataSource={data[field.id] || []}
-                                                            loading={{
-                                                                spinning: tableloading[field.id] || false,
-                                                                indicator: <Spin indicator={redLoaderIcon} />,
-                                                            }}
-                                                            rowKey="ID"
-                                                            pagination={{
-                                                                current: page[field.id] || 1,
-                                                                pageSize: pageSize[field.id] || 10,
-                                                                total: totalRecords[field.id] || 0,
-                                                                showSizeChanger: true,
-                                                                pageSizeOptions: ["10", "20", "50", "100"],
-                                                                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                                                                onChange: (newPage, newSize) => {
-                                                                    setData((prev: any) => ({ ...prev, [field.id]: [] }));
-                                                                    setPage((prev) => ({ ...prev, [field.id]: newPage }));
-                                                                    setPageSize((prev) => ({ ...prev, [field.id]: newSize }));
-                                                                    fetchArticles(field.id);
-                                                                },
-                                                            }}
-                                                            rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                                                            bordered={false}
-                                                        />
-                                                    </div>
-                                                </>
-                                            )}
-                                        </div>
-
-                                    </div>
 
 
-                                    {/* ✅ Independent Menu for Each Field */}
-                                    <div className="mt-12 bg-white  shadow-lg   rounded-lg border flex z-10 animate-fadeIn relative w-fit text-center mx-auto">
-                                        <div className="flex p-1">
-                                            {field.menu?.map((item: any, index: number) => {
-                                                const IconComponent = iconsMap[item.icon];
-                                                return (
-                                                    <div
-                                                        key={item.key}
-                                                        className="relative group flex items-center"
-                                                        onMouseEnter={() => toggleSubmenu(field.id, item.label)}
-                                                        onMouseLeave={() => toggleSubmenu(field.id, null)}
-                                                    >
-                                                        {/* Parent Icon */}
-                                                        <button
-                                                            className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
-                                                            onClick={() => {
-                                                                if (!item.items) {
-                                                                    addField(item.key, item.label);
+                                                        {field.value && (
+                                                            <div className="mt-4">
+                                                                {isYouTube(field.value) ? (
+                                                                    <iframe
+                                                                        src={getEmbedUrl(field.value)}
+                                                                        title="Video Preview"
+                                                                        className="w-full h-96 rounded-lg shadow-lg"
+                                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                                        allowFullScreen
+                                                                    />
+                                                                ) : (
+                                                                    <video
+                                                                        src={field.value}
+                                                                        controls
+                                                                        className="w-full  rounded-lg shadow-lg"
+                                                                    />
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                )}
+
+
+                                                {field.key === "audio" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`audio-${field.id}`}>
+                                                            <Input
+                                                                type="text"
+                                                                placeholder="Enter SoundCloud URL..."
+                                                                value={field.value} // ✅ Unique value per field
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                        )
+                                                                    )
                                                                 }
-                                                            }}
-                                                        >
-                                                            {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                                                        </button>
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                            />
+                                                        </Form.Item>
 
-                                                        {/* Divider */}
-                                                        {index !== field.menu.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
+                                                        {field.value && (
+                                                            <div className="mt-4">
+                                                                {isSoundCloud(field.value) ? (
+                                                                    <iframe
+                                                                        width="100%"
+                                                                        height="100%"
+                                                                        scrolling="no"
+                                                                        frameBorder="no"
+                                                                        allow="autoplay"
+                                                                        src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(field.value)}`}
+                                                                        className="rounded-lg shadow-lg"
+                                                                    ></iframe>
+                                                                ) : (
+                                                                    <audio
+                                                                        src={field.value}
+                                                                        controls
+                                                                        className="w-full rounded-lg shadow-lg"
+                                                                    />
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                )}
 
-                                                        {/* Tooltip */}
-                                                        <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                                            {item.label}
-                                                        </div>
+
+                                                {field.key === "facebook" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`facebook-${field.id}`}>
+                                                            <Input
+                                                                type="text"
+                                                                placeholder="Enter Facebook URL..."
+                                                                value={field.value} // ✅ Unique value per field
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                        )
+                                                                    )
+                                                                }
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                            />
+                                                        </Form.Item>
+
+                                                        {field.value && (
+                                                            <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                                                        )}
+                                                    </>
+                                                )}
+
+
+                                                {field.key === "twitter" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`twitter-${field.id}`}>
+                                                            <Input
+                                                                type="text"
+                                                                placeholder="Enter Twitter URL..."
+                                                                value={field.value} // ✅ Unique value per field
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                        )
+                                                                    )
+                                                                }
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                            />
+                                                        </Form.Item>
+
+                                                        {field.value && (
+                                                            <XEmbed url={field.value} width={500} key={field.value} />
+                                                        )}
+                                                    </>
+                                                )}
+
+                                                {field.key === "instagram" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`instagram-${field.id}`}>
+                                                            <Input
+                                                                type="text"
+                                                                placeholder="Enter Instagram URL..."
+                                                                value={field.value} // ✅ Unique value per field
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                        )
+                                                                    )
+                                                                }
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                            />
+                                                        </Form.Item>
+
+                                                        {field.value && (
+                                                            <InstagramEmbed url={field.value} width={500} key={field.value} />
+                                                        )}
+                                                    </>
+                                                )}
 
 
 
+                                                {field.key === "highlight" && (
+                                                    <Form.Item key={field.id} name={`highlight-${field.id}`}>
+                                                        <Input.TextArea
+                                                            placeholder="Enter highlighted text..."
+                                                            autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
+                                                            value={field.value} // ✅ Unique value per field
+                                                            onChange={(e) =>
+                                                                setSelectedFields((prevFields) =>
+                                                                    prevFields.map((f) =>
+                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                    )
+                                                                )
+                                                            }
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                        />
+                                                    </Form.Item>
+                                                )}
 
-                                                        {/* ✅ Independent Vertical Submenu */}
-                                                        {openSubmenus[field.id] === item.label && item.items && (
-                                                            <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
-                                                                {item.items?.map((sub: any) => {
-                                                                    const SubIconComponent = iconsMap[sub.icon];
-                                                                    return (
-                                                                        <button
-                                                                            key={sub.key}
-                                                                            className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
-                                                                            onClick={() => addField(sub.key, sub.label)}
-                                                                        >
-                                                                            {SubIconComponent && <SubIconComponent className="text-gray-600" />}
-                                                                            <span>{sub.label}</span>
-                                                                        </button>
-                                                                    );
-                                                                })}
 
+
+                                                {field.key === "blockquote" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`blockquote-${field.id}`}>
+                                                            <Input.TextArea
+                                                                placeholder="Enter blockquote..."
+                                                                autoSize={{ minRows: 3, maxRows: 6 }}
+                                                                value={field.value}
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                        )
+                                                                    )
+                                                                }
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // Prevent Enter
+                                                            />
+                                                        </Form.Item>
+
+                                                        <Form.Item name={`title-${field.id}`}>
+                                                            <Input
+                                                                placeholder="Enter title..."
+                                                                value={field.source?.title || ""}
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id
+                                                                                ? { ...f, source: { ...f.source, title: e.target.value } }
+                                                                                : f
+                                                                        )
+                                                                    )
+                                                                }
+                                                            />
+                                                        </Form.Item>
+
+                                                        <Form.Item name={`subTitle-${field.id}`}>
+                                                            <Input
+                                                                placeholder="Enter subtitle..."
+                                                                value={field.source?.subTitle || ""}
+                                                                onChange={(e) =>
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id
+                                                                                ? { ...f, source: { ...f.source, subTitle: e.target.value } }
+                                                                                : f
+                                                                        )
+                                                                    )
+                                                                }
+                                                            />
+                                                        </Form.Item>
+
+                                                        <div>
+
+                                                            <div className="flex items-center gap-2">
+
+                                                                <Form.Item key={`blockQuoteimage-${field.id}`} name={`blockQuoteimage-${field.id}`}
+                                                                    className="w-full">
+
+                                                                    <>
+
+                                                                        <Input
+                                                                            placeholder="Image URL"
+                                                                            disabled
+                                                                            value={field.image || ""}
+                                                                            onChange={(e) =>
+                                                                                setSelectedFields((prevFields) =>
+                                                                                    prevFields.map((f) =>
+                                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                                    )
+                                                                                )
+                                                                            }
+                                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                                        />
+
+                                                                    </>
+                                                                </Form.Item>
+
+
+                                                                <button
+                                                                    className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                                                    onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
+                                                                >
+                                                                    Blockquote Image
+                                                                </button>
                                                             </div>
 
-                                                        )}
+                                                            {field.image && (
+                                                                <div className="mt-4" key={`blockQuoteimg-preview-${field.id}`}>
+                                                                    <img
+                                                                        src={field.image}
+                                                                        alt="Selected Preview"
+                                                                        className="w-full rounded-lg shadow-lg h-96"
+                                                                    />
+                                                                </div>
+                                                            )}
+                                                        </div>
 
-                                                    </div>
-                                                );
-                                            })}
+                                                    </>
+                                                )}
+
+
+                                                {field.key === "latest-news" && (
+                                                    <Form.Item key={field.id} name={`latest-news-${field.id}`}>
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter heading"
+                                                            value={field.value} // ✅ Unique value per field
+                                                            onChange={(e) =>
+                                                                setSelectedFields((prevFields) =>
+                                                                    prevFields.map((f) =>
+                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                    )
+                                                                )
+                                                            }
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                        />
+                                                    </Form.Item>
+                                                )}
+
+                                                {field.key === "category-news" && (
+                                                    <Form.Item key={field.id} name={`category-news-${field.id}`}>
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter heading"
+                                                            value={field.value} // ✅ Unique value per field
+                                                            onChange={(e) =>
+                                                                setSelectedFields((prevFields) =>
+                                                                    prevFields.map((f) =>
+                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                    )
+                                                                )
+                                                            }
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                        />
+                                                    </Form.Item>
+                                                )}
+
+                                                {field.key === "most-read-news" && (
+                                                    <Form.Item key={field.id} name={`most-read-news-${field.id}`}>
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Enter heading"
+                                                            value={field.value} // ✅ Unique value per field
+                                                            onChange={(e) =>
+                                                                setSelectedFields((prevFields) =>
+                                                                    prevFields.map((f) =>
+                                                                        f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                    )
+                                                                )
+                                                            }
+                                                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                        />
+                                                    </Form.Item>
+                                                )}
+
+                                                {field.key === "relpost" && (
+                                                    <>
+                                                        <div className='mb-2'>
+
+                                                            <Form.Item key={field.id} name={`relpost-${field.id}`}>
+
+                                                                <Input
+                                                                    type="text"
+                                                                    placeholder="Enter title"
+                                                                    value={field.value}
+                                                                    defaultValue="सम्बंधित खबरें"
+                                                                    onChange={(e) =>
+                                                                        setSelectedFields((prevFields) =>
+                                                                            prevFields.map((f) =>
+                                                                                f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                            )
+                                                                        )
+                                                                    }
+                                                                    className="border p-2 rounded w-full mt-2"
+                                                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                                />
+                                                            </Form.Item>
+                                                        </div>
+
+                                                        <div key={field.id} className="flex flex-col border p-4 rounded-md mb-4">
+                                                            <Input
+                                                                placeholder="Search here"
+                                                                className="w-full lg:w-1/4 rounded-md mb-2"
+                                                                prefix={<SearchOutlined />}
+                                                                value={tablesearch[field.id] || ""}
+                                                                onChange={(e) =>
+                                                                    setTableSearch((prev) => ({ ...prev, [field.id]: e.target.value.toLowerCase() }))
+                                                                }
+                                                                onPressEnter={() => fetchArticles(field.id)}
+                                                                allowClear
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                                                            />
+
+                                                            <Table
+                                                                className="border rounded-md"
+                                                                columns={columns(field.id)}
+                                                                dataSource={data[field.id] || []}
+                                                                loading={{
+                                                                    spinning: tableloading[field.id] || false,
+                                                                    indicator: <Spin indicator={redLoaderIcon} />,
+                                                                }}
+                                                                rowKey="ID"
+                                                                pagination={{
+                                                                    current: page[field.id] || 1,
+                                                                    pageSize: pageSize[field.id] || 10,
+                                                                    total: totalRecords[field.id] || 0,
+                                                                    showSizeChanger: true,
+                                                                    pageSizeOptions: ["10", "20", "50", "100"],
+                                                                    showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                                                                    onChange: (newPage, newSize) => {
+                                                                        setData((prev: any) => ({ ...prev, [field.id]: [] }));
+                                                                        setPage((prev) => ({ ...prev, [field.id]: newPage }));
+                                                                        setPageSize((prev) => ({ ...prev, [field.id]: newSize }));
+                                                                        fetchArticles(field.id);
+                                                                    },
+                                                                }}
+                                                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                                                                bordered={false}
+                                                            />
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
+
+
+
+                                            {/* ✅ Independent Menu for Each Field */}
+                                            <div className="mt-12 bg-white  shadow-lg   rounded-lg border flex z-10 animate-fadeIn relative w-fit text-center mx-auto">
+                                                <div className="flex p-1">
+                                                    {field.menu?.map((item: any, index: number) => {
+                                                        const IconComponent = iconsMap[item.icon];
+                                                        return (
+                                                            <div
+                                                                key={item.key}
+                                                                className="relative group flex items-center"
+                                                                onMouseEnter={() => toggleSubmenu(field.id, item.label)}
+                                                                onMouseLeave={() => toggleSubmenu(field.id, null)}
+                                                            >
+                                                                {/* Parent Icon */}
+                                                                <button
+                                                                    className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
+                                                                    onClick={() => {
+                                                                        if (!item.items) {
+                                                                            addField(item.key, item.label, field.id);
+                                                                        }
+                                                                    }}
+                                                                >
+                                                                    {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
+                                                                </button>
+
+                                                                {/* Divider */}
+                                                                {index !== field.menu.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
+
+                                                                {/* Tooltip */}
+                                                                <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                                    {item.label}
+                                                                </div>
+
+
+
+
+                                                                {/* ✅ Independent Vertical Submenu */}
+                                                                {openSubmenus[field.id] === item.label && item.items && (
+                                                                    <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
+                                                                        {item.items?.map((sub: any) => {
+                                                                            const SubIconComponent = iconsMap[sub.icon];
+                                                                            return (
+                                                                                <button
+                                                                                    key={sub.key}
+                                                                                    className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                                                                    onClick={() => addField(sub.key, sub.label, field.id)}
+                                                                                >
+                                                                                    {SubIconComponent && <SubIconComponent className="text-gray-600" />}
+                                                                                    <span>{sub.label}</span>
+                                                                                </button>
+                                                                            );
+                                                                        })}
+
+                                                                    </div>
+
+                                                                )}
+
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                <div className='flex items-center'>
+                                                    <div className="h-4 w-[1px] bg-gray-300 "></div>
+                                                    <Tooltip title="Delete ">
+                                                        <button
+                                                            className="text-red-500 hover:bg-gray-200 rounded-md p-2 px-4 mx-1"
+                                                            onClick={() => removeField(field.id)}
+                                                        >
+                                                            <MdOutlineDeleteForever className="text-xl" />
+                                                        </button>
+                                                    </Tooltip>
+                                                </div>
+
+                                            </div>
                                         </div>
 
-                                        <div className='flex items-center'>
-                                            <div className="h-4 w-[1px] bg-gray-300 "></div>
-                                            <Tooltip title="Delete ">
-                                                <button
-                                                    className="text-red-500 hover:bg-gray-200 rounded-md p-2 px-4 mx-1"
-                                                    onClick={() => removeField(field.id)}
-                                                >
-                                                    <MdOutlineDeleteForever className="text-xl" />
-                                                </button>
-                                            </Tooltip>
-                                        </div>
+                                    </>
+                                ))}
+                            </div >
 
-                                    </div>
-
-                                </>
-                            ))}
-                        </div >
+                        </div>
                     </div>
 
                     <div className="w-[25%]">
@@ -2079,11 +2082,23 @@ export default function AddNewPost() {
                             </div>
 
 
-                            <div>
+                            <div className='mt-20'>
 
 
+                                <Input
+                                    placeholder="Search here"
+                                    className="w-1/3  rounded-md"
+                                    prefix={<SearchOutlined />}
+                                    value={imagequery}
+                                    onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
+                                    onPressEnter={handleImageSearch}
+                                    onClear={handleImageClear}
+                                    allowClear
+                                />
 
-                                <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
+                                
+                                <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
+
                                     {imageList.length > 0 ? (
                                         imageList.map((image: any, index: number) => (
                                             <div

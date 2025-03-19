@@ -6,12 +6,7 @@ import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import featuredFetch from "../../../../utils/featured-fetch";
 import { ApiResult } from "../../../../utils/api-common";
 import { createQueryString } from "../../../../utils/helpers";
-// import { createQueryString } from "../../../../utils/helpers";
-
-// interface StoryData {
-//   key: string;
-//   title: string;
-// }
+import { CiImageOn } from "react-icons/ci";
 const VITE_BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 
@@ -21,11 +16,11 @@ interface PageStoryProps {
   openDrawer: any;
 
   pageId: any
-  fetchManageStory:any
-  setOpenPageBlocks:any
+  fetchManageStory: any
+  setOpenPageBlocks: any
 }
 
-const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawer,setOpenPageBlocks, fetchManageStory, }) => {
+const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawer, setOpenPageBlocks, fetchManageStory, }) => {
 
   const [selectedStories, setSelectedStories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -81,6 +76,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         page: currentPage,
         recPerPage: pageSize,
         searchKeyword: searchKey,
+        status: "publish",
       });
       const response = await featuredFetch<ApiResult<any>>({
         input: `/story/active-story-list?${query}`,
@@ -129,6 +125,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       });
     }
   };
+
+
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
     const { source, destination } = result;
@@ -179,10 +177,12 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
             image: story.image,
             title: story.titleLng,
             redirect_url: `${VITE_BASE_API_URL}/${story.categorySlug}/${story.storySlug}/${story.ID}.html`,
-            priority: story.priority, 
+            priority: story.priority,
           })),
         },
       ];
+
+
       const finalData = { locations: groupedStories };
 
       const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
@@ -268,23 +268,42 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                             </td>
 
                             <td className="p-3 text-left align-middle border-b border-gray-300">
-                              <div className="flex flex-col space-y-1">
-                                <div className="text-sm font-semibold text-gray-800">
-                                  {story.titleLng}
-                                </div>
-                                <div className="text-sm font-semibold text-gray-600">
-                                   {story.title}
+
+                              <div className="flex items-center space-x-4">
+
+                                <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center bg-gray-200 rounded-md">
+                                  {story.image ? (
+                                    <img src={story.image} alt="Story" className="w-[50px] h-[50px] object-cover rounded-md" />
+                                  ) : (
+                                    <CiImageOn className="text-gray-500 text-2xl" />
+                                  )}
                                 </div>
 
-                                <div className="text-sm text-gray-600">
-                                  <span className="font-medium">{story.categoryLng}</span> | {story.category} | <span className="font-medium">{story.writerNames}</span>
-                                </div>
+                                <div className="flex flex-col space-y-1 flex-1">
+                                  <div className="text-sm font-semibold text-gray-800">{story.titleLng}</div>
+                                  <div className="text-sm font-semibold text-gray-600">{story.title}</div>
+                                  <div className="text-sm text-gray-600">
+                                    {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
+                                    {story.categoryLng && story.category && " | "}
+
+                                    {story.category && <span className="font-medium">{story.category}</span>}
+                                    {story.category && story.writerNames && " | "}
+
+                                    {story.writerNames && <span className="font-medium">{story.writerNames}</span>}
+                                    {story.writerNames && story.storyType && " | "}
+
+                                    {story.storyType && <span className="font-medium">{story.storyType}</span>}
+                                  </div>
 
 
-                                <div className="text-xs text-gray-400">
-                                  Created On: {story.createdOn} |  Published On: {story.publishedOn}
+                                  <div className="text-xs text-gray-400">
+                                    Created On: {story.createdOn} | Published On: {story.publishedOn}
+                                  </div>
                                 </div>
                               </div>
+
+
+
                             </td>
 
                           </tr>
@@ -310,7 +329,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
             )}
           </Droppable>
 
-          {/* Selected Stories */}
           <Droppable droppableId="selectedStories">
             {(provided) => (
               <div
@@ -320,14 +338,11 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
               >
                 <div className="flex items-center gap-x-2">
                   <h3 className="text-lg font-semibold">Selected Stories</h3>
-                  <span className="text-gray-600 font-small ml-[30%]">
+                  <span className="text-gray-600 font-small ml-[40%]">
                     Only {block.contentCount} stories can be selected.
                   </span>
                 </div>
-
-
                 <table className="w-full border-collapse">
-
                   <thead>
                     <tr className="bg-gray-300">
                       <th className="text-left text-[14px] font-semibold p-2 rounded-tl-md">S.No</th>
@@ -352,23 +367,43 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                               <td className="p-3 text-left align-middle border-b border-gray-300 font-semibold text-gray-700">
                                 {index + 1}
                               </td>
-                              <td className="p-3 text-left align-middle border-b border-gray-300">
-                                <div className="flex flex-col space-y-1">
-                                  <div className="text-sm font-semibold text-gray-800">
-                                    {story.titleLng} | <span className="text-gray-600">{story.title}</span>
-                                  </div>
 
-                                  
+                              <div className="py-3 flex items-center space-x-4">
+
+                                <div className="w-[50px] h-[50px] flex-shrink-0 flex items-center justify-center bg-gray-200 rounded-md">
+                                  {story.image ? (
+                                    <img src={story.image} alt="Story" className="w-[50px] h-[50px] object-cover rounded-md" />
+                                  ) : (
+                                    <CiImageOn className="text-gray-500 text-2xl" />
+                                  )}
+                                </div>
+
+                                {/* Content on the Right */}
+                                <div className="flex flex-col space-y-1 flex-1">
+                                  <div className="text-sm font-semibold text-gray-800">{story.titleLng}</div>
+                                  <div className="text-sm font-semibold text-gray-600">{story.title}</div>
 
                                   <div className="text-sm text-gray-600">
-                                    <span className="font-medium">{story.categoryLng}</span> | {story.category} | <span className="font-medium">{story.writerNames}</span>
+                                    {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
+                                    {story.categoryLng && story.category && " | "}
+
+                                    {story.category && <span className="font-medium">{story.category}</span>}
+                                    {story.category && story.writerNames && " | "}
+
+                                    {story.writerNames && <span className="font-medium">{story.writerNames}</span>}
+                                    {story.writerNames && story.storyType && " | "}
+
+                                    {story.storyType && <span className="font-medium">{story.storyType}</span>}
                                   </div>
 
+
                                   <div className="text-xs text-gray-400">
-                                    Created On: {story.createdOn} |  Published On: {story.publishedOn}
+                                    Created On: {story.createdOn} | Published On: {story.publishedOn}
                                   </div>
                                 </div>
-                              </td>
+                              </div>
+
+
                               <td className="p-2">
                                 <AiOutlineDelete
                                   className="cursor-pointer"
@@ -386,7 +421,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                     {provided.placeholder}
                   </tbody>
                 </table>
-
+                {/* 
                 <div className="flex justify-end mt-2">
 
                   <button
@@ -398,7 +433,33 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                     Save
                   </button>
 
+                </div> */}
+
+                <div className="flex justify-end mt-2">
+                  {/* <button
+                    type="button"
+                    className={`InactiveBTN ${selectedStories.length !== block.contentCount ? "bg-gray-400 cursor-not-allowed" : "btn"}`}
+                    disabled={selectedStories.length !== block.contentCount}
+                    onClick={handleSave}
+                  >
+                    Save
+                  </button> */}
+                  <button
+                    type="button"
+                    className={`${selectedStories.length !== block.contentCount
+                      ? "InactiveBTN  cursor-not-allowed"
+                      : "btn"
+                      }`}
+                    disabled={selectedStories.length !== block.contentCount}
+                    onClick={handleSave}
+                  >
+                    Save
+                  </button>
+
+
+
                 </div>
+
               </div>
             )}
           </Droppable>

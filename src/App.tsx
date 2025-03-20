@@ -14,7 +14,6 @@ const App: React.FC = () => {
       <NuqsAdapter>
         <UserContextProvider>
           <RouterProvider router={router} />
-
         </UserContextProvider>
       </NuqsAdapter>
     </div>

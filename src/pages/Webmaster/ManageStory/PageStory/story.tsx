@@ -45,15 +45,13 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const [loading, setLoading] = useState<boolean>(false);
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
-
+console.log(loading)
 
   const [imageList, setImageList] = useState<string[]>([]);
   const [totalImages, setTotalImages] = useState(0); // Total 
   const [imgPerPage, setImgPerPage] = useState(51);
   const [currentPage, setCurrentPage] = useState(1);
-  const recPerPage = 16; // Fixed images per page
-  // const [activeBrowse, setactiveBrowse] = useState(false);
-
+  const recPerPage = 16; 
   const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -134,7 +132,11 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   useEffect(() => {
     fetchActiveStory();
-  }, [searchTerm, currentPage, pageStory]);
+    if (openDrawer || searchTerm || pageStory || pageStory) {
+
+      fetchActiveStory();
+    }
+  }, [searchTerm, currentPage, pageStory, openDrawer]);
 
 
   const handleSelectStory = (story: any, checked: boolean) => {
@@ -263,7 +265,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
   // upload feature 
-
 
   const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
@@ -496,17 +497,24 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                               <div className="flex items-center space-x-4">
 
                                 <div className="w-[60px] flex-shrink-0 flex items-center justify-center  rounded-md">
-                                  {story.image ? (
-                                    <img src={story.image} alt="Story" className="w-[60px] object-cover rounded-md" />
+                                  {story.storyMapImagePage ? (
+                                    <img src={story.storyMapImagePage} alt="Story" className="w-[60px] object-cover rounded-md" />
                                   ) : (
-                                    <CiImageOn size={40} className="text-gray-500 text-2xl" />
+                                    <img src={story.image} alt="Story" className="w-[60px] object-cover rounded-md" />
                                   )}
                                 </div>
 
                                 <div className="flex flex-col space-y-1 flex-1">
+
+
                                   <div className="text-sm font-semibold text-gray-800">
-                                    {story.shortTitle ? story.shortTitle : story.titleLng}
+                                    {story.titleLngMapPage
+                                      ? story.titleLngMapPage
+                                      : story.shortTitle
+                                        ? story.shortTitle
+                                        : story.titleLng}
                                   </div>
+
                                   <div className="text-sm font-semibold text-gray-600">{story.title}</div>
                                   <div className="text-sm text-gray-600">
                                     {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
@@ -582,7 +590,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                         <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}>
                           {(provided, snapshot) => (
 
-
                             <tr
                               ref={provided.innerRef}
                               {...provided.draggableProps}
@@ -615,18 +622,20 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                                   >
                                     Change
                                   </p>
-                                </div>
 
-                                {/* Content Section */}
+                                </div>
                                 <div className="flex flex-col flex-1 space-y-1">
+
+
                                   <input
                                     type="text"
                                     className="border p-2 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400"
                                     value={story.titleLng}
                                     onChange={(e) => handleEditTitle(story.ID, e.target.value)}
                                   />
-                                  <div className="text-sm font-semibold text-gray-700">{story.title}</div>
-
+                                  <div className="text-sm font-semibold text-gray-700">
+                                    {story.title}
+                                  </div>
                                   <div className="text-sm text-gray-600 leading-tight">
                                     {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
                                     {story.categoryLng && story.category && " | "}
@@ -642,8 +651,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                                   </div>
                                 </div>
                               </div>
-
-
 
                               <td className="p-2">
                                 <AiOutlineDelete
@@ -687,10 +694,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
         </div>
       </DragDropContext>
-
-
-
-
       <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
         <div

@@ -116,6 +116,7 @@ export default function EditPost() {
   const location = useLocation();
   const selectedStory = location.state?.selectedStory;
 
+  const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
 
 
   const handleRowSelection = (id: string) => {
@@ -756,6 +757,7 @@ export default function EditPost() {
         });
       }
 
+      
       // Handling Twitter posts
       let TwitterKeys = Object.keys(values).filter((key) => key.startsWith("twitter-"));
       if (TwitterKeys.length) {
@@ -813,7 +815,7 @@ export default function EditPost() {
       let HighlightKeys = Object.keys(values).filter((key) => key.startsWith("highlight-"));
       if (HighlightKeys.length) {
         HighlightKeys.forEach((key) => {
-          let highlightHtml = values[key] ? `<p>values[key]</p>` : null;
+          let highlightHtml = values[key] ? `<p>${values[key]}</p>` : null;
           newsBody.push({
             key: "highlight",
             val: values[key],
@@ -827,11 +829,11 @@ export default function EditPost() {
       let LatestNewsKeys = Object.keys(values).filter((key) => key.startsWith("latest-news-"));
       if (LatestNewsKeys.length) {
         LatestNewsKeys.forEach((key) => {
-          let latestNewsHtml = values[key] ? `<p>values[key]</p>` : "";
+          let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ख़ास ख़बरें</p>`;
 
           newsBody.push({
             key: "latest-news",
-            val: values[key],
+            val: values[key] || "ख़ास ख़बरें",
             html: latestNewsHtml,
           });
         });
@@ -841,11 +843,11 @@ export default function EditPost() {
       let CategoryNewsKeys = Object.keys(values).filter((key) => key.startsWith("category-news-"));
       if (CategoryNewsKeys.length) {
         CategoryNewsKeys.forEach((key) => {
-          let categoryNewsHtml = values[key] ? `<p>values[key]</p>` : null;
+          let categoryNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>${selectedPrimaryCategory} से और खबरें</p>`;
 
           newsBody.push({
             key: "category-news",
-            val: values[key],
+            val: values[key] || selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`,
             html: categoryNewsHtml,
           });
         });
@@ -855,10 +857,10 @@ export default function EditPost() {
       let MostReadNewsKeys = Object.keys(values).filter((key) => key.startsWith("most-read-news-"));
       if (MostReadNewsKeys.length) {
         MostReadNewsKeys.forEach((key) => {
-          let mostReadNewsHtml = values[key] ? `<p>values[key]</p>` : null;
+          let mostReadNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>सर्वाधिक पढ़ी गयी खबरें</p>`;
           newsBody.push({
             key: "most-read-news",
-            val: values[key],
+            val: values[key] ||"सर्वाधिक पढ़ी गयी खबरें",
             html: mostReadNewsHtml,
           });
         });
@@ -926,6 +928,7 @@ export default function EditPost() {
           heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`
         }
       }
+
 
       if (newsBody.length > 0) {
         requestData.newsBody = newsBody; // ✅ Only add if it's not empty
@@ -1957,6 +1960,7 @@ export default function EditPost() {
                               type="text"
                               placeholder="Enter heading"
                               value={field.value} // ✅ Unique value per field
+                              defaultValue="ख़ास ख़बरें"
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>
@@ -1975,6 +1979,8 @@ export default function EditPost() {
                               type="text"
                               placeholder="Enter heading"
                               value={field.value} // ✅ Unique value per field
+                            
+                              defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>
@@ -1994,6 +2000,7 @@ export default function EditPost() {
                               type="text"
                               placeholder="Enter heading"
                               value={field.value} // ✅ Unique value per field
+                              defaultValue="सर्वाधिक पढ़ी गयी खबरें"
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>
@@ -2276,6 +2283,13 @@ export default function EditPost() {
                 filterOption={(input: string, option: any) =>
                   option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                 }
+                onChange={(value) => {
+                  const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
+                  const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
+
+                  // ✅ Update state when primary category changes
+                  setSelectedPrimaryCategory(categoryNameHindi as any);
+              }}
               >
                 {primaryCategory?.map((category) => (
                   <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>

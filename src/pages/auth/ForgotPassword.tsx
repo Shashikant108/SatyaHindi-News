@@ -374,7 +374,7 @@ const ForgotPassword = () => {
                 </div>
               </div>
 
-              <div className=" absolute bottom-3  left-48">
+              <div className=" absolute bottom-3  left-22">
                 <p className="text-gray-500">© {new Date().getFullYear()} - Camword Private Limited</p>
               </div>
             </div>

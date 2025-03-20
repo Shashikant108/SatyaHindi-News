@@ -10,7 +10,7 @@ import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { MdOutlineVideoSettings } from "react-icons/md";
-import { RxVideo } from "react-icons/rx";
+import { LiaFileVideo } from "react-icons/lia";
 
 
 
@@ -340,10 +340,10 @@ export default function Video() {
 
         const details = [
           record.mimeType
-            ? `<span class=" font-bold">File Type:</span> <span class="uppercase">${record.mimeType}</span>`
+            ? `<span class=" font-semibold">File Type:</span> <span class="uppercase">${record.mimeType}</span>`
             : null,
           record.altText
-            ? `<span class="font-bold">Alt Text:</span> ${record.altText}`
+            ? `<span class="font-semibold">Alt Text:</span> ${record.altText}`
             : null,
         ]
           .filter(Boolean) // ❌ Null, undefined, empty string hata dega
@@ -359,7 +359,7 @@ export default function Video() {
                 onError={() => setVideoError(true)}
               />
             ) : (
-              <RxVideo className="text-3xl text-gray-700" />
+              <LiaFileVideo  className="text-3xl text-gray-700" />
             )}
 
 
@@ -520,6 +520,7 @@ export default function Video() {
         width="50%"
         onClose={handleDrawerClose}
         open={isDrawerVisible}
+        maskClosable={false}
       >
         <Form
           form={form}
@@ -552,7 +553,6 @@ export default function Video() {
               <Form.Item
                 label="Alt Text"
                 name="altText"
-                rules={[{ required: true, message: "Please enter alt text" }]}
               >
                 <Input placeholder="Enter alt text for image" />
               </Form.Item>
@@ -570,7 +570,6 @@ export default function Video() {
             <Form.Item
               label="Description"
               name="description"
-              rules={[{ required: true, message: "Please enter description" }]}
             >
               <Input.TextArea rows={4} placeholder="Enter description" />
             </Form.Item>

@@ -5,8 +5,6 @@
 // import featuredFetch from "../../../utils/featured-fetch";
 // import { ApiResult } from "../../../utils/api-common";
 // import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
-
-
 // interface BlockRow {
 //   isExpanded: any;
 //   id: string;
@@ -26,7 +24,7 @@
 //   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
 //   const [tempOptions, setTempOptions] = useState([]);
 
-// console.log("editInfo",editInfo)
+//   console.log("editInfo", editInfo)
 
 //   const rowLayouts: { [key: string]: number[] } = {
 //     "12": [12],
@@ -109,7 +107,6 @@
 //       setPageId(record.key);
 //     }
 //   }, [record, form]);
-
 //   useEffect(() => {
 //     if (editInfo?.payload) {
 //       const blocks = editInfo.payload.blocks || [];
@@ -118,39 +115,49 @@
 //       let currentRow: any = null;
 
 //       blocks.forEach((block: any, index: any) => {
+//         let titleCount = 0;
+
 //         if (block.desktopWidth === "full") {
+//           titleCount = 1;
 //           formattedValues.rows.push({
-//             id: `row-${block.id || index}`,
+//             id: `row-${block.blockId || index}`,
 //             layout: [block],
 //             isExpanded: false,
+//             titleCount,
+//             titles: [block.title || ""],  // Ensure titles is always an array
 //           });
 //           currentRow = null;
 //         } else if (block.desktopWidth === "half") {
 //           if (!currentRow || currentRow.totalSpan >= 12) {
 //             currentRow = {
-//               id: `row-${block.id || index}`,
+//               id: `row-${block.blockId || index}`,
 //               layout: [],
 //               totalSpan: 0,
 //               isExpanded: false,
+//               titleCount: 2,
+//               titles: [],
 //             };
 //             formattedValues.rows.push(currentRow);
 //           }
 //           currentRow.layout.push(block);
 //           currentRow.totalSpan += 6;
+//           currentRow.titles.push(block.title || "");
 //         } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
 //           let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
 //           if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
 //             currentRow = {
-//               id: `row-${block.id || index}`,
+//               id: `row-${block.blockId || index}`,
 //               layout: [],
 //               totalSpan: 0,
 //               isExpanded: false,
+//               titleCount: 2,
+//               titles: [],
 //             };
 //             formattedValues.rows.push(currentRow);
 //           }
-
 //           currentRow.layout.push(block);
 //           currentRow.totalSpan += blockSpan;
+//           currentRow.titles.push(block.title || "");
 
 //           if (currentRow.totalSpan === 12) {
 //             currentRow = null;
@@ -163,6 +170,8 @@
 //       setPageId(editInfo.payload.pageId);
 //     }
 //   }, [editInfo, form]);
+
+
 
 //   const handleSave = async () => {
 //     try {
@@ -416,7 +425,7 @@
 //         <Droppable droppableId="rows">
 //           {(provided) => (
 //             <div {...provided.droppableProps} ref={provided.innerRef}>
-//               {rows.map((row, rowIndex) => (
+//               {rows.map((row: any, rowIndex) => (
 //                 <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
 //                   {(provided) => (
 //                     <div
@@ -426,11 +435,14 @@
 //                       style={{
 //                         marginBottom: "24px",
 //                         border: "1px dashed #ff4d4f",
-//                         padding: "20px",
+//                         padding: "5px 20px 20px 20px", // Top-Bottom: 15px, Left-Right: 20px,
 //                         borderRadius: "4px",
 //                         background: "#e5eefc",
 //                         ...provided.draggableProps.style,
 //                       }}
+
+
+
 //                     >
 //                       <div
 //                         style={{
@@ -438,58 +450,67 @@
 //                           paddingBottom: "16px",
 //                         }}
 //                       >
+//                         <Col className="flex justify-center">
+//                           <Space>
+//                             <Button
+//                               type="text"
+//                               icon={<DeleteOutlined />}
+//                               onClick={() => removeRow(row.id)}
+//                             />
+//                             <Button
+//                               type="text"
+//                               icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
+//                               onClick={() => toggleRow(row.id)}
+//                             />
+//                           </Space>
+//                         </Col>
+
 //                         <Row align="middle" style={{ width: "100%" }}>
 
-//                           <Col flex="auto" style={{ marginRight: "16px" }}>
-//                             {/* <Input
-//                               placeholder="Enter title of the row (Optional)"
-//                               bordered={false}
-//                               style={{
-//                                 paddingLeft: 0,
-//                                 borderRadius: 0,
-//                                 borderBottom: "1.5px solid #ff4d4f",
-//                                 width: "50%",
-//                                 display: "inline-block",
-//                               }}
-//                               readOnly={true}
-//                             /> */}
 
-//                             { editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0 ? (
-//                               <Input
-//                                 placeholder="Enter title of the row (Optional)"
-//                                 bordered={false}
-//                                 style={{
-//                                   paddingLeft: 0,
-//                                   borderRadius: 0,
-//                                   borderBottom: "1.5px solid #ff4d4f",
-//                                   width: "50%",
-//                                   display: "inline-block",
-//                                 }}
-//                                 readOnly={true}
-//                                 value={editInfo?.title || ""}
-//                               />
-//                             ) : null}
+//                           <Col flex="auto" style={{ marginRight: "16px", display: "flex", gap: "16px" }}>
+
+//                             {(row.titles || []).map((title: any, index: any) => {
+//                               let width = "50%";
+
+//                               if (row.titleCount === 1 && row.layout[0]?.desktopWidth === "full") {
+//                                 width = "50%";
+//                               } else if (row.titleCount === 2) {
+//                                 const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
+//                                 console.log("layoutWidths", layoutWidths);
+//                                 if (layoutWidths.includes("half")) {
+//                                   width = "50%";
+//                                 } else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
+//                                   width = index === 0 ? "70%" : "30%";
+//                                 }
+//                               }
+
+//                               return (
+//                                 <Input
+//                                   key={index}
+//                                   placeholder={`Enter title ${row.titleCount > 1 ? index + 1 : ""} (Optional)`}
+//                                   bordered={false}
+//                                   style={{
+//                                     paddingLeft: 0,
+//                                     borderRadius: 0,
+//                                     borderBottom: "1.5px solid #ff4d4f",
+//                                     width: width,
+//                                     display: "inline-block",
+//                                   }}
+//                                   readOnly={true}
+//                                   value={title || ""}
+//                                 />
+//                               );
+//                             })}
 //                           </Col>
-//                           <Col>
-//                             <Space>
-//                               <Button
-//                                 type="text"
-//                                 icon={<DeleteOutlined />}
-//                                 onClick={() => removeRow(row.id)}
-//                               />
-//                               <Button
-//                                 type="text"
-//                                 icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
-//                                 onClick={() => toggleRow(row.id)}
-//                               />
-//                             </Space>
-//                           </Col>
+
+
 //                         </Row>
 //                       </div>
 //                       {row.isExpanded && (
 //                         <Row gutter={16}>
-//                           {row.layout.map((col: any, colIndex) => {
-//                             const fields: any = [
+//                           {row.layout.map((col: any, colIndex: any) => {
+//                             let fields: any = [
 //                               { label: "Title", name: "title", type: "input" },
 //                               { label: "Block", name: "blockId", type: "select", options: blockOptions },
 //                               { label: "Template", name: "templateId", type: "select", options: tempOptions },
@@ -497,7 +518,7 @@
 //                               { label: "Link Text", name: "linkText", type: "input" },
 //                               { label: "Redirect URL", name: "redirect_url", type: "input" },
 //                               { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "_self", label: "Self" }, { value: "_blank", label: "New" }] },
-//                               { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }] },
+//                               { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }], disabled: true, },
 //                               { label: "Mobile Width", name: "mobileWidth", type: "input", disabled: true, placeholder: "Full" },
 //                               { label: "App Width", name: "appWidth", type: "input", disabled: true, placeholder: "Full" },
 //                               { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: 1, label: "Automatic" }, { value: 0, label: "Manual" }] },
@@ -528,6 +549,7 @@
 //                             } else {
 //                               spanValue = col * 2;
 //                             }
+
 //                             return (
 //                               <Col key={colIndex} span={spanValue}>
 //                                 <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
@@ -543,7 +565,7 @@
 //                                             {field.type === "input" ? (
 //                                               <Input placeholder={field.placeholder} disabled={field.disabled} />
 //                                             ) : (
-//                                               <Select options={field.options} />
+//                                               <Select options={field.options}  />
 //                                             )}
 //                                           </Form.Item>
 //                                         </Col>
@@ -553,9 +575,14 @@
 //                                 </div>
 //                               </Col>
 //                             );
+
+
+
 //                           })}
 //                         </Row>
 //                       )}
+
+
 //                     </div>
 //                   )}
 //                 </Draggable>
@@ -583,19 +610,12 @@
 
 
 
-
-
-
-
-
 import { useState, useEffect, FC } from "react";
 import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message } from "antd";
 import { PlusOutlined, DeleteOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
-
-
 interface BlockRow {
   isExpanded: any;
   id: string;
@@ -698,187 +718,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
       setPageId(record.key);
     }
   }, [record, form]);
-
-  // useEffect(() => {
-  //   if (editInfo?.payload) {
-  //     const blocks = editInfo.payload.blocks || [];
-  //     const formattedValues: any = { rows: [] };
-
-  //     let currentRow: any = null;
-
-  //     blocks.forEach((block: any, index: any) => {
-  //       if (block.desktopWidth === "full") {
-  //         formattedValues.rows.push({
-  //           id: `row-${block.id || index}`,
-  //           layout: [block],
-  //           isExpanded: false,
-  //         });
-  //         currentRow = null;
-  //       } else if (block.desktopWidth === "half") {
-  //         if (!currentRow || currentRow.totalSpan >= 12) {
-  //           currentRow = {
-  //             id: `row-${block.id || index}`,
-  //             layout: [],
-  //             totalSpan: 0,
-  //             isExpanded: false,
-  //           };
-  //           formattedValues.rows.push(currentRow);
-  //         }
-  //         currentRow.layout.push(block);
-  //         currentRow.totalSpan += 6;
-  //       } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
-  //         let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
-  //         if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
-  //           currentRow = {
-  //             id: `row-${block.id || index}`,
-  //             layout: [],
-  //             totalSpan: 0,
-  //             isExpanded: false,
-  //           };
-  //           formattedValues.rows.push(currentRow);
-  //         }
-
-  //         currentRow.layout.push(block);
-  //         currentRow.totalSpan += blockSpan;
-
-  //         if (currentRow.totalSpan === 12) {
-  //           currentRow = null;
-  //         }
-  //       }
-  //     });
-
-  //     form.setFieldsValue(formattedValues);
-  //     setRows(formattedValues.rows);
-  //     setPageId(editInfo.payload.pageId);
-  //   }
-  // }, [editInfo, form]);
-
-
-  // useEffect(() => {
-  //   if (editInfo?.payload) {
-  //     const blocks = editInfo.payload.blocks || [];
-  //     const formattedValues: any = { rows: [] };
-
-  //     let currentRow: any = null;
-
-  //     blocks.forEach((block: any, index: any) => {
-  //       let titleCount = 0;
-
-  //       if (block.desktopWidth === "full") {
-  //         titleCount = 1;
-  //         formattedValues.rows.push({
-  //           id: `row-${block.id || index}`,
-  //           layout: [block],
-  //           isExpanded: false,
-  //           titleCount, 
-  //         });
-  //         currentRow = null;
-  //       } else if (block.desktopWidth === "half") {
-  //         if (!currentRow || currentRow.totalSpan >= 12) {
-  //           currentRow = {
-  //             id: `row-${block.id || index}`,
-  //             layout: [],
-  //             totalSpan: 0,
-  //             isExpanded: false,
-  //             titleCount: 2,
-  //           };
-  //           formattedValues.rows.push(currentRow);
-  //         }
-  //         currentRow.layout.push(block);
-  //         currentRow.totalSpan += 6;
-  //       } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
-  //         let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
-  //         if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
-  //           currentRow = {
-  //             id: `row-${block.id || index}`,
-  //             layout: [],
-  //             totalSpan: 0,
-  //             isExpanded: false,
-  //             titleCount: 2, 
-  //           };
-  //           formattedValues.rows.push(currentRow);
-  //         }
-  //         currentRow.layout.push(block);
-  //         currentRow.totalSpan += blockSpan;
-
-  //         if (currentRow.totalSpan === 12) {
-  //           currentRow = null;
-  //         }
-  //       }
-  //     });
-
-  //     form.setFieldsValue(formattedValues);
-  //     setRows(formattedValues.rows);
-  //     setPageId(editInfo.payload.pageId);
-  //   }
-  // }, [editInfo, form]);
-
-
-  // useEffect(() => {
-  //   if (editInfo?.payload) {
-  //     const blocks = editInfo.payload.blocks || [];
-  //     const formattedValues: any = { rows: [] };
-
-  //     let currentRow: any = null;
-
-  //     blocks.forEach((block: any, index: any) => {
-  //       let titleCount = 0;
-
-  //       if (block.desktopWidth === "full") {
-  //         titleCount = 1;
-  //         formattedValues.rows.push({
-  //           id: `row-${block.blockId || index}`,
-  //           layout: [block],
-  //           isExpanded: false,
-  //           titleCount,
-  //           titles: [block.title],  // Storing title
-  //         });
-  //         currentRow = null;
-  //       } else if (block.desktopWidth === "half") {
-  //         if (!currentRow || currentRow.totalSpan >= 12) {
-  //           currentRow = {
-  //             id: `row-${block.blockId || index}`,
-  //             layout: [],
-  //             totalSpan: 0,
-  //             isExpanded: false,
-  //             titleCount: 2,
-  //             titles: [],
-  //           };
-  //           formattedValues.rows.push(currentRow);
-  //         }
-  //         currentRow.layout.push(block);
-  //         currentRow.totalSpan += 6;
-  //         currentRow.titles.push(block.title);
-  //       } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
-  //         let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
-  //         if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
-  //           currentRow = {
-  //             id: `row-${block.blockId || index}`,
-  //             layout: [],
-  //             totalSpan: 0,
-  //             isExpanded: false,
-  //             titleCount: 2,
-  //             titles: [],
-  //           };
-  //           formattedValues.rows.push(currentRow);
-  //         }
-  //         currentRow.layout.push(block);
-  //         currentRow.totalSpan += blockSpan;
-  //         currentRow.titles.push(block.title);
-
-  //         if (currentRow.totalSpan === 12) {
-  //           currentRow = null;
-  //         }
-  //       }
-  //     });
-
-  //     form.setFieldsValue(formattedValues);
-  //     setRows(formattedValues.rows);
-  //     setPageId(editInfo.payload.pageId);
-  //   }
-  // }, [editInfo, form]);
-
-
   useEffect(() => {
     if (editInfo?.payload) {
       const blocks = editInfo.payload.blocks || [];
@@ -1280,21 +1119,259 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                         </Row>
                       </div>
                       {row.isExpanded && (
+                        // <Row gutter={16}>
+                        //   {row.layout.map((col: any, colIndex: any) => {
+                        //     let fields: any = [
+                        //       { label: "Title", name: "title", type: "input" },
+                        //       { label: "Block", name: "blockId", type: "select", options: blockOptions },
+                        //       { label: "Template", name: "templateId", type: "select", options: tempOptions },
+                        //       { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
+                        //       { label: "Link Text", name: "linkText", type: "input" },
+                        //       { label: "Redirect URL", name: "redirect_url", type: "input" },
+                        //       { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "_self", label: "Self" }, { value: "_blank", label: "New" }] },
+                        //       { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }], disabled: true, },
+                        //       { label: "Mobile Width", name: "mobileWidth", type: "input", disabled: true, placeholder: "Full" },
+                        //       { label: "App Width", name: "appWidth", type: "input", disabled: true, placeholder: "Full" },
+                        //       { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: 1, label: "Automatic" }, { value: 0, label: "Manual" }] },
+                        //       { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: 1, label: "Yes" }, { value: 0, label: "No" }] }
+                        //     ];
+
+                        //     let fieldsPerRow = 2;
+                        //     if (col.desktopWidth === "full" || col === 12) {
+                        //       fieldsPerRow = 3;
+                        //     } else if (col.desktopWidth === "quarter" || col.desktopWidth === "3-quarter") {
+                        //       fieldsPerRow = 2;
+                        //     }
+
+                        //     let groupedFields = [];
+                        //     for (let i = 0; i < fields.length; i += fieldsPerRow) {
+                        //       groupedFields.push(fields.slice(i, i + fieldsPerRow));
+                        //     }
+
+                        //     let spanValue;
+                        //     if (col.desktopWidth === "full") {
+                        //       spanValue = 24;
+                        //     } else if (col.desktopWidth === "half") {
+                        //       spanValue = 12;
+                        //     } else if (col.desktopWidth === "quarter") {
+                        //       spanValue = 8;
+                        //     } else if (col.desktopWidth === "3-quarter") {
+                        //       spanValue = 16;
+                        //     } else {
+                        //       spanValue = col * 2;
+                        //     }
+
+                        //     return (
+                        //       <Col key={colIndex} span={spanValue}>
+                        //         <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
+                        //           {groupedFields.map((fieldGroup, groupIndex) => (
+                        //             <Row key={groupIndex} gutter={16}>
+                        //               {fieldGroup.map((field: any, fieldIndex: any) => (
+                        //                 <Col span={24 / fieldsPerRow} key={fieldIndex}>
+                        //                   <Form.Item
+                        //                     label={field.label}
+                        //                     name={["rows", rowIndex, "layout", colIndex, field.name]}
+                        //                     initialValue={editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] || ""}
+                        //                   >
+                        //                     {field.type === "input" ? (
+                        //                       <Input placeholder={field.placeholder} disabled={field.disabled} />
+                        //                     ) : (
+                        //                       <Select options={field.options}  />
+                        //                     )}
+                        //                   </Form.Item>
+                        //                 </Col>
+                        //               ))}
+                        //             </Row>
+                        //           ))}
+                        //         </div>
+                        //       </Col>
+                        //     );
+
+
+
+                        //   })}
+                        // </Row>
+
+
+                        // <Row gutter={16}>
+                        //   {row.layout.map((col: any, colIndex: any) => {
+                        //     let fields: any = [
+                        //       { label: "Title", name: "title", type: "input" },
+                        //       { label: "Block", name: "blockId", type: "select", options: blockOptions },
+                        //       { label: "Template", name: "templateId", type: "select", options: tempOptions },
+                        //       { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
+                        //       { label: "Link Text", name: "linkText", type: "input" },
+                        //       { label: "Redirect URL", name: "redirect_url", type: "input" },
+                        //       { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "_self", label: "Self" }, { value: "_blank", label: "New" }] },
+                        //       {
+                        //         label: "Desktop Width",
+                        //         name: "desktopWidth",
+                        //         type: "select",
+                        //         options: [
+                        //           { value: "quarter", label: "Quarter" },
+                        //           { value: "half", label: "Half" },
+                        //           { value: "3-quarter", label: "3-Quarter" },
+                        //           { value: "full", label: "Full" }
+                        //         ],
+                        //         initialValue:
+                        //           col.desktopWidth === "full" || col === 12
+                        //             ? "full"
+                        //             : col.desktopWidth === "half" || col === 6
+                        //               ? "half"
+                        //               : col.desktopWidth === "quarter" || col === 4
+                        //                 ? "quarter"
+                        //                 : "3-quarter",
+                        //         disabled: true,
+                        //       },
+                        //       { label: "Mobile Width", name: "mobileWidth", type: "input", disabled: true, placeholder: "Full" },
+                        //       { label: "App Width", name: "appWidth", type: "input", disabled: true, placeholder: "Full" },
+                        //       { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: 1, label: "Automatic" }, { value: 0, label: "Manual" }] },
+                        //       { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: 1, label: "Yes" }, { value: 0, label: "No" }] }
+                        //     ];
+
+                        //     let fieldsPerRow = 2;
+                        //     if (col.desktopWidth === "full" || col === 12) {
+                        //       fieldsPerRow = 3;
+                        //     } else if (col.desktopWidth === "quarter" || col.desktopWidth === "3-quarter") {
+                        //       fieldsPerRow = 2;
+                        //     }
+
+                        //     let groupedFields = [];
+                        //     for (let i = 0; i < fields.length; i += fieldsPerRow) {
+                        //       groupedFields.push(fields.slice(i, i + fieldsPerRow));
+                        //     }
+
+                        //     let spanValue;
+                        //     if (col.desktopWidth === "full") {
+                        //       spanValue = 24;
+                        //     } else if (col.desktopWidth === "half") {
+                        //       spanValue = 12;
+                        //     } else if (col.desktopWidth === "quarter") {
+                        //       spanValue = 8;
+                        //     } else if (col.desktopWidth === "3-quarter") {
+                        //       spanValue = 16;
+                        //     } else {
+                        //       spanValue = col * 2;
+                        //     }
+
+                        //     return (
+                        //       <Col key={colIndex} span={spanValue}>
+                        //         <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
+                        //           {groupedFields.map((fieldGroup, groupIndex) => (
+                        //             <Row key={groupIndex} gutter={16}>
+                        //               {fieldGroup.map((field: any, fieldIndex: any) => (
+                        //                 <Col span={24 / fieldsPerRow} key={fieldIndex}>
+                        //                   <Form.Item
+                        //                     label={field.label}
+                        //                     name={["rows", rowIndex, "layout", colIndex, field.name]}
+                        //                     initialValue={editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] || field.initialValue || ""}
+                        //                   >
+                        //                     {field.type === "input" ? (
+                        //                       <Input placeholder={field.placeholder} disabled={field.disabled} />
+                        //                     ) : (
+                        //                       <Select options={field.options} disabled={field.disabled} />
+                        //                     )}
+                        //                   </Form.Item>
+                        //                 </Col>
+                        //               ))}
+                        //             </Row>
+                        //           ))}
+                        //         </div>
+                        //       </Col>
+                        //     );
+                        //   })}
+                        // </Row>
+
                         <Row gutter={16}>
                           {row.layout.map((col: any, colIndex: any) => {
                             let fields: any = [
                               { label: "Title", name: "title", type: "input" },
-                              { label: "Block", name: "blockId", type: "select", options: blockOptions },
-                              { label: "Template", name: "templateId", type: "select", options: tempOptions },
-                              { label: "Content Count", name: "contentCount", type: "select", options: [...Array(100)].map((_, i) => ({ value: i + 1, label: i + 1 })) },
+                              {
+                                label: "Block",
+                                name: "blockId",
+                                type: "select",
+                                options: blockOptions,
+                                showSearch: true,
+                              },
+                              {
+                                label: "Template",
+                                name: "templateId",
+                                type: "select",
+                                options: tempOptions,
+                                showSearch: true,
+                              },
+                              {
+                                label: "Content Count",
+                                name: "contentCount",
+                                type: "select",
+                                options: [...Array(100)].map((_, i) => ({ value: i + 1, label: String(i + 1) })), 
+                                showSearch: true, 
+                                filterOption: (input: string, option?: any) =>
+                                  option?.value.toString().includes(input)
+                              },
                               { label: "Link Text", name: "linkText", type: "input" },
                               { label: "Redirect URL", name: "redirect_url", type: "input" },
-                              { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "_self", label: "Self" }, { value: "_blank", label: "New" }] },
-                              { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }], disabled: true, },
-                              { label: "Mobile Width", name: "mobileWidth", type: "input", disabled: true, placeholder: "Full" },
-                              { label: "App Width", name: "appWidth", type: "input", disabled: true, placeholder: "Full" },
-                              { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: 1, label: "Automatic" }, { value: 0, label: "Manual" }] },
-                              { label: "Is Paged", name: "isPaged", type: "select", options: [{ value: 1, label: "Yes" }, { value: 0, label: "No" }] }
+                              {
+                                label: "Target Window",
+                                name: "targetWindow",
+                                type: "select",
+                                options: [
+                                  { value: "_self", label: "Self" },
+                                  { value: "_blank", label: "New" },
+                                ],
+                              },
+                              {
+                                label: "Desktop Width",
+                                name: "desktopWidth",
+                                type: "select",
+                                options: [
+                                  { value: "quarter", label: "Quarter" },
+                                  { value: "half", label: "Half" },
+                                  { value: "3-quarter", label: "3-Quarter" },
+                                  { value: "full", label: "Full" },
+                                ],
+                                initialValue:
+                                  col.desktopWidth === "full" || col === 12
+                                    ? "full"
+                                    : col.desktopWidth === "half" || col === 6
+                                      ? "half"
+                                      : col.desktopWidth === "quarter" || col === 4
+                                        ? "quarter"
+                                        : "3-quarter",
+                                disabled: true,
+                              },
+                              {
+                                label: "Mobile Width",
+                                name: "mobileWidth",
+                                type: "input",
+                                disabled: true,
+                                placeholder: "Full",
+                              },
+                              {
+                                label: "App Width",
+                                name: "appWidth",
+                                type: "input",
+                                disabled: true,
+                                placeholder: "Full",
+                              },
+                              {
+                                label: "Display Logic",
+                                name: "displayLogic",
+                                type: "select",
+                                options: [
+                                  { value: 1, label: "Automatic" },
+                                  { value: 0, label: "Manual" },
+                                ],
+                              },
+                              {
+                                label: "Is Paged",
+                                name: "isPaged",
+                                type: "select",
+                                options: [
+                                  { value: 1, label: "Yes" },
+                                  { value: 0, label: "No" },
+                                ],
+                              },
                             ];
 
                             let fieldsPerRow = 2;
@@ -1332,12 +1409,23 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                                           <Form.Item
                                             label={field.label}
                                             name={["rows", rowIndex, "layout", colIndex, field.name]}
-                                            initialValue={editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] || ""}
+                                            initialValue={
+                                              editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] ||
+                                              field.initialValue ||
+                                              ""
+                                            }
                                           >
                                             {field.type === "input" ? (
                                               <Input placeholder={field.placeholder} disabled={field.disabled} />
                                             ) : (
-                                              <Select options={field.options}  />
+                                              <Select
+                                                options={field.options}
+                                                disabled={field.disabled}
+                                                showSearch={field.showSearch || false}
+                                                filterOption={(input, option) =>
+                                                  option?.label?.toLowerCase().includes(input.toLowerCase())
+                                                }
+                                              />
                                             )}
                                           </Form.Item>
                                         </Col>
@@ -1347,11 +1435,10 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                                 </div>
                               </Col>
                             );
-
-
-
                           })}
                         </Row>
+
+
                       )}
 
 

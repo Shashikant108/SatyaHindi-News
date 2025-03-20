@@ -233,7 +233,7 @@ const Gendata = {
   datasets: [
     {
       data: [35.4, 25.5],
-      backgroundColor: [" #FF4D4F", "#00C49F"],
+      backgroundColor: ["#FF4D4F", "#00C49F"],
       hoverOffset: 4,
     },
   ],

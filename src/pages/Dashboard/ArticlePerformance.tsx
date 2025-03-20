@@ -277,10 +277,6 @@ export default function ArticlePerformance() {
   };
   
 
-  
-  
-  
-
   // **Table Columns**
   const columns = [
     {
@@ -347,7 +343,7 @@ export default function ArticlePerformance() {
     },
     {
       key: "6",
-      serialNumber: 1,
+      serialNumber: 6,
       title: "सर्वर प्रतिक्रिया समय को अनुकूलित करें Response Time",
       stage: "Conversation",
       value: "$4,51,000",
@@ -357,7 +353,7 @@ export default function ArticlePerformance() {
     },
     {
       key: "7",
-      serialNumber: 2,
+      serialNumber: 7,
       title: "होस्टिंग प्लान को अपग्रेड करें और तेज़ प्रदाता पर स्विच करें",
       stage: "Pipeline",
       value: "$14,51,000",
@@ -367,7 +363,7 @@ export default function ArticlePerformance() {
     },
     {
       key: "8",
-      serialNumber: 3,
+      serialNumber: 8,
       title: "सर्वर प्रतिक्रिया समय को अनुकूलित करें",
       stage: "Won",
       value: "$12,51,000",
@@ -377,7 +373,7 @@ export default function ArticlePerformance() {
     },
     {
       key: "9",
-      serialNumber: 4,
+      serialNumber: 9,
       title: "होस्टिंग प्लान को अपग्रेड करें और तेज़ प्रदाता पर स्विच करें",
       stage: "Lost",
       value: "$51,000",
@@ -387,7 +383,7 @@ export default function ArticlePerformance() {
     },
     {
       key: "10",
-      serialNumber: 5,
+      serialNumber: 10,
       title: "सर्वर प्रतिक्रिया समय को अनुकूलित करें",
       stage: "Follow Up",
       value: "$67,000",

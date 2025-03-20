@@ -7,7 +7,7 @@ import featuredFetch from "../../../../utils/featured-fetch";
 import { ApiResult } from "../../../../utils/api-common";
 import { createQueryString } from "../../../../utils/helpers";
 import { CiImageOn } from "react-icons/ci";
-import { InboxOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
+import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 const VITE_BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 
@@ -46,6 +46,12 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [selectedStoryId, setSelectedStoryId] = useState<any>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+
+  const [imagequery, setImageQuery] = useState("");
+  
+  const [imageSearch, setImageSearch] = useState("");
+
+
   const fetchPageStoryDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -375,7 +381,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
 
-
   const fetchImages = async (page = 1) => {
     try {
       setLoading(true);
@@ -384,6 +389,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         page,
         recPerPage: imgPerPage,
         // q: search,
+        q: imageSearch,
         fileType: "image"
 
       });
@@ -415,16 +421,21 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     }
   };
 
-
-
   useEffect(() => {
     if (open) {
       fetchImages(currentPage);
     }
 
-  }, [open, currentPage]);
+  }, [open, currentPage,imageSearch]);
 
 
+  const handleImageSearch = () => {
+    setImageSearch(imagequery);
+};
+const handleImageClear = () => {
+    setImageQuery("");
+    setImageSearch("");
+};
   return (
     <>
       <Input
@@ -704,8 +715,20 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
             <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
           </div>
         </div>
-        <div>
-          <div className="mt-20 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
+        <div className="mt-20">
+
+        <Input
+                                    placeholder="Search here"
+                                    className="w-1/3  rounded-md"
+                                    prefix={<SearchOutlined />}
+                                    value={imagequery}
+                                    onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
+                                    onPressEnter={handleImageSearch}
+                                    onClear={handleImageClear}
+                                    allowClear
+                                />
+
+          <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
             {imageList.length > 0 ? (
               imageList.map((image: any, index: number) => (
                 <div

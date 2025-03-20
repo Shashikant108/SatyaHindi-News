@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import BoardOfDirectors from './Board-of-Directors/Board';
-import EditorialBoard from './Editorial/Index';
+// import EditorialBoard from './Editorial/Index';
 import StaticPage from './Staticpage/Index'
-import { ProfileOutlined, ReadOutlined, TeamOutlined } from '@ant-design/icons';
+import { ProfileOutlined,  TeamOutlined } from '@ant-design/icons';
 
 // TypeScript Interfaces for Static Pages
 interface StaticPage {
@@ -23,8 +23,8 @@ const Static: React.FC = () => {
         return <StaticPage />;
       case 'boardOfDirectors':
         return <BoardOfDirectors />;
-      case 'editorialBoard':
-        return <EditorialBoard />;
+      // case 'editorialBoard':
+      //   return <EditorialBoard />;
       default:
         return <StaticPage />;
     }
@@ -57,7 +57,7 @@ const Static: React.FC = () => {
    <TeamOutlined/> Board of Directors
   </div>
   
-  <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0" style={{ marginTop: "3px", marginBottom: "3px"}}></div>
+  {/* <div className="w-full h-[0.25px]  bg-gradient-to-r from-white via-indigo-200 to-white m-0" style={{ marginTop: "3px", marginBottom: "3px"}}></div>
   <div 
  style={{ marginTop: "1px"}}
     className={`text-left px-5 py-2 rounded-sm transition-all duration-300 cursor-pointer w-full ${
@@ -68,7 +68,7 @@ const Static: React.FC = () => {
     onClick={() => setActiveTab('editorialBoard')}
   >
   <ReadOutlined/>  Editorial Board
-  </div>
+  </div> */}
 </div>
 
   <div className="flex-grow overflow-auto p-6" style={{ width: "82%" }}>

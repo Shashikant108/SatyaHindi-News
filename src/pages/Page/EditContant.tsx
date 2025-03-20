@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Form, Input, Select, Switch, Tabs, Row, Col, message } from 'antd';
+import React, { useEffect} from 'react';
+import { Form, Input, Select, Switch,  Row, Col, message } from 'antd';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import featuredFetch from '../../utils/featured-fetch';
 import { ApiResult } from '../../utils/api-common';
 
 const { Option } = Select;
-const { TabPane } = Tabs;
+// const { TabPane } = Tabs;
 
 
 
@@ -32,8 +32,9 @@ interface pages {
 
   const EditContant: React.FC<EditContentProps> = ({ Editdata, setOpen, fetchPages }) => {
 
-  const [activeTabKey, setActiveTabKey] = useState('editPage');
-  const [form] = Form.useForm(); // Initialize form instance
+  // const [activeTabKey, setActiveTabKey] = useState('editPage');
+  // console.log(activeTabKey)
+  const [form] = Form.useForm(); 
 
   useEffect(()=>{
     fetchNews()
@@ -75,9 +76,9 @@ interface pages {
       console.error("Error fetching newsletter details:", error);
     }}
 
-  const handleTabChange = (key: string) => {
-    setActiveTabKey(key);
-  };
+  // const handleTabChange = (key: string) => {
+  //   setActiveTabKey(key);
+  // };
 
   const handleSubmit = async (values: any) => {
     const payload = {
@@ -123,13 +124,13 @@ interface pages {
   };
 
   return (
-    <div className="py-3 bg-white rounded">
+    <div className="py-0 bg-white rounded">
       <Form form={form} onFinish={handleSubmit} layout="vertical">
-        <Tabs activeKey={activeTabKey} onChange={handleTabChange}>
+        {/* <Tabs activeKey={activeTabKey} onChange={handleTabChange}>
           <TabPane
             tab={<span className={activeTabKey === 'editPage' ? 'text-red-600 font-semibold' : 'text-gray-700'}>Edit Page</span>}
             key="editPage"
-          >
+          > */}
             <Row gutter={12}>
               <Col span={12}>
                 <Form.Item label="Page Name (In Hindi)" name="pageNameHindi" rules={[{ required: true, message: 'Please enter the page name in Hindi!' }]}>
@@ -144,7 +145,7 @@ interface pages {
             </Row>
 
             <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter the page description!' }]}>
-              <ReactQuill theme="snow" placeholder="Enter page description..." style={{ height: '100px' }} />
+              <ReactQuill theme="snow" placeholder="Enter page description..." className='h-52' />
             </Form.Item>
 
             <Row gutter={12} className="mt-14">
@@ -166,9 +167,9 @@ interface pages {
             <Form.Item label="Redirection URL" name="redirectionUrl">
               <Input placeholder="Enter redirection URL if making the page inactive/hidden" />
             </Form.Item>
-          </TabPane>
+          {/* </TabPane> */}
 
-          <TabPane
+          {/* <TabPane
             tab={<span className={activeTabKey === 'seoPage' ? 'text-red-600 font-semibold' : 'text-gray-700'}>Manage SEO</span>}
             key="seoPage"
           >
@@ -184,8 +185,8 @@ interface pages {
             <Form.Item label="Keywords" name="seoKeywords" className="mt-14">
               <Input placeholder="Comma-separated keywords" />
             </Form.Item>
-          </TabPane>
-        </Tabs>
+          </TabPane> */}
+        {/* </Tabs> */}
 
         <div className="flex justify-end mt-4">
           <button className="btn" type="submit">

@@ -27,39 +27,25 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [storyData, setStory] = useState<any[]>([]);
   const [editInfo, setEditInfo] = useState<any[]>([]);
-  const [current, setCurrent] = useState(1);
-  const [pageStory, setPageStory] = useState(15);
+  const [currentStoryPage, setCurrentStoryPage] = useState(1);
+  const [pageStorySize, setPageStorySize] = useState(15);
   const [total, setTotal] = useState(0);
   const block = blockData.layout[0];
   const filteredStories = storyData
 
-  // upload feature 
-
-
-
-
   const [open, setOpen] = useState(false);
-
-  // const [page, setPage] = useState<Record<string, number>>({});
-  // const [pageSize, setPageSize] = useState<Record<string, number>>({});
-
   const [loading, setLoading] = useState<boolean>(false);
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
-console.log(loading)
+  console.log(loading)
 
   const [imageList, setImageList] = useState<string[]>([]);
-  const [totalImages, setTotalImages] = useState(0); // Total 
+  const [totalImages, setTotalImages] = useState(0);
   const [imgPerPage, setImgPerPage] = useState(51);
   const [currentPage, setCurrentPage] = useState(1);
-  const recPerPage = 16; 
-  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
-
+  const recPerPage = 16;
+  const [selectedStoryId, setSelectedStoryId] = useState<any>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  console.log("imageUrl", imageUrl)
-
-  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
-
-
+  const [isUploading, setIsUploading] = useState(false);
   const fetchPageStoryDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -102,8 +88,8 @@ console.log(loading)
         return;
       }
       const query = createQueryString({
-        page: current,
-        recPerPage: pageStory,
+        page: currentStoryPage,
+        recPerPage: pageStorySize,
         searchKeyword: searchKey,
         status: "publish",
       });
@@ -132,11 +118,11 @@ console.log(loading)
 
   useEffect(() => {
     fetchActiveStory();
-    if (openDrawer || searchTerm || pageStory || pageStory) {
+    if (openDrawer || searchTerm || currentStoryPage || pageStorySize) {
 
       fetchActiveStory();
     }
-  }, [searchTerm, currentPage, pageStory, openDrawer]);
+  }, [searchTerm, currentStoryPage, pageStorySize, openDrawer]);
 
 
   const handleSelectStory = (story: any, checked: boolean) => {
@@ -549,12 +535,12 @@ console.log(loading)
                 </table>
                 <div className="mt-5 flex justify-end">
                   <Pagination
-                    current={current}
-                    pageSize={pageStory}
+                    current={currentStoryPage}
+                    pageSize={pageStorySize}
                     total={total}
                     onChange={(page: number, size: number) => {
-                      setCurrent(page); // Update state
-                      setPageStory(size);
+                      setCurrentStoryPage(page);
+                      setPageStorySize(size);
                     }}
                     showSizeChanger={false}
                   />

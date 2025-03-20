@@ -9,9 +9,7 @@ import {
   Checkbox,
   message,
 } from "antd";
-import {
-  SearchOutlined,
-} from "@ant-design/icons";
+import { SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
@@ -20,7 +18,7 @@ import { MdOutlinePages } from "react-icons/md";
 import { createQueryString } from "../../../utils/helpers";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
-import ManageSeo from "./ManageSeo" 
+import ManageSeo from "./ManageSeo";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import { SiNginxproxymanager } from "react-icons/si";
 // import { Checkbox } from "antd";
@@ -54,7 +52,7 @@ const Page: React.FC = () => {
   // const [endDate, setEndDate] = useQueryState('to', parseAsString.withDefault(''));
   const [open, setOpen] = useState(false);
   // const [drawerContent, setDrawerContent] = useState<string>("");
-  // const [editTagData, setEditTagData] = useState<Page | null>(null);
+  const [editdata, setEditData] = useState<Page | null>(null);
   const [rolesList, setRoleslist] = useState<Page[]>([]);
   // const [openPageBlocks, setOpenPageBlocks] = useState(false);
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
@@ -138,14 +136,16 @@ const Page: React.FC = () => {
           pageNameEnglish: item.pageName,
           description: item.description,
           redirectURL: item.redirectURL,
-          modified: item.lastUpdated
+          modified: item.lastUpdated,
           // ? new Date(item.updatedOn * 1000).toLocaleDateString()
           // : new Date(item.createdOn * 1000).toLocaleDateString(),
           // modified: formatDate(item.updatedOn || item.createdOn),
         }));
         setRoleslist(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total);
-        const homePageIndex = fetchedData.findIndex((item: any) => item.homepage === 1);
+        const homePageIndex = fetchedData.findIndex(
+          (item: any) => item.homepage === 1
+        );
         setCheckedRow(homePageIndex !== -1 ? homePageIndex : null);
       } else {
         console.error("Failed to fetch pages or invalid status");
@@ -264,10 +264,11 @@ const Page: React.FC = () => {
         setCheckedRow(newCheckedRow);
         fetchPages();
         message.success("HomePage status updated successfully.");
-
       } else {
         console.error("API error:", response?.payload?.message);
-        message.error(response?.payload?.message || "Failed to update homepage status.");
+        message.error(
+          response?.payload?.message || "Failed to update homepage status."
+        );
       }
     } catch (error) {
       console.error("Request failed:", error);
@@ -275,16 +276,10 @@ const Page: React.FC = () => {
     }
   };
 
-
-
-  const handleDrawerOpen = (
-    content:  "ManageSeo",
-    record?: Page
-    
-  ) => {
-    console.log(content,record)
+  const handleDrawerOpen = (content: "ManageSeo", record?: Page) => {
+    console.log(content, record);
     // setDrawerContent(content);
-    // setEditTagData(record || null);
+    setEditData(record || null);
     setOpen(true);
   };
 
@@ -331,15 +326,15 @@ const Page: React.FC = () => {
       ),
     },
 
-
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
       render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
-            } this user?`}
+          title={`Are you sure you want to ${
+            value === 1 ? "deactivate" : "activate"
+          } this user?`}
           okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
@@ -367,10 +362,6 @@ const Page: React.FC = () => {
     //           </Menu.Item>
     //         )} */}
 
-      
-
-        
-
     //         {canEdit && (
     //           <Menu.Item
     //             key="seo"
@@ -389,29 +380,31 @@ const Page: React.FC = () => {
     //     );
     //   },
     // },
-       {
-                title: "Action",
-                key: "action",
-                width: "10%",
-                align: "center",
-                render: (_, record) => (
-                    <div className="flex justify-center">
-                        <SiNginxproxymanager
-                            size={20}
-                            className="text-gray-600 hover:text-red-500 cursor-pointer"
-                            onClick={() => handleDrawerOpen("ManageSeo", record)}
-                        />
-                    </div>
-                ),
-            },
+    {
+      title: "Action",
+      key: "action",
+      width: "10%",
+      align: "center",
+      render: (_, record) => (
+        <div className="flex justify-center">
+          <SiNginxproxymanager
+            size={20}
+            className="text-gray-600 hover:text-red-500 cursor-pointer"
+            onClick={() => handleDrawerOpen("ManageSeo", record)}
+          />
+        </div>
+      ),
+    },
   ];
-
 
   return (
     <>
       {checkPermission(1000116, "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4 flex"><MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />Page Meta Tag</h1>
+          <h1 className="text-lg font-bold mb-4 flex">
+            <MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />
+            Page Meta Tag
+          </h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4 ">
               <Space>
@@ -465,12 +458,9 @@ const Page: React.FC = () => {
             />
           </div>
 
-
-
-<Drawer width="52%" onClose={() => setOpen(false)} open={open}>
-  <ManageSeo />
-</Drawer>
-
+          <Drawer width="52%" onClose={() => setOpen(false)} open={open}>
+            <ManageSeo editdata={editdata} setOpen={setOpen} open={open} fetchPages={fetchPages}/>
+          </Drawer>
         </div>
       ) : (
         // <p>You do not have permission to view this page.</p>

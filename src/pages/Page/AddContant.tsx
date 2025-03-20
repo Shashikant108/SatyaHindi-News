@@ -65,7 +65,7 @@ const AddContent: React.FC<AddUserProps> = ({ fetchPages, setOpen, open }) => {
   };
 
   return (
-    <div className="bg-white rounded p-4">
+    <div className="bg-white rounded">
       <Form
         form={form}
         name="addContentForm"
@@ -106,7 +106,7 @@ const AddContent: React.FC<AddUserProps> = ({ fetchPages, setOpen, open }) => {
           label="Description"
           rules={[{ required: true, message: "Please enter a description" }]}
         >
-          <ReactQuill theme="snow" placeholder="Enter page description..." className="h-32"/>
+          <ReactQuill theme="snow" placeholder="Enter page description..." className="h-52"/>
         </Form.Item>
 
         <Row gutter={16} className="mt-14">

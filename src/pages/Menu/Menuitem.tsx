@@ -344,227 +344,446 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                       index={index}
                     >
                       {(provided) => (
+                        // <Space
+                        //   ref={provided.innerRef}
+                        //   {...provided.draggableProps}
+                        //   className="flex mb-4 items-center"
+                        // >
+                        //   {/* Drag Handle */}
+                        //   <span
+                        //     {...provided.dragHandleProps}
+                        //     className="cursor-grab text-gray-500"
+                        //   >
+                        //     <MdOutlineDragIndicator size={20} />
+                        //   </span>
+
+                        //   {/* Select Type */}
+                        //   <Select
+                        //     value={item.type}
+                        //     placeholder="Link to"
+                        //     className="w-[11rem]"
+                        //     onChange={(value) => {
+                        //       const newItems = [...items];
+                        //       newItems[index] = {
+                        //         ...newItems[index],
+                        //         type: value,
+                        //         value: "",
+                        //         selectedValue: "",
+                        //       };
+                        //       setItems(newItems);
+                        //     }}
+                        //   >
+                        //     {menutype.map((menu) => (
+                        //       <Select.Option key={menu.key} value={menu.key}>
+                        //         {menu.label}
+                        //       </Select.Option>
+                        //     ))}
+                        //   </Select>
+
+                        //   {/* Dynamic Inputs Based on Type */}
+                        //   {item.type === "categories" && (
+                        //     <>
+                        //       {/* <Select
+                        //         placeholder="Choose Category"
+                        //         className="w-[11rem]"
+                        //         value={item.value || undefined}
+                        //         onChange={(value) => {
+                        //           const category = catlist.find(
+                        //             (cat: any) => cat.name === value
+                        //           );
+                        //           const newItems = [...items];
+
+                        //           if (category) {
+                        //             newItems[index].value = category.name;
+                        //             newItems[index].selectedValue =
+                        //               category.nameLng;
+                        //           } else {
+                        //             newItems[index].selectedValue = "";
+                        //           }
+
+                        //           setItems(newItems);
+                        //         }}
+                        //       > */}
+                        //       <Select
+                        //         placeholder="Choose Category"
+                        //         allowClear
+                        //         showSearch
+                        //         className="w-[11rem]"
+                        //         optionFilterProp="label"
+                        //         value={item.value || undefined}
+                        //         onChange={(value) => {
+                        //           const category = catlist.find(
+                        //             (cat: any) => cat.name === value
+                        //           );
+                        //           const newItems = [...items];
+
+                        //           if (category) {
+                        //             newItems[index].value = category.name;
+                        //             newItems[index].selectedValue =
+                        //               category.nameLng;
+                        //           } else {
+                        //             newItems[index].selectedValue = "";
+                        //           }
+
+                        //           setItems(newItems);
+                        //         }}
+                        //         filterOption={(input, option) =>
+                        //           (option?.label as string)
+                        //             ?.toLowerCase()
+                        //             .includes(input.toLowerCase())
+                        //         }
+                        //       >
+                        //         {catlist.map((category) => (
+                        //           <Option
+                        //             key={category.ID}
+                        //             value={category.name}
+                        //           >
+                        //             <div className="flex flex-col leading-tight min-h-[32px]">
+                        //               <span>{category.nameLng}</span>
+                        //               <span className="text-gray-400 text-[12px]">
+                        //                 {category.name}
+                        //               </span>
+                        //             </div>
+                        //           </Option>
+                        //         ))}
+                        //       </Select>
+
+                        //       <Input
+                        //         className="w-[11rem]"
+                        //         value={item.selectedValue}
+                        //         onChange={(e) => {
+                        //           const newItems = [...items];
+                        //           newItems[index].selectedValue =
+                        //             e.target.value;
+                        //           setItems(newItems);
+                        //         }}
+                        //         placeholder="Enter manually"
+                        //       />
+                        //     </>
+                        //   )}
+
+                        //   {item.type === "page" && (
+                        //     <>
+                        //       <Select
+                        //         placeholder="Choose Page"
+                        //         className="w-[11rem]"
+                        //         allowClear
+                        //         showSearch
+                        //         optionFilterProp="label"
+                        //         value={item.value || undefined}
+                        //         onChange={(value) => {
+                        //           const category = paglist.find(
+                        //             (cat: any) => cat.name === value
+                        //           );
+                        //           const newItems = [...items];
+
+                        //           if (category) {
+                        //             newItems[index].value = category.name;
+                        //             newItems[index].selectedValue =
+                        //               category.nameLng;
+                        //           } else {
+                        //             newItems[index].selectedValue = "";
+                        //           }
+
+                        //           setItems(newItems);
+                        //         }}
+                        //         filterOption={(input, option) =>
+                        //           (option?.label as string)
+                        //             ?.toLowerCase()
+                        //             .includes(input.toLowerCase())
+                        //         }
+                        //       >
+                        //         {paglist.map((page) => (
+                        //           <Option key={page.ID} value={page.name}>
+                        //             <div className="flex flex-col leading-tight min-h-[32px]">
+                        //               <span>{page.nameLng}</span>
+                        //               <span className="text-gray-400 text-[12px]">
+                        //                 {page.name}
+                        //               </span>
+                        //             </div>
+                        //           </Option>
+                        //         ))}
+                        //       </Select>
+                        //       <Input
+                        //         className="w-[11rem]"
+                        //         value={item.selectedValue}
+                        //         onChange={(e) => {
+                        //           const newItems = [...items];
+                        //           newItems[index].selectedValue =
+                        //             e.target.value;
+                        //           setItems(newItems);
+                        //         }}
+                        //         placeholder="Enter manually"
+                        //       />
+                        //     </>
+                        //   )}
+                        //   {item.type === "link" && (
+                        //     <>
+                        //       <Input
+                        //         placeholder="Title"
+                        //         className="w-[11rem]"
+                        //         value={item.value}
+                        //         onChange={(e) => {
+                        //           const newItems = [...items];
+                        //           newItems[index].value = e.target.value;
+                        //           setItems(newItems);
+                        //         }}
+                        //       />
+                        //       <Input
+                        //         placeholder="URL"
+                        //         className="w-[11rem]"
+                        //         value={item.selectedValue}
+                        //         onChange={(e) => {
+                        //           const newItems = [...items];
+                        //           newItems[index].selectedValue =
+                        //             e.target.value;
+                        //           setItems(newItems);
+                        //         }}
+                        //       />
+                        //     </>
+                        //   )}
+
+                        //   {/* Target Selection */}
+                        //   <Select
+                        //     value={item.target}
+                        //     className="w-[11rem]"
+                        //     onChange={(value) => {
+                        //       const newItems = [...items];
+                        //       newItems[index].target = value;
+                        //       setItems(newItems);
+                        //     }}
+                        //   >
+                        //     <Option value="Same Window">Same Window</Option>
+                        //     <Option value="New Window">New Window</Option>
+                        //   </Select>
+
+                        //   {/* Add & Delete Buttons */}
+                        //   <div
+                        //     className={`flex gap-3 ${
+                        //       item.type === "categories" ? "ml-3" : "ml-10"
+                        //     }`}
+                        //   >
+                        //     {item.type === "categories" && (
+                        //       <Checkbox
+                        //         checked={item.showSubCategory}
+                        //         onChange={(e) => {
+                        //           const newItems = [...items];
+                        //           newItems[index].showSubCategory =
+                        //             e.target.checked;
+                        //           setItems(newItems);
+                        //         }}
+                        //       />
+                        //     )}
+                        //     <button
+                        //       className="btn"
+                        //       onClick={() => handleAdd(index)}
+                        //     >
+                        //       <PlusOutlined />
+                        //     </button>
+                        //     <Button
+                        //       danger
+                        //       icon={<DeleteOutlined />}
+                        //       onClick={() => handleMenuItemDelete(item.id)}
+                        //     />
+                        //   </div>
+                        // </Space>
                         <Space
                           ref={provided.innerRef}
                           {...provided.draggableProps}
-                          className="flex mb-4 items-center"
+                          className="flex mb-4 items-center justify-between w-full"
                         >
-                          {/* Drag Handle */}
-                          <span
-                            {...provided.dragHandleProps}
-                            className="cursor-grab text-gray-500"
-                          >
-                            <MdOutlineDragIndicator size={20} />
-                          </span>
+                          {/* Left Side - Inputs and Selects */}
+                          <div className="flex gap-4 items-center">
+                            <span
+                              {...provided.dragHandleProps}
+                              className="cursor-grab text-gray-500"
+                            >
+                              <MdOutlineDragIndicator size={20} />
+                            </span>
 
-                          {/* Select Type */}
-                          <Select
-                            value={item.type}
-                            placeholder="Link to"
-                            className="w-[11rem]"
-                            onChange={(value) => {
-                              const newItems = [...items];
-                              newItems[index] = {
-                                ...newItems[index],
-                                type: value,
-                                value: "",
-                                selectedValue: "",
-                              };
-                              setItems(newItems);
-                            }}
-                          >
-                            {menutype.map((menu) => (
-                              <Select.Option key={menu.key} value={menu.key}>
-                                {menu.label}
-                              </Select.Option>
-                            ))}
-                          </Select>
+                            <Select
+                              value={item.type}
+                              placeholder="Link to"
+                              className="w-[11rem]"
+                              onChange={(value) => {
+                                const newItems = [...items];
+                                newItems[index] = {
+                                  ...newItems[index],
+                                  type: value,
+                                  value: "",
+                                  selectedValue: "",
+                                };
+                                setItems(newItems);
+                              }}
+                            >
+                              {menutype.map((menu) => (
+                                <Select.Option key={menu.key} value={menu.key}>
+                                  {menu.label}
+                                </Select.Option>
+                              ))}
+                            </Select>
 
-                          {/* Dynamic Inputs Based on Type */}
-                          {item.type === "categories" && (
-                            <>
-                              {/* <Select
-                                placeholder="Choose Category"
-                                className="w-[11rem]"
-                                value={item.value || undefined}
-                                onChange={(value) => {
-                                  const category = catlist.find(
-                                    (cat: any) => cat.name === value
-                                  );
-                                  const newItems = [...items];
+                            {item.type === "categories" && (
+                              <>
+                                <Select
+                                  placeholder="Choose Category"
+                                  allowClear
+                                  showSearch
+                                  className="w-[11rem]"
+                                  optionFilterProp="label"
+                                  value={item.value || undefined}
+                                  onChange={(value) => {
+                                    const category = catlist.find(
+                                      (cat: any) => cat.name === value
+                                    );
+                                    const newItems = [...items];
 
-                                  if (category) {
-                                    newItems[index].value = category.name;
-                                    newItems[index].selectedValue =
-                                      category.nameLng;
-                                  } else {
-                                    newItems[index].selectedValue = "";
+                                    if (category) {
+                                      newItems[index].value = category.name;
+                                      newItems[index].selectedValue =
+                                        category.nameLng;
+                                    } else {
+                                      newItems[index].selectedValue = "";
+                                    }
+
+                                    setItems(newItems);
+                                  }}
+                                  filterOption={(input, option) =>
+                                    (option?.label as string)
+                                      ?.toLowerCase()
+                                      .includes(input.toLowerCase())
                                   }
+                                >
+                                  {catlist.map((category) => (
+                                    <Option
+                                      key={category.ID}
+                                      value={category.name}
+                                    >
+                                      <div className="flex flex-col leading-tight min-h-[32px]">
+                                        <span>{category.nameLng}</span>
+                                        <span className="text-gray-400 text-[12px]">
+                                          {category.name}
+                                        </span>
+                                      </div>
+                                    </Option>
+                                  ))}
+                                </Select>
 
-                                  setItems(newItems);
-                                }}
-                              > */}
-                              <Select
-                                placeholder="Choose Category"
-                                allowClear
-                                showSearch
-                                className="w-[11rem]"
-                                optionFilterProp="label"
-                                value={item.value || undefined}
-                                onChange={(value) => {
-                                  const category = catlist.find(
-                                    (cat: any) => cat.name === value
-                                  );
-                                  const newItems = [...items];
-
-                                  if (category) {
-                                    newItems[index].value = category.name;
+                                <Input
+                                  className="w-[11rem]"
+                                  value={item.selectedValue}
+                                  onChange={(e) => {
+                                    const newItems = [...items];
                                     newItems[index].selectedValue =
-                                      category.nameLng;
-                                  } else {
-                                    newItems[index].selectedValue = "";
+                                      e.target.value;
+                                    setItems(newItems);
+                                  }}
+                                  placeholder="Enter manually"
+                                />
+                              </>
+                            )}
+
+                            {item.type === "page" && (
+                              <>
+                                <Select
+                                  placeholder="Choose Page"
+                                  className="w-[11rem]"
+                                  allowClear
+                                  showSearch
+                                  optionFilterProp="label"
+                                  value={item.value || undefined}
+                                  onChange={(value) => {
+                                    const category = paglist.find(
+                                      (cat: any) => cat.name === value
+                                    );
+                                    const newItems = [...items];
+
+                                    if (category) {
+                                      newItems[index].value = category.name;
+                                      newItems[index].selectedValue =
+                                        category.nameLng;
+                                    } else {
+                                      newItems[index].selectedValue = "";
+                                    }
+
+                                    setItems(newItems);
+                                  }}
+                                  filterOption={(input, option) =>
+                                    (option?.label as string)
+                                      ?.toLowerCase()
+                                      .includes(input.toLowerCase())
                                   }
-
-                                  setItems(newItems);
-                                }}
-                                filterOption={(input, option) =>
-                                  (option?.label as string)
-                                    ?.toLowerCase()
-                                    .includes(input.toLowerCase())
-                                }
-                              >
-                                {catlist.map((category) => (
-                                  <Option
-                                    key={category.ID}
-                                    value={category.name}
-                                  >
-                                    <div className="flex flex-col leading-tight min-h-[32px]">
-                                      <span>{category.nameLng}</span>
-                                      <span className="text-gray-400 text-[12px]">
-                                        {category.name}
-                                      </span>
-                                    </div>
-                                  </Option>
-                                ))}
-                              </Select>
-
-                              <Input
-                                className="w-[11rem]"
-                                value={item.selectedValue}
-                                onChange={(e) => {
-                                  const newItems = [...items];
-                                  newItems[index].selectedValue =
-                                    e.target.value;
-                                  setItems(newItems);
-                                }}
-                                placeholder="Enter manually"
-                              />
-                            </>
-                          )}
-
-                          {item.type === "page" && (
-                            <>
-                              <Select
-                                placeholder="Choose Page"
-                                className="w-[11rem]"
-                                allowClear
-                                showSearch
-                                optionFilterProp="label"
-                                value={item.value || undefined}
-                                onChange={(value) => {
-                                  const category = paglist.find(
-                                    (cat: any) => cat.name === value
-                                  );
-                                  const newItems = [...items];
-
-                                  if (category) {
-                                    newItems[index].value = category.name;
+                                >
+                                  {paglist.map((page) => (
+                                    <Option key={page.ID} value={page.name}>
+                                      <div className="flex flex-col leading-tight min-h-[32px]">
+                                        <span>{page.nameLng}</span>
+                                        <span className="text-gray-400 text-[12px]">
+                                          {page.name}
+                                        </span>
+                                      </div>
+                                    </Option>
+                                  ))}
+                                </Select>
+                                <Input
+                                  className="w-[11rem]"
+                                  value={item.selectedValue}
+                                  onChange={(e) => {
+                                    const newItems = [...items];
                                     newItems[index].selectedValue =
-                                      category.nameLng;
-                                  } else {
-                                    newItems[index].selectedValue = "";
-                                  }
+                                      e.target.value;
+                                    setItems(newItems);
+                                  }}
+                                  placeholder="Enter manually"
+                                />
+                              </>
+                            )}
 
-                                  setItems(newItems);
-                                }}
-                                filterOption={(input, option) =>
-                                  (option?.label as string)
-                                    ?.toLowerCase()
-                                    .includes(input.toLowerCase())
-                                }
-                              >
-                                {paglist.map((page) => (
-                                  <Option key={page.ID} value={page.name}>
-                                    <div className="flex flex-col leading-tight min-h-[32px]">
-                                      <span>{page.nameLng}</span>
-                                      <span className="text-gray-400 text-[12px]">
-                                        {page.name}
-                                      </span>
-                                    </div>
-                                  </Option>
-                                ))}
-                              </Select>
-                              <Input
-                                className="w-[11rem]"
-                                value={item.selectedValue}
-                                onChange={(e) => {
-                                  const newItems = [...items];
-                                  newItems[index].selectedValue =
-                                    e.target.value;
-                                  setItems(newItems);
-                                }}
-                                placeholder="Enter manually"
-                              />
-                            </>
-                          )}
-                          {item.type === "link" && (
-                            <>
-                              <Input
-                                placeholder="Title"
-                                className="w-[11rem]"
-                                value={item.value}
-                                onChange={(e) => {
-                                  const newItems = [...items];
-                                  newItems[index].value = e.target.value;
-                                  setItems(newItems);
-                                }}
-                              />
-                              <Input
-                                placeholder="URL"
-                                className="w-[11rem]"
-                                value={item.selectedValue}
-                                onChange={(e) => {
-                                  const newItems = [...items];
-                                  newItems[index].selectedValue =
-                                    e.target.value;
-                                  setItems(newItems);
-                                }}
-                              />
-                            </>
-                          )}
+                            {item.type === "link" && (
+                              <>
+                                <Input
+                                  placeholder="Title"
+                                  className="w-[11rem]"
+                                  value={item.value}
+                                  onChange={(e) => {
+                                    const newItems = [...items];
+                                    newItems[index].value = e.target.value;
+                                    setItems(newItems);
+                                  }}
+                                />
+                                <Input
+                                  placeholder="URL"
+                                  className="w-[11rem]"
+                                  value={item.selectedValue}
+                                  onChange={(e) => {
+                                    const newItems = [...items];
+                                    newItems[index].selectedValue =
+                                      e.target.value;
+                                    setItems(newItems);
+                                  }}
+                                />
+                              </>
+                            )}
 
-                          {/* Target Selection */}
-                          <Select
-                            value={item.target}
-                            className="w-[11rem]"
-                            onChange={(value) => {
-                              const newItems = [...items];
-                              newItems[index].target = value;
-                              setItems(newItems);
-                            }}
-                          >
-                            <Option value="Same Window">Same Window</Option>
-                            <Option value="New Window">New Window</Option>
-                          </Select>
+                            <Select
+                              value={item.target}
+                              className="w-[11rem]"
+                              onChange={(value) => {
+                                const newItems = [...items];
+                                newItems[index].target = value;
+                                setItems(newItems);
+                              }}
+                            >
+                              <Option value="Same Window">Same Window</Option>
+                              <Option value="New Window">New Window</Option>
+                            </Select>
+                          </div>
 
-                          {/* Add & Delete Buttons */}
-                          <div
-                            className={`flex gap-3 ${
-                              item.type === "categories" ? "ml-3" : "ml-10"
-                            }`}
-                          >
+                          {/* Right Side - Actions (Check, Add, Delete) */}
+                          <div className="flex items-center gap-3">
                             {item.type === "categories" && (
                               <Checkbox
+                              className=""
                                 checked={item.showSubCategory}
                                 onChange={(e) => {
                                   const newItems = [...items];
@@ -575,7 +794,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               />
                             )}
                             <button
-                              className="btn"
+                              className="btn h-8"
                               onClick={() => handleAdd(index)}
                             >
                               <PlusOutlined />
@@ -607,7 +826,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         )}
 
         <div className="mt-6 flex justify-end">
-          <button type="button" onClick={handleSubmit} className="btn">
+          <button type="button" onClick={handleSubmit} className="btn ">
             Submit
           </button>
         </div>

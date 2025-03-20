@@ -359,7 +359,7 @@ export default function Video() {
                 onError={() => setVideoError(true)}
               />
             ) : (
-              <LiaFileVideo  className="text-3xl text-gray-700" />
+              <LiaFileVideo  className="text-4xl text-gray-700" />
             )}
 
 

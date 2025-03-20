@@ -445,11 +445,11 @@ export default function ArticlesAndNews() {
           <Menu>
 
             {canEdit && (
-              
+
               <Menu.Item
                 key="edit"
               >
-               
+
                 <button className="w-full flex gap-2" onClick={() => handleCheckAccess(record)}> <EditOutlined />Edit</button>
 
               </Menu.Item>
@@ -468,6 +468,7 @@ export default function ArticlesAndNews() {
 
 
             {canDelete && (
+
               <Popconfirm
                 title="Are you sure you want to delete this category?"
                 onConfirm={() => handleDelete(record)} // Corrected parameter
@@ -475,8 +476,14 @@ export default function ArticlesAndNews() {
                 cancelText="No"
                 okButtonProps={{ danger: true }}
               >
-                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
-                  <DeleteOutlined />   Delete
+                <button
+                  className={`w-full flex gap-2 ${record.status === "Published"
+                    ? "text-gray-400 cursor-not-allowed border-gray-400"
+                    : "text-[#dc2626] hover:border-[#dc2626] hover:border"
+                    } pl-3 p-1 rounded-[4px] mt-1`}
+                  disabled={record.status === "Published"} // ✅ Disable button
+                >
+                  <DeleteOutlined /> Delete
                 </button>
               </Popconfirm>
 

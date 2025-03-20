@@ -254,6 +254,9 @@ export default function AddNewPost() {
 
 
     const addField = (key: string, label: string, parentId?: string) => {
+
+
+
         const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
         const newField = { id: newFieldId, key, label, menu: [...menuItems] };
 
@@ -275,7 +278,6 @@ export default function AddNewPost() {
         // ✅ Yahi ID submenu ke liye use karo
         setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
     };
-
 
 
 
@@ -314,6 +316,7 @@ export default function AddNewPost() {
     };
 
     const handleMenuClick = async ({ key }: { key: string }) => {
+
         if (key === "exit") {
             navigate("/editorial/articles-news")
             return;
@@ -361,7 +364,7 @@ export default function AddNewPost() {
     };
 
     useEffect(() => {
-        form.setFieldsValue({ imageUrl }); // Update form field when `imageUrl` changes
+        form.setFieldsValue({ imageUrl });
     }, [imageUrl]);
 
 
@@ -1061,7 +1064,7 @@ export default function AddNewPost() {
         });
     }, [tablesearch]);
 
-    
+
 
     const columns = (fieldId: string): ColumnsType<Article> => [
         {
@@ -1242,6 +1245,7 @@ export default function AddNewPost() {
                                                                 addField(item.key, item.label);
                                                             }
                                                         }}
+
                                                         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
 
                                                     >
@@ -1931,13 +1935,13 @@ export default function AddNewPost() {
                                 onChange={(value) => {
                                     const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
                                     const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
-            
+
                                     // ✅ Update state when primary category changes
                                     setSelectedPrimaryCategory(categoryNameHindi as any);
                                 }}
                             >
 
-                           
+
                                 {primaryCategory?.map((category) => (
                                     <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
 

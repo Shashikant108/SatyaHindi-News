@@ -577,24 +577,19 @@ export default function ManageSeo() {
 
                                 {/* Description */}
                                 <Form.Item label="Description" name="metaDescription">
-                                <Input placeholder="Enter description" />
-
+                                    <Input placeholder="Enter description" />
                                 </Form.Item>
 
-                                <div className='grid grid-cols-2 gap-4'>
-                                    {/* Keywords */}
-                                    <Form.Item label="Keywords" name="keywords">
-                                        <Input placeholder="Comma separated" />
-                                    </Form.Item>
+                                {/* Keywords */}
+                                <Form.Item label="Keywords" name="keywords">
+                                    <Input placeholder="Comma separated" />
+                                </Form.Item>
 
-                                    {/* Tags */}
-                                    <Form.Item label="Tags (Only English)" name="tags">
-                                        <Input placeholder="Comma separated" />
-                                    </Form.Item>
+                                {/* Tags */}
+                                <Form.Item label="Tags (Only English)" name="tags">
+                                    <Input placeholder="Comma separated" />
+                                </Form.Item>
 
-                                    {/* Standout Article */}
-
-                                </div>
 
                                 {/* Save Button */}
                                 <Form.Item>

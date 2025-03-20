@@ -126,6 +126,9 @@ export default function EditPost() {
         : [...prevSelected, id] // ✅ Add if not selected
     );
   };
+  
+    const [imagequery, setImageQuery] = useState("");
+    const [imageSearch, setImageSearch] = useState("");
 
   const handleDateChange = (date: moment.Moment | null) => {
     setPublishTime(date);
@@ -143,10 +146,19 @@ export default function EditPost() {
   };
 
 
-  const [imagequery, setImageQuery] = useState("");
-  const [imageSearch, setImageSearch] = useState("");
+// export default function SocialEmbed({ url }) {
+//   const [Embed, setEmbed] = useState(null);
 
+//   useEffect(() => {
+//     import("react-social-media-embed").then((mod) => {
+//       setEmbed(mod.SocialMediaEmbed);
+//     });
+//   }, []);
 
+//   if (!Embed) return <p>Loading...</p>;
+
+//   return <Embed url={url} width={325} />;
+// }
 
 
   const handleImageSearch = () => {

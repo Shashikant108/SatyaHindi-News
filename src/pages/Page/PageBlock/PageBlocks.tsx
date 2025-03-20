@@ -818,12 +818,12 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
   //   if (editInfo?.payload) {
   //     const blocks = editInfo.payload.blocks || [];
   //     const formattedValues: any = { rows: [] };
-  
+
   //     let currentRow: any = null;
-  
+
   //     blocks.forEach((block: any, index: any) => {
   //       let titleCount = 0;
-  
+
   //       if (block.desktopWidth === "full") {
   //         titleCount = 1;
   //         formattedValues.rows.push({
@@ -865,30 +865,30 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
   //         currentRow.layout.push(block);
   //         currentRow.totalSpan += blockSpan;
   //         currentRow.titles.push(block.title);
-  
+
   //         if (currentRow.totalSpan === 12) {
   //           currentRow = null;
   //         }
   //       }
   //     });
-  
+
   //     form.setFieldsValue(formattedValues);
   //     setRows(formattedValues.rows);
   //     setPageId(editInfo.payload.pageId);
   //   }
   // }, [editInfo, form]);
-  
+
 
   useEffect(() => {
     if (editInfo?.payload) {
       const blocks = editInfo.payload.blocks || [];
       const formattedValues: any = { rows: [] };
-  
+
       let currentRow: any = null;
-  
+
       blocks.forEach((block: any, index: any) => {
         let titleCount = 0;
-  
+
         if (block.desktopWidth === "full") {
           titleCount = 1;
           formattedValues.rows.push({
@@ -930,19 +930,19 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
           currentRow.layout.push(block);
           currentRow.totalSpan += blockSpan;
           currentRow.titles.push(block.title || "");
-  
+
           if (currentRow.totalSpan === 12) {
             currentRow = null;
           }
         }
       });
-  
+
       form.setFieldsValue(formattedValues);
       setRows(formattedValues.rows);
       setPageId(editInfo.payload.pageId);
     }
   }, [editInfo, form]);
-  
+
 
 
   const handleSave = async () => {
@@ -1197,7 +1197,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
         <Droppable droppableId="rows">
           {(provided) => (
             <div {...provided.droppableProps} ref={provided.innerRef}>
-              {rows.map((row, rowIndex) => (
+              {rows.map((row: any, rowIndex) => (
                 <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
                   {(provided) => (
                     <div
@@ -1207,11 +1207,14 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                       style={{
                         marginBottom: "24px",
                         border: "1px dashed #ff4d4f",
-                        padding: "20px",
+                        padding: "5px 20px 20px 20px", // Top-Bottom: 15px, Left-Right: 20px,
                         borderRadius: "4px",
                         background: "#e5eefc",
                         ...provided.draggableProps.style,
                       }}
+
+
+
                     >
                       <div
                         style={{
@@ -1219,106 +1222,67 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                           paddingBottom: "16px",
                         }}
                       >
+                        <Col className="flex justify-center">
+                          <Space>
+                            <Button
+                              type="text"
+                              icon={<DeleteOutlined />}
+                              onClick={() => removeRow(row.id)}
+                            />
+                            <Button
+                              type="text"
+                              icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
+                              onClick={() => toggleRow(row.id)}
+                            />
+                          </Space>
+                        </Col>
+
                         <Row align="middle" style={{ width: "100%" }}>
 
-                          {/* <Col flex="auto" style={{ marginRight: "16px" }}> */}
 
+                          <Col flex="auto" style={{ marginRight: "16px", display: "flex", gap: "16px" }}>
 
-                          {/* { editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0 ? (
-                              <Input
-                                placeholder="Enter title of the row (Optional)"
-                                bordered={false}
-                                style={{
-                                  paddingLeft: 0,
-                                  borderRadius: 0,
-                                  borderBottom: "1.5px solid #ff4d4f",
-                                  width: "50%",
-                                  display: "inline-block",
-                                }}
-                                readOnly={true}
-                                value={editInfo?.title || ""}
-                              />
-                            ) : null} */}
-                          {/* </Col> */}
+                            {(row.titles || []).map((title: any, index: any) => {
+                              let width = "50%";
 
+                              if (row.titleCount === 1 && row.layout[0]?.desktopWidth === "full") {
+                                width = "50%";
+                              } else if (row.titleCount === 2) {
+                                const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
+                                console.log("layoutWidths", layoutWidths);
+                                if (layoutWidths.includes("half")) {
+                                  width = "50%";
+                                } else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
+                                  width = index === 0 ? "70%" : "30%";
+                                }
+                              }
 
-                          {/* <Col flex="auto" style={{ marginRight: "16px", display: "flex", gap: "16px" }}>
-                            {Array.from({ length: row.titleCount }).map((_, index) => (
-                              <Input
-                                key={index}
-                                placeholder={`Enter title ${row.titleCount > 1 ? index + 1 : ""} (Optional)`}
-                                bordered={false}
-                                style={{
-                                  paddingLeft: 0,
-                                  borderRadius: 0,
-                                  borderBottom: "1.5px solid #ff4d4f",
-                                  width: row.titleCount === 1 ? "50%" : "45%",
-                                  display: "inline-block",
-                                }}
-                                readOnly={true}
-                                value={editInfo?.title || ""}
-                              />
-                            ))}
-                          </Col> */}
-
-<Col flex="auto" style={{ marginRight: "16px", display: "flex", gap: "16px" }}>
-  {console.log("row.titles", row)}
-
-  {(row.titles || []).map((title, index) => {
-    let width = "50%"; // Default width
-
-    if (row.titleCount === 1 && row.layout[0]?.desktopWidth === "full") {
-      width = "50%";
-    } else if (row.titleCount === 2) {
-      const layoutWidths = row.layout.map((block) => block.desktopWidth);
-      console.log("layoutWidths", layoutWidths);
-      if (layoutWidths.includes("half")) {
-        width = "50%";
-      } else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
-        width = index === 0 ? "70%" : "30%";
-      }
-    }
-
-    return (
-      <Input
-        key={index}
-        placeholder={`Enter title ${row.titleCount > 1 ? index + 1 : ""} (Optional)`}
-        bordered={false}
-        style={{
-          paddingLeft: 0,
-          borderRadius: 0,
-          borderBottom: "1.5px solid #ff4d4f",
-          width: width,
-          display: "inline-block",
-        }}
-        readOnly={true}
-        value={title || ""}
-      />
-    );
-  })}
-</Col>
-
-
-                          <Col>
-                            <Space>
-                              <Button
-                                type="text"
-                                icon={<DeleteOutlined />}
-                                onClick={() => removeRow(row.id)}
-                              />
-                              <Button
-                                type="text"
-                                icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
-                                onClick={() => toggleRow(row.id)}
-                              />
-                            </Space>
+                              return (
+                                <Input
+                                  key={index}
+                                  placeholder={`Enter title ${row.titleCount > 1 ? index + 1 : ""} (Optional)`}
+                                  bordered={false}
+                                  style={{
+                                    paddingLeft: 0,
+                                    borderRadius: 0,
+                                    borderBottom: "1.5px solid #ff4d4f",
+                                    width: width,
+                                    display: "inline-block",
+                                  }}
+                                  readOnly={true}
+                                  value={title || ""}
+                                />
+                              );
+                            })}
                           </Col>
+
+
                         </Row>
                       </div>
                       {row.isExpanded && (
                         <Row gutter={16}>
-                          {row.layout.map((col: any, colIndex) => {
-                            const fields: any = [
+                          {row.layout.map((col: any, colIndex: any) => {
+                            let fields: any = [
                               { label: "Title", name: "title", type: "input" },
                               { label: "Block", name: "blockId", type: "select", options: blockOptions },
                               { label: "Template", name: "templateId", type: "select", options: tempOptions },
@@ -1326,7 +1290,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                               { label: "Link Text", name: "linkText", type: "input" },
                               { label: "Redirect URL", name: "redirect_url", type: "input" },
                               { label: "Target Window", name: "targetWindow", type: "select", options: [{ value: "_self", label: "Self" }, { value: "_blank", label: "New" }] },
-                              { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }] },
+                              { label: "Desktop Width", name: "desktopWidth", type: "select", options: [{ value: "quarter", label: "Quarter" }, { value: "half", label: "Half" }, { value: "3-quarter", label: "3-Quarter" }, { value: "full", label: "Full" }], disabled: true, },
                               { label: "Mobile Width", name: "mobileWidth", type: "input", disabled: true, placeholder: "Full" },
                               { label: "App Width", name: "appWidth", type: "input", disabled: true, placeholder: "Full" },
                               { label: "Display Logic", name: "displayLogic", type: "select", options: [{ value: 1, label: "Automatic" }, { value: 0, label: "Manual" }] },
@@ -1357,6 +1321,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                             } else {
                               spanValue = col * 2;
                             }
+
                             return (
                               <Col key={colIndex} span={spanValue}>
                                 <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
@@ -1372,7 +1337,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                                             {field.type === "input" ? (
                                               <Input placeholder={field.placeholder} disabled={field.disabled} />
                                             ) : (
-                                              <Select options={field.options} />
+                                              <Select options={field.options}  />
                                             )}
                                           </Form.Item>
                                         </Col>
@@ -1382,9 +1347,14 @@ const PageBlocks: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchPages 
                                 </div>
                               </Col>
                             );
+
+
+
                           })}
                         </Row>
                       )}
+
+
                     </div>
                   )}
                 </Draggable>

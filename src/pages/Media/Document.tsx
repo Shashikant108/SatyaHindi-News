@@ -7,6 +7,7 @@ import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { IoDocumentsOutline } from "react-icons/io5";
+import { BsFile, BsFiletypeDoc, BsFiletypeDocx, BsFiletypePdf, BsFiletypeXlsx } from "react-icons/bs";
 
 
 
@@ -197,7 +198,7 @@ export default function Document() {
             } else {
                 message.error(response?.message || "Failed to load document");
             }
-        } catch (err:any) {
+        } catch (err: any) {
             message.error(err);
         } finally {
             setLoading(false);
@@ -269,14 +270,61 @@ export default function Document() {
         }
     };
 
+    // const handleFiles = async (files: FileList) => {
+    //     const selectedFile = files[0];
+    //     setIsUploading(true);
+
+    //     try {
+    //         await uploadDocument(selectedFile);
+    //         message.success("Document uploaded successfully!");
+    //         fetchDocuments();
+    //     } catch (error: any) {
+    //         message.error(error.message || "Document upload failed.");
+    //     } finally {
+    //         setIsUploading(false);
+    //     }
+    // };
+
+
+
+
+    // const uploadDocument = async (file: File) => {
+    //     try {
+    //         const token = localStorage.getItem("CMS_TOKEN");
+    //         const formData = new FormData();
+    //         formData.append("file", file);
+
+    //         const response = await featuredFetch<ApiResult<any>>({
+    //             input: `media/upload/document`, // Updated API URL for documents
+    //             init: {
+    //                 method: "POST",
+    //                 headers: {
+    //                     Authorization: `Bearer ${token}`,
+    //                     source: "web-admin",
+    //                 },
+    //                 body: formData,
+    //             },
+    //         });
+    //         if (!response || response.status !== 1) {
+    //             message.error(response?.message || "File upload failed.");
+    //         }
+    //     } catch (error: any) {
+    //         message.error(error);
+    //     }
+    // };
+
     const handleFiles = async (files: FileList) => {
         const selectedFile = files[0];
         setIsUploading(true);
 
         try {
-            await uploadDocument(selectedFile);
-            message.success("Document uploaded successfully!");
-            fetchDocuments();
+            const response = await uploadDocument(selectedFile);
+            if (response?.status === 1) {  // ✅ Now response will be available
+                message.success("Document uploaded successfully!");
+                fetchDocuments();
+            } else {
+                message.error(response?.message || "File upload failed.");
+            }
         } catch (error: any) {
             message.error(error.message || "Document upload failed.");
         } finally {
@@ -284,7 +332,6 @@ export default function Document() {
         }
     };
 
-    
     const uploadDocument = async (file: File) => {
         try {
             const token = localStorage.getItem("CMS_TOKEN");
@@ -292,7 +339,7 @@ export default function Document() {
             formData.append("file", file);
 
             const response = await featuredFetch<ApiResult<any>>({
-                input: `media/upload/document`, // Updated API URL for documents
+                input: `media/upload/document`,
                 init: {
                     method: "POST",
                     headers: {
@@ -302,13 +349,26 @@ export default function Document() {
                     body: formData,
                 },
             });
+
             if (!response || response.status !== 1) {
                 throw new Error(response?.message || "File upload failed.");
             }
+
+            return response; // ✅ Now returning response to handleFiles
         } catch (error: any) {
-            throw new Error(error.message || "Error while uploading.");
+            throw new Error(error.message || "File upload error.");
         }
     };
+
+    const fileTypeMapping :any = {
+        "application/pdf": { label: "PDF", icon: <BsFiletypePdf className="text-red-500 w-6 h-6" /> },
+        "application/msword": { label: "DOC", icon: <BsFiletypeDoc className="text-blue-500 w-6 h-6" /> },
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { label: "DOCX", icon: <BsFiletypeDocx className="text-blue-500 w-6 h-6" /> },
+        "application/vnd.ms-excel": { label: "XLS", icon: <BsFiletypeXlsx className="text-green-500 w-6 h-6" /> },
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": { label: "XLSX", icon: <BsFiletypeXlsx className="text-green-500 w-6 h-6" /> },
+    };
+    
+
 
     const columns: ColumnsType<MediaDocuments> = [
         {
@@ -319,22 +379,34 @@ export default function Document() {
             render: (_: any, __: MediaDocuments, index: number) => {
                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
             },
-        }, 
+        },
         {
             title: "Title",
             dataIndex: "title",
             key: "title",
             width: "40%",
 
-            
+
             render: (_, record) => {
+                console.log("Raw Mime Type:", record.mimeType); // Debugging ke liye
+
+                let mimeType = record.mimeType ? record.mimeType.toLowerCase().trim() : "";
+        
+                // ✅ Agar "application/" prefix missing hai, toh add kar do
+                if (!mimeType.startsWith("application/")) {
+                    mimeType = `application/${mimeType}`;
+                }
+        
+        
+                const fileType  = fileTypeMapping[mimeType] || { label: "Unknown", icon: <BsFile className="text-gray-500 w-6 h-6" /> };
+        
 
                 const details = [
                     record.mimeType
-                        ? `<span class=" font-bold">File Type:</span> <span class="uppercase"> ${record.mimeType}</span>`
+                        ? `<span class=" font-semibold">File Type:</span> <span class="uppercase"> ${fileType.label}</span>`
                         : null,
                     record.altText
-                        ? `<span class="font-bold">Alt Text:</span> ${record.altText}`
+                        ? `<span class="font-semibold">Alt Text:</span> ${record.altText}`
                         : null,
                 ]
                     .filter(Boolean) // ❌ Null, undefined, empty string hata dega
@@ -342,17 +414,8 @@ export default function Document() {
 
                 return (
                     <div className="flex items-center gap-3">
-                        <img
-                            src={record.picture}
-                            alt="User Avatar"
-                            className="w-14 h-14 rounded-md object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
-                            }}
-                        />
-
-
+                        {fileType.icon}
+                       
 
                         <div className="flex flex-col">
                             <div className=" font-semibold text-gray-600">{record.titleLng}</div>
@@ -384,7 +447,6 @@ export default function Document() {
                     <Menu>
                         {canEdit && (
 
-
                             <Menu.Item
                                 key="edit"
                                 icon={<EditOutlined />}
@@ -413,7 +475,6 @@ export default function Document() {
                 )
 
 
-
                 return (
                     <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
                         <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
@@ -434,28 +495,29 @@ export default function Document() {
                 {checkPermission(1000051, "aAdd") && (
 
                     <div
-                    className={`p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500
+                        className={`p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500
                         border-dashed transition duration-200`}
-                    onDragEnter={handleDragEnter}
-                    onDragLeave={handleDragLeave}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={handleDrop}
-                >
-                    <div className="flex flex-col items-center justify-center">
-                        <InboxOutlined className="text-4xl text-red-500" />
-                        <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                        onDragEnter={handleDragEnter}
+                        onDragLeave={handleDragLeave}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={handleDrop}
+                    >
+
+                        <div className="flex flex-col items-center justify-center">
+                            <InboxOutlined className="text-4xl text-red-500" />
+                            <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                        </div>
+                        <div className="mt-4 flex justify-center">
+                            <label
+                                htmlFor="fileInput"
+                                className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                            >
+                                {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                                {isUploading ? "Uploading..." : "Upload Document"}
+                            </label>
+                            <input id="fileInput" type="file" accept=".pdf,.doc,.docx,.xlsx" className="hidden" onChange={handleFileChange} />
+                        </div>
                     </div>
-                    <div className="mt-4 flex justify-center">
-                        <label
-                            htmlFor="fileInput"
-                            className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                        >
-                            {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                            {isUploading ? "Uploading..." : "Upload Document"}
-                        </label>
-                        <input id="fileInput" type="file" accept=".pdf,.doc,.docx,.txt" className="hidden" onChange={handleFileChange} />
-                    </div>
-                </div>
                 )}
 
                 {/* Search & Add Button */}
@@ -509,6 +571,8 @@ export default function Document() {
                 width="50%"
                 onClose={handleDrawerClose}
                 open={isDrawerVisible}
+                maskClosable={false}
+
             >
                 <Form
                     form={form}
@@ -541,7 +605,6 @@ export default function Document() {
                             <Form.Item
                                 label="Alt Text"
                                 name="altText"
-                                rules={[{ required: true, message: "Please enter alt text" }]}
                             >
                                 <Input placeholder="Enter alt text for image" />
                             </Form.Item>
@@ -559,7 +622,6 @@ export default function Document() {
                         <Form.Item
                             label="Description"
                             name="description"
-                            rules={[{ required: true, message: "Please enter description" }]}
                         >
                             <Input.TextArea rows={4} placeholder="Enter description" />
                         </Form.Item>

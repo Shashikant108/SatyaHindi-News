@@ -400,7 +400,7 @@ const Login = () => {
                   {loading ? "Signing in..." : "Sign in"}
                 </button>
               </div>
-              <div className="text-center mt-6">
+              <div className="text-left mt-10">
                 <p className="text-gray-500">
                   © {new Date().getFullYear()} - Camword Private Limited
                 </p>

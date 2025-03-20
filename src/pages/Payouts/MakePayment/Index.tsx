@@ -440,7 +440,7 @@ const Index: React.FC = () => {
             </Form.Item>
 
             <Form.Item>
-              <div style={{ display: 'flex', justifyContent: '', gap: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
                 <button className='btn'>
                   Upload
                 </button>

@@ -208,7 +208,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   };
 
   const handleMenuItemDelete = (id: string) => {
-    setItems(items.filter((item:any) => item.id !== id));
+    setItems(items.filter((item: any) => item.id !== id));
   };
 
   const handleDragEnd = (result: any) => {
@@ -222,7 +222,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const handleSubmit = async () => {
     try {
       setSubmitting(true);
-      const formattedItems = items.map((item:any, index:any) => {
+      const formattedItems = items.map((item: any, index: any) => {
         let menuText = "";
         let menuTextLng = "";
         let menuTypeName = item.type;
@@ -332,12 +332,12 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         <p className="text-gray-600 font-semibold text-sm mb-5">
           You can add items to a menu by choosing a category or page.
         </p>
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 mx-auto">
           <DragDropContext onDragEnd={handleDragEnd}>
             <Droppable droppableId="droppable">
               {(provided) => (
                 <div {...provided.droppableProps} ref={provided.innerRef}>
-                  {items.map((item:any, index:any) => (
+                  {items.map((item: any, index: any) => (
                     <Draggable
                       key={item.id}
                       draggableId={item.id}
@@ -380,31 +380,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                             ))}
                           </Select>
 
-                          {/* Select Type */}
-                          {/* <Select
-                            value={item.type}
-                            placeholder="Link to"
-                            className="w-[11rem]"
-                            onChange={(value) => {
-                              const newItems = [...items];
-                              newItems[index] = {
-                                ...newItems[index],
-                                type: value,
-                                value: "",
-                                selectedValue: "",
-                              };
-                              setItems(newItems);
-                            }}
-                          >
-                            <Option value="Category">Category</Option>
-                            <Option value="Page">Page</Option>
-                            <Option value="Link">Link</Option>
-                          </Select> */}
-
                           {/* Dynamic Inputs Based on Type */}
                           {item.type === "categories" && (
                             <>
-                              <Select
+                              {/* <Select
                                 placeholder="Choose Category"
                                 className="w-[11rem]"
                                 value={item.value || undefined}
@@ -424,6 +403,35 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
+                              > */}
+                              <Select
+                                placeholder="Choose Category"
+                                allowClear
+                                showSearch
+                                className="w-[11rem]"
+                                optionFilterProp="label"
+                                value={item.value || undefined}
+                                onChange={(value) => {
+                                  const category = catlist.find(
+                                    (cat: any) => cat.name === value
+                                  );
+                                  const newItems = [...items];
+
+                                  if (category) {
+                                    newItems[index].value = category.name;
+                                    newItems[index].selectedValue =
+                                      category.nameLng;
+                                  } else {
+                                    newItems[index].selectedValue = "";
+                                  }
+
+                                  setItems(newItems);
+                                }}
+                                filterOption={(input, option) =>
+                                  (option?.label as string)
+                                    ?.toLowerCase()
+                                    .includes(input.toLowerCase())
+                                }
                               >
                                 {catlist.map((category) => (
                                   <Option
@@ -459,6 +467,9 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               <Select
                                 placeholder="Choose Page"
                                 className="w-[11rem]"
+                                allowClear
+                                showSearch
+                                optionFilterProp="label"
                                 value={item.value || undefined}
                                 onChange={(value) => {
                                   const category = paglist.find(
@@ -476,6 +487,11 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
+                                filterOption={(input, option) =>
+                                  (option?.label as string)
+                                    ?.toLowerCase()
+                                    .includes(input.toLowerCase())
+                                }
                               >
                                 {paglist.map((page) => (
                                   <Option key={page.ID} value={page.name}>

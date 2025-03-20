@@ -1,5 +1,5 @@
 import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Drawer, Dropdown, Form, Input, Menu, message, Modal, Popconfirm, Spin, Switch } from "antd";
+import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
@@ -361,10 +361,10 @@ export default function Images() {
 
                 const details = [
                     record.mimeType
-                        ? `<span class=" font-bold">File Type:</span>  <span class ="uppercase"> ${record.mimeType} </span> `
+                        ? `<span class=" font-semibold">File Type:</span>  <span class ="uppercase"> ${record.mimeType} </span> `
                         : null,
                     record.altText
-                        ? `<span class="font-bold">Alt Text:</span> ${record.altText}`
+                        ? `<span class="font-semibold">Alt Text:</span> ${record.altText}`
                         : null,
                 ]
                     .filter(Boolean) // ❌ Null, undefined, empty string hata dega
@@ -399,7 +399,7 @@ export default function Images() {
                                 )}{" "}
                             </div>
                         </div>
-                        <Modal
+                        {/* <Modal
                             open={modalVisible}
                             footer={null}
                             onCancel={() => setModalVisible(false)}
@@ -413,7 +413,26 @@ export default function Images() {
                                     className=" max-h-screen object-contain rounded-lg shadow-lg"
                                 />
                             </div>
-                        </Modal>
+                        </Modal> */}
+                        {modalVisible && (
+                            <div className="fixed inset-0 flex items-center justify-center backdrop-blur-3xl backdrop-brightness-75 z-50">
+                                {/* Image Container with Close Button */}
+                                <div className="relative">
+                                    <button
+                                        onClick={() => setModalVisible(false)}
+                                        className="absolute -top-4 -right-4 bg-white/60 text-gray-800 hover:bg-white  transition-transform p-2 rounded-full shadow-lg"
+                                    >
+                                        ✖
+                                    </button>
+                                    <img
+                                        src={previewImage}
+                                        alt="Preview"
+                                        className="max-h-[85vh] max-w-[85vw] object-contain rounded-2xl shadow-2xl border border-white/20"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
                     </div>
                 );
             },
@@ -559,6 +578,8 @@ export default function Images() {
                 width="50%"
                 onClose={handleDrawerClose}
                 open={isDrawerVisible}
+                maskClosable={false}
+
             >
                 <Form
                     form={form}
@@ -591,7 +612,6 @@ export default function Images() {
                             <Form.Item
                                 label="Alt Text"
                                 name="altText"
-                                rules={[{ required: true, message: "Please enter alt text" }]}
                             >
                                 <Input placeholder="Enter alt text for image" />
                             </Form.Item>
@@ -609,7 +629,6 @@ export default function Images() {
                         <Form.Item
                             label="Description"
                             name="description"
-                            rules={[{ required: true, message: "Please enter description" }]}
                         >
                             <Input.TextArea rows={4} placeholder="Enter description" />
                         </Form.Item>

@@ -67,7 +67,8 @@ const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships
       } else {
         message.error(response.message || "Failed to add membership");
       }
-    }catch (error: any) {
+    }
+    catch (error: any) {
           error
             ?.split(",")
             .map((e: string) => e.trim())

@@ -377,15 +377,16 @@ export default function ManageWebinar() {
             const formData = new FormData();
             formData.append("file", file);
 
+
             const response = await featuredFetch<ApiResult<any>>({
                 input: `media/upload/image`, // API URL
                 init: {
                     method: "POST",
                     headers: {
-                        Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
+                        Authorization: `Bearer ${token}`, 
                         source: "web-admin",
                     },
-                    body: formData, // ✅ Pass FormData directly
+                    body: formData, 
                 },
             });
             setImageUrl(response.payload.filePath)

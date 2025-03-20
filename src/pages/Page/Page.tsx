@@ -19,7 +19,7 @@ import {
   EditOutlined,
   DeleteOutlined,
   EllipsisOutlined,
-  TagOutlined,
+  // TagOutlined,
   BlockOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -403,7 +403,7 @@ const Page: React.FC = () => {
               Page Blocks
             </Menu.Item>
 
-            {canEdit && (
+            {/* {canEdit && (
               <Menu.Item
                 key="seo"
                 icon={<TagOutlined />}
@@ -411,7 +411,7 @@ const Page: React.FC = () => {
               >
                 Manage SEO
               </Menu.Item>
-            )}
+            )} */}
           </Menu>
         );
         return (

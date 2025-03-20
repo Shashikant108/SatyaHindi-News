@@ -30,6 +30,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
       const { file } = info;
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("imageType", "profile");
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload/image`, 
@@ -83,6 +84,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
         shortExperience: values.shortExperience,
         media: image || defaultImage, 
         body: values.pagecontent, 
+
       };
 
       const response = await featuredFetch<ApiResult<any>>({

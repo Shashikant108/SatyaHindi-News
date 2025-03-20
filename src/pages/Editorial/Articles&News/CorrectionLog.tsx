@@ -2,7 +2,7 @@
 import { DatePicker, Form, Input, message, Popconfirm, Spin, Table } from 'antd'
 import { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
-import { Link, useLocation, } from 'react-router-dom';
+import { useLocation, useNavigate, } from 'react-router-dom';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { useQueryState } from 'nuqs';
@@ -133,6 +133,48 @@ export default function CorrectionLog() {
         }
     }
 
+
+    const [canAccess, setCanAccess] = useState(false);
+    //   const [selectedArticle, setSelectedArticle] = useState<any>(null);
+    const navigate = useNavigate(); // Ensure useNavigate is imported
+
+    const handleCheckAccess = async () => {
+        try {
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            const res = await featuredFetch<ApiResult<any>>({
+                input: `article/${selectedStory.ID}/check/story-access`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (res && res.status === 1) {
+                if (res.payload.canAccess) {
+                    setCanAccess(true);
+                } else {
+                    message.error(res.payload.errorMessage);
+                }
+            }
+        } catch (error: any) {
+            message.error(error);
+        }
+    };
+
+    useEffect(() => {
+        if (canAccess && selectedStory) {
+            navigate(`/editorial/articles-news/edit-post/?Id=${selectedStory.ID}`);
+        }
+    }, [canAccess, selectedStory, navigate]);
+
+
+
+
     const fetchCorrectioLogs = async () => {
         try {
             setLoading(true);
@@ -247,13 +289,9 @@ export default function CorrectionLog() {
                     <div className="mb-10 font-semibold text-red-600 underline">Correction Log</div>
 
                     {canEdit && (
-                        <div className="">
-                            <Link to={`/editorial/articles-news/edit-post/?Id=${selectedStory?.ID}`}
-                                state={{ selectedStory }}
-                            >
-                                Edit Post
-                            </Link>
+                        <div className="mb-10 font-semibold  cursor-pointer hover:text-blue-400" onClick={() => handleCheckAccess()}>               Edit Post
                         </div>
+
                     )}
                 </div>
 

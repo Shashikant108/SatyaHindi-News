@@ -46,7 +46,8 @@ import AdChampaign from "../pages/AdChampaign/Index.tsx";
 import Images from "../pages/Media/Images";
 import Video from "../pages/Media/Video";
 import Document from "../pages/Media/Document";
-import Pagetag from "../pages/SEO/PageMeta/PageTag.tsx"
+import Pagetag from "../pages/SEO/PageMeta/PageTag.tsx";
+import StaticMetaPage from "../pages/SEO/staticMetaPage/Index.tsx"
 
 
 
@@ -144,6 +145,12 @@ const router = createBrowserRouter([
               path: "/seo/page-meta-tag",
               element: <Pagetag/>,
             },
+           
+            {
+                path: "/seo/static-page-meta-tag",
+                element: <StaticMetaPage/>,
+              },
+
             {
                 path: "editorial/category",
                 element: <ViewCategory />,

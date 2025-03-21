@@ -176,7 +176,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                 : "",
             value: item.text || "",
             selectedValue: item.textLng ? item.textLng : item.path,
-            target: item.isTragetBlank === true ? "New Window" : "Same Window",
+            target: item.isTargetBlank === true ? "New Window" : "Same Window",
             showSubCategory: item.showSubCategory === 1,
           }));
           setItems(formattedItems);
@@ -257,7 +257,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           menuText: menuText,
           menuTextLng: menuTextLng,
           menuPath: menuPath,
-          isTragetBlank: item.target === "New Window" ? 1 : 0,
+          isTargetBlank: item.target === "New Window" ? 1 : 0,
           priority: index + 1,
         };
 

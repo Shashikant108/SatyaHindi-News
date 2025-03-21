@@ -48,6 +48,10 @@ import Video from "../pages/Media/Video";
 import Document from "../pages/Media/Document";
 import Pagetag from "../pages/SEO/PageMeta/PageTag.tsx";
 import StaticMetaPage from "../pages/SEO/staticMetaPage/Index.tsx"
+import Articlereport from "../pages/Reports/Articlereport.tsx";
+import CategoryReport from "../pages/Reports/CategoryReport.tsx";
+import ContributorReport from "../pages/Reports/ContributorReport.tsx";
+import UserReport from "../pages/Reports/UserReport.tsx";
 
 
 
@@ -258,6 +262,23 @@ const router = createBrowserRouter([
                 path: "webinar/manage-webinar",
                 element: <ManageWebinar />
             },
+            {
+                path: "/reports/article-report",
+                element: <Articlereport />
+            },
+            {
+                path: "/reports/contributor-report",
+                element: <ContributorReport/>
+            },
+            {
+                path: "/reports/category-report",
+                element: <CategoryReport/>
+            },
+            {
+                path: "/reports/user-report",
+                element: <UserReport/>
+            },
+
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**
             {
                 path: "*",

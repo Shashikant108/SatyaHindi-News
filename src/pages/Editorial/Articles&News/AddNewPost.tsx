@@ -777,6 +777,7 @@ export default function AddNewPost() {
                 shortTitle: values.shortTitle,
                 title: values.titleEnglish,
                 description: values.description,
+                byline: reporterIds.join(", "),
                 synopsis: values.synopsis,
                 miscellaneous: {
                     pCategoryId: values.primaryCategory, // Set Primary Category
@@ -788,7 +789,6 @@ export default function AddNewPost() {
                         heroMediaSrc: imageUrl,
                         heroMediaCaption: values.photoCaption
                     },
-
                 },
                 people: {
                     editorIds: editorIds,
@@ -834,7 +834,7 @@ export default function AddNewPost() {
             if (response?.status === 1) {
                 message.success(response.message);
                 // form.resetFields();
-                setImageUrl("")
+                // setImageUrl("")
 
             } else {
                 message.error(response?.message);
@@ -1029,6 +1029,32 @@ export default function AddNewPost() {
         }
     };
 
+
+
+    const modulesTitle = {
+        toolbar: [
+            [{ font: [] }],
+            // [{ list: "ordered" }, { list: "bullet" }],
+            ["bold", "italic", "underline", "strike"],
+            [{ color: [] }, { background: [] }],
+            // [{ align: [] }],
+            // ["link", "image", "video"],
+            ["clean"], // Clear formatting
+        ],
+    };
+    const modulesDescription = {
+        toolbar: [
+            [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["bold", "italic", "underline", "strike"],
+            [{ color: [] }, { background: [] }],
+            [{ align: [] }],
+            ["link", "image", "video"],
+            ["clean"], // Clear formatting
+        ],
+    };
+
+
     useEffect(() => {
         fetchBlockOption()
         fetchStoryType()
@@ -1126,7 +1152,8 @@ export default function AddNewPost() {
                             rules={[{ required: true, message: 'Please enter title in Hindi' }]}
                             className='mb-12'
                         >
-                            <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
+                            <ReactQuill className="h-24 mb-3"
+                                modules={modulesTitle} theme="snow" placeholder="Enter title in Hindi..." />
                         </Form.Item>
 
                         <Form.Item
@@ -1149,7 +1176,7 @@ export default function AddNewPost() {
                         </Form.Item>
                         <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}
                         >
-                            <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+                            <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
                         </Form.Item>
 
                         {/* Synopsis */}

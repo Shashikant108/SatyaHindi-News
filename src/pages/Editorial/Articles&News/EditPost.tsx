@@ -113,7 +113,10 @@ export default function EditPost() {
   const [publishTime, setPublishTime] = useState<moment.Moment | null>(null); // State for storing selected date
 
 
-  const location = useLocation();
+  const location = useLocation();  
+  // const searchParams = new URLSearchParams(location.search);
+  // const selectedStory.ID = searchParams.get("Id");
+
   const selectedStory = location.state?.selectedStory;
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
@@ -443,15 +446,13 @@ export default function EditPost() {
   }, [existingArticleDetails]);
 
 
-  const searchParams = new URLSearchParams(location.search);
-  const articleId = searchParams.get("Id");
 
 
   const fetchArticleDetails = async () => {
 
     try {
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${articleId}/details`,
+        input: `article/${selectedStory.ID}/details`,
         init: {
           method: "GET",
           headers: {
@@ -605,7 +606,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       await featuredFetch<ApiResult<any>>({
-        input: `article/${articleId}/set/story-access`, // API URL
+        input: `article/${selectedStory.ID}/set/story-access`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -639,7 +640,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${articleId}/unset/story-access`, // API URL
+        input: `article/${selectedStory.ID}/unset/story-access`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -904,6 +905,8 @@ export default function EditPost() {
         title: values.titleEnglish || existingArticleDetails.title,
         description: values.description || existingArticleDetails.description,
         synopsis: values.synopsis || existingArticleDetails.synopsis,
+        byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
+
         miscellaneous: {
           pCategoryId: values.primaryCategory || existingArticleDetails.pCategory?.id, // Set Primary Category
           sCategoryIds: selectedSecondaryCategories.length > 0
@@ -947,7 +950,7 @@ export default function EditPost() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${articleId}/update`,
+        input: `article/${selectedStory.ID}/update`,
         init: {
           method: "PUT",
           headers: {
@@ -970,35 +973,6 @@ export default function EditPost() {
   };
 
 
-  // const handlePublish = async () => {
-  //   try {
-  //     const token = localStorage.getItem("CMS_TOKEN");
-
-  //     const response = await featuredFetch<ApiResult<any>>({
-  //       input: `article/${articleId}/publish`, // API URL
-  //       init: {
-  //         method: "PUT",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //           source: "web-admin",
-  //         },
-  //       },
-  //     });
-
-
-  //     if (response && response.status === 1) {
-  //       setData((prevData) => prevData.filter((item) => item.ID !== articleId));
-
-
-  //       setIsPublished(true)
-  //       message.success(response.message || "Article Publish successfully.");
-  //     }
-  //   } catch (error: any) {
-  //     message.error(error);
-  //   }
-  // }
-
 
   const handlePublish = async () => {
     try {
@@ -1010,7 +984,7 @@ export default function EditPost() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${articleId}/publish`, // API URL
+        input: `article/${selectedStory.ID}/publish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -1025,7 +999,7 @@ export default function EditPost() {
       });
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== articleId));
+        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
         setIsPublished(true);
         message.success(response.message || "Article published successfully.");
       }
@@ -1041,7 +1015,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${articleId}/unpublish`, // API URL
+        input: `article/${selectedStory.ID}/unpublish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -1054,7 +1028,7 @@ export default function EditPost() {
 
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== articleId));
+        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
         setIsPublished(false)
         message.success(response.message || "Article Unpublish successfully.");
       }
@@ -1311,7 +1285,7 @@ export default function EditPost() {
 
     fetchArticleDetails()
 
-  }, [articleId, isPublished])
+  }, [selectedStory.ID, isPublished])
 
 
 
@@ -1383,8 +1357,6 @@ export default function EditPost() {
     },
 
 
-
-
     {
       title: "Title",
       dataIndex: "title",
@@ -1413,19 +1385,17 @@ export default function EditPost() {
     },
     { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
 
-
-
   ];
-
 
   return (
     <div className=" p-4 bg-white  rounded-md ">
       <div className=' font-semibold text-gray-600 flex gap-10'>
         <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
         <div className="">
-          <Link to="/editorial/articles-news/correction-log"
-            state={{ selectedStory }}
+          <Link to={`/editorial/articles-news/correction-log?Id=${selectedStory.ID}`}
+            state={{ selectedStory:selectedStory  }}
           >
+          
             Correction Log
           </Link>
         </div>
@@ -1465,7 +1435,7 @@ export default function EditPost() {
             >
               <Input placeholder="Enter title in English..." />
             </Form.Item>
-            <Form.Item label="Description" name="description">
+            <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
               <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter description" />
             </Form.Item>
 
@@ -1765,7 +1735,6 @@ export default function EditPost() {
                             )}
                           </>
                         )}
-
 
 
                         {field.key === "facebook" && (

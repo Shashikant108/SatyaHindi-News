@@ -42,6 +42,7 @@ const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
   const header: HeadersInit = {};
 
   if (init?.body && !(init.body instanceof FormData)) {
+
     header['Content-Type'] = 'application/json';
   }
 

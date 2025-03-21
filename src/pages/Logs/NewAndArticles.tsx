@@ -490,7 +490,7 @@ export default function NewAndArticles() {
         },
     ];
 
-
+    
     return (
         <>
             <div className="bg-gray-100">

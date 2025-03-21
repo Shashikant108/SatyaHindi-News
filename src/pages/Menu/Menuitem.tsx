@@ -429,11 +429,18 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
-                                filterOption={(input, option) =>
-                                  (option?.label as string)
-                                    ?.toLowerCase()
-                                    .includes(input.toLowerCase())
-                                }
+                                // filterOption={(input, option) =>
+                                //   (option?.label as string)
+                                //     ?.toLowerCase()
+                                //     .includes(input.toLowerCase())
+                                // }
+                                filterOption={(input, option) => {
+                                  const label = (option?.label as string)?.toLowerCase();
+                                  const value = (option?.value as string)?.toLowerCase();
+                                  const searchInput = input.toLowerCase();
+                                  
+                                  return label.includes(searchInput) || value.includes(searchInput);
+                                }}
                               >
                                 {catlist.map((category) => (
                                   <Option
@@ -490,11 +497,18 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
-                                filterOption={(input, option) =>
-                                  (option?.label as string)
-                                    ?.toLowerCase()
-                                    .includes(input.toLowerCase())
-                                }
+                                // filterOption={(input, option) =>
+                                //   (option?.label as string)
+                                //     ?.toLowerCase()
+                                //     .includes(input.toLowerCase())
+                                // }
+                                filterOption={(input, option) => {
+                                  const label = (option?.label as string)?.toLowerCase();
+                                  const value = (option?.value as string)?.toLowerCase();
+                                  const searchInput = input.toLowerCase();
+                                  
+                                  return label.includes(searchInput) || value.includes(searchInput);
+                                }}
                               >
                                 {paglist.map((page) => (
                                   <Option key={page.ID} value={page.name} label={page.nameLng}>

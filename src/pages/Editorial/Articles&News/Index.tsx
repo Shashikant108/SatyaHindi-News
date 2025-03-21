@@ -336,13 +336,12 @@ export default function ArticlesAndNews() {
 
   useEffect(() => {
     if (canAccess && selectedArticle) {
-      navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`);
+      navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`, {
+        state: {selectedStory: selectedArticle },
+      });
     }
   }, [canAccess, selectedArticle, navigate]);
-
-
-
-
+ 
   const columns: ColumnsType<Article> = [
     {
       title: "S. No",
@@ -456,13 +455,14 @@ export default function ArticlesAndNews() {
 
 
             )}
-            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
-              <Link
-                to="/editorial/articles-news/correction-log"
-                state={{ selectedStory: record }}
-              >
-                Correction Log
-              </Link>
+            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} ><Link to={`/editorial/articles-news/correction-log?Id=${record.ID}`}
+              state={{ selectedStory: record }} 
+            >
+              <>
+
+              </>
+              Correction Log
+            </Link>
             </Menu.Item>
 
 

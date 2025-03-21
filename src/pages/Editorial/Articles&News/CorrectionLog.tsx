@@ -2,7 +2,7 @@
 import { DatePicker, Form, Input, message, Popconfirm, Spin, Table } from 'antd'
 import { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
-import { useLocation, useNavigate, } from 'react-router-dom';
+import { useLocation, useNavigate,  } from 'react-router-dom';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { useQueryState } from 'nuqs';
@@ -16,8 +16,6 @@ interface correctionLog {
     ID: string;
     correctionLog: string;
     lastModifiedOn: string;
-
-
 }
 
 
@@ -25,7 +23,15 @@ export default function CorrectionLog() {
     const [form] = Form.useForm();
 
     const location = useLocation();
-    const selectedStory = location.state?.selectedStory; // 👈 Data le rahe hain
+    const selectedStory = location.state?.selectedStory;
+
+
+    // const [searchParams] = useSearchParams();
+    // const id = searchParams.get("Id"); // Extract ID from URL
+
+    // console.log("Extracted ID:", id);
+
+
     // const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
@@ -49,9 +55,7 @@ export default function CorrectionLog() {
 
             // Validate form fields
             const values = await form.validateFields();
-            console.log(values, "ijhugytfcgvhbnjkiuyhgyhb")
 
-            console.log(values, "ijhugyfvhbnjm")
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error(
@@ -66,7 +70,6 @@ export default function CorrectionLog() {
                 change_txt: values.correctionLog
             }
 
-            console.log("📤Articles Sending Data:", requestData);
 
             // Make the API request to add the election
             const response = await featuredFetch<ApiResult<any>>({
@@ -139,26 +142,26 @@ export default function CorrectionLog() {
     const navigate = useNavigate(); // Ensure useNavigate is imported
 
     const handleCheckAccess = async () => {
-        try {
-            const token = localStorage.getItem("CMS_TOKEN");
 
-            const res = await featuredFetch<ApiResult<any>>({
+        try {
+ 
+            const response = await featuredFetch<ApiResult<any>>({
                 input: `article/${selectedStory.ID}/check/story-access`,
                 init: {
                     method: "GET",
                     headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
                         source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
                     },
                 },
             });
 
-            if (res && res.status === 1) {
-                if (res.payload.canAccess) {
+            if (response && response.status === 1) {
+                if (response.payload.canAccess) {
                     setCanAccess(true);
                 } else {
-                    message.error(res.payload.errorMessage);
+                    message.error(response.payload.errorMessage);
                 }
             }
         } catch (error: any) {
@@ -168,8 +171,12 @@ export default function CorrectionLog() {
 
     useEffect(() => {
         if (canAccess && selectedStory) {
-            navigate(`/editorial/articles-news/edit-post/?Id=${selectedStory.ID}`);
+            navigate(`/editorial/articles-news/edit-post/?Id=${selectedStory.ID}`, {
+                state: {selectedStory: selectedStory },
+              });
         }
+
+        
     }, [canAccess, selectedStory, navigate]);
 
 
@@ -289,7 +296,10 @@ export default function CorrectionLog() {
                     <div className="mb-10 font-semibold text-red-600 underline">Correction Log</div>
 
                     {canEdit && (
-                        <div className="mb-10 font-semibold  cursor-pointer hover:text-blue-400" onClick={() => handleCheckAccess()}>               Edit Post
+                        <div className="mb-10 font-semibold  cursor-pointer hover:text-blue-400" onClick={() =>
+                            handleCheckAccess()
+
+                        }>  Edit Post
                         </div>
 
                     )}

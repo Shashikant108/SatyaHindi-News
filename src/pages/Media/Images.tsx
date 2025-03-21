@@ -201,8 +201,8 @@ export default function Images() {
             } else {
                 message.error(response?.message || "Failed to load images");
             }
-        } catch (err) {
-            message.error("Failed to load images");
+        } catch (err:any) {
+            message.error(err);
         } finally {
             setLoading(false);
         }

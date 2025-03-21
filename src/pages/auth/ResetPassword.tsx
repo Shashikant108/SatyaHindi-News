@@ -501,7 +501,7 @@ const ResetPassword = () => {
                 </button>
               </div>
 
-              <div className="text-left mt-10">
+              <div className="text-left absolute bottom-5">
                 <p className="text-gray-500">© {new Date().getFullYear()} - Camword Private Limited</p>
               </div>
             </div>

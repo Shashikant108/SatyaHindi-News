@@ -28,29 +28,32 @@ interface Article {
     publishedDate: string
     draftedDate: string
     scheduleDate: string
-
+    
 }
 
 export default function ManageSeo() {
-
+    
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
     const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
     const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
     const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
-
+    
     const [data, setData] = useState<Article[]>([]);
-
+    
     const [loading, setLoading] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
     const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
-
+    const [editingArticle, setEditingArticles] = useState<Article| null>(null);
+    
     const [totalRecords, setTotalRecords] = useState<number>(0);
-
+    
     const { checkPermission } = usePermissions();
+    const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
+    const [form] = Form.useForm();
 
     const [query, setQuery] = useState("");
     const handleSearch = () => {
@@ -132,21 +135,8 @@ export default function ManageSeo() {
     };
 
 
-    const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
-    const [form] = Form.useForm();
 
-    const handleOpenSeoDrawer = (record: Article) => {
-        form.setFieldsValue({
-            url: record.ID,
-            metaTitle: record.title,
-        });
-        setSeoDrawerVisible(true);
-    };
-
-    const handleSave = (values: any) => {
-        console.log("SEO Data Saved:", values);
-        setSeoDrawerVisible(false);
-    };
+   
 
 
     const fetchCategoryDropdown = async () => {
@@ -258,15 +248,131 @@ export default function ManageSeo() {
 
 
 
-
-    // const handleEdit = (title: string) => {
-    //   alert(`Editing: ${title}`);
-    // };
+   
+   
 
 
+    const handleOpenSeoDrawer = async (article: Article) => {
+        setEditingArticles(article);
+        setSeoDrawerVisible(true);
+        try {
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/${article.ID}/seo`,
+
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            console.log(response,"seodata")
+
+            if (response?.status === 1 && response?.payload) {
+                const seoData = response.payload;
+
+                form.setFieldsValue({
+                    url: seoData.url !== null ? seoData.url : null,
+                    metaTitle: seoData.title || null,
+                    keywords: seoData.keywords || null,
+                    metaDescription: seoData.description || null
+
+                });
+            } else {
+                form.setFieldsValue({
+                    url: "",
+                    metaTitle: "",
+                    keywords: "",
+                });
+            }
+        } catch (error: any) {
+            // error
+            //   ?.split(",")
+            //   .map((e: string) => e.trim())
+            //   .forEach((err: string) => message.error(err));
+            // console.error('Error:', error);
+        }
+    };
+
+    const handleSaveSEO = async () => {
+        try {
+            const values = await form.validateFields();
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            if (!token) {
+                message.error("Authentication failed. Please log in again.");
+                return;
+            }
+
+            if (!editingArticle || !editingArticle.ID) {
+                message.error("No valid category selected for SEO update");
+                return;
+            }
+
+            // ✅ Prepare request data
+            const requestData = {
+                metaData: {
+                    url: values.url,
+                    metaTitle: values.metaTitle,
+                    metaDesc: values.metaDescription,
+                    metaKeyword: values.keywords,
+                    // metaStandout
+                    // tags
+                }
+            };
+
+            // console.log("📤 Sending SEO Update Request:", requestData);
+
+            const apiUrl = `article/${editingArticle.ID}/update/seo`; // ✅ Correct SEO API Endpoint
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: apiUrl,
+                init: {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                    body: JSON.stringify(requestData),
+                },
+            });
+
+            console.log("🛠️ SEO Update Response:", response);
+
+            if (response?.status === 1) {
+                message.success(response.message || "SEO data updated successfully!");
+
+                // ✅ Update state only if response has payload with metaData
+                if (response.payload && 'metaData' in response.payload) {
+                    setData((prevCategories) =>
+                        prevCategories.map((cat) =>
+                            cat.ID === editingArticle.ID ? { ...cat, ...response.payload.metaData } : cat
+                        )
+                    );
+                }
+
+                fetchArticles(); // ✅ Refresh Category List
+                setSeoDrawerVisible(false); // ✅ Close Drawer
+                form.resetFields(); // ✅ Clear Form
+            } else {
+                message.error(
+                    response?.message || "Something went wrong. Please try again."
+                );
+            }
+        } catch (error: any) {
+            error
+                .map((e: string) => e.trim())
+                .forEach((err: string) => message.error(err));
+            console.error('Error:', error);
+        }
+    };
 
 
-
+    
     const columns: ColumnsType<Article> = [
         {
             title: "S. No",
@@ -550,7 +656,7 @@ export default function ManageSeo() {
                             <Form
                                 form={form}
                                 layout="vertical"
-                                onFinish={handleSave}
+                                onFinish={handleSaveSEO}
                                 initialValues={{
                                     standout: "No",
                                 }}

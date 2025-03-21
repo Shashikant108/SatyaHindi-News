@@ -1,7 +1,7 @@
 
 
 import { useEffect, useState } from "react";
-import { Table,  Input, Switch, Drawer, Form, notification, Popconfirm, Spin, message } from "antd";
+import { Table, Input, Switch, Drawer, Form, notification, Popconfirm, Spin, message, Select } from "antd";
 import { SearchOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { SiNginxproxymanager } from "react-icons/si";
@@ -106,7 +106,7 @@ export default function CategoryManageSeo() {
       //   ?.split(",")
       //   .map((e: string) => e.trim())
       //   .forEach((err: string) => message.error(err));
-      console.error('Error:', error);
+      // console.error('Error:', error);
     }
   };
 
@@ -511,9 +511,16 @@ export default function CategoryManageSeo() {
 
               </Form.Item>
 
-
+              {/* 
               <Form.Item label="Keywords" name="keywords">
-                <Input placeholder="select" />
+                <Input placeholder="comma separated" />
+              </Form.Item> */}
+              <Form.Item label="Keywords" name="keywords">
+                <Select
+                  mode="tags"
+                  placeholder="Enter keywords and press Space or Enter"
+                  tokenSeparators={[' ', ',']} // Space and comma will create tags
+                />
               </Form.Item>
 
               {/* Save Button */}

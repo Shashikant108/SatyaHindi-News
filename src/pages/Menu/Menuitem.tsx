@@ -439,6 +439,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                   <Option
                                     key={category.ID}
                                     value={category.name}
+                                    label={category.nameLng}
                                   >
                                     <div className="flex flex-col leading-tight min-h-[32px]">
                                       <span>{category.nameLng}</span>
@@ -496,7 +497,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 }
                               >
                                 {paglist.map((page) => (
-                                  <Option key={page.ID} value={page.name}>
+                                  <Option key={page.ID} value={page.name} label={page.nameLng}>
                                     <div className="flex flex-col leading-tight min-h-[32px]">
                                       <span>{page.nameLng}</span>
                                       <span className="text-gray-400 text-[12px]">

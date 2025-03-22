@@ -407,7 +407,7 @@ export default function Subscribers() {
 
     return (
         <>
-            {checkPermission(1000118, "aView") ? (
+            {checkPermission("subscribers", "aView") ? (
                 <div className="bg-gray-100">
                     <h1 className="text-lg font-bold mb-4">Subscribers</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">

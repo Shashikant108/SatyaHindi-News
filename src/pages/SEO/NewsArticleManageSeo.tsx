@@ -540,7 +540,7 @@ export default function ManageSeo() {
 
     return (
         <>
-            {checkPermission(1000029, "aView") ? (
+            {checkPermission("news-and-articles-meta-tag", "aView") ? (
                 <div className="bg-gray-100 ">
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 

@@ -165,10 +165,11 @@ import { Input, message, Spin, Table } from "antd";
 import { useState, useEffect } from "react";
 import { LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 import { useQueryState } from "nuqs";
-import { createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ColumnsType } from "antd/es/table";
 import { FaUserLock } from "react-icons/fa";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 interface UserAccess {
     ID: string;
@@ -189,6 +190,7 @@ export default function UserAccess() {
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+    const { checkPermission } = usePermissions();
 
     const [data, setData] = useState<UserAccess[]>([]);
     const [query, setQuery] = useState("");
@@ -341,74 +343,83 @@ export default function UserAccess() {
     ];
 
     return (
-        <div className="bg-gray-100">
-            <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><FaUserLock />User Access</h1>
 
-            <div className="bg-white p-5 rounded-md shadow-md">
-                {/* 🔍 Search Bar */}
-                <div className="flex justify-between items-center mb-4">
+        <>
+            {checkPermission("user-access", "aView") ? (
+                <div className="bg-gray-100">
+                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><FaUserLock />User Access</h1>
+
+                    <div className="bg-white p-5 rounded-md shadow-md">
+                        {/* 🔍 Search Bar */}
+                        <div className="flex justify-between items-center mb-4">
 
 
-                    <Input
-                        placeholder="Search here"
-                        className="w-full lg:w-1/4 rounded-md"
-                        prefix={<SearchOutlined />}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                        onPressEnter={handleSearch}
-                        onClear={handleClear}
-                        allowClear
-                    />
+                            <Input
+                                placeholder="Search here"
+                                className="w-full lg:w-1/4 rounded-md"
+                                prefix={<SearchOutlined />}
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                onPressEnter={handleSearch}
+                                onClear={handleClear}
+                                allowClear
+                            />
+                        </div>
+
+                        {/* 📊 Table */}
+                        <Table
+                            className="border rounded-md"
+                            columns={columns}
+                            dataSource={data}
+                            loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
+                            rowKey="ID"
+                            // pagination={{
+                            //     current: page,
+                            //     pageSize: pageSize,
+                            //     total: totalRecords,
+                            //     showSizeChanger: true,
+                            //     pageSizeOptions: ["10", "20", "50", "100"],
+                            //     showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                            //     onChange: (newPage, newSize) => {
+                            //         console.log("🔄 Pagination Change Triggered:", { newPage, newSize });
+
+                            //         setPage(newPage);
+                            //         setPageSize(newSize);
+
+                            //         setTimeout(() => {
+                            //             console.log("📌 Updated State => Page:", page, "PageSize:", pageSize);
+                            //         }, 50);
+
+                            //         setTriggerFetch((prev) => prev + 1); // ✅ Ensure API call happens
+                            //     },
+                            // }}
+
+                            pagination={{
+                                current: page,
+                                pageSize: pageSize,
+                                total: totalRecords,
+                                showSizeChanger: true,
+                                pageSizeOptions: ["10", "20", "50", "100"],
+                                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                                onChange: (newPage, newSize) => {
+                                    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+                                    setPage(newPage);
+                                    setPageSize(newSize);
+                                },
+                            }}
+
+                            rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                            bordered={false}
+                        />
+                    </div>
                 </div>
-
-                {/* 📊 Table */}
-                <Table
-                    className="border rounded-md"
-                    columns={columns}
-                    dataSource={data}
-                    loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
-                    rowKey="ID"
-                    // pagination={{
-                    //     current: page,
-                    //     pageSize: pageSize,
-                    //     total: totalRecords,
-                    //     showSizeChanger: true,
-                    //     pageSizeOptions: ["10", "20", "50", "100"],
-                    //     showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                    //     onChange: (newPage, newSize) => {
-                    //         console.log("🔄 Pagination Change Triggered:", { newPage, newSize });
-
-                    //         setPage(newPage);
-                    //         setPageSize(newSize);
-
-                    //         setTimeout(() => {
-                    //             console.log("📌 Updated State => Page:", page, "PageSize:", pageSize);
-                    //         }, 50);
-
-                    //         setTriggerFetch((prev) => prev + 1); // ✅ Ensure API call happens
-                    //     },
-                    // }}
-
-                    pagination={{
-                        current: page,
-                        pageSize: pageSize,
-                        total: totalRecords,
-                        showSizeChanger: true,
-                        pageSizeOptions: ["10", "20", "50", "100"],
-                        showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                        onChange: (newPage, newSize) => {
-                            setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
-                            setPage(newPage);
-                            setPageSize(newSize);
-                        },
-                    }}
-
-                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                    bordered={false}
-                />
-            </div>
-        </div>
+            ) : (
+                <div className="h-full flex justify-center items-center">
+                    <Permissiondenied />
+                </div>
+            )}
+        </>
     );
 }
 

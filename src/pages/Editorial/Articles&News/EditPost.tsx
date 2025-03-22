@@ -1067,7 +1067,6 @@ export default function EditPost() {
       if (response && response.status === 1) {
         const writerOptions = response.payload.map((writer: any) => ({
 
-
           label: (
             <span className="text-sm">
               <span className="">{writer.firstNameLng} {writer.lastNameLng}</span>
@@ -1076,7 +1075,7 @@ export default function EditPost() {
             </span>
 
           ),
-          value: writer.ID.toString(), // Ensure value is always a string
+          value: writer.ID.toString(), 
         }));
         setWriters(writerOptions);
       }

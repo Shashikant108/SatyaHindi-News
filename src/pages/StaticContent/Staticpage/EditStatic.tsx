@@ -46,16 +46,14 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
         });
 
       } else {
-        console.error("Failed to fetch static pages");
+        message.error("Failed to fetch static pages");
       }
-    } catch (error) {
-      console.error("Error fetching static pages:", error);
+    } catch (error:any) {
+      message.error(error);
     }
   };
 
   const onFinish = async (values: any) => {
-    console.log("Submitting Data:", values);
-
     const payload = {
       title: values.titleNameEnglish,
       titleLng: values.titleNameHindi,
@@ -85,7 +83,7 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
         message.error(response.message || "Failed to update the page.");
       }
     } catch (error: any) {
-      console.error("Error updating page:", error);
+      message.error("Error updating page:", error);
       message.error(error.message || "An error occurred while updating the page.");
     }
   };

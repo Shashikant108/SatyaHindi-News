@@ -167,7 +167,6 @@ export default function Video() {
       // Validate form fields
       const values = await form.validateFields();
 
-      console.log("values form ka", values)
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         message.error(
@@ -359,7 +358,7 @@ export default function Video() {
                 onError={() => setVideoError(true)}
               />
             ) : (
-              <LiaFileVideo  className="text-3xl text-gray-700" />
+              <LiaFileVideo  className="text-4xl text-gray-700" />
             )}
 
 

@@ -1,16 +1,18 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, } from "antd";
 import { SearchOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
-import { useQueryState } from "nuqs";
+import { parseAsString, useQueryState } from "nuqs";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { GiNewspaper } from "react-icons/gi";
 import { SiNginxproxymanager } from "react-icons/si";
+import { debounce } from 'lodash';
+import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
 
 
 interface Article {
@@ -47,11 +49,26 @@ export default function ManageSeo() {
     const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+    const [editingArticle, setEditingArticles] = useState<Article | null>(null);
 
     const [totalRecords, setTotalRecords] = useState<number>(0);
+    const [tags, setTags] = useState([]); // API fetched options
+    const [selectedTags, setSelectedTags] = useState([]); // User selected values
+    const [searchText, setSearchText] = useState(""); // Track input text
+    const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
 
     const { checkPermission } = usePermissions();
+    const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
+    const [form] = Form.useForm();
+    const [startDate, setStartDate] = useQueryState(
+        "startDate",
+        parseAsString.withDefault("")
+    );
 
+    const [endDate, setEndDate] = useQueryState(
+        "endDate",
+        parseAsString.withDefault("")
+    );
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
@@ -60,14 +77,26 @@ export default function ManageSeo() {
         setQuery("");
         setSearch("");
     };
+    const handleCloseSeoDrawer = () => {
+        setSeoDrawerVisible(false); // ✅ Close the drawer
+    };
 
+    const handleDateChange = (dates: any) => {
+        if (dates) {
+            setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
+            setEndDate(dayjs(dates[1]).format("DD-MM-YYYY"));
+        } else {
+            setStartDate(null);
+            setEndDate(null);
+        }
+    };
 
     useEffect(() => {
         fetchArticles();
         fetchCategoryDropdown()
         fetchWriterDropdown()
         fetchStatusDropdown()
-    }, [page, pageSize, search, author, category, statusList]);
+    }, [page, pageSize, search, author, category, statusList, startDate, endDate]);
 
     const fetchArticles = async () => {
         try {
@@ -81,9 +110,9 @@ export default function ManageSeo() {
                 // orderBy,
                 author,
                 status: statusList,
-                categoryId: category
-                // startDate,
-                // endDate
+                categoryId: category,
+                startDate,
+                endDate
             });
 
             const response = await featuredFetch<ApiResult<any>>({
@@ -132,21 +161,8 @@ export default function ManageSeo() {
     };
 
 
-    const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
-    const [form] = Form.useForm();
 
-    const handleOpenSeoDrawer = (record: Article) => {
-        form.setFieldsValue({
-            url: record.ID,
-            metaTitle: record.title,
-        });
-        setSeoDrawerVisible(true);
-    };
 
-    const handleSave = (values: any) => {
-        console.log("SEO Data Saved:", values);
-        setSeoDrawerVisible(false);
-    };
 
 
     const fetchCategoryDropdown = async () => {
@@ -164,7 +180,6 @@ export default function ManageSeo() {
                 },
             });
 
-            // console.log(response, "pareant")
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedParentData = response.payload.map((category: any) => ({
@@ -235,7 +250,6 @@ export default function ManageSeo() {
                 },
             });
 
-            console.log(response, "status")
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedStatusData = response.payload.map((status: any) => ({
@@ -243,7 +257,6 @@ export default function ManageSeo() {
                     label: status.label,
                 }));
 
-                console.log(fetchedStatusData)
 
                 setStatus(fetchedStatusData)
             } else {
@@ -259,11 +272,181 @@ export default function ManageSeo() {
 
 
 
-    // const handleEdit = (title: string) => {
-    //   alert(`Editing: ${title}`);
-    // };
+    const fetchTags = async (searchText: string) => {
+        if (searchText.length < 3) {
+            setTags([]); // Hide dropdown if input is less than 3 letters
+            return;
+        }
+
+        setLoading(true);
+        const query = createQueryString({ q: searchText });
+
+        try {
+            const response = await featuredFetch({
+                input: `tags/list/basic?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response && response.status === 1) {
+                const tagOptions = response.payload.map((tag: any) => ({
+                    label: tag.name,
+                    value: tag.ID.toString(), // Ensure value is always a string
+                }));
+                setTags(tagOptions);
+            }
+        } catch (error: any) {
+            // message.error(error);
+        }
+        setLoading(false);
+    };
+
+    // Debounce function to optimize API calls
+    const debouncedFetchTags = useCallback(debounce(fetchTags, 500), []);
 
 
+
+
+    const handleOpenSeoDrawer = async (article: Article) => {
+        setEditingArticles(article);
+        setSeoDrawerVisible(true);
+        try {
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/${article.ID}/seo`,
+
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+
+            if (response?.status === 1 && response?.payload) {
+                const seoData = response.payload[0];
+                setExistingArticleDetails(seoData)
+
+
+                form.setFieldsValue({
+                    url: seoData.shortenURL || null, // ✅ Fixed: Uses shortenURL directly
+                    metaTitle: seoData.metaTitle || null,
+                    keywords: seoData.metaKeyword || null, // ✅ Convert array to string
+                    metaDescription: seoData.metaDesc || null,
+                    standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined, // ✅ Ensures 0 or 1 is set
+                });
+
+
+            } else {
+                form.setFieldsValue({
+                    url: "",
+                    metaTitle: "",
+                    keywords: "",
+                });
+            }
+        } catch (error: any) {
+            // error
+            //   ?.split(",")
+            //   .map((e: string) => e.trim())
+            //   .forEach((err: string) => message.error(err));
+            // console.error('Error:', error);
+        }
+    };
+    useEffect(() => {
+        if (seoDrawerVisible && existingArticleDetails?.tags?.length) {
+            // Map API tags to { label, value } format for Select
+            const prefilledTags = existingArticleDetails.tags.map((tag: string) => ({
+                label: tag,
+                value: tag, // ✅ Keep value same as label for Select component
+            }));
+
+            // ✅ Set prefilled tags in the form when drawer opens
+            form.setFieldsValue({ tags: prefilledTags });
+
+            // ✅ Update selected tags state
+            setSelectedTags(prefilledTags.map((tag: any) => tag.value));
+        }
+    }, [seoDrawerVisible, existingArticleDetails])
+
+    const handleSaveSEO = async () => {
+        try {
+            const values = await form.validateFields();
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            if (!token) {
+                message.error("Authentication failed. Please log in again.");
+                return;
+            }
+
+            if (!editingArticle || !editingArticle.ID) {
+                message.error("No valid category selected for SEO update");
+                return;
+            }
+            let tags = values.tags
+                ? values.tags.map((tag: any) => tag.label) // ✅ Extract labels as strings
+                : [];
+
+            const requestData = {
+                metaTitle: values.metaTitle,
+                metaDesc: values.metaDescription,
+                metaKeyword: values.keywords,
+                metaStandout: values.standout,
+                tags: tags
+
+            };
+
+
+            const apiUrl = `article/${editingArticle.ID}/update/seo`; // ✅ Correct SEO API Endpoint
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: apiUrl,
+                init: {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                    body: JSON.stringify(requestData),
+                },
+            });
+
+
+            if (response?.status === 1) {
+                message.success(response.message || "SEO data updated successfully!");
+
+                // ✅ Update state only if response has payload with metaData
+                if (response.payload && 'metaData' in response.payload) {
+                    setData((prevCategories) =>
+                        prevCategories.map((cat) =>
+                            cat.ID === editingArticle.ID ? { ...cat, ...response.payload.metaData } : cat
+                        )
+                    );
+                }
+
+                setSeoDrawerVisible(false); // ✅ Close Drawer
+                form.resetFields(); // ✅ Clear Form
+                fetchArticles(); // ✅ Refresh Category List
+            } else {
+                message.error(
+                    response?.message || "Something went wrong. Please try again."
+                );
+            }
+        } catch (error: any) {
+            error
+                .map((e: string) => e.trim())
+                .forEach((err: string) => message.error(err));
+            console.error('Error:', error);
+        }
+    };
 
 
 
@@ -337,64 +520,6 @@ export default function ManageSeo() {
             },
         },
 
-        // {
-        //   title: "Action",
-        //   key: "action",
-        //   width: 100,
-        //   render: (_, record) => {
-
-        //     const canEdit = checkPermission(1000029, "aEdit");
-        //     const canDelete = checkPermission(1000029, "aDelete");
-        //     const menu = (
-        //       <Menu>
-
-        //         {canEdit && (
-
-        //           <Menu.Item
-        //             key="edit"
-        //             icon={<EditOutlined />}
-        //           >
-        //             <Link to={"/editorial/articles-news/edit-post"}>
-        //               Edit
-        //             </Link>
-        //           </Menu.Item>
-        //         )}
-        //         <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
-        //           <Link to={"/editorial/articles-news/correction-log"}>
-
-        //             Correction Log
-        //           </Link>
-        //         </Menu.Item>
-
-        //         {canDelete && (
-        //           <Popconfirm
-        //             title="Are you sure you want to delete this category?"
-        //             onConfirm={() => handleDelete(record)} // Corrected parameter
-        //             okText="Yes"
-        //             cancelText="No"
-        //             okButtonProps={{ danger: true }}
-        //           >
-        //             <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
-        //               <DeleteOutlined />   Delete
-        //             </button>
-        //           </Popconfirm>
-
-        //         )}
-        //       </Menu>
-        //     );
-
-        //     return (
-        //       <Dropdown overlay={menu} trigger={['click']} placement="bottomLeft">
-        //         <Button
-        //           type="text"
-        //           icon={<EllipsisOutlined rotate={90} />} // Vertical three dots
-        //           className="bg-gray-100 hover:bg-gray-200"
-        //         />
-        //       </Dropdown>
-        //     );
-        //   },
-        // },
-
         {
             title: "Action",
             key: "action",
@@ -433,8 +558,6 @@ export default function ManageSeo() {
                                 onClear={handleClear}
                                 allowClear
                             />
-
-
 
                         </div>
 
@@ -505,7 +628,16 @@ export default function ManageSeo() {
                                 </Select>
                             </Space>
                             <Space>
-                                <DatePicker.RangePicker className="hover:border-red-600" />
+                                <DatePicker.RangePicker
+                                    format="DD-MM-YYYY"
+                                    onChange={handleDateChange}
+                                    value={
+                                        startDate && endDate
+                                            ? [dayjs(startDate, "DD-MM-YYYY"), dayjs(endDate, "DD-MM-YYYY")]
+                                            : null
+                                    }
+                                    allowClear
+                                />
                             </Space>
                         </div>
 
@@ -541,8 +673,9 @@ export default function ManageSeo() {
                     <Drawer
                         placement="right"
                         width="50%"
-                        onClose={() => setSeoDrawerVisible(false)}
+                        onClose={handleCloseSeoDrawer}
                         open={seoDrawerVisible}
+                        maskClosable={false}
                     >
                         <div className=" ">
                             <div className="text-red-600 mb-5 font-semibold">Manage SEO</div>
@@ -550,7 +683,7 @@ export default function ManageSeo() {
                             <Form
                                 form={form}
                                 layout="vertical"
-                                onFinish={handleSave}
+                                onFinish={handleSaveSEO}
                                 initialValues={{
                                     standout: "No",
                                 }}
@@ -559,42 +692,115 @@ export default function ManageSeo() {
 
                                     {/* Page URL */}
 
-                                    <Form.Item label="Page URL" name="url">
-                                        <Input placeholder="this-is-a-sample-news-article" />
+                                    <Form.Item label="Page URL" name="url" >
+                                        <Input disabled placeholder="" />
                                     </Form.Item>
 
                                     {/* Meta Title */}
                                     <Form.Item label="Meta Title" name="metaTitle">
                                         <Input placeholder="Enter meta title" />
                                     </Form.Item>
+
                                     <Form.Item label="Is standout article?" name="standout">
                                         <Select>
-                                            <Select.Option value="Yes">Yes</Select.Option>
-                                            <Select.Option value="No">No</Select.Option>
+                                            <Select.Option value={1}>Yes</Select.Option>
+                                            <Select.Option value={0}>No</Select.Option>
                                         </Select>
                                     </Form.Item>
                                 </div>
 
                                 {/* Description */}
                                 <Form.Item label="Description" name="metaDescription">
-                                <Input placeholder="Enter description" />
-
+                                    <Input placeholder="Enter description" />
                                 </Form.Item>
 
-                                <div className='grid grid-cols-2 gap-4'>
-                                    {/* Keywords */}
-                                    <Form.Item label="Keywords" name="keywords">
-                                        <Input placeholder="Comma separated" />
-                                    </Form.Item>
+                                {/* Keywords */}
+                                <Form.Item label="Keywords" name="keywords">
+                                    <Select
+                                        mode="tags"
+                                        placeholder="Enter keywords and press Space or Enter"
+                                        tokenSeparators={[' ', ',']} // Space and comma will create tags
+                                    />
+                                </Form.Item>
 
-                                    {/* Tags */}
-                                    <Form.Item label="Tags (Only English)" name="tags">
-                                        <Input placeholder="Comma separated" />
-                                    </Form.Item>
 
-                                    {/* Standout Article */}
+                                {/* Tags */}
+                                                              
+                                <Form.Item label="Tags (Only English)" name="tags">
+                                    <Select
+                                        mode="multiple"
+                                        showSearch
+                                        placeholder="Type at least 3 letters..."
+                                        value={selectedTags?.map((id: any) => {
+                                            const tag: any = tags.find((t: any) => t.value === id);
+                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                                        })}
 
-                                </div>
+
+                                        labelInValue
+                                        onChange={(value: any) => {
+                                            setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
+                                            setSearchText(""); // Clear input after selection
+                                            setTags([]); // Close dropdown after selecting
+                                        }}
+                                        onSearch={(value) => {
+                                            setSearchText(value);
+                                            debouncedFetchTags(value);
+                                        }}
+                                        options={tags}
+                                        filterOption={false}
+                                        loading={loading}
+                                        style={{ width: "100%" }}
+                                        notFoundContent={searchText.length < 3 ? null : undefined}
+                                    />
+                                </Form.Item>
+
+                                {/* <Form.Item label="Tags (Only English)" name="tags">
+                                    <Select
+                                        mode="multiple"
+                                        showSearch
+                                        placeholder="Type at least 3 letters..."
+                                        value={selectedTags?.map((id: any) => {
+                                            const tag: any = tags.find((t: any) => t.value === id);
+                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                                        })}
+                                        labelInValue
+                                        onChange={(value: any) => {
+                                            setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
+                                            setSearchText(""); // Clear input after selection
+                                            setTags([]); // Close dropdown after selecting
+                                        }}
+                                        onSearch={(value) => {
+                                            setSearchText(value);
+                                            debouncedFetchTags(value);
+                                        }}
+                                        onInputKeyDown={(e) => {
+                                            if ((e.key === "Enter" || e.key === " ") && searchText.trim().length > 0) {
+                                                e.preventDefault(); // Default submit behavior rokne ke liye
+
+                                                const newTag = { label: searchText.trim(), value: searchText.trim() };
+
+                                                if (!tags.some((tag: any) => tag.value === searchText.trim())) {
+                                                    setTags((prev): any => [...prev, newTag]); // Add new tag to options
+                                                }
+
+                                                if (!selectedTags.includes(searchText.trim())) {
+                                                    setSelectedTags((prev): any => [...prev, searchText.trim()]); // Add to selected
+                                                }
+
+                                                setSearchText(""); // Clear input
+                                            }
+                                        }}
+                                        options={tags}
+                                        filterOption={false}
+                                        loading={loading}
+                                        style={{ width: "100%" }}
+                                        notFoundContent={searchText.length < 3 ? null : undefined}
+                                    />
+                                </Form.Item> */}
+
+
+
 
                                 {/* Save Button */}
                                 <Form.Item>

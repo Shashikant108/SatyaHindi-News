@@ -1,7 +1,5 @@
 
-
-
-import { Table, Checkbox, Form, Spin } from "antd";
+import { Table, Checkbox, Form, Spin, message } from "antd";
 import { useState, useEffect } from "react";
 import featuredFetch from "../../../utils/featured-fetch";
 // import React from "react";
@@ -55,7 +53,6 @@ interface ModuleToSave {
 const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
   const [selectedPermissions, setSelectedPermissions] = useState<Permissions>({});
   const [modules, setModules] = useState<TransformedModule[]>([]);
-  console.log("modules",modules)
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
@@ -116,8 +113,8 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
       } else {
         setModules([]);
       }
-    } catch (error) {
-      console.error("Error fetching modules:", error);
+    } catch (error:any) {
+      message.error("Error fetching modules:", error);
     } finally {
       setLoading(false);
     }
@@ -255,7 +252,6 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
 
     localStorage.setItem("modulePermissions", JSON.stringify(modulesToSave));
     setIsOpen(false);
-    console.log("Modules to save:", modulesToSave);
   };
 
   const columns = [

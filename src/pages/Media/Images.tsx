@@ -109,7 +109,6 @@ export default function Images() {
             // Validate form fields
             const values = await form.validateFields();
 
-            console.log("values form ka", values)
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error(
@@ -201,8 +200,8 @@ export default function Images() {
             } else {
                 message.error(response?.message || "Failed to load images");
             }
-        } catch (err) {
-            message.error("Failed to load images");
+        } catch (err:any) {
+            message.error(err);
         } finally {
             setLoading(false);
         }

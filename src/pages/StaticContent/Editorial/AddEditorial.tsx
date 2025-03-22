@@ -68,7 +68,6 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
             ?.split(",")
             .map((e: string) => e.trim())
             .forEach((err: string) => message.error(err));
-          console.log(error);
         }
   };
 
@@ -115,7 +114,6 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.log(error);
     }
   };
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Space, message, DatePicker } from "antd";
+import { Table, Input, Space, message, DatePicker, Modal } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../../utils/featured-fetch";
@@ -51,6 +51,8 @@ const Index: React.FC = () => {
     defaultValue: 50,
     parse: Number,
   });
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  // const [includeVolunteer, setIncludeVolunteer] = useState<boolean>(false);
   // const [dateFrom, setDateFrom] = useQueryState(
   //   "dateFrom",
   //   parseAsString.withDefault("2025-01-01")
@@ -62,12 +64,12 @@ const Index: React.FC = () => {
 
   const firstDayOfMonth = dayjs().startOf("month").format("YYYY-MM-DD");
   const today = dayjs().format("YYYY-MM-DD");
-  
+
   const [dateFrom, setDateFrom] = useQueryState(
     "dateFrom",
     parseAsString.withDefault(firstDayOfMonth)
   );
-  
+
   const [dateTo, setDateTo] = useQueryState(
     "dateTo",
     parseAsString.withDefault(today)
@@ -81,7 +83,7 @@ const Index: React.FC = () => {
     const findModule = (modules: any[]): any | null => {
       for (const mod of modules) {
         if (mod.moduleId === moduleId) {
-          return mod; 
+          return mod;
         }
         if (mod.children && mod.children.length > 0) {
           const foundInChildren = findModule(mod.children);
@@ -90,7 +92,7 @@ const Index: React.FC = () => {
           }
         }
       }
-      return null; 
+      return null;
     };
 
     const module = findModule(storedPermissions);
@@ -98,10 +100,9 @@ const Index: React.FC = () => {
   };
 
   // Initialize dateRange properly
-  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([
-    dateFrom ? dayjs(dateFrom) : null,
-    dateTo ? dayjs(dateTo) : null,
-  ]);
+  const [dateRange, setDateRange] = useState<
+    [dayjs.Dayjs | null, dayjs.Dayjs | null]
+  >([dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]);
 
   // Handle DatePicker change and update query state
   const handleDateChange = (dates: any) => {
@@ -116,53 +117,71 @@ const Index: React.FC = () => {
     }
   };
 
-    // Initialize inputSearchText with searchText value
-    useEffect(() => {
-      setInputSearchText(searchText);
-    }, [searchText]);
-  
-    // Handle search
-    const handleSearch = () => {
-      setSearchText(inputSearchText);
-      setPage(1);
-    };
-  
-    // Handle Enter key press for search
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Enter") {
-        handleSearch();
-      }
-    };
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  const showDownloadConfirmation = () => {
+    setIsModalVisible(true);
+  };
+
+  const handleConfirmDownload = async () => {
+    setIsModalVisible(false);
+    handleDownload();
+    // Your existing download logic goes here
+    // ...
+  };
+
+  const formattedDateFrom = dateRange[0]
+    ? dateRange[0].format("DD-MM-YYYY")
+    : "01-03-2025";
+  const formattedDateTo = dateRange[1]
+    ? dateRange[1].format("DD-MM-YYYY")
+    : dayjs().format("DD-MM-YYYY");
+
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
 
   useEffect(() => {
     fetchContributors();
-  }, [searchText, page, pageSize, dateFrom,
-    dateTo,]);
+  }, [searchText, page, pageSize, dateFrom, dateTo]);
 
   const fetchContributors = async () => {
     setLoading(true);
-          // Format dates in DD-MM-YYYY format for API
-          const formattedStartDate = dateRange[0] 
-          ? dateRange[0].format("DD-MM-YYYY") 
-          : undefined;
-        
-        const formattedEndDate = dateRange[1] 
-          ? dateRange[1].format("DD-MM-YYYY") 
-          : undefined;
-       const query = createQueryString({
-            page: page,
-            recPerPage: pageSize,
-            searchKey: searchText,
-            startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
-            endDate: formattedEndDate,     // Changed from unix timestamp to DD-MM-YYYY
-            // orderBy: "asc",
-          });
+    // Format dates in DD-MM-YYYY format for API
+    const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
+
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      searchKey: searchText,
+      startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
+      endDate: formattedEndDate, // Changed from unix timestamp to DD-MM-YYYY
+      // orderBy: "asc",
+    });
 
     try {
       const response = await featuredFetch<ApiResult<{
         paginationInfo: any;
-        data: ContributorData[]; }> | null>({
-        input:  `contributor/list?${query}&reportType=summary`,
+        data: ContributorData[];
+      }> | null>({
+        input: `contributor/list?${query}&reportType=summary`,
         init: {
           method: "GET",
           headers: {
@@ -187,18 +206,15 @@ const Index: React.FC = () => {
           branchName: item["Branch Name"] || null,
           bankName: item["Bank Name"] || null,
         }));
-      
+
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       }
-      
     } catch (error) {
       console.error("Error fetching contributors:", error);
     }
     setLoading(false);
   };
-
-
 
   // const handleDownload = async () => {
   //     try {
@@ -396,9 +412,9 @@ const Index: React.FC = () => {
 
   const columns: ColumnsType<ContributorData> = [
     {
-      title: 'S.No.',
-      dataIndex: 'key',
-      key: 'key',
+      title: "S.No.",
+      dataIndex: "key",
+      key: "key",
       width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
@@ -412,7 +428,8 @@ const Index: React.FC = () => {
             <span style={{ fontWeight: "bold" }}>{record.id}</span>
           </div>
           <div style={{ color: "#666", fontSize: "16px" }}>
-           <span>{record.writerNameLng}</span> <br/> <span className="text-sm text-gray-500">{record.writerName}</span> 
+            <span>{record.writerNameLng}</span> <br />{" "}
+            <span className="text-sm text-gray-500">{record.writerName}</span>
           </div>
 
           {/* Conditionally render Bank Details only if at least one bank-related field exists */}
@@ -460,54 +477,64 @@ const Index: React.FC = () => {
     <div>
       {checkPermission(1000086, "aView") ? (
         <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4 flex"><AiOutlineGift className="mr-1 mt-[6px] text-[16px]"/>Contributors</h1>
-      <div className="bg-white p-5 rounded-md shadow-md">
-        <div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            marginBottom: "16px",
-          }}
-        >
-           <div className="">
-          <Space className="mr-4">
-            <Input
-                          placeholder="Search here"
-                          prefix={<SearchOutlined />}
-                          className="w-[302px]"
-                          value={inputSearchText}
-                          // onChange={(e) => setInputSearchText(e.target.value)}
-                          onChange={(e) => {
-                            setInputSearchText(e.target.value);
-                            if (e.target.value === "") {
-                              setSearchText("");
-                              setPage(1);
-                            }
-                          }}
-                          onKeyPress={handleKeyPress}
-                          onPressEnter={handleSearch}
-                          allowClear
-                        />
-          </Space>
+          <h1 className="text-lg font-bold mb-4 flex">
+            <AiOutlineGift className="mr-1 mt-[6px] text-[16px]" />
+            Contributors
+          </h1>
+          <div className="bg-white p-5 rounded-md shadow-md">
+            <div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginBottom: "16px",
+                }}
+              >
+                <div className="">
+                  <Space className="mr-4">
+                    <Input
+                      placeholder="Search here"
+                      prefix={<SearchOutlined />}
+                      className="w-[302px]"
+                      value={inputSearchText}
+                      // onChange={(e) => setInputSearchText(e.target.value)}
+                      onChange={(e) => {
+                        setInputSearchText(e.target.value);
+                        if (e.target.value === "") {
+                          setSearchText("");
+                          setPage(1);
+                        }
+                      }}
+                      onKeyPress={handleKeyPress}
+                      onPressEnter={handleSearch}
+                      allowClear
+                    />
+                  </Space>
 
-         <Space>
-        <DatePicker.RangePicker
-                           className="hover:border-red-600 w-60 mb-3"
-                           value={dateRange[0] && dateRange[1] ? [dateRange[0], dateRange[1]] : null}
-                           format="DD/MM/YYYY"
-                           onChange={handleDateChange}
-                           allowClear
-                         />
-        </Space>
-        </div>
-          <Space >
-          <button className="btn" onClick={handleDownload}>
+                  <Space>
+                    <DatePicker.RangePicker
+                      className="hover:border-red-600 w-60 mb-3"
+                      value={
+                        dateRange[0] && dateRange[1]
+                          ? [dateRange[0], dateRange[1]]
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={handleDateChange}
+                      allowClear
+                    />
+                  </Space>
+                </div>
+                <Space>
+                  {/* <button className="btn" onClick={handleDownload}>
               <DownloadOutlined /> Download Contribution Report
-            </button>
-          </Space>
-        </div>
-        {/* <div className="flex justify-end">
+            </button> */}
+                  <button className="btn" onClick={showDownloadConfirmation}>
+                    <DownloadOutlined /> Download Contribution Report
+                  </button>
+                </Space>
+              </div>
+              {/* <div className="flex justify-end">
         <DatePicker.RangePicker
           className=" hover:border-red-600 w-60 mb-3"
           value={dateRange}
@@ -516,38 +543,81 @@ const Index: React.FC = () => {
           onChange={handleDateChange}
         />
         </div> */}
+            </div>
+
+            <Table
+              columns={columns}
+              dataSource={dataa}
+              className="border rounded-md "
+              // pagination={{ pageSize: 10 }}
+              pagination={{
+                current: page,
+                pageSize: pageSize,
+                total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) =>
+                  `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+                onChange: (newPage, newSize) => {
+                  setPage(newPage);
+                  setPageSize(newSize);
+                },
+              }}
+              loading={loading}
+              rowClassName={(_, index) =>
+                index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+              }
+            />
+          </div>
         </div>
-
-        <Table
-          columns={columns}
-          dataSource={dataa}
-          className="border rounded-md "
-          // pagination={{ pageSize: 10 }}
-          pagination={{
-            current: page,
-            pageSize: pageSize,
-            total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} records`, 
-
-            onChange: (newPage, newSize) => {
-              setPage(newPage);
-              setPageSize(newSize);
-            },
-          }}
-          loading={loading}
-          rowClassName={(_, index) =>
-            index % 2 !== 0 ? "bg-gray-100" : "bg-white"
-          }
-        />
-      </div>
-      </div>
       ) : (
         // <p>You do not have permission to view this page.</p>
-        <Permissiondenied/>
+        <Permissiondenied />
       )}
+      <Modal
+        title="Download Confirmation"
+        open={isModalVisible}
+        onCancel={() => setIsModalVisible(false)}
+        footer={null}
+        closable={true}
+        closeIcon={<span className="text-gray-400 text-xl">&times;</span>}
+        className="custom-modal"
+        width={460}
+        style={{ top: 20 }}
+      >
+        <div className="py-3">
+          <p className="text-lg mb-1">
+            Date Range: {formattedDateFrom} To {formattedDateTo}
+          </p>
+          <div className="mb-4">
+            <label className="flex items-center cursor-pointer">
+              {/* <input 
+          type="checkbox" 
+          checked={includeVolunteer} 
+          onChange={e => setIncludeVolunteer(e.target.checked)}
+          className="mr-2"
+        /> */}
+              <span>Include Volunteer:</span>
+            </label>
+          </div>
+
+          <p className="text-lg my-3">
+            Are you sure you want to download{" "}
+            <span className="font-medium">Contribution Report</span> based on
+            above criteria?
+          </p>
+
+          <div className="flex justify-end gap-3 mt-0">
+            <button onClick={handleConfirmDownload} className="btn">
+              Confirm
+            </button>
+            <button onClick={() => setIsModalVisible(false)} className="btn2">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

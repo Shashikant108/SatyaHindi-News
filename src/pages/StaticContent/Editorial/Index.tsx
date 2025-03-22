@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer, Spin } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer, Spin, message } from "antd";
 import {
   SearchOutlined,
   EditOutlined,
@@ -99,8 +99,8 @@ const Index = () => {
         setData(boardMembers);
         setTotalRecords(response.payload.paginationInfo.total);
       }
-    } catch (error) {
-      console.error("Error fetching Editorial members:", error);
+    } catch (error:any) {
+      message.error("Error fetching Editorial members:", error);
     }
     setLoading(false);
   };
@@ -133,10 +133,10 @@ const Index = () => {
       if (response?.status === 1) {
         fetchData();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        message.error("Failed to delete user:", response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } catch (error:any) {
+      message.error("Error deleting user:", error);
     }
   };
 

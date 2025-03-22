@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer, message } from "antd";
 import {
   SearchOutlined,
   EditOutlined,
@@ -95,10 +95,10 @@ const StaticPagesBoard = () => {
           response.payload.paginationInfo?.total || fetchedData.length
         );
       } else {
-        console.error("Failed to fetch static pages");
+        message.error("Failed to fetch static pages");
       }
-    } catch (error) {
-      console.error("Error fetching static pages:", error);
+    } catch (error:any) {
+      message.error("Error fetching static pages:", error);
     }
   };
 
@@ -119,10 +119,10 @@ const StaticPagesBoard = () => {
       if (response?.status === 1) {
         fetchStatic();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        message.error("Failed to delete user:", response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } catch (error:any) {
+      message.error( error);
     }
   };
 

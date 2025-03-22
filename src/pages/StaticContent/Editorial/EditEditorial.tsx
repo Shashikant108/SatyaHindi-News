@@ -51,10 +51,10 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
         setImage(data.media || "");
 
       } else {
-        console.error("Failed to fetch static pages");
+        message.error("Failed to fetch static pages");
       }
-    } catch (error) {
-      console.error("Error fetching static pages:", error);
+    } catch (error:any) {
+      message.error("Error fetching static pages:", error);
     }
   };
 
@@ -103,7 +103,6 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
            ?.split(",")
            .map((e: string) => e.trim())
            .forEach((err: string) => message.error(err));
-         console.log(error);
        }
   };
 
@@ -148,7 +147,6 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.log(error);
     }
   };
 

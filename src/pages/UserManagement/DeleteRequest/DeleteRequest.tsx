@@ -45,7 +45,6 @@ const DeleteRequest: React.FC<any> = () => {
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.log(error);
     } finally {
       setLoading(false);
     }

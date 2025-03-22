@@ -175,7 +175,6 @@ export default function AddNewPost() {
 
     const fetchArticles = async (fieldId: string) => {
         try {
-            console.log(`Calling API for field ID: ${fieldId}`); // Debugging
 
             settableLoading((prev: any) => ({ ...prev, [fieldId]: true }));
             setData((prev: any) => ({ ...prev, [fieldId]: [] }));
@@ -186,7 +185,6 @@ export default function AddNewPost() {
                 q: tablesearch[fieldId] || "",
             });
 
-            console.log(`Fetching with query: ${query}`); // Debugging
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: `article/list?${query}`,
@@ -254,6 +252,8 @@ export default function AddNewPost() {
 
 
     const addField = (key: string, label: string, parentId?: string) => {
+
+
         const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
         const newField = { id: newFieldId, key, label, menu: [...menuItems] };
 
@@ -275,7 +275,6 @@ export default function AddNewPost() {
         // ✅ Yahi ID submenu ke liye use karo
         setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
     };
-
 
 
 
@@ -314,6 +313,7 @@ export default function AddNewPost() {
     };
 
     const handleMenuClick = async ({ key }: { key: string }) => {
+
         if (key === "exit") {
             navigate("/editorial/articles-news")
             return;
@@ -322,8 +322,8 @@ export default function AddNewPost() {
         try {
 
             if (key === "save") {
-                await form.validateFields();
-                await handleSave();
+                // await form.validateFields();
+                // await handleSave();
             }
 
             if (key === "save_exit") {
@@ -335,7 +335,6 @@ export default function AddNewPost() {
             }
         }
         catch (error) {
-            console.log("Validation failed:", error);
         }
     };
     const addHandler = (
@@ -350,7 +349,7 @@ export default function AddNewPost() {
     const isYouTube = (url: string) =>
         url.includes("youtube.com") || url.includes("youtu.be");
 
-    // Function to convert YouTube & Vimeo URLs to embeddable formats
+    // Function to convert YouTube  URLs to embeddable formats
     const getEmbedUrl = (url: string) => {
         if (isYouTube(url)) {
             const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
@@ -361,7 +360,7 @@ export default function AddNewPost() {
     };
 
     useEffect(() => {
-        form.setFieldsValue({ imageUrl }); // Update form field when `imageUrl` changes
+        form.setFieldsValue({ imageUrl });
     }, [imageUrl]);
 
 
@@ -774,6 +773,7 @@ export default function AddNewPost() {
                 shortTitle: values.shortTitle,
                 title: values.titleEnglish,
                 description: values.description,
+                byline: reporterIds.join(", "),
                 synopsis: values.synopsis,
                 miscellaneous: {
                     pCategoryId: values.primaryCategory, // Set Primary Category
@@ -785,7 +785,6 @@ export default function AddNewPost() {
                         heroMediaSrc: imageUrl,
                         heroMediaCaption: values.photoCaption
                     },
-
                 },
                 people: {
                     editorIds: editorIds,
@@ -831,7 +830,7 @@ export default function AddNewPost() {
             if (response?.status === 1) {
                 message.success(response.message);
                 // form.resetFields();
-                setImageUrl("")
+                // setImageUrl("")
 
             } else {
                 message.error(response?.message);
@@ -1026,6 +1025,32 @@ export default function AddNewPost() {
         }
     };
 
+
+
+    const modulesTitle = {
+        toolbar: [
+            [{ font: [] }],
+            // [{ list: "ordered" }, { list: "bullet" }],
+            ["bold", "italic", "underline", "strike"],
+            [{ color: [] }, { background: [] }],
+            // [{ align: [] }],
+            // ["link", "image", "video"],
+            ["clean"], // Clear formatting
+        ],
+    };
+    const modulesDescription = {
+        toolbar: [
+            [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["bold", "italic", "underline", "strike"],
+            [{ color: [] }, { background: [] }],
+            [{ align: [] }],
+            ["link", "image", "video"],
+            ["clean"], // Clear formatting
+        ],
+    };
+
+
     useEffect(() => {
         fetchBlockOption()
         fetchStoryType()
@@ -1061,7 +1086,7 @@ export default function AddNewPost() {
         });
     }, [tablesearch]);
 
-    
+
 
     const columns = (fieldId: string): ColumnsType<Article> => [
         {
@@ -1123,7 +1148,8 @@ export default function AddNewPost() {
                             rules={[{ required: true, message: 'Please enter title in Hindi' }]}
                             className='mb-12'
                         >
-                            <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
+                            <ReactQuill className="h-24 mb-3"
+                                modules={modulesTitle} theme="snow" placeholder="Enter title in Hindi..." />
                         </Form.Item>
 
                         <Form.Item
@@ -1146,7 +1172,7 @@ export default function AddNewPost() {
                         </Form.Item>
                         <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}
                         >
-                            <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+                            <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
                         </Form.Item>
 
                         {/* Synopsis */}
@@ -1242,6 +1268,7 @@ export default function AddNewPost() {
                                                                 addField(item.key, item.label);
                                                             }
                                                         }}
+
                                                         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
 
                                                     >
@@ -1931,13 +1958,13 @@ export default function AddNewPost() {
                                 onChange={(value) => {
                                     const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
                                     const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
-            
+
                                     // ✅ Update state when primary category changes
                                     setSelectedPrimaryCategory(categoryNameHindi as any);
                                 }}
                             >
 
-                           
+
                                 {primaryCategory?.map((category) => (
                                     <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
 

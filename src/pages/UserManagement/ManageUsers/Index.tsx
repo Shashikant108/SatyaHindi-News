@@ -207,15 +207,15 @@ const Index: React.FC = () => {
         if (total !== undefined) {
           setTotalRecords(total);
         } else {
-          console.error(
+          message.error(
             "Error: `paginationInfo.total` is missing in API response"
           );
         }
       } else {
-        console.error("Failed to fetch users or invalid status");
+        message.error("Failed to fetch users or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching users:", error);
+    } catch (error:any) {
+      message.error("Error fetching users:", error);
     }
   };
 
@@ -245,10 +245,10 @@ const Index: React.FC = () => {
       if (response?.status === 1) {
         fetchUsers();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        message.error(response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } catch (error:any) {
+      message.error("Error deleting user:", error);
     }
   };
 
@@ -293,8 +293,7 @@ const Index: React.FC = () => {
           )
         );
       }
-    } catch (error) {
-      console.error("Error updating user status:", error);
+    } catch (error:any) {
       message.error("Failed to update user status.");
 
       // Revert local state on error

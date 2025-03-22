@@ -1,44 +1,16 @@
 import { useEffect, useState } from "react";
-import {
-  Table,
-  Button,
-  Input,
-  Dropdown,
-  Menu,
-  Switch,
-  Drawer,
-  Select,
-  Form,
-  notification,
-  Popconfirm,
-  Spin,
-  message,
-  Row,
-  Col,
-} from "antd";
-import {
-  SearchOutlined,
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  EllipsisOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import {Table,Button,Input,Dropdown,Menu,Switch,Drawer,Select,Form,notification,Popconfirm,Spin,message,Row,Col,} from "antd";
+import {SearchOutlined,PlusOutlined,EditOutlined,DeleteOutlined,EllipsisOutlined,LoadingOutlined,} from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-// import ReactQuill from "react-quill";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import { parseAsString, useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { RiAlignItemHorizontalCenterLine } from "react-icons/ri";
-// import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
-// import { MdOutlineDragIndicator } from "react-icons/md";
 import React from "react";
 import MenuItem from "./Menuitem";
 import { CgMenuGridO } from "react-icons/cg";
-// import AddMenu from './AddMenu';
-// import EditMenu from './EditMenu';
 interface Category {
   title: string;
   url: string;
@@ -228,7 +200,7 @@ export default function MenuPage() {
         message.success(response.message);
       } else {
         message.error(
-          response?.payload?.message || "Failed to update category status."
+          response?.payload?.message || "Failed to update menu status."
         );
         // Revert local state on failure
         setData((prev) =>
@@ -238,8 +210,8 @@ export default function MenuPage() {
         );
       }
     } catch (error) {
-      console.error("Error updating category status:", error);
-      message.error("Failed to update category status.");
+      console.error("Error updating menu status:", error);
+      message.error("Failed to update menu status.");
 
       // Revert local state on error
       setData((prev) =>
@@ -338,12 +310,6 @@ export default function MenuPage() {
         setEditingCategory(null);
       } else {
         message.error(response?.message || "Failed to add menu");
-        // notification.error({
-        //   message: `Failed to ${editingCategory ? "update" : "add"} menu`,
-        //   description:
-        //     response?.message || "Something went wrong. Please try again.",
-        //   placement: "top",
-        // });
       }
     } 
 
@@ -477,7 +443,7 @@ export default function MenuPage() {
             )}
             {canDelete && (
               <Popconfirm
-                title="Are you sure you want to delete this category?"
+                title="Are you sure you want to delete this menu?"
                 onConfirm={() => handleDelete(record)} // Corrected parameter
                 okText="Yes"
                 cancelText="No"
@@ -578,7 +544,7 @@ export default function MenuPage() {
               drawerTitle === "Edit Category" ||
               drawerTitle === "Add New Category"
                 ? "50%"
-                : "68%"
+                : "72%"
             }
             onClose={handleDrawerClose}
             open={isDrawerOpen}

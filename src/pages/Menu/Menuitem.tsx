@@ -37,8 +37,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [items, setItems] = useState<any>([]);
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  console.log(submitting);
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
   const [menutype, setMenutype] = useState<any[]>([]);
@@ -76,10 +74,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setMenutype(Listpage);
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -105,10 +103,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         }));
         setCatList(Listpage);
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -135,10 +133,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setPagList(Listpage);
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -163,7 +161,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         });
 
         if (data.items && Array.isArray(data.items)) {
-          console.log("data.items", data.items);
           const formattedItems = data.items.map((item: any) => ({
             id: item.ID?.toString() || "",
             type:
@@ -176,16 +173,16 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                 : "",
             value: item.text || "",
             selectedValue: item.textLng ? item.textLng : item.path,
-            target: item.isTragetBlank === true ? "New Window" : "Same Window",
+            target: item.isTargetBlank === true ? "New Window" : "Same Window",
             showSubCategory: item.showSubCategory === 1,
           }));
           setItems(formattedItems);
         }
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -221,7 +218,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
   const handleSubmit = async () => {
     try {
-      setSubmitting(true);
+      // setSubmitting(true);
       const formattedItems = items.map((item: any, index: any) => {
         let menuText = "";
         let menuTextLng = "";
@@ -257,7 +254,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           menuText: menuText,
           menuTextLng: menuTextLng,
           menuPath: menuPath,
-          isTragetBlank: item.target === "New Window" ? 1 : 0,
+          isTargetBlank: item.target === "New Window" ? 1 : 0,
           priority: index + 1,
         };
 
@@ -269,8 +266,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         return formattedItem;
       });
 
-      console.log("formattedItems", formattedItems);
-
       const payload = {
         data: {
           parentMenuId: record?.ID || 100194,
@@ -278,7 +273,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         items: formattedItems,
       };
 
-      console.log("payload", payload);
 
       const response = await featuredFetch({
         input: "menu/update/submenu",
@@ -305,14 +299,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
     } finally {
-      // catch (error: any) {
-      //       error
-      //         ?.split(",")
-      //         .map((e: string) => e.trim())
-      //         .forEach((err: string) => message.error(err));
-      //       console.log(error);
-      //     }
-      setSubmitting(false);
+
     }
   };
 
@@ -347,7 +334,9 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                         <Space
                           ref={provided.innerRef}
                           {...provided.draggableProps}
-                          className="flex mb-4 items-center"
+                          className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(8rem,10%)] items-center place-items-stretch w-full gap-3 mb-4"
+
+
                         >
                           {/* Drag Handle */}
                           <span
@@ -361,7 +350,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                           <Select
                             value={item.type}
                             placeholder="Link to"
-                            className="w-[11rem]"
+                            className="!w-full max-w-[20rem]"
                             onChange={(value) => {
                               const newItems = [...items];
                               newItems[index] = {
@@ -408,7 +397,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 placeholder="Choose Category"
                                 allowClear
                                 showSearch
-                                className="w-[11rem]"
+                                className="!w-full max-w-[20rem]"  
                                 optionFilterProp="label"
                                 value={item.value || undefined}
                                 onChange={(value) => {
@@ -427,16 +416,24 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
-                                filterOption={(input, option) =>
-                                  (option?.label as string)
-                                    ?.toLowerCase()
-                                    .includes(input.toLowerCase())
-                                }
+                                // filterOption={(input, option) =>
+                                //   (option?.label as string)
+                                //     ?.toLowerCase()
+                                //     .includes(input.toLowerCase())
+                                // }
+                                filterOption={(input, option) => {
+                                  const label = (option?.label as string)?.toLowerCase();
+                                  const value = (option?.value as string)?.toLowerCase();
+                                  const searchInput = input.toLowerCase();
+                                  
+                                  return label.includes(searchInput) || value.includes(searchInput);
+                                }}
                               >
                                 {catlist.map((category) => (
                                   <Option
                                     key={category.ID}
                                     value={category.name}
+                                    label={category.nameLng}
                                   >
                                     <div className="flex flex-col leading-tight min-h-[32px]">
                                       <span>{category.nameLng}</span>
@@ -449,7 +446,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               </Select>
 
                               <Input
-                                className="w-[11rem]"
+                                className="!w-full max-w-[20rem]"
                                 value={item.selectedValue}
                                 onChange={(e) => {
                                   const newItems = [...items];
@@ -466,7 +463,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                             <>
                               <Select
                                 placeholder="Choose Page"
-                                className="w-[11rem]"
+                                className="!w-full max-w-[20rem]"
                                 allowClear
                                 showSearch
                                 optionFilterProp="label"
@@ -487,14 +484,21 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
-                                filterOption={(input, option) =>
-                                  (option?.label as string)
-                                    ?.toLowerCase()
-                                    .includes(input.toLowerCase())
-                                }
+                                // filterOption={(input, option) =>
+                                //   (option?.label as string)
+                                //     ?.toLowerCase()
+                                //     .includes(input.toLowerCase())
+                                // }
+                                filterOption={(input, option) => {
+                                  const label = (option?.label as string)?.toLowerCase();
+                                  const value = (option?.value as string)?.toLowerCase();
+                                  const searchInput = input.toLowerCase();
+                                  
+                                  return label.includes(searchInput) || value.includes(searchInput);
+                                }}
                               >
                                 {paglist.map((page) => (
-                                  <Option key={page.ID} value={page.name}>
+                                  <Option key={page.ID} value={page.name} label={page.nameLng}>
                                     <div className="flex flex-col leading-tight min-h-[32px]">
                                       <span>{page.nameLng}</span>
                                       <span className="text-gray-400 text-[12px]">
@@ -505,7 +509,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 ))}
                               </Select>
                               <Input
-                                className="w-[11rem]"
+                                className="!w-full max-w-[20rem]"
                                 value={item.selectedValue}
                                 onChange={(e) => {
                                   const newItems = [...items];
@@ -517,11 +521,12 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               />
                             </>
                           )}
+
                           {item.type === "link" && (
                             <>
                               <Input
                                 placeholder="Title"
-                                className="w-[11rem]"
+                                className="!w-full max-w-[20rem]"
                                 value={item.value}
                                 onChange={(e) => {
                                   const newItems = [...items];
@@ -531,7 +536,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               />
                               <Input
                                 placeholder="URL"
-                                className="w-[11rem]"
+                                className="!w-full max-w-[20rem]"
                                 value={item.selectedValue}
                                 onChange={(e) => {
                                   const newItems = [...items];
@@ -546,7 +551,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                           {/* Target Selection */}
                           <Select
                             value={item.target}
-                            className="w-[11rem]"
+                            className="!w-full max-w-[20rem]"
                             onChange={(value) => {
                               const newItems = [...items];
                               newItems[index].target = value;

@@ -336,13 +336,12 @@ export default function ArticlesAndNews() {
 
   useEffect(() => {
     if (canAccess && selectedArticle) {
-      navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`);
+      navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`, {
+        state: {selectedStory: selectedArticle },
+      });
     }
   }, [canAccess, selectedArticle, navigate]);
-
-
-
-
+ 
   const columns: ColumnsType<Article> = [
     {
       title: "S. No",
@@ -445,29 +444,31 @@ export default function ArticlesAndNews() {
           <Menu>
 
             {canEdit && (
-              
+
               <Menu.Item
                 key="edit"
               >
-               
+
                 <button className="w-full flex gap-2" onClick={() => handleCheckAccess(record)}> <EditOutlined />Edit</button>
 
               </Menu.Item>
 
 
             )}
-            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
-              <Link
-                to="/editorial/articles-news/correction-log"
-                state={{ selectedStory: record }}
-              >
-                Correction Log
-              </Link>
+            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} ><Link to={`/editorial/articles-news/correction-log?Id=${record.ID}`}
+              state={{ selectedStory: record }} 
+            >
+              <>
+
+              </>
+              Correction Log
+            </Link>
             </Menu.Item>
 
 
 
             {canDelete && (
+
               <Popconfirm
                 title="Are you sure you want to delete this category?"
                 onConfirm={() => handleDelete(record)} // Corrected parameter
@@ -475,8 +476,14 @@ export default function ArticlesAndNews() {
                 cancelText="No"
                 okButtonProps={{ danger: true }}
               >
-                <button className=" w-full flex gap-2 text-[#dc2626]  hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1" >
-                  <DeleteOutlined />   Delete
+                <button
+                  className={`w-full flex gap-2 ${record.status === "Published"
+                    ? "text-gray-400 cursor-not-allowed border-gray-400"
+                    : "text-[#dc2626] hover:border-[#dc2626] hover:border"
+                    } pl-3 p-1 rounded-[4px] mt-1`}
+                  disabled={record.status === "Published"} // ✅ Disable button
+                >
+                  <DeleteOutlined /> Delete
                 </button>
               </Popconfirm>
 

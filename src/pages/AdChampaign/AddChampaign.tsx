@@ -62,7 +62,6 @@ const AddChampaign: React.FC<AddStaticProps> = ({
               .map((e: string) => e.trim())
               .forEach((err: string) => message.error(err));
           }
-          console.log(error);
         }
   };
 

@@ -19,7 +19,6 @@ interface PartyResult {
 }
 
 export default function PartyResults(partyData: any) {
-  console.log(partyData)
 
   const [data, setData] = useState<PartyResult[]>([]);
 
@@ -181,11 +180,9 @@ export default function PartyResults(partyData: any) {
       });
 
 
-      console.log(response, "yuhjjhuhugh")
 
 
       if (response && response.status === 1 && response.payload) {
-        console.log(response.payload.data, "data")
         const fetchedStateData = response.payload.data.map((state: any) => ({
           stateID: state.ID,
           stateName: state.name,
@@ -195,13 +192,11 @@ export default function PartyResults(partyData: any) {
         setStateId(fetchedStateData)
 
       } else {
-        console.log(response.message)
-        console.error("Failed to fetch parentcategories.");
+        
       }
     } catch (error: any) {
 
       //  message.error(error);
-      console.log(error, "stateIdError")
 
     } finally {
       setLoading(false);
@@ -289,7 +284,6 @@ export default function PartyResults(partyData: any) {
         },
       });
 
-      console.log(response, 'response')
 
 
 

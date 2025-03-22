@@ -117,6 +117,13 @@ const Index: React.FC = () => {
     }
   };
 
+  const formattedDateFrom = dateRange[0]
+  ? dateRange[0].format("DD-MM-YYYY")
+  : "01-03-2025";
+const formattedDateTo = dateRange[1]
+  ? dateRange[1].format("DD-MM-YYYY")
+  : dayjs().format("DD-MM-YYYY");
+
   // Initialize inputSearchText with searchText value
   useEffect(() => {
     setInputSearchText(searchText);
@@ -135,16 +142,7 @@ const Index: React.FC = () => {
   const handleConfirmDownload = async () => {
     setIsModalVisible(false);
     handleDownload();
-    // Your existing download logic goes here
-    // ...
   };
-
-  const formattedDateFrom = dateRange[0]
-    ? dateRange[0].format("DD-MM-YYYY")
-    : "01-03-2025";
-  const formattedDateTo = dateRange[1]
-    ? dateRange[1].format("DD-MM-YYYY")
-    : dayjs().format("DD-MM-YYYY");
 
   // Handle Enter key press for search
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -171,8 +169,8 @@ const Index: React.FC = () => {
       page: page,
       recPerPage: pageSize,
       searchKey: searchText,
-      startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
-      endDate: formattedEndDate, // Changed from unix timestamp to DD-MM-YYYY
+      startDate: formattedStartDate, 
+      endDate: formattedEndDate, 
       // orderBy: "asc",
     });
 

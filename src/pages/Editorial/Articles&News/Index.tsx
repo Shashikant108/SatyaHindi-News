@@ -367,8 +367,8 @@ export default function ArticlesAndNews() {
           record.storyType,
           record.writerName,
         ]
-          .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-          .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+          .filter(Boolean) 
+          .join(" | "); 
 
         return (
           <div className="flex items-center gap-3">

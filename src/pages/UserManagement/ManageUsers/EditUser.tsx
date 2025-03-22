@@ -109,7 +109,7 @@ const EditUser: React.FC<AddUserProps> = ({
         localStorage.removeItem("modulePermissions");
       }
     } catch (error:any) {
-      message.error("Error fetching permissions:", error);
+      // message.error("Error fetching permissions:", error);
     }
   };
 

@@ -165,7 +165,7 @@ const ContributorReport: React.FC = () => {
       width: "440px",
       render: (_text, record) => (
         <div className="flex gap-3 items-center">
-              <img
+          <img
             src={
               "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"
             }
@@ -233,6 +233,17 @@ const ContributorReport: React.FC = () => {
                   </Space>
 
                   <Space>
+                    {/* <DatePicker.RangePicker
+                      className="hover:border-red-600 w-60 mb-3"
+                      value={
+                        dateRange[0] && dateRange[1]
+                          ? [dateRange[0], dateRange[1]]
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={handleDateChange}
+                      allowClear
+                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -243,6 +254,9 @@ const ContributorReport: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
+                      disabledDate={(current) =>
+                        current && current > dayjs().endOf("day")
+                      }
                     />
                   </Space>
                 </div>

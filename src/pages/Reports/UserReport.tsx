@@ -24,7 +24,7 @@ interface ContributorData {
 
 const UserReport: React.FC = () => {
   const [dataa, setDataa] = useState<ContributorData[]>([]);
-  const [totalRecords,setTotalRecords]=useState()
+  const [totalRecords, setTotalRecords] = useState();
   const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
@@ -109,65 +109,64 @@ const UserReport: React.FC = () => {
     }
   };
 
-  useEffect(()=>{
+  useEffect(() => {
     fetchUsers();
-  })
+  });
 
-    const fetchUsers = async () => {
-      const query = createQueryString({
-        page: page,
-        recPerPage: pageSize,
-        searchKey: searchText,
-      });
-  
-      try {
-        const response = await featuredFetch<ApiResult<{
-          paginationInfo: any;
-          // data: User[];
-        }> | null>({
-          input: `user/list?${query}`,
-          init: {
-            method: "GET",
-            headers: {
-              source: "web-admin",
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-            },
+  const fetchUsers = async () => {
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      searchKey: searchText,
+    });
+
+    try {
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any;
+        // data: User[];
+      }> | null>({
+        input: `user/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
-        });
-  
-        if (response && response.status === 1) {
-          const userList: any = response.payload.data.map((user:any) => ({
-            // key: user.id || '',
-            userId: user.userId,
-            name: `${user.firstName} ${user.lastName}` || "",
-            fullName: `${user.firstNameLng} ${user.lastNameLng}` || "",
-            storyCount: 0,
-            views: 0,
+        },
+      });
 
-            userImage:
-              user.userImage ||
-              "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
-            userName: user.userName || "",
+      if (response && response.status === 1) {
+        const userList: any = response.payload.data.map((user: any) => ({
+          // key: user.id || '',
+          userId: user.userId,
+          name: `${user.firstName} ${user.lastName}` || "",
+          fullName: `${user.firstNameLng} ${user.lastNameLng}` || "",
+          storyCount: 0,
+          views: 0,
 
-          }));
-  
-          setDataa(userList);
-          const total = response.payload.paginationInfo?.total;
-          if (total !== undefined) {
-            setTotalRecords(total);
-          } else {
-            message.error(
-              "Error: `paginationInfo.total` is missing in API response"
-            );
-          }
+          userImage:
+            user.userImage ||
+            "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
+          userName: user.userName || "",
+        }));
+
+        setDataa(userList);
+        const total = response.payload.paginationInfo?.total;
+        if (total !== undefined) {
+          setTotalRecords(total);
         } else {
-          message.error("Failed to fetch users or invalid status");
+          message.error(
+            "Error: `paginationInfo.total` is missing in API response"
+          );
         }
-      } catch (error:any) {
-        message.error("Error fetching users:", error);
+      } else {
+        message.error("Failed to fetch users or invalid status");
       }
-    };
+    } catch (error: any) {
+      message.error("Error fetching users:", error);
+    }
+  };
 
   const columns: ColumnsType<ContributorData> = [
     {
@@ -175,7 +174,7 @@ const UserReport: React.FC = () => {
       dataIndex: "serial",
       key: "serial",
       width: "7%",
-      render: (_: any, __:any, index: number) => {
+      render: (_: any, __: any, index: number) => {
         return (page - 1) * pageSize + index + 1;
       },
     },
@@ -256,6 +255,17 @@ const UserReport: React.FC = () => {
                   </Space>
 
                   <Space>
+                    {/* <DatePicker.RangePicker
+                      className="hover:border-red-600 w-60 mb-3"
+                      value={
+                        dateRange[0] && dateRange[1]
+                          ? [dateRange[0], dateRange[1]]
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={handleDateChange}
+                      allowClear
+                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -266,6 +276,9 @@ const UserReport: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
+                      disabledDate={(current) =>
+                        current && current > dayjs().endOf("day")
+                      }
                     />
                   </Space>
                 </div>

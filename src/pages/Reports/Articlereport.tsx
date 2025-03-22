@@ -42,7 +42,7 @@ interface Article {
   currentAccessID: number;
 }
 
-const Articlereport: React.FC = () => { 
+const Articlereport: React.FC = () => {
   const [data, setData] = useState<Article[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [searchText, setSearchText] = useQueryState(
@@ -77,7 +77,7 @@ const Articlereport: React.FC = () => {
   // const [category, setCategory] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  console.log(startDate,endDate)
+  console.log(startDate, endDate);
 
   const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
   const checkPermission = (
@@ -144,14 +144,14 @@ const Articlereport: React.FC = () => {
     // if (userId) {
     //   setUserID(parseInt(userId, 10));
     // }
-    
+
     // Initialize search from searchText
     setSearch(searchText);
-    
+
     // Initialize dates
     setStartDate(dateFrom);
     setEndDate(dateTo);
-    
+
     // Fetch articles when dependencies change
     fetchArticles();
   }, [page, pageSize, searchText, dateFrom, dateTo]);
@@ -169,7 +169,7 @@ const Articlereport: React.FC = () => {
         // status: statusList,
         // categoryId: category,
         startDate,
-        endDate
+        endDate,
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -184,59 +184,56 @@ const Articlereport: React.FC = () => {
         },
       });
 
-
       if (response && response.status === 1 && response.payload) {
-        const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-
-          ID: Article.ID,
-          title: Article.title,
-          titleLng: Article.titleLng,
-          lastModifiedOn: Article.timestamps.lastModifiedOn,
-          categoryNameLng: Article.category.nameLng,
-          categoryName: Article.category.name,
-          writerName: Article.author.writerNames,
-          storyType: Article.storyType,
-          status: Article.status,
-          publishedDate: Article.timestamps.publishedOn,
-          draftedDate: Article.timestamps.lastModifiedOn,
-          scheduleDate: Article.timestamps.publishedOn,
-          picture: Article.postImg,
-          currentAccessName: Article.access.accessorName,
-          currentAccessID: Article.access.currAccessedBy,
-          views: 0
-        }));
+        const fetchedData: Article[] = response.payload.data.map(
+          (Article: any) => ({
+            ID: Article.ID,
+            title: Article.title,
+            titleLng: Article.titleLng,
+            lastModifiedOn: Article.timestamps.lastModifiedOn,
+            categoryNameLng: Article.category.nameLng,
+            categoryName: Article.category.name,
+            writerName: Article.author.writerNames,
+            storyType: Article.storyType,
+            status: Article.status,
+            publishedDate: Article.timestamps.publishedOn,
+            draftedDate: Article.timestamps.lastModifiedOn,
+            scheduleDate: Article.timestamps.publishedOn,
+            picture: Article.postImg,
+            currentAccessName: Article.access.accessorName,
+            currentAccessID: Article.access.currAccessedBy,
+            views: 0,
+          })
+        );
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
-
       } else {
-        message.error(response?.message)
+        message.error(response?.message);
       }
     } catch (error: any) {
-      message.error(error)
+      message.error(error);
     } finally {
       setLoading(false);
     }
-
   };
 
   const columns: ColumnsType<Article> = [
     {
       title: "S. No",
-      dataIndex: "ID", 
-      key: "ID", 
+      dataIndex: "ID",
+      key: "ID",
       width: "7%",
       render: (_: any, __: any, index: number) => {
-        return (page - 1) * pageSize + index + 1; 
+        return (page - 1) * pageSize + index + 1;
       },
     },
-
 
     {
       title: "Title",
       dataIndex: "title",
       key: "title",
       width: "70%",
-      render: (_, record:any) => {
+      render: (_, record: any) => {
         const details = [
           record.ID,
           record.lastModifiedOn,
@@ -245,8 +242,8 @@ const Articlereport: React.FC = () => {
           record.storyType,
           record.writerName,
         ]
-          .filter(Boolean) 
-          .join(" | "); 
+          .filter(Boolean)
+          .join(" | ");
         return (
           <div className="flex items-center gap-3">
             <img
@@ -257,14 +254,16 @@ const Articlereport: React.FC = () => {
               loading="lazy"
               onError={(e) => {
                 // console.error("Image failed to load:", imageUrl);
-                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
+                e.currentTarget.src =
+                  "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
               }}
             />
             <div>
-              <div className="font-semibold text-gray-600">{record.titleLng}</div>
+              <div className="font-semibold text-gray-600">
+                {record.titleLng}
+              </div>
               <div className="text-gray-600">{record.title}</div>
               {details && <div className="text-gray-900 mt-2">{details}</div>}
-
             </div>
           </div>
         );
@@ -317,6 +316,17 @@ const Articlereport: React.FC = () => {
                   </Space>
 
                   <Space>
+                    {/* <DatePicker.RangePicker
+                      className="hover:border-red-600 w-60 mb-3"
+                      value={
+                        dateRange[0] && dateRange[1]
+                          ? [dateRange[0], dateRange[1]]
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={handleDateChange}
+                      allowClear
+                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -327,6 +337,9 @@ const Articlereport: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
+                      disabledDate={(current) =>
+                        current && current > dayjs().endOf("day")
+                      }
                     />
                   </Space>
                 </div>

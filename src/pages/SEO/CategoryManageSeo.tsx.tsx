@@ -135,7 +135,6 @@ export default function CategoryManageSeo() {
         }
       };
 
-      console.log("📤 Sending SEO Update Request:", requestData);
 
       const apiUrl = `category/${editingCategory.ID}/update/seo`; // ✅ Correct SEO API Endpoint
 
@@ -152,7 +151,6 @@ export default function CategoryManageSeo() {
         },
       });
 
-      console.log("🛠️ SEO Update Response:", response);
 
       if (response?.status === 1) {
         message.success(response.message || "SEO data updated successfully!");
@@ -224,7 +222,6 @@ export default function CategoryManageSeo() {
         }));
 
 
-        // console.log(fetchedData, "sbhuydhnx")
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
         // message.success(response.message)
@@ -511,10 +508,7 @@ export default function CategoryManageSeo() {
 
               </Form.Item>
 
-              {/* 
-              <Form.Item label="Keywords" name="keywords">
-                <Input placeholder="comma separated" />
-              </Form.Item> */}
+             
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"

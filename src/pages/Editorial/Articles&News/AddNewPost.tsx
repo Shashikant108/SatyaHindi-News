@@ -175,7 +175,6 @@ export default function AddNewPost() {
 
     const fetchArticles = async (fieldId: string) => {
         try {
-            console.log(`Calling API for field ID: ${fieldId}`); // Debugging
 
             settableLoading((prev: any) => ({ ...prev, [fieldId]: true }));
             setData((prev: any) => ({ ...prev, [fieldId]: [] }));
@@ -186,7 +185,6 @@ export default function AddNewPost() {
                 q: tablesearch[fieldId] || "",
             });
 
-            console.log(`Fetching with query: ${query}`); // Debugging
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: `article/list?${query}`,
@@ -254,7 +252,6 @@ export default function AddNewPost() {
 
 
     const addField = (key: string, label: string, parentId?: string) => {
-
 
 
         const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
@@ -325,8 +322,8 @@ export default function AddNewPost() {
         try {
 
             if (key === "save") {
-                await form.validateFields();
-                await handleSave();
+                // await form.validateFields();
+                // await handleSave();
             }
 
             if (key === "save_exit") {
@@ -338,7 +335,6 @@ export default function AddNewPost() {
             }
         }
         catch (error) {
-            console.log("Validation failed:", error);
         }
     };
     const addHandler = (
@@ -353,7 +349,7 @@ export default function AddNewPost() {
     const isYouTube = (url: string) =>
         url.includes("youtube.com") || url.includes("youtu.be");
 
-    // Function to convert YouTube & Vimeo URLs to embeddable formats
+    // Function to convert YouTube  URLs to embeddable formats
     const getEmbedUrl = (url: string) => {
         if (isYouTube(url)) {
             const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();

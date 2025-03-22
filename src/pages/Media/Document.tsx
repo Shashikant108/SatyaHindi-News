@@ -106,7 +106,6 @@ export default function Document() {
             // Validate form fields
             const values = await form.validateFields();
 
-            console.log("values form ka", values)
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error(
@@ -388,7 +387,6 @@ export default function Document() {
 
 
             render: (_, record) => {
-                console.log("Raw Mime Type:", record.mimeType); // Debugging ke liye
 
                 let mimeType = record.mimeType ? record.mimeType.toLowerCase().trim() : "";
         

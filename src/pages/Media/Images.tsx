@@ -109,7 +109,6 @@ export default function Images() {
             // Validate form fields
             const values = await form.validateFields();
 
-            console.log("values form ka", values)
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
                 message.error(

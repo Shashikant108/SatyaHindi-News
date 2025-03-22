@@ -7,10 +7,8 @@ import { ThemeProvider } from "./Theme/ThemeContext.tsx";
 
 createRoot(document.getElementById('root')!).render(
   <ThemeProvider>
-
     <App />
-    
-
+  
   </ThemeProvider>
 
 

@@ -113,7 +113,7 @@ export default function EditPost() {
   const [publishTime, setPublishTime] = useState<moment.Moment | null>(null); // State for storing selected date
 
 
-  const location = useLocation();  
+  const location = useLocation();
   // const searchParams = new URLSearchParams(location.search);
   // const selectedStory.ID = searchParams.get("Id");
 
@@ -129,9 +129,9 @@ export default function EditPost() {
         : [...prevSelected, id] // ✅ Add if not selected
     );
   };
-  
-    const [imagequery, setImageQuery] = useState("");
-    const [imageSearch, setImageSearch] = useState("");
+
+  const [imagequery, setImageQuery] = useState("");
+  const [imageSearch, setImageSearch] = useState("");
 
   const handleDateChange = (date: moment.Moment | null) => {
     setPublishTime(date);
@@ -149,19 +149,23 @@ export default function EditPost() {
   };
 
 
-// export default function SocialEmbed({ url }) {
-//   const [Embed, setEmbed] = useState(null);
+  // export default function SocialEmbed({ url }) {
+  // const [Embed, setEmbed] = useState(null);
+  // const [socialKey, setSocialKey] = useState(null);
 
-//   useEffect(() => {
-//     import("react-social-media-embed").then((mod) => {
-//       setEmbed(mod.SocialMediaEmbed);
-//     });
-//   }, []);
+  // useEffect(() => {
+  //     // ✅ Ensure import only runs on the client
+  //     import("react-social-media-embed").then((mod: any) => {
+  //       if (socialKey === "twitter") {
+  //         setEmbed(() => mod.XEmbed);
+  //       } else if (socialKey === "instagram") {
+  //         setEmbed(() => mod.InstagramEmbed);
+  //       } else {
+  //         setEmbed(null);
+  //       }
+  //     });
 
-//   if (!Embed) return <p>Loading...</p>;
-
-//   return <Embed url={url} width={325} />;
-// }
+  // }, [socialKey]);
 
 
   const handleImageSearch = () => {
@@ -586,7 +590,6 @@ export default function EditPost() {
         return;
       }
     } catch (error) {
-      console.log("Validation failed:", error);
     }
   };
 
@@ -770,7 +773,7 @@ export default function EditPost() {
         });
       }
 
-      
+
       // Handling Twitter posts
       let TwitterKeys = Object.keys(values).filter((key) => key.startsWith("twitter-"));
       if (TwitterKeys.length) {
@@ -786,6 +789,8 @@ export default function EditPost() {
           });
         });
       }
+
+
 
       // Handling Instagram posts
       let InstagramKeys = Object.keys(values).filter((key) => key.startsWith("instagram-"));
@@ -873,7 +878,7 @@ export default function EditPost() {
           let mostReadNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>सर्वाधिक पढ़ी गयी खबरें</p>`;
           newsBody.push({
             key: "most-read-news",
-            val: values[key] ||"सर्वाधिक पढ़ी गयी खबरें",
+            val: values[key] || "सर्वाधिक पढ़ी गयी खबरें",
             html: mostReadNewsHtml,
           });
         });
@@ -1085,8 +1090,6 @@ export default function EditPost() {
 
 
 
-
-
   const fetchArticles = async () => {
     try {
       setLoading(true);
@@ -1293,7 +1296,7 @@ export default function EditPost() {
     if (open) {
       fetchImages(currentPage); // Fetch images when Drawer opens
     }
-  }, [open, currentPage,imageSearch]);
+  }, [open, currentPage, imageSearch]);
 
   useEffect(() => {
     fetchBlockOption()
@@ -1393,9 +1396,9 @@ export default function EditPost() {
         <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
         <div className="">
           <Link to={`/editorial/articles-news/correction-log?Id=${selectedStory.ID}`}
-            state={{ selectedStory:selectedStory  }}
+            state={{ selectedStory: selectedStory }}
           >
-          
+
             Correction Log
           </Link>
         </div>
@@ -1567,6 +1570,7 @@ export default function EditPost() {
               <div className="mt-4 rounded-lg ">
                 {selectedFields.map((field) => (
                   <>
+
 
                     <div key={`container-${field.id}`} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
 
@@ -1960,7 +1964,7 @@ export default function EditPost() {
                               type="text"
                               placeholder="Enter heading"
                               value={field.value} // ✅ Unique value per field
-                            
+
                               defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
@@ -2270,7 +2274,7 @@ export default function EditPost() {
 
                   // ✅ Update state when primary category changes
                   setSelectedPrimaryCategory(categoryNameHindi as any);
-              }}
+                }}
               >
                 {primaryCategory?.map((category) => (
                   <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>

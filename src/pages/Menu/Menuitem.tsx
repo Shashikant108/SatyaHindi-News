@@ -77,7 +77,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         message.error("Failed to fetch menu details or invalid status");
       }
     } catch (error:any) {
-      message.error("Error fetching menu details:", error);
+      // message.error("Error fetching menu details:", error);
     }
   };
 
@@ -106,7 +106,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         message.error("Failed to fetch menu details or invalid status");
       }
     } catch (error:any) {
-      message.error("Error fetching menu details:", error);
+      // message.error("Error fetching menu details:", error);
     }
   };
 
@@ -136,7 +136,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         message.error("Failed to fetch menu details or invalid status");
       }
     } catch (error:any) {
-      message.error("Error fetching menu details:", error);
+      // message.error("Error fetching menu details:", error);
     }
   };
 
@@ -182,7 +182,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         message.error("Failed to fetch menu details or invalid status");
       }
     } catch (error:any) {
-      message.error("Error fetching menu details:", error);
+      // message.error("Error fetching menu details:", error);
     }
   };
 

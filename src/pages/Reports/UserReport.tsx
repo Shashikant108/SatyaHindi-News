@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Space, DatePicker } from "antd";
+import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
@@ -9,44 +9,9 @@ import dayjs from "dayjs";
 // import { AiOutlineGift } from "react-icons/ai";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { HiOutlineUsers } from "react-icons/hi";
-
-const staticData: ContributorData[] = [
-  {
-    key: "1",
-    nameLng: "राज कुमार",
-    name: "Raj Kumar",
-    storyCount: 25,
-    views: 1245,
-  },
-  {
-    key: "2",
-    nameLng: "प्रिया सिंह",
-    name: "Priya Singh",
-    storyCount: 18,
-    views: 2360,
-  },
-  {
-    key: "3",
-    nameLng: "अमित शर्मा",
-    name: "Amit Sharma",
-    storyCount: 32,
-    views: 3050,
-  },
-  {
-    key: "4",
-    nameLng: "सुनीता पटेल",
-    name: "Sunita Patel",
-    storyCount: 15,
-    views: 1890,
-  },
-  {
-    key: "5",
-    nameLng: "विक्रम देसाई",
-    name: "Vikram Desai",
-    storyCount: 28,
-    views: 2750,
-  },
-];
+import { createQueryString } from "../../utils/helpers";
+import featuredFetch from "../../utils/featured-fetch";
+import { ApiResult } from "../../utils/api-common";
 
 interface ContributorData {
   key: string;
@@ -54,18 +19,18 @@ interface ContributorData {
   name: string;
   nameLng: string;
   storyCount: number;
+  fullName: string;
 }
 
 const UserReport: React.FC = () => {
-  const [dataa] = useState<ContributorData[]>(staticData);
-  //   const [loading, setLoading] = useState<boolean>(false);
+  const [dataa, setDataa] = useState<ContributorData[]>([]);
+  const [totalRecords,setTotalRecords]=useState()
   const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
   );
   const [inputSearchText, setInputSearchText] = useState("");
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [totalRecords] = useState<number>(0);
   const [pageSize, setPageSize] = useQueryState("pageSize", {
     history: "push",
     defaultValue: 50,
@@ -144,28 +109,101 @@ const UserReport: React.FC = () => {
     }
   };
 
+  useEffect(()=>{
+    fetchUsers();
+  })
+
+    const fetchUsers = async () => {
+      const query = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        searchKey: searchText,
+      });
+  
+      try {
+        const response = await featuredFetch<ApiResult<{
+          paginationInfo: any;
+          // data: User[];
+        }> | null>({
+          input: `user/list?${query}`,
+          init: {
+            method: "GET",
+            headers: {
+              source: "web-admin",
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+            },
+          },
+        });
+  
+        if (response && response.status === 1) {
+          const userList: any = response.payload.data.map((user:any) => ({
+            // key: user.id || '',
+            userId: user.userId,
+            name: `${user.firstName} ${user.lastName}` || "",
+            fullName: `${user.firstNameLng} ${user.lastNameLng}` || "",
+            storyCount: 0,
+            views: 0,
+
+            userImage:
+              user.userImage ||
+              "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
+            userName: user.userName || "",
+
+          }));
+  
+          setDataa(userList);
+          const total = response.payload.paginationInfo?.total;
+          if (total !== undefined) {
+            setTotalRecords(total);
+          } else {
+            message.error(
+              "Error: `paginationInfo.total` is missing in API response"
+            );
+          }
+        } else {
+          message.error("Failed to fetch users or invalid status");
+        }
+      } catch (error:any) {
+        message.error("Error fetching users:", error);
+      }
+    };
+
   const columns: ColumnsType<ContributorData> = [
     {
-      title: "S.No.",
-      dataIndex: "key",
-      key: "key",
+      title: "S. No",
+      dataIndex: "serial",
+      key: "serial",
       width: "7%",
-      render: (_: any, __: any, index: number) => index + 1,
+      render: (_: any, __:any, index: number) => {
+        return (page - 1) * pageSize + index + 1;
+      },
     },
+
     {
-      title: "User Name",
-      dataIndex: "details",
-      width: "440px",
-      render: (_text, record) => {
-        return (
+      title: <span className="font-semibold text-grey-500"> Name</span>,
+      dataIndex: "name",
+      key: "name",
+      width: "350px",
+      render: (text, record) => (
+        <div className="flex items-center gap-4">
+          {/* <p><StarOutlined /></p> */}
+          <img
+            src={
+              "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
+            }
+            alt="User Avatar"
+            className="w-9 h-9 rounded-md object-cover"
+            // crossOrigin="anonymous"
+          />
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">
-              {record.nameLng}
+              {record.fullName}
             </span>
-            <span className="text-gray-500">{record.name}</span>
+            <span className="text-gray-500">{text}</span>
           </div>
-        );
-      },
+        </div>
+      ),
     },
     {
       title: "Upload Count",

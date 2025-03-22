@@ -164,10 +164,15 @@ const ContributorReport: React.FC = () => {
       dataIndex: "name",
       width: "440px",
       render: (_text, record) => (
-        <div>
-          {/* <div style={{ color: "#666", fontSize: "16px" }}>
-           <span>{record.writerNameLng}</span> <br/> <span className="text-sm text-gray-500">{record.writerName}</span> 
-          </div> */}
+        <div className="flex gap-3 items-center">
+              <img
+            src={
+              "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"
+            }
+            alt="User Avatar"
+            className="w-10 h-10 rounded-md object-cover"
+            // crossOrigin="anonymous"
+          />
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">
               {record.writerName}

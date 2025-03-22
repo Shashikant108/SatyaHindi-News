@@ -37,8 +37,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [items, setItems] = useState<any>([]);
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  console.log(submitting);
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
   const [menutype, setMenutype] = useState<any[]>([]);
@@ -76,10 +74,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setMenutype(Listpage);
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -105,10 +103,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         }));
         setCatList(Listpage);
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -135,10 +133,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setPagList(Listpage);
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -163,7 +161,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         });
 
         if (data.items && Array.isArray(data.items)) {
-          console.log("data.items", data.items);
           const formattedItems = data.items.map((item: any) => ({
             id: item.ID?.toString() || "",
             type:
@@ -182,10 +179,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           setItems(formattedItems);
         }
       } else {
-        console.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching menu details:", error);
+    } catch (error:any) {
+      message.error("Error fetching menu details:", error);
     }
   };
 
@@ -221,7 +218,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
   const handleSubmit = async () => {
     try {
-      setSubmitting(true);
+      // setSubmitting(true);
       const formattedItems = items.map((item: any, index: any) => {
         let menuText = "";
         let menuTextLng = "";
@@ -269,8 +266,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         return formattedItem;
       });
 
-      console.log("formattedItems", formattedItems);
-
       const payload = {
         data: {
           parentMenuId: record?.ID || 100194,
@@ -278,7 +273,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         items: formattedItems,
       };
 
-      console.log("payload", payload);
 
       const response = await featuredFetch({
         input: "menu/update/submenu",
@@ -305,14 +299,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
     } finally {
-      // catch (error: any) {
-      //       error
-      //         ?.split(",")
-      //         .map((e: string) => e.trim())
-      //         .forEach((err: string) => message.error(err));
-      //       console.log(error);
-      //     }
-      setSubmitting(false);
+
     }
   };
 

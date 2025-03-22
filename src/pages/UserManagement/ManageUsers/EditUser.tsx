@@ -108,8 +108,8 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         localStorage.removeItem("modulePermissions");
       }
-    } catch (error) {
-      console.error("Error fetching permissions:", error);
+    } catch (error:any) {
+      message.error("Error fetching permissions:", error);
     }
   };
 
@@ -167,10 +167,10 @@ const EditUser: React.FC<AddUserProps> = ({
             : []
         );
       } else {
-        console.error("Failed to fetch Roles details or invalid status");
+        message.error("Failed to fetch Roles details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching Roles details:", error);
+    } catch (error:any) {
+      message.error("Error fetching Roles details:", error);
     }
   };
   useEffect(() => {
@@ -195,10 +195,10 @@ const EditUser: React.FC<AddUserProps> = ({
           }));
           setRolesList(ListRole);
         } else {
-          console.error("Failed to fetch roles or invalid status");
+          message.error("Failed to fetch roles or invalid status");
         }
-      } catch (error) {
-        console.error("Error fetching roles:", error);
+      } catch (error:any) {
+        message.error( error);
       }
     };
 
@@ -275,7 +275,6 @@ const EditUser: React.FC<AddUserProps> = ({
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.error("Error:", error);
     }
   };
 
@@ -337,7 +336,6 @@ const EditUser: React.FC<AddUserProps> = ({
            ?.split(",")
            .map((e: string) => e.trim())
            .forEach((err: string) => message.error(err));
-         console.log(error);
        }
   };
 
@@ -671,207 +669,3 @@ const EditUser: React.FC<AddUserProps> = ({
 };
 
 export default EditUser;
-
-// import React, { useState } from 'react';
-// import { Form, Input, Switch, Upload, Row, Col, Select, Drawer } from 'antd';
-// import { KeyOutlined, PictureOutlined, UploadOutlined } from '@ant-design/icons';
-// import Module from './Module';
-
-// const EditUser: React.FC = () => {
-//   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
-//   const onFinish = (values: any) => {
-//     console.log('Form Values:', values);
-//   };
-//   const showDrawer = () => {
-//     setIsDrawerVisible(true);
-//   };
-
-//   const closeDrawer = () => {
-//     setIsDrawerVisible(false);
-//   };
-//   return (
-
-//     <Form onFinish={onFinish} layout="vertical">
-
-//       <Row gutter={16}>
-//         <Col span={24}>
-//           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-//             <Upload.Dragger
-//               name="file"
-//               maxCount={1}
-//               // beforeUpload={beforeUpload}
-//               style={{
-//                 height: '101px',
-//                 width: '106px',
-//                 border: "1px dashed #d9d9d9",
-//                 borderRadius: "4px",
-//                 display: "flex",
-//                 alignItems: "center",
-//                 justifyContent: "center",
-//                 backgroundColor: "#fafafa",
-//               }}
-//             >
-//               <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c", height: "67px" }} />
-//             </Upload.Dragger>
-
-//             <div>
-//               <button
-//                 // type="primary"
-//                 // icon={<UploadOutlined />}
-//                 style={{
-//                   backgroundColor: "#F3EDFF",
-//                   borderColor: "#722ed1",
-//                   fontWeight: "bold",
-//                   color: "blueviolet"
-//                 }}
-//                 className="bg-#F3EDFF px-4 py-2 rounded-md text-slate-500"
-//               >
-//                 <UploadOutlined /> Upload File
-//               </button>
-//               <p style={{ marginTop: "8px", color: "black" }}>
-//                 JPG, GIF or PNG. Max size of 800K
-//               </p>
-//             </div>
-//           </div>
-//         </Col>
-
-//       </Row>
-
-//       <Row gutter={16} className="mt-3">
-//         <Col span={12}>
-//           <Form.Item
-//             name="name"
-//             label="Name (Hindi)"
-//             className='font-semibold text-grey-500 '
-//             rules={[{ required: true, message: 'Please input your name!' }]}
-//           >
-//             <div className="flex gap-2">
-//               <Input placeholder="First name" className="flex-1 font-normal " />
-//               <Input placeholder="Last name" className="flex-1 font-normal" />
-//             </div>
-//           </Form.Item>
-//         </Col>
-
-//         <Col span={12}>
-//           <Form.Item
-//             name="nameEnglish"
-//             label="Name (English)"
-//             className='font-semibold text-grey-500'
-//             rules={[{ required: true, message: 'Please input your name!' }]}
-//           >
-//             <div className="flex gap-2">
-//               <Input placeholder="First name" className="flex-1 font-normal" />
-//               <Input placeholder="Last name" className="flex-1 font-normal" />
-//             </div>
-//           </Form.Item>
-//         </Col>
-//       </Row>
-
-//       <Row gutter={16}>
-//         <Col span={12}>
-//           <Form.Item
-//             name="email"
-//             label="Email"
-//             className='font-semibold text-grey-500'
-//             rules={[{ required: true, message: 'Please input your email!' }]}
-//           >
-//             <Input placeholder="Email" className=" font-normal" />
-//           </Form.Item>
-//         </Col>
-//         <Col span={12}>
-//           <Form.Item name="phone" label="Phone" className='font-semibold text-grey-500'>
-//             <Input placeholder="Phone" className="font-normal " />
-//           </Form.Item>
-//         </Col>
-//       </Row>
-
-//       <Row gutter={16}>
-//         <Col span={12}>
-//           <Form.Item
-//             name="password"
-//             label="Password"
-//             className='font-semibold text-grey-500'
-//             rules={[{ required: true, message: 'Please input your password!' }]}
-//           >
-//             <Input.Password placeholder="Password" className="font-normal" />
-//           </Form.Item>
-//         </Col>
-//         <Col span={12}>
-//           <Form.Item
-//             name="repeatPassword"
-//             label="Confirm Password"
-//             className='font-semibold text-grey-500'
-//             rules={[{ required: true, message: 'Please confirm your password!' }]}
-//           >
-//             <Input.Password placeholder="Confirm Password" className="font-normal" />
-//           </Form.Item>
-//         </Col>
-//       </Row>
-
-//       <Row gutter={16}>
-
-//         <Col span={12}>
-//           <Form.Item
-//             name="role"
-//             label="Role"
-//             className='font-semibold text-grey-500'
-//             rules={[{ required: true, message: 'Please select at least one role!' }]}
-//           >
-//             <Select
-//               className=" "
-//               mode="multiple"
-//               placeholder="Select Roles"
-//               allowClear
-//             >
-//               <Select.Option value="admin">Admin</Select.Option>
-//               <Select.Option value="editor">Editor</Select.Option>
-//               <Select.Option value="viewer">Viewer</Select.Option>
-//             </Select>
-//           </Form.Item>
-//         </Col>
-
-//         <Col span={12}>
-//           <button onClick={showDrawer} style={{ marginTop: '30px', color: "blueviolet", backgroundColor: "#F3EDFF", }} className='text-slate-500 px-2 rounded-md py-2 font-semibold'>
-//             <KeyOutlined />  Permission
-//           </button>
-//         </Col>
-//       </Row>
-
-//       <Row gutter={16}>
-//         <Col span={12}>
-//           <Form.Item
-//             name="status"
-//             label="Status"
-//             className='font-semibold text-grey-500'
-//             valuePropName="checked"
-//           >
-//             <Switch className='bg-red-600' />
-//           </Form.Item>
-//         </Col>
-//       </Row>
-
-//       <div className="flex justify-end gap-2 mt-4">
-//         <button
-//           //   htmlType="submit"
-//           className=" bg-red-700 text-white hover:bg-red-800 focus:bg-red-800 py-2 px-4 rounded-md font-semibold"
-//         >
-//           Update
-//         </button>
-
-//         {/* <Button className=" h-10 font-semibold">Cancel</Button> */}
-//       </div>
-
-//       <Drawer
-//         // title="Module Permissions"
-//         maskClosable={false}
-//         width={800}
-//         onClose={closeDrawer}
-//         visible={isDrawerVisible}
-//       >
-//         <Module />
-//       </Drawer>
-//     </Form>
-//   );
-// };
-
-// export default EditUser;

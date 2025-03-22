@@ -25,8 +25,7 @@ import {
   DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
-// import React from "react";
-// import React from "react";
+
 
 ChartJS.register(CategoryScale,LinearScale,PointElement,LineElement);
 Chart.register(ArcElement, Tooltip, Legend);

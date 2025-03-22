@@ -69,7 +69,6 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
           ?.split(",")
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
-        console.log(error);
       }
   };
 
@@ -110,8 +109,8 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
       } else {
         message.error(response.message || "Failed to add board member.");
       }
-    } catch (error) {
-      console.error("Error:", error);
+    } catch (error:any) {
+      message.error( error);
       message.error("Something went wrong.");
     }
   };

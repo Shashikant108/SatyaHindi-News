@@ -9,6 +9,7 @@ import {
   Dropdown,
   Popconfirm,
   Tooltip,
+  message,
 } from "antd";
 import { ColumnsType } from "antd/es/table";
 import {
@@ -43,8 +44,8 @@ interface ApiResult<T> {
 
 const Index: React.FC = () => {
   const [Roleslist, setRoleslist] = useState<Role[]>([]);
-  const [drawerVisible, setDrawerVisible] = useState(false);
-  console.log(drawerVisible);
+  // const [drawerVisible, setDrawerVisible] = useState(false);
+  // console.log(drawerVisible);
   const [drawerContent, setDrawerContent] = useState<
     "AddRole" | "EditRole" | "RoleName" | null
   >(null);
@@ -141,10 +142,10 @@ const Index: React.FC = () => {
         setRoleslist(ListRole);
         setTotalRecords(response.payload.paginationInfo.total);
       } else {
-        console.error("Failed to fetch users or invalid status");
+        message.error("Failed to fetch users or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching users:", error);
+    } catch (error:any) {
+      message.error("Error fetching users:", error);
     }
   };
 
@@ -174,24 +175,24 @@ const Index: React.FC = () => {
       if (response?.status === 1) {
         fetchRoles();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        message.error("Failed to delete user:", response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } catch (error:any) {
+      message.error("Error deleting user:", error);
     }
   };
 
   const handleAddNewRole = () => {
     setDrawerContent("AddRole");
     setSelectedRole(null);
-    setDrawerVisible(true);
+    // setDrawerVisible(true);
     setOpen(true);
   };
 
   const handleEditRole = (record: Role) => {
     setDrawerContent("EditRole");
     setSelectedRole(record);
-    setDrawerVisible(true);
+    // setDrawerVisible(true);
     setOpen(true);
   };
 

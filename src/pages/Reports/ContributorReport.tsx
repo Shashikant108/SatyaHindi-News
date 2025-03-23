@@ -164,10 +164,15 @@ const ContributorReport: React.FC = () => {
       dataIndex: "name",
       width: "440px",
       render: (_text, record) => (
-        <div>
-          {/* <div style={{ color: "#666", fontSize: "16px" }}>
-           <span>{record.writerNameLng}</span> <br/> <span className="text-sm text-gray-500">{record.writerName}</span> 
-          </div> */}
+        <div className="flex gap-3 items-center">
+          <img
+            src={
+              "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"
+            }
+            alt="User Avatar"
+            className="w-10 h-10 rounded-md object-cover"
+            // crossOrigin="anonymous"
+          />
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">
               {record.writerName}
@@ -228,6 +233,17 @@ const ContributorReport: React.FC = () => {
                   </Space>
 
                   <Space>
+                    {/* <DatePicker.RangePicker
+                      className="hover:border-red-600 w-60 mb-3"
+                      value={
+                        dateRange[0] && dateRange[1]
+                          ? [dateRange[0], dateRange[1]]
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={handleDateChange}
+                      allowClear
+                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -238,6 +254,9 @@ const ContributorReport: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
+                      disabledDate={(current) =>
+                        current && current > dayjs().endOf("day")
+                      }
                     />
                   </Space>
                 </div>

@@ -156,10 +156,10 @@ const Index = () => {
       width: "7%",
       render: (_: any, __: any, index: number) => index + 1,
     },
-    { title: "Company Name", dataIndex: "name", key: "name" },
-    { title: "CPC Rate", dataIndex: "cpcrate", key: "cpcrate" },
-    { title: "CPM Rate", dataIndex: "cpmrate", key: "cpmrate" },
-    { title: "Currency", dataIndex: "currency", key: "currency" },
+    { title: "Company Name", dataIndex: "name", key: "name"},
+    { title: "CPC Rate", dataIndex: "cpcrate", key: "cpcrate", align: "center", },
+    { title: "CPM Rate", dataIndex: "cpmrate", key: "cpmrate", align: "center", },
+    { title: "Currency", dataIndex: "currency", key: "currency", align: "center", },
   ];
 
   if (hasPermission) {

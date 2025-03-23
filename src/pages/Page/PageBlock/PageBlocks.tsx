@@ -107,59 +107,59 @@
 //     }
 //   }, [record, form]);
 
-//   useEffect(() => {
-//     if (editInfo?.payload) {
-//       const blocks = editInfo.payload.blocks || [];
-//       const formattedValues: any = { rows: [] };
+  // useEffect(() => {
+  //   if (editInfo?.payload) {
+  //     const blocks = editInfo.payload.blocks || [];
+  //     const formattedValues: any = { rows: [] };
 
-//       let currentRow: any = null;
+  //     let currentRow: any = null;
 
-//       blocks.forEach((block: any, index: any) => {
-//         if (block.desktopWidth === "full") {
-//           formattedValues.rows.push({
-//             id: `row-${block.id || index}`,
-//             layout: [block],
-//             isExpanded: false,
-//           });
-//           currentRow = null;
-//         } else if (block.desktopWidth === "half") {
-//           if (!currentRow || currentRow.totalSpan >= 12) {
-//             currentRow = {
-//               id: `row-${block.id || index}`,
-//               layout: [],
-//               totalSpan: 0,
-//               isExpanded: false,
-//             };
-//             formattedValues.rows.push(currentRow);
-//           }
-//           currentRow.layout.push(block);
-//           currentRow.totalSpan += 6;
-//         } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
-//           let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
-//           if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
-//             currentRow = {
-//               id: `row-${block.id || index}`,
-//               layout: [],
-//               totalSpan: 0,
-//               isExpanded: false,
-//             };
-//             formattedValues.rows.push(currentRow);
-//           }
+  //     blocks.forEach((block: any, index: any) => {
+  //       if (block.desktopWidth === "full") {
+  //         formattedValues.rows.push({
+  //           id: `row-${block.id || index}`,
+  //           layout: [block],
+  //           isExpanded: false,
+  //         });
+  //         currentRow = null;
+  //       } else if (block.desktopWidth === "half") {
+  //         if (!currentRow || currentRow.totalSpan >= 12) {
+  //           currentRow = {
+  //             id: `row-${block.id || index}`,
+  //             layout: [],
+  //             totalSpan: 0,
+  //             isExpanded: false,
+  //           };
+  //           formattedValues.rows.push(currentRow);
+  //         }
+  //         currentRow.layout.push(block);
+  //         currentRow.totalSpan += 6;
+  //       } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
+  //         let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
+  //         if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
+  //           currentRow = {
+  //             id: `row-${block.id || index}`,
+  //             layout: [],
+  //             totalSpan: 0,
+  //             isExpanded: false,
+  //           };
+  //           formattedValues.rows.push(currentRow);
+  //         }
 
-//           currentRow.layout.push(block);
-//           currentRow.totalSpan += blockSpan;
+  //         currentRow.layout.push(block);
+  //         currentRow.totalSpan += blockSpan;
 
-//           if (currentRow.totalSpan === 12) {
-//             currentRow = null;
-//           }
-//         }
-//       });
+  //         if (currentRow.totalSpan === 12) {
+  //           currentRow = null;
+  //         }
+  //       }
+  //     });
 
-//       form.setFieldsValue(formattedValues);
-//       setRows(formattedValues.rows);
-//       setPageId(editInfo.payload.pageId);
-//     }
-//   }, [editInfo, form]);
+  //     form.setFieldsValue(formattedValues);
+  //     setRows(formattedValues.rows);
+  //     setPageId(editInfo.payload.pageId);
+  //   }
+  // }, [editInfo, form]);
 
 //   const handleSave = async () => {
 //     try {
@@ -632,7 +632,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
 
   const fetchPageBlocksDetails = async () => {
-    console.log("fetchPageBlocksDetails", fetchPageBlocksDetails)
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
         input: `/block/page-block-details?pageId=${record.key}`,
@@ -660,9 +659,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   };
 
   useEffect(() => {
-    fetchPageBlocksDetails();
-  }, [record, form]);
-
+      fetchPageBlocksDetails();
+  }, [record,form]);
 
   useEffect(() => {
     if (record) {
@@ -692,7 +690,9 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
       setPageId(record.key);
     }
-  }, [record, form]);
+  }, [record,form]);
+
+
   useEffect(() => {
     if (editInfo?.payload) {
       const blocks = editInfo.payload.blocks || [];
@@ -710,7 +710,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
             layout: [block],
             isExpanded: false,
             titleCount,
-            titles: [block.title || ""],  // Ensure titles is always an array
+            titles: [block.title || ""],  
           });
           currentRow = null;
         } else if (block.desktopWidth === "half") {
@@ -751,13 +751,15 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         }
       });
 
-      console.log("test drag")
 
       form.setFieldsValue(formattedValues);
       setRows(formattedValues.rows);
       setPageId(editInfo.payload.pageId);
     }
-  }, [editInfo, form]);
+  }, [editInfo,form]);
+
+
+
 
   const handleSave = async () => {
     try {
@@ -783,6 +785,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         pageId: pageId,
         blocks: formattedBlocks.filter((block: any) => block.blockId),
       };
+
 
       const isEditMode = editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0;
       const response = await featuredFetch<ApiResult<{ message: string }>>({
@@ -903,23 +906,33 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         : row
     ));
   };
+  
+
   const addRow = (layout: string, index: number) => {
     const newRow: BlockRow = {
-      id: `row-${Date.now()}`,
-      title: "",
-      requireWrapping: false,
-      layout: rowLayouts[layout],
-      isExpanded: true,
+        id: `row-${Date.now()}`,
+        title: "",
+        requireWrapping: false,
+        layout: rowLayouts[layout],
+        isExpanded: true,
     };
 
     const updatedRows = [
-      ...rows.slice(0, index + 1),
-      newRow,
-      ...rows.slice(index + 1),
+        ...rows.slice(0, index + 1),
+        newRow,
+        ...rows.slice(index + 1),
     ];
 
+    form.setFieldsValue({
+        ...form.getFieldsValue(),
+        rows: updatedRows,
+    });
+
     setRows(updatedRows);
-  };
+};
+
+  
+
   const removeRow = (rowId: string) => {
     setRows((prevRows) => {
       const updatedRows = prevRows.filter((row) => row.id !== rowId);
@@ -927,6 +940,21 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       return updatedRows;
     });
   };
+
+
+const handleDragEnd = (result: any) => {
+  if (!result.destination) return;
+  let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+  let newRows = [...currentRows];
+  const [movedItem] = newRows.splice(result.source.index, 1);
+  newRows.splice(result.destination.index, 0, movedItem);
+  form.setFieldsValue({ rows: newRows });
+  setRows(newRows);
+};
+
+
+
+  
 
 
   const getDropdownMenu = (index: number) => (
@@ -987,16 +1015,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       </Menu.Item> */}
     </Menu>
   );
-  const handleDragEnd = (result: any) => {
-    if (!result.destination) return;
-    const newRows = Array.from(rows);
-    const [movedItem] = newRows.splice(result.source.index, 1);
-    newRows.splice(result.destination.index, 0, movedItem);
-    setRows(newRows);
-
-    console.log("newRows", newRows)
-    form.setFieldsValue({ rows: newRows });
-  };
+  
   return (
     <Form layout="vertical" form={form}>
       <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
@@ -1081,7 +1100,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                 width = "50%";
                               } else if (row.titleCount === 2) {
                                 const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
-                                console.log("layoutWidths", layoutWidths);
                                 if (layoutWidths.includes("half")) {
                                   width = "50%";
                                 } else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {

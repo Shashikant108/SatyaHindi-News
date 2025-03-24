@@ -407,7 +407,8 @@ const Member: React.FC = () => {
 
   return (
     <>
-      {checkPermission(1000118, "aView") ? (
+      {checkPermission(
+"member", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex"><SlPeople className="mr-1 mt-[6px] text-[15px]"/>Member List</h1>
           <div className="bg-white p-5 rounded-md shadow-md">

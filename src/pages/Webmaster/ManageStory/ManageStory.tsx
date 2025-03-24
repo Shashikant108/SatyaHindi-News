@@ -171,7 +171,7 @@ export default function ManageStory() {
 
   return (
     <>
-      {checkPermission(1000031, "aView") ? (
+      {checkPermission("manage-stories ", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"> <MdManageHistory />
             Manage Stories</h1>

@@ -30,9 +30,9 @@ import PageBlocks from "./PageBlock/PageBlocks";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { createQueryString } from "../../utils/helpers";
-import Permissiondenied from "../notFound/Permissiondenied";
 import { MdOutlinePages } from "react-icons/md";
+import { createQueryString, usePermissions } from "../../utils/helpers";
+import Permissiondenied from "../notFound/Permissiondenied";
 // import { Checkbox } from "antd";
 
 interface Page {
@@ -58,6 +58,7 @@ const Page: React.FC = () => {
   );
   const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
+   const { checkPermission } = usePermissions();
 
   // Define separate state variables for start and end dates
   // const [startDate, setStartDate] = useQueryState('from', parseAsString.withDefault(''));
@@ -67,30 +68,7 @@ const Page: React.FC = () => {
   const [editTagData, setEditTagData] = useState<Page | null>(null);
   const [rolesList, setRoleslist] = useState<Page[]>([]);
   const [openPageBlocks, setOpenPageBlocks] = useState(false);
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
   const [selectedRecord, setSelectedRecord] = useState<Page | null>(null);
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -361,8 +339,8 @@ const Page: React.FC = () => {
       title: "Action",
       key: "action",
       render: (record) => {
-        const canEdit = checkPermission(1000041, "aEdit");
-        const canDelete = checkPermission(1000041, "aDelete");
+        const canEdit = checkPermission("pages", "aEdit");
+        const canDelete = checkPermission("pages", "aDelete");
         const menu = (
           <Menu>
             {canEdit && (
@@ -426,7 +404,7 @@ const Page: React.FC = () => {
 
   return (
     <>
-      {checkPermission(1000041, "aView") ? (
+      {checkPermission("pages", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex"><MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />Pages</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
@@ -450,7 +428,7 @@ const Page: React.FC = () => {
                 />
               </Space>
               <Space>
-                {checkPermission(1000041, "aAdd") && (
+                {checkPermission("pages", "aAdd") && (
                   <button
                     className="btn"
                     onClick={() => handleDrawerOpen("AddPage")}

@@ -418,8 +418,8 @@ export default function MenuPage() {
       key: "action",
       width: "20%",
       render: (_, record) => {
-        const canEdit = checkPermission(1000113, "aEdit");
-        const canDelete = checkPermission(1000113, "aDelete");
+        const canEdit = checkPermission("menu", "aEdit");
+        const canDelete = checkPermission("menu", "aDelete");
 
         const menu = (
           <Menu>
@@ -472,7 +472,7 @@ export default function MenuPage() {
 
   return (
     <>
-      {checkPermission(1000113, "aView") ? (
+      {checkPermission("menu", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             {" "}
@@ -497,7 +497,7 @@ export default function MenuPage() {
                 onPressEnter={handleSearch}
                 allowClear
               />
-              {checkPermission(1000113, "aAdd") && (
+              {checkPermission("menu", "aAdd") && (
                 <button className="btn" onClick={() => handleAddNewCategory()}>
                   <PlusOutlined />
                   Add

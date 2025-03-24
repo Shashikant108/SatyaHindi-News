@@ -25,7 +25,7 @@ import EditRole from "./EditRole";
 import RoleName from "./RoleName";
 import featuredFetch from "../../../utils/featured-fetch";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { createQueryString } from "../../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import { RiUserSettingsLine } from "react-icons/ri";
 
@@ -63,29 +63,7 @@ const Index: React.FC = () => {
   const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
 
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
+ const { checkPermission } = usePermissions();
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -238,8 +216,8 @@ const Index: React.FC = () => {
       key: "action",
       width: 100,
       render: (_, record) => {
-        const canEdit = checkPermission(1000103, "aEdit");
-        const canDelete = checkPermission(1000103, "aDelete");
+        const canEdit = checkPermission("roles", "aEdit");
+        const canDelete = checkPermission("roles", "aDelete");
         const menu = (
           <Menu>
             {canEdit && (
@@ -296,7 +274,7 @@ const Index: React.FC = () => {
 
   return (
     <>
-      {checkPermission(1000103, "aView") ? (
+      {checkPermission("roles", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex"> <RiUserSettingsLine className="mr-1 mt-[6px] text-[15px]"/>Roles</h1>
 
@@ -323,7 +301,7 @@ const Index: React.FC = () => {
               </Space>
 
               <Space>
-                {checkPermission(1000103, "aAdd") && (
+                {checkPermission("roles", "aAdd") && (
                   <button
                     className="btn"
                     onClick={handleAddNewRole}

@@ -162,8 +162,8 @@ const MembershipPage = () => {
     }
   };
 
-  const canEdit = checkPermission(1000084, "aEdit"); 
-  const canDelete = checkPermission(1000084, "aDelete");
+  const canEdit = checkPermission("membership ", "aEdit"); 
+  const canDelete = checkPermission("membership " , "aDelete");
   const hasPermission = canEdit || canDelete;
  
 
@@ -221,8 +221,7 @@ const MembershipPage = () => {
         key: "action",
         width: 100,
         render: (_:any, record: Membership) => {
-          // const canEdit = checkPermission(1000084, "aEdit"); 
-          // const canDelete = checkPermission(1000084, "aDelete");
+
   
           const menu = (
             <Menu>
@@ -273,7 +272,7 @@ const MembershipPage = () => {
 
   return (
     <>
-    {checkPermission(1000084, "aView") ? (
+    {checkPermission("membership ", "aView") ? (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4  flex"><FaUserPlus className="mr-1 mt-[8px] text-[15px]"/>Membership</h1>
       <div className="bg-white p-5 rounded-md shadow-md">
@@ -292,7 +291,7 @@ const MembershipPage = () => {
               </Space>
 
               <Space>
-                {checkPermission(1000084, "aAdd") && (
+                {checkPermission("membership ", "aAdd") && (
                   <button
                     className="btn"
                     onClick={() => setIsAddDrawerOpen(true)}

@@ -32,7 +32,7 @@ import AddUser from "./AddUser";
 import EditUser from "./EditUser";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 // import dayjs from "dayjs";
-import { createQueryString } from "../../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
 // import { ApiResult } from '../../../utils/api-common';
 
@@ -89,29 +89,7 @@ const Index: React.FC = () => {
   //   parseAsString.withDefault("2025-12-31")
   // );
 
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
+ const { checkPermission } = usePermissions();
 
   // Convert query state values to dayjs objects for DatePicker
   // const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
@@ -313,8 +291,10 @@ const Index: React.FC = () => {
 
 
   // Action Permission 
-  const canEdit = checkPermission(1000102, "aEdit");
-const canDelete = checkPermission(1000102, "aDelete");
+  const canEdit = checkPermission(
+    "users", "aEdit");
+const canDelete = checkPermission(
+  "users", "aDelete");
 const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<User> = [
@@ -458,7 +438,8 @@ const hasPermission = canEdit || canDelete;
 
   return (
     <>
-      {checkPermission(1000102, "aView") ? (
+      {checkPermission(
+"users", "aView") ? (
         <div className="bg-gray-100">
           {/* <h1 className="text-lg font-bold mb-4"> <UsergroupAddOutlined className="mr-1 h-[5px]"/>Users</h1> */}
           <h1 className="text-lg font-bold mb-4 flex items-center">
@@ -501,7 +482,8 @@ const hasPermission = canEdit || canDelete;
                 <ExportOutlined /> Export <DownOutlined />
               </button>
             </Dropdown> */}
-                {checkPermission(1000102, "aAdd") && (
+                {checkPermission(
+"users", "aAdd") && (
                   <button
                     className="btn"
                     onClick={() => handleDrawerOpen("AddUser")}

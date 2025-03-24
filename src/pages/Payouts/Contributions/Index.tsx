@@ -7,9 +7,10 @@ import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import * as XLSX from "xlsx";
 import dayjs from "dayjs";
-import { createQueryString } from "../../../utils/helpers";
+import { createQueryString,usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import { AiOutlineGift } from "react-icons/ai";
+
 
 interface ContributorData {
   key: string;
@@ -51,6 +52,7 @@ const Index: React.FC = () => {
     defaultValue: 50,
     parse: Number,
   });
+   const { checkPermission } = usePermissions();
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   // const [includeVolunteer, setIncludeVolunteer] = useState<boolean>(false);
   // const [dateFrom, setDateFrom] = useQueryState(
@@ -75,29 +77,6 @@ const Index: React.FC = () => {
     parseAsString.withDefault(today)
   );
 
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
 
   // Initialize dateRange properly
   const [dateRange, setDateRange] = useState<
@@ -473,7 +452,7 @@ const formattedDateTo = dateRange[1]
 
   return (
     <div>
-      {checkPermission(1000086, "aView") ? (
+      {checkPermission("contributions  ", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <AiOutlineGift className="mr-1 mt-[6px] text-[16px]" />

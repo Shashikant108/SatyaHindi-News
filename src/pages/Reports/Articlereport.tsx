@@ -10,6 +10,7 @@ import { MdArticle } from "react-icons/md";
 import { createQueryString } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { usePermissions } from "../../utils/helpers";
 
 // interface ContributorData {
 //   key: string;
@@ -69,6 +70,7 @@ const Articlereport: React.FC = () => {
     "dateTo",
     parseAsString.withDefault(today)
   );
+    const { checkPermission } = usePermissions();
 
   // Define missing variables that were referenced in fetchArticles
   const [search, setSearch] = useState("");
@@ -78,30 +80,6 @@ const Articlereport: React.FC = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   console.log(startDate, endDate);
-
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
 
   const [dateRange, setDateRange] = useState<
     [dayjs.Dayjs | null, dayjs.Dayjs | null]
@@ -279,7 +257,7 @@ const Articlereport: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000026, "aView") ? (
+      {checkPermission("article-report", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <MdArticle className="mr-1 mt-[6px] text-[16px]" />

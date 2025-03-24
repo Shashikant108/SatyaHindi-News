@@ -5,6 +5,7 @@ import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 // import * as XLSX from "xlsx";
 import dayjs from "dayjs";
+import { usePermissions } from "../../utils/helpers";
 
 // import { AiOutlineGift } from "react-icons/ai";
 import Permissiondenied from "../notFound/Permissiondenied";
@@ -84,29 +85,7 @@ const CategoryReport: React.FC = () => {
     parseAsString.withDefault(today)
   );
 
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
+   const { checkPermission } = usePermissions();
 
   // Initialize dateRange properly
   const [dateRange, setDateRange] = useState<
@@ -181,7 +160,8 @@ const CategoryReport: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000024, "aView") ? (
+      {checkPermission(
+"category-report", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <BiCategory className="mr-1 mt-[6px] text-[16px]" />

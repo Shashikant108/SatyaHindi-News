@@ -45,6 +45,7 @@ interface Article {
 
 const Articlereport: React.FC = () => {
   const [data, setData] = useState<Article[]>([]);
+  console.log('rr',data)
   const [loading, setLoading] = useState<boolean>(false);
   const [searchText, setSearchText] = useQueryState(
     "search",
@@ -74,6 +75,7 @@ const Articlereport: React.FC = () => {
 
   // Define missing variables that were referenced in fetchArticles
   const [search, setSearch] = useState("");
+  console.log(search)
   // const [author, setAuthor] = useState("");
   // const [statusList, setStatusList] = useState("");
   // const [category, setCategory] = useState("");
@@ -132,26 +134,33 @@ const Articlereport: React.FC = () => {
 
     // Fetch articles when dependencies change
     fetchArticles();
-  }, [page, pageSize, searchText, dateFrom, dateTo]);
+  }, [page, pageSize, searchText, dateRange]);
 
   const fetchArticles = async () => {
+
+        setData([])
+        const formattedStartDate = dateRange[0]
+          ? dateRange[0].format("DD-MM-YYYY")
+          : undefined;
+    
+        const formattedEndDate = dateRange[1]
+          ? dateRange[1].format("DD-MM-YYYY")
+          : undefined;
+    
+        const query = createQueryString({
+          page: page,
+          recPerPage: pageSize,
+          q: searchText,
+          startDate: formattedStartDate,
+          endDate: formattedEndDate,
+        });
     try {
       setLoading(true);
-      setData([]);
 
-      const query = createQueryString({
-        page,
-        recPerPage: pageSize,
-        q: search,
-        // author,
-        // status: statusList,
-        // categoryId: category,
-        startDate,
-        endDate,
-      });
+  
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/list?${query}`,
+        input: `reports/articles?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -161,28 +170,28 @@ const Articlereport: React.FC = () => {
           },
         },
       });
-
-      if (response && response.status === 1 && response.payload) {
-        const fetchedData: Article[] = response.payload.data.map(
-          (Article: any) => ({
-            ID: Article.ID,
-            title: Article.title,
-            titleLng: Article.titleLng,
-            lastModifiedOn: Article.timestamps.lastModifiedOn,
-            categoryNameLng: Article.category.nameLng,
-            categoryName: Article.category.name,
-            writerName: Article.author.writerNames,
-            storyType: Article.storyType,
-            status: Article.status,
-            publishedDate: Article.timestamps.publishedOn,
-            draftedDate: Article.timestamps.lastModifiedOn,
-            scheduleDate: Article.timestamps.publishedOn,
-            picture: Article.postImg,
-            currentAccessName: Article.access.accessorName,
-            currentAccessID: Article.access.currAccessedBy,
-            views: 0,
-          })
-        );
+      
+      if ( response.status === 1) {
+        const fetchedData: Article[] = response.payload.data.map((article: any) => ({
+          ID: article.ID,
+          title: article.title,
+          titleLng: article.titleLng,
+          lastModifiedOn: article.timestamps?.lastModifiedOn ?? "N/A",
+          categoryNameLng: article.category?.nameLng ?? "N/A",
+          categoryName: article.category?.name ?? "N/A",
+          writerName: Array.isArray(article.author?.writerNames) 
+              ? article.author.writerNames.join(", ") 
+              : article.author?.writerNames ?? "Unknown",
+          storyType: article.storyType,
+          status: article.status ?? "Unknown",
+          publishedDate: article.timestamps?.publishedOn ?? "N/A",
+          draftedDate: article.timestamps?.lastModifiedOn ?? "N/A",
+          scheduleDate: article.timestamps?.publishedOn ?? "N/A",
+          picture: article.postImg ?? "",
+          currentAccessName: article.access?.accessorName ?? "N/A",
+          currentAccessID: article.access?.currAccessedBy ?? 0,
+          views: article.views ?? 0,
+      }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       } else {

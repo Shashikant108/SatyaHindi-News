@@ -3,7 +3,7 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 
 // import { AiOutlineGift } from "react-icons/ai";
@@ -20,6 +20,7 @@ interface ContributorData {
   nameLng: string;
   storyCount: number;
   fullName: string;
+  userImage: string;
 }
 
 const UserReport: React.FC = () => {
@@ -48,7 +49,7 @@ const UserReport: React.FC = () => {
     "dateTo",
     parseAsString.withDefault(today)
   );
-const { checkPermission } = usePermissions();
+  const { checkPermission } = usePermissions();
 
   // Initialize dateRange properly
   const [dateRange, setDateRange] = useState<
@@ -88,21 +89,29 @@ const { checkPermission } = usePermissions();
 
   useEffect(() => {
     fetchUsers();
-  });
+  }, [page, pageSize, searchText,dateRange]);
 
   const fetchUsers = async () => {
+    setDataa([])
+    const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
+
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+
     const query = createQueryString({
       page: page,
       recPerPage: pageSize,
-      searchKey: searchText,
+      q: searchText,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
     });
 
     try {
-      const response = await featuredFetch<ApiResult<{
-        paginationInfo: any;
-        // data: User[];
-      }> | null>({
-        input: `user/list?${query}`,
+      const response = await featuredFetch<ApiResult<{paginationInfo: any; }> | null>({
+        input: `/reports/users?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -117,13 +126,14 @@ const { checkPermission } = usePermissions();
         const userList: any = response.payload.data.map((user: any) => ({
           // key: user.id || '',
           userId: user.userId,
-          name: `${user.firstName} ${user.lastName}` || "",
-          fullName: `${user.firstNameLng} ${user.lastNameLng}` || "",
+          name: user.fullName || "",
+          fullName: user.fullNameLng || "",
           storyCount: 0,
-          views: 0,
+          views: user.views,
+          uploadCount: user.uploadCount,
 
           userImage:
-            user.userImage ||
+            user.profileImage ||
             "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
           userName: user.userName || "",
         }));
@@ -141,7 +151,68 @@ const { checkPermission } = usePermissions();
         message.error("Failed to fetch users or invalid status");
       }
     } catch (error: any) {
-      message.error("Error fetching users:", error);
+      message.error(error);
+    }
+  };
+
+  const handleDownload = async () => {
+    const formattedStartDate = dateRange[0]
+    ? dateRange[0].format("DD-MM-YYYY")
+    : undefined;
+
+  const formattedEndDate = dateRange[1]
+    ? dateRange[1].format("DD-MM-YYYY")
+    : undefined;
+    try {
+      const queryParams = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate
+      });
+      const response: any = await featuredFetch({
+        input: `/reports/users/download?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+          },
+        },
+      });
+
+      const data = response.payload || [];
+      console.log('dfgh',data.length)
+      if (data.length === 0) {
+        message.warning("No data available to download.");
+        return;
+      }
+
+      const worksheet = XLSX.utils.json_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
+
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "User_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      message.success("Report downloaded successfully.");
+    } catch (error) {
+      // console.error('Error downloading the report:', error);
+      message.error("Failed to download the report. Please try again.");
     }
   };
 
@@ -166,7 +237,8 @@ const { checkPermission } = usePermissions();
           {/* <p><StarOutlined /></p> */}
           <img
             src={
-              "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
+              record.userImage
+              // "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
             }
             alt="User Avatar"
             className="w-9 h-9 rounded-md object-cover"
@@ -183,7 +255,7 @@ const { checkPermission } = usePermissions();
     },
     {
       title: "Upload Count",
-      dataIndex: "storyCount",
+      dataIndex: "uploadCount",
       align: "center",
     },
     {
@@ -195,8 +267,7 @@ const { checkPermission } = usePermissions();
 
   return (
     <div>
-      {checkPermission(
-"user-report", "aView") ? (
+      {checkPermission("user-report", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <HiOutlineUsers className="mr-1 mt-[6px] text-[16px]" />
@@ -233,20 +304,6 @@ const { checkPermission } = usePermissions();
                   </Space>
 
                   <Space>
-                    {/* <DatePicker.RangePicker
-                      className="hover:border-red-600 w-60 mb-3"
-                      value={
-                        dateRange[0] && dateRange[1]
-                          ? [dateRange[0], dateRange[1]]
-                          : null
-                      }
-                      format="DD/MM/YYYY"
-                      onChange={handleDateChange}
-                      allowClear
-                      disabledDate={(current) =>
-                        current && current > dayjs().endOf("day")
-                      }
-                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -269,7 +326,7 @@ const { checkPermission } = usePermissions();
                   </Space>
                 </div>
                 <Space>
-                  <button className="btn">
+                  <button className="btn" onClick={handleDownload}>
                     <DownloadOutlined /> Download
                   </button>
                 </Space>

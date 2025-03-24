@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {  usePermissions } from "../../utils/helpers";
-const { checkPermission } = usePermissions();
+
 // import Permissiondenied from "../notFound/Permissiondenied";
 import {
   Table,
@@ -39,6 +39,7 @@ interface BlockData {
 }
 
 const Index: React.FC = () => {
+  const { checkPermission } = usePermissions();
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
     parseAsInteger.withDefault(50)

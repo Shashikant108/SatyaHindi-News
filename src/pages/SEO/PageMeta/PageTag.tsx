@@ -11,7 +11,7 @@ import {
 } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
- const { checkPermission } = usePermissions();
+
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 
 import { MdOutlinePages } from "react-icons/md";
@@ -34,6 +34,7 @@ interface Page {
 }
 
 const Page: React.FC = () => {
+  const { checkPermission } = usePermissions();
   const [checkedRow, setCheckedRow] = useState<number | null>(null);
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",

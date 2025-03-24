@@ -1067,7 +1067,6 @@ export default function EditPost() {
       if (response && response.status === 1) {
         const writerOptions = response.payload.map((writer: any) => ({
 
-
           label: (
             <span className="text-sm">
               <span className="">{writer.firstNameLng} {writer.lastNameLng}</span>
@@ -1076,7 +1075,7 @@ export default function EditPost() {
             </span>
 
           ),
-          value: writer.ID.toString(), // Ensure value is always a string
+          value: writer.ID.toString(),
         }));
         setWriters(writerOptions);
       }
@@ -2258,7 +2257,7 @@ export default function EditPost() {
             )}
 
             {/* Primary Category */}
-            <Form.Item label="Primary Category" name="primaryCategory"
+            {/* <Form.Item label="Primary Category" name="primaryCategory"
               rules={[{ required: true, message: "Please select primary category!" }]}
             >
               <Select placeholder="Choose..."
@@ -2283,7 +2282,38 @@ export default function EditPost() {
                   </Select.Option>
                 ))}
               </Select>
+            </Form.Item> */}
+
+            <Form.Item label="Primary Category" name="primaryCategory"
+              rules={[{ required: true, message: "Please select primary category!" }]}>
+              <Select
+                placeholder="Choose..."
+                allowClear
+                showSearch
+                optionFilterProp="label" // Use label instead of children
+                filterOption={(input: any, option: any) =>
+                  option?.label?.toString().toLowerCase().includes(input.toLowerCase())
+                }
+                onChange={(value) => {
+                  const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
+                  const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
+
+                  setSelectedPrimaryCategory(categoryNameHindi as any);
+                }}
+              >
+                {primaryCategory?.map((category) => (
+                  <Select.Option
+                    key={category.primaryCategoryID}
+                    value={category.primaryCategoryID}
+                    label={`${category.primaryCategoryNameHindi} (${category.primaryCategoryName})`} // ✅ Set label for filtering
+                  >
+                    <span className='text-sm'>{category.primaryCategoryNameHindi}</span>
+                    <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
+                  </Select.Option>
+                ))}
+              </Select>
             </Form.Item>
+
 
             <Form.Item label="Secondary Category" name="secondaryCategory">
               <div className="max-h-[150px] overflow-y-auto p-2 rounded space-y-1">

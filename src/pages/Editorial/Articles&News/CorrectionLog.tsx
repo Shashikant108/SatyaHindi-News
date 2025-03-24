@@ -285,7 +285,7 @@ export default function CorrectionLog() {
         },
     ];
 
-    const canEdit = checkPermission(1000029, "aEdit");
+    const canEdit = checkPermission("news-and-articles", "aEdit");
 
 
     return (

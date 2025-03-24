@@ -764,8 +764,8 @@ export default function Writer() {
             width: 100,
             render: (_, record) => {
 
-                const canEdit = checkPermission(1000032, "aEdit");
-                const canDelete = checkPermission(1000032, "aDelete");
+                const canEdit = checkPermission("writers ", "aEdit");
+                const canDelete = checkPermission("writers ", "aDelete");
 
 
                 const menu = (
@@ -815,7 +815,7 @@ export default function Writer() {
     return (
         
         <>
-            {checkPermission(1000032, "aView") ? (
+            {checkPermission("writers ", "aView") ? (
                 <div className="bg-gray-100 ">
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <TfiWrite /> Writers</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">
@@ -832,7 +832,7 @@ export default function Writer() {
                                 onClear={handleClear}
                                 allowClear
                             />
-                            {checkPermission(1000032, "aAdd") && (
+                            {checkPermission("writers ", "aAdd") && (
 
                                 <button className="btn" onClick={handleAddNew}>
                                     <PlusOutlined />

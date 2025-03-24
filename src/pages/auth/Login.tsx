@@ -317,8 +317,8 @@ const Login = () => {
   return (
     <div className="h-screen flex justify-center items-center">
       <div className="w-full h-full flex justify-center">
-        <div className="w-full lg:w-1/2 sm:py-10 sm:px-20">
-          <div className="flex justify-center items-center gap-5">
+        <div className=" relative w-full lg:w-1/2 sm:py-10 sm:px-20">
+          <div className=" flex justify-center items-center gap-5">
             <img src="/images/logofull.png" alt="Logo" />
           </div>
           <div className="mt-5">
@@ -328,8 +328,8 @@ const Login = () => {
             </span>
           </div>
 
-          <div className="flex flex-col items-center">
-            <div className="w-full flex-1 mt-5">
+          <div className=" flex flex-col items-center">
+            <div className=" w-full flex-1 mt-5">
               <div className="container mx-auto relative">
                 {/* Email Input */}
                 <label>Email Address</label>
@@ -400,9 +400,21 @@ const Login = () => {
                   {loading ? "Signing in..." : "Sign in"}
                 </button>
               </div>
-              <div className="text-left absolute bottom-5">
-                <p className="text-gray-500">
+              <div className=" flex items-center ">
+                <p className=" absolute bottom-3 left-20 text-gray-500 text-sm font-semibold">
                   © {new Date().getFullYear()} - Camword Private Limited
+                </p>
+
+
+                <p className="text-gray-500 text-sm  absolute bottom-3 right-20 ">
+                  <a
+                    href="https://www.technovaticsolutions.com/"
+                    target="_blank"
+                    // rel="noopener noreferrer"
+                    className="text-red-500 hover:underline font-semibold"
+                  >
+                    Powered by <span className="font-bold">Page Engine</span> 
+                    </a>
                 </p>
               </div>
             </div>

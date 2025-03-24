@@ -415,7 +415,7 @@ export default function ScheduledPost() {
             width: 100,
             render: (_, record) => {
 
-                // const canEdit = checkPermission(1000029, "aEdit");
+                // const canEdit = checkPermission("schedule-posts", "aEdit");
                 const menu = (
                     <Menu>
 
@@ -525,7 +525,7 @@ export default function ScheduledPost() {
 
     return (
         <>
-            {checkPermission(1000029, "aView") ? (
+            {checkPermission("schedule-posts", "aView") ? (
                 <div className="bg-gray-100 ">
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GrScheduleNew /> Schedules Post</h1>
 

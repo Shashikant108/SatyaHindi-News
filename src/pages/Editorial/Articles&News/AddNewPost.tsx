@@ -880,6 +880,10 @@ export default function AddNewPost() {
         }
     };
 
+
+
+
+
     const fetchBlockOption = async () => {
 
         try {
@@ -1050,6 +1054,7 @@ export default function AddNewPost() {
         ],
     };
 
+    
 
     useEffect(() => {
         fetchBlockOption()
@@ -1067,7 +1072,6 @@ export default function AddNewPost() {
     useEffect(() => {
         form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
     }, [imageUrl]);
-
 
 
     useEffect(() => {
@@ -1945,7 +1949,7 @@ export default function AddNewPost() {
 
 
                         {/* Primary Category */}
-                        <Form.Item label="Primary Category" name="primaryCategory"
+                        {/* <Form.Item label="Primary Category" name="primaryCategory"
                             rules={[{ required: true, message: "Please select primary category!" }]}
                         >
                             <Select placeholder="Choose..."
@@ -1969,6 +1973,36 @@ export default function AddNewPost() {
                                     <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
 
                                         <span className='text-sm  '>{category.primaryCategoryNameHindi}</span>
+                                        <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
+                                    </Select.Option>
+                                ))}
+                            </Select>
+                        </Form.Item> */}
+
+                        <Form.Item label="Primary Category" name="primaryCategory"
+                            rules={[{ required: true, message: "Please select primary category!" }]}>
+                            <Select
+                                placeholder="Choose..."
+                                allowClear
+                                showSearch
+                                optionFilterProp="label" // Use label instead of children
+                                filterOption={(input:any, option:any) =>
+                                    option?.label?.toString().toLowerCase().includes(input.toLowerCase())
+                                }
+                                onChange={(value) => {
+                                    const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
+                                    const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
+
+                                    setSelectedPrimaryCategory(categoryNameHindi as any);
+                                }}
+                            >
+                                {primaryCategory?.map((category) => (
+                                    <Select.Option
+                                        key={category.primaryCategoryID}
+                                        value={category.primaryCategoryID}
+                                        label={`${category.primaryCategoryNameHindi} (${category.primaryCategoryName})`} // ✅ Set label for filtering
+                                    >
+                                        <span className='text-sm'>{category.primaryCategoryNameHindi}</span>
                                         <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
                                     </Select.Option>
                                 ))}

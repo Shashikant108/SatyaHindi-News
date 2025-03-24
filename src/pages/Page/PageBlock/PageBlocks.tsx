@@ -76,8 +76,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   };
 
   useEffect(() => {
-      fetchPageBlocksDetails();
-  }, [record,form]);
+    fetchPageBlocksDetails();
+  }, [record, form]);
 
   useEffect(() => {
     if (record) {
@@ -107,7 +107,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
       setPageId(record.key);
     }
-  }, [record,form]);
+  }, [record, form]);
+
 
 
   useEffect(() => {
@@ -123,17 +124,17 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         if (block.desktopWidth === "full") {
           titleCount = 1;
           formattedValues.rows.push({
-            id: `row-${block.blockId || index}`,
+            id: `row-${Date.now()}-${index}`,
             layout: [block],
             isExpanded: false,
             titleCount,
-            titles: [block.title || ""],  
+            titles: [block.title || ""],
           });
           currentRow = null;
         } else if (block.desktopWidth === "half") {
           if (!currentRow || currentRow.totalSpan >= 12) {
             currentRow = {
-              id: `row-${block.blockId || index}`,
+              id: `row-${Date.now()}-${index}`,
               layout: [],
               totalSpan: 0,
               isExpanded: false,
@@ -149,7 +150,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
           if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
             currentRow = {
-              id: `row-${block.blockId || index}`,
+              id: `row-${Date.now()}-${index}`,
               layout: [],
               totalSpan: 0,
               isExpanded: false,
@@ -168,12 +169,11 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         }
       });
 
-
-      form.setFieldsValue(formattedValues);
+      form.setFieldsValue({ rows: formattedValues.rows });
       setRows(formattedValues.rows);
       setPageId(editInfo.payload.pageId);
     }
-  }, [editInfo,form]);
+  }, [editInfo]);
 
 
 
@@ -247,14 +247,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
       if (response && response.status === 1) {
         if (response.status === 1 && Array.isArray(response.payload)) {
-          // setBlockOptions([
-          //   { value: 100, label: "No Block Required" },
-          //   ...response.payload.map((block: any) => ({
-          //     value: block.uniqueId,
-          //     label: block.blockName,
-          //   })),
-          // ]);
-
           setBlockOptions([
             { value: 100, label: "No Block Required" },
             ...response.payload.map((block: any) => ({
@@ -287,12 +279,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       });
 
       if (response && response.status === 1 && response.payload?.data) {
-        // setTempOptions(
-        //   response.payload.data.map((temp: any) => ({
-        //     value: temp.ID,
-        //     label: temp.nameLng || temp.name,
-        //   }))
-        // );
 
         setTempOptions(
           response.payload.data.map((temp: any) => ({
@@ -323,32 +309,28 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         : row
     ));
   };
-  
 
   const addRow = (layout: string, index: number) => {
     const newRow: BlockRow = {
-        id: `row-${Date.now()}`,
-        title: "",
-        requireWrapping: false,
-        layout: rowLayouts[layout],
-        isExpanded: true,
+      id: `row-${Date.now()}`,
+      title: "",
+      requireWrapping: false,
+      layout: rowLayouts[layout],
+      isExpanded: true,
     };
 
+    // Pehle form se existing values le lo
+    const existingRows = form.getFieldValue("rows") || [];
+
     const updatedRows = [
-        ...rows.slice(0, index + 1),
-        newRow,
-        ...rows.slice(index + 1),
+      ...existingRows.slice(0, index + 1),
+      newRow,
+      ...existingRows.slice(index + 1),
     ];
 
-    form.setFieldsValue({
-        ...form.getFieldsValue(),
-        rows: updatedRows,
-    });
-
+    form.setFieldsValue({ rows: updatedRows });
     setRows(updatedRows);
-};
-
-  
+  };
 
   const removeRow = (rowId: string) => {
     setRows((prevRows) => {
@@ -358,21 +340,15 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     });
   };
 
-
-const handleDragEnd = (result: any) => {
-  if (!result.destination) return;
-  let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
-  let newRows = [...currentRows];
-  const [movedItem] = newRows.splice(result.source.index, 1);
-  newRows.splice(result.destination.index, 0, movedItem);
-  form.setFieldsValue({ rows: newRows });
-  setRows(newRows);
-};
-
-
-
-  
-
+  const handleDragEnd = (result: any) => {
+    if (!result.destination) return;
+    let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+    const [movedItem] = currentRows.splice(result.source.index, 1);
+    let movedRowData = { ...movedItem, isExpanded: false };
+    currentRows.splice(result.destination.index, 0, movedRowData);
+    form.setFieldsValue({ rows: currentRows });
+    setRows(currentRows);
+  };
 
   const getDropdownMenu = (index: number) => (
     <Menu onClick={({ key }) => addRow(key as string, index)}>
@@ -432,7 +408,7 @@ const handleDragEnd = (result: any) => {
       </Menu.Item> */}
     </Menu>
   );
-  
+
   return (
     <Form layout="vertical" form={form}>
       <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
@@ -464,8 +440,12 @@ const handleDragEnd = (result: any) => {
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="rows">
           {(provided) => (
-            <div {...provided.droppableProps} ref={provided.innerRef}>
-              {rows.map((row: any, rowIndex) => (
+            <div
+              {...provided.droppableProps}
+              ref={provided.innerRef}
+              style={{ overflow: "visible" }}
+            >
+              {rows.map((row:any, rowIndex) => (
                 <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
                   {(provided) => (
                     <div
@@ -480,10 +460,11 @@ const handleDragEnd = (result: any) => {
                         background: "#e5eefc",
                         ...provided.draggableProps.style,
                       }}
-
-
-
                     >
+
+
+
+
                       <div
                         style={{
                           marginBottom: "16px",
@@ -690,9 +671,9 @@ const handleDragEnd = (result: any) => {
                                             //     : []),
                                             // ]}
                                             rules={[
-                                              { 
-                                                required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name), 
-                                                message: `${field.label} is required` 
+                                              {
+                                                required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name),
+                                                message: `${field.label} is required`
                                               },
                                               ...(field.name === "contentCount"
                                                 ? ([{ type: "number", min: 1, message: "Content Count must be at least 1" }] as Rule[])
@@ -707,7 +688,7 @@ const handleDragEnd = (result: any) => {
                                                 options={field.options}
                                                 disabled={field.disabled}
                                                 showSearch={field.showSearch || false}
-                                                filterOption={(input:any, option:any) =>
+                                                filterOption={(input: any, option: any) =>
                                                   option?.label?.toLowerCase().includes(input.toLowerCase())
                                                 }
 
@@ -754,3 +735,13 @@ const handleDragEnd = (result: any) => {
 
 
 export default PageBlocks;
+
+
+
+
+
+
+
+
+
+

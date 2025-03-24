@@ -1447,7 +1447,7 @@ export default function EditPost() {
             </Form.Item>
 
             {/* Writers */}
-            <Form.Item label="Writers" name="writers" rules={[{ required: true }]}>
+            <Form.Item label="Writers" name="writers" >
               <Select
                 mode="multiple"
                 showSearch
@@ -2217,7 +2217,7 @@ export default function EditPost() {
             </div>
 
             {/* Story Type */}
-            <Form.Item label="Story Type" name="storyType"
+            <Form.Item label="Story Type" name="storyType " rules={[{ required: true }]}
             >
               <Select placeholder="Choose..."
                 allowClear
@@ -2246,7 +2246,7 @@ export default function EditPost() {
             </Form.Item>
 
             {selectedStoryType === 2 && (
-              <Form.Item label="Time Limit (In Minutes)" name="timeLimit">
+              <Form.Item label="Time Limit (In Minutes)" name="timeLimit" rules={[{ required: true }]}>
                 <Select placeholder="Choose..." allowClear>
                   <Select.Option value={5}>5</Select.Option>
                   <Select.Option value={10}>10</Select.Option>
@@ -2341,14 +2341,21 @@ export default function EditPost() {
                   <Select placeholder="Choose..."
                     allowClear
                     showSearch
-                    optionFilterProp="children"
-                    filterOption={(input: string, option: any) =>
-                      option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                    }
+                    optionFilterProp="label"
+                    filterOption={(input: string, option: any) => {
+                      // option?.label?.toLowerCase().includes(input.toLowerCase())
+                      const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                      const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+
+                      return normalizedLabel.includes(normalizedInput);
+                      
+                    }}
                   >
                     {reporter?.map((report) => (
-                      <Select.Option key={report.reporterID} value={report.reporterID}>
-                        {report.reporterNameHindi}
+                      <Select.Option key={report.reporterID} value={report.reporterID}                                                 label={`${report.reporterNameHindi} (${report.reporterName})`} // Set label here
+>
+                        <span className='text-sm'>{report.reporterNameHindi}</span>
+                        <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
                       </Select.Option>
                     ))}
                   </Select>
@@ -2381,14 +2388,21 @@ export default function EditPost() {
             <Form.Item label="Translator/Other" name="translator">
               <Select placeholder="Choose..." allowClear
                 showSearch
-                optionFilterProp="children"
-                filterOption={(input: string, option: any) =>
-                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                optionFilterProp="label"
+                filterOption={(input: string, option: any) =>{
+                    // option?.label?.toLowerCase().includes(input.toLowerCase())
+
+                    const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                    const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+        
+                    return normalizedLabel.includes(normalizedInput);
+                }
                 }>
                 {tranlator?.map((translator) => (
-                  <Select.Option key={translator.tranlatorID} value={translator.tranlatorID}>
-                    {translator.tranlatorNameHindi}
-                  </Select.Option>
+                  <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
+                  >
+                    <span className='text-sm'>{translator.tranlatorNameHindi}</span>
+                    <span className='text-xs ml-1 font-semibold'>({translator.tranlatorName})</span>                  </Select.Option>
                 ))}
               </Select>
             </Form.Item>

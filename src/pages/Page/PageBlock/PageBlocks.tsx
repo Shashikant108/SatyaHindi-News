@@ -251,7 +251,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
             { value: 100, label: "No Block Required" },
             ...response.payload.map((block: any) => ({
               value: block.uniqueId,
-              label: `${block.blockNameLng} (${block.blockName})`, // English (Hindi)
+              label: `${block.blockNameLng} (${block.blockName})`,
             })),
           ]);
 
@@ -283,7 +283,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         setTempOptions(
           response.payload.data.map((temp: any) => ({
             value: temp.ID,
-            label: `${temp.nameLng} (${temp.name})`, // English (Hindi)
+            label: `${temp.nameLng} (${temp.name})`, 
           }))
         );
 
@@ -318,8 +318,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       layout: rowLayouts[layout],
       isExpanded: true,
     };
-
-    // Pehle form se existing values le lo
     const existingRows = form.getFieldValue("rows") || [];
 
     const updatedRows = [

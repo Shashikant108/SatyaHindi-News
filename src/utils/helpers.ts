@@ -5,8 +5,6 @@ import { useEffect, useState } from 'react';
 import featuredFetch from './featured-fetch';
 
 
-
-
 // const getStoredPermissions = () => {
 //   return JSON.parse(localStorage.getItem("Module") || "[]");
 // };
@@ -49,9 +47,11 @@ import featuredFetch from './featured-fetch';
 //   return { checkPermission, storedPermissions };
 // };
 
+
 const getStoredPermissions = () => {
   return JSON.parse(localStorage.getItem("Module") || "[]");
 };
+
 
 export const usePermissions = () => {
   const [storedPermissions, setStoredPermissions] = useState<any[]>(getStoredPermissions());
@@ -60,6 +60,7 @@ export const usePermissions = () => {
     const handleStorageChange = () => {
       setStoredPermissions(getStoredPermissions());
     };
+
 
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
@@ -79,6 +80,8 @@ export const usePermissions = () => {
     }
     return null;
   };
+
+
 
   const checkPermission = (
     slug: string,

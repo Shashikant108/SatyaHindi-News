@@ -1054,7 +1054,7 @@ export default function AddNewPost() {
         ],
     };
 
-    
+
 
     useEffect(() => {
         fetchBlockOption()
@@ -1986,7 +1986,7 @@ export default function AddNewPost() {
                                 allowClear
                                 showSearch
                                 optionFilterProp="label" // Use label instead of children
-                                filterOption={(input:any, option:any) =>
+                                filterOption={(input: any, option: any) =>
                                     option?.label?.toString().toLowerCase().includes(input.toLowerCase())
                                 }
                                 onChange={(value) => {
@@ -2030,7 +2030,7 @@ export default function AddNewPost() {
                                         <MdDeleteForever size={15} />
                                     </button>
                                 )}
-                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} >
+                                {/* <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} >
 
                                     <Select placeholder="Choose..."
                                         allowClear
@@ -2042,13 +2042,46 @@ export default function AddNewPost() {
                                     >
                                         {reporter?.map((report) => (
                                             <Select.Option key={report.reporterID} value={report.reporterID}>
-                                                {report.reporterNameHindi}
+
+
+                                                <span className='text-sm'>{report.reporterNameHindi}</span>
+                                                <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
+
                                             </Select.Option>
                                         ))}
                                     </Select>
 
 
+                                </Form.Item> */}
+
+                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`}>
+                                    <Select
+                                        placeholder="Choose..."
+                                        allowClear
+                                        showSearch
+                                        optionFilterProp="label"  // Change this from "children" to "label"
+                                        filterOption={(input:any, option:any) =>{
+                                            // option?.label?.toLowerCase().includes(input.toLowerCase())
+                                            const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                                            const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+                                
+                                            return normalizedLabel.includes(normalizedInput);
+                                        }
+                                    }
+                                    >
+                                        {reporter?.map((report) => (
+                                            <Select.Option
+                                                key={report.reporterID}
+                                                value={report.reporterID}
+                                                label={`${report.reporterNameHindi} (${report.reporterName})`} // Set label here
+                                            >
+                                                <span className='text-sm'>{report.reporterNameHindi}</span>
+                                                <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
+                                            </Select.Option>
+                                        ))}
+                                    </Select>
                                 </Form.Item>
+
 
                                 <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}`} >
                                     <Input
@@ -2077,13 +2110,24 @@ export default function AddNewPost() {
                         <Form.Item label="Translator/Other" name="translator">
                             <Select placeholder="Choose..." allowClear
                                 showSearch
-                                optionFilterProp="children"
-                                filterOption={(input: string, option: any) =>
-                                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                                optionFilterProp="label"
+                                filterOption={(input: string, option: any) =>{
+                                    // option?.label?.toLowerCase().includes(input.toLowerCase())
+
+                                    const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                                    const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+                        
+                                    return normalizedLabel.includes(normalizedInput);
+                                }
                                 }>
                                 {tranlator?.map((translator) => (
-                                    <Select.Option key={translator.tranlatorID} value={translator.tranlatorID}>
-                                        {translator.tranlatorNameHindi}
+                                    <Select.Option key={translator.tranlatorID} value={translator.tranlatorID}    label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
+                                    >
+
+
+                                        <span className='text-sm'>{translator.tranlatorNameHindi}</span>
+                                        <span className='text-xs ml-1 font-semibold'>({translator.tranlatorName})</span>
+
                                     </Select.Option>
                                 ))}
                             </Select>

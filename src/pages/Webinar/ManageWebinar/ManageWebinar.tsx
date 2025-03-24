@@ -431,22 +431,18 @@ export default function ManageWebinar() {
 
 
 
-
-
         {
             title: "Action",
             key: "action",
             width: 80,
             render: (_, record) => {
 
-
-                const canEdit = checkPermission(1000078, "aEdit");
-                const canDelete = checkPermission(1000078, "aDelete");
-
+                const canEdit = checkPermission("manage-webinar", "aEdit");
+                const canDelete = checkPermission("manage-webinar", "aDelete");
 
                 const menu = (
 
-
+                    
                     <Menu>
 
                         {canEdit && (
@@ -488,7 +484,7 @@ export default function ManageWebinar() {
     return (
 
         <>
-            {checkPermission(1000078, "aView") ? (
+            {checkPermission("manage-webinar", "aView") ? (
                 <div className="bg-gray-100">
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><SiNginxproxymanager />Manage Webinar</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">
@@ -505,7 +501,7 @@ export default function ManageWebinar() {
                                 allowClear
                             />
 
-                            {checkPermission(1000078, "aAdd") && (
+                            {checkPermission("manage-webinar", "aAdd") && (
 
                                 <button
                                     className="btn"

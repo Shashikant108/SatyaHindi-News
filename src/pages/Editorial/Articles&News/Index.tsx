@@ -158,6 +158,47 @@ export default function ArticlesAndNews() {
 
   };
 
+  
+
+  const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({}); 
+
+  const fetchCurrentlyAccessed = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/accessed`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+
+      if (response && response.status === 1 && response.payload) {
+        // Create a mapping of storyId -> accessorName
+        const accessedMap: Record<number, string> = {};
+        response.payload.forEach((article: any) => {
+          accessedMap[article.storyId] = article.accessorName;
+        });
+
+        setAccessedArticles(accessedMap); // Update state
+      }
+    } catch (error) {
+      console.error("Error fetching accessed articles:", error);
+    }
+  };
+
+
+  // ✅ Fetch accessed articles every 10 seconds
+  useEffect(() => {
+    fetchCurrentlyAccessed(); // Initial fetch
+    const interval = setInterval(fetchCurrentlyAccessed, 5000);
+    return () => clearInterval(interval); // Cleanup on unmount
+  }, []);
+
 
   const handleDateChange = (dates: any) => {
     if (dates) {
@@ -337,11 +378,11 @@ export default function ArticlesAndNews() {
   useEffect(() => {
     if (canAccess && selectedArticle) {
       navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`, {
-        state: {selectedStory: selectedArticle },
+        state: { selectedStory: selectedArticle },
       });
     }
   }, [canAccess, selectedArticle, navigate]);
- 
+
   const columns: ColumnsType<Article> = [
     {
       title: "S. No",
@@ -357,7 +398,7 @@ export default function ArticlesAndNews() {
       dataIndex: "title",
       key: "title",
       width: "60%",
-      render: (_, record) => {
+      render: (_, record:any) => {
         // ✅ Sirf available values ko filter karke join karein
         const details = [
           record.ID,
@@ -373,14 +414,12 @@ export default function ArticlesAndNews() {
         return (
           <div className="flex items-center gap-3">
             <img
-              // key=picture // Force re-rendering in React
               src={record.picture}
               alt="User Avatar"
               className="w-20  rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
-                // console.error("Image failed to load:", imageUrl);
-                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
+                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
               }}
             />
             <div>
@@ -388,9 +427,16 @@ export default function ArticlesAndNews() {
               <div className="text-gray-600">{record.title}</div>
               {details && <div className="text-gray-900 mt-2">{details}</div>}
 
-              {record.currentAccessName && userID != record.currentAccessID && (
+              {/* {record.currentAccessName && userID != record.currentAccessID && (
                 <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
                   Currently Accessed by {record.currentAccessName}
+                </div>
+              )} */}
+              
+            
+              {accessedArticles[record.ID] && userID !== record.currentAccessID && (
+                <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
+                  Currently Accessed by {accessedArticles[record.ID]}
                 </div>
               )}
             </div>
@@ -456,7 +502,7 @@ export default function ArticlesAndNews() {
 
             )}
             <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} ><Link to={`/editorial/articles-news/correction-log?Id=${record.ID}`}
-              state={{ selectedStory: record }} 
+              state={{ selectedStory: record }}
             >
               <>
 

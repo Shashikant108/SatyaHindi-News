@@ -437,7 +437,12 @@ const Page: React.FC = () => {
           </div>
 
           <Drawer width="52%" onClose={() => setOpen(false)} open={open}>
-            <ManageSeo editdata={editdata} setOpen={setOpen} open={open} fetchPages={fetchPages}/>
+            <ManageSeo
+              editdata={editdata}
+              setOpen={setOpen}
+              open={open}
+              fetchPages={fetchPages}
+            />
           </Drawer>
         </div>
       ) : (

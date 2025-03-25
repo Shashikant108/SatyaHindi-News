@@ -79,6 +79,7 @@ const Index: React.FC = () => {
     parseAsString.withDefault("")
   );
   const [inputSearchText, setInputSearchText] = useState("");
+  const { checkPermission } = usePermissions();
 
   // const [dateFrom, setDateFrom] = useQueryState(
   //   "dateFrom",
@@ -89,7 +90,7 @@ const Index: React.FC = () => {
   //   parseAsString.withDefault("2025-12-31")
   // );
 
- const { checkPermission } = usePermissions();
+ 
 
   // Convert query state values to dayjs objects for DatePicker
   // const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
@@ -192,11 +193,10 @@ const Index: React.FC = () => {
       } else {
         message.error("Failed to fetch users or invalid status");
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error("Error fetching users:", error);
     }
   };
-
 
   const formatDate = (timestamp: number | null): string => {
     if (!timestamp) return "N/A";
@@ -225,7 +225,7 @@ const Index: React.FC = () => {
       } else {
         message.error(response?.payload?.message);
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error("Error deleting user:", error);
     }
   };
@@ -271,7 +271,7 @@ const Index: React.FC = () => {
           )
         );
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error("Failed to update user status.");
 
       // Revert local state on error
@@ -289,13 +289,10 @@ const Index: React.FC = () => {
     setOpen(true);
   };
 
-
-  // Action Permission 
-  const canEdit = checkPermission(
-    "users", "aEdit");
-const canDelete = checkPermission(
-  "users", "aDelete");
-const hasPermission = canEdit || canDelete;
+  // Action Permission
+  const canEdit = checkPermission("users", "aEdit");
+  const canDelete = checkPermission("users", "aDelete");
+  const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<User> = [
     {
@@ -371,13 +368,10 @@ const hasPermission = canEdit || canDelete;
         </Popconfirm>
       ),
     },
-
-
   ];
 
   if (hasPermission) {
-    columns.push(
-      {
+    columns.push({
       title: "Action",
       key: "action",
       width: 100,
@@ -401,28 +395,31 @@ const hasPermission = canEdit || canDelete;
                 okButtonProps={{ danger: true }}
                 cancelText="No"
               >
-                <Menu.Item key="delete" icon={<DeleteOutlined />} style={{ color: "#FF4D4F" }}>
+                <Menu.Item
+                  key="delete"
+                  icon={<DeleteOutlined />}
+                  style={{ color: "#FF4D4F" }}
+                >
                   Delete
                 </Menu.Item>
               </Popconfirm>
             )}
           </Menu>
         );
-  
+
         return (
           // <Tooltip title={!hasPermission ? "No permission for action" : ""}>
-            <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-              <Button
-                type="text"
-                icon={<EllipsisOutlined rotate={90} />}
-                className="bg-gray-100 hover:bg-gray-200"
-              />
-            </Dropdown>
+          <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+            <Button
+              type="text"
+              icon={<EllipsisOutlined rotate={90} />}
+              className="bg-gray-100 hover:bg-gray-200"
+            />
+          </Dropdown>
           // </Tooltip>
         );
       },
-    }
-  );
+    });
   }
 
   // const menu = (
@@ -438,15 +435,13 @@ const hasPermission = canEdit || canDelete;
 
   return (
     <>
-      {checkPermission(
-"users", "aView") ? (
+      {checkPermission("users", "aView") ? (
         <div className="bg-gray-100">
           {/* <h1 className="text-lg font-bold mb-4"> <UsergroupAddOutlined className="mr-1 h-[5px]"/>Users</h1> */}
           <h1 className="text-lg font-bold mb-4 flex items-center">
-  <UsergroupAddOutlined className="mr-1 text-[15px]" />
-  Users
-</h1>
-
+            <UsergroupAddOutlined className="mr-1 text-[15px]" />
+            Users
+          </h1>
 
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
@@ -482,8 +477,7 @@ const hasPermission = canEdit || canDelete;
                 <ExportOutlined /> Export <DownOutlined />
               </button>
             </Dropdown> */}
-                {checkPermission(
-"users", "aAdd") && (
+                {checkPermission("users", "aAdd") && (
                   <button
                     className="btn"
                     onClick={() => handleDrawerOpen("AddUser")}
@@ -550,7 +544,7 @@ const hasPermission = canEdit || canDelete;
             maskClosable={false}
           >
             {drawerContent === "AddUser" ? (
-              <AddUser setOpen={setOpen} fetchUsers={fetchUsers} open={open}/>
+              <AddUser setOpen={setOpen} fetchUsers={fetchUsers} open={open} />
             ) : (
               <EditUser
                 Editdata={editTagData}

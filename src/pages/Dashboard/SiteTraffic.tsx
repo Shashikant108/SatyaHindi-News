@@ -2,11 +2,30 @@ import { useState, useEffect } from "react";
 import { Line } from "react-chartjs-2";
 import { LiaSitemapSolid } from "react-icons/lia";
 
-import { Chart as ChartJS,CategoryScale,LinearScale,PointElement,LineElement,Title,Tooltip,Filler,
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Filler,
 } from "chart.js";
-import { Button, Card, Dropdown, Space, Table, Typography, DatePicker, Select,
+import {
+  Button,
+  Card,
+  Dropdown,
+  Space,
+  Table,
+  Typography,
+  DatePicker,
+  Select,
 } from "antd";
-import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined,
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
 import Permissiondenied from "../notFound/Permissiondenied";
@@ -32,7 +51,7 @@ interface DataPoint {
 }
 
 export default function ProjectsByStage() {
-    const { checkPermission } = usePermissions();
+  const { checkPermission } = usePermissions();
   const pipelineItems = [
     { key: "users", label: "Users" },
     { key: "newusers", label: "New Users" },
@@ -56,9 +75,15 @@ export default function ProjectsByStage() {
 
   // Separate date ranges for each section
   const [chartData, setChartData] = useState<DataPoint[]>([]);
-  const [chartCustomDateRange, setChartCustomDateRange] = useState< [moment.Moment | null, moment.Moment | null] | null >(null);
-  const [channelCustomDateRange, setChannelCustomDateRange] = useState<[moment.Moment | null, moment.Moment | null] | null>(null);
-  const [manualCustomDateRange, setManualCustomDateRange] = useState<[moment.Moment | null, moment.Moment | null] | null>(null);
+  const [chartCustomDateRange, setChartCustomDateRange] = useState<
+    [moment.Moment | null, moment.Moment | null] | null
+  >(null);
+  const [channelCustomDateRange, setChannelCustomDateRange] = useState<
+    [moment.Moment | null, moment.Moment | null] | null
+  >(null);
+  const [manualCustomDateRange, setManualCustomDateRange] = useState<
+    [moment.Moment | null, moment.Moment | null] | null
+  >(null);
 
   console.log(
     chartCustomDateRange,
@@ -94,7 +119,9 @@ export default function ProjectsByStage() {
     for (let i = days - 1; i >= 0; i--) {
       const date = new Date();
       date.setDate(today.getDate() - i);
-      const formattedDate = `${date.getDate()}-${date.toLocaleString("en-us", {month: "short",})}`;
+      const formattedDate = `${date.getDate()}-${date.toLocaleString("en-us", {
+        month: "short",
+      })}`;
 
       tempData.push({
         date: formattedDate,
@@ -285,170 +312,180 @@ export default function ProjectsByStage() {
 
   return (
     <>
-    {checkPermission("site-traffic ", "aView") ? (
-    <div>
-      <h1 className="text-lg font-bold mb-4 flex">
-        <LiaSitemapSolid className="mr-1 mt-[6px] text-[18px]" /> Site Traffic
-      </h1>
+      {checkPermission("Site Traffic ", "aView") ? (
+        <div>
+          <h1 className="text-lg font-bold mb-4 flex">
+            <LiaSitemapSolid className="mr-1 mt-[6px] text-[18px]" /> Site
+            Traffic
+          </h1>
 
-      <div className="p-6 bg-white rounded-lg shadow-sm">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold text-gray-800">
-            Website Traffic
-          </h2>
-          <div className="flex gap-2">
-  <Select
-    value={pipelineType}
-    onChange={(value) => setPipelineType(value)}
-    options={pipelineItems.map((item) => ({ label: item.label, value: item.key }))}
-    className={`w-28 transform transition-all duration-700 ease-in-out ${
-      chartTimeRange === "custom"
-        ? "opacity-100 translate-x-0 delay-[50ms]"
-        : "opacity-100 translate-x-72 delay-0 !duration-500"
-    }`}
-  />
+          <div className="p-6 bg-white rounded-lg shadow-sm">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold text-gray-800">
+                Website Traffic
+              </h2>
+              <div className="flex gap-2">
+                <Select
+                  value={pipelineType}
+                  onChange={(value) => setPipelineType(value)}
+                  options={pipelineItems.map((item) => ({
+                    label: item.label,
+                    value: item.key,
+                  }))}
+                  className={`w-28 transform transition-all duration-700 ease-in-out ${
+                    chartTimeRange === "custom"
+                      ? "opacity-100 translate-x-0 delay-[50ms]"
+                      : "opacity-100 translate-x-72 delay-0 !duration-500"
+                  }`}
+                />
 
-  <Select
-    value={chartTimeRange}
-    onChange={(value) => setChartTimeRange(value)}
-    options={timeRangeItems.map((item) => ({ label: item.label === 'custom' ? 'Custom Range' : ` ${item.label}`, value: item.key }))}
-    className={`w-32 transform transition-all duration-700 ease-in-out ${
-      chartTimeRange === "custom"
-        ? "opacity-100 translate-x-0 delay-[50ms]"
-        : "opacity-100 translate-x-72 delay-0 !duration-500"
-    }`}
-  />
+                <Select
+                  value={chartTimeRange}
+                  onChange={(value) => setChartTimeRange(value)}
+                  options={timeRangeItems.map((item) => ({
+                    label:
+                      item.label === "custom"
+                        ? "Custom Range"
+                        : ` ${item.label}`,
+                    value: item.key,
+                  }))}
+                  className={`w-32 transform transition-all duration-700 ease-in-out ${
+                    chartTimeRange === "custom"
+                      ? "opacity-100 translate-x-0 delay-[50ms]"
+                      : "opacity-100 translate-x-72 delay-0 !duration-500"
+                  }`}
+                />
 
-  <div
-    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-      chartTimeRange === "custom"
-        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-    }`}
-  >
-    <RangePicker onChange={handleChartCustomDateChange} />
-  </div>
-</div>
-        </div>
-
-        <div style={{ height: 380 }}>
-          <Line data={chartDataConfig} options={options} />
-        </div>
-      </div>
-
-      {/* Updated Table Layout */}
-      <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
-        <Card className="flex-1 min-w-[300px]">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">
-              Channel Source
-            </h2>
-            <div className="flex gap-2">
-              <Dropdown
-                menu={{
-                  items: timeRangeItems,
-                  onClick: ({ key }) => setChannelTimeRange(key),
-                }}
-                className={`transform transition-all duration-700 ease-in-out ${
-                  channelTimeRange === "custom"
-                    ? "opacity-100 translate-x-0 delay-[50ms]"
-                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-10"
-                }`}
-              >
-                <Button className="flex items-center border border-gray-300 font-medium">
-                  <Space>
-                    {channelTimeRange === "custom"
-                      ? "Custom Range"
-                      : `Last ${channelTimeRange} Days`}
-                    <DownOutlined />
-                  </Space>
-                </Button>
-              </Dropdown>
-              <div
-              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                channelTimeRange === "custom"
-                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-              }`}
-            >
-              <RangePicker
-               className="w-[230px]"
-                onChange={handleChannelCustomDateChange}
-                // value={channelCustomDateRange}
-              />
+                <div
+                  className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                    chartTimeRange === "custom"
+                      ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                      : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                  }`}
+                >
+                  <RangePicker onChange={handleChartCustomDateChange} />
+                </div>
+              </div>
             </div>
+
+            <div style={{ height: 380 }}>
+              <Line data={chartDataConfig} options={options} />
             </div>
           </div>
 
-          <Table
-            columns={columns}
-            dataSource={sourceData}
-            pagination={false}
-            rowClassName={(_, index) =>
-              index % 2 === 0 ? "bg-gray-50" : "bg-white"
-            }
-            className="border rounded-md"
-          />
-        </Card>
+          {/* Updated Table Layout */}
+          <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
+            <Card className="flex-1 min-w-[300px]">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Channel Source
+                </h2>
+                <div className="flex gap-2">
+                  <Dropdown
+                    menu={{
+                      items: timeRangeItems,
+                      onClick: ({ key }) => setChannelTimeRange(key),
+                    }}
+                    className={`transform transition-all duration-700 ease-in-out ${
+                      channelTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 delay-[50ms]"
+                        : "opacity-100 translate-x-72 delay-0 !duration-500 mr-10"
+                    }`}
+                  >
+                    <Button className="flex items-center border border-gray-300 font-medium">
+                      <Space>
+                        {channelTimeRange === "custom"
+                          ? "Custom Range"
+                          : `Last ${channelTimeRange} Days`}
+                        <DownOutlined />
+                      </Space>
+                    </Button>
+                  </Dropdown>
+                  <div
+                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                      channelTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                    }`}
+                  >
+                    <RangePicker
+                      className="w-[230px]"
+                      onChange={handleChannelCustomDateChange}
+                      // value={channelCustomDateRange}
+                    />
+                  </div>
+                </div>
+              </div>
 
-        <Card className="flex-1 min-w-[300px]">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">
-              Manual Source
-            </h2>
-            <div className="flex gap-2">
-              <Dropdown
-                menu={{
-                  items: timeRangeItems,
-                  onClick: ({ key }) => setManualTimeRange(key),
-                }}
-                className={`transform transition-all duration-700 ease-in-out ${
-                  manualTimeRange === "custom"
-                    ? "opacity-100 translate-x-0 delay-[50ms]"
-                    : "opacity-100 translate-x-72 delay-0 !duration-500 mr-4"
-                }`}
-              >
-                <Button className="flex items-center border border-gray-300 font-medium">
-                  <Space>
-                    {manualTimeRange === "custom"
-                      ? "Custom Range"
-                      : `Last ${manualTimeRange} Days`}
-                    <DownOutlined />
-                  </Space>
-                </Button>
-              </Dropdown>
-              {/* {manualTimeRange === "custom" && ( */}
-              <div
-              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                manualTimeRange === "custom"
-                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-              }`}
-            >
-              <RangePicker
-              className="w-[260px]"
-                onChange={handleManualCustomDateChange}
-                // value={manualCustomDateRange}
+              <Table
+                columns={columns}
+                dataSource={sourceData}
+                pagination={false}
+                rowClassName={(_, index) =>
+                  index % 2 === 0 ? "bg-gray-50" : "bg-white"
+                }
+                className="border rounded-md"
               />
-            </div>
-          {/* )} */}
-            </div>
+            </Card>
+
+            <Card className="flex-1 min-w-[300px]">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Manual Source
+                </h2>
+                <div className="flex gap-2">
+                  <Dropdown
+                    menu={{
+                      items: timeRangeItems,
+                      onClick: ({ key }) => setManualTimeRange(key),
+                    }}
+                    className={`transform transition-all duration-700 ease-in-out ${
+                      manualTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 delay-[50ms]"
+                        : "opacity-100 translate-x-72 delay-0 !duration-500 mr-4"
+                    }`}
+                  >
+                    <Button className="flex items-center border border-gray-300 font-medium">
+                      <Space>
+                        {manualTimeRange === "custom"
+                          ? "Custom Range"
+                          : `Last ${manualTimeRange} Days`}
+                        <DownOutlined />
+                      </Space>
+                    </Button>
+                  </Dropdown>
+                  {/* {manualTimeRange === "custom" && ( */}
+                  <div
+                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                      manualTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                    }`}
+                  >
+                    <RangePicker
+                      className="w-[260px]"
+                      onChange={handleManualCustomDateChange}
+                      // value={manualCustomDateRange}
+                    />
+                  </div>
+                  {/* )} */}
+                </div>
+              </div>
+              <Table
+                columns={columns}
+                dataSource={mannualData}
+                pagination={false}
+                rowClassName={(_, index) =>
+                  index % 2 === 0 ? "bg-gray-50" : "bg-white"
+                }
+                className="border rounded-md"
+              />
+            </Card>
           </div>
-          <Table
-            columns={columns}
-            dataSource={mannualData}
-            pagination={false}
-            rowClassName={(_, index) =>
-              index % 2 === 0 ? "bg-gray-50" : "bg-white"
-            }
-            className="border rounded-md"
-          />
-        </Card>
-      </div>
-    </div>
-     ) : (
-                    <Permissiondenied />
-                  )}
-                  </>
+        </div>
+      ) : (
+        <Permissiondenied />
+      )}
+    </>
   );
 }

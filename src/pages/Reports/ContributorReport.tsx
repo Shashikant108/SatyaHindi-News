@@ -127,12 +127,12 @@ const ContributorReport: React.FC = () => {
 
       if (response && response.status === 1) {
         const userList: any = response.payload.data.map((user: any) => ({
-          key: user.ID || '',  // Use ID as the key
-          userId: user.ID,  // Use ID instead of userId
+          key: user.ID || '',  
+          userId: user.ID,  
           name: `${user.personalDetails.firstName || ""} ${user.personalDetails.lastName || ""}`.trim(),
           fullName: `${user.personalDetails.firstNameLng || ""} ${user.personalDetails.lastNameLng || ""}`.trim(),
-          storyCount: user.profileDetails?.newsItems || 0,  // Extract story count
-          views: user.views || 0,  // Ensure views is handled correctly
+          storyCount: user.profileDetails?.storyCount || 0,
+          views: user.views || 0,
           userImage:
             user.personalDetails.picture ||
             "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png",

@@ -210,7 +210,7 @@ const StaticPagesBoard = () => {
 
   return (
     <>
-    {checkPermission("static-page-meta-tag", "aView") ? (
+    {checkPermission("   static-page-meta-tag", "aView") ? (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4 flex"><RiPagesLine className="mr-1 mt-[5px] text-[17px]" />Static Page Meta</h1>
 

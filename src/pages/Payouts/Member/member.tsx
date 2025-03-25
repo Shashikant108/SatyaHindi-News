@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  Table,
-  Select,
-  DatePicker,
-  Input,
-  Tag,
-  Space,
-  message,
-} from "antd";
+import { Table, Select, DatePicker, Input, Tag, Space, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { usePermissions } from "../../../utils/helpers";
@@ -147,10 +139,9 @@ const Member: React.FC = () => {
   };
 
   // Initialize dateRange properly
-  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([
-    dateFrom ? dayjs(dateFrom) : null,
-    dateTo ? dayjs(dateTo) : null,
-  ]);
+  const [dateRange, setDateRange] = useState<
+    [dayjs.Dayjs | null, dayjs.Dayjs | null]
+  >([dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]);
 
   // Handle DatePicker change and update query state
   const handleDateChange = (dates: any) => {
@@ -171,23 +162,23 @@ const Member: React.FC = () => {
       setLoading(true);
 
       // Format dates in DD-MM-YYYY format for API
-      const formattedStartDate = dateRange[0] 
-        ? dateRange[0].format("DD-MM-YYYY") 
+      const formattedStartDate = dateRange[0]
+        ? dateRange[0].format("DD-MM-YYYY")
         : undefined;
-      
-      const formattedEndDate = dateRange[1] 
-        ? dateRange[1].format("DD-MM-YYYY") 
+
+      const formattedEndDate = dateRange[1]
+        ? dateRange[1].format("DD-MM-YYYY")
         : undefined;
 
       const query = createQueryString({
         page: page,
-        recPerPage: pageSize, 
+        recPerPage: pageSize,
         searchKey: searchText,
         nationality: filterResidence,
         place: filterPlace,
         status: filterStatus,
         startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
-        endDate: formattedEndDate,     // Changed from unix timestamp to DD-MM-YYYY
+        endDate: formattedEndDate, // Changed from unix timestamp to DD-MM-YYYY
       });
 
       const response = await featuredFetch<APIResponse>({
@@ -248,7 +239,7 @@ const Member: React.FC = () => {
 
   // Handle Enter key press for search
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleSearch();
     }
   };
@@ -256,63 +247,68 @@ const Member: React.FC = () => {
   const handleDownload = async () => {
     try {
       // Format dates in DD-MM-YYYY format for API
-      const formattedStartDate = dateRange[0] 
-        ? dateRange[0].format("DD-MM-YYYY") 
+      const formattedStartDate = dateRange[0]
+        ? dateRange[0].format("DD-MM-YYYY")
         : undefined;
-      
-      const formattedEndDate = dateRange[1] 
-        ? dateRange[1].format("DD-MM-YYYY") 
+
+      const formattedEndDate = dateRange[1]
+        ? dateRange[1].format("DD-MM-YYYY")
         : undefined;
 
       const query = createQueryString({
         page: page,
-        recPerPage: pageSize, 
+        recPerPage: pageSize,
         searchKey: searchText,
         nationality: filterResidence,
         place: filterPlace,
         status: filterStatus,
         startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
-        endDate: formattedEndDate,     // Changed from unix timestamp to DD-MM-YYYY
+        endDate: formattedEndDate, // Changed from unix timestamp to DD-MM-YYYY
       });
-      
+
       const response: any = await featuredFetch({
         input: `members/download/list?${query}`,
         init: {
-          method: 'GET',
+          method: "GET",
           headers: {
-            source: 'web-admin',
-            'Content-Type': 'application/json',
+            source: "web-admin",
+            "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
         },
       });
 
-      console.log("respo",response);
+      console.log("respo", response);
       const data = response.payload || [];
       if (data.length === 0) {
-        message.warning('No data available to download.');
+        message.warning("No data available to download.");
         return;
       }
 
       const worksheet = XLSX.utils.json_to_sheet(data);
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Member Report');
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Member Report");
 
-      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-      const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
 
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.setAttribute('download', 'Member_report.xlsx');
+      link.setAttribute("download", "Member_report.xlsx");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      message.success('Report downloaded successfully.');
+      message.success("Report downloaded successfully.");
     } catch (error) {
       // console.error('Error downloading the report:', error);
-      message.error('Failed to download the report. Please try again.');
+      message.error("Failed to download the report. Please try again.");
     }
   };
 
@@ -340,14 +336,14 @@ const Member: React.FC = () => {
         (page - 1) * pageSize + index + 1,
     },
     {
-      title: 'Details',
+      title: "Details",
       dataIndex: "fullName",
       key: "fullName",
       render: (text, record) => (
         <div>
           <strong style={{ color: "#666", fontSize: "15px" }}>{text}</strong>
           <br />
-          <div style={{fontSize: '12px'}}>
+          <div style={{ fontSize: "12px" }}>
             {record.mobile} | {record.email} | {record.place}
           </div>
           <br />
@@ -358,13 +354,15 @@ const Member: React.FC = () => {
       ),
     },
     {
-      title: 'Invoice #',
+      title: "Invoice #",
       dataIndex: "invoiceNo",
       key: "invoiceNo",
-      width: '200px',
+      width: "200px",
       render: (text, record) => (
         <>
-          <strong className="text-gray-500 font-semibold">{text || "Not Generated"}</strong>
+          <strong className="text-gray-500 font-semibold">
+            {text || "Not Generated"}
+          </strong>
           <br />₹{record.amount.toFixed(2)}
           {record.taxableAmt && (
             <>
@@ -376,41 +374,47 @@ const Member: React.FC = () => {
       ),
     },
     {
-      title: 'Plan',
+      title: "Plan",
       key: "plan",
-      width: '150px',
+      width: "150px",
       render: (_, record) => {
         const { name, color } = getPlanDetails(record.amount);
         return <Tag color={color}>{name}</Tag>;
       },
     },
     {
-      title: 'Important Dates',
+      title: "Important Dates",
       key: "dates",
-      width: '200px',
+      width: "200px",
       render: (_, record) => (
         <div className="p-0 rounded-sm w-72">
           <p>
-            <strong className="text-gray-500 font-semibold">Certificate:</strong> {formatDate(record.certificateSentOn)}
+            <strong className="text-gray-500 font-semibold">
+              Certificate:
+            </strong>{" "}
+            {formatDate(record.certificateSentOn)}
           </p>
           <p>
-            <strong className="text-gray-500 font-semibold">Invoice:</strong> {formatDate(record.invoiceSentOn)}
+            <strong className="text-gray-500 font-semibold">Invoice:</strong>{" "}
+            {formatDate(record.invoiceSentOn)}
           </p>
           <p>
-            <strong className="text-gray-500 font-semibold">Paid:</strong> {formatDate(record.transactedOn)}
+            <strong className="text-gray-500 font-semibold">Paid:</strong>{" "}
+            {formatDate(record.transactedOn)}
           </p>
         </div>
       ),
     },
   ];
 
-
   return (
     <>
-      {checkPermission(
-"member", "aView") ? (
+      {checkPermission("member", "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4 flex"><SlPeople className="mr-1 mt-[6px] text-[15px]"/>Member List</h1>
+          <h1 className="text-lg font-bold mb-4 flex">
+            <SlPeople className="mr-1 mt-[6px] text-[15px]" />
+            Member List
+          </h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="">
               <div
@@ -487,7 +491,7 @@ const Member: React.FC = () => {
                     allowClear
                     onChange={(value) => {
                       setFilterStatus(value);
-                      setPage(1); 
+                      setPage(1);
                     }}
                   >
                     <Select.Option value="Paid">Paid</Select.Option>
@@ -499,7 +503,11 @@ const Member: React.FC = () => {
                   <div>
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
-                      value={dateRange[0] && dateRange[1] ? [dateRange[0], dateRange[1]] : null}
+                      value={
+                        dateRange[0] && dateRange[1]
+                          ? [dateRange[0], dateRange[1]]
+                          : null
+                      }
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear

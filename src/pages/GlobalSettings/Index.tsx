@@ -19,11 +19,13 @@ import {
   EditOutlined,
 } from "@ant-design/icons";
 import featuredFetch from "../../utils/featured-fetch";
-import { createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { ApiResult } from "../../utils/api-common";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 const Index = () => {
+  const { checkPermission } = usePermissions();
   const [data, setData] = useState<any[]>([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [pageSize, setPageSize] = useQueryState(
@@ -382,6 +384,8 @@ const Index = () => {
   ];
 
   return (
+    <>
+      {checkPermission("global-settings", "aView") ? (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4 flex items-center">
         <SettingOutlined className="mr-1 text-[15px]" />
@@ -444,6 +448,13 @@ const Index = () => {
         </Form>
       </div>
     </div>
+          ) : (
+            // <p>You do not have permission to view this page.</p>
+            <div className="h-full flex justify-center items-center">
+              <Permissiondenied />
+            </div>
+          )}
+        </>
   );
 };
 

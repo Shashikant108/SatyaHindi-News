@@ -3,6 +3,8 @@ import BoardOfDirectors from './Board-of-Directors/Board';
 // import EditorialBoard from './Editorial/Index';
 import StaticPage from './Staticpage/Index'
 import { ProfileOutlined,  TeamOutlined } from '@ant-design/icons';
+import { usePermissions } from '../../utils/helpers';
+import Permissiondenied from '../notFound/Permissiondenied';
 
 // TypeScript Interfaces for Static Pages
 interface StaticPage {
@@ -14,6 +16,7 @@ interface StaticPage {
 }
 
 const Static: React.FC = () => {
+  const { checkPermission } = usePermissions();
   const [activeTab, setActiveTab] = useState<'staticPages' | 'boardOfDirectors' | 'editorialBoard'>('staticPages');
   // const [searchTerm, setSearchTerm] = useState<string>('');
 
@@ -32,6 +35,8 @@ const Static: React.FC = () => {
 
 
   return (
+    <>
+      {checkPermission("static-content", "aView") ? (
 <div className="flex h-screen bg-white">
   {/* Sidebar */}
   <div className="border-r flex flex-col items-start py-6 space-y-2 px-2" style={{ width: "18%" }}>
@@ -75,6 +80,13 @@ const Static: React.FC = () => {
     {renderContent()}
   </div>
 </div> 
+      ) : (
+        // <p>You do not have permission to view this page.</p>
+        <div className="h-full flex justify-center items-center">
+          <Permissiondenied />
+        </div>
+      )}
+    </>
   );
 };
 

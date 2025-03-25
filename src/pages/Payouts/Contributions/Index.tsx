@@ -7,10 +7,9 @@ import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import * as XLSX from "xlsx";
 import dayjs from "dayjs";
-import { createQueryString,usePermissions } from "../../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import { AiOutlineGift } from "react-icons/ai";
-
 
 interface ContributorData {
   key: string;
@@ -52,7 +51,7 @@ const Index: React.FC = () => {
     defaultValue: 50,
     parse: Number,
   });
-   const { checkPermission } = usePermissions();
+  const { checkPermission } = usePermissions();
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   // const [includeVolunteer, setIncludeVolunteer] = useState<boolean>(false);
   // const [dateFrom, setDateFrom] = useQueryState(
@@ -77,7 +76,6 @@ const Index: React.FC = () => {
     parseAsString.withDefault(today)
   );
 
-
   // Initialize dateRange properly
   const [dateRange, setDateRange] = useState<
     [dayjs.Dayjs | null, dayjs.Dayjs | null]
@@ -97,11 +95,11 @@ const Index: React.FC = () => {
   };
 
   const formattedDateFrom = dateRange[0]
-  ? dateRange[0].format("DD-MM-YYYY")
-  : "01-03-2025";
-const formattedDateTo = dateRange[1]
-  ? dateRange[1].format("DD-MM-YYYY")
-  : dayjs().format("DD-MM-YYYY");
+    ? dateRange[0].format("DD-MM-YYYY")
+    : "01-03-2025";
+  const formattedDateTo = dateRange[1]
+    ? dateRange[1].format("DD-MM-YYYY")
+    : dayjs().format("DD-MM-YYYY");
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -148,8 +146,8 @@ const formattedDateTo = dateRange[1]
       page: page,
       recPerPage: pageSize,
       searchKey: searchText,
-      startDate: formattedStartDate, 
-      endDate: formattedEndDate, 
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
       // orderBy: "asc",
     });
 

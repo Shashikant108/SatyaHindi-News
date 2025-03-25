@@ -180,8 +180,9 @@ const CategoryReport: React.FC = () => {
 
       const headerMapping: Record<string, string> = {
         sNo: "S.No",
-        name: "Category Name",
         nameLng: "Category Name (Hindi)",
+        name: "Category Name",
+ 
         storyCount: "News Count",
         views: "Views",
       };

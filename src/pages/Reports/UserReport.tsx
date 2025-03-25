@@ -184,12 +184,12 @@ const UserReport: React.FC = () => {
         },
       });
 
-      const data = response.payload || [];
-      
+      const data = response.payload || [];  
       const headerMapping: Record<string, string> = {
         sNo: "S.No",
-        name: "User Name",
         nameLng: "User Name (Hindi)",
+        name: "User Name",
+        
         profileImage: "Profile",
         newsCount: "News Count",
         images: "Images",

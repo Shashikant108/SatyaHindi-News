@@ -109,7 +109,8 @@ export default function Writer() {
         try {
             setLoading(true);
             setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
+            setTotalRecords(0)
+            
             const query = createQueryString({
                 page,
                 recPerPage: pageSize,

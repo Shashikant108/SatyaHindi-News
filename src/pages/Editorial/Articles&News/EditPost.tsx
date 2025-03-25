@@ -3262,12 +3262,12 @@ export default function EditPost() {
         : [];
       let contributionAmounts = Object.keys(values)
         .filter(key => key.startsWith("contributionAmount-"))
-        .map(key => Number(values[key]));
+        .map(key => Number(values[key] || '0')).filter(amount => !isNaN(amount))
 
       // Convert reporter IDs to an array
       let reporterIds = Object.keys(values)
         .filter(key => key.startsWith("reporter-"))
-        .map(key => Number(values[key]));
+        .map(key => Number(values[key])).filter(id => !isNaN(id) && id > 0);
 
       let newsBody: any = [];
 
@@ -4050,7 +4050,9 @@ export default function EditPost() {
                 filterOption={false}
                 loading={loading}
                 style={{ width: "100%" }}
-                notFoundContent={searchText.length < 3 ? null : undefined}
+                // notFoundContent={searchText.length < 3 ? null : undefined}
+                notFoundContent={loading ? <Spin size="small" /> : searchText.length < 3 ? null : "No writers found"}
+
               />
             </Form.Item>
 
@@ -4068,24 +4070,7 @@ export default function EditPost() {
             )}
 
             {selectedStoryType === 3 && leadVideoURL && (
-              // <div className="mt-4">
-              //   {isYouTube(leadVideoURL) ? (
-              //     <iframe
-              //       src={getEmbedUrl(leadVideoURL)}
-              //       title="Video Preview"
-              //       className="w-full h-96 rounded-lg shadow-lg"
-              //       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              //       allowFullScreen
-              //     />
-              //   ) : (
-              //     <video
-              //       src={leadVideoURL}
-              //       controls
-              //       className="w-full rounded-lg shadow-lg"
-              //     />
-              //   )}
-              // </div>
-
+             
               <div className="mt-4">
                 {isYouTube(leadVideoURL) ? (
                   <iframe
@@ -4971,10 +4956,11 @@ export default function EditPost() {
                     type="number"
                     placeholder="Enter amount"
                     min="0"
+                    defaultValue={0}
                     onChange={(e) => {
                       const value = Number(e.target.value);
                       if (value < 0) {
-                        e.target.value = "0"; // Prevents negative values
+                        e.target.value = '0'; // Prevents negative values
                       }
                     }}
                   />

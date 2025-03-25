@@ -322,8 +322,8 @@ export default function AddNewPost() {
         try {
 
             if (key === "save") {
-                // await form.validateFields();
-                // await handleSave();
+                await form.validateFields();
+                await handleSave();
             }
 
             if (key === "save_exit") {
@@ -360,45 +360,45 @@ export default function AddNewPost() {
     };
 
 
-    
 
-  const [videoDetails, setVideoDetails] = useState({
-    mediaTitle: "",
-    mediaName: "",
-  });
 
-  useEffect(() => {
-    const fetchVideoDetails = async () => {
-      if (!leadVideoURL) return;
+    const [videoDetails, setVideoDetails] = useState({
+        mediaTitle: "",
+        mediaName: "",
+    });
 
-      const query = createQueryString({ embed: "txtVideo", url: leadVideoURL });
+    useEffect(() => {
+        const fetchVideoDetails = async () => {
+            if (!leadVideoURL) return;
 
-      try {
-        const response = await featuredFetch<ApiResult<any>>({
-          input: `article/embed-data?${query}`,
-          init: {
-            method: "GET",
-            headers: {
-              source: "web-admin",
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-            },
-          },
-        });
+            const query = createQueryString({ embed: "txtVideo", url: leadVideoURL });
 
-        if (response && response.payload) {
-          setVideoDetails({
-            mediaTitle: response.payload.title,
-            mediaName: response.payload.provider_name,
-          });
-        }
-      } catch (error) {
-        // console.error("Error fetching video details:", error);
-      }
-    };
+            try {
+                const response = await featuredFetch<ApiResult<any>>({
+                    input: `article/embed-data?${query}`,
+                    init: {
+                        method: "GET",
+                        headers: {
+                            source: "web-admin",
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                        },
+                    },
+                });
 
-    fetchVideoDetails();
-  }, [leadVideoURL]);
+                if (response && response.payload) {
+                    setVideoDetails({
+                        mediaTitle: response.payload.title,
+                        mediaName: response.payload.provider_name,
+                    });
+                }
+            } catch (error) {
+                // console.error("Error fetching video details:", error);
+            }
+        };
+
+        fetchVideoDetails();
+    }, [leadVideoURL]);
 
 
 
@@ -583,12 +583,12 @@ export default function AddNewPost() {
                 : [];
             let contributionAmounts = Object.keys(values)
                 .filter(key => key.startsWith("contributionAmount-"))
-                .map(key => Number(values[key]));
+                .map(key => Number(values[key])).filter(amount => !isNaN(amount) && amount > 0);
 
             // Convert reporter IDs to an array
             let reporterIds = Object.keys(values)
                 .filter(key => key.startsWith("reporter-"))
-                .map(key => Number(values[key]));
+                .map(key => Number(values[key])).filter(id => !isNaN(id) && id > 0);
 
 
             let newsBody: any = [];
@@ -831,14 +831,14 @@ export default function AddNewPost() {
                     },
                 },
                 people: {
-                    editorIds: editorIds,
                     reporterIds: reporterIds,
+                    translatorId: values.translator,
+                    editorIds: editorIds,
 
-                    translatorId: values.translator
                 },
+
                 financials: {
                     ramounts: contributionAmounts,
-
                     otherAmount: values.translatorAmount
                 },
 
@@ -846,7 +846,12 @@ export default function AddNewPost() {
                     breakingTime: values.timeLimit
 
                 }
+
+
             }
+
+
+
             if (values.leadVideoURL) {
                 requestData.media.heroVideo = {
                     heroVideoSrc: values.leadVideoURL,
@@ -1226,7 +1231,7 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Synopsis */}
-                        <Form.Item label="Synopsis" name="synopsis" className='mb-12'  >
+                        <Form.Item label="Synopsis" name="synopsis" className='my-10'  >
                             <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
                         </Form.Item>
 
@@ -1341,7 +1346,7 @@ export default function AddNewPost() {
                                                     onMouseLeave={() => setOpenSubmenu(null)}
                                                 >
                                                     {/* Parent Icon with Tooltip */}
-                                                    <button
+                                                    <div
                                                         className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
                                                         onClick={() => {
                                                             if (!item.items) {
@@ -1353,7 +1358,7 @@ export default function AddNewPost() {
 
                                                     >
                                                         {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                                                    </button>
+                                                    </div>
 
                                                     {/* Divider except for last item */}
                                                     {index !== menuItems.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
@@ -1369,7 +1374,7 @@ export default function AddNewPost() {
                                                             {item.items?.map((sub: any) => {
                                                                 const SubIconComponent = iconsMap[sub.icon];
                                                                 return (
-                                                                    <button
+                                                                    <div 
                                                                         key={sub.key}
                                                                         className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                         onClick={() => addField(sub.key, sub.label)}
@@ -1378,7 +1383,7 @@ export default function AddNewPost() {
                                                                     >
                                                                         {SubIconComponent && <SubIconComponent className="text-gray-600" />}
                                                                         <span>{sub.label}</span>
-                                                                    </button>
+                                                                    </div>
                                                                 );
                                                             })}
                                                         </div>
@@ -1407,6 +1412,7 @@ export default function AddNewPost() {
                                                     <Form.Item key={field.id} name={`paragraph-${field.id}`}>
                                                         <ReactQuill
                                                             className="mb-3 h-28"
+                                                            modules={modulesDescription}
                                                             theme="snow"
                                                             placeholder="Enter paragraph"
                                                             value={field.value || ""} // Ensure empty string if undefined
@@ -1904,7 +1910,7 @@ export default function AddNewPost() {
                                                                 onMouseLeave={() => toggleSubmenu(field.id, null)}
                                                             >
                                                                 {/* Parent Icon */}
-                                                                <button
+                                                                <div
                                                                     className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
                                                                     onClick={() => {
                                                                         if (!item.items) {
@@ -1913,7 +1919,7 @@ export default function AddNewPost() {
                                                                     }}
                                                                 >
                                                                     {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                                                                </button>
+                                                                </div>
 
                                                                 {/* Divider */}
                                                                 {index !== field.menu.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
@@ -1932,14 +1938,14 @@ export default function AddNewPost() {
                                                                         {item.items?.map((sub: any) => {
                                                                             const SubIconComponent = iconsMap[sub.icon];
                                                                             return (
-                                                                                <button
+                                                                                <div 
                                                                                     key={sub.key}
                                                                                     className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                                     onClick={() => addField(sub.key, sub.label, field.id)}
                                                                                 >
                                                                                     {SubIconComponent && <SubIconComponent className="text-gray-600" />}
                                                                                     <span>{sub.label}</span>
-                                                                                </button>
+                                                                                </div>
                                                                             );
                                                                         })}
 
@@ -2177,9 +2183,9 @@ export default function AddNewPost() {
                         ))}
 
                         <Form.Item>
-                            <button className='btn' onClick={addReporter}>
+                            <div className='bg-red-600 w-fit px-2 text-white font-semibold py-1 rounded-md cursor-pointer hover:bg-red-700' onClick={addReporter}>
                                 Add Reporter
-                            </button>
+                            </div>
                         </Form.Item>
 
                         {/* Translator/Other */}

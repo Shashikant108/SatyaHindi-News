@@ -210,20 +210,52 @@ const Articlereport: React.FC = () => {
           },
         },
       });
-      const data = response.payload || [];
-      if (data.length === 0) {
-        message.warning("No data available to download.");
-        return;
-      }
-
-      const worksheet = XLSX.utils.json_to_sheet(data);
+      const data = response.payload || [];  
+      const headerMapping: Record<string, string> = {
+        sNo: "S.No",
+        nameLng: "Title (Hindi)",
+        name: "Title",
+        profileImage: "Profile",
+        storyType: "Story Type",
+        isBreaking: "isBreaking",
+        author: "Author Name",
+        category: "Category Name",
+        views: "Views",
+        timestamps: "Time stamps"
+        
+      };
+      // Convert data and add S.No field
+      const formattedData = data.map(
+        (item: Record<string, any>, index: number) => {
+          return {
+            [headerMapping.sNo]: index + 1,
+            [headerMapping.name]: item.title || "",
+            [headerMapping.nameLng]: item.titleLng || "",
+            [headerMapping.profileImage]: item.postImg || 0,
+            [headerMapping.storyType]: item.storyType || 0,
+            [headerMapping.isBreaking]: item.isBreaking || false,
+            [headerMapping.author]: item.author.writerNames || 0,
+            [headerMapping.category]: item.category.name || 0,
+            [headerMapping.views]: item.views || 0, 
+            [headerMapping.timestamps]: item.timestamps.createdOn || 0, 
+          };
+        }
+      );
+      // Create worksheet with formatted data
+      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+        header: Object.values(headerMapping),
+      });
+      // Create workbook and append sheet
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Article Report");
+      XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
 
+      // Convert to Excel buffer
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",
         type: "array",
       });
+
+      // Create blob and trigger download
       const blob = new Blob([excelBuffer], {
         type: "application/octet-stream",
       });

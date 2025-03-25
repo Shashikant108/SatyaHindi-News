@@ -110,10 +110,6 @@ const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships
         </Col>
       </Row>
 
-      {/* <Form.Item label="Description Points (one per line in hindi)" name="descriptionPoints" rules={[{ required: true, message: "Please enter description points" }]}> 
-        <Input.TextArea rows={4} />
-      </Form.Item> */}
-
 <div className="grid grid-cols-1 md:grid-cols-1">
                   <Form.Item
                     label="Description Points (one per line in hindi)"
@@ -126,7 +122,7 @@ const AddMembership: React.FC<AddMembershipProps> = ({ setOpen, fetchMemberships
                     <ReactQuill
                       theme="snow"
                       className="font-normal"
-                      style={{ height: "100px", marginBottom: "45px " }}
+                      style={{ height: "190px", marginBottom: "45px " }}
                       placeholder="Enter Details..."
                     />
                   </Form.Item>

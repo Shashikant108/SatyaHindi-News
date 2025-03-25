@@ -213,7 +213,7 @@ const UserReport: React.FC = () => {
 
       message.success("Report downloaded successfully.");
     } catch (error) {
-       message.warning("No data available to download.");
+       message.error(error);
       // message.error("Failed to download the report. Please try again.");
     }
   };

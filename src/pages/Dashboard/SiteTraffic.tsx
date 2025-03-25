@@ -285,7 +285,7 @@ export default function ProjectsByStage() {
 
   return (
     <>
-    {checkPermission("site-traffic", "aView") ? (
+    {checkPermission("site-traffic ", "aView") ? (
     <div>
       <h1 className="text-lg font-bold mb-4 flex">
         <LiaSitemapSolid className="mr-1 mt-[6px] text-[18px]" /> Site Traffic

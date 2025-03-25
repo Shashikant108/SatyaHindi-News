@@ -3,7 +3,7 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { MdArticle } from "react-icons/md";
@@ -11,19 +11,6 @@ import { createQueryString } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { usePermissions } from "../../utils/helpers";
-
-// interface ContributorData {
-//   key: string;
-//   views: number;
-//   name: string;
-//   nameLng: string;
-//   storyCount: number;
-//   picture?: string;
-//   title?: string;
-//   titleLng?: string;
-//   currentAccessName?: string;
-//   currentAccessID?: number;
-// }
 
 interface Article {
   ID: number;
@@ -44,8 +31,8 @@ interface Article {
 }
 
 const Articlereport: React.FC = () => {
+  const { checkPermission } = usePermissions();
   const [data, setData] = useState<Article[]>([]);
-  console.log('rr',data)
   const [loading, setLoading] = useState<boolean>(false);
   const [searchText, setSearchText] = useQueryState(
     "search",
@@ -71,7 +58,8 @@ const Articlereport: React.FC = () => {
     "dateTo",
     parseAsString.withDefault(today)
   );
-    const { checkPermission } = usePermissions();
+
+
 
   // Define missing variables that were referenced in fetchArticles
   const [search, setSearch] = useState("");
@@ -119,12 +107,6 @@ const Articlereport: React.FC = () => {
   };
 
   useEffect(() => {
-    // // Set up user ID from localStorage if available
-    // const userId = localStorage.getItem("USER_ID");
-    // if (userId) {
-    //   setUserID(parseInt(userId, 10));
-    // }
-
     // Initialize search from searchText
     setSearch(searchText);
 
@@ -156,9 +138,6 @@ const Articlereport: React.FC = () => {
         });
     try {
       setLoading(true);
-
-  
-
       const response = await featuredFetch<ApiResult<any>>({
         input: `reports/articles?${query}`,
         init: {
@@ -201,6 +180,71 @@ const Articlereport: React.FC = () => {
       message.error(error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDownload = async () => {
+    const formattedStartDate = dateRange[0]
+    ? dateRange[0].format("DD-MM-YYYY")
+    : undefined;
+
+  const formattedEndDate = dateRange[1]
+    ? dateRange[1].format("DD-MM-YYYY")
+    : undefined;
+    try {
+      const queryParams = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate
+      });
+      
+      const response: any = await featuredFetch({
+        input: `reports/articles/download?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+          },
+        },
+      });
+      const data = response.payload || [];
+      if (data.length === 0) {
+        message.warning("No data available to download.");
+        return;
+      }
+
+      const worksheet = XLSX.utils.json_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Article Report");
+
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Article_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      message.success("Report downloaded successfully.");
+    }
+  catch (error: any) {
+    message.warning("No data available to download.");
+    // message.error(error)
+    //   error
+    //     ?.split(",")
+    //     .map((e: string) => e.trim())
+    //     .forEach((err: string) => message.error(err));
     }
   };
 
@@ -325,7 +369,7 @@ const Articlereport: React.FC = () => {
                   </Space>
                 </div>
                 <Space>
-                  <button className="btn">
+                  <button className="btn" onClick={handleDownload}>
                     <DownloadOutlined /> Download
                   </button>
                 </Space>
@@ -358,7 +402,6 @@ const Articlereport: React.FC = () => {
           </div>
         </div>
       ) : (
-        // <p>You do not have permission to view this page.</p>
         <Permissiondenied />
       )}
     </div>

@@ -165,6 +165,7 @@ const CategoryReport: React.FC = () => {
         startDate: formattedStartDate,
         endDate: formattedEndDate
       });
+      
       const response: any = await featuredFetch({
         input: `/reports/categories/downlaod?${queryParams}`,
         init: {
@@ -204,8 +205,8 @@ const CategoryReport: React.FC = () => {
 
       message.success("Report downloaded successfully.");
     } catch (error) {
-      // console.error('Error downloading the report:', error);
-      message.error("Failed to download the report. Please try again.");
+      message.warning("No data available to download.");
+      // message.error("Failed to download the report. Please try again.");
     }
   };
 
@@ -215,7 +216,10 @@ const CategoryReport: React.FC = () => {
       dataIndex: "key",
       key: "key",
       width: "7%",
-      render: (_: any, __: any, index: number) => index + 1,
+      // render: (_: any, __: any, index: number) => index + 1,
+      render: (_: any, __:any, index: number) => {
+        return (page - 1) * pageSize + index + 1;
+      },
     },
     {
       title: "Category Name",

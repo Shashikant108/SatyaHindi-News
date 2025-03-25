@@ -9,6 +9,8 @@ import { Button, Card, Dropdown, Space, Table, Typography, DatePicker, Select,
 import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
+import Permissiondenied from "../notFound/Permissiondenied";
+import { usePermissions } from "../../utils/helpers";
 // import React from "react";
 
 // Register Chart.js components
@@ -30,6 +32,7 @@ interface DataPoint {
 }
 
 export default function ProjectsByStage() {
+    const { checkPermission } = usePermissions();
   const pipelineItems = [
     { key: "users", label: "Users" },
     { key: "newusers", label: "New Users" },
@@ -281,6 +284,8 @@ export default function ProjectsByStage() {
   ];
 
   return (
+    <>
+    {checkPermission("site-traffic", "aView") ? (
     <div>
       <h1 className="text-lg font-bold mb-4 flex">
         <LiaSitemapSolid className="mr-1 mt-[6px] text-[18px]" /> Site Traffic
@@ -441,5 +446,9 @@ export default function ProjectsByStage() {
         </Card>
       </div>
     </div>
+     ) : (
+                    <Permissiondenied />
+                  )}
+                  </>
   );
 }

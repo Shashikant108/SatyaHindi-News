@@ -4399,10 +4399,11 @@ export default function EditPost() {
                             {field.value && (
                               <>
                                 {console.log(field.value, "twitter url")
-
                                 }
 
-                                <XEmbed url={field.value} width={500} key={field.value} />
+                                <div>
+                                  <XEmbed url={field.value} width={500} />
+                                </div>
 
                               </>
                             )}

@@ -13,7 +13,6 @@ import { BiCategory } from "react-icons/bi";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 
-
 interface ContributorData {
   key: string;
   views: number;
@@ -88,11 +87,11 @@ const CategoryReport: React.FC = () => {
 
   useEffect(() => {
     fetchcategories();
-  }, [page, pageSize, searchText,dateRange]);
+  }, [page, pageSize, searchText, dateRange]);
 
   const fetchcategories = async () => {
     // Format dates in DD-MM-YYYY format for API
-    setDataa([])
+    setDataa([]);
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
       : undefined;
@@ -123,7 +122,7 @@ const CategoryReport: React.FC = () => {
           },
         },
       });
-      if ( response.status === 1) {
+      if (response.status === 1) {
         const userList: any = response.payload.data.map((cat: any) => ({
           userId: cat.ID,
           name: cat.name || "",
@@ -151,21 +150,21 @@ const CategoryReport: React.FC = () => {
 
   const handleDownload = async () => {
     const formattedStartDate = dateRange[0]
-    ? dateRange[0].format("DD-MM-YYYY")
-    : undefined;
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
 
-  const formattedEndDate = dateRange[1]
-    ? dateRange[1].format("DD-MM-YYYY")
-    : undefined;
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
     try {
       const queryParams = createQueryString({
         page: page,
         recPerPage: pageSize,
         q: searchText,
         startDate: formattedStartDate,
-        endDate: formattedEndDate
+        endDate: formattedEndDate,
       });
-      
+
       const response: any = await featuredFetch({
         input: `/reports/categories/downlaod?${queryParams}`,
         init: {
@@ -179,45 +178,50 @@ const CategoryReport: React.FC = () => {
 
       const data = response.payload || [];
 
-// Define custom headers
-const headerMapping: Record<string, string> = {
-  sNo: "S.No",
-  name: "Category Name",
-  nameLng: "Category Name (Hindi)",
-  storyCount: "News Count",
-  views: "Views",
-};
-// Convert data and add S.No field
-const formattedData = data.map((item: Record<string, any>, index: number) => {
-  return {
-    [headerMapping.sNo]: index + 1, 
-    [headerMapping.name]: item.name || "",
-    [headerMapping.nameLng]: item.nameLng || "",
-    [headerMapping.storyCount]: item.storyCount || 0,
-    [headerMapping.views]: item.views || 0, // Default value if missing
-  };
-});
-// Create worksheet with formatted data
-const worksheet = XLSX.utils.json_to_sheet(formattedData, { header: Object.values(headerMapping) });
-// Create workbook and append sheet
-const workbook = XLSX.utils.book_new();
-XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
+      const headerMapping: Record<string, string> = {
+        sNo: "S.No",
+        name: "Category Name",
+        nameLng: "Category Name (Hindi)",
+        storyCount: "News Count",
+        views: "Views",
+      };
+      // Convert data and add S.No field
+      const formattedData = data.map(
+        (item: Record<string, any>, index: number) => {
+          return {
+            [headerMapping.sNo]: index + 1,
+            [headerMapping.name]: item.name || "",
+            [headerMapping.nameLng]: item.nameLng || "",
+            [headerMapping.storyCount]: item.storyCount || 0,
+            [headerMapping.views]: item.views || 0, // Default value if missing
+          };
+        }
+      );
+      // Create worksheet with formatted data
+      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+        header: Object.values(headerMapping),
+      });
+      // Create workbook and append sheet
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
 
-// Convert to Excel buffer
-const excelBuffer = XLSX.write(workbook, {
-  bookType: "xlsx",
-  type: "array",
-});
+      // Convert to Excel buffer
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
 
-// Create blob and trigger download
-const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
-const url = window.URL.createObjectURL(blob);
-const link = document.createElement("a");
-link.href = url;
-link.setAttribute("download", "Category_report.xlsx");
-document.body.appendChild(link);
-link.click();
-document.body.removeChild(link);
+      // Create blob and trigger download
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Category_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
 
       // const data = response.payload || [];
       // const worksheet = XLSX.utils.json_to_sheet(data);
@@ -241,8 +245,8 @@ document.body.removeChild(link);
       // document.body.removeChild(link);
 
       message.success("Report downloaded successfully.");
-    } catch (error:any) {
-      message.error(error)
+    } catch (error: any) {
+      message.error(error);
       // message.error("Failed to download the report. Please try again.");
     }
   };
@@ -254,7 +258,7 @@ document.body.removeChild(link);
       key: "key",
       width: "7%",
       // render: (_: any, __: any, index: number) => index + 1,
-      render: (_: any, __:any, index: number) => {
+      render: (_: any, __: any, index: number) => {
         return (page - 1) * pageSize + index + 1;
       },
     },
@@ -274,7 +278,7 @@ document.body.removeChild(link);
       },
     },
     {
-      title: "Story Count",
+      title: "News Count",
       dataIndex: "storyCount",
       align: "center",
     },

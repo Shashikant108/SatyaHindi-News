@@ -248,8 +248,7 @@ const Index: React.FC = () => {
   };
 
     // Action Permission 
-    const canEdit = checkPermission(
-      "blocks", "aEdit");
+    const canEdit = checkPermission("blocks ", "aEdit");
     const canDelete = checkPermission(
       "blocks ", "aDelete");
     const hasPermission = canEdit || canDelete;

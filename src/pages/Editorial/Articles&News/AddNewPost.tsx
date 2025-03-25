@@ -359,6 +359,50 @@ export default function AddNewPost() {
         return url;
     };
 
+
+    
+
+  const [videoDetails, setVideoDetails] = useState({
+    mediaTitle: "",
+    mediaName: "",
+  });
+
+  useEffect(() => {
+    const fetchVideoDetails = async () => {
+      if (!leadVideoURL) return;
+
+      const query = createQueryString({ embed: "txtVideo", url: leadVideoURL });
+
+      try {
+        const response = await featuredFetch<ApiResult<any>>({
+          input: `article/embed-data?${query}`,
+          init: {
+            method: "GET",
+            headers: {
+              source: "web-admin",
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+            },
+          },
+        });
+
+        if (response && response.payload) {
+          setVideoDetails({
+            mediaTitle: response.payload.title,
+            mediaName: response.payload.provider_name,
+          });
+        }
+      } catch (error) {
+        // console.error("Error fetching video details:", error);
+      }
+    };
+
+    fetchVideoDetails();
+  }, [leadVideoURL]);
+
+
+
+
     useEffect(() => {
         form.setFieldsValue({ imageUrl });
     }, [imageUrl]);
@@ -806,7 +850,9 @@ export default function AddNewPost() {
             if (values.leadVideoURL) {
                 requestData.media.heroVideo = {
                     heroVideoSrc: values.leadVideoURL,
-                    heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`
+                    heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`,
+                    mediaTitle: videoDetails.mediaTitle,
+                    mediaName: videoDetails.mediaName,
                 }
             }
 
@@ -1185,7 +1231,7 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Writers */}
-                        <Form.Item label="Writers" name="writers" 
+                        <Form.Item label="Writers" name="writers"
                         >
                             <Select
                                 mode="multiple"
@@ -1218,6 +1264,7 @@ export default function AddNewPost() {
                             <Form.Item
                                 label="Lead Video URL"
                                 name="leadVideoURL"
+                                rules={[{ required: true }]}
                             >
                                 <Input
                                     placeholder="Enter video URL (YouTube)"
@@ -1230,11 +1277,31 @@ export default function AddNewPost() {
                         )}
 
                         {selectedStoryType === 3 && leadVideoURL && (
+                            //     <div className="mt-4">
+                            //         {isYouTube(leadVideoURL) ? (
+                            //             <iframe
+                            //                 src={getEmbedUrl(leadVideoURL)}
+                            //                 title="Video Preview"
+                            //                 className="w-full h-96 rounded-lg shadow-lg"
+                            //                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            //                 allowFullScreen
+                            //             />
+                            //         ) : (
+                            //             <video
+                            //                 src={leadVideoURL}
+                            //                 controls
+                            //                 className="w-full rounded-lg shadow-lg"
+                            //             />
+                            //         )}
+                            //     </div>
+                            // )}
+
+
                             <div className="mt-4">
                                 {isYouTube(leadVideoURL) ? (
                                     <iframe
                                         src={getEmbedUrl(leadVideoURL)}
-                                        title="Video Preview"
+                                        title={videoDetails.mediaTitle || "Video Preview"}
                                         className="w-full h-96 rounded-lg shadow-lg"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowFullScreen
@@ -1246,8 +1313,17 @@ export default function AddNewPost() {
                                         className="w-full rounded-lg shadow-lg"
                                     />
                                 )}
+                                {/* ✅ Show Title & Provider Name */}
+                                {/* {videoDetails.mediaTitle && (
+        <div className="mt-2">
+          <p className="font-bold">{videoDetails.mediaTitle}</p>
+          <p className="text-gray-600">Source: {videoDetails.mediaName}</p>
+        </div>
+      )} */}
                             </div>
                         )}
+
+
 
                         <div>
 
@@ -2060,14 +2136,14 @@ export default function AddNewPost() {
                                         allowClear
                                         showSearch
                                         optionFilterProp="label"  // Change this from "children" to "label"
-                                        filterOption={(input:any, option:any) =>{
+                                        filterOption={(input: any, option: any) => {
                                             // option?.label?.toLowerCase().includes(input.toLowerCase())
                                             const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
                                             const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
-                                
+
                                             return normalizedLabel.includes(normalizedInput);
                                         }
-                                    }
+                                        }
                                     >
                                         {reporter?.map((report) => (
                                             <Select.Option
@@ -2111,17 +2187,17 @@ export default function AddNewPost() {
                             <Select placeholder="Choose..." allowClear
                                 showSearch
                                 optionFilterProp="label"
-                                filterOption={(input: string, option: any) =>{
+                                filterOption={(input: string, option: any) => {
                                     // option?.label?.toLowerCase().includes(input.toLowerCase())
 
                                     const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
                                     const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
-                        
+
                                     return normalizedLabel.includes(normalizedInput);
                                 }
                                 }>
                                 {tranlator?.map((translator) => (
-                                    <Select.Option key={translator.tranlatorID} value={translator.tranlatorID}    label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
+                                    <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
                                     >
 
 

@@ -239,7 +239,7 @@ const Articlereport: React.FC = () => {
       message.success("Report downloaded successfully.");
     }
   catch (error: any) {
-    message.warning("No data available to download.");
+    message.error(error);
     // message.error(error)
     //   error
     //     ?.split(",")

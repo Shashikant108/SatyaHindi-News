@@ -212,7 +212,7 @@ const UserReport: React.FC = () => {
       document.body.removeChild(link);
 
       message.success("Report downloaded successfully.");
-    } catch (error) {
+    } catch (error:any) {
        message.error(error);
       // message.error("Failed to download the report. Please try again.");
     }

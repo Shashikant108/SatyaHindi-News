@@ -185,20 +185,49 @@ const UserReport: React.FC = () => {
       });
 
       const data = response.payload || [];
-      console.log('dfgh',data.length)
-      if (data.length === 0) {
-        message.warning("No data available to download.");
-        return;
-      }
-
-      const worksheet = XLSX.utils.json_to_sheet(data);
+      
+      const headerMapping: Record<string, string> = {
+        sNo: "S.No",
+        name: "User Name",
+        nameLng: "User Name (Hindi)",
+        profileImage: "Profile",
+        newsCount: "News Count",
+        images: "Images",
+        videos: "Videos",
+        documents: "Documents",
+        views: "Views",
+      };
+      // Convert data and add S.No field
+      const formattedData = data.map(
+        (item: Record<string, any>, index: number) => {
+          return {
+            [headerMapping.sNo]: index + 1,
+            [headerMapping.name]: item.fullName || "",
+            [headerMapping.nameLng]: item.fullNameLng || "",
+            [headerMapping.profileImage]: item.profileImage || 0,
+            [headerMapping.newsCount]: item.newsCount || 0,
+            [headerMapping.images]: item.imageCount || 0,
+            [headerMapping.videos]: item.videoCount || 0,
+            [headerMapping.documents]: item.docxCount || 0,
+            [headerMapping.views]: item.views || 0, 
+          };
+        }
+      );
+      // Create worksheet with formatted data
+      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+        header: Object.values(headerMapping),
+      });
+      // Create workbook and append sheet
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
 
+      // Convert to Excel buffer
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",
         type: "array",
       });
+
+      // Create blob and trigger download
       const blob = new Blob([excelBuffer], {
         type: "application/octet-stream",
       });

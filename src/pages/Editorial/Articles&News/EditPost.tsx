@@ -3862,606 +3862,790 @@ export default function EditPost() {
   };
 
 
-
-  useEffect(() => {
-
-    fetchArticleDetails()
-
-  }, [selectedStory.ID, isPublished])
-
-
-
-  useEffect(() => {
-    if (open) {
-      fetchImages(currentPage); // Fetch images when Drawer opens
-    }
-  }, [open, currentPage, imageSearch]);
-
-  useEffect(() => {
-    fetchBlockOption()
-    fetchStoryType()
-    fetchCategoryList()
-    fetchReporterAndTranslator()
-    fetchArticles()
-  }, [])
-
-
-
-
-  useEffect(() => {
-    form.setFieldsValue({ imageUrl });
-  }, [imageUrl]);
-
-
-
-  useEffect(() => {
-    fetchArticles();
-  }, [page, pageSize, search]);
-
-
-  useEffect(() => {
-    if (browseUrl && activeFieldId) {
-      form.setFieldsValue({ [`image-${activeFieldId}`]: browseUrl });
-      setSelectedFields((prevFields) =>
-        prevFields.map((f) =>
-          f.id === activeFieldId ? { ...f, value: browseUrl } : f
-        )
-      );
-    }
-  }, [browseUrl]);
-
-  useEffect(() => {
-    if (blockQuoteUrl && activeBlockQuoteFieldId) {
-      form.setFieldsValue({ [`blockQuoteimage-${activeBlockQuoteFieldId}`]: blockQuoteUrl });
-      setSelectedFields((prevFields) =>
-        prevFields.map((f) =>
-          f.id === activeBlockQuoteFieldId ? { ...f, image: blockQuoteUrl } : f
-        )
-      );
-    }
-  }, [blockQuoteUrl]);
-
-
-  const modulesTitle = {
-    toolbar: [
-      [{ font: [] }],
-      // [{ list: "ordered" }, { list: "bullet" }],
-      ["bold", "italic", "underline", "strike"],
-      [{ color: [] }, { background: [] }],
-      // [{ align: [] }],
-      // ["link", "image", "video"],
-      ["clean"], // Clear formatting
-    ],
-  };
-  const modulesDescription = {
-    toolbar: [
-      [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
-      [{ list: "ordered" }, { list: "bullet" }],
-      ["bold", "italic", "underline", "strike"],
-      [{ color: [] }, { background: [] }],
-      [{ align: [] }],
-      ["link", "image"],
-      ["clean"], // Clear formatting
-    ],
-  };
-
-  const columns: ColumnsType<Article> = [
-    {
-      title: "#",
-      dataIndex: "ID",
-      key: "ID",
-      width: "7%",
-      render: (_: any, record: Article) => (
-
-        <Checkbox
-          checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
-          onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
-        />
-      ),
-    },
-
-
-    {
-      title: "Title",
-      dataIndex: "title",
-      key: "title",
-      width: "60%",
-      render: (_, record) => {
-        const details = [
-          record.ID,
-          record.lastModifiedOn,
-          record.categoryNameLng,
-          record.categoryName,
-          record.storyType,
-          record.writerName,
-        ]
-          .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-          .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
-
-        return (
-          <div>
-            <div className="font-semibold text-gray-600">{record.titleLng}</div>
-            <div className="text-gray-600">{record.title}</div>
-            {details && <div className="text-gray-900 mt-2">{details}</div>}
-          </div>
-        );
-      },
-    },
-    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
-
-  ];
-
-  return (
-    <div className=" p-4 bg-white  rounded-md ">
-      <div className=' font-semibold text-gray-600 flex gap-10'>
-        <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
-        <div className="">
-          <Link to={`/editorial/articles-news/correction-log?Id=${selectedStory.ID}`}
-            state={{ selectedStory: selectedStory }}
-          >
-
-            Correction Log
-          </Link>
-        </div>
+  const LazyXEmbed = ({ url }: { url: string }) => {
+    const [shouldLoad, setShouldLoad] = useState(false);
+  
+    useEffect(() => {
+      const timeout = setTimeout(() => setShouldLoad(true), 2000); // 2 sec delay
+      return () => clearTimeout(timeout); // Cleanup timeout if URL changes
+    }, [url]);
+  
+    return shouldLoad ? (
+      <div>
+        <XEmbed url={url} width={500} />
       </div>
+    ) : (
+      <p>Loading preview...</p> // Placeholder before embed loads
+    );
+  };  
 
-      <Form
-        form={form}
-        layout="vertical"
-      >
+useEffect(() => {
 
-        <div className="flex justify-between gap-4">
-          <div className="w-[70%]">
-            {/* Title in Hindi */}
-            <Form.Item
-              label="Title (In Hindi)"
-              name="titleHindi"
-              rules={[{ required: true, message: 'Please enter title in Hindi' }]}
-              className='mb-12'
-            >
-              <ReactQuill modules={modulesTitle} className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
-            </Form.Item>
+  fetchArticleDetails()
 
-            <Form.Item
-              label="Short Title (In Hindi)"
-              name="shortTitle"
-              className='mb-4'
-            >
-              <Input placeholder="Enter title in English..." />
-            </Form.Item>
+}, [selectedStory.ID, isPublished])
 
-            {/* Title in English */}
-            <Form.Item
-              label="Title (In English)"
-              name="titleEnglish"
-              rules={[{ required: true, message: 'Please enter title in English' }]}
-              className='mb-4'
-            >
-              <Input placeholder="Enter title in English..." />
-            </Form.Item>
-            <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
-              <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
-            </Form.Item>
 
-            {/* Synopsis */}
-            <Form.Item label="Synopsis" name="synopsis" className='mb-12'  >
-              <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
-            </Form.Item>
 
-            {/* Writers */}
-            <Form.Item label="Writers" name="writers">
-              <Select
-                mode="multiple"
-                showSearch
-                placeholder="Type at least 3 letters..."
-                value={selectedWriters?.map((id) => {
-                  const writer: any = writers.find((w: any) => w.value === id);
-                  return writer ? { label: writer.label, value: writer.value } : { label: id, value: id };
-                })}
-                labelInValue
-                onChange={(value: any) => {
-                  setSelectedWriters(value.map((item: any) => item.value)); // ✅ Always store ID properly
-                  setSearchText(""); // Clear input text after selection
-                  setWriters([]); // Close dropdown after selecting
+useEffect(() => {
+  if (open) {
+    fetchImages(currentPage); // Fetch images when Drawer opens
+  }
+}, [open, currentPage, imageSearch]);
+
+useEffect(() => {
+  fetchBlockOption()
+  fetchStoryType()
+  fetchCategoryList()
+  fetchReporterAndTranslator()
+  fetchArticles()
+}, [])
+
+
+
+
+useEffect(() => {
+  form.setFieldsValue({ imageUrl });
+}, [imageUrl]);
+
+
+
+useEffect(() => {
+  fetchArticles();
+}, [page, pageSize, search]);
+
+
+useEffect(() => {
+  if (browseUrl && activeFieldId) {
+    form.setFieldsValue({ [`image-${activeFieldId}`]: browseUrl });
+    setSelectedFields((prevFields) =>
+      prevFields.map((f) =>
+        f.id === activeFieldId ? { ...f, value: browseUrl } : f
+      )
+    );
+  }
+}, [browseUrl]);
+
+useEffect(() => {
+  if (blockQuoteUrl && activeBlockQuoteFieldId) {
+    form.setFieldsValue({ [`blockQuoteimage-${activeBlockQuoteFieldId}`]: blockQuoteUrl });
+    setSelectedFields((prevFields) =>
+      prevFields.map((f) =>
+        f.id === activeBlockQuoteFieldId ? { ...f, image: blockQuoteUrl } : f
+      )
+    );
+  }
+}, [blockQuoteUrl]);
+
+
+const modulesTitle = {
+  toolbar: [
+    [{ font: [] }],
+    // [{ list: "ordered" }, { list: "bullet" }],
+    ["bold", "italic", "underline", "strike"],
+    [{ color: [] }, { background: [] }],
+    // [{ align: [] }],
+    // ["link", "image", "video"],
+    ["clean"], // Clear formatting
+  ],
+};
+const modulesDescription = {
+  toolbar: [
+    [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
+    [{ list: "ordered" }, { list: "bullet" }],
+    ["bold", "italic", "underline", "strike"],
+    [{ color: [] }, { background: [] }],
+    [{ align: [] }],
+    ["link", "image"],
+    ["clean"], // Clear formatting
+  ],
+};
+
+const columns: ColumnsType<Article> = [
+  {
+    title: "#",
+    dataIndex: "ID",
+    key: "ID",
+    width: "7%",
+    render: (_: any, record: Article) => (
+
+      <Checkbox
+        checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
+        onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
+      />
+    ),
+  },
+
+
+  {
+    title: "Title",
+    dataIndex: "title",
+    key: "title",
+    width: "60%",
+    render: (_, record) => {
+      const details = [
+        record.ID,
+        record.lastModifiedOn,
+        record.categoryNameLng,
+        record.categoryName,
+        record.storyType,
+        record.writerName,
+      ]
+        .filter(Boolean) // ❌ Null, undefined, empty string hata dega
+        .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+
+      return (
+        <div>
+          <div className="font-semibold text-gray-600">{record.titleLng}</div>
+          <div className="text-gray-600">{record.title}</div>
+          {details && <div className="text-gray-900 mt-2">{details}</div>}
+        </div>
+      );
+    },
+  },
+  { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
+
+];
+
+return (
+  <div className=" p-4 bg-white  rounded-md ">
+    <div className=' font-semibold text-gray-600 flex gap-10'>
+      <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
+      <div className="">
+        <Link to={`/editorial/articles-news/correction-log?Id=${selectedStory.ID}`}
+          state={{ selectedStory: selectedStory }}
+        >
+
+          Correction Log
+        </Link>
+      </div>
+    </div>
+
+    <Form
+      form={form}
+      layout="vertical"
+    >
+
+      <div className="flex justify-between gap-4">
+        <div className="w-[70%]">
+          {/* Title in Hindi */}
+          <Form.Item
+            label="Title (In Hindi)"
+            name="titleHindi"
+            rules={[{ required: true, message: 'Please enter title in Hindi' }]}
+            className='mb-12'
+          >
+            <ReactQuill modules={modulesTitle} className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
+          </Form.Item>
+
+          <Form.Item
+            label="Short Title (In Hindi)"
+            name="shortTitle"
+            className='mb-4'
+          >
+            <Input placeholder="Enter title in English..." />
+          </Form.Item>
+
+          {/* Title in English */}
+          <Form.Item
+            label="Title (In English)"
+            name="titleEnglish"
+            rules={[{ required: true, message: 'Please enter title in English' }]}
+            className='mb-4'
+          >
+            <Input placeholder="Enter title in English..." />
+          </Form.Item>
+          <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
+            <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+          </Form.Item>
+
+          {/* Synopsis */}
+          <Form.Item label="Synopsis" name="synopsis" className='mb-12'  >
+            <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
+          </Form.Item>
+
+          {/* Writers */}
+          <Form.Item label="Writers" name="writers">
+            <Select
+              mode="multiple"
+              showSearch
+              placeholder="Type at least 3 letters..."
+              value={selectedWriters?.map((id) => {
+                const writer: any = writers.find((w: any) => w.value === id);
+                return writer ? { label: writer.label, value: writer.value } : { label: id, value: id };
+              })}
+              labelInValue
+              onChange={(value: any) => {
+                setSelectedWriters(value.map((item: any) => item.value)); // ✅ Always store ID properly
+                setSearchText(""); // Clear input text after selection
+                setWriters([]); // Close dropdown after selecting
+              }}
+              onSearch={(value) => {
+                setSearchText(value);
+                debouncedFetchWriters(value);
+              }}
+              options={writers}
+              filterOption={false}
+              loading={loading}
+              style={{ width: "100%" }}
+              // notFoundContent={searchText.length < 3 ? null : undefined}
+              notFoundContent={loading ? <Spin size="small" /> : searchText.length < 3 ? null : "No writers found"}
+
+            />
+          </Form.Item>
+
+          {selectedStoryType === 3 && (
+            <Form.Item label="Lead Video URL" name="leadVideoURL" rules={[{ required: true }]}>
+              <Input
+                placeholder="Enter video URL (YouTube, Vimeo, etc.)"
+                value={leadVideoURL}
+                onChange={(e) => {
+                  setLeadVideoURL(e.target.value);
+                  form.setFieldsValue({ leadVideoURL: e.target.value });
                 }}
-                onSearch={(value) => {
-                  setSearchText(value);
-                  debouncedFetchWriters(value);
-                }}
-                options={writers}
-                filterOption={false}
-                loading={loading}
-                style={{ width: "100%" }}
-                // notFoundContent={searchText.length < 3 ? null : undefined}
-                notFoundContent={loading ? <Spin size="small" /> : searchText.length < 3 ? null : "No writers found"}
-
               />
             </Form.Item>
+          )}
 
-            {selectedStoryType === 3 && (
-              <Form.Item label="Lead Video URL" name="leadVideoURL" rules={[{ required: true }]}>
-                <Input
-                  placeholder="Enter video URL (YouTube, Vimeo, etc.)"
-                  value={leadVideoURL}
-                  onChange={(e) => {
-                    setLeadVideoURL(e.target.value);
-                    form.setFieldsValue({ leadVideoURL: e.target.value });
-                  }}
+          {selectedStoryType === 3 && leadVideoURL && (
+
+            <div className="mt-4">
+              {isYouTube(leadVideoURL) ? (
+                <iframe
+                  src={getEmbedUrl(leadVideoURL)}
+                  title={videoDetails.mediaTitle || "Video Preview"}
+                  className="w-full h-96 rounded-lg shadow-lg"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
                 />
-              </Form.Item>
-            )}
-
-            {selectedStoryType === 3 && leadVideoURL && (
-
-              <div className="mt-4">
-                {isYouTube(leadVideoURL) ? (
-                  <iframe
-                    src={getEmbedUrl(leadVideoURL)}
-                    title={videoDetails.mediaTitle || "Video Preview"}
-                    className="w-full h-96 rounded-lg shadow-lg"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : (
-                  <video
-                    src={leadVideoURL}
-                    controls
-                    className="w-full rounded-lg shadow-lg"
-                  />
-                )}
-                {/* ✅ Show Title & Provider Name */}
-                {/* {videoDetails.mediaTitle && (
+              ) : (
+                <video
+                  src={leadVideoURL}
+                  controls
+                  className="w-full rounded-lg shadow-lg"
+                />
+              )}
+              {/* ✅ Show Title & Provider Name */}
+              {/* {videoDetails.mediaTitle && (
         <div className="mt-2">
           <p className="font-bold">{videoDetails.mediaTitle}</p>
           <p className="text-gray-600">Source: {videoDetails.mediaName}</p>
         </div>
       )} */}
-              </div>
-            )}
+            </div>
+          )}
 
-            <div>
+          <div>
 
-              <Form.Item className='flex justify-center '>
-                <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
-                  <div className="flex p-1">
-                    {menuItems?.map((item: any, index: number) => {
-                      const IconComponent = iconsMap[item.icon];
-                      return (
-                        <div
-                          key={item.key}
-                          className="relative group flex items-center"
-                          onMouseEnter={() => setOpenSubmenu(item.label)}
-                          onMouseLeave={() => setOpenSubmenu(null)}
+            <Form.Item className='flex justify-center '>
+              <div className="mt-2 bg-white shadow-lg rounded-lg border border-gray-200 flex z-10 animate-fadeIn">
+                <div className="flex p-1">
+                  {menuItems?.map((item: any, index: number) => {
+                    const IconComponent = iconsMap[item.icon];
+                    return (
+                      <div
+                        key={item.key}
+                        className="relative group flex items-center"
+                        onMouseEnter={() => setOpenSubmenu(item.label)}
+                        onMouseLeave={() => setOpenSubmenu(null)}
+                      >
+                        <button
+                          className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
+                          onClick={() => {
+                            if (!item.items) {
+                              addField(item.key, item.label);
+                            }
+                          }}
+                          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+
                         >
-                          <button
-                            className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
-                            onClick={() => {
-                              if (!item.items) {
-                                addField(item.key, item.label);
-                              }
-                            }}
-                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                          {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
+                        </button>
 
-                          >
-                            {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                          </button>
+                        {index !== menuItems.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
 
-                          {index !== menuItems.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
+                        <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                          {item.label}
+                        </div>
 
-                          <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            {item.label}
+                        {openSubmenu === item.label && item.items && (
+                          <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
+                            {item.items?.map((sub: any) => {
+                              const SubIconComponent = iconsMap[sub.icon];
+                              return (
+                                <button
+                                  key={sub.key}
+                                  className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                  onClick={() => addField(sub.key, sub.label)}
+                                  onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
+
+                                >
+                                  {SubIconComponent && <SubIconComponent className="text-gray-600" />}
+                                  <span>{sub.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </Form.Item>
+
+            <div className="mt-4 rounded-lg ">
+              {selectedFields.map((field) => (
+                <>
+
+
+                  <div key={`container-${field.id}`} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
+
+
+                    <div className='relative w-full'>
+                      <div className='flex justify-between items-center '>
+                        <h2 className="text-md text-gray-700 mb-2 font-semibold capitalize">
+                          {field.label}
+                        </h2>
+                      </div>
+
+
+
+                      {field.key === "paragraph" && (
+                        <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}>
+                          <ReactQuill
+                            className="mb-3 h-28"
+                            theme="snow"
+                            placeholder="Enter paragraph"
+                            modules={modulesDescription}
+                            value={field.value || ""} // Ensure empty string if undefined
+                            onChange={(val) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: val } : f
+                                )
+                              )
+                            }
+                          />
+                        </Form.Item>
+                      )}
+
+
+                      {field.key === "image" && (
+                        <>
+
+                          <div className="flex items-center gap-2">
+                            <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
+                              className="w-full">
+                              <Input
+                                placeholder="Image URL"
+                                disabled
+                                value={field.value || ""}
+                                onChange={(e) =>
+                                  setSelectedFields((prevFields) =>
+                                    prevFields.map((f) =>
+                                      f.id === field.id ? { ...f, value: e.target.value } : f
+                                    )
+                                  )
+                                }
+                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                              />
+
+                            </Form.Item>
+
+                            <button
+                              className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                              onClick={() => { setOpen(true); setActiveBrowse(true); setActiveFieldId(field.id) }}
+                            >
+                              Browse
+                            </button>
                           </div>
 
-                          {openSubmenu === item.label && item.items && (
-                            <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
-                              {item.items?.map((sub: any) => {
-                                const SubIconComponent = iconsMap[sub.icon];
-                                return (
-                                  <button
-                                    key={sub.key}
-                                    className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
-                                    onClick={() => addField(sub.key, sub.label)}
-                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
 
-                                  >
-                                    {SubIconComponent && <SubIconComponent className="text-gray-600" />}
-                                    <span>{sub.label}</span>
-                                  </button>
-                                );
-                              })}
+                          <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
+                            <Input
+                              placeholder="Caption of image"
+                              value={field.caption || ""}
+
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+
+                          {field.value && (
+                            <div className="mt-4" key={`img-preview-${field.id}`}>
+                              <img
+                                src={field.value}
+                                alt="Selected Preview"
+                                className="w-full rounded-lg shadow-lg h-96"
+                              />
                             </div>
                           )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </Form.Item>
-
-              <div className="mt-4 rounded-lg ">
-                {selectedFields.map((field) => (
-                  <>
+                        </>
+                      )}
 
 
-                    <div key={`container-${field.id}`} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
-
-
-                      <div className='relative w-full'>
-                        <div className='flex justify-between items-center '>
-                          <h2 className="text-md text-gray-700 mb-2 font-semibold capitalize">
-                            {field.label}
-                          </h2>
-                        </div>
-
-
-
-                        {field.key === "paragraph" && (
-                          <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}>
-                            <ReactQuill
-                              className="mb-3 h-28"
-                              theme="snow"
-                              placeholder="Enter paragraph"
-                              modules={modulesDescription}
-                              value={field.value || ""} // Ensure empty string if undefined
-                              onChange={(val) =>
+                      {field.key === "video" && (
+                        <>
+                          <Form.Item key={`video-${field.id}`} name={`video-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter Video URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>
-                                    f.id === field.id ? { ...f, value: val } : f
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <div className="mt-4">
+                              {isYouTube(field.value) ? (
+                                <iframe
+                                  src={getEmbedUrl(field.value)}
+                                  title="Video Preview"
+                                  className="w-full h-96 rounded-lg shadow-lg"
+                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                  allowFullScreen
+                                />
+                              ) : (
+                                <video
+                                  src={field.value}
+                                  controls
+                                  className="w-full  rounded-lg shadow-lg"
+                                />
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+
+
+                      {field.key === "audio" && (
+                        <>
+                          <Form.Item key={`audio-${field.id}`} name={`audio-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter SoundCloud URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <div className="mt-4">
+                              {isSoundCloud(field.value) ? (
+                                <iframe
+                                  width="100%"
+                                  height="100%"
+                                  scrolling="no"
+                                  frameBorder="no"
+                                  allow="autoplay"
+                                  src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(field.value)}`}
+                                  className="rounded-lg shadow-lg"
+                                ></iframe>
+                              ) : (
+                                <audio
+                                  src={field.value}
+                                  controls
+                                  className="w-full rounded-lg shadow-lg"
+                                />
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+
+
+                      {field.key === "facebook" && (
+                        <>
+                          <Form.Item key={field.id} name={`facebook-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter Facebook URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                          )}
+                        </>
+                      )}
+
+
+                      {field.key === "twitter" && (
+                        <>
+                          <Form.Item key={`twitter-${field.id}`} name={`twitter-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter Twitter URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {/* {field.value && (
+                            <>
+                              <div>
+                                <XEmbed url={field.value} width={500} />
+                              </div>
+                            </>
+                          )} */}
+
+{field.value && <LazyXEmbed url={field.value} />}
+
+                        </>
+                      )}
+
+                      {field.key === "instagram" && (
+                        <>
+                          <Form.Item key={`instagram-${field.id}`} name={`instagram-${field.id}`}>
+                            <Input
+                              type="text"
+                              placeholder="Enter Instagram URL..."
+                              value={field.value} // ✅ Unique value per field
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            />
+                          </Form.Item>
+
+                          {field.value && (
+                            <InstagramEmbed url={field.value} width={500} key={field.value} />
+                          )}
+                        </>
+                      )}
+
+
+                      {field.key === "highlight" && (
+                        <Form.Item key={`highlight-${field.id}`} name={`highlight-${field.id}`}>
+                          <Input.TextArea
+                            placeholder="Enter highlighted text..."
+                            autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
+                            value={field.value} // ✅ Unique value per field
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
+                      )}
+
+
+
+                      {field.key === "blockquote" && (
+                        <>
+
+                          <Form.Item key={`blockquote-${field.id}`} name={`blockquote-${field.id}`}>
+                            <Input.TextArea
+                              placeholder="Enter blockquote..."
+                              autoSize={{ minRows: 3, maxRows: 6 }}
+                              value={field.value}
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id ? { ...f, value: e.target.value } : f
+                                  )
+                                )
+                              }
+                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // Prevent Enter
+                            />
+                          </Form.Item>
+
+                          <Form.Item name={`title-${field.id}`}>
+                            <Input
+                              placeholder="Enter title..."
+                              value={field.source?.title || ""}
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id
+                                      ? { ...f, source: { ...f.source, title: e.target.value } }
+                                      : f
                                   )
                                 )
                               }
                             />
                           </Form.Item>
-                        )}
+
+                          <Form.Item name={`subTitle-${field.id}`}>
+                            <Input
+                              placeholder="Enter subtitle..."
+                              value={field.source?.subTitle || ""}
+                              onChange={(e) =>
+                                setSelectedFields((prevFields) =>
+                                  prevFields.map((f) =>
+                                    f.id === field.id
+                                      ? { ...f, source: { ...f.source, subTitle: e.target.value } }
+                                      : f
+                                  )
+                                )
+                              }
+                            />
+                          </Form.Item>
 
 
-                        {field.key === "image" && (
-                          <>
+
+
+
+                          <div>
 
                             <div className="flex items-center gap-2">
-                              <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
-                                className="w-full">
-                                <Input
-                                  placeholder="Image URL"
-                                  disabled
-                                  value={field.value || ""}
-                                  onChange={(e) =>
-                                    setSelectedFields((prevFields) =>
-                                      prevFields.map((f) =>
-                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                      )
-                                    )
-                                  }
-                                  onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                />
 
+                              <Form.Item key={`blockQuoteimage-${field.id}`} name={`blockQuoteimage-${field.id}`}
+                                className="w-full">
+
+                                <>
+
+                                  <Input
+                                    placeholder="Image URL"
+                                    disabled
+                                    value={field.image || ""}
+                                    onChange={(e) =>
+                                      setSelectedFields((prevFields) =>
+                                        prevFields.map((f) =>
+                                          f.id === field.id ? { ...f, value: e.target.value } : f
+                                        )
+                                      )
+                                    }
+                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                  />
+
+                                </>
                               </Form.Item>
 
+
                               <button
-                                className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                onClick={() => { setOpen(true); setActiveBrowse(true); setActiveFieldId(field.id) }}
+                                className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
                               >
-                                Browse
+                                Blockquote Image
                               </button>
                             </div>
 
-
-                            <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
-                              <Input
-                                placeholder="Caption of image"
-                                value={field.caption || ""}
-
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-                            </Form.Item>
-
-
-                            {field.value && (
-                              <div className="mt-4" key={`img-preview-${field.id}`}>
+                            {field.image && (
+                              <div className="mt-4" key={`blockQuoteimg-preview-${field.id}`}>
                                 <img
-                                  src={field.value}
+                                  src={field.image}
                                   alt="Selected Preview"
                                   className="w-full rounded-lg shadow-lg h-96"
                                 />
                               </div>
                             )}
-                          </>
-                        )}
+                          </div>
+                        </>
+                      )}
 
 
-                        {field.key === "video" && (
-                          <>
-                            <Form.Item key={`video-${field.id}`} name={`video-${field.id}`}>
-                              <Input
-                                type="text"
-                                placeholder="Enter Video URL..."
-                                value={field.value} // ✅ Unique value per field
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id ? { ...f, value: e.target.value } : f
-                                    )
-                                  )
-                                }
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-                            </Form.Item>
-
-                            {field.value && (
-                              <div className="mt-4">
-                                {isYouTube(field.value) ? (
-                                  <iframe
-                                    src={getEmbedUrl(field.value)}
-                                    title="Video Preview"
-                                    className="w-full h-96 rounded-lg shadow-lg"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                  />
-                                ) : (
-                                  <video
-                                    src={field.value}
-                                    controls
-                                    className="w-full  rounded-lg shadow-lg"
-                                  />
-                                )}
-                              </div>
-                            )}
-                          </>
-                        )}
-
-
-                        {field.key === "audio" && (
-                          <>
-                            <Form.Item key={`audio-${field.id}`} name={`audio-${field.id}`}>
-                              <Input
-                                type="text"
-                                placeholder="Enter SoundCloud URL..."
-                                value={field.value} // ✅ Unique value per field
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id ? { ...f, value: e.target.value } : f
-                                    )
-                                  )
-                                }
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-                            </Form.Item>
-
-                            {field.value && (
-                              <div className="mt-4">
-                                {isSoundCloud(field.value) ? (
-                                  <iframe
-                                    width="100%"
-                                    height="100%"
-                                    scrolling="no"
-                                    frameBorder="no"
-                                    allow="autoplay"
-                                    src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(field.value)}`}
-                                    className="rounded-lg shadow-lg"
-                                  ></iframe>
-                                ) : (
-                                  <audio
-                                    src={field.value}
-                                    controls
-                                    className="w-full rounded-lg shadow-lg"
-                                  />
-                                )}
-                              </div>
-                            )}
-                          </>
-                        )}
-
-
-                        {field.key === "facebook" && (
-                          <>
-                            <Form.Item key={field.id} name={`facebook-${field.id}`}>
-                              <Input
-                                type="text"
-                                placeholder="Enter Facebook URL..."
-                                value={field.value} // ✅ Unique value per field
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id ? { ...f, value: e.target.value } : f
-                                    )
-                                  )
-                                }
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-                            </Form.Item>
-
-                            {field.value && (
-                              <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
-                            )}
-                          </>
-                        )}
-
-
-                        {field.key === "twitter" && (
-                          <>
-                            <Form.Item key={`twitter-${field.id}`} name={`twitter-${field.id}`}>
-                              <Input
-                                type="text"
-                                placeholder="Enter Twitter URL..."
-                                value={field.value} // ✅ Unique value per field
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id ? { ...f, value: e.target.value } : f
-                                    )
-                                  )
-                                }
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-                            </Form.Item>
-
-                            {field.value && (
-                              <>
-                                {console.log(field.value, "twitter url")
-
-                                }
-
-                                <XEmbed url={field.value} width={500} key={field.value} />
-
-                              </>
-                            )}
-                          </>
-                        )}
-
-                        {field.key === "instagram" && (
-                          <>
-                            <Form.Item key={`instagram-${field.id}`} name={`instagram-${field.id}`}>
-                              <Input
-                                type="text"
-                                placeholder="Enter Instagram URL..."
-                                value={field.value} // ✅ Unique value per field
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id ? { ...f, value: e.target.value } : f
-                                    )
-                                  )
-                                }
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-                            </Form.Item>
-
-                            {field.value && (
-                              <InstagramEmbed url={field.value} width={500} key={field.value} />
-                            )}
-                          </>
-                        )}
-
-
-                        {field.key === "highlight" && (
-                          <Form.Item key={`highlight-${field.id}`} name={`highlight-${field.id}`}>
-                            <Input.TextArea
-                              placeholder="Enter highlighted text..."
-                              autoSize={{ minRows: 3, maxRows: 6 }} // Auto-adjusts height
-                              value={field.value} // ✅ Unique value per field
-                              onChange={(e) =>
-                                setSelectedFields((prevFields) =>
-                                  prevFields.map((f) =>
-                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                  )
+                      {field.key === "latest-news" && (
+                        <Form.Item key={`latest-news-${field.id}`} name={`latest-news-${field.id}`}>
+                          <Input
+                            type="text"
+                            placeholder="Enter heading"
+                            value={field.value} // ✅ Unique value per field
+                            defaultValue="ख़ास ख़बरें"
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
                                 )
-                              }
-                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                            />
-                          </Form.Item>
-                        )}
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
+                      )}
+
+                      {field.key === "category-news" && (
+                        <Form.Item key={`category-news-${field.id}`} name={`category-news-${field.id}`}>
+                          <Input
+                            type="text"
+                            placeholder="Enter heading"
+                            value={field.value} // ✅ Unique value per field
+
+                            defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
+                      )}
 
 
+                      {field.key === "most-read-news" && (
+                        <Form.Item key={`most-read-news-${field.id}`} name={`most-read-news-${field.id}`}>
+                          <Input
+                            type="text"
+                            placeholder="Enter heading"
+                            value={field.value} // ✅ Unique value per field
+                            defaultValue="सर्वाधिक पढ़ी गयी खबरें"
+                            onChange={(e) =>
+                              setSelectedFields((prevFields) =>
+                                prevFields.map((f) =>
+                                  f.id === field.id ? { ...f, value: e.target.value } : f
+                                )
+                              )
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                          />
+                        </Form.Item>
+                      )}
 
-                        {field.key === "blockquote" && (
-                          <>
+                      {field.key === "relpost" && (
+                        <>
 
-                            <Form.Item key={`blockquote-${field.id}`} name={`blockquote-${field.id}`}>
-                              <Input.TextArea
-                                placeholder="Enter blockquote..."
-                                autoSize={{ minRows: 3, maxRows: 6 }}
-                                value={field.value}
+                          <div className='mb-2'>
+
+                            <Form.Item key={`relpost-${field.id}`} name={`relpost-${field.id}`}>
+
+
+                              <Input
+                                type="text"
+                                placeholder="Enter title"
+                                value={field.relPostTitle}
+                                defaultValue="सम्बंधित खबरें"
                                 onChange={(e) =>
                                   setSelectedFields((prevFields) =>
                                     prevFields.map((f) =>
@@ -4469,415 +4653,247 @@ export default function EditPost() {
                                     )
                                   )
                                 }
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // Prevent Enter
+                                className="border p-2 rounded w-full mt-2"
+                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                               />
                             </Form.Item>
+                          </div>
 
-                            <Form.Item name={`title-${field.id}`}>
-                              <Input
-                                placeholder="Enter title..."
-                                value={field.source?.title || ""}
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id
-                                        ? { ...f, source: { ...f.source, title: e.target.value } }
-                                        : f
-                                    )
-                                  )
-                                }
-                              />
-                            </Form.Item>
-
-                            <Form.Item name={`subTitle-${field.id}`}>
-                              <Input
-                                placeholder="Enter subtitle..."
-                                value={field.source?.subTitle || ""}
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id
-                                        ? { ...f, source: { ...f.source, subTitle: e.target.value } }
-                                        : f
-                                    )
-                                  )
-                                }
-                              />
-                            </Form.Item>
-
-
-
-
-
-                            <div>
-
-                              <div className="flex items-center gap-2">
-
-                                <Form.Item key={`blockQuoteimage-${field.id}`} name={`blockQuoteimage-${field.id}`}
-                                  className="w-full">
-
-                                  <>
-
-                                    <Input
-                                      placeholder="Image URL"
-                                      disabled
-                                      value={field.image || ""}
-                                      onChange={(e) =>
-                                        setSelectedFields((prevFields) =>
-                                          prevFields.map((f) =>
-                                            f.id === field.id ? { ...f, value: e.target.value } : f
-                                          )
-                                        )
-                                      }
-                                      onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                    />
-
-                                  </>
-                                </Form.Item>
-
-
-                                <button
-                                  className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                  onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
-                                >
-                                  Blockquote Image
-                                </button>
-                              </div>
-
-                              {field.image && (
-                                <div className="mt-4" key={`blockQuoteimg-preview-${field.id}`}>
-                                  <img
-                                    src={field.image}
-                                    alt="Selected Preview"
-                                    className="w-full rounded-lg shadow-lg h-96"
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          </>
-                        )}
-
-
-                        {field.key === "latest-news" && (
-                          <Form.Item key={`latest-news-${field.id}`} name={`latest-news-${field.id}`}>
+                          <div className='flex flex-col  border p-4 rounded-md mb-4'>
                             <Input
-                              type="text"
-                              placeholder="Enter heading"
-                              value={field.value} // ✅ Unique value per field
-                              defaultValue="ख़ास ख़बरें"
-                              onChange={(e) =>
-                                setSelectedFields((prevFields) =>
-                                  prevFields.map((f) =>
-                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                  )
-                                )
-                              }
+                              placeholder="Search here"
+                              className="w-full lg:w-1/4 rounded-md mb-2"
+                              prefix={<SearchOutlined />}
+                              value={query}
+                              onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                              onPressEnter={handleSearch}
+                              onClear={handleClear}
+                              allowClear
                               onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                             />
-                          </Form.Item>
-                        )}
 
-                        {field.key === "category-news" && (
-                          <Form.Item key={`category-news-${field.id}`} name={`category-news-${field.id}`}>
-                            <Input
-                              type="text"
-                              placeholder="Enter heading"
-                              value={field.value} // ✅ Unique value per field
 
-                              defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
-                              onChange={(e) =>
-                                setSelectedFields((prevFields) =>
-                                  prevFields.map((f) =>
-                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                  )
-                                )
-                              }
-                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                            <Table
+                              className="border rounded-md"
+                              columns={columns}
+                              dataSource={data}
+                              loading={{
+                                spinning: loading,
+                                indicator: <Spin indicator={redLoaderIcon} />,
+                              }}
+
+                              rowKey="ID"
+                              pagination={{
+                                current: page,
+                                pageSize: pageSize,
+                                total: totalRecords,
+                                showSizeChanger: true,
+                                pageSizeOptions: ["10", "20", "50", "100"],
+                                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+                                onChange: (newPage, newSize) => {
+                                  setData([]);
+                                  setPage(newPage);
+                                  setPageSize(newSize);
+                                },
+                              }}
+
+                              rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                              bordered={false}
                             />
-                          </Form.Item>
-                        )}
-
-
-                        {field.key === "most-read-news" && (
-                          <Form.Item key={`most-read-news-${field.id}`} name={`most-read-news-${field.id}`}>
-                            <Input
-                              type="text"
-                              placeholder="Enter heading"
-                              value={field.value} // ✅ Unique value per field
-                              defaultValue="सर्वाधिक पढ़ी गयी खबरें"
-                              onChange={(e) =>
-                                setSelectedFields((prevFields) =>
-                                  prevFields.map((f) =>
-                                    f.id === field.id ? { ...f, value: e.target.value } : f
-                                  )
-                                )
-                              }
-                              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                            />
-                          </Form.Item>
-                        )}
-
-                        {field.key === "relpost" && (
-                          <>
-
-                            <div className='mb-2'>
-
-                              <Form.Item key={`relpost-${field.id}`} name={`relpost-${field.id}`}>
-
-
-                                <Input
-                                  type="text"
-                                  placeholder="Enter title"
-                                  value={field.relPostTitle}
-                                  defaultValue="सम्बंधित खबरें"
-                                  onChange={(e) =>
-                                    setSelectedFields((prevFields) =>
-                                      prevFields.map((f) =>
-                                        f.id === field.id ? { ...f, value: e.target.value } : f
-                                      )
-                                    )
-                                  }
-                                  className="border p-2 rounded w-full mt-2"
-                                  onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                />
-                              </Form.Item>
-                            </div>
-
-                            <div className='flex flex-col  border p-4 rounded-md mb-4'>
-                              <Input
-                                placeholder="Search here"
-                                className="w-full lg:w-1/4 rounded-md mb-2"
-                                prefix={<SearchOutlined />}
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                                onPressEnter={handleSearch}
-                                onClear={handleClear}
-                                allowClear
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-
-
-                              <Table
-                                className="border rounded-md"
-                                columns={columns}
-                                dataSource={data}
-                                loading={{
-                                  spinning: loading,
-                                  indicator: <Spin indicator={redLoaderIcon} />,
-                                }}
-
-                                rowKey="ID"
-                                pagination={{
-                                  current: page,
-                                  pageSize: pageSize,
-                                  total: totalRecords,
-                                  showSizeChanger: true,
-                                  pageSizeOptions: ["10", "20", "50", "100"],
-                                  showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-
-                                  onChange: (newPage, newSize) => {
-                                    setData([]);
-                                    setPage(newPage);
-                                    setPageSize(newSize);
-                                  },
-                                }}
-
-                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                                bordered={false}
-                              />
-                            </div>
-                          </>
-                        )}
-                      </div>
-
-
-
-                      {/* ✅ Independent Menu for Each Field */}
-                      <div className="mt-12 bg-white  shadow-lg   rounded-lg border flex z-10 animate-fadeIn relative w-fit text-center mx-auto">
-                        <div className="flex p-1">
-                          {field.menu?.map((item: any, index: number) => {
-                            const IconComponent = iconsMap[item.icon];
-                            return (
-                              <div
-                                key={item.key}
-                                className="relative group flex items-center"
-                                onMouseEnter={() => toggleSubmenu(field.id, item.label)}
-                                onMouseLeave={() => toggleSubmenu(field.id, null)}
-                              >
-                                {/* Parent Icon */}
-                                <button
-                                  className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
-                                  onClick={() => {
-                                    if (!item.items) {
-                                      addField(item.key, item.label, field.id);
-                                    }
-                                  }}
-                                >
-                                  {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                                </button>
-
-                                {/* Divider */}
-                                {index !== field.menu.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
-
-                                {/* Tooltip */}
-                                <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                  {item.label}
-                                </div>
-
-
-
-
-                                {/* ✅ Independent Vertical Submenu */}
-                                {openSubmenus[field.id] === item.label && item.items && (
-                                  <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
-                                    {item.items?.map((sub: any) => {
-                                      const SubIconComponent = iconsMap[sub.icon];
-                                      return (
-                                        <button
-                                          key={sub.key}
-                                          className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
-                                          onClick={() => addField(sub.key, sub.label, field.id)}
-                                        >
-                                          {SubIconComponent && <SubIconComponent className="text-gray-600" />}
-                                          <span>{sub.label}</span>
-                                        </button>
-                                      );
-                                    })}
-
-                                  </div>
-
-                                )}
-
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        <div className='flex items-center'>
-                          <div className="h-4 w-[1px] bg-gray-300 "></div>
-                          <Tooltip title="Delete ">
-                            <button
-                              className="text-red-500 hover:bg-gray-200 rounded-md p-2 px-4 mx-1"
-                              onClick={() => removeField(field.id)}
-                            >
-                              <MdOutlineDeleteForever className="text-xl" />
-                            </button>
-                          </Tooltip>
-                        </div>
-                      </div>
+                          </div>
+                        </>
+                      )}
                     </div>
 
-                  </>
-                ))}
-              </div >
 
-            </div>
+
+                    {/* ✅ Independent Menu for Each Field */}
+                    <div className="mt-12 bg-white  shadow-lg   rounded-lg border flex z-10 animate-fadeIn relative w-fit text-center mx-auto">
+                      <div className="flex p-1">
+                        {field.menu?.map((item: any, index: number) => {
+                          const IconComponent = iconsMap[item.icon];
+                          return (
+                            <div
+                              key={item.key}
+                              className="relative group flex items-center"
+                              onMouseEnter={() => toggleSubmenu(field.id, item.label)}
+                              onMouseLeave={() => toggleSubmenu(field.id, null)}
+                            >
+                              {/* Parent Icon */}
+                              <button
+                                className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
+                                onClick={() => {
+                                  if (!item.items) {
+                                    addField(item.key, item.label, field.id);
+                                  }
+                                }}
+                              >
+                                {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
+                              </button>
+
+                              {/* Divider */}
+                              {index !== field.menu.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
+
+                              {/* Tooltip */}
+                              <div className="absolute left-1/2 -bottom-10 w-fit whitespace-nowrap -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                {item.label}
+                              </div>
+
+
+
+
+                              {/* ✅ Independent Vertical Submenu */}
+                              {openSubmenus[field.id] === item.label && item.items && (
+                                <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
+                                  {item.items?.map((sub: any) => {
+                                    const SubIconComponent = iconsMap[sub.icon];
+                                    return (
+                                      <button
+                                        key={sub.key}
+                                        className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                        onClick={() => addField(sub.key, sub.label, field.id)}
+                                      >
+                                        {SubIconComponent && <SubIconComponent className="text-gray-600" />}
+                                        <span>{sub.label}</span>
+                                      </button>
+                                    );
+                                  })}
+
+                                </div>
+
+                              )}
+
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className='flex items-center'>
+                        <div className="h-4 w-[1px] bg-gray-300 "></div>
+                        <Tooltip title="Delete ">
+                          <button
+                            className="text-red-500 hover:bg-gray-200 rounded-md p-2 px-4 mx-1"
+                            onClick={() => removeField(field.id)}
+                          >
+                            <MdOutlineDeleteForever className="text-xl" />
+                          </button>
+                        </Tooltip>
+                      </div>
+                    </div>
+                  </div>
+
+                </>
+              ))}
+            </div >
 
           </div>
 
-          <div className="w-[25%]">
+        </div>
 
-            <div className='flex flex-col justify-center items-center min-w-[86%] max-w-[86%] place-self-center '>
+        <div className="w-[25%]">
 
-              <div className='flex justify-between gap-2'>
-                <div className='flex-1'>
-                  <Form.Item shouldUpdate={false}>
-                    <Dropdown overlay={addHandler} trigger={["click"]}>
-                      <button type="button" className="bg-red-700 text-white font-semibold px-[24px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
-                        onClick={(e) => e.stopPropagation()}>
-                        Save <IoIosArrowDown />
-                      </button>
-                    </Dropdown>
-                  </Form.Item>
+          <div className='flex flex-col justify-center items-center min-w-[86%] max-w-[86%] place-self-center '>
 
-                </div>
-                <div className='flex-1'>
-                  <Form.Item>
-                    <button
-                      className="bg-red-700 text-white font-semibold px-[24px] py-[5px] rounded-md hover:bg-red-800"
-                      onClick={isPublished ? handleUnpublish : handlePublish}
-                    >
-                      {isPublished ? "Unpublish" : "Publish"}
+            <div className='flex justify-between gap-2'>
+              <div className='flex-1'>
+                <Form.Item shouldUpdate={false}>
+                  <Dropdown overlay={addHandler} trigger={["click"]}>
+                    <button type="button" className="bg-red-700 text-white font-semibold px-[24px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
+                      onClick={(e) => e.stopPropagation()}>
+                      Save <IoIosArrowDown />
                     </button>
-                  </Form.Item>
-                </div>
-              </div>
-
-
-              {!isPublished ?
-                <Form.Item label="Publish Time" name="publishTime">
-
-                  <DatePicker
-                    showTime
-                    format="DD MMM YYYY, h:mm A"
-                    onChange={handleDateChange}
-                    value={publishTime}
-                    allowClear
-                    disabledDate={(current) => current && current < moment().startOf('day')} // Past dates disable
-                  />
+                  </Dropdown>
                 </Form.Item>
-                :
-                <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
-                  Published on <span className='font-medium '>
-                    {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
-                      : "-/-/-"}
-                  </span>
-                </div>
 
-              }
-
-              <div className='w-full'>
+              </div>
+              <div className='flex-1'>
                 <Form.Item>
-                  <button className=" flex justify-center items-center gap-2 bg-tertiary p-2 w-full  px-12 font-semibold text-white rounded-md">
-                    Preview Story
-                    <IoMdEye />
+                  <button
+                    className="bg-red-700 text-white font-semibold px-[24px] py-[5px] rounded-md hover:bg-red-800"
+                    onClick={isPublished ? handleUnpublish : handlePublish}
+                  >
+                    {isPublished ? "Unpublish" : "Publish"}
                   </button>
                 </Form.Item>
               </div>
             </div>
 
-            {/* Story Type */}
-            <Form.Item label="Story Type" name="storyType" rules={[{ required: true }]}
-            >
-              <Select placeholder="Choose..."
-                allowClear
-                showSearch
-                optionFilterProp="children"
-                onChange={(value) => {
-                  setSelectedStoryType(value);
-                  if (value !== 3) {
-                    setLeadVideoURL("");
-                    form.setFieldsValue({ leadVideoURL: "" }); // Clear input field
-                  }
-                }}
-                filterOption={(input: string, option: any) =>
-                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                }
 
-              >
-                {storyType?.map((strtype) => (
-                  <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID} >
-                    <span className='text-sm  '>{strtype.storyTypeNameHindi}</span>
-                    <span className='text-xs ml-1 font-semibold '>({strtype.storyTypeName})</span>
-                  </Select.Option>
-                ))}
-              </Select>
+            {!isPublished ?
+              <Form.Item label="Publish Time" name="publishTime">
 
-            </Form.Item>
-
-            {selectedStoryType === 2 && (
-              <Form.Item label="Time Limit (In Minutes)" name="timeLimit" rules={[{ required: true }]}>
-                <Select placeholder="Choose..." allowClear>
-                  <Select.Option value={5}>5</Select.Option>
-                  <Select.Option value={10}>10</Select.Option>
-                  <Select.Option value={15}>15</Select.Option>
-                  <Select.Option value={30}>30</Select.Option>
-                </Select>
+                <DatePicker
+                  showTime
+                  format="DD MMM YYYY, h:mm A"
+                  onChange={handleDateChange}
+                  value={publishTime}
+                  allowClear
+                  disabledDate={(current) => current && current < moment().startOf('day')} // Past dates disable
+                />
               </Form.Item>
-            )}
+              :
+              <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
+                Published on <span className='font-medium '>
+                  {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
+                    : "-/-/-"}
+                </span>
+              </div>
 
-            {/* Primary Category */}
-            {/* <Form.Item label="Primary Category" name="primaryCategory"
+            }
+
+            <div className='w-full'>
+              <Form.Item>
+                <button className=" flex justify-center items-center gap-2 bg-tertiary p-2 w-full  px-12 font-semibold text-white rounded-md">
+                  Preview Story
+                  <IoMdEye />
+                </button>
+              </Form.Item>
+            </div>
+          </div>
+
+          {/* Story Type */}
+          <Form.Item label="Story Type" name="storyType" rules={[{ required: true }]}
+          >
+            <Select placeholder="Choose..."
+              allowClear
+              showSearch
+              optionFilterProp="children"
+              onChange={(value) => {
+                setSelectedStoryType(value);
+                if (value !== 3) {
+                  setLeadVideoURL("");
+                  form.setFieldsValue({ leadVideoURL: "" }); // Clear input field
+                }
+              }}
+              filterOption={(input: string, option: any) =>
+                option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+              }
+
+            >
+              {storyType?.map((strtype) => (
+                <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID} >
+                  <span className='text-sm  '>{strtype.storyTypeNameHindi}</span>
+                  <span className='text-xs ml-1 font-semibold '>({strtype.storyTypeName})</span>
+                </Select.Option>
+              ))}
+            </Select>
+
+          </Form.Item>
+
+          {selectedStoryType === 2 && (
+            <Form.Item label="Time Limit (In Minutes)" name="timeLimit" rules={[{ required: true }]}>
+              <Select placeholder="Choose..." allowClear>
+                <Select.Option value={5}>5</Select.Option>
+                <Select.Option value={10}>10</Select.Option>
+                <Select.Option value={15}>15</Select.Option>
+                <Select.Option value={30}>30</Select.Option>
+              </Select>
+            </Form.Item>
+          )}
+
+          {/* Primary Category */}
+          {/* <Form.Item label="Primary Category" name="primaryCategory"
               rules={[{ required: true, message: "Please select primary category!" }]}
             >
               <Select placeholder="Choose..."
@@ -4904,269 +4920,269 @@ export default function EditPost() {
               </Select>
             </Form.Item> */}
 
-            <Form.Item label="Primary Category" name="primaryCategory"
-              rules={[{ required: true, message: "Please select primary category!" }]}>
-              <Select
-                placeholder="Choose..."
-                allowClear
-                showSearch
-                optionFilterProp="label" // Use label instead of children
-                filterOption={(input: any, option: any) =>
-                  option?.label?.toString().toLowerCase().includes(input.toLowerCase())
-                }
-                onChange={(value) => {
-                  const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
-                  const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
+          <Form.Item label="Primary Category" name="primaryCategory"
+            rules={[{ required: true, message: "Please select primary category!" }]}>
+            <Select
+              placeholder="Choose..."
+              allowClear
+              showSearch
+              optionFilterProp="label" // Use label instead of children
+              filterOption={(input: any, option: any) =>
+                option?.label?.toString().toLowerCase().includes(input.toLowerCase())
+              }
+              onChange={(value) => {
+                const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
+                const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
 
-                  setSelectedPrimaryCategory(categoryNameHindi as any);
-                }}
-              >
-                {primaryCategory?.map((category) => (
-                  <Select.Option
-                    key={category.primaryCategoryID}
-                    value={category.primaryCategoryID}
-                    label={`${category.primaryCategoryNameHindi} (${category.primaryCategoryName})`} // ✅ Set label for filtering
-                  >
-                    <span className='text-sm'>{category.primaryCategoryNameHindi}</span>
-                    <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-
-
-            <Form.Item label="Secondary Category" name="secondaryCategory">
-              <div className="max-h-[150px] overflow-y-auto p-2 rounded space-y-1">
-                <Checkbox.Group
-                  className="flex-col"
-                  options={secondaryCategory} // ✅ API se fetched categories
-                  value={selectedSecondaryCategories} // ✅ State ko directly use karein
-                  onChange={handleSecondaryCategoryChange} // ✅ Function ko direct pass karein
-                />
-              </div>
-            </Form.Item>
+                setSelectedPrimaryCategory(categoryNameHindi as any);
+              }}
+            >
+              {primaryCategory?.map((category) => (
+                <Select.Option
+                  key={category.primaryCategoryID}
+                  value={category.primaryCategoryID}
+                  label={`${category.primaryCategoryNameHindi} (${category.primaryCategoryName})`} // ✅ Set label for filtering
+                >
+                  <span className='text-sm'>{category.primaryCategoryNameHindi}</span>
+                  <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
 
 
-
-            {reporters.map((rep, idx) => (
-              <div key={rep.id} >
-
-                {reporters.length > 1 && (
-                  <button className='flex w-full  pr-2 justify-end  hover:text-red-500  p-1 rounded-full   ' onClick={() => removeReporter(rep.id)}>
-                    <MdDeleteForever size={15} />
-                  </button>
-                )}
-                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} >
-
-                  <Select placeholder="Choose..."
-                    allowClear
-                    showSearch
-                    optionFilterProp="label"
-                    filterOption={(input: string, option: any) => {
-                      // option?.label?.toLowerCase().includes(input.toLowerCase())
-                      const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
-                      const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
-
-                      return normalizedLabel.includes(normalizedInput);
-
-                    }}
-                  >
-                    {reporter?.map((report) => (
-                      <Select.Option key={report.reporterID} value={report.reporterID} label={`${report.reporterNameHindi} (${report.reporterName})`} // Set label here
-                      >
-                        <span className='text-sm'>{report.reporterNameHindi}</span>
-                        <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
-                      </Select.Option>
-                    ))}
-                  </Select>
-                </Form.Item>
-
-                <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}-${idx}`} >
-                  <Input
-                    type="number"
-                    placeholder="Enter amount"
-                    min="0"
-                    defaultValue={0}
-                    onChange={(e) => {
-                      const value = Number(e.target.value);
-                      if (value < 0) {
-                        e.target.value = '0'; // Prevents negative values
-                      }
-                    }}
-                  />
-                </Form.Item>
-
-              </div>
-            ))}
-
-            <Form.Item>
-              <button className='btn' onClick={addReporter}>
-                Add Reporter
-              </button>
-            </Form.Item>
-
-            {/* Translator/Other */}
-            <Form.Item label="Translator/Other" name="translator">
-              <Select placeholder="Choose..." allowClear
-                showSearch
-                optionFilterProp="label"
-                filterOption={(input: string, option: any) => {
-                  // option?.label?.toLowerCase().includes(input.toLowerCase())
-
-                  const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
-                  const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
-
-                  return normalizedLabel.includes(normalizedInput);
-                }
-                }>
-                {tranlator?.map((translator) => (
-                  <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
-                  >
-                    <span className='text-sm'>{translator.tranlatorNameHindi}</span>
-                    <span className='text-xs ml-1 font-semibold'>({translator.tranlatorName})</span>                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-
-            {/* Translator/Other Amount */}
-            <Form.Item label="Translator/Other Amount" name="translatorAmount">
-              <Input type="number" defaultValue="0" min="0"
-                onChange={(e) => {
-                  const value = Number(e.target.value);
-                  if (value < 0) {
-                    e.target.value = "0"; // Prevents negative values
-                  }
-                }} />
-            </Form.Item>
-
-            <Form.Item className="h-32 border-dashed border flex items-center justify-center">
-              <label
-                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
-              >
-                {imageUrl ? (
-                  <div className='relative'>
-                    <img
-                      src={imageUrl}
-                      alt="Preview"
-                      className="h-28 w-auto object-cover rounded-md shadow-md"
-                    />
-                  </div>
-                ) : (
-                  <>
-                    <PlusOutlined />
-                    Add Lead
-                  </>
-                )}
-              </label>
-
-            </Form.Item>
-
-            {/* Drawer Component */}
-            <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
-
-
-              <div
-                className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
-                            border-dashed transition duration-200`}
-                onDragEnter={handleDragEnter}
-                onDragLeave={handleDragLeave}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleDrop}
-              >
-                <div className="flex flex-col items-center justify-center">
-                  <InboxOutlined className="text-4xl text-red-500" />
-                  <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
-                </div>
-                <div className="mt-4 flex justify-center">
-                  <label
-                    htmlFor="fileInput"
-                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                  >
-
-
-                    {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                    {isUploading ? "Uploading..." : "Upload Image"}
-
-
-                  </label>
-                  <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-                </div>
-              </div>
+          <Form.Item label="Secondary Category" name="secondaryCategory">
+            <div className="max-h-[150px] overflow-y-auto p-2 rounded space-y-1">
+              <Checkbox.Group
+                className="flex-col"
+                options={secondaryCategory} // ✅ API se fetched categories
+                value={selectedSecondaryCategories} // ✅ State ko directly use karein
+                onChange={handleSecondaryCategoryChange} // ✅ Function ko direct pass karein
+              />
+            </div>
+          </Form.Item>
 
 
 
-              <div className='mt-20'>
-                <Input
-                  placeholder="Search here"
-                  className="w-1/3  rounded-md"
-                  prefix={<SearchOutlined />}
-                  value={imagequery}
-                  onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
-                  onPressEnter={handleImageSearch}
-                  onClear={handleImageClear}
+          {reporters.map((rep, idx) => (
+            <div key={rep.id} >
+
+              {reporters.length > 1 && (
+                <button className='flex w-full  pr-2 justify-end  hover:text-red-500  p-1 rounded-full   ' onClick={() => removeReporter(rep.id)}>
+                  <MdDeleteForever size={15} />
+                </button>
+              )}
+              <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} >
+
+                <Select placeholder="Choose..."
                   allowClear
+                  showSearch
+                  optionFilterProp="label"
+                  filterOption={(input: string, option: any) => {
+                    // option?.label?.toLowerCase().includes(input.toLowerCase())
+                    const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                    const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+
+                    return normalizedLabel.includes(normalizedInput);
+
+                  }}
+                >
+                  {reporter?.map((report) => (
+                    <Select.Option key={report.reporterID} value={report.reporterID} label={`${report.reporterNameHindi} (${report.reporterName})`} // Set label here
+                    >
+                      <span className='text-sm'>{report.reporterNameHindi}</span>
+                      <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}-${idx}`} >
+                <Input
+                  type="number"
+                  placeholder="Enter amount"
+                  min="0"
+                  defaultValue={0}
+                  onChange={(e) => {
+                    const value = Number(e.target.value);
+                    if (value < 0) {
+                      e.target.value = '0'; // Prevents negative values
+                    }
+                  }}
                 />
+              </Form.Item>
 
-                <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[140px] md:auto-rows-[150px] lg:auto-rows-[140px]">
-                  {imageList.length > 0 ? (
-                    imageList.map((image: any, index: number) => (
-                      <div
-                        key={index}
-                        className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
-                        onClick={() => {
-                          if (activeBrowse) {
-                            setBrowseUrl(image.filePath);
-                            setActiveBrowse(false)
-                          }
-                          else if (activeBlockQuote) {
-                            setBlockQuoteUrl(image.filePath)
-                          }
-                          else {
-                            setImageUrl(image.filePath)
-                          }
-                          setOpen(false); // ✅ Close the Drawer
-                        }}
-                      >
-                        <img
-                          src={image.filePath}
-                          alt={image.title || `Uploaded-${index}`}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-gray-500 col-span-3 text-center">No images found</p>
-                  )}
+            </div>
+          ))}
+
+          <Form.Item>
+            <button className='btn' onClick={addReporter}>
+              Add Reporter
+            </button>
+          </Form.Item>
+
+          {/* Translator/Other */}
+          <Form.Item label="Translator/Other" name="translator">
+            <Select placeholder="Choose..." allowClear
+              showSearch
+              optionFilterProp="label"
+              filterOption={(input: string, option: any) => {
+                // option?.label?.toLowerCase().includes(input.toLowerCase())
+
+                const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+
+                return normalizedLabel.includes(normalizedInput);
+              }
+              }>
+              {tranlator?.map((translator) => (
+                <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
+                >
+                  <span className='text-sm'>{translator.tranlatorNameHindi}</span>
+                  <span className='text-xs ml-1 font-semibold'>({translator.tranlatorName})</span>                  </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          {/* Translator/Other Amount */}
+          <Form.Item label="Translator/Other Amount" name="translatorAmount">
+            <Input type="number" defaultValue="0" min="0"
+              onChange={(e) => {
+                const value = Number(e.target.value);
+                if (value < 0) {
+                  e.target.value = "0"; // Prevents negative values
+                }
+              }} />
+          </Form.Item>
+
+          <Form.Item className="h-32 border-dashed border flex items-center justify-center">
+            <label
+              className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+              onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
+            >
+              {imageUrl ? (
+                <div className='relative'>
+                  <img
+                    src={imageUrl}
+                    alt="Preview"
+                    className="h-28 w-auto object-cover rounded-md shadow-md"
+                  />
                 </div>
+              ) : (
+                <>
+                  <PlusOutlined />
+                  Add Lead
+                </>
+              )}
+            </label>
 
-                {/* Pagination */}
-                {totalImages > recPerPage && (
-                  <div className="mt-5 flex justify-center">
-                    <Pagination
-                      current={currentPage}
-                      pageSize={imgPerPage}
-                      total={totalImages}
-                      onChange={(page: number, size: number) => {
-                        setCurrentPage(page)
-                        setImgPerPage(size);
+          </Form.Item>
+
+          {/* Drawer Component */}
+          <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+
+
+            <div
+              className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
+                            border-dashed transition duration-200`}
+              onDragEnter={handleDragEnter}
+              onDragLeave={handleDragLeave}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={handleDrop}
+            >
+              <div className="flex flex-col items-center justify-center">
+                <InboxOutlined className="text-4xl text-red-500" />
+                <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+              </div>
+              <div className="mt-4 flex justify-center">
+                <label
+                  htmlFor="fileInput"
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                >
+
+
+                  {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                  {isUploading ? "Uploading..." : "Upload Image"}
+
+
+                </label>
+                <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+              </div>
+            </div>
+
+
+
+            <div className='mt-20'>
+              <Input
+                placeholder="Search here"
+                className="w-1/3  rounded-md"
+                prefix={<SearchOutlined />}
+                value={imagequery}
+                onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
+                onPressEnter={handleImageSearch}
+                onClear={handleImageClear}
+                allowClear
+              />
+
+              <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[140px] md:auto-rows-[150px] lg:auto-rows-[140px]">
+                {imageList.length > 0 ? (
+                  imageList.map((image: any, index: number) => (
+                    <div
+                      key={index}
+                      className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+                      onClick={() => {
+                        if (activeBrowse) {
+                          setBrowseUrl(image.filePath);
+                          setActiveBrowse(false)
+                        }
+                        else if (activeBlockQuote) {
+                          setBlockQuoteUrl(image.filePath)
+                        }
+                        else {
+                          setImageUrl(image.filePath)
+                        }
+                        setOpen(false); // ✅ Close the Drawer
                       }}
-                      showSizeChanger={false}
-                    />
-                  </div>
+                    >
+                      <img
+                        src={image.filePath}
+                        alt={image.title || `Uploaded-${index}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-gray-500 col-span-3 text-center">No images found</p>
                 )}
               </div>
-            </Drawer>
 
-            {/* Photo Caption */}
-            <Form.Item label="Photo Caption" name="photoCaption">
-              <Input placeholder="Enter photo caption" />
-            </Form.Item>
-          </div>
+              {/* Pagination */}
+              {totalImages > recPerPage && (
+                <div className="mt-5 flex justify-center">
+                  <Pagination
+                    current={currentPage}
+                    pageSize={imgPerPage}
+                    total={totalImages}
+                    onChange={(page: number, size: number) => {
+                      setCurrentPage(page)
+                      setImgPerPage(size);
+                    }}
+                    showSizeChanger={false}
+                  />
+                </div>
+              )}
+            </div>
+          </Drawer>
+
+          {/* Photo Caption */}
+          <Form.Item label="Photo Caption" name="photoCaption">
+            <Input placeholder="Enter photo caption" />
+          </Form.Item>
         </div>
-      </Form>
-    </div>
-  );
+      </div>
+    </Form>
+  </div>
+);
 }
 
 

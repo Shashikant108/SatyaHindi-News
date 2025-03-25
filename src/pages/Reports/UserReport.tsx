@@ -130,12 +130,14 @@ const UserReport: React.FC = () => {
           fullName: user.fullNameLng || "",
           storyCount: 0,
           views: user.views,
-          uploadCount: user.uploadCount,
-
+          imageCount: user.imageCount,
           userImage:
             user.profileImage ||
             "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
           userName: user.userName || "",
+          newsCount: user.newsCount,
+          documents: user.docxCount,
+          videoCount: user.videoCount,
         }));
 
         setDataa(userList);
@@ -211,8 +213,8 @@ const UserReport: React.FC = () => {
 
       message.success("Report downloaded successfully.");
     } catch (error) {
-      // console.error('Error downloading the report:', error);
-      message.error("Failed to download the report. Please try again.");
+       message.error(error);
+      // message.error("Failed to download the report. Please try again.");
     }
   };
 
@@ -231,7 +233,7 @@ const UserReport: React.FC = () => {
       title: <span className="font-semibold text-grey-500"> Name</span>,
       dataIndex: "name",
       key: "name",
-      width: "350px",
+      width: "330px",
       render: (text, record) => (
         <div className="flex items-center gap-4">
           {/* <p><StarOutlined /></p> */}
@@ -253,9 +255,25 @@ const UserReport: React.FC = () => {
         </div>
       ),
     },
+
     {
-      title: "Upload Count",
-      dataIndex: "uploadCount",
+      title: "News Count",
+      dataIndex: "newsCount",
+      align: "center",
+    },
+    {
+      title: "Images",
+      dataIndex: "imageCount",
+      align: "center",
+    },
+    {
+      title: "Videos",
+      dataIndex: "videoCount",
+      align: "center",
+    },
+    {
+      title: "Documents",
+      dataIndex: "documents",
       align: "center",
     },
     {

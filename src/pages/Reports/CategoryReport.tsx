@@ -165,6 +165,7 @@ const CategoryReport: React.FC = () => {
         startDate: formattedStartDate,
         endDate: formattedEndDate
       });
+      
       const response: any = await featuredFetch({
         input: `/reports/categories/downlaod?${queryParams}`,
         init: {
@@ -177,35 +178,72 @@ const CategoryReport: React.FC = () => {
       });
 
       const data = response.payload || [];
-      if (data.length === 0) {
-        message.warning("No data available to download.");
-        return;
-      }
 
-      const worksheet = XLSX.utils.json_to_sheet(data);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
+// Define custom headers
+const headerMapping: Record<string, string> = {
+  sNo: "S.No",
+  name: "Category Name",
+  nameLng: "Category Name (Hindi)",
+  storyCount: "News Count",
+  views: "Views",
+};
+// Convert data and add S.No field
+const formattedData = data.map((item: Record<string, any>, index: number) => {
+  return {
+    [headerMapping.sNo]: index + 1, 
+    [headerMapping.name]: item.name || "",
+    [headerMapping.nameLng]: item.nameLng || "",
+    [headerMapping.storyCount]: item.storyCount || 0,
+    [headerMapping.views]: item.views || 0, // Default value if missing
+  };
+});
+// Create worksheet with formatted data
+const worksheet = XLSX.utils.json_to_sheet(formattedData, { header: Object.values(headerMapping) });
+// Create workbook and append sheet
+const workbook = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
 
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
-      });
-      const blob = new Blob([excelBuffer], {
-        type: "application/octet-stream",
-      });
+// Convert to Excel buffer
+const excelBuffer = XLSX.write(workbook, {
+  bookType: "xlsx",
+  type: "array",
+});
 
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Category_report.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+// Create blob and trigger download
+const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
+const url = window.URL.createObjectURL(blob);
+const link = document.createElement("a");
+link.href = url;
+link.setAttribute("download", "Category_report.xlsx");
+document.body.appendChild(link);
+link.click();
+document.body.removeChild(link);
+
+      // const data = response.payload || [];
+      // const worksheet = XLSX.utils.json_to_sheet(data);
+      // const workbook = XLSX.utils.book_new();
+      // XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
+
+      // const excelBuffer = XLSX.write(workbook, {
+      //   bookType: "xlsx",
+      //   type: "array",
+      // });
+      // const blob = new Blob([excelBuffer], {
+      //   type: "application/octet-stream",
+      // });
+
+      // const url = window.URL.createObjectURL(blob);
+      // const link = document.createElement("a");
+      // link.href = url;
+      // link.setAttribute("download", "Category_report.xlsx");
+      // document.body.appendChild(link);
+      // link.click();
+      // document.body.removeChild(link);
 
       message.success("Report downloaded successfully.");
     } catch (error) {
-      // console.error('Error downloading the report:', error);
-      message.error("Failed to download the report. Please try again.");
+      message.error(error)
+      // message.error("Failed to download the report. Please try again.");
     }
   };
 
@@ -215,7 +253,10 @@ const CategoryReport: React.FC = () => {
       dataIndex: "key",
       key: "key",
       width: "7%",
-      render: (_: any, __: any, index: number) => index + 1,
+      // render: (_: any, __: any, index: number) => index + 1,
+      render: (_: any, __:any, index: number) => {
+        return (page - 1) * pageSize + index + 1;
+      },
     },
     {
       title: "Category Name",

@@ -30,7 +30,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [currentStoryPage, setCurrentStoryPage] = useState(1);
   const [pageStorySize, setPageStorySize] = useState(15);
   const [total, setTotal] = useState(0);
-  const block = blockData.layout[0];
+  const block = blockData;
+
+  console.log("blockData",blockData)
   const filteredStories = storyData
 
   const [open, setOpen] = useState(false);
@@ -51,7 +53,11 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   
   const [imageSearch, setImageSearch] = useState("");
 
+  console.log("editInfo",editInfo)
 
+
+
+  console.log("pageId",pageId,block.blockId)
   const fetchPageStoryDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -211,6 +217,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       const finalData = { locations: groupedStories };
 
       const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
+      console.log("isEditMode",isEditMode)
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: isEditMode ? `/block/block-story-update?pageId=${pageId}` : `/block/block-story?pageId=${pageId}`,
         init: {

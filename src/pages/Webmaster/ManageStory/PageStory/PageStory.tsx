@@ -1,6 +1,6 @@
 import { useState, useEffect, FC } from "react";
-import { Input, Select, Button, Row, Col, Space,  Form,  Drawer, Tooltip } from "antd";
-import { PlusOutlined, DeleteOutlined,  MinusOutlined } from "@ant-design/icons";
+import { Input, Select, Button, Row, Col, Space, Form, Drawer, Tooltip } from "antd";
+import { PlusOutlined, DeleteOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../../utils/featured-fetch";
 import { ApiResult } from "../../../../utils/api-common";
 import { MdOutlinePlaylistAddCheckCircle, MdOutlinePlaylistAddCircle } from "react-icons/md";
@@ -18,35 +18,24 @@ interface BlockRow {
 interface PageBlockProps {
   record: any | null;
   setOpenPageBlocks: any
-  fetchManageStory:any
+  fetchManageStory: any
 }
-const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageStory }) => {
-  
-
-
+const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageStory }) => {
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
   console.log(pageId)
   console.log(setOpenPageBlocks)
-
-
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
   const [openDrawer, setOpenDrawer] = useState(false);
-
   const [selectedRecord, setSelectedRecord] = useState<Page | null>(null);
-
-
-
-
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
     "6-6": [6, 6],
     "4-8": [4, 8],
     "8-4": [8, 4],
   };
-
 
   const [rows, setRows] = useState<BlockRow[]>([
     {
@@ -143,8 +132,6 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageSt
     }
   }, [editInfo, form]);
 
-
-
   const fetchPageBlocksDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -171,12 +158,9 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageSt
       console.error("Error fetching active blocks:", error);
     }
   };
-
   useEffect(() => {
     fetchPageBlocksDetails();
   }, []);
-
-  
   const fetchActiveBlocks = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -208,7 +192,6 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageSt
       console.error("Error fetching active blocks:", error);
     }
   };
-
   const fetchTemplate = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -237,14 +220,11 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageSt
       console.error("Error fetching active blocks:", error);
     }
   };
-
-
   useEffect(() => {
     fetchActiveBlocks();
     fetchTemplate();
     fetchPageBlocksDetails();
   }, [record]);
-
   const toggleRow = (rowId: string) => {
 
     setRows(rows.map(row =>
@@ -256,14 +236,18 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageSt
   const removeRow = (rowId: string) => {
     setRows(rows.filter((row) => row.id !== rowId));
   };
-
+  // const handleStoryOpen = (record: any) => {
+  //   console.log("record", record)
+  //   setSelectedRecord(record);
+  //   setOpenDrawer(true);
+  // };
 
   const handleStoryOpen = (record: any) => {
-    setSelectedRecord(record);  
-    setOpenDrawer(true);        
-  };
-
-
+    console.log("Selected Record:", record);
+    console.log("Selected Block:", record.selectedBlock); // Ensure correct data is passed
+    setSelectedRecord(record.selectedBlock);
+    setOpenDrawer(true);
+};
   return (
     <>
       <Form layout="vertical" form={form}>
@@ -399,9 +383,16 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageSt
                         <div className="flex justify-center items-center mt-4 space-x-4">
                           {col.displayLogic === 0 ? (
                             <Tooltip title="Click to Manually Add Story" placement="top">
-                              <button
+                              {/* <button
                                 className="flex items-center gap-2 text-red-600 hover:text-red-700 cursor-pointer font-medium transition-all duration-200"
                                 onClick={() => handleStoryOpen(row)}
+                              >
+                                <MdOutlinePlaylistAddCircle size={28} />
+                                <span>Manual Story Add</span>
+                              </button> */}
+                              <button
+                                className="flex items-center gap-2 text-red-600 hover:text-red-700 cursor-pointer font-medium transition-all duration-200"
+                                onClick={() => handleStoryOpen({ ...row, selectedBlock: col })}  // Pass specific block
                               >
                                 <MdOutlinePlaylistAddCircle size={28} />
                                 <span>Manual Story Add</span>
@@ -434,7 +425,7 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks,fetchManageSt
         </Row>
       </Form>
       <Drawer width="90%" onClose={() => setOpenDrawer(false)} open={openDrawer}>
-        <Story blockData={selectedRecord} setOpenDrawer={setOpenDrawer} openDrawer={openDrawer} pageId= {pageId} fetchManageStory= {fetchManageStory} setOpenPageBlocks={setOpenPageBlocks}/>
+        <Story blockData={selectedRecord} setOpenDrawer={setOpenDrawer} openDrawer={openDrawer} pageId={pageId} fetchManageStory={fetchManageStory} setOpenPageBlocks={setOpenPageBlocks} />
       </Drawer>
 
     </>

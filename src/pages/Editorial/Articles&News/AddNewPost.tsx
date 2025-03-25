@@ -1100,7 +1100,7 @@ export default function AddNewPost() {
             ["bold", "italic", "underline", "strike"],
             [{ color: [] }, { background: [] }],
             [{ align: [] }],
-            ["link", "image", "video"],
+            ["link", "image"],
             ["clean"], // Clear formatting
         ],
     };

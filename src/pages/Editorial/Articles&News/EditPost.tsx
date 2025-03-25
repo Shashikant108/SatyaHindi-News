@@ -3922,6 +3922,28 @@ export default function EditPost() {
   }, [blockQuoteUrl]);
 
 
+  const modulesTitle = {
+    toolbar: [
+      [{ font: [] }],
+      // [{ list: "ordered" }, { list: "bullet" }],
+      ["bold", "italic", "underline", "strike"],
+      [{ color: [] }, { background: [] }],
+      // [{ align: [] }],
+      // ["link", "image", "video"],
+      ["clean"], // Clear formatting
+    ],
+  };
+  const modulesDescription = {
+    toolbar: [
+      [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
+      [{ list: "ordered" }, { list: "bullet" }],
+      ["bold", "italic", "underline", "strike"],
+      [{ color: [] }, { background: [] }],
+      [{ align: [] }],
+      ["link", "image"],
+      ["clean"], // Clear formatting
+    ],
+  };
 
   const columns: ColumnsType<Article> = [
     {
@@ -3997,7 +4019,7 @@ export default function EditPost() {
               rules={[{ required: true, message: 'Please enter title in Hindi' }]}
               className='mb-12'
             >
-              <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
+              <ReactQuill modules={modulesTitle} className="h-24 mb-3" theme="snow" placeholder="Enter title in Hindi..." />
             </Form.Item>
 
             <Form.Item
@@ -4018,7 +4040,7 @@ export default function EditPost() {
               <Input placeholder="Enter title in English..." />
             </Form.Item>
             <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
-              <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+              <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
             </Form.Item>
 
             {/* Synopsis */}
@@ -4070,7 +4092,7 @@ export default function EditPost() {
             )}
 
             {selectedStoryType === 3 && leadVideoURL && (
-             
+
               <div className="mt-4">
                 {isYouTube(leadVideoURL) ? (
                   <iframe
@@ -4179,6 +4201,7 @@ export default function EditPost() {
                               className="mb-3 h-28"
                               theme="snow"
                               placeholder="Enter paragraph"
+                              modules={modulesDescription}
                               value={field.value || ""} // Ensure empty string if undefined
                               onChange={(val) =>
                                 setSelectedFields((prevFields) =>
@@ -4374,7 +4397,14 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              <XEmbed url={field.value} width={500} key={field.value} />
+                              <>
+                                {console.log(field.value, "twitter url")
+
+                                }
+
+                                <XEmbed url={field.value} width={500} key={field.value} />
+
+                              </>
                             )}
                           </>
                         )}

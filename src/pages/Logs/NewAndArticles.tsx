@@ -495,6 +495,7 @@ export default function NewAndArticles() {
     ];
 
 
+    
     return (
         <>
             {checkPermission("news-and-articles", "aView") ? (

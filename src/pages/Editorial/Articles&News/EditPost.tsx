@@ -3862,22 +3862,6 @@ export default function EditPost() {
   };
 
 
-  const LazyXEmbed = ({ url }: { url: string }) => {
-    const [shouldLoad, setShouldLoad] = useState(false);
-  
-    useEffect(() => {
-      const timeout = setTimeout(() => setShouldLoad(true), 2000); // 2 sec delay
-      return () => clearTimeout(timeout); // Cleanup timeout if URL changes
-    }, [url]);
-  
-    return shouldLoad ? (
-      <div>
-        <XEmbed url={url} width={500} />
-      </div>
-    ) : (
-      <p>Loading preview...</p> // Placeholder before embed loads
-    );
-  };  
 
 useEffect(() => {
 
@@ -4412,15 +4396,14 @@ return (
                             />
                           </Form.Item>
 
-                          {/* {field.value && (
+                          {field.value && (
                             <>
                               <div>
                                 <XEmbed url={field.value} width={500} />
                               </div>
                             </>
-                          )} */}
+                          )}
 
-{field.value && <LazyXEmbed url={field.value} />}
 
                         </>
                       )}

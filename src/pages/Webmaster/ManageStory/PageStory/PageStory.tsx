@@ -243,8 +243,6 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
   // };
 
   const handleStoryOpen = (record: any) => {
-    console.log("Selected Record:", record);
-    console.log("Selected Block:", record.selectedBlock); // Ensure correct data is passed
     setSelectedRecord(record.selectedBlock);
     setOpenDrawer(true);
 };

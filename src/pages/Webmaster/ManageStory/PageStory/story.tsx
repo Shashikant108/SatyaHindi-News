@@ -31,10 +31,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [pageStorySize, setPageStorySize] = useState(15);
   const [total, setTotal] = useState(0);
   const block = blockData;
-
-  console.log("blockData",blockData)
   const filteredStories = storyData
-
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
@@ -48,16 +45,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [selectedStoryId, setSelectedStoryId] = useState<any>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-
   const [imagequery, setImageQuery] = useState("");
-  
   const [imageSearch, setImageSearch] = useState("");
 
-  console.log("editInfo",editInfo)
-
-
-
-  console.log("pageId",pageId,block.blockId)
   const fetchPageStoryDetails = async () => {
     try {
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({

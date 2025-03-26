@@ -5,7 +5,7 @@ import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingO
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
@@ -269,11 +269,17 @@ export default function Video() {
       handleFiles(files);
     }
   };
-
+  
+  
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
       handleFiles(files);
+      e.target.value = "";
+
+
+
     }
   };
 
@@ -463,8 +469,8 @@ export default function Video() {
                     {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
                     {isUploading ? "Uploading..." : "Upload Video"}
                   </label>
-                  <input id="fileInput" type="file"
-                    // accept="video/*"
+                  <input id="fileInput" type="file"              ref={fileInputRef} 
+                    accept="video/*"
                     className="hidden" onChange={handleFileChange} />
                 </div>
               </div>

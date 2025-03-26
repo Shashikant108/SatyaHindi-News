@@ -590,7 +590,7 @@ export default function ArticlePerformance() {
           {/* Bar Chart for Top Categories */}
           <div style={{ height: 380, marginBottom: 20 }}>
             <Bar data={writerData} options={barOptions} />
-          </div>
+          </div> 
         </Card>
       </div>
     </div>

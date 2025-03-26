@@ -2,7 +2,7 @@ import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingO
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FaRegImages } from "react-icons/fa";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
@@ -267,16 +267,20 @@ export default function Images() {
         }
     };
 
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (files && files.length > 0) {
             handleFiles(files);
+
+            e.target.value = "";
+
         }
     };
 
     const handleFiles = async (files: FileList) => {
         const selectedFile = files[0];
-
 
         const img = new Image();
         const objectUrl = URL.createObjectURL(selectedFile);
@@ -527,7 +531,8 @@ export default function Images() {
                                             <PlusOutlined className="mr-2" />
                                             Upload Image
                                         </label>
-                                        <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                                        <input id="fileInput" ref={fileInputRef}
+                                            type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
                                     </div>
                                 </div>
                             )}

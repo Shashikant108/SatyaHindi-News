@@ -31,6 +31,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [pageStorySize, setPageStorySize] = useState(15);
   const [total, setTotal] = useState(0);
   const block = blockData;
+  
   const filteredStories = storyData
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);

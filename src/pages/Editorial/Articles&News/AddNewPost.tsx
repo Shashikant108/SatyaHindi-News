@@ -4,7 +4,7 @@ import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@a
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown } from 'react-icons/io';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitter, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
@@ -433,10 +433,16 @@ export default function AddNewPost() {
         }
     };
 
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (files && files.length > 0) {
             handleFiles(files);
+
+            e.target.value = "";
+
+            
         }
     };
 
@@ -1374,7 +1380,7 @@ export default function AddNewPost() {
                                                             {item.items?.map((sub: any) => {
                                                                 const SubIconComponent = iconsMap[sub.icon];
                                                                 return (
-                                                                    <div 
+                                                                    <div
                                                                         key={sub.key}
                                                                         className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                         onClick={() => addField(sub.key, sub.label)}
@@ -1938,7 +1944,7 @@ export default function AddNewPost() {
                                                                         {item.items?.map((sub: any) => {
                                                                             const SubIconComponent = iconsMap[sub.icon];
                                                                             return (
-                                                                                <div 
+                                                                                <div
                                                                                     key={sub.key}
                                                                                     className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                                     onClick={() => addField(sub.key, sub.label, field.id)}
@@ -2278,7 +2284,8 @@ export default function AddNewPost() {
                                         {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
                                         {isUploading ? "Uploading..." : "Upload Image"}
                                     </label>
-                                    <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                                    <input id="fileInput" ref={fileInputRef}
+                                        type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
                                 </div>
                             </div>
 

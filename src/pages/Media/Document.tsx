@@ -2,7 +2,7 @@ import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingO
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
@@ -263,55 +263,18 @@ export default function Document() {
         }
     };
 
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (files && files.length > 0) {
             handleFiles(files);
+            e.target.value = "";
         }
     };
 
-    // const handleFiles = async (files: FileList) => {
-    //     const selectedFile = files[0];
-    //     setIsUploading(true);
 
-    //     try {
-    //         await uploadDocument(selectedFile);
-    //         message.success("Document uploaded successfully!");
-    //         fetchDocuments();
-    //     } catch (error: any) {
-    //         message.error(error.message || "Document upload failed.");
-    //     } finally {
-    //         setIsUploading(false);
-    //     }
-    // };
-
-
-
-
-    // const uploadDocument = async (file: File) => {
-    //     try {
-    //         const token = localStorage.getItem("CMS_TOKEN");
-    //         const formData = new FormData();
-    //         formData.append("file", file);
-
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: `media/upload/document`, // Updated API URL for documents
-    //             init: {
-    //                 method: "POST",
-    //                 headers: {
-    //                     Authorization: `Bearer ${token}`,
-    //                     source: "web-admin",
-    //                 },
-    //                 body: formData,
-    //             },
-    //         });
-    //         if (!response || response.status !== 1) {
-    //             message.error(response?.message || "File upload failed.");
-    //         }
-    //     } catch (error: any) {
-    //         message.error(error);
-    //     }
-    // };
 
     const handleFiles = async (files: FileList) => {
         const selectedFile = files[0];
@@ -516,7 +479,7 @@ export default function Document() {
                                         {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
                                         {isUploading ? "Uploading..." : "Upload Document"}
                                     </label>
-                                    <input id="fileInput" type="file" accept=".pdf,.doc,.docx,.xlsx" className="hidden" onChange={handleFileChange} />
+                                    <input id="fileInput"  ref={fileInputRef}  type="file" accept=".pdf,.doc,.docx,.xlsx" className="hidden" onChange={handleFileChange} />
                                 </div>
                             </div>
                         )}

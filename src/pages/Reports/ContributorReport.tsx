@@ -3,11 +3,9 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 import { createQueryString, usePermissions } from "../../utils/helpers";
-
-// import { AiOutlineGift } from "react-icons/ai";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { RiUserSearchLine } from "react-icons/ri";
 import featuredFetch from "../../utils/featured-fetch";
@@ -26,7 +24,6 @@ interface ContributorData {
 
 const ContributorReport: React.FC = () => {
   const [dataa, setDataa] = useState<ContributorData[]>();
-  //   const [loading, setLoading] = useState<boolean>(false);
   const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
@@ -41,22 +38,16 @@ const ContributorReport: React.FC = () => {
   });
   const firstDayOfMonth = dayjs().startOf("month").format("YYYY-MM-DD");
   const today = dayjs().format("YYYY-MM-DD");
-
   const [dateFrom, setDateFrom] = useQueryState(
     "dateFrom",
     parseAsString.withDefault(firstDayOfMonth)
   );
-
   const [dateTo, setDateTo] = useQueryState(
     "dateTo",
     parseAsString.withDefault(today)
   );
-
  const { checkPermission } = usePermissions();
-
-  // Initialize dateRange properly
-  const [dateRange, setDateRange] = useState<
-    [dayjs.Dayjs | null, dayjs.Dayjs | null]
+  const [dateRange, setDateRange] = useState< [dayjs.Dayjs | null, dayjs.Dayjs | null]
   >([dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]);
 
   // Handle DatePicker change and update query state
@@ -82,18 +73,15 @@ const ContributorReport: React.FC = () => {
     setSearchText(inputSearchText);
     setPage(1);
   };
-
   // Handle Enter key press for search
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       handleSearch();
     }
   };
-
   useEffect(() => {
     fetchUsers();
   }, [page, pageSize, searchText,dateRange]);
-
   const fetchUsers = async () => {
     setDataa([])
     const formattedStartDate = dateRange[0]
@@ -153,7 +141,89 @@ const ContributorReport: React.FC = () => {
       message.error(error);
     }
   };
+  const handleDownload = async () => {
+    const formattedStartDate = dateRange[0]
+    ? dateRange[0].format("DD-MM-YYYY")
+    : undefined;
 
+  const formattedEndDate = dateRange[1]
+    ? dateRange[1].format("DD-MM-YYYY")
+    : undefined;
+    try {
+      const queryParams = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate
+      });
+      const response: any = await featuredFetch({
+        input: `/reports/users/download?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+          },
+        },
+      });
+
+      const data = response.payload || [];  
+      const headerMapping: Record<string, string> = {
+        sNo: "S.No",
+        nameLng: "Contributor Name (Hindi)",
+        name: "Contributor Name",
+        
+        profileImage: "Profile",
+        newsCount: "Story Count",
+        views: "Views",
+      };
+      // Convert data and add S.No field
+      const formattedData = data.map(
+        (item: Record<string, any>, index: number) => {
+          return {
+            [headerMapping.sNo]: index + 1,
+            [headerMapping.name]: item.fullName || "",
+            [headerMapping.nameLng]: item.fullNameLng || "",
+            [headerMapping.profileImage]: item.profileImage || 0,
+            [headerMapping.newsCount]: item.newsCount || 0,
+            [headerMapping.views]: item.views || 0, 
+          };
+        }
+      );
+      // Create worksheet with formatted data
+      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+        header: Object.values(headerMapping),
+      });
+      // Create workbook and append sheet
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Contributor Report");
+
+      // Convert to Excel buffer
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+
+      // Create blob and trigger download
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Contributor_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      message.success("Report downloaded successfully.");
+    } catch (error:any) {
+       message.error(error);
+      // message.error("Failed to download the report. Please try again.");
+    }
+  };
   const columns: ColumnsType<ContributorData> = [
     {
       title: "S.No.",
@@ -184,7 +254,7 @@ const ContributorReport: React.FC = () => {
       ),
     },
     {
-      title: "Story Count",
+      title: "News Count",
       dataIndex: "storyCount",
       align: "center",
     },
@@ -194,8 +264,6 @@ const ContributorReport: React.FC = () => {
       align: "center",
     },
   ];
-  
-
   return (
     <div>
       {checkPermission("contributor-report", "aView") ? (
@@ -257,7 +325,7 @@ const ContributorReport: React.FC = () => {
                   </Space>
                 </div>
                 <Space>
-                  <button className="btn">
+                  <button className="btn" onClick={handleDownload}>
                     <DownloadOutlined /> Download
                   </button>
                 </Space>
@@ -268,7 +336,6 @@ const ContributorReport: React.FC = () => {
               columns={columns}
               dataSource={dataa}
               className="border rounded-md "
-              // pagination={{ pageSize: 10 }}
               pagination={{
                 current: page,
                 pageSize: pageSize,
@@ -283,7 +350,6 @@ const ContributorReport: React.FC = () => {
                   setPageSize(newSize);
                 },
               }}
-              //   loading={loading}
               rowClassName={(_, index) =>
                 index % 2 !== 0 ? "bg-gray-100" : "bg-white"
               }
@@ -296,5 +362,4 @@ const ContributorReport: React.FC = () => {
     </div>
   );
 };
-
 export default ContributorReport;

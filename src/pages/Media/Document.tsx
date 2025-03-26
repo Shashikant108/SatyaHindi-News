@@ -386,7 +386,7 @@ export default function Document() {
                             {details && (
                                 <div
                                     className="text-gray-900 mt-2"
-                                    dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
+                                    dangerouslySetInnerHTML={{ __html: details }}
                                 />
                             )}{" "}
                         </div>
@@ -496,7 +496,6 @@ export default function Document() {
                                 onClear={handleClear}
                                 allowClear
                             />
-
                         </div>
                         <Table
                             className="border rounded-md"

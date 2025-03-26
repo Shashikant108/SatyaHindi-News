@@ -407,7 +407,6 @@ const UserReport: React.FC = () => {
           </div>
         </div>
       ) : (
-        // <p>You do not have permission to view this page.</p>
         <Permissiondenied />
       )}
     </div>

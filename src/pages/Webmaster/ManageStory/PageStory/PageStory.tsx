@@ -71,7 +71,7 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
       form.setFieldsValue({
         pageNameHindi: record.nameLng || "",
         pageNameEnglish: record.name || "",
-        blocks: formattedBlocks, // Set blocks correctly
+        blocks: formattedBlocks, 
       });
 
       setPageId(record.pageId);

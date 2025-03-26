@@ -81,7 +81,7 @@ export default function Election() {
           {/* Sidebar */}
           <div className="w-1/5 border-r-2 flex flex-col pr-6 pt-2  gap-2 justify-start  items-start ">
 
-            {checkPermission(1000046, "aEdit") && (
+            {checkPermission("election", "aEdit") && (
               <button className=" pl-3 flex justify-start gap-4 font-semibold w-full  py-1 rounded-md bg-gray-50" onClick={() => openDrawer("Edit Election", <EditElection electionData={selectedElection} setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} form={form} />, selectedElection!)}>
                 <EditOutlined />   Edit Election
               </button>
@@ -375,8 +375,8 @@ export default function Election() {
       width: 100,
       render: (_, record) => {
 
-        const canEdit = checkPermission(1000046, "aEdit");
-        const canDelete = checkPermission(1000046, "aDelete");
+        const canEdit = checkPermission("election", "aEdit");
+        const canDelete = checkPermission("election", "aDelete");
 
         const menu = (
           <Menu>
@@ -449,7 +449,7 @@ export default function Election() {
 
 
     <>
-      {checkPermission(1000046, "aView") ? (
+      {checkPermission("election", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4">Election</h1>
 
@@ -469,7 +469,7 @@ export default function Election() {
                 onClear={handleClear}
                 allowClear
               />
-              {checkPermission(1000046, "aAdd") && (
+              {checkPermission("election", "aAdd") && (
 
                 <button className="btn" onClick={() => openDrawer("Add Election", <AddElection setIsDrawerOpen={setIsDrawerOpen} fetchElections={fetchElections} form={form} // ✅ Form reference pass karo
                 />)}>

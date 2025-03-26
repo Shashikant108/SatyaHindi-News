@@ -1,184 +1,36 @@
 
-// import { Input, message, Spin, Table, Tag } from "antd";
-// import { useState, useEffect } from "react";
-// import { LoadingOutlined, SearchOutlined } from "@ant-design/icons";
-// import { useQueryState } from "nuqs"; 
-// import { createQueryString } from "../../utils/helpers";
-// import featuredFetch from "../../utils/featured-fetch";
-// import { ColumnsType } from "antd/es/table";
-
-// interface UserAccess {
-//     ID: string;
-//     serial: number;
-//     email: string;
-//     action: string;
-//     remarks: string;
-//     activity: string;
-//     owner: string;
-// }
-
-// export default function UserAccess() {
-//     const [loading, setLoading] = useState<boolean>(false);
-//     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
-//     const [totalRecords, setTotalRecords] = useState<number>(0);
-
-//     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
-//     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-//     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-
-//     const [data, setData] = useState<UserAccess[]>([]);
-//     const [triggerFetch, setTriggerFetch] = useState(0); // 🔥 Force useEffect re-run
-
-//     // ✅ Fetch User Logs Function
-//     const fetchUserLogs = async (currentPage = page, currentPageSize = pageSize, currentSearch = search) => {
-//         console.log("⚡ fetchUserLogs() CALLED with:", { currentPage, currentPageSize, currentSearch });
-
-//         try {
-//             console.log("🛠 Fetching Data:", { currentSearch, currentPage, currentPageSize });
-
-//             const token = localStorage.getItem("CMS_TOKEN");
-//             if (!token) {
-//                 message.error({ message: "Authentication failed. Please log in again.", placement: "top" });
-//                 return;
-//             }
-
-//             const query = createQueryString({ page: currentPage, perPage: currentPageSize, q: currentSearch, orderBy: "asc" });
-
-//             setLoading(true);
-//             const response = await featuredFetch<any>({
-//                 input: `user/logs?${query}`,
-//                 init: {
-//                     method: "GET",
-//                     headers: {
-//                         "Content-Type": "application/json",
-//                         Authorization: `Bearer ${token}`,
-//                         source: "web-admin",
-//                     },
-//                 },
-//             });
-
-//             console.log("📡 API Response:", response);
-
-//             if (response?.status === 1 && response.payload?.data?.length > 0) {
-//                 setData(response.payload.data.map((log: any, index: number) => ({
-//                     ID: log.ID.toString(),
-//                     serial: index + 1 + (currentPage - 1) * currentPageSize,
-//                     owner: <span className="text-nowrap">{log.firstName} {log.lastName}</span>,
-//                     email: log.email,
-//                     action: log.action,
-//                     remarks: log.remarks || null,
-//                     activity: log.createdOn
-//                 })));
-
-//                 setTotalRecords(response.payload.paginationInfo.total || 0);
-//             } else {
-//                 setData([]);
-//                 message.warning({ message: "No user logs found", placement: "top" });
-//             }
-//         } catch (error) {
-//             console.error("🚨 Error fetching logs:", error);
-//             setData([]);
-//         } finally {
-//             setLoading(false);
-//         }
-//     };
-
-//     useEffect(() => {
-//         fetchUserLogs();
-//     }, [search, page, pageSize, triggerFetch]); // ✅ Ensuring state updates trigger fetch
-
-//     const getActionTag = (action: string) => {
-//         const tagColors: Record<string, string> = {
-//             "user-login": "green",
-//             "user-logout": "blue",
-//             "user-forgot-password": "orange",
-//             "user-reset-password": "yellow",
-//         };
-//         return <Tag color={tagColors[action] || "gray"}>{action.replace(/user-/g, " ").toUpperCase()}</Tag>;
-//     };
-
-//     const columns: ColumnsType<UserAccess> = [
-//         { title: "S.No", dataIndex: "serial", key: "serial", width: 50, align: "center" },
-//         { title: "Owner", dataIndex: "owner", key: "owner", width: 100, align: "center" },
-//         { title: "Email", dataIndex: "email", width: 150, key: "email" },
-//         { title: "Action", dataIndex: "action", key: "action", align: "center", width: 50, render: getActionTag },
-//         { title: "Activity", dataIndex: "activity", key: "activity", align: "center", width: 120 },
-//         { title: "Remarks", dataIndex: "remarks", key: "remarks", width: 100 },
-//     ];
-
-//     return (
-//         <div className="bg-gray-100">
-//             <h1 className="text-lg font-bold mb-4">User Access</h1>
-
-//             <div className="bg-white p-5 rounded-md shadow-md">
-//                 {/* 🔍 Search Bar */}
-//                 <div className="flex justify-between items-center mb-4">
-//                     <Input
-//                         placeholder="Search here"
-//                         className="w-full lg:w-1/4 rounded-md"
-//                         prefix={<SearchOutlined />}
-//                         value={search}
-//                         onChange={(e) => setSearch(e.target.value.toLowerCase())}
-//                     />
-//                 </div>
-
-//                 {/* 📊 Table */}
-//                 <Table
-//                     className="border rounded-md"
-//                     columns={columns}
-//                     dataSource={data}
-//                     loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
-//                     rowKey="ID"
-//                     pagination={{
-//                         current: page,
-//                         pageSize: pageSize,
-//                         total: totalRecords,
-//                         showSizeChanger: true,
-//                         pageSizeOptions: ["10", "20", "50", "100"],
-//                         showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-//                         onChange: (newPage, newSize) => {
-//                             console.log("🔄 Pagination Change Triggered:", { newPage, newSize });
-
-//                             setPage(newPage);
-//                             setPageSize(newSize);
-
-//                             setTimeout(() => {
-//                                 console.log("📌 Updated State => Page:", page, "PageSize:", pageSize);
-//                             }, 50);
-
-//                             setTriggerFetch((prev) => prev + 1); // ✅ Ensure API call happens
-//                         },
-//                     }}
-//                     rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-//                     bordered={false}
-//                 />
-//             </div>
-//         </div>
-//     );
-// }
 
 
 
 
 
-import { Input, message, Spin, Table } from "antd";
+import { Drawer, Input, message, Spin, Table } from "antd";
 import { useState, useEffect } from "react";
 import { LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 import { useQueryState } from "nuqs";
-import { createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ColumnsType } from "antd/es/table";
 import { FaUserLock } from "react-icons/fa";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 interface UserAccess {
     ID: string;
     serial: number;
     accessedBy: string;
     action: string;
-    remarks: string;
-    accessTime: string;
     ipAddress: string;
     moduleName: string;
+    name: string
+    nameLng: string
+    entries: any
+}
+
+interface Entry {
+    serial: number;
+    action: string;
+    accessedOn?: string;
+    remarks?: string;
 }
 
 export default function UserAccess() {
@@ -189,9 +41,30 @@ export default function UserAccess() {
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-
+    const { checkPermission } = usePermissions();
     const [data, setData] = useState<UserAccess[]>([]);
     const [query, setQuery] = useState("");
+    const [openDrawer, setOpenDrawer] = useState(false);
+    const [selectedEntries, setSelectedEntries] = useState<any[]>([]);
+
+   
+
+
+    const showDrawer = (entries: any[]) => {
+        const formattedEntries = entries.map((entry, index) => ({
+            ...entry,
+            serial: index + 1, // ✅ Assign serial numbers dynamically
+        }));
+
+        setSelectedEntries(formattedEntries);
+        setOpenDrawer(true);
+    };
+
+    const closeDrawer = () => {
+        setOpenDrawer(false);
+        setSelectedEntries([]);
+    };
+
     const handleSearch = () => {
         setSearch(query);
     };
@@ -203,10 +76,8 @@ export default function UserAccess() {
     };
     // ✅ Fetch User Logs Function
     const fetchUserLogs = async () => {
-        console.log("⚡ fetchUserLogs() CALLED with:", { page, pageSize, search });
 
         try {
-            console.log("🛠 Fetching Data:", { search, page, pageSize });
 
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
@@ -218,7 +89,6 @@ export default function UserAccess() {
                 page: page,
                 recPerPage: pageSize,
                 q: search,
-                orderBy: "desc",
             });
 
             setLoading(true);
@@ -236,19 +106,26 @@ export default function UserAccess() {
                 },
             });
 
+
+
             if (response?.status === 1 && response.payload?.data?.length > 0) {
-                setData(
-                    response.payload.data.map((log: any, index: number) => ({
-                        ID: log.ID.toString(),
-                        serial: index + 1 + (page - 1) * pageSize,
-                        accessedBy: log.email || "--",
-                        action: log.action,
-                        remarks: log.remarks || null,
-                        accessTime: log.createdOn,
-                        ipAddress: log.ip_address,
-                        moduleName: log.module
-                    }))
-                );
+                console.log(response, "responese")
+
+                const formattedData: UserAccess[] = response.payload.data.map((log: any, index: number) => ({
+                    ID: log.userId,
+                    serial: index + 1 + (page - 1) * pageSize,
+                    accessedBy: log.accessedBy || "--",
+                    ipAddress: log.ip_address,
+                    name: log.fullName,
+                    nameLng: log.fullNameLng,
+                    moduleName: log.module,
+                    entries: log.entries || [], // ✅ Include `entries`
+
+                }));
+
+
+
+                setData(formattedData)
                 setTotalRecords(response.payload.paginationInfo.total || 0);
             } else {
                 setData([]);
@@ -268,16 +145,9 @@ export default function UserAccess() {
         fetchUserLogs();
     }, [page, pageSize, search]); // ✅ Ensuring API fetches data when these change
 
-    // const getActionTag = (action: string) => {
-    //     const tagColors: Record<string, string> = {
-    //         "user-login": "green",
-    //         "user-logout": "blue",
-    //         "user-forgot-password": "orange",
-    //         "user-reset-password": "yellow",
-    //     };
-    //     return <div className="bg-green-400" color={tagColors[action] || "gray"}>{action.replace(/user-/g, " ").toUpperCase()}</div>;
-    // };   
-    const getActionTag = (action: string, accessTime?: string) => {
+
+
+    const getActionTag = (action: string, accessedOn?: string) => {
         const tagStyles: Record<string, string> = {
             "user-login": "bg-blue-100 text-blue-700 border-blue-300",
             'user-logout': "bg-gray-100 text-gray-700 border-gray-300",
@@ -290,7 +160,6 @@ export default function UserAccess() {
             'Update-Status': "bg-purple-100 text-purple-700 border-purple-300",
             'Manage-Items': "bg-cyan-100 text-cyan-700 border-cyan-300",
             'Upload': "bg-pink-100 text-pink-700 border-pink-300",
-
             'View-Election': 'bg-indigo-100 text-indigo-700 border-indigo-300',
             'View-Party': 'bg-indigo-100 text-indigo-700 border-indigo-300',
             'View-Candidate': 'bg-indigo-100 text-indigo-700 border-indigo-300',
@@ -314,7 +183,7 @@ export default function UserAccess() {
         return (
             <span className={`p-2 text-xs text-center border rounded flex flex-col items-center font-semibold ${styles}`}>
                 {formattedAction}
-                {accessTime && <span className="text-gray-500 text-xs">{accessTime}</span>}
+                {accessedOn && <span className="text-gray-500 text-xs">{accessedOn}</span>}
             </span>
         );
     };
@@ -323,92 +192,147 @@ export default function UserAccess() {
 
     const columns: ColumnsType<UserAccess> = [
         { title: "S.No", dataIndex: "serial", key: "serial", width: "5%", align: "center" },
-        // { title: "Accessed Time", dataIndex: "accessTime", key: "accessTime", align: "center", width: "20%" },
-        { title: "Accessed By", dataIndex: "accessedBy", align: "center", width: "4%", key: "accessedBy" },
-        { title: "View Name", dataIndex: "moduleName", key: "moduleName", width: "15%", align: "center" },
+        {
+            title: "Accessor Name", dataIndex: "accessorName", key: "accessor Name", width: "20%",
+            render: (_, record) => (
+                <div>
+                    <div className="text-gray-600">{record.nameLng}</div>
+                    <div className="font-semibold">{record.name}</div>
+                </div>
+            ),
 
+
+        },
+        { title: "Accessed By", dataIndex: "accessedBy", width: "4%", key: "accessedBy" },
+        { title: "View Type", dataIndex: "moduleName", key: "moduleName", width: "15%", align: "center" },
+        { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress", align: "center" },
+
+        {
+            title: "Actions",
+            dataIndex: "actions",
+            key: "actions",
+            align: "center",
+            width: "15%",
+            render: (_, record) => (
+
+                <button
+                    className="  text-primary hover:text-gray-700 font-semibold px-2 py-1 rounded-md"
+                    onClick={() => showDrawer(record.entries)}
+                >
+                    View Logs
+                </button>
+            ),
+        },
+    ];
+
+
+
+    const drawerColumns: ColumnsType<Entry> = [
+        { title: "S.No", dataIndex: "serial", key: "serial", width: "5%" },
         {
             title: "Action",
             dataIndex: "action",
             key: "action",
             align: "center",
-            width: "18%",
-            render: (action: string, record: any) => getActionTag(action, record.accessTime),
+            width: "25%",
+            render: (_: any, record: any) => getActionTag(record.action, record.accessedOn), 
         },
-
-        { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress", align: "center" },
-        { title: "Remarks", dataIndex: "remarks", key: "remarks", width: "10%" },
+        { title: "Remarks", dataIndex: "remarks", key: "remarks", width: "30%", render: (text: string) => text || "--" },
     ];
 
+
     return (
-        <div className="bg-gray-100">
-            <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><FaUserLock />User Access</h1>
 
-            <div className="bg-white p-5 rounded-md shadow-md">
-                {/* 🔍 Search Bar */}
-                <div className="flex justify-between items-center mb-4">
+        <>
+            {checkPermission("user-access", "aView") ? (
+                <div className="bg-gray-100">
+                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><FaUserLock />User Access</h1>
+
+                    <div className="bg-white p-5 rounded-md shadow-md">
+                        {/* 🔍 Search Bar */}
+                        <div className="flex justify-between items-center mb-4">
 
 
-                    <Input
-                        placeholder="Search here"
-                        className="w-full lg:w-1/4 rounded-md"
-                        prefix={<SearchOutlined />}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                        onPressEnter={handleSearch}
-                        onClear={handleClear}
-                        allowClear
-                    />
+                            <Input
+                                placeholder="Search here"
+                                className="w-full lg:w-1/4 rounded-md"
+                                prefix={<SearchOutlined />}
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                onPressEnter={handleSearch}
+                                onClear={handleClear}
+                                allowClear
+                            />
+                        </div>
+
+                        {/* 📊 Table */}
+                        <Table
+                            className="border rounded-md"
+                            columns={columns}
+                            dataSource={data}
+                            loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
+                            rowKey="ID"
+                            // pagination={{
+                            //     current: page,
+                            //     pageSize: pageSize,
+                            //     total: totalRecords,
+                            //     showSizeChanger: true,
+                            //     pageSizeOptions: ["10", "20", "50", "100"],
+                            //     showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                            //     onChange: (newPage, newSize) => {
+                            //         console.log("🔄 Pagination Change Triggered:", { newPage, newSize });
+
+                            //         setPage(newPage);
+                            //         setPageSize(newSize);
+
+                            //         setTimeout(() => {
+                            //             console.log("📌 Updated State => Page:", page, "PageSize:", pageSize);
+                            //         }, 50);
+
+                            //         setTriggerFetch((prev) => prev + 1); // ✅ Ensure API call happens
+                            //     },
+                            // }}
+
+                            pagination={{
+                                current: page,
+                                pageSize: pageSize,
+                                total: totalRecords,
+                                showSizeChanger: true,
+                                pageSizeOptions: ["10", "20", "50", "100"],
+                                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                                onChange: (newPage, newSize) => {
+                                    setData([]); 
+
+                                    setPage(newPage);
+                                    setPageSize(newSize);
+                                },
+                            }}
+
+                            rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                            bordered={false}
+                        />
+
+                        <Drawer title="User Access Logs" width={600} open={openDrawer} onClose={closeDrawer} maskClosable={false}>
+                            <Table
+                                className=" rounded-md  border overflow-hidden"
+                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+
+                                columns={drawerColumns}
+                                dataSource={selectedEntries}
+                                rowKey="ID"
+                                pagination={false} />
+                        </Drawer>;
+                    </div>
                 </div>
-
-                {/* 📊 Table */}
-                <Table
-                    className="border rounded-md"
-                    columns={columns}
-                    dataSource={data}
-                    loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
-                    rowKey="ID"
-                    // pagination={{
-                    //     current: page,
-                    //     pageSize: pageSize,
-                    //     total: totalRecords,
-                    //     showSizeChanger: true,
-                    //     pageSizeOptions: ["10", "20", "50", "100"],
-                    //     showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                    //     onChange: (newPage, newSize) => {
-                    //         console.log("🔄 Pagination Change Triggered:", { newPage, newSize });
-
-                    //         setPage(newPage);
-                    //         setPageSize(newSize);
-
-                    //         setTimeout(() => {
-                    //             console.log("📌 Updated State => Page:", page, "PageSize:", pageSize);
-                    //         }, 50);
-
-                    //         setTriggerFetch((prev) => prev + 1); // ✅ Ensure API call happens
-                    //     },
-                    // }}
-
-                    pagination={{
-                        current: page,
-                        pageSize: pageSize,
-                        total: totalRecords,
-                        showSizeChanger: true,
-                        pageSizeOptions: ["10", "20", "50", "100"],
-                        showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                        onChange: (newPage, newSize) => {
-                            setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
-                            setPage(newPage);
-                            setPageSize(newSize);
-                        },
-                    }}
-
-                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                    bordered={false}
-                />
-            </div>
-        </div>
+            ) : (
+                <div className="h-full flex justify-center items-center">
+                    <Permissiondenied />
+                </div>
+            )}
+        </>
     );
 }
+
+
+
 

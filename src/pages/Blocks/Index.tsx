@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from "react";
+import {  usePermissions } from "../../utils/helpers";
+
+// import Permissiondenied from "../notFound/Permissiondenied";
 import {
   Table,
   Input,
@@ -36,6 +39,7 @@ interface BlockData {
 }
 
 const Index: React.FC = () => {
+  const { checkPermission } = usePermissions();
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
     parseAsInteger.withDefault(50)
@@ -56,29 +60,7 @@ const Index: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
 
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -266,8 +248,9 @@ const Index: React.FC = () => {
   };
 
     // Action Permission 
-    const canEdit = checkPermission(1000042, "aEdit");
-    const canDelete = checkPermission(1000042, "aDelete");
+    const canEdit = checkPermission("blocks ", "aEdit");
+    const canDelete = checkPermission(
+      "blocks ", "aDelete");
     const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<any> = [
@@ -378,7 +361,7 @@ const Index: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000042, "aView") ? (
+      {checkPermission("blocks ", "aView") ? (
         <>
           <h1 className="text-lg font-bold mb-4 flex"><SiCodeblocks className="mr-1 mt-[7px] text-[13px]"/>Blocks</h1>
 
@@ -401,7 +384,8 @@ const Index: React.FC = () => {
                 onPressEnter={handleSearch}
                 allowClear
               />
-              {checkPermission(1000042, "aAdd") && (
+              {checkPermission(
+"blocks ", "aAdd") && (
                 <button
                   className="btn"
                   onClick={() => handleDrawerOpen("AddBlock")}

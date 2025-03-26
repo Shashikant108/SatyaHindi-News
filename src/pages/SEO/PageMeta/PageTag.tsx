@@ -3,11 +3,11 @@ import {
   Table,
   Input,
   Space,
-  Switch,
-  Popconfirm,
+  // Switch,
+  // Popconfirm,
   Drawer,
-  Checkbox,
-  message,
+  // Checkbox,
+  // message,
 } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -15,7 +15,7 @@ import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 
 import { MdOutlinePages } from "react-icons/md";
-import { createQueryString } from "../../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import ManageSeo from "./ManageSeo";
@@ -34,7 +34,8 @@ interface Page {
 }
 
 const Page: React.FC = () => {
-  const [checkedRow, setCheckedRow] = useState<number | null>(null);
+  const { checkPermission } = usePermissions();
+  // const [checkedRow, setCheckedRow] = useState<number | null>(null);
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
     parseAsInteger.withDefault(50)
@@ -55,30 +56,6 @@ const Page: React.FC = () => {
   const [editdata, setEditData] = useState<Page | null>(null);
   const [rolesList, setRoleslist] = useState<Page[]>([]);
   // const [openPageBlocks, setOpenPageBlocks] = useState(false);
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  // const [selectedRecord, setSelectedRecord] = useState<Page | null>(null);
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -143,10 +120,10 @@ const Page: React.FC = () => {
         }));
         setRoleslist(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total);
-        const homePageIndex = fetchedData.findIndex(
-          (item: any) => item.homepage === 1
-        );
-        setCheckedRow(homePageIndex !== -1 ? homePageIndex : null);
+        // const homePageIndex = fetchedData.findIndex(
+        //   (item: any) => item.homepage === 1
+        // );
+        // setCheckedRow(homePageIndex !== -1 ? homePageIndex : null);
       } else {
         console.error("Failed to fetch pages or invalid status");
       }
@@ -188,93 +165,93 @@ const Page: React.FC = () => {
   //   }
   // };
 
-  const PinnedToggleStatus = async (pageId: number, currentStatus: number) => {
-    try {
-      // Optimistically update UI
-      setRoleslist((prev) =>
-        prev.map((user) =>
-          user.key === pageId
-            ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 }
-            : user
-        )
-      );
+  // const PinnedToggleStatus = async (pageId: number, currentStatus: number) => {
+  //   try {
+  //     // Optimistically update UI
+  //     setRoleslist((prev) =>
+  //       prev.map((user) =>
+  //         user.key === pageId
+  //           ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 }
+  //           : user
+  //       )
+  //     );
 
-      const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: `/page/status/${pageId}`,
-        init: {
-          method: "PUT",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-          body: JSON.stringify({
-            status: currentStatus === 1 ? 0 : 1,
-          }),
-        },
-      });
+  //     const response = await featuredFetch<ApiResult<{ message: string }>>({
+  //       input: `/page/status/${pageId}`,
+  //       init: {
+  //         method: "PUT",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //         },
+  //         body: JSON.stringify({
+  //           status: currentStatus === 1 ? 0 : 1,
+  //         }),
+  //       },
+  //     });
 
-      if (response?.status === 1) {
-        message.success("Page status updated successfully.");
-        fetchPages();
-      } else {
-        message.error(
-          response?.payload?.message || "Failed to update user status."
-        );
-        // Revert local state on failure
-        setRoleslist((prev) =>
-          prev.map((user) =>
-            user.key === pageId ? { ...user, userStatus: currentStatus } : user
-          )
-        );
-      }
-    } catch (error) {
-      console.error("Error updating user status:", error);
-      message.error("Failed to update user status.");
-      // Revert local state on error
-      setRoleslist((prev) =>
-        prev.map((user) =>
-          user.key === pageId ? { ...user, userStatus: currentStatus } : user
-        )
-      );
-    }
-  };
+  //     if (response?.status === 1) {
+  //       message.success("Page status updated successfully.");
+  //       fetchPages();
+  //     } else {
+  //       message.error(
+  //         response?.payload?.message || "Failed to update user status."
+  //       );
+  //       // Revert local state on failure
+  //       setRoleslist((prev) =>
+  //         prev.map((user) =>
+  //           user.key === pageId ? { ...user, userStatus: currentStatus } : user
+  //         )
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Error updating user status:", error);
+  //     message.error("Failed to update user status.");
+  //     // Revert local state on error
+  //     setRoleslist((prev) =>
+  //       prev.map((user) =>
+  //         user.key === pageId ? { ...user, userStatus: currentStatus } : user
+  //       )
+  //     );
+  //   }
+  // };
 
-  const handleHomePageToggle = async (pageId: number, index: number) => {
-    const newCheckedRow = checkedRow === index ? null : index;
+  // const handleHomePageToggle = async (pageId: number, index: number) => {
+  //   const newCheckedRow = checkedRow === index ? null : index;
 
-    try {
-      const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: `/page/home`,
-        init: {
-          method: "PUT",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-          body: JSON.stringify({
-            pageId,
-            isHomePage: newCheckedRow !== null ? 1 : 0,
-          }),
-        },
-      });
+  //   try {
+  //     const response = await featuredFetch<ApiResult<{ message: string }>>({
+  //       input: `/page/home`,
+  //       init: {
+  //         method: "PUT",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //         },
+  //         body: JSON.stringify({
+  //           pageId,
+  //           isHomePage: newCheckedRow !== null ? 1 : 0,
+  //         }),
+  //       },
+  //     });
 
-      if (response?.status === 1) {
-        setCheckedRow(newCheckedRow);
-        fetchPages();
-        message.success("HomePage status updated successfully.");
-      } else {
-        console.error("API error:", response?.payload?.message);
-        message.error(
-          response?.payload?.message || "Failed to update homepage status."
-        );
-      }
-    } catch (error) {
-      console.error("Request failed:", error);
-      message.error("Failed to update homepage status.");
-    }
-  };
+  //     if (response?.status === 1) {
+  //       setCheckedRow(newCheckedRow);
+  //       fetchPages();
+  //       message.success("HomePage status updated successfully.");
+  //     } else {
+  //       console.error("API error:", response?.payload?.message);
+  //       message.error(
+  //         response?.payload?.message || "Failed to update homepage status."
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Request failed:", error);
+  //     message.error("Failed to update homepage status.");
+  //   }
+  // };
 
   const handleDrawerOpen = (content: "ManageSeo", record?: Page) => {
     console.log(content, record);
@@ -314,36 +291,36 @@ const Page: React.FC = () => {
       key: "modified",
     },
 
-    {
-      title: "Is HomePage",
-      dataIndex: "homepage",
-      key: "homepage",
-      render: (_: any, record: any, index: number) => (
-        <Checkbox
-          checked={checkedRow === index || record.homepage === 1}
-          onChange={() => handleHomePageToggle(record.key, index)}
-        />
-      ),
-    },
+    // {
+    //   title: "Is HomePage",
+    //   dataIndex: "homepage",
+    //   key: "homepage",
+    //   render: (_: any, record: any, index: number) => (
+    //     <Checkbox
+    //       checked={checkedRow === index || record.homepage === 1}
+    //       onChange={() => handleHomePageToggle(record.key, index)}
+    //     />
+    //   ),
+    // },
 
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (value: number, record) => (
-        <Popconfirm
-          title={`Are you sure you want to ${
-            value === 1 ? "deactivate" : "activate"
-          } this user?`}
-          okText="YES"
-          okButtonProps={{ danger: true }}
-          cancelText="No"
-          onConfirm={() => PinnedToggleStatus(record.key, value)}
-        >
-          <Switch checked={value === 1} />
-        </Popconfirm>
-      ),
-    },
+    // {
+    //   title: "Status",
+    //   dataIndex: "status",
+    //   key: "status",
+    //   render: (value: number, record) => (
+    //     <Popconfirm
+    //       title={`Are you sure you want to ${
+    //         value === 1 ? "deactivate" : "activate"
+    //       } this user?`}
+    //       okText="YES"
+    //       okButtonProps={{ danger: true }}
+    //       cancelText="No"
+    //       onConfirm={() => PinnedToggleStatus(record.key, value)}
+    //     >
+    //       <Switch checked={value === 1} />
+    //     </Popconfirm>
+    //   ),
+    // },
     // {
     //   title: "Action",
     //   key: "action",
@@ -380,6 +357,7 @@ const Page: React.FC = () => {
     //     );
     //   },
     // },
+
     {
       title: "Action",
       key: "action",
@@ -399,7 +377,7 @@ const Page: React.FC = () => {
 
   return (
     <>
-      {checkPermission(1000116, "aView") ? (
+      {checkPermission("  page-meta-tag", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />
@@ -459,11 +437,15 @@ const Page: React.FC = () => {
           </div>
 
           <Drawer width="52%" onClose={() => setOpen(false)} open={open}>
-            <ManageSeo editdata={editdata} setOpen={setOpen} open={open} fetchPages={fetchPages}/>
+            <ManageSeo
+              editdata={editdata}
+              setOpen={setOpen}
+              open={open}
+              fetchPages={fetchPages}
+            />
           </Drawer>
         </div>
       ) : (
-        // <p>You do not have permission to view this page.</p>
         <div className="h-full flex justify-center items-center">
           <Permissiondenied />
         </div>

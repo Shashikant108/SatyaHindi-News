@@ -110,7 +110,7 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
             ?.split(",")
             .map((e: string) => e.trim())
             .forEach((err: string) => message.error(err));
-          console.log(error);
+          // console.log(error);
         }
   };
 
@@ -164,7 +164,7 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
                           <ReactQuill
                             theme="snow"
                             className="font-normal"
-                            style={{ height: "100px", marginBottom: "45px " }}
+                            style={{ height: "190px", marginBottom: "45px " }}
                             placeholder="Enter Details..."
                           />
                         </Form.Item>

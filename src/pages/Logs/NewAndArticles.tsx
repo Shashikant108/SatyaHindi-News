@@ -269,11 +269,12 @@
 import { useEffect, useState } from "react";
 import { Table, message, Drawer, Spin, Input } from "antd";
 import { ColumnsType } from "antd/es/table";
-import { createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { LoadingOutlined, SearchOutlined } from "@ant-design/icons";
 import { useQueryState } from "nuqs";
 import { TiNews } from "react-icons/ti";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 
 // ✅ TypeScript Interfaces
@@ -284,7 +285,7 @@ interface LogEntry {
 }
 
 interface UserLog {
-    key: number;
+    ID: number;
     userId: number;
     accessedBy: string;
     actions: LogEntry[];
@@ -304,6 +305,7 @@ export default function NewAndArticles() {
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
     const [data, setData] = useState<UserLog[]>([]);
+    const { checkPermission } = usePermissions();
 
     const [query, setQuery] = useState("");
     const handleSearch = () => {
@@ -414,10 +416,12 @@ export default function NewAndArticles() {
     const columns: ColumnsType<UserLog> = [
         {
             title: "S. No",
-            dataIndex: "key",
-            key: "key",
+            dataIndex: "ID",
+            key: "ID",
             width: "6%",
             align: "center",
+            render: (_: any, __: UserLog, index: number) => (page - 1) * pageSize + (index + 1), // ✅ Corrected Serial Number
+
         },
         {
             title: "Title",
@@ -484,83 +488,94 @@ export default function NewAndArticles() {
             width: "20%",
             render: (_, record) => (
                 <div className="text-xs font-semibold text-gray-700">
-                {record.accessedOn}
+                    {record.accessedOn}
                 </div>
             )
         },
     ];
 
+
     
     return (
         <>
-            <div className="bg-gray-100">
-                <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><TiNews /> News & Articles</h1>
+            {checkPermission("news-and-articles", "aView") ? (
 
-                <div className="bg-white p-5 rounded-md shadow-md">
-                    {/* 🔍 Search Bar */}
-                    <div className="flex justify-between items-center mb-4">
+                <>
+                    <div className="bg-gray-100">
+                        <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><TiNews /> News & Articles</h1>
 
-                        <Input
-                            placeholder="Search here"
-                            className="w-full lg:w-1/4 rounded-md"
-                            prefix={<SearchOutlined />}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                            onPressEnter={handleSearch}
-                            onClear={handleClear}
-                            allowClear
-                        />
+                        <div className="bg-white p-5 rounded-md shadow-md">
+                            {/* 🔍 Search Bar */}
+                            <div className="flex justify-between items-center mb-4">
+
+                                <Input
+                                    placeholder="Search here"
+                                    className="w-full lg:w-1/4 rounded-md"
+                                    prefix={<SearchOutlined />}
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                    onPressEnter={handleSearch}
+                                    onClear={handleClear}
+                                    allowClear
+                                />
+                            </div>
+
+                            <Table
+                                className="border rounded-md"
+                                columns={columns}
+                                dataSource={data}
+                                loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
+                                rowKey="ID"
+
+                                pagination={{
+                                    current: page,
+                                    pageSize: pageSize,
+                                    total: totalRecords,
+                                    showSizeChanger: true,
+                                    pageSizeOptions: ["10", "20", "50", "100"],
+                                    showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                                    onChange: (newPage, newSize) => {
+                                        setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+                                        setPage(newPage);
+                                        setPageSize(newSize);
+                                    },
+                                }}
+
+                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                                bordered={false}
+                            />
+
+                        </div>
                     </div>
 
-                    <Table
-                        className="border rounded-md"
-                        columns={columns}
-                        dataSource={data}
-                        loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
-                        rowKey="ID"
+                    {/* Drawer for Child Logs */}
+                    <Drawer
+                        title=""
+                        placement="right"
+                        width="50%"
+                        onClose={() => setDrawerVisible(false)}
+                        open={drawerVisible}
+                        maskClosable={false}
+                    >
 
-                        pagination={{
-                            current: page,
-                            pageSize: pageSize,
-                            total: totalRecords,
-                            showSizeChanger: true,
-                            pageSizeOptions: ["10", "20", "50", "100"],
-                            showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                            onChange: (newPage, newSize) => {
-                                setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+                        <Table
+                            className=" rounded-md  border overflow-hidden"
+                            columns={childColumns}
+                            dataSource={selectedLogs}
+                            rowKey="ID"
+                            pagination={false}
+                            rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                            bordered={false}
+                        />
+                    </Drawer>
+                </>
 
-                                setPage(newPage);
-                                setPageSize(newSize);
-                            },
-                        }}
-
-                        rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                        bordered={false}
-                    />
-
+            ) : (
+                <div className="h-full flex justify-center items-center">
+                    <Permissiondenied />
                 </div>
-            </div>
-
-            {/* Drawer for Child Logs */}
-            <Drawer
-                title=""
-                placement="right"
-                width="50%"
-                onClose={() => setDrawerVisible(false)}
-                open={drawerVisible}
-                maskClosable={false}
-            >
-
-                <Table
-                    className=" rounded-md  border overflow-hidden"
-                    columns={childColumns}
-                    dataSource={selectedLogs}
-                    rowKey="ID"
-                    pagination={false}
-                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                    bordered={false}
-                />
-            </Drawer>
+            )}
         </>
     );
 };

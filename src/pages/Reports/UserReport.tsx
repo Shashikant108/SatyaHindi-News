@@ -3,13 +3,13 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 
 // import { AiOutlineGift } from "react-icons/ai";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { HiOutlineUsers } from "react-icons/hi";
-import { createQueryString } from "../../utils/helpers";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 
@@ -20,6 +20,7 @@ interface ContributorData {
   nameLng: string;
   storyCount: number;
   fullName: string;
+  userImage: string;
 }
 
 const UserReport: React.FC = () => {
@@ -48,30 +49,7 @@ const UserReport: React.FC = () => {
     "dateTo",
     parseAsString.withDefault(today)
   );
-
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
+  const { checkPermission } = usePermissions();
 
   // Initialize dateRange properly
   const [dateRange, setDateRange] = useState<
@@ -111,21 +89,29 @@ const UserReport: React.FC = () => {
 
   useEffect(() => {
     fetchUsers();
-  });
+  }, [page, pageSize, searchText,dateRange]);
 
   const fetchUsers = async () => {
+    setDataa([])
+    const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
+
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+
     const query = createQueryString({
       page: page,
       recPerPage: pageSize,
-      searchKey: searchText,
+      q: searchText,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
     });
 
     try {
-      const response = await featuredFetch<ApiResult<{
-        paginationInfo: any;
-        // data: User[];
-      }> | null>({
-        input: `user/list?${query}`,
+      const response = await featuredFetch<ApiResult<{paginationInfo: any; }> | null>({
+        input: `/reports/users?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -140,15 +126,18 @@ const UserReport: React.FC = () => {
         const userList: any = response.payload.data.map((user: any) => ({
           // key: user.id || '',
           userId: user.userId,
-          name: `${user.firstName} ${user.lastName}` || "",
-          fullName: `${user.firstNameLng} ${user.lastNameLng}` || "",
+          name: user.fullName || "",
+          fullName: user.fullNameLng || "",
           storyCount: 0,
-          views: 0,
-
+          views: user.views,
+          imageCount: user.imageCount,
           userImage:
-            user.userImage ||
+            user.profileImage ||
             "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
           userName: user.userName || "",
+          newsCount: user.newsCount,
+          documents: user.docxCount,
+          videoCount: user.videoCount,
         }));
 
         setDataa(userList);
@@ -164,7 +153,97 @@ const UserReport: React.FC = () => {
         message.error("Failed to fetch users or invalid status");
       }
     } catch (error: any) {
-      message.error("Error fetching users:", error);
+      message.error(error);
+    }
+  };
+
+  const handleDownload = async () => {
+    const formattedStartDate = dateRange[0]
+    ? dateRange[0].format("DD-MM-YYYY")
+    : undefined;
+
+  const formattedEndDate = dateRange[1]
+    ? dateRange[1].format("DD-MM-YYYY")
+    : undefined;
+    try {
+      const queryParams = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate
+      });
+      const response: any = await featuredFetch({
+        input: `/reports/users/download?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+          },
+        },
+      });
+
+      const data = response.payload || [];  
+      const headerMapping: Record<string, string> = {
+        sNo: "S.No",
+        nameLng: "User Name (Hindi)",
+        name: "User Name",
+        
+        profileImage: "Profile",
+        newsCount: "News Count",
+        images: "Images",
+        videos: "Videos",
+        documents: "Documents",
+        views: "Views",
+      };
+      // Convert data and add S.No field
+      const formattedData = data.map(
+        (item: Record<string, any>, index: number) => {
+          return {
+            [headerMapping.sNo]: index + 1,
+            [headerMapping.name]: item.fullName || "",
+            [headerMapping.nameLng]: item.fullNameLng || "",
+            [headerMapping.profileImage]: item.profileImage || 0,
+            [headerMapping.newsCount]: item.newsCount || 0,
+            [headerMapping.images]: item.imageCount || 0,
+            [headerMapping.videos]: item.videoCount || 0,
+            [headerMapping.documents]: item.docxCount || 0,
+            [headerMapping.views]: item.views || 0, 
+          };
+        }
+      );
+      // Create worksheet with formatted data
+      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+        header: Object.values(headerMapping),
+      });
+      // Create workbook and append sheet
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
+
+      // Convert to Excel buffer
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+
+      // Create blob and trigger download
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "User_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      message.success("Report downloaded successfully.");
+    } catch (error:any) {
+       message.error(error);
+      // message.error("Failed to download the report. Please try again.");
     }
   };
 
@@ -183,13 +262,14 @@ const UserReport: React.FC = () => {
       title: <span className="font-semibold text-grey-500"> Name</span>,
       dataIndex: "name",
       key: "name",
-      width: "350px",
+      width: "330px",
       render: (text, record) => (
         <div className="flex items-center gap-4">
           {/* <p><StarOutlined /></p> */}
           <img
             src={
-              "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
+              record.userImage
+              // "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
             }
             alt="User Avatar"
             className="w-9 h-9 rounded-md object-cover"
@@ -204,9 +284,25 @@ const UserReport: React.FC = () => {
         </div>
       ),
     },
+
     {
-      title: "Upload Count",
-      dataIndex: "storyCount",
+      title: "News Count",
+      dataIndex: "newsCount",
+      align: "center",
+    },
+    {
+      title: "Images",
+      dataIndex: "imageCount",
+      align: "center",
+    },
+    {
+      title: "Videos",
+      dataIndex: "videoCount",
+      align: "center",
+    },
+    {
+      title: "Documents",
+      dataIndex: "documents",
       align: "center",
     },
     {
@@ -218,7 +314,7 @@ const UserReport: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000025, "aView") ? (
+      {checkPermission("user-report", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <HiOutlineUsers className="mr-1 mt-[6px] text-[16px]" />
@@ -255,17 +351,6 @@ const UserReport: React.FC = () => {
                   </Space>
 
                   <Space>
-                    {/* <DatePicker.RangePicker
-                      className="hover:border-red-600 w-60 mb-3"
-                      value={
-                        dateRange[0] && dateRange[1]
-                          ? [dateRange[0], dateRange[1]]
-                          : null
-                      }
-                      format="DD/MM/YYYY"
-                      onChange={handleDateChange}
-                      allowClear
-                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -276,14 +361,19 @@ const UserReport: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
-                      disabledDate={(current) =>
-                        current && current > dayjs().endOf("day")
-                      }
+                      disabledDate={(current) => {
+                        // Sirf future dates disable hongi, past and current dates allow honge
+                        return current > dayjs().endOf("day");
+                      }}
+                      defaultPickerValue={[
+                        dayjs().subtract(1, "month"),
+                        dayjs(),
+                      ]}
                     />
                   </Space>
                 </div>
                 <Space>
-                  <button className="btn">
+                  <button className="btn" onClick={handleDownload}>
                     <DownloadOutlined /> Download
                   </button>
                 </Space>

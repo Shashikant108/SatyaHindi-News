@@ -3,26 +3,14 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import dayjs from "dayjs";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { MdArticle } from "react-icons/md";
 import { createQueryString } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-
-// interface ContributorData {
-//   key: string;
-//   views: number;
-//   name: string;
-//   nameLng: string;
-//   storyCount: number;
-//   picture?: string;
-//   title?: string;
-//   titleLng?: string;
-//   currentAccessName?: string;
-//   currentAccessID?: number;
-// }
+import { usePermissions } from "../../utils/helpers";
 
 interface Article {
   ID: number;
@@ -43,6 +31,7 @@ interface Article {
 }
 
 const Articlereport: React.FC = () => {
+  const { checkPermission } = usePermissions();
   const [data, setData] = useState<Article[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [searchText, setSearchText] = useQueryState(
@@ -70,38 +59,17 @@ const Articlereport: React.FC = () => {
     parseAsString.withDefault(today)
   );
 
+
+
   // Define missing variables that were referenced in fetchArticles
   const [search, setSearch] = useState("");
+  console.log(search)
   // const [author, setAuthor] = useState("");
   // const [statusList, setStatusList] = useState("");
   // const [category, setCategory] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   console.log(startDate, endDate);
-
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
 
   const [dateRange, setDateRange] = useState<
     [dayjs.Dayjs | null, dayjs.Dayjs | null]
@@ -139,12 +107,6 @@ const Articlereport: React.FC = () => {
   };
 
   useEffect(() => {
-    // // Set up user ID from localStorage if available
-    // const userId = localStorage.getItem("USER_ID");
-    // if (userId) {
-    //   setUserID(parseInt(userId, 10));
-    // }
-
     // Initialize search from searchText
     setSearch(searchText);
 
@@ -154,26 +116,30 @@ const Articlereport: React.FC = () => {
 
     // Fetch articles when dependencies change
     fetchArticles();
-  }, [page, pageSize, searchText, dateFrom, dateTo]);
+  }, [page, pageSize, searchText, dateRange]);
 
   const fetchArticles = async () => {
+
+        setData([])
+        const formattedStartDate = dateRange[0]
+          ? dateRange[0].format("DD-MM-YYYY")
+          : undefined;
+    
+        const formattedEndDate = dateRange[1]
+          ? dateRange[1].format("DD-MM-YYYY")
+          : undefined;
+    
+        const query = createQueryString({
+          page: page,
+          recPerPage: pageSize,
+          q: searchText,
+          startDate: formattedStartDate,
+          endDate: formattedEndDate,
+        });
     try {
       setLoading(true);
-      setData([]);
-
-      const query = createQueryString({
-        page,
-        recPerPage: pageSize,
-        q: search,
-        // author,
-        // status: statusList,
-        // categoryId: category,
-        startDate,
-        endDate,
-      });
-
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/list?${query}`,
+        input: `reports/articles?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -183,28 +149,28 @@ const Articlereport: React.FC = () => {
           },
         },
       });
-
-      if (response && response.status === 1 && response.payload) {
-        const fetchedData: Article[] = response.payload.data.map(
-          (Article: any) => ({
-            ID: Article.ID,
-            title: Article.title,
-            titleLng: Article.titleLng,
-            lastModifiedOn: Article.timestamps.lastModifiedOn,
-            categoryNameLng: Article.category.nameLng,
-            categoryName: Article.category.name,
-            writerName: Article.author.writerNames,
-            storyType: Article.storyType,
-            status: Article.status,
-            publishedDate: Article.timestamps.publishedOn,
-            draftedDate: Article.timestamps.lastModifiedOn,
-            scheduleDate: Article.timestamps.publishedOn,
-            picture: Article.postImg,
-            currentAccessName: Article.access.accessorName,
-            currentAccessID: Article.access.currAccessedBy,
-            views: 0,
-          })
-        );
+      
+      if ( response.status === 1) {
+        const fetchedData: Article[] = response.payload.data.map((article: any) => ({
+          ID: article.ID,
+          title: article.title,
+          titleLng: article.titleLng,
+          lastModifiedOn: article.timestamps?.lastModifiedOn ?? "N/A",
+          categoryNameLng: article.category?.nameLng ?? "N/A",
+          categoryName: article.category?.name ?? "N/A",
+          writerName: Array.isArray(article.author?.writerNames) 
+              ? article.author.writerNames.join(", ") 
+              : article.author?.writerNames ?? "Unknown",
+          storyType: article.storyType,
+          status: article.status ?? "Unknown",
+          publishedDate: article.timestamps?.publishedOn ?? "N/A",
+          draftedDate: article.timestamps?.lastModifiedOn ?? "N/A",
+          scheduleDate: article.timestamps?.publishedOn ?? "N/A",
+          picture: article.postImg ?? "",
+          currentAccessName: article.access?.accessorName ?? "N/A",
+          currentAccessID: article.access?.currAccessedBy ?? 0,
+          views: article.views ?? 0,
+      }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       } else {
@@ -214,6 +180,103 @@ const Articlereport: React.FC = () => {
       message.error(error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDownload = async () => {
+    const formattedStartDate = dateRange[0]
+    ? dateRange[0].format("DD-MM-YYYY")
+    : undefined;
+
+  const formattedEndDate = dateRange[1]
+    ? dateRange[1].format("DD-MM-YYYY")
+    : undefined;
+    try {
+      const queryParams = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate
+      });
+      
+      const response: any = await featuredFetch({
+        input: `reports/articles/download?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+          },
+        },
+      });
+      const data = response.payload || [];  
+      const headerMapping: Record<string, string> = {
+        sNo: "S.No",
+        nameLng: "Title (Hindi)",
+        name: "Title",
+        profileImage: "Profile",
+        storyType: "Story Type",
+        isBreaking: "isBreaking",
+        author: "Author Name",
+        category: "Category Name",
+        views: "Views",
+        timestamps: "Time stamps"
+        
+      };
+      // Convert data and add S.No field
+      const formattedData = data.map(
+        (item: Record<string, any>, index: number) => {
+          return {
+            [headerMapping.sNo]: index + 1,
+            [headerMapping.name]: item.title || "",
+            [headerMapping.nameLng]: item.titleLng || "",
+            [headerMapping.profileImage]: item.postImg || 0,
+            [headerMapping.storyType]: item.storyType || 0,
+            [headerMapping.isBreaking]: item.isBreaking || false,
+            [headerMapping.author]: item.author.writerNames || 0,
+            [headerMapping.category]: item.category.name || 0,
+            [headerMapping.views]: item.views || 0, 
+            [headerMapping.timestamps]: item.timestamps.createdOn || 0, 
+          };
+        }
+      );
+      // Create worksheet with formatted data
+      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+        header: Object.values(headerMapping),
+      });
+      // Create workbook and append sheet
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
+
+      // Convert to Excel buffer
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+
+      // Create blob and trigger download
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Article_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      message.success("Report downloaded successfully.");
+    }
+  catch (error: any) {
+    message.error(error);
+    // message.error(error)
+    //   error
+    //     ?.split(",")
+    //     .map((e: string) => e.trim())
+    //     .forEach((err: string) => message.error(err));
     }
   };
 
@@ -279,7 +342,7 @@ const Articlereport: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000026, "aView") ? (
+      {checkPermission("article-report", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <MdArticle className="mr-1 mt-[6px] text-[16px]" />
@@ -316,17 +379,6 @@ const Articlereport: React.FC = () => {
                   </Space>
 
                   <Space>
-                    {/* <DatePicker.RangePicker
-                      className="hover:border-red-600 w-60 mb-3"
-                      value={
-                        dateRange[0] && dateRange[1]
-                          ? [dateRange[0], dateRange[1]]
-                          : null
-                      }
-                      format="DD/MM/YYYY"
-                      onChange={handleDateChange}
-                      allowClear
-                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -337,14 +389,19 @@ const Articlereport: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
-                      disabledDate={(current) =>
-                        current && current > dayjs().endOf("day")
-                      }
+                      disabledDate={(current) => {
+                        // Sirf future dates disable hongi, past and current dates allow honge
+                        return current > dayjs().endOf("day");
+                      }}
+                      defaultPickerValue={[
+                        dayjs().subtract(1, "month"),
+                        dayjs(),
+                      ]}
                     />
                   </Space>
                 </div>
                 <Space>
-                  <button className="btn">
+                  <button className="btn" onClick={handleDownload}>
                     <DownloadOutlined /> Download
                   </button>
                 </Space>
@@ -377,7 +434,6 @@ const Articlereport: React.FC = () => {
           </div>
         </div>
       ) : (
-        // <p>You do not have permission to view this page.</p>
         <Permissiondenied />
       )}
     </div>

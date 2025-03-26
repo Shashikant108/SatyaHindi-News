@@ -496,8 +496,8 @@ export default function ViewCategory() {
       render: (_, record) => {
 
 
-        const canEdit = checkPermission(1000030, "aEdit");
-        const canDelete = checkPermission(1000030, "aDelete");
+        const canEdit = checkPermission("categories", "aEdit");
+        const canDelete = checkPermission("categories", "aDelete");
 
 
         const menu = (
@@ -544,7 +544,7 @@ export default function ViewCategory() {
   return (
 
     <>
-      {checkPermission(1000030, "aView") ? (
+      {checkPermission("categories", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><MdOutlineCategory/>Categories</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
@@ -561,7 +561,7 @@ export default function ViewCategory() {
                 allowClear
               />
 
-              {checkPermission(1000030, "aAdd") && (
+              {checkPermission("categories", "aAdd") && (
 
                 <button
                   className="btn"

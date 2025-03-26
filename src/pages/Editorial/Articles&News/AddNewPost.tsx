@@ -322,8 +322,8 @@ export default function AddNewPost() {
         try {
 
             if (key === "save") {
-                // await form.validateFields();
-                // await handleSave();
+                await form.validateFields();
+                await handleSave();
             }
 
             if (key === "save_exit") {
@@ -358,6 +358,50 @@ export default function AddNewPost() {
 
         return url;
     };
+
+
+
+
+    const [videoDetails, setVideoDetails] = useState({
+        mediaTitle: "",
+        mediaName: "",
+    });
+
+    useEffect(() => {
+        const fetchVideoDetails = async () => {
+            if (!leadVideoURL) return;
+
+            const query = createQueryString({ embed: "txtVideo", url: leadVideoURL });
+
+            try {
+                const response = await featuredFetch<ApiResult<any>>({
+                    input: `article/embed-data?${query}`,
+                    init: {
+                        method: "GET",
+                        headers: {
+                            source: "web-admin",
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                        },
+                    },
+                });
+
+                if (response && response.payload) {
+                    setVideoDetails({
+                        mediaTitle: response.payload.title,
+                        mediaName: response.payload.provider_name,
+                    });
+                }
+            } catch (error) {
+                // console.error("Error fetching video details:", error);
+            }
+        };
+
+        fetchVideoDetails();
+    }, [leadVideoURL]);
+
+
+
 
     useEffect(() => {
         form.setFieldsValue({ imageUrl });
@@ -539,12 +583,12 @@ export default function AddNewPost() {
                 : [];
             let contributionAmounts = Object.keys(values)
                 .filter(key => key.startsWith("contributionAmount-"))
-                .map(key => Number(values[key]));
+                .map(key => Number(values[key])).filter(amount => !isNaN(amount) && amount > 0);
 
             // Convert reporter IDs to an array
             let reporterIds = Object.keys(values)
                 .filter(key => key.startsWith("reporter-"))
-                .map(key => Number(values[key]));
+                .map(key => Number(values[key])).filter(id => !isNaN(id) && id > 0);
 
 
             let newsBody: any = [];
@@ -787,14 +831,14 @@ export default function AddNewPost() {
                     },
                 },
                 people: {
-                    editorIds: editorIds,
                     reporterIds: reporterIds,
+                    translatorId: values.translator,
+                    editorIds: editorIds,
 
-                    translatorId: values.translator
                 },
+
                 financials: {
                     ramounts: contributionAmounts,
-
                     otherAmount: values.translatorAmount
                 },
 
@@ -802,11 +846,18 @@ export default function AddNewPost() {
                     breakingTime: values.timeLimit
 
                 }
+
+
             }
+
+
+
             if (values.leadVideoURL) {
                 requestData.media.heroVideo = {
                     heroVideoSrc: values.leadVideoURL,
-                    heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`
+                    heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`,
+                    mediaTitle: videoDetails.mediaTitle,
+                    mediaName: videoDetails.mediaName,
                 }
             }
 
@@ -879,6 +930,10 @@ export default function AddNewPost() {
             // message.error(error);
         }
     };
+
+
+
+
 
     const fetchBlockOption = async () => {
 
@@ -1045,10 +1100,11 @@ export default function AddNewPost() {
             ["bold", "italic", "underline", "strike"],
             [{ color: [] }, { background: [] }],
             [{ align: [] }],
-            ["link", "image", "video"],
+            ["link", "image"],
             ["clean"], // Clear formatting
         ],
     };
+
 
 
     useEffect(() => {
@@ -1067,7 +1123,6 @@ export default function AddNewPost() {
     useEffect(() => {
         form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
     }, [imageUrl]);
-
 
 
     useEffect(() => {
@@ -1176,12 +1231,12 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Synopsis */}
-                        <Form.Item label="Synopsis" name="synopsis" className='mb-12'  >
+                        <Form.Item label="Synopsis" name="synopsis" className='my-10'  >
                             <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
                         </Form.Item>
 
                         {/* Writers */}
-                        <Form.Item label="Writers" name="writers" rules={[{ required: true }]}
+                        <Form.Item label="Writers" name="writers"
                         >
                             <Select
                                 mode="multiple"
@@ -1214,6 +1269,7 @@ export default function AddNewPost() {
                             <Form.Item
                                 label="Lead Video URL"
                                 name="leadVideoURL"
+                                rules={[{ required: true }]}
                             >
                                 <Input
                                     placeholder="Enter video URL (YouTube)"
@@ -1226,11 +1282,31 @@ export default function AddNewPost() {
                         )}
 
                         {selectedStoryType === 3 && leadVideoURL && (
+                            //     <div className="mt-4">
+                            //         {isYouTube(leadVideoURL) ? (
+                            //             <iframe
+                            //                 src={getEmbedUrl(leadVideoURL)}
+                            //                 title="Video Preview"
+                            //                 className="w-full h-96 rounded-lg shadow-lg"
+                            //                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            //                 allowFullScreen
+                            //             />
+                            //         ) : (
+                            //             <video
+                            //                 src={leadVideoURL}
+                            //                 controls
+                            //                 className="w-full rounded-lg shadow-lg"
+                            //             />
+                            //         )}
+                            //     </div>
+                            // )}
+
+
                             <div className="mt-4">
                                 {isYouTube(leadVideoURL) ? (
                                     <iframe
                                         src={getEmbedUrl(leadVideoURL)}
-                                        title="Video Preview"
+                                        title={videoDetails.mediaTitle || "Video Preview"}
                                         className="w-full h-96 rounded-lg shadow-lg"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowFullScreen
@@ -1242,8 +1318,17 @@ export default function AddNewPost() {
                                         className="w-full rounded-lg shadow-lg"
                                     />
                                 )}
+                                {/* ✅ Show Title & Provider Name */}
+                                {/* {videoDetails.mediaTitle && (
+        <div className="mt-2">
+          <p className="font-bold">{videoDetails.mediaTitle}</p>
+          <p className="text-gray-600">Source: {videoDetails.mediaName}</p>
+        </div>
+      )} */}
                             </div>
                         )}
+
+
 
                         <div>
 
@@ -1261,7 +1346,7 @@ export default function AddNewPost() {
                                                     onMouseLeave={() => setOpenSubmenu(null)}
                                                 >
                                                     {/* Parent Icon with Tooltip */}
-                                                    <button
+                                                    <div
                                                         className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
                                                         onClick={() => {
                                                             if (!item.items) {
@@ -1273,7 +1358,7 @@ export default function AddNewPost() {
 
                                                     >
                                                         {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                                                    </button>
+                                                    </div>
 
                                                     {/* Divider except for last item */}
                                                     {index !== menuItems.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
@@ -1289,7 +1374,7 @@ export default function AddNewPost() {
                                                             {item.items?.map((sub: any) => {
                                                                 const SubIconComponent = iconsMap[sub.icon];
                                                                 return (
-                                                                    <button
+                                                                    <div 
                                                                         key={sub.key}
                                                                         className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                         onClick={() => addField(sub.key, sub.label)}
@@ -1298,7 +1383,7 @@ export default function AddNewPost() {
                                                                     >
                                                                         {SubIconComponent && <SubIconComponent className="text-gray-600" />}
                                                                         <span>{sub.label}</span>
-                                                                    </button>
+                                                                    </div>
                                                                 );
                                                             })}
                                                         </div>
@@ -1327,6 +1412,7 @@ export default function AddNewPost() {
                                                     <Form.Item key={field.id} name={`paragraph-${field.id}`}>
                                                         <ReactQuill
                                                             className="mb-3 h-28"
+                                                            modules={modulesDescription}
                                                             theme="snow"
                                                             placeholder="Enter paragraph"
                                                             value={field.value || ""} // Ensure empty string if undefined
@@ -1824,7 +1910,7 @@ export default function AddNewPost() {
                                                                 onMouseLeave={() => toggleSubmenu(field.id, null)}
                                                             >
                                                                 {/* Parent Icon */}
-                                                                <button
+                                                                <div
                                                                     className="px-4 py-2 hover:bg-gray-100 flex items-center gap-2 rounded-md transition-all duration-200 relative"
                                                                     onClick={() => {
                                                                         if (!item.items) {
@@ -1833,7 +1919,7 @@ export default function AddNewPost() {
                                                                     }}
                                                                 >
                                                                     {IconComponent && <IconComponent className="text-gray-600 text-lg" />}
-                                                                </button>
+                                                                </div>
 
                                                                 {/* Divider */}
                                                                 {index !== field.menu.length - 1 && <div className="h-4 w-[1px] bg-gray-300 mx-1"></div>}
@@ -1852,14 +1938,14 @@ export default function AddNewPost() {
                                                                         {item.items?.map((sub: any) => {
                                                                             const SubIconComponent = iconsMap[sub.icon];
                                                                             return (
-                                                                                <button
+                                                                                <div 
                                                                                     key={sub.key}
                                                                                     className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                                     onClick={() => addField(sub.key, sub.label, field.id)}
                                                                                 >
                                                                                     {SubIconComponent && <SubIconComponent className="text-gray-600" />}
                                                                                     <span>{sub.label}</span>
-                                                                                </button>
+                                                                                </div>
                                                                             );
                                                                         })}
 
@@ -1933,7 +2019,7 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {selectedStoryType === 2 && (
-                            <Form.Item label="Time Limit (In Minutes)" name="timeLimit">
+                            <Form.Item label="Time Limit (In Minutes)" name="timeLimit" rules={[{ required: true }]}>
                                 <Select placeholder="Choose..." allowClear>
                                     <Select.Option value={5}>5</Select.Option>
                                     <Select.Option value={10}>10</Select.Option>
@@ -1945,7 +2031,7 @@ export default function AddNewPost() {
 
 
                         {/* Primary Category */}
-                        <Form.Item label="Primary Category" name="primaryCategory"
+                        {/* <Form.Item label="Primary Category" name="primaryCategory"
                             rules={[{ required: true, message: "Please select primary category!" }]}
                         >
                             <Select placeholder="Choose..."
@@ -1973,6 +2059,36 @@ export default function AddNewPost() {
                                     </Select.Option>
                                 ))}
                             </Select>
+                        </Form.Item> */}
+
+                        <Form.Item label="Primary Category" name="primaryCategory"
+                            rules={[{ required: true, message: "Please select primary category!" }]}>
+                            <Select
+                                placeholder="Choose..."
+                                allowClear
+                                showSearch
+                                optionFilterProp="label" // Use label instead of children
+                                filterOption={(input: any, option: any) =>
+                                    option?.label?.toString().toLowerCase().includes(input.toLowerCase())
+                                }
+                                onChange={(value) => {
+                                    const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
+                                    const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
+
+                                    setSelectedPrimaryCategory(categoryNameHindi as any);
+                                }}
+                            >
+                                {primaryCategory?.map((category) => (
+                                    <Select.Option
+                                        key={category.primaryCategoryID}
+                                        value={category.primaryCategoryID}
+                                        label={`${category.primaryCategoryNameHindi} (${category.primaryCategoryName})`} // ✅ Set label for filtering
+                                    >
+                                        <span className='text-sm'>{category.primaryCategoryNameHindi}</span>
+                                        <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
+                                    </Select.Option>
+                                ))}
+                            </Select>
                         </Form.Item>
 
                         {/* Secondary Category */}
@@ -1996,7 +2112,7 @@ export default function AddNewPost() {
                                         <MdDeleteForever size={15} />
                                     </button>
                                 )}
-                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} >
+                                {/* <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} >
 
                                     <Select placeholder="Choose..."
                                         allowClear
@@ -2008,13 +2124,46 @@ export default function AddNewPost() {
                                     >
                                         {reporter?.map((report) => (
                                             <Select.Option key={report.reporterID} value={report.reporterID}>
-                                                {report.reporterNameHindi}
+
+
+                                                <span className='text-sm'>{report.reporterNameHindi}</span>
+                                                <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
+
                                             </Select.Option>
                                         ))}
                                     </Select>
 
 
+                                </Form.Item> */}
+
+                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`}>
+                                    <Select
+                                        placeholder="Choose..."
+                                        allowClear
+                                        showSearch
+                                        optionFilterProp="label"  // Change this from "children" to "label"
+                                        filterOption={(input: any, option: any) => {
+                                            // option?.label?.toLowerCase().includes(input.toLowerCase())
+                                            const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                                            const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+
+                                            return normalizedLabel.includes(normalizedInput);
+                                        }
+                                        }
+                                    >
+                                        {reporter?.map((report) => (
+                                            <Select.Option
+                                                key={report.reporterID}
+                                                value={report.reporterID}
+                                                label={`${report.reporterNameHindi} (${report.reporterName})`} // Set label here
+                                            >
+                                                <span className='text-sm'>{report.reporterNameHindi}</span>
+                                                <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
+                                            </Select.Option>
+                                        ))}
+                                    </Select>
                                 </Form.Item>
+
 
                                 <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}`} >
                                     <Input
@@ -2034,22 +2183,33 @@ export default function AddNewPost() {
                         ))}
 
                         <Form.Item>
-                            <button className='btn' onClick={addReporter}>
+                            <div className='bg-red-600 w-fit px-2 text-white font-semibold py-1 rounded-md cursor-pointer hover:bg-red-700' onClick={addReporter}>
                                 Add Reporter
-                            </button>
+                            </div>
                         </Form.Item>
 
                         {/* Translator/Other */}
                         <Form.Item label="Translator/Other" name="translator">
                             <Select placeholder="Choose..." allowClear
                                 showSearch
-                                optionFilterProp="children"
-                                filterOption={(input: string, option: any) =>
-                                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                                optionFilterProp="label"
+                                filterOption={(input: string, option: any) => {
+                                    // option?.label?.toLowerCase().includes(input.toLowerCase())
+
+                                    const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
+                                    const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
+
+                                    return normalizedLabel.includes(normalizedInput);
+                                }
                                 }>
                                 {tranlator?.map((translator) => (
-                                    <Select.Option key={translator.tranlatorID} value={translator.tranlatorID}>
-                                        {translator.tranlatorNameHindi}
+                                    <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
+                                    >
+
+
+                                        <span className='text-sm'>{translator.tranlatorNameHindi}</span>
+                                        <span className='text-xs ml-1 font-semibold'>({translator.tranlatorName})</span>
+
                                     </Select.Option>
                                 ))}
                             </Select>

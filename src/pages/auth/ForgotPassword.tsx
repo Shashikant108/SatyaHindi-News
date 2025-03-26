@@ -312,13 +312,13 @@ const ForgotPassword = () => {
 
       if (result.status === 1) {
         message.success(
-           "Password reset instructions sent to your email");
+          "Password reset instructions sent to your email");
         setEmail(""); // Clear the email input
-      //  navigate("/login"); // Redirect to the login page after success
+        //  navigate("/login"); // Redirect to the login page after success
       } else {
         message.error(result.message || "Failed to send password reset instructions");
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error(error);
     } finally {
       setLoading(false);
@@ -329,7 +329,7 @@ const ForgotPassword = () => {
     <div className="h-screen flex justify-center items-center bg-cover bg-no-repeat bg-center">
       <div className="w-full h-full flex justify-center flex-1 overflow-hidden">
         {/* Forgot Password Form */}
-        <div className="w-full lg:w-1/2 sm:py-10 sm:px-20">
+        <div className="relative w-full lg:w-1/2 sm:py-10 sm:px-20">
           <div className="flex justify-center items-center gap-5">
             <img src="/images/logofull.png" alt="Logo" />
           </div>
@@ -357,9 +357,8 @@ const ForgotPassword = () => {
                 {/* Submit Button */}
                 <button
                   onClick={handleForgotPassword}
-                  className={`mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg ${
-                    loading ? "opacity-50 cursor-not-allowed" : "hover:bg-red-700"
-                  } transition-all duration-300 flex items-center justify-center focus:outline-none`}
+                  className={`mt-5 tracking-wide font-semibold bg-red-600 text-gray-100 w-full py-2 rounded-lg ${loading ? "opacity-50 cursor-not-allowed" : "hover:bg-red-700"
+                    } transition-all duration-300 flex items-center justify-center focus:outline-none`}
                   disabled={loading}
                 >
                   {loading ? "Submitting..." : "Submit"}
@@ -373,9 +372,22 @@ const ForgotPassword = () => {
                   </Link>
                 </div>
               </div>
+              <div className=" flex items-center ">
+                <p className=" absolute bottom-3 left-20 text-gray-500 text-sm font-semibold">
+                  © {new Date().getFullYear()} - Camword Private Limited
+                </p>
 
-              <div className=" absolute bottom-3  left-22">
-                <p className="text-gray-500">© {new Date().getFullYear()} - Camword Private Limited</p>
+
+                <p className="text-gray-500 text-sm  absolute bottom-3 right-20 ">
+                  <a
+                    href="https://www.technovaticsolutions.com/"
+                    target="_blank"
+                    // rel="noopener noreferrer"
+                    className="text-red-500 hover:underline font-semibold"
+                  >
+                    Powered by <span className="font-bold">Page Engine</span> 
+                    </a>
+                </p>
               </div>
             </div>
           </div>

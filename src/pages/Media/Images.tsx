@@ -7,6 +7,7 @@ import { FaRegImages } from "react-icons/fa";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 
 
@@ -200,7 +201,7 @@ export default function Images() {
             } else {
                 message.error(response?.message || "Failed to load images");
             }
-        } catch (err:any) {
+        } catch (err: any) {
             message.error(err);
         } finally {
             setLoading(false);
@@ -445,8 +446,10 @@ export default function Images() {
             key: "action",
             width: 100,
             render: (_, record) => {
-                const canEdit = checkPermission(1000049, "aEdit");
-                const canDelete = checkPermission(1000049, "aDelete");
+                const canEdit = checkPermission(
+                    "images ", "aEdit");
+                const canDelete = checkPermission(
+                    "images ", "aDelete");
                 const menu = (
                     <Menu>
                         {canEdit && (
@@ -494,153 +497,162 @@ export default function Images() {
 
     return (
 
-        <div className="bg-gray-100 ">
-            <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <FaRegImages /> Images</h1>
-            <div className="bg-white p-5 rounded-md shadow-md">
+        <>
+            {checkPermission("images ", "aView") ? (
+                <div className="bg-gray-100 ">
+                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <FaRegImages /> Images</h1>
+                    <div className="bg-white p-5 rounded-md shadow-md">
 
-                {checkPermission(1000049, "aAdd") && (
+                        {checkPermission(
+                            "images ", "aAdd") && (
 
-                    <div
-                        className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
+                                <div
+                                    className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
                             border-dashed transition duration-200`}
-                        onDragEnter={handleDragEnter}
-                        onDragLeave={handleDragLeave}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={handleDrop}
+                                    onDragEnter={handleDragEnter}
+                                    onDragLeave={handleDragLeave}
+                                    onDragOver={(e) => e.preventDefault()}
+                                    onDrop={handleDrop}
+                                >
+                                    <div className="flex flex-col items-center justify-center">
+                                        <InboxOutlined className="text-4xl text-red-500" />
+                                        <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+
+                                    </div>
+                                    <div className="mt-4 flex justify-center">
+                                        <label
+                                            htmlFor="fileInput"
+                                            className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                                        >
+                                            <PlusOutlined className="mr-2" />
+                                            Upload Image
+                                        </label>
+                                        <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                                    </div>
+                                </div>
+                            )}
+
+                        {/* Search & Add Button */}
+                        <div className="flex justify-between items-center my-4">
+                            <Input
+                                placeholder="Search here"
+                                className="w-full lg:w-1/4 rounded-md"
+                                prefix={<SearchOutlined />}
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                onPressEnter={handleSearch}
+                                onClear={handleClear}
+                                allowClear
+                            />
+
+                        </div>
+                        <Table
+                            className="border rounded-md"
+                            columns={columns}
+                            dataSource={data}
+                            loading={{
+                                spinning: loading,
+                                indicator: <Spin indicator={redLoaderIcon} />,
+                            }}
+
+                            rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
+
+                            pagination={{
+                                current: page,
+                                pageSize: pageSize,
+                                total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
+                                showSizeChanger: true,
+                                pageSizeOptions: ["10", "20", "50", "100"],
+                                showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
+
+                                onChange: (newPage, newSize) => {
+                                    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+
+                                    setPage(newPage);
+                                    setPageSize(newSize);
+                                },
+                            }}
+                            rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                        />
+
+                    </div>
+
+
+                    <Drawer
+                        placement="right"
+                        width="50%"
+                        onClose={handleDrawerClose}
+                        open={isDrawerVisible}
+                        maskClosable={false}
+
                     >
-                        <div className="flex flex-col items-center justify-center">
-                            <InboxOutlined className="text-4xl text-red-500" />
-                            <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                        <Form
+                            form={form}
+                            layout="vertical"
+                        >
 
-                        </div>
-                        <div className="mt-4 flex justify-center">
-                            <label
-                                htmlFor="fileInput"
-                                className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                            >
-                                <PlusOutlined className="mr-2" />
-                                Upload Image
-                            </label>
-                            <input id="fileInput" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-                        </div>
-                    </div>
-                )}
+                            <div className="grid grid-cols-2 gap-4">
+                                <Form.Item
+                                    label="Title (English)"
+                                    name="title"
+                                    rules={[{ required: true, message: "Please enter title in English" }]}
+                                >
+                                    <Input placeholder="Enter title in English" />
+                                </Form.Item>
 
-                {/* Search & Add Button */}
-                <div className="flex justify-between items-center my-4">
-                    <Input
-                        placeholder="Search here"
-                        className="w-full lg:w-1/4 rounded-md"
-                        prefix={<SearchOutlined />}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                        onPressEnter={handleSearch}
-                        onClear={handleClear}
-                        allowClear
-                    />
+                                <Form.Item
+                                    label="Title (Hindi)"
+                                    name="titleLng"
+                                    rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                                >
+                                    <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                                </Form.Item>
 
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+
+
+                                <div className="flex-flex-col" >
+                                    <Form.Item
+                                        label="Alt Text"
+                                        name="altText"
+                                    >
+                                        <Input placeholder="Enter alt text for image" />
+                                    </Form.Item>
+
+                                    <Form.Item
+                                        name="status"
+                                        label="Status"
+                                        className="font-semibold text-grey-500"
+                                        valuePropName="checked"
+                                    >
+                                        <Switch />
+                                    </Form.Item>
+                                </div>
+
+                                <Form.Item
+                                    label="Description"
+                                    name="description"
+                                >
+                                    <Input.TextArea rows={4} placeholder="Enter description" />
+                                </Form.Item>
+
+                            </div>
+
+
+                            {/* 🟢 Submit & Cancel Buttons */}
+                            <Form.Item>
+                                <button className="btn" onClick={handleSave}>Save</button>
+                            </Form.Item>
+                        </Form>
+                    </Drawer>
+                </div >
+            ) : (
+                <div className="h-full flex justify-center items-center">
+                    <Permissiondenied />
                 </div>
-                <Table
-                    className="border rounded-md"
-                    columns={columns}
-                    dataSource={data}
-                    loading={{
-                        spinning: loading,
-                        indicator: <Spin indicator={redLoaderIcon} />,
-                    }}
-
-                    rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
-
-                    pagination={{
-                        current: page,
-                        pageSize: pageSize,
-                        total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
-                        showSizeChanger: true,
-                        pageSizeOptions: ["10", "20", "50", "100"],
-                        showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
-
-                        onChange: (newPage, newSize) => {
-                            setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
-                            setPage(newPage);
-                            setPageSize(newSize);
-                        },
-                    }}
-                    rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                />
-
-            </div>
-
-
-            <Drawer
-                placement="right"
-                width="50%"
-                onClose={handleDrawerClose}
-                open={isDrawerVisible}
-                maskClosable={false}
-
-            >
-                <Form
-                    form={form}
-                    layout="vertical"
-                >
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <Form.Item
-                            label="Title (English)"
-                            name="title"
-                            rules={[{ required: true, message: "Please enter title in English" }]}
-                        >
-                            <Input placeholder="Enter title in English" />
-                        </Form.Item>
-
-                        <Form.Item
-                            label="Title (Hindi)"
-                            name="titleLng"
-                            rules={[{ required: true, message: "Please enter title in Hindi" }]}
-                        >
-                            <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
-                        </Form.Item>
-
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-
-
-                        <div className="flex-flex-col" >
-                            <Form.Item
-                                label="Alt Text"
-                                name="altText"
-                            >
-                                <Input placeholder="Enter alt text for image" />
-                            </Form.Item>
-
-                            <Form.Item
-                                name="status"
-                                label="Status"
-                                className="font-semibold text-grey-500"
-                                valuePropName="checked"
-                            >
-                                <Switch />
-                            </Form.Item>
-                        </div>
-
-                        <Form.Item
-                            label="Description"
-                            name="description"
-                        >
-                            <Input.TextArea rows={4} placeholder="Enter description" />
-                        </Form.Item>
-
-                    </div>
-
-
-                    {/* 🟢 Submit & Cancel Buttons */}
-                    <Form.Item>
-                        <button className="btn" onClick={handleSave}>Save</button>
-                    </Form.Item>
-                </Form>
-            </Drawer>
-        </div >
+            )}
+        </>
     )
 }

@@ -13,9 +13,10 @@ import EditStatic from "./EditStatic";
 import React from "react";
 import featuredFetch from "../../../utils/featured-fetch";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { createQueryString } from "../../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
 import { ApiResult } from "../../../utils/api-common";
 import { RiPagesLine } from "react-icons/ri";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 // Define the interface for static page data
 interface StaticPage {
@@ -37,6 +38,7 @@ const StaticPagesBoard = () => {
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [searchText, setSearchText] = useQueryState("search", parseAsString.withDefault("") );
   const [inputSearchText, setInputSearchText] = useState("");
+  const { checkPermission } = usePermissions();
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -207,6 +209,8 @@ const StaticPagesBoard = () => {
   ];
 
   return (
+    <>
+    {checkPermission("   static-page-meta-tag", "aView") ? (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4 flex"><RiPagesLine className="mr-1 mt-[5px] text-[17px]" />Static Page Meta</h1>
 
@@ -274,6 +278,12 @@ const StaticPagesBoard = () => {
         {drawerContent === "EditPage" && editPageData && <EditStatic editdata={editPageData} open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}
       </Drawer>
     </div>
+        ) : (
+            <div className="h-full flex justify-center items-center">
+              <Permissiondenied />
+            </div>
+          )}
+          </>
   );
 };
 

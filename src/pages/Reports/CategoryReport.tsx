@@ -1,52 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Space, DatePicker } from "antd";
+import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import dayjs from "dayjs";
+import { createQueryString, usePermissions } from "../../utils/helpers";
 
 // import { AiOutlineGift } from "react-icons/ai";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { BiCategory } from "react-icons/bi";
-
-const staticData: ContributorData[] = [
-  {
-    key: "1",
-    nameLng: "खेलकूद", // Hindi for "Sports"
-    name: "Sports",
-    storyCount: 25,
-    views: 1245,
-  },
-  {
-    key: "2",
-    nameLng: "मनोरंजन", // Hindi for "Entertainment"
-    name: "Entertainment",
-    storyCount: 18,
-    views: 2360,
-  },
-  {
-    key: "3",
-    nameLng: "राजनीति", // Hindi for "Politics"
-    name: "Politics",
-    storyCount: 32,
-    views: 3050,
-  },
-  {
-    key: "4",
-    nameLng: "तकनीक", // Hindi for "Technology"
-    name: "Technology",
-    storyCount: 15,
-    views: 1890,
-  },
-  {
-    key: "5",
-    nameLng: "स्वास्थ्य", // Hindi for "Health"
-    name: "Health",
-    storyCount: 28,
-    views: 2750,
-  },
-];
+import featuredFetch from "../../utils/featured-fetch";
+import { ApiResult } from "../../utils/api-common";
 
 interface ContributorData {
   key: string;
@@ -57,15 +22,14 @@ interface ContributorData {
 }
 
 const CategoryReport: React.FC = () => {
-  const [dataa] = useState<ContributorData[]>(staticData);
-  //   const [loading, setLoading] = useState<boolean>(false);
+  const [dataa, setDataa] = useState<ContributorData[]>([]);
+  const [totalRecords, setTotalRecords] = useState();
   const [searchText, setSearchText] = useQueryState(
     "search",
     parseAsString.withDefault("")
   );
   const [inputSearchText, setInputSearchText] = useState("");
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-  const [totalRecords] = useState<number>(0);
   const [pageSize, setPageSize] = useQueryState("pageSize", {
     history: "push",
     defaultValue: 50,
@@ -83,30 +47,7 @@ const CategoryReport: React.FC = () => {
     "dateTo",
     parseAsString.withDefault(today)
   );
-
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
+  const { checkPermission } = usePermissions();
 
   // Initialize dateRange properly
   const [dateRange, setDateRange] = useState<
@@ -144,13 +85,183 @@ const CategoryReport: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    fetchcategories();
+  }, [page, pageSize, searchText, dateRange]);
+
+  const fetchcategories = async () => {
+    // Format dates in DD-MM-YYYY format for API
+    setDataa([]);
+    const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
+
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      q: searchText,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+    });
+
+    try {
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any;
+      }> | null>({
+        input: `/reports/categories?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+      if (response.status === 1) {
+        const userList: any = response.payload.data.map((cat: any) => ({
+          userId: cat.ID,
+          name: cat.name || "",
+          nameLng: cat.nameLng || "",
+          storyCount: cat.storyCount,
+          views: cat.views,
+        }));
+
+        setDataa(userList);
+        const total = response.payload.paginationInfo?.total;
+        if (total !== undefined) {
+          setTotalRecords(total);
+        } else {
+          message.error(
+            "Error: `paginationInfo.total` is missing in API response"
+          );
+        }
+      } else {
+        message.error("Failed to fetch users or invalid status");
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  };
+
+  const handleDownload = async () => {
+    const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
+
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+    try {
+      const queryParams = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate,
+      });
+
+      const response: any = await featuredFetch({
+        input: `/reports/categories/downlaod?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+          },
+        },
+      });
+
+      const data = response.payload || [];
+
+      const headerMapping: Record<string, string> = {
+        sNo: "S.No",
+        nameLng: "Category Name (Hindi)",
+        name: "Category Name",
+ 
+        storyCount: "News Count",
+        views: "Views",
+      };
+      // Convert data and add S.No field
+      const formattedData = data.map(
+        (item: Record<string, any>, index: number) => {
+          return {
+            [headerMapping.sNo]: index + 1,
+            [headerMapping.name]: item.name || "",
+            [headerMapping.nameLng]: item.nameLng || "",
+            [headerMapping.storyCount]: item.storyCount || 0,
+            [headerMapping.views]: item.views || 0, // Default value if missing
+          };
+        }
+      );
+      // Create worksheet with formatted data
+      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+        header: Object.values(headerMapping),
+      });
+      // Create workbook and append sheet
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
+
+      // Convert to Excel buffer
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+
+      // Create blob and trigger download
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Category_report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // const data = response.payload || [];
+      // const worksheet = XLSX.utils.json_to_sheet(data);
+      // const workbook = XLSX.utils.book_new();
+      // XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
+
+      // const excelBuffer = XLSX.write(workbook, {
+      //   bookType: "xlsx",
+      //   type: "array",
+      // });
+      // const blob = new Blob([excelBuffer], {
+      //   type: "application/octet-stream",
+      // });
+
+      // const url = window.URL.createObjectURL(blob);
+      // const link = document.createElement("a");
+      // link.href = url;
+      // link.setAttribute("download", "Category_report.xlsx");
+      // document.body.appendChild(link);
+      // link.click();
+      // document.body.removeChild(link);
+
+      message.success("Report downloaded successfully.");
+    } catch (error: any) {
+      message.error(error);
+      // message.error("Failed to download the report. Please try again.");
+    }
+  };
+
   const columns: ColumnsType<ContributorData> = [
     {
       title: "S.No.",
       dataIndex: "key",
       key: "key",
       width: "7%",
-      render: (_: any, __: any, index: number) => index + 1,
+      // render: (_: any, __: any, index: number) => index + 1,
+      render: (_: any, __: any, index: number) => {
+        return (page - 1) * pageSize + index + 1;
+      },
     },
     {
       title: "Category Name",
@@ -168,7 +279,7 @@ const CategoryReport: React.FC = () => {
       },
     },
     {
-      title: "Story Count",
+      title: "News Count",
       dataIndex: "storyCount",
       align: "center",
     },
@@ -181,7 +292,7 @@ const CategoryReport: React.FC = () => {
 
   return (
     <div>
-      {checkPermission(1000024, "aView") ? (
+      {checkPermission("category-report", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <BiCategory className="mr-1 mt-[6px] text-[16px]" />
@@ -218,17 +329,6 @@ const CategoryReport: React.FC = () => {
                   </Space>
 
                   <Space>
-                    {/* <DatePicker.RangePicker
-                      className="hover:border-red-600 w-60 mb-3"
-                      value={
-                        dateRange[0] && dateRange[1]
-                          ? [dateRange[0], dateRange[1]]
-                          : null
-                      }
-                      format="DD/MM/YYYY"
-                      onChange={handleDateChange}
-                      allowClear
-                    /> */}
                     <DatePicker.RangePicker
                       className="hover:border-red-600 w-60 mb-3"
                       value={
@@ -239,14 +339,19 @@ const CategoryReport: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
-                      disabledDate={(current) =>
-                        current && current > dayjs().endOf("day")
-                      }
+                      disabledDate={(current) => {
+                        // Sirf future dates disable hongi, past and current dates allow honge
+                        return current > dayjs().endOf("day");
+                      }}
+                      defaultPickerValue={[
+                        dayjs().subtract(1, "month"),
+                        dayjs(),
+                      ]}
                     />
                   </Space>
                 </div>
                 <Space>
-                  <button className="btn">
+                  <button className="btn" onClick={handleDownload}>
                     <DownloadOutlined /> Download
                   </button>
                 </Space>

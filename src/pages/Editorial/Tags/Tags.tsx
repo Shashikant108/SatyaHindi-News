@@ -286,8 +286,8 @@ export default function Tags() {
       width: 100,
       align: "center",
       render: (_, record) => {
-        const canEdit = checkPermission(1000031, "aEdit");
-        const canDelete = checkPermission(1000031, "aDelete");
+        const canEdit = checkPermission("tags", "aEdit");
+        const canDelete = checkPermission("tags", "aDelete");
 
         const menu = (
           <Menu>
@@ -323,10 +323,10 @@ export default function Tags() {
   ];
 
   return (
-
+ 
 
     <>
-      {checkPermission(1000031, "aView") ? (
+      {checkPermission("tags", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><IoPricetagsOutline/>Tags</h1>
           <div className="bg-white p-5 rounded-md shadow-md">

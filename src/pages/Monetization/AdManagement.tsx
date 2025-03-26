@@ -31,8 +31,8 @@ import { ApiResult } from "../../utils/api-common";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { RiAdvertisementLine } from "react-icons/ri";
 import { LuCodeXml } from "react-icons/lu";
-import AddAdForm from "./AddAdForm"; 
-import EditAdForm from "./EditAdForm"; 
+import AddAdForm from "./AddAdForm";
+import EditAdForm from "./EditAdForm";
 import React from "react";
 
 interface Advertisment {
@@ -77,26 +77,26 @@ export default function AdManagement() {
   const [selectedAd, setSelectedAd] = useState<any>(null);
   const [form] = Form.useForm();
 
-    useEffect(() => {
-      setInputSearchText(searchText);
-    }, [searchText]);
-  
-    // Handle search
-    const handleSearch = () => {
-      setSearchText(inputSearchText);
-      setPage(1);
-    };
-  
-    // Handle Enter key press for search
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Enter") {
-        handleSearch();
-      }
-    };
-  
-    useEffect(() => {
-        fetchAdvertiment();
-    }, [searchText, page, pageSize]);
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  useEffect(() => {
+    fetchAdvertiment();
+  }, [searchText, page, pageSize]);
 
   const showAdCode = async (adId: number) => {
     try {
@@ -132,7 +132,7 @@ export default function AdManagement() {
     if (adCode) {
       navigator.clipboard.writeText(adCode).then(() => {
         message.success("Ad Code copied!");
-        setIsModalVisible(false); 
+        setIsModalVisible(false);
       });
     }
   };
@@ -143,7 +143,6 @@ export default function AdManagement() {
     setDrawerOpen(true);
     form.resetFields();
   };
-
 
   const fetchAdvertiment = async () => {
     try {
@@ -248,7 +247,7 @@ export default function AdManagement() {
             ? `<span class="font-bold">Dimensions:</span> ${record.adWidth}x${record.adHeight}`
             : null,
         ]
-          .filter(Boolean) 
+          .filter(Boolean)
           .join(" | ");
 
         return (
@@ -257,7 +256,7 @@ export default function AdManagement() {
             {details && (
               <div
                 className="text-gray-900 mt-2"
-                dangerouslySetInnerHTML={{ __html: details }} 
+                dangerouslySetInnerHTML={{ __html: details }}
               />
             )}{" "}
           </div>
@@ -278,28 +277,28 @@ export default function AdManagement() {
       dataIndex: "status",
       key: "status",
       width: "20%",
-      render: (value: number, record:any) => (
+      render: (value: number, record: any) => (
         <Popconfirm
-                 title={`Are you sure you want to ${
-                   value === 1 ? "deactivate" : "activate"
-                 } this user?`}
-                 okText="YES"
-                 okButtonProps={{ danger: true }}
-                 cancelText="No"
-                 onConfirm={() => PinnedToggleStatus(record.ID, value)}
-               >
-                 <Switch checked={value === 1} />
-               </Popconfirm>
+          title={`Are you sure you want to ${
+            value === 1 ? "deactivate" : "activate"
+          } this user?`}
+          okText="YES"
+          okButtonProps={{ danger: true }}
+          cancelText="No"
+          onConfirm={() => PinnedToggleStatus(record.ID, value)}
+        >
+          <Switch checked={value === 1} />
+        </Popconfirm>
       ),
     },
 
     {
       title: "Action",
       key: "action",
-      width: '15%',
+      width: "15%",
       render: (_, record) => {
-        const canEdit = checkPermission(1000082, "aEdit");
-        const canDelete = checkPermission(1000082, "aDelete");
+        const canEdit = checkPermission("ad-management ", "aEdit");
+        const canDelete = checkPermission("ad-management ", "aDelete");
         const menu = (
           <Menu>
             {canEdit && (
@@ -391,9 +390,7 @@ export default function AdManagement() {
         );
         setData((prev) =>
           prev.map((user) =>
-            user.ID === userId
-              ? { ...user, userStatus: currentStatus }
-              : user
+            user.ID === userId ? { ...user, userStatus: currentStatus } : user
           )
         );
       }
@@ -411,7 +408,7 @@ export default function AdManagement() {
 
   return (
     <>
-      {checkPermission(1000082, "aView") ? (
+      {checkPermission("ad-management ", "aView") ? (
         <div className="bg-gray-100 ">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2">
             <RiAdvertisementLine /> Ad Management
@@ -420,25 +417,25 @@ export default function AdManagement() {
           <div className="bg-white p-5 rounded-md shadow-md">
             {/* Search and Add Button */}
             <div className="flex justify-between items-center mb-4">
-             <Input
-                           placeholder="Search here"
-                           prefix={<SearchOutlined />}
-                           className="w-[302px]"
-                           value={inputSearchText}
-                           // onChange={(e) => setInputSearchText(e.target.value)}
-                           onChange={(e) => {
-                             setInputSearchText(e.target.value);
-                             if (e.target.value === "") {
-                               setSearchText("");
-                               setPage(1);
-                             }
-                           }}
-                           onKeyPress={handleKeyPress}
-                           onPressEnter={handleSearch}
-                           allowClear
-                         />
+              <Input
+                placeholder="Search here"
+                prefix={<SearchOutlined />}
+                className="w-[302px]"
+                value={inputSearchText}
+                // onChange={(e) => setInputSearchText(e.target.value)}
+                onChange={(e) => {
+                  setInputSearchText(e.target.value);
+                  if (e.target.value === "") {
+                    setSearchText("");
+                    setPage(1);
+                  }
+                }}
+                onKeyPress={handleKeyPress}
+                onPressEnter={handleSearch}
+                allowClear
+              />
 
-              {checkPermission(1000082, "aAdd") && (
+              {checkPermission("ad-management ", "aAdd") && (
                 <button
                   className="btn "
                   onClick={() => handleOpenDrawer("add")}
@@ -486,7 +483,11 @@ export default function AdManagement() {
             maskClosable={false}
           >
             {drawerMode === "add" ? (
-              <AddAdForm setDrawerOpen={setDrawerOpen} form={form} fetchAdvertiment={fetchAdvertiment} />
+              <AddAdForm
+                setDrawerOpen={setDrawerOpen}
+                form={form}
+                fetchAdvertiment={fetchAdvertiment}
+              />
             ) : (
               <EditAdForm
                 initialData={selectedAd}

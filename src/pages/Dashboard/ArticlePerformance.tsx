@@ -18,8 +18,9 @@ import {
 import { Button, Card, Dropdown, Space, Table, DatePicker } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import moment from "moment";
-// import React from "react";
-// import React from "react";
+import { usePermissions } from "../../utils/helpers";
+import Permissiondenied from "../notFound/Permissiondenied";
+
 
 // Register Chart.js components
 ChartJS.register(
@@ -41,6 +42,7 @@ interface DataPoint {
 }
 
 export default function ArticlePerformance() {
+  const { checkPermission } = usePermissions();
   const timeRangeItems = [
     { key: "30", label: "Last 30 Days" },
     { key: "15", label: "Last 15 Days" },
@@ -394,6 +396,8 @@ export default function ArticlePerformance() {
   ];
 
   return (
+    <>
+    {checkPermission("article-performance", "aView") ? (
     <div>
       <h1 className="text-lg font-bold mb-4 flex">
         <RiArticleFill className="mr-1 mt-[6px] text-[18px]" /> Article
@@ -590,5 +594,9 @@ export default function ArticlePerformance() {
         </Card>
       </div>
     </div>
+         ) : (
+            <Permissiondenied />
+          )}
+          </>
   );
 }

@@ -49,26 +49,33 @@ const MainLayout = () => {
     return () => clearInterval(interval);
   }, [token, location.pathname]);
 
-  
+
   return (
-    <Layout className="w-full h-screen bg-[#F0F5F9]">
+    <Layout className="w-full  ">
       {isMobile ? (
         <Drawer
-          placement="left"
-          closable={false}
-          onClose={() => setDrawerVisible(false)}
-          open={drawerVisible}
-          width={290}
-          className="bg-white rounded-xl container"
-          bodyStyle={{ padding: 0 }}
-        >
+        placement="left"
+        closable={false}
+        onClose={() => setDrawerVisible(false)}
+        open={drawerVisible}
+        width={300}
+        bodyStyle={{ padding: 0, overflow: "hidden" }} // Drawer pe scroll remove
+      >
+        <div style={{ display: "flex", justifyContent: "flex-end", padding: "10px" }}>
           <Button
             type="text"
             onClick={() => setDrawerVisible(false)}
             icon={<MenuFoldOutlined />}
           />
-          <Sidebar collapsed={false} />
-        </Drawer>
+        </div>
+      
+        {/* Sidebar ka scroll enable */}
+        <div style={{ height: "calc(100vh - 50px)", overflowY: "auto" }}>
+          <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+        </div>
+      </Drawer>
+      
+
       ) : (
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       )}

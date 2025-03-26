@@ -20,7 +20,8 @@ import Details from "./Details";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { createQueryString } from "../../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
+import Permissiondenied from "../../notFound/Permissiondenied";
 
 interface User {
   key: string;
@@ -48,6 +49,7 @@ const Index: React.FC = () => {
   const [inputSearchText, setInputSearchText] = useState("");
   const [datalist, setDataList] = useState();
   const [totalRecords, setTotalRecords] = useState<number>(0);
+  const { checkPermission } = usePermissions();
 
   useEffect(() => {
     setInputSearchText(searchText);
@@ -213,6 +215,8 @@ const Index: React.FC = () => {
   ];
 
   return (
+    <>
+      {checkPermission("grievances", "aView") ? (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4 flex items-center">
         <MdReportProblem className="mr-1 text-[15px]" />
@@ -277,6 +281,13 @@ const Index: React.FC = () => {
         )}
       </Drawer>
     </div>
+          ) : (
+            // <p>You do not have permission to view this page.</p>
+            <div className="h-full flex justify-center items-center">
+              <Permissiondenied />
+            </div>
+          )}
+        </>
   );
 };
 

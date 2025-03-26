@@ -25,6 +25,8 @@ import {
   DownOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
+import { usePermissions } from "../../utils/helpers";
+import Permissiondenied from "../notFound/Permissiondenied";
 
 
 ChartJS.register(CategoryScale,LinearScale,PointElement,LineElement);
@@ -38,6 +40,7 @@ interface DataPoint {
 }
 
 export default function AudienceInsights() {
+  const { checkPermission } = usePermissions();
   const timeRangeItems = [
     { key: "30", label: "Last 30 Days" },
     { key: "15", label: "Last 15 Days" },
@@ -272,6 +275,8 @@ const pieOptions = {
 };
 
   return (
+    <>
+    {checkPermission("analysis-and-reports", "aView") ? (
     <div>
       <h1 className="text-lg font-bold mb-4 flex">
         <MdInsights className="mr-1 mt-[6px] text-[18px]" /> Audience Insight
@@ -279,7 +284,7 @@ const pieOptions = {
       <div className="flex flex-wrap lg:flex-nowrap gap-6 ">
 
       <Card className="flex-1 min-w-[300px]">
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center mb-6">
         <h2 className="text-lg font-semibold text-gray-800">
           Browsers
         </h2>
@@ -553,5 +558,9 @@ const pieOptions = {
           </Card>
         </div>
     </div>
+     ) : (
+                <Permissiondenied />
+              )}
+              </>
   );
 }

@@ -362,7 +362,6 @@ const Index: React.FC = () => {
           },
         },
       });
-
       if (response?.status === 1) {
         const formdata: any = response.payload.data.map((list: list, index: number) => ({
           key: index + 1,
@@ -413,7 +412,7 @@ const Index: React.FC = () => {
 
   return (
     <>
-     {checkPermission(1000087, "aView") ? (
+     {checkPermission("make-payment  ", "aView") ? (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4 flex"><MdPayment className='mr-1 mt-[5px] text-[19px]'/>Payment Details</h1>
       <div className="bg-white p-5 rounded-md shadow-md">

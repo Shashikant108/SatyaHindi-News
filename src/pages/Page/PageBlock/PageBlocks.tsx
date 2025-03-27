@@ -27,6 +27,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   const [tempOptions, setTempOptions] = useState([]);
 
   console.log("openPageBlocks", openPageBlocks)
+  console.log("editInfo", editInfo)
 
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
@@ -84,6 +85,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
       const formattedBlocks = (rows || []).flatMap((row) =>
         row.layout.map((col: any) => ({
+          locationId: col.locationId || null,
           blockId: col.blockId || null,
           templateId: col.templateId || null,
           contentCount: col.contentCount || null,
@@ -183,6 +185,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       const formValues = form.getFieldsValue(true);
       const formattedBlocks = formValues.rows.flatMap((row: any) =>
         row.layout.map((block: any) => ({
+          locationId: block.locationId || null,
           blockId: block.blockId || null,
           templateId: block.templateId || null,
           contentCount: block.contentCount ?? 0,
@@ -617,6 +620,15 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                   { value: 0, label: "No" },
                                 ],
                               },
+
+
+
+                              {
+                                label: "",
+                                name: "locationId",
+                                type: "input",
+                                hidden: true, 
+                              }
                             ];
 
                             let fieldsPerRow = 2;
@@ -662,12 +674,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                               field.initialValue ||
                                               ""
                                             }
-                                            // rules={[
-                                            //   { required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name), message: `${field.label} is required` },
-                                            //   ...(field.name === "contentCount"
-                                            //     ? [{ type: "number", min: 1, message: "Content Count must be at least 1" }]
-                                            //     : []),
-                                            // ]}
                                             rules={[
                                               {
                                                 required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name),
@@ -680,7 +686,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
                                           >
                                             {field.type === "input" ? (
-                                              <Input placeholder={field.placeholder} disabled={field.disabled} />
+                                              <Input placeholder={field.placeholder} disabled={field.disabled}  hidden={field.hidden}/>
                                             ) : (
                                               <Select
                                                 options={field.options}

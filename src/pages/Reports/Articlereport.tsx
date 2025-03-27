@@ -221,7 +221,7 @@ const Articlereport: React.FC = () => {
         author: "Author Name",
         category: "Category Name",
         views: "Views",
-        timestamps: "Time stamps"
+        timestamps: "Last ModifiedOn"
         
       };
       // Convert data and add S.No field
@@ -237,7 +237,7 @@ const Articlereport: React.FC = () => {
             [headerMapping.author]: item.author.writerNames || 0,
             [headerMapping.category]: item.category.name || 0,
             [headerMapping.views]: item.views || 0, 
-            [headerMapping.timestamps]: item.timestamps.createdOn || 0, 
+            [headerMapping.timestamps]: item.timestamps.lastModifiedOn || '', 
           };
         }
       );
@@ -267,7 +267,6 @@ const Articlereport: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
       message.success("Report downloaded successfully.");
     }
   catch (error: any) {

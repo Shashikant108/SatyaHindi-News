@@ -102,6 +102,9 @@ export default function Writer() {
     });
 
     useEffect(() => {
+        if (search) {
+            setQuery(search || ""); // ✅ Sync input field with URL when search changes
+          }
         fetchWriters();
     }, [page, pageSize, search]);
 

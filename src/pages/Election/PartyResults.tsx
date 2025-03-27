@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select, notification, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EllipsisOutlined, LoadingOutlined, SearchOutlined } from "@ant-design/icons";
-import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
@@ -22,9 +21,9 @@ export default function PartyResults(partyData: any) {
 
   const [data, setData] = useState<PartyResult[]>([]);
 
-  const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
-  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [searchParty, setSearchParty] = useState("")
+  const [pageParty, setPageParty] = useState(1);
+  const [pageSizeParty, setPageSizeParty] = useState(50)
   const [loading, setLoading] = useState(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [totalRecords, setTotalRecords] = useState(0);
@@ -40,13 +39,13 @@ export default function PartyResults(partyData: any) {
 
   const [query, setQuery] = useState("");
   const handleSearch = () => {
-    setSearch(query);
+    setSearchParty(query);
   };
 
 
   const handleClear = () => {
     setQuery("");
-    setSearch("");
+    setSearchParty("");
   };
 
 
@@ -56,7 +55,7 @@ export default function PartyResults(partyData: any) {
 
     try {
       const query = createQueryString({
-        page, recPerPage: pageSize, q: search, electionId: localStorage.getItem('electionID'),
+        pageParty, recPerPage: pageSizeParty, q: searchParty, electionId: localStorage.getItem('electionID'),
       });
 
       const response = await featuredFetch<ApiResult<{ data: PartyResult[]; paginationInfo: { total: number } }>>({
@@ -103,7 +102,7 @@ export default function PartyResults(partyData: any) {
   useEffect(() => {
     fetchPartyList()
 
-  }, [page, search, pageSize, partyData])
+  }, [pageParty, searchParty, pageSizeParty, partyData])
 
 
   const openDrawer = () => {
@@ -164,7 +163,7 @@ export default function PartyResults(partyData: any) {
       setLoading(true);
 
       const query = createQueryString({
-        page, recPerPage: pageSize, q: search, orderBy: "asc",
+        pageParty, recPerPage: pageSizeParty, q: searchParty, orderBy: "asc",
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -412,7 +411,7 @@ export default function PartyResults(partyData: any) {
       key: "serial",
       width: "10%",
       render: (_: any, __: PartyResult, index: number) => {
-        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+        return (pageParty - 1) * pageSizeParty + index + 1; // Adjust serial number based on current page and page size
       },
     },
 
@@ -521,7 +520,7 @@ export default function PartyResults(partyData: any) {
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => setSearchParty(e.target.value)}
             allowClear
           /> */}
 
@@ -547,7 +546,6 @@ export default function PartyResults(partyData: any) {
           className="border rounded-md"
           columns={columns}
           dataSource={data}
-          // loading={loading}
           loading={{
             spinning: loading,
             indicator: <Spin indicator={redLoaderIcon} />,
@@ -556,16 +554,16 @@ export default function PartyResults(partyData: any) {
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
           pagination={{
-            current: page,
-            pageSize: pageSize,
+            current: pageParty,
+            pageSize: pageSizeParty,
             total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
             onChange: (newPage, newSize) => {
-              setPage(newPage);
-              setPageSize(newSize);
+              setPageParty(newPage);
+              setPageSizeParty(newSize);
             },
           }}
           rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

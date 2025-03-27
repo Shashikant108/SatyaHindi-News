@@ -210,6 +210,9 @@ export default function Images() {
 
 
     useEffect(() => {
+        if (search) {
+            setQuery(search || ""); // ✅ Sync input field with URL when search changes
+          }
         setLoading(true);
         fetchImages();
 

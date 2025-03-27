@@ -92,6 +92,9 @@ export default function ManageSeo() {
     };
 
     useEffect(() => {
+        if (search) {
+            setQuery(search || ""); // ✅ Sync input field with URL when search changes
+          }
         fetchArticles();
         fetchCategoryDropdown()
         fetchWriterDropdown()

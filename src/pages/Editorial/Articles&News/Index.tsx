@@ -90,6 +90,10 @@ export default function ArticlesAndNews() {
   );
 
   useEffect(() => {
+
+    if (search) {
+      setQuery(search || ""); // ✅ Sync input field with URL when search changes
+    }
     fetchArticles();
     fetchCategoryDropdown()
     fetchWriterDropdown()
@@ -158,9 +162,9 @@ export default function ArticlesAndNews() {
 
   };
 
-  
 
-  const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({}); 
+
+  const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({});
 
   const fetchCurrentlyAccessed = async () => {
     try {
@@ -398,7 +402,7 @@ export default function ArticlesAndNews() {
       dataIndex: "title",
       key: "title",
       width: "60%",
-      render: (_, record:any) => {
+      render: (_, record: any) => {
         // ✅ Sirf available values ko filter karke join karein
         const details = [
           record.ID,
@@ -408,8 +412,8 @@ export default function ArticlesAndNews() {
           record.storyType,
           record.writerName,
         ]
-          .filter(Boolean) 
-          .join(" | "); 
+          .filter(Boolean)
+          .join(" | ");
 
         return (
           <div className="flex items-center gap-3">
@@ -432,8 +436,8 @@ export default function ArticlesAndNews() {
                   Currently Accessed by {record.currentAccessName}
                 </div>
               )} */}
-              
-            
+
+
               {accessedArticles[record.ID] && userID !== record.currentAccessID && (
                 <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
                   Currently Accessed by {accessedArticles[record.ID]}

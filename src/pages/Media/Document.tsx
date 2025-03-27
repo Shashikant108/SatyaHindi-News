@@ -207,6 +207,9 @@ export default function Document() {
 
 
     useEffect(() => {
+        if (search) {
+            setQuery(search || ""); // ✅ Sync input field with URL when search changes
+          }
         setLoading(true);
         fetchDocuments();
 

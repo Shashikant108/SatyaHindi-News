@@ -118,6 +118,9 @@ export default function Video() {
 
 
   useEffect(() => {
+    if (search) {
+      setQuery(search || ""); // ✅ Sync input field with URL when search changes
+    }
     setLoading(true);
     fetchVideos();
 

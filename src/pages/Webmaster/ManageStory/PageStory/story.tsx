@@ -8,7 +8,7 @@ import { ApiResult } from "../../../../utils/api-common";
 import { createQueryString } from "../../../../utils/helpers";
 import { CiImageOn } from "react-icons/ci";
 import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-const VITE_BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
+// const VITE_BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 
 interface PageStoryProps {
@@ -198,7 +198,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
             storyId: story.ID,
             image: story.image,
             title: story.titleLng,
-            redirect_url: `${VITE_BASE_API_URL}/${story.categorySlug}/${story.storySlug}/${story.ID}.html`,
+            redirect_url: `/${story.categorySlug}/${story.storySlug}-${story.ID}.html`,
             priority: story.priority,
           })),
         },

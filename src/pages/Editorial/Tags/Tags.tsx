@@ -109,6 +109,9 @@ export default function Tags() {
   };
   // Fetch tags on component mount & when searchTerm changes
   useEffect(() => {
+    if (search) {
+      setQuery(search || ""); // ✅ Sync input field with URL when search changes
+    }
     fetchTags();
   }, [page, pageSize, search]);
 

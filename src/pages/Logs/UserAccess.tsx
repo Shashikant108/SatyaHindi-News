@@ -19,22 +19,25 @@ interface UserAccess {
     serial: number;
     accessedBy: string;
     action: string;
-    ipAddress: string;
+    ipAddress: any;
     moduleName: string;
     name: string
     nameLng: string
     entries: any
+    lastAction: any
 }
 
 interface Entry {
     serial: number;
     action: string;
+    ipAddress: any
     accessedOn?: string;
     remarks?: string;
 }
 
 export default function UserAccess() {
     const [loading, setLoading] = useState<boolean>(false);
+    const [loadingAction, setLoadingAction] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
     const [totalRecords, setTotalRecords] = useState<number>(0);
 
@@ -43,26 +46,19 @@ export default function UserAccess() {
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
     const { checkPermission } = usePermissions();
     const [data, setData] = useState<UserAccess[]>([]);
+    const [dataAction, setDataAction] = useState<Entry[]>([]);
     const [query, setQuery] = useState("");
     const [openDrawer, setOpenDrawer] = useState(false);
-    const [selectedEntries, setSelectedEntries] = useState<any[]>([]);
+    const [pageAction, setPageAction] = useState<number>(1);
+    const [pageSizeAction, setPageSizeAction] = useState<number>(50);
+    const [totalRecordsAction, setTotalRecordsAction] = useState<number>(0);
+    const [userId, setUserId] = useState<any | null>(null);
+    const [modules, setModules] = useState<any | null>(null);
 
-   
 
-
-    const showDrawer = (entries: any[]) => {
-        const formattedEntries = entries.map((entry, index) => ({
-            ...entry,
-            serial: index + 1, // ✅ Assign serial numbers dynamically
-        }));
-
-        setSelectedEntries(formattedEntries);
-        setOpenDrawer(true);
-    };
 
     const closeDrawer = () => {
         setOpenDrawer(false);
-        setSelectedEntries([]);
     };
 
     const handleSearch = () => {
@@ -119,8 +115,8 @@ export default function UserAccess() {
                     name: log.fullName,
                     nameLng: log.fullNameLng,
                     moduleName: log.module,
-                    entries: log.entries || [], // ✅ Include `entries`
-
+                    action: log.action,
+                    accessedOn: log.accessedOn,
                 }));
 
 
@@ -141,13 +137,72 @@ export default function UserAccess() {
         }
     };
 
+
+    const fetchUserAction = async (userId: string, module: string) => {
+        setDataAction([])
+        setOpenDrawer(true);
+        try {
+            const token = localStorage.getItem("CMS_TOKEN");
+            if (!token) {
+                message.error("Authentication failed. Please log in again.");
+                return;
+            }
+
+            const query = createQueryString({ module, userId, page: pageAction, recPerPage: pageSizeAction });
+
+            setLoadingAction(true);
+            const response = await featuredFetch<any>({
+                input: `/user/log/items?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (response?.status === 1 && response.payload.data?.length > 0) {
+                console.log(response, "Response");
+
+                const formattedData: Entry[] = response.payload.data.map((log: any, index: number) => ({
+                    serial: index + 1, // Table ke liye S.No.
+                    action: log.action,
+                    accessedOn: log.accessedOn,
+                    ipAddress: log.ip_address,
+                    remarks: log.remarks || "--", // Agar remarks `null` hai toh `--` dikhe
+                }));
+
+                setDataAction(formattedData);
+                setTotalRecordsAction(response.payload.paginationInfo.total || 0);
+
+            } else {
+                message.warning(response.message || "No user logs found");
+                setDataAction([]); // Sirf yaha clear karna zaroori hai
+            }
+        } catch (error: any) {
+            message.error(error.message || "Failed to fetch logs");
+            setDataAction([]); // Error case me clear kare
+        } finally {
+            setLoadingAction(false);
+        }
+    };
+
+
     useEffect(() => {
+        setQuery(search || ""); // ✅ Sync input field with URL when search changes
         fetchUserLogs();
     }, [page, pageSize, search]); // ✅ Ensuring API fetches data when these change
 
+    useEffect(() => {
+        if (userId && modules) {
+            fetchUserAction(userId, modules);
+        }
+    }, [userId, modules, pageAction, pageSizeAction]);
 
 
-    const getActionTag = (action: string, accessedOn?: string) => {
+    const getActionTag = (action: string, accessedOn?: string,) => {
         const tagStyles: Record<string, string> = {
             "user-login": "bg-blue-100 text-blue-700 border-blue-300",
             'user-logout': "bg-gray-100 text-gray-700 border-gray-300",
@@ -181,8 +236,9 @@ export default function UserAccess() {
         const formattedAction = action.replace(/user-/g, "").toUpperCase();
 
         return (
-            <span className={`p-2 text-xs text-center border rounded flex flex-col items-center font-semibold ${styles}`}>
+            <span className={`py-2 text-xs text-center border rounded-md  flex flex-col items-center font-semibold ${styles}`}>
                 {formattedAction}
+                {/* {moduleName && <span className="text-gray-700 text-xs">{moduleName}</span>} */}
                 {accessedOn && <span className="text-gray-500 text-xs">{accessedOn}</span>}
             </span>
         );
@@ -199,12 +255,19 @@ export default function UserAccess() {
                     <div className="text-gray-600">{record.nameLng}</div>
                     <div className="font-semibold">{record.name}</div>
                 </div>
+
+
             ),
 
 
         },
         { title: "Accessed By", dataIndex: "accessedBy", width: "4%", key: "accessedBy" },
-        { title: "View Type", dataIndex: "moduleName", key: "moduleName", width: "15%", align: "center" },
+        {
+            title: "Last Action", dataIndex: "lastAction", key: "lastAction", width: "20%", align: "center",
+            render: (_: any, record: any) => getActionTag(record.action, record.accessedOn),
+
+
+        },
         { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress", align: "center" },
 
         {
@@ -214,29 +277,38 @@ export default function UserAccess() {
             align: "center",
             width: "15%",
             render: (_, record) => (
-
                 <button
-                    className="  text-primary hover:text-gray-700 font-semibold px-2 py-1 rounded-md"
-                    onClick={() => showDrawer(record.entries)}
+                    className="text-primary hover:text-gray-700 font-semibold px-2 py-1 rounded-md"
+
+
+                    onClick={() => {
+                        setUserId(record.ID);
+                        setModules(record.moduleName);
+                        fetchUserAction(record.ID, record.moduleName)
+                    }}
                 >
                     View Logs
                 </button>
             ),
-        },
+        }
     ];
 
 
 
     const drawerColumns: ColumnsType<Entry> = [
-        { title: "S.No", dataIndex: "serial", key: "serial", width: "5%" },
+        {
+            title: "S.No", dataIndex: "serial", key: "serial", width: "5%", render: (_: any, __: any, index: number) => (pageAction - 1) * pageSizeAction + index + 1,
+        },
         {
             title: "Action",
             dataIndex: "action",
             key: "action",
             align: "center",
             width: "25%",
-            render: (_: any, record: any) => getActionTag(record.action, record.accessedOn), 
+            render: (_: any, record: any) => getActionTag(record.action, record.accessedOn),
         },
+        { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress", align: "center" },
+
         { title: "Remarks", dataIndex: "remarks", key: "remarks", width: "30%", render: (text: string) => text || "--" },
     ];
 
@@ -301,7 +373,7 @@ export default function UserAccess() {
                                 pageSizeOptions: ["10", "20", "50", "100"],
                                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
                                 onChange: (newPage, newSize) => {
-                                    setData([]); 
+                                    setData([]);
 
                                     setPage(newPage);
                                     setPageSize(newSize);
@@ -312,15 +384,30 @@ export default function UserAccess() {
                             bordered={false}
                         />
 
-                        <Drawer title="User Access Logs" width={600} open={openDrawer} onClose={closeDrawer} maskClosable={false}>
+                        <Drawer title="User Access Logs" width="60%" open={openDrawer} onClose={closeDrawer} maskClosable={false}>
                             <Table
                                 className=" rounded-md  border overflow-hidden"
                                 rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-
                                 columns={drawerColumns}
-                                dataSource={selectedEntries}
+                                dataSource={dataAction}
+                                loading={{ spinning: loadingAction, indicator: <Spin indicator={redLoaderIcon} /> }}
+
                                 rowKey="ID"
-                                pagination={false} />
+                                pagination={{
+                                    current: pageAction,
+                                    pageSize: pageSizeAction,
+                                    total: totalRecordsAction,
+                                    showSizeChanger: true,
+                                    pageSizeOptions: ["10", "20", "50", "100"],
+                                    showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+                                    onChange: (newPage, newSize) => {
+                                        setDataAction([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+                                        setPageAction(newPage);
+                                        setPageSizeAction(newSize);
+                                    }
+
+                                }}
+                            />
                         </Drawer>;
                     </div>
                 </div>

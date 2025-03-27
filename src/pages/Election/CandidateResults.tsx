@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EllipsisOutlined, LoadingOutlined, SearchOutlined } from "@ant-design/icons";
-import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
@@ -22,10 +21,9 @@ interface CandidateResult {
 export default function CandidateResults(candidateData: any) {
 
 
-  const [data, setData] = useState<CandidateResult[]>([]);
-  const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
-  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [dataCandidate, setDataCandidate] = useState<CandidateResult[]>([]);
+  const [pageCandidate, setPageCandidate] = useState(1)
+  const [pageSizeCandidate, setPageSizeCandidate] = useState(50)
   const [loading, setLoading] = useState(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [totalRecords, setTotalRecords] = useState(0);
@@ -41,38 +39,45 @@ export default function CandidateResults(candidateData: any) {
   const [form] = Form.useForm();
 
   const [query, setQuery] = useState("");
+  const [searchCandidate, setSearchCandidate] = useState(""); // ✅ No URL update
   const handleSearch = () => {
-    setSearch(query);
-  };
+    setSearchCandidate(query);
 
+  };
 
   const handleClear = () => {
     setQuery("");
-    setSearch("");
+    setSearchCandidate("");
+
   };
 
   const openDrawer = () => {
     setDrawerVisible(true);
+   
+      handleClear()
+  
   };
 
 
   const closeDrawer = () => {
     setDrawerVisible(false);
+      handleClear()
+  
     form.resetFields();
     setPreview("")
-
 
   };
 
 
 
+
   const fetchCandidateList = async () => {
     setLoading(true);
-    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+    setDataCandidate([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
 
     try {
       const query = createQueryString({
-        page, recPerPage: pageSize, q: search, electionId: localStorage.getItem('electionID'),
+        pageCandidate, recPerPage: pageSizeCandidate, q: searchCandidate, electionId: localStorage.getItem('electionID'),
       });
 
       const response = await featuredFetch<ApiResult<{ data: CandidateResult[]; paginationInfo: { total: number } }>>({
@@ -90,7 +95,7 @@ export default function CandidateResults(candidateData: any) {
       // console.log(response , "bhgtfdcfgvhjk")
 
       if (response && response.status === 1 && response.payload?.data) {
-        setData(
+        setDataCandidate(
           response.payload.data.map((data: any) => {
             return {
               ID: data.ID,
@@ -117,7 +122,7 @@ export default function CandidateResults(candidateData: any) {
   useEffect(() => {
     fetchCandidateList()
     fetchStatus()
-  }, [page, search, pageSize, candidateData])
+  }, [pageCandidate, searchCandidate, pageSizeCandidate, candidateData])
 
 
 
@@ -170,28 +175,6 @@ export default function CandidateResults(candidateData: any) {
     }
   };
 
-
-
-
-  //   const handleImageRemove = () => {
-  //     setFile(null);
-  //     setPreview(null);
-  //     setImageUrl(null);
-
-  //     // Update formData state to ensure picture is removed
-  //     setFormData((prev) => ({
-  //         ...prev,
-  //         personalDetails: {
-  //             ...prev.personalDetails,
-  //             picture: "", // Ensure picture is removed from formData
-  //         },
-  //     }));
-
-  //     // Also reset in form fields to prevent UI issues
-  //     form.setFieldsValue({
-  //         picture: "",
-  //     });
-  // };
 
   const handleDeleteCandidate = async (candidateId: number) => {
     try {
@@ -342,7 +325,7 @@ export default function CandidateResults(candidateData: any) {
   };
 
   const handleInputChange = (key: string, field: keyof CandidateResult, value: any) => {
-    setData((prevData) =>
+    setDataCandidate((prevData) =>
       prevData.map((item) =>
         item.ID === key ? { ...item, [field]: value } : item
       )
@@ -382,7 +365,7 @@ export default function CandidateResults(candidateData: any) {
   };
 
   const handleStatusChange = (id: any, newStatus: any) => {
-    setData((prevData) =>
+    setDataCandidate((prevData) =>
       prevData.map((item) =>
         item.ID === id ? { ...item, status: newStatus } : item
       )
@@ -391,7 +374,7 @@ export default function CandidateResults(candidateData: any) {
 
 
   const handleBulkUpdate = async () => {
-    const requestData = data.map((candidate) => {
+    const requestData = dataCandidate.map((candidate) => {
       return ({
         ID: candidate.ID,
         candidateStatus: candidate.status,
@@ -399,7 +382,6 @@ export default function CandidateResults(candidateData: any) {
       })
     });
 
-    console.log(requestData, "jhgfdxcgvbn")
 
     if (requestData && requestData.length) {
       try {
@@ -436,7 +418,7 @@ export default function CandidateResults(candidateData: any) {
       key: "serial",
       width: "10%",
       render: (_: any, __: CandidateResult, index: number) => {
-        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+        return (pageCandidate - 1) * pageSizeCandidate + index + 1; // Adjust serial number based on current page and page size
       },
     },
 
@@ -550,9 +532,11 @@ export default function CandidateResults(candidateData: any) {
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => setSearchCandidate(e.target.value)}
             allowClear
           /> */}
+
+          
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
@@ -574,7 +558,7 @@ export default function CandidateResults(candidateData: any) {
         <Table
           className="border rounded-md"
           columns={columns}
-          dataSource={data}
+          dataSource={dataCandidate}
           // loading={loading}
           loading={{
             spinning: loading,
@@ -584,16 +568,16 @@ export default function CandidateResults(candidateData: any) {
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
           pagination={{
-            current: page,
-            pageSize: pageSize,
+            current: pageCandidate,
+            pageSize: pageSizeCandidate,
             total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
             onChange: (newPage, newSize) => {
-              setPage(newPage);
-              setPageSize(newSize);
+              setPageCandidate(newPage);
+              setPageSizeCandidate(newSize);
             },
           }}
           rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

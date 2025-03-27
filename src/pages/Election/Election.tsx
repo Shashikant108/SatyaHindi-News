@@ -158,6 +158,9 @@ export default function Election() {
   // };
 
   useEffect(() => {
+    if (search) {
+      setQuery(search || ""); // ✅ Sync input field with URL when search changes
+    }
     fetchElections();
   }, [page, search, pageSize]);
 

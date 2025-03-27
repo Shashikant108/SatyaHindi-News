@@ -1412,7 +1412,7 @@ export default function EditPost() {
       [{ color: [] }, { background: [] }],
       [{ align: [] }],
       ["link", "image"],
-      ["clean"], 
+      ["clean"],
     ],
   };
 
@@ -1420,7 +1420,7 @@ export default function EditPost() {
   const { ref, inView } = useInView({ triggerOnce: true });
   const [isLoaded, setIsLoaded] = useState(false);
   if (inView && !isLoaded) setIsLoaded(true);
-  
+
 
 
   const columns: ColumnsType<Article> = [
@@ -1880,8 +1880,9 @@ export default function EditPost() {
                                 <XEmbed url={field.value} width={500} />
                               </div> */}
 
-                                <div ref={ref} style={{ minHeight: "200px" }}>
-                                  {isLoaded ? <XEmbed url={field.value} width={500} /> : <div>Loading...</div>}
+                                <div ref={ref} >
+                                  {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon} 
+                                  /></div>}
                                 </div>
                               </>
                             )}
@@ -1910,7 +1911,12 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              <InstagramEmbed url={field.value} width={500} key={field.value} />
+                              // <InstagramEmbed url={field.value} width={500} key={field.value} />
+
+                              <div ref={ref} >
+                                {isLoaded ? <InstagramEmbed url={field.value} width={500} key={field.value} /> : <div><Spin indicator={redLoaderIcon} /></div>}
+                              </div>
+
                             )}
                           </>
                         )}

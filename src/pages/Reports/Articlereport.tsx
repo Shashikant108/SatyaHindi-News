@@ -210,6 +210,8 @@ const Articlereport: React.FC = () => {
           },
         },
       });
+      if(response.status === 1){
+         message.success("Report downloaded successfully.");
       const data = response.payload || [];  
       const headerMapping: Record<string, string> = {
         sNo: "S.No",
@@ -267,7 +269,10 @@ const Articlereport: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      message.success("Report downloaded successfully.");
+    }
+    else{
+       message.warning("No data available to download.");
+    }
     }
   catch (error: any) {
     message.error(error);

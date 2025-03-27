@@ -141,7 +141,7 @@ const CategoryReport: React.FC = () => {
           );
         }
       } else {
-        message.error("Failed to fetch users or invalid status");
+        message.error(response.message);
       }
     } catch (error: any) {
       message.error(error);
@@ -176,8 +176,9 @@ const CategoryReport: React.FC = () => {
         },
       });
 
+      if(response.status===1){
+       message.success("Report downloaded successfully.");
       const data = response.payload || [];
-
       const headerMapping: Record<string, string> = {
         sNo: "S.No",
         nameLng: "Category Name (Hindi)",
@@ -245,7 +246,11 @@ const CategoryReport: React.FC = () => {
       // link.click();
       // document.body.removeChild(link);
 
-      message.success("Report downloaded successfully.");
+ 
+    }
+    else{
+      message.warning("No data available to download.");
+    }
     } catch (error: any) {
       message.error(error);
       // message.error("Failed to download the report. Please try again.");

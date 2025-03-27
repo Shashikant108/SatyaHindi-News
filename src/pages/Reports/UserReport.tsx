@@ -150,7 +150,7 @@ const UserReport: React.FC = () => {
           );
         }
       } else {
-        message.error("Failed to fetch users or invalid status");
+          message.error(response.message);
       }
     } catch (error: any) {
       message.error(error);
@@ -184,6 +184,7 @@ const UserReport: React.FC = () => {
         },
       });
 
+      if(response.status===1){
       const data = response.payload || [];  
       const headerMapping: Record<string, string> = {
         sNo: "S.No",
@@ -241,6 +242,10 @@ const UserReport: React.FC = () => {
       document.body.removeChild(link);
 
       message.success("Report downloaded successfully.");
+    }
+    else{
+       message.warning("No data available to download.");
+    }
     } catch (error:any) {
        message.error(error);
       // message.error("Failed to download the report. Please try again.");

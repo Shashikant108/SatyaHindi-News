@@ -118,6 +118,7 @@ export default function AddNewPost() {
     const navigate = useNavigate()
     const [imagequery, setImageQuery] = useState("");
     const [imageSearch, setImageSearch] = useState("");
+    const [currentStoryID, setCurrentStoryID] = useState(0);
 
 
     const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
@@ -312,9 +313,36 @@ export default function AddNewPost() {
         }
     };
 
+
+    const handleUnsetAccess = async () => {
+        try {
+            if (currentStoryID < 1) return
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/${currentStoryID}/unset/story-access`, // API URL
+                init: {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (response && response.status === 1) {
+                // message.success(response.message || "Article Publish successfully.");
+            }
+        } catch (error: any) {
+            message.error(error);
+        }
+    }
+
     const handleMenuClick = async ({ key }: { key: string }) => {
 
         if (key === "exit") {
+            await handleUnsetAccess()
             navigate("/editorial/articles-news")
             return;
         }
@@ -329,6 +357,7 @@ export default function AddNewPost() {
             if (key === "save_exit") {
                 const isSuccess: any = await handleSave();
                 if (isSuccess) {
+                    await handleUnsetAccess()
                     navigate("/editorial/articles-news")
                 }
                 return;
@@ -441,7 +470,7 @@ export default function AddNewPost() {
             handleFiles(files);
 
             e.target.value = "";
-           
+
         }
     };
 
@@ -884,6 +913,7 @@ export default function AddNewPost() {
                 },
             });
             if (response?.status === 1) {
+                setCurrentStoryID(response.payload.ID)
                 message.success(response.message);
                 // form.resetFields();
                 // setImageUrl("")

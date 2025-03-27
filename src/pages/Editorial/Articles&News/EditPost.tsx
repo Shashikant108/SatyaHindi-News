@@ -174,6 +174,8 @@ export default function EditPost() {
 
       });
 
+
+
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/list?${query}`,
         init: {
@@ -651,8 +653,6 @@ export default function EditPost() {
           },
         },
       });
-
-
     } catch (error: any) {
       message.error(error);
     }
@@ -1911,11 +1911,7 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              // <InstagramEmbed url={field.value} width={500} key={field.value} />
-
-                              <div ref={ref} >
-                                {isLoaded ? <InstagramEmbed url={field.value} width={500} key={field.value} /> : <div><Spin indicator={redLoaderIcon} /></div>}
-                              </div>
+                              <InstagramEmbed url={field.value} width={500} key={field.value} />
 
                             )}
                           </>

@@ -328,7 +328,7 @@ export default function AddNewPost() {
                         Authorization: `Bearer ${token}`,
                         source: "web-admin",
                     },
-                },
+                },  
             });
 
             if (response && response.status === 1) {

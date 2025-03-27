@@ -441,8 +441,7 @@ export default function AddNewPost() {
             handleFiles(files);
 
             e.target.value = "";
-
-            
+           
         }
     };
 
@@ -2356,8 +2355,6 @@ export default function AddNewPost() {
                                     </div>
                                 )}
                             </div>
-
-
 
                         </Drawer>
 

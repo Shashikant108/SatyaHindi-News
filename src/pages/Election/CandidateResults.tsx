@@ -127,6 +127,7 @@ export default function CandidateResults(candidateData: any) {
 
 
 
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0] || null;
 
@@ -364,6 +365,8 @@ export default function CandidateResults(candidateData: any) {
     }
   };
 
+
+  
   const handleStatusChange = (id: any, newStatus: any) => {
     setDataCandidate((prevData) =>
       prevData.map((item) =>
@@ -536,7 +539,7 @@ export default function CandidateResults(candidateData: any) {
             allowClear
           /> */}
 
-          
+           
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"

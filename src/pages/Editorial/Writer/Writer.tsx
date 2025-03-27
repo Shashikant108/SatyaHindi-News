@@ -1,7 +1,7 @@
 
-import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, message, Popconfirm, Spin, } from "antd";
-import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined } from "@ant-design/icons";
+import { useEffect, useRef, useState } from "react";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, message, Popconfirm, Spin, Pagination, } from "antd";
+import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, PlusOutlined, UserOutlined, ShareAltOutlined, DollarOutlined, BankOutlined, LoadingOutlined, InboxOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
@@ -52,11 +52,24 @@ export default function Writer() {
     const [totalRecords, setTotalRecords] = useState(0);
     const [form] = Form.useForm();
     const [currentStep, setCurrentStep] = useState(0);
-    const [preview, setPreview] = useState<string | null>(null);
     const [savedSteps, setSavedSteps] = useState(new Set()); // Track saved steps
     const { checkPermission } = usePermissions();
+    const [open, setOpen] = useState(false);
+    const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
+    const [imageList, setImageList] = useState<string[]>([]);
+    const [totalImages, setTotalImages] = useState(0); // Total 
+    const [imgPerPage, setImgPerPage] = useState(51);
+    const [imagequery, setImageQuery] = useState("");
+    const [imageSearch, setImageSearch] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const recPerPage = 16; // Fixed images per page
+    const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
 
+    const [description, setDescription] = useState("");
+
+
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
     // pagination url m dikhane ke liya
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
@@ -72,11 +85,16 @@ export default function Writer() {
         setSearch("");
     };
 
+
+    const handleImageSearch = () => {
+        setImageSearch(imagequery);
+    };
+    const handleImageClear = () => {
+        setImageQuery("");
+        setImageSearch("");
+    };
+
     // Local state to hold the description
-    const [description, setDescription] = useState("");
-
-
-    const [imageUrl, setImageUrl] = useState<string | null>(null);
 
     const handleDescriptionChange = (value: string) => {
         setDescription(value);  // Update the local state with the content of ReactQuill
@@ -104,7 +122,7 @@ export default function Writer() {
     useEffect(() => {
         if (search) {
             setQuery(search || ""); // ✅ Sync input field with URL when search changes
-          }
+        }
         fetchWriters();
     }, [page, pageSize, search]);
 
@@ -113,7 +131,7 @@ export default function Writer() {
             setLoading(true);
             setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
             setTotalRecords(0)
-            
+
             const query = createQueryString({
                 page,
                 recPerPage: pageSize,
@@ -169,28 +187,135 @@ export default function Writer() {
         setIsDrawerOpen(false);
         setEditInfo(null);
         form.resetFields();
-        setPreview("");
         setImageUrl("");
         setCurrentStep(0);
         setSavedSteps(new Set());
     };
 
 
-    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = e.target.files?.[0] || null;
+    const fetchImages = async (page = 1) => {
+        try {
+            setImageList([])
+            setTotalImages(0)
+            setLoading(true);
 
-        if (selectedFile) {
-            setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
+            const query = createQueryString({
+                page,
+                recPerPage: imgPerPage,
+                q: imageSearch,
+                fileType: "image"
 
-            try {
-                await uploadImage(selectedFile);
+            });
 
-                e.target.value = "";
-            } catch (error) {
-                console.error("Image upload failed:", error);
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `media/list?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response?.status === 1 && response?.payload?.data) {
+                setImageList(response.payload.data); // ✅ Store full media object (not just title)
+                setTotalImages(response.payload.paginationInfo?.total || 0);
+
+            } else {
+                message.error(response?.message || "Failed to load images");
             }
+        } catch (err: any) {
+            // message.error(err);
+        } finally {
+            setLoading(false);
         }
     };
+
+
+    useEffect(() => {
+        if (open) {
+            fetchImages(currentPage);
+        }
+
+    }, [open, currentPage, imageSearch]);
+
+    const handleDragEnter = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFiles(files);
+        }
+    };
+
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+            handleFiles(files);
+
+            e.target.value = "";
+
+        }
+    };
+
+    const handleFiles = async (files: FileList) => {
+        const selectedFile = files[0];
+
+
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(selectedFile);
+        img.src = objectUrl;
+
+        img.onload = async () => {
+            const width = img.width;
+            const height = img.height;
+            const aspectRatio = width / height;
+
+            // ✅ Validate image dimensions and aspect ratio
+            if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
+                message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
+                URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
+                return;
+            }
+
+
+
+            setImageUrl(objectUrl); // ✅ Show temporary preview before upload
+            setIsUploading(true);
+
+            try {
+                await uploadImage(selectedFile); // ✅ Upload image
+                message.success("Image uploaded successfully!");
+                fetchImages()
+            } catch (error: any) {
+                message.error(error.message || "Image upload failed.");
+            } finally {
+                setIsUploading(false); // ✅ Hide "Uploading..." message
+                URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
+            }
+        };
+
+        img.onerror = () => {
+            alert("Invalid image file.");
+            URL.revokeObjectURL(objectUrl); // ✅ Cleanup
+        };
+    };
+
     const uploadImage = async (file: File) => {
         try {
             const token = localStorage.getItem("CMS_TOKEN");
@@ -202,27 +327,29 @@ export default function Writer() {
                 init: {
                     method: "POST",
                     headers: {
-                        Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
+                        Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
                         source: "web-admin",
                     },
-                    body: formData,  // ✅ FormData pass kiya
+                    body: formData, // ✅ Pass FormData directly
                 },
             });
 
             if (response && response.status === 1) {
+
                 setImageUrl(response.payload.filePath);
+
+
             } else {
-                message.error(response?.message || "File upload failed.");
+                throw new Error(response?.message || "File upload failed.");
             }
         } catch (error: any) {
-            message.error("Error uploading file: " + error.message);
+            throw new Error(error.message || "Error while uploading.");
         }
     };
 
 
 
     const handleImageRemove = () => {
-        setPreview(null);
         setImageUrl(null);
 
         // Update formData state to ensure picture is removed
@@ -286,7 +413,6 @@ export default function Writer() {
     useEffect(() => {
         if (!isDrawerOpen) {
             form.resetFields();
-            setPreview("");
             setImageUrl("");
             setCurrentStep(0);
             setSavedSteps(new Set());
@@ -301,7 +427,7 @@ export default function Writer() {
                     picture: "",
                 },
                 profileDetails: { about: "" },
-                socialMedia: { twitter: "", facebook: "", linkedin: "",instagram :"" },
+                socialMedia: { twitter: "", facebook: "", linkedin: "", instagram: "" },
                 financialDetails: { unit: "", amount: "", PAN: "", tds: "" },
                 bankDetails: { IFSC: "", bankName: "", branchName: "", accountNumber: "", beneficiary: "" },
             });
@@ -519,7 +645,7 @@ export default function Writer() {
                     beneficiaryName: response.payload.bankDetails.beneficiary,
                 });
 
-                setPreview(response.payload.personalDetails.picture);
+                setImageUrl(response.payload.personalDetails.picture);
                 setIsDrawerOpen(true);
 
                 // ✅ Unlock all steps
@@ -605,7 +731,7 @@ export default function Writer() {
 
     const handleAddNew = () => {
         setEditInfo(null); // Reset the editing writer to null (creating a new one)
-        setPreview("");
+        setImageUrl("");
         form.resetFields(); // Reset the form fields
         setIsDrawerOpen(true); // Open the drawer
         setCurrentStep(0); // Reset step to start from first step
@@ -817,7 +943,7 @@ export default function Writer() {
         },
     ];
     return (
-        
+
         <>
             {checkPermission("writers ", "aView") ? (
                 <div className="bg-gray-100 ">
@@ -960,8 +1086,8 @@ export default function Writer() {
                                             </div>
 
 
-                                            <div className="flex gap-6 ">
-                                                <div className=" w-1/2">
+                                            <div className="grid grid-cols-2 gap-6 ">
+                                                <div className=" ">
 
                                                     <Form.Item label="Email Address" name="email" required
                                                         rules={[{ validator: validateEmail }]}>
@@ -970,45 +1096,52 @@ export default function Writer() {
                                                     {/* <Form.Item label="Status" name="status" valuePropName="checked">
                                                 <Switch defaultChecked />
                                             </Form.Item> */}
+
                                                 </div>
 
 
-                                                <Form.Item className="h-32 w-1/2 border-dashed border flex items-center justify-center flex-col gap-3 p-4">
-                                                    {/* Hidden File Input */}
-                                                    <input
-                                                        type="file"
-                                                        id="writer-image"
-                                                        accept="image/*"
-                                                        style={{ display: "none" }}
-                                                        onChange={handleFileChange}
-                                                        className="relative"
-                                                    />
 
-                                                    {preview ? (
-                                                        // Image Preview with Remove Button
-                                                        <div >
-                                                            <img
+                                                <Form.Item
+                                                    className="h-32 w-full aspect-[16/9] border-dashed border flex items-center justify-center"
+                                                >
+                                                    <label
+                                                        className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                                                        onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
+                                                    >
+                                                        {
+                                                            imageUrl ? (
 
-                                                                src={preview}
-                                                                // alt=""
-                                                                className="h-28 w-full object-cover rounded-md shadow-md"
-                                                            />
+                                                                <div className="  relative"  >
+                                                                    <img
+                                                                        src={imageUrl}
+                                                                        alt="Preview"
+                                                                        className=" h-32  object-fill rounded-md shadow-md"
+                                                                    />
+                                                                </div>
 
-                                                            <button onClick={handleImageRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
-                                                                <IoIosClose size={25} />
-                                                            </button>
+                                                            )
+
+                                                                : (
+                                                                    <>
+                                                                        <PlusOutlined />
+                                                                        Add Lead
+
+
+                                                                    </>
+                                                                )}
+                                                    </label>
+
+
+                                                    {imageUrl &&
+                                                        <div onClick={handleImageRemove} className='absolute -right-6 -top-5 border cursor-pointer  border-red-600   text-red-500  rounded-full ' >
+                                                            <IoIosClose size={25} />
                                                         </div>
-                                                    ) : (
-                                                        // Upload Prompt
-                                                        <label
-                                                            htmlFor="writer-image"
-                                                            className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                                                        >
-                                                            <PlusOutlined />
-                                                            <span>Add Image</span>
-                                                        </label>
-                                                    )}
+                                                    }
+
+
                                                 </Form.Item>
+
+
 
 
                                             </div>
@@ -1078,7 +1211,6 @@ export default function Writer() {
                                                     <Select.Option value={1}>1</Select.Option>
                                                 </Select>
                                             </Form.Item>
-
 
 
                                             <Form.Item
@@ -1188,6 +1320,92 @@ export default function Writer() {
                                 </Form>
                             </div>
                         </div >
+
+                        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+
+                            <div
+                                className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
+                                onDragEnter={handleDragEnter}
+                                onDragLeave={handleDragLeave}
+                                onDragOver={(e) => e.preventDefault()}
+                                onDrop={handleDrop}
+                            >
+                                <div className="flex flex-col items-center justify-center">
+                                    <InboxOutlined className="text-4xl text-red-500" />
+                                    <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                                </div>
+                                <div className="mt-4 flex justify-center">
+                                    <label
+                                        htmlFor="fileInput"
+                                        className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                                    >
+                                        {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                                        {isUploading ? "Uploading..." : "Upload Image"}
+                                    </label>
+                                    <input id="fileInput" ref={fileInputRef}
+                                        type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                                </div>
+                            </div>
+
+
+                            <div className='mt-20'>
+
+
+                                <Input
+                                    placeholder="Search here"
+                                    className="w-1/3  rounded-md"
+                                    prefix={<SearchOutlined />}
+                                    value={imagequery}
+                                    onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
+                                    onPressEnter={handleImageSearch}
+                                    onClear={handleImageClear}
+                                    allowClear
+                                />
+
+
+                                <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
+
+                                    {imageList.length > 0 ? (
+                                        imageList.map((image: any, index: number) => (
+                                            <div
+                                                key={index}
+                                                className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+
+                                                onClick={() => {
+                                                    setImageUrl(image.filePath)
+                                                    setOpen(false); // ✅ Close the Drawer
+                                                }}
+                                            >
+                                                <img
+                                                    src={image.filePath}
+                                                    alt={image.title || `Uploaded-${index}`}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-gray-500 col-span-3 text-center">No images found</p>
+                                    )}
+                                </div>
+
+
+                                {totalImages > recPerPage && (
+                                    <div className="mt-5 flex justify-center">
+                                        <Pagination
+                                            current={currentPage}
+                                            pageSize={imgPerPage}
+                                            total={totalImages}
+                                            onChange={(page: number, size: number) => {
+                                                setCurrentPage(page)
+                                                setImgPerPage(size);
+                                            }}
+                                            showSizeChanger={false}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+
+                        </Drawer>
                     </Drawer >
                 </div >
 

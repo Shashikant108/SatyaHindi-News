@@ -1,4 +1,4 @@
-  
+
 import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, DatePicker, } from 'antd';
 import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
@@ -1552,9 +1552,9 @@ export default function EditPost() {
                 style={{ width: "100%" }}
                 // notFoundContent={searchText.length < 3 ? null : undefined}
                 notFoundContent={loading ? <Spin size="small" /> : searchText.length < 3 ? null : "No writers found"}
-
               />
             </Form.Item>
+
 
             {selectedStoryType === 3 && (
               <Form.Item label="Lead Video URL" name="leadVideoURL" rules={[{ required: true }]}>
@@ -1568,6 +1568,7 @@ export default function EditPost() {
                 />
               </Form.Item>
             )}
+
 
             {selectedStoryType === 3 && leadVideoURL && (
 
@@ -1881,7 +1882,7 @@ export default function EditPost() {
                               </div> */}
 
                                 <div ref={ref} >
-                                  {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon} 
+                                  {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon}
                                   /></div>}
                                 </div>
                               </>

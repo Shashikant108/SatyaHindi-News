@@ -166,6 +166,7 @@ export default function ArticlesAndNews() {
 
   const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({});
 
+
   const fetchCurrentlyAccessed = async () => {
     try {
       const response = await featuredFetch<ApiResult<any>>({
@@ -180,20 +181,25 @@ export default function ArticlesAndNews() {
         },
       });
 
-
       if (response && response.status === 1 && response.payload) {
-        // Create a mapping of storyId -> accessorName
         const accessedMap: Record<number, string> = {};
-        response.payload.forEach((article: any) => {
-          accessedMap[article.storyId] = article.accessorName;
-        });
 
-        setAccessedArticles(accessedMap); // Update state
+        if (Array.isArray(response.payload) && response.payload.length > 0) {
+          response.payload.forEach((article: any) => {
+            accessedMap[article.storyId] = article.accessorName;
+          });
+        }
+
+        setAccessedArticles(accessedMap); // Ensure state updates
+      } else {
+        setAccessedArticles({}); // Reset state if no data
       }
     } catch (error) {
       console.error("Error fetching accessed articles:", error);
+      setAccessedArticles({}); // Ensure state is empty on error
     }
   };
+
 
 
   // ✅ Fetch accessed articles every 10 seconds
@@ -348,7 +354,7 @@ export default function ArticlesAndNews() {
 
   const [canAccess, setCanAccess] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const navigate = useNavigate(); // Ensure useNavigate is imported
+  const navigate = useNavigate();
 
   const handleCheckAccess = async (article: any) => {
     try {
@@ -365,6 +371,7 @@ export default function ArticlesAndNews() {
           },
         },
       });
+
 
       if (res && res.status === 1) {
         if (res.payload.canAccess) {
@@ -430,13 +437,6 @@ export default function ArticlesAndNews() {
               <div className="font-semibold text-gray-600">{record.titleLng}</div>
               <div className="text-gray-600">{record.title}</div>
               {details && <div className="text-gray-900 mt-2">{details}</div>}
-
-              {/* {record.currentAccessName && userID != record.currentAccessID && (
-                <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
-                  Currently Accessed by {record.currentAccessName}
-                </div>
-              )} */}
-
 
               {accessedArticles[record.ID] && userID !== record.currentAccessID && (
                 <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">

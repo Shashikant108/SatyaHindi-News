@@ -268,6 +268,7 @@ const StaticPagesBoard = () => {
         width={720}
         onClose={() => setOpen(false)}
         open={open}
+        maskClosable={false}
       >
         {drawerContent === "AddPage" && <AddStatic open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}
         {drawerContent === "EditPage" && editPageData && <EditStatic editdata={editPageData} open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}

@@ -282,6 +282,7 @@ const Index = () => {
             width={700}
             onClose={() => setIsAddDrawerOpen(false)}
             open={isAddDrawerOpen}
+            maskClosable={false}
           >
             <AddChampaign open={isAddDrawerOpen} fetchdata={fetchdata} setIsAddDrawerOpen={setIsAddDrawerOpen}/>
           </Drawer>

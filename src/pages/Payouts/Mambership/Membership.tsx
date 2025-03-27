@@ -337,6 +337,7 @@ const MembershipPage = () => {
         width={700}
         onClose={() => setIsEditDrawerOpen(false)}
         open={isEditDrawerOpen}
+        maskClosable={false}
       >
         {editRecord && (
           <EditMembership record={editRecord} setOpen={setIsEditDrawerOpen} fetchMemberships={fetchMemberships} name={""} nameLng={""} type={""} descriptionTitle={""} descriptionPoints={""} price={0} status={false} />

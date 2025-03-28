@@ -488,7 +488,7 @@ export default function EditPost() {
 
     try {
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/details`,
+        input: `article/${selectedStory?.ID}/details`,
         init: {
           method: "GET",
           headers: {
@@ -527,7 +527,7 @@ export default function EditPost() {
 
         if (reporters?.length) {
           const prefilledReporters = reporters.map((reporter: any) => ({
-            id: reporter.ID,
+            id: reporter?.ID,
             amount: reporter.amount
           }));
 
@@ -643,7 +643,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/set/story-access`, // API URL
+        input: `article/${selectedStory?.ID}/set/story-access`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -675,7 +675,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/unset/story-access`, // API URL
+        input: `article/${selectedStory?.ID}/unset/story-access`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -944,7 +944,7 @@ export default function EditPost() {
         synopsis: values.synopsis || existingArticleDetails.synopsis,
         // byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
 
-        
+
         miscellaneous: {
           pCategoryId: values.primaryCategory || existingArticleDetails.pCategory?.id, // Set Primary Category
           sCategoryIds: selectedSecondaryCategories.length > 0
@@ -990,7 +990,7 @@ export default function EditPost() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/update`,
+        input: `article/${selectedStory?.ID}/update`,
         init: {
           method: "PUT",
           headers: {
@@ -1024,7 +1024,7 @@ export default function EditPost() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/publish`, // API URL
+        input: `article/${selectedStory?.ID}/publish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -1039,7 +1039,7 @@ export default function EditPost() {
       });
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setData((prevData) => prevData.filter((item) => item?.ID !== selectedStory?.ID));
         setIsPublished(true);
         message.success(response.message || "Article published successfully.");
       }
@@ -1055,7 +1055,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/unpublish`, // API URL
+        input: `article/${selectedStory?.ID}/unpublish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -1068,7 +1068,7 @@ export default function EditPost() {
 
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setData((prevData) => prevData.filter((item) => item?.ID !== selectedStory?.ID));
         setIsPublished(false)
         message.success(response.message || "Article Unpublish successfully.");
       }
@@ -1110,7 +1110,7 @@ export default function EditPost() {
             </span>
 
           ),
-          value: writer.ID.toString(),
+          value: writer?.ID.toString(),
         }));
         setWriters(writerOptions);
       }
@@ -1151,7 +1151,7 @@ export default function EditPost() {
       if (response && response.status === 1 && response.payload) {
         const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
 
-          ID: Article.ID,
+          ID: Article?.ID,
           title: Article.title,
           titleLng: Article.titleLng,
           lastModifiedOn: Article.timestamps.lastModifiedOn,
@@ -1195,7 +1195,7 @@ export default function EditPost() {
       });
       if (response && response.status === 1 && response.payload) {
         const categoryData = response.payload.map((category: any) => ({
-          primaryCategoryID: category.ID,
+          primaryCategoryID: category?.ID,
           primaryCategoryName: category.name,
           primaryCategoryNameHindi: category.nameLng,
 
@@ -1207,7 +1207,7 @@ export default function EditPost() {
               {category.nameLng} <span className='text-xs font-semibold ml-1'>({category.name})</span>
             </span>
           ),
-          value: category.ID,
+          value: category?.ID,
         }));
 
         setPrimaryCategory(categoryData)
@@ -1297,12 +1297,12 @@ export default function EditPost() {
 
       if (response && response.status === 1 && response.payload) {
         const reporterData = response.payload.map((reporter: any) => ({
-          reporterID: reporter.ID,
+          reporterID: reporter?.ID,
           reporterName: reporter.firstName + " " + reporter.lastName,
           reporterNameHindi: reporter.firstNameLng + " " + reporter.lastNameLng,
         }));
         const tranlatorData = response.payload.map((tranlator: any) => ({
-          tranlatorID: tranlator.ID,
+          tranlatorID: tranlator?.ID,
           tranlatorName: tranlator.firstName + " " + tranlator.lastName,
           tranlatorNameHindi: tranlator.firstNameLng + " " + tranlator.lastNameLng,
         }));
@@ -1340,7 +1340,7 @@ export default function EditPost() {
     fetchArticleDetails()
 
 
-  }, [selectedStory.ID, isPublished])
+  }, [selectedStory?.ID, isPublished])
 
 
 
@@ -1433,8 +1433,8 @@ export default function EditPost() {
       render: (_: any, record: Article) => (
 
         <Checkbox
-          checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
-          onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
+          checked={selectedRowIds.includes(record?.ID.toString())} // Ensure it's string
+          onChange={() => handleRowSelection(record?.ID.toString())} // Convert to string for consistency
         />
       ),
     },
@@ -1447,7 +1447,7 @@ export default function EditPost() {
       width: "60%",
       render: (_, record) => {
         const details = [
-          record.ID,
+          record?.ID,
           record.lastModifiedOn,
           record.categoryNameLng,
           record.categoryName,
@@ -1475,7 +1475,7 @@ export default function EditPost() {
       <div className=' font-semibold text-gray-600 flex gap-10'>
         <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
         <div className="">
-          <Link to={`/editorial/articles-news/correction-log?Id=${selectedStory.ID}`}
+          <Link to={`/editorial/articles-news/correction-log?Id=${selectedStory?.ID}`}
             state={{ selectedStory: selectedStory }}
           >
 

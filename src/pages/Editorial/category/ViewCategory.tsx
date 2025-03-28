@@ -792,8 +792,9 @@ interface Category {
 }
 
 
-export default function ViewCategory() {
 
+
+export default function ViewCategory() {
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });

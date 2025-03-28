@@ -851,7 +851,7 @@ export default function AddNewPost() {
                 shortTitle: values.shortTitle,
                 title: values.titleEnglish,
                 description: values.description,
-                byline: reporterIds.join(", "),
+                // byline: reporterIds.join(", "),
                 synopsis: values.synopsis,
                 miscellaneous: {
                     pCategoryId: values.primaryCategory, // Set Primary Category

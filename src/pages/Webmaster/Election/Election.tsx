@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { Table, Button, Input, Dropdown, Menu, Drawer, Spin, Popconfirm, Select, message, Form } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import featuredFetch from "../../utils/featured-fetch";
-import { ApiResult } from "../../utils/api-common";
-import { createQueryString, usePermissions } from "../../utils/helpers";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
 import EditElection from "./EditElection";
 import AddElection from "./AddElection";
 import { FaUserEdit } from "react-icons/fa";
@@ -13,7 +13,7 @@ import { FaUsersGear } from "react-icons/fa6";
 import { useQueryState } from "nuqs";
 import CandidateResults from "./CandidateResults";
 import PartyResults from "./PartyResults";
-import Permissiondenied from "../notFound/Permissiondenied";
+import Permissiondenied from "../..//notFound/Permissiondenied";
 
 interface Election {
   ID: number;
@@ -40,7 +40,7 @@ export default function Election() {
   const [selectedElection, setSelectedElection] = useState<Election | null>(null);
   const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
   const { checkPermission } = usePermissions();
-  
+
   const [form] = Form.useForm();
 
   const [query, setQuery] = useState("");

@@ -942,8 +942,9 @@ export default function EditPost() {
         title: values.titleEnglish || existingArticleDetails.title,
         description: values.description || existingArticleDetails.description,
         synopsis: values.synopsis || existingArticleDetails.synopsis,
-        byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
+        // byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
 
+        
         miscellaneous: {
           pCategoryId: values.primaryCategory || existingArticleDetails.pCategory?.id, // Set Primary Category
           sCategoryIds: selectedSecondaryCategories.length > 0

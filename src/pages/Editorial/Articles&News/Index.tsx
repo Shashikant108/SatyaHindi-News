@@ -386,6 +386,7 @@ export default function ArticlesAndNews() {
     }
   };
 
+  
   useEffect(() => {
     if (canAccess && selectedArticle) {
       navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`, {
@@ -393,6 +394,8 @@ export default function ArticlesAndNews() {
       });
     }
   }, [canAccess, selectedArticle, navigate]);
+
+
 
   const columns: ColumnsType<Article> = [
     {
@@ -607,10 +610,11 @@ export default function ArticlesAndNews() {
                   {categories.map((category) => (
                     <Select.Option key={category.ID} value={category.ID}>
                       {category.name}
-                      {/* {category.nameLng} */}
                     </Select.Option>
                   ))}
                 </Select>
+
+               
 
                 <Select
                   placeholder="Choose Author"

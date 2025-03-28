@@ -23,7 +23,7 @@ const formatDate = (timestamp: number | null) => {
 const getPlanDetails = (amount: number) => {
   if (amount === 500) return { name: "Satya Anuyayi", color: "green" };
   if (amount === 1000) return { name: "Satya Sahyogi", color: "blue" };
-  if (amount === 2000) return { name: "Satya Sahyogi", color: "darkred" };
+  if (amount === 2000) return { name: "Satya Mitra", color: "red" };
   if (amount === 5000) return { name: "Vishisht Mitra", color: "orange" };
   if (amount === 25000) return { name: "Ati Vishisht Mitra", color: "red" };
   return { name: "Unknown", color: "gray" };
@@ -277,8 +277,7 @@ const Member: React.FC = () => {
           },
         },
       });
-
-      console.log("respo", response);
+if(response.status===1){
       const data = response.payload || [];
       if (data.length === 0) {
         message.warning("No data available to download.");
@@ -304,11 +303,14 @@ const Member: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
       message.success("Report downloaded successfully.");
+    }
+    else{
+      message.warning("No data available to download.");
+    }
     } catch (error) {
-      // console.error('Error downloading the report:', error);
-      message.error("Failed to download the report. Please try again.");
+      message.warning("No data available to download.");
+      // message.error("Failed to download the report. Please try again.");
     }
   };
 

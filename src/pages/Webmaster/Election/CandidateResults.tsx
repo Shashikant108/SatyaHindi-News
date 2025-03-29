@@ -60,6 +60,9 @@ export default function CandidateResults(candidateData: any) {
   };
 
 
+  
+
+
   const closeDrawer = () => {
     handleClear()
     setDrawerVisible(false);
@@ -540,11 +543,11 @@ export default function CandidateResults(candidateData: any) {
       key: "serial",
       width: "10%",
       render: (_: any, __: CandidateResult, index: number) => {
-        return (pageCandidate - 1) * pageSizeCandidate + index + 1; 
+        return (pageCandidate - 1) * pageSizeCandidate + index + 1;
       },
     },
 
-    
+
     {
       title: "Photo",
       dataIndex: "photo",
@@ -559,7 +562,7 @@ export default function CandidateResults(candidateData: any) {
         );
       },
     },
-    
+
     {
       title: "Title", dataIndex: "title", key: "title", width: "25%",
       render: (_, record) => (

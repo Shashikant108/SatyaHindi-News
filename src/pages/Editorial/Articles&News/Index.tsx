@@ -356,6 +356,8 @@ export default function ArticlesAndNews() {
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
   const navigate = useNavigate();
 
+
+  
   const handleCheckAccess = async (article: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -371,8 +373,6 @@ export default function ArticlesAndNews() {
           },
         },
       });
-
-
       if (res && res.status === 1) {
         if (res.payload.canAccess) {
           setCanAccess(true);
@@ -386,7 +386,7 @@ export default function ArticlesAndNews() {
     }
   };
 
-  
+
   useEffect(() => {
     if (canAccess && selectedArticle) {
       navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`, {
@@ -394,6 +394,11 @@ export default function ArticlesAndNews() {
       });
     }
   }, [canAccess, selectedArticle, navigate]);
+
+
+
+
+
 
 
 
@@ -459,7 +464,6 @@ export default function ArticlesAndNews() {
       width: "12%",
       align: "center",
       render: (_, record) => {
-        // ✅ Status ke basis par color aur date ka selection
         const isPublished = record.status === "Published";
         const isScheduled = record.status === "Scheduled";
 
@@ -560,6 +564,12 @@ export default function ArticlesAndNews() {
 
   return (
     <>
+
+
+
+
+
+
       {checkPermission("news-and-articles", "aView") ? (
         <div className="bg-gray-100 ">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
@@ -614,7 +624,7 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
 
-               
+
 
                 <Select
                   placeholder="Choose Author"

@@ -21,6 +21,7 @@ import { ColumnsType } from 'antd/es/table';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { debounce } from 'lodash';
 import { useInView } from "react-intersection-observer";
+import ErrorBoundary from "../../../components/ErrorBoundary";
 
 
 import moment from "moment";
@@ -118,6 +119,7 @@ export default function EditPost() {
   const location = useLocation();
 
   const selectedStory = location.state?.selectedStory;
+
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
 
@@ -504,6 +506,7 @@ export default function EditPost() {
         setExistingArticleDetails(response.payload); // ✅ Store API data in state
 
         const data = response.payload;
+        setSelectedPrimaryCategory(data?.pCategory?.nameLng)
         const { writerNames, editorIds, reporters } = data.author;
         const { newsBody } = data;
 
@@ -879,11 +882,11 @@ export default function EditPost() {
       let LatestNewsKeys = Object.keys(values).filter((key) => key.startsWith("latest-news-"));
       if (LatestNewsKeys.length) {
         LatestNewsKeys.forEach((key) => {
-          let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ख़ास ख़बरें</p>`;
+          let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ताज़ा ख़बरें</p>`;
 
           newsBody.push({
             key: "latest-news",
-            val: values[key] || "ख़ास ख़बरें",
+            val: values[key] || "ताज़ा ख़बरें",
             html: latestNewsHtml,
           });
         });
@@ -897,7 +900,8 @@ export default function EditPost() {
 
           newsBody.push({
             key: "category-news",
-            val: values[key] || selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`,
+            // val: values[key] || selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`,
+            val: values[key] || (selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`),
             html: categoryNewsHtml,
           });
         });
@@ -983,7 +987,6 @@ export default function EditPost() {
           mediaName: videoDetails.mediaName,
         }
       }
-
 
       if (newsBody.length > 0) {
         requestData.newsBody = newsBody; // ✅ Only add if it's not empty
@@ -1852,7 +1855,9 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                              <ErrorBoundary>
+                                <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                              </ErrorBoundary>
                             )}
                           </>
                         )}
@@ -1881,11 +1886,14 @@ export default function EditPost() {
                                 {/* <div>
                                 <XEmbed url={field.value} width={500} />
                               </div> */}
+                                <ErrorBoundary>
 
-                                <div ref={ref} >
-                                  {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon}
-                                  /></div>}
-                                </div>
+
+                                  <div ref={ref} >
+                                    {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon}
+                                    /></div>}
+                                  </div>
+                                </ErrorBoundary>
                               </>
                             )}
 
@@ -1913,7 +1921,9 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              <InstagramEmbed url={field.value} width={500} key={field.value} />
+                              <ErrorBoundary>
+                                <InstagramEmbed url={field.value} width={500} key={field.value} />
+                              </ErrorBoundary>
 
                             )}
                           </>
@@ -2050,7 +2060,8 @@ export default function EditPost() {
                               type="text"
                               placeholder="Enter heading"
                               value={field.value} // ✅ Unique value per field
-                              defaultValue="ख़ास ख़बरें"
+                              defaultValue="ताज़ा ख़बरें
+"
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>
@@ -2068,9 +2079,17 @@ export default function EditPost() {
                             <Input
                               type="text"
                               placeholder="Enter heading"
-                              value={field.value} // ✅ Unique value per field
+                              value={field.value || (selectedPrimaryCategory
+                                && `${selectedPrimaryCategory} से और खबरें`
+                              )}
 
-                              defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
+
+                              defaultValue={
+                                selectedPrimaryCategory
+                                  ? `${selectedPrimaryCategory} से और खबरें`
+                                  : "Choose.. से और खबरें"
+                              }
+
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>

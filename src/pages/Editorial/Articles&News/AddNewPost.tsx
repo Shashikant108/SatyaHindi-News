@@ -20,6 +20,7 @@ import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
 import { useNavigate } from 'react-router-dom';
+import ErrorBoundary from "../../../components/ErrorBoundary";
 
 
 // }
@@ -328,7 +329,7 @@ export default function AddNewPost() {
                         Authorization: `Bearer ${token}`,
                         source: "web-admin",
                     },
-                },  
+                },
             });
 
             if (response && response.status === 1) {
@@ -352,6 +353,7 @@ export default function AddNewPost() {
             if (key === "save") {
                 await form.validateFields();
                 await handleSave();
+
             }
 
             if (key === "save_exit") {
@@ -776,16 +778,15 @@ export default function AddNewPost() {
                 });
             }
 
-
             // Handling Latest News
             let LatestNewsKeys = Object.keys(values).filter((key) => key.startsWith("latest-news-"));
             if (LatestNewsKeys.length) {
                 LatestNewsKeys.forEach((key) => {
-                    let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ख़ास ख़बरें</p>`;
+                    let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ताज़ा ख़बरें</p>`;
 
                     newsBody.push({
                         key: "latest-news",
-                        val: values[key] || "ख़ास ख़बरें",
+                        val: values[key] || "ताज़ा ख़बरें",
                         html: latestNewsHtml,
                     });
                 });
@@ -914,6 +915,7 @@ export default function AddNewPost() {
             });
             if (response?.status === 1) {
                 setCurrentStoryID(response.payload.ID)
+                // navigate(`/editorial/articles-news/edit-post/?Id=${response.payload.ID}`)
                 message.success(response.message);
                 // form.resetFields();
                 // setImageUrl("")
@@ -1606,7 +1608,6 @@ export default function AddNewPost() {
                                                     </>
                                                 )}
 
-
                                                 {field.key === "facebook" && (
                                                     <>
                                                         <Form.Item key={field.id} name={`facebook-${field.id}`}>
@@ -1621,12 +1622,15 @@ export default function AddNewPost() {
                                                                         )
                                                                     )
                                                                 }
+
                                                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                             />
                                                         </Form.Item>
 
                                                         {field.value && (
-                                                            <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                                                            <ErrorBoundary>
+                                                                <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                                                            </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
@@ -1651,7 +1655,9 @@ export default function AddNewPost() {
                                                         </Form.Item>
 
                                                         {field.value && (
-                                                            <XEmbed url={field.value} width={500} key={field.value} />
+                                                            <ErrorBoundary>
+                                                                <XEmbed url={field.value} width={500} key={field.value} />
+                                                            </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
@@ -1675,7 +1681,9 @@ export default function AddNewPost() {
                                                         </Form.Item>
 
                                                         {field.value && (
-                                                            <InstagramEmbed url={field.value} width={500} key={field.value} />
+                                                            <ErrorBoundary>
+                                                                <InstagramEmbed url={field.value} width={500} key={field.value} />
+                                                            </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
@@ -1807,7 +1815,7 @@ export default function AddNewPost() {
                                                         <Input
                                                             type="text"
                                                             placeholder="Enter heading"
-                                                            defaultValue="ख़ास ख़बरें"
+                                                            defaultValue="ताज़ा ख़बरें"
                                                             value={field.value} // ✅ Unique value per field
                                                             onChange={(e) =>
                                                                 setSelectedFields((prevFields) =>
@@ -1828,7 +1836,7 @@ export default function AddNewPost() {
                                                             placeholder="Enter heading"
                                                             // value={field.value} // ✅ Unique value per field
                                                             value={selectedFields.find(f => f.id === field.id)?.value || `${selectedPrimaryCategory} से और खबरें`}
-                                                            defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
+                                                            defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : "Choose.. से और खबरें"}
 
                                                             onChange={(e) =>
                                                                 setSelectedFields((prevFields) =>

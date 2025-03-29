@@ -141,12 +141,16 @@ const Index: React.FC = () => {
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total);
       } else {
-        message.error("Failed to fetch data.");
+        message.error(response.response);
       }
-    } catch (error) {
-      console.error("Error fetching blocks:", error);
-      message.error("An error occurred while fetching data.");
-    } finally {
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    }
+    finally {
       setLoading(false);
     }
   };
@@ -226,8 +230,7 @@ const Index: React.FC = () => {
         fetchBlocks();
       } else {
         message.error(
-          response?.payload?.message || "Failed to update user status."
-        );
+          response?.payload?.message || "Failed to update user status.",2);
         // Revert local state on failure
         setData((prev) =>
           prev.map((user) =>
@@ -235,9 +238,9 @@ const Index: React.FC = () => {
           )
         );
       }
-    } catch (error) {
-      console.error("Error updating user status:", error);
-      message.error("Failed to update user status.");
+    }
+     catch (error) {
+      message.error("Failed to update block status.");
       // Revert local state on error
       setData((prev) =>
         prev.map((user) =>

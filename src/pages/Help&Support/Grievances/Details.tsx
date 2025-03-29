@@ -80,7 +80,7 @@ const Details: React.FC<DetailsProps> = ({ selectedUser }) => {
         message.error(response?.message);
       }
     } catch (error: any) {
-      message.error(error.message || "Error fetching details");
+      message.error(error.message || "Error fetching details", 2);
     }
   };
 

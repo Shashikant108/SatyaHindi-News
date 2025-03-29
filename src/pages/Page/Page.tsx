@@ -58,7 +58,7 @@ const Page: React.FC = () => {
   );
   const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
-   const { checkPermission } = usePermissions();
+  const { checkPermission } = usePermissions();
 
   // Define separate state variables for start and end dates
   // const [startDate, setStartDate] = useQueryState('from', parseAsString.withDefault(''));
@@ -126,20 +126,26 @@ const Page: React.FC = () => {
           pageNameEnglish: item.pageName,
           description: item.description,
           redirectURL: item.redirectURL,
-          modified: item.lastUpdated
+          modified: item.lastUpdated,
           // ? new Date(item.updatedOn * 1000).toLocaleDateString()
           // : new Date(item.createdOn * 1000).toLocaleDateString(),
           // modified: formatDate(item.updatedOn || item.createdOn),
         }));
         setRoleslist(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total);
-        const homePageIndex = fetchedData.findIndex((item: any) => item.homepage === 1);
+        const homePageIndex = fetchedData.findIndex(
+          (item: any) => item.homepage === 1
+        );
         setCheckedRow(homePageIndex !== -1 ? homePageIndex : null);
       } else {
-        console.error("Failed to fetch pages or invalid status");
+        message.error(response.error);
       }
-    } catch (error) {
-      console.error("Error fetching pages:", error);
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -169,10 +175,14 @@ const Page: React.FC = () => {
       if (response?.status === 1) {
         fetchPages();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        message.error("Failed to delete user:", response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -216,10 +226,8 @@ const Page: React.FC = () => {
           )
         );
       }
-    } catch (error) {
-      console.error("Error updating user status:", error);
-      message.error("Failed to update user status.");
-      // Revert local state on error
+    } catch (error:any) {
+      message.error(error);
       setRoleslist((prev) =>
         prev.map((user) =>
           user.key === pageId ? { ...user, userStatus: currentStatus } : user
@@ -252,18 +260,17 @@ const Page: React.FC = () => {
         setCheckedRow(newCheckedRow);
         fetchPages();
         message.success("HomePage status updated successfully.");
-
       } else {
-        console.error("API error:", response?.payload?.message);
-        message.error(response?.payload?.message || "Failed to update homepage status.");
+        message.error(response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Request failed:", error);
-      message.error("Failed to update homepage status.");
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
-
-
 
   const handleDrawerOpen = (
     content: "AddPage" | "EditPage" | "ManageSeo" | "PageBlocks",
@@ -317,15 +324,15 @@ const Page: React.FC = () => {
       ),
     },
 
-
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
       render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
-            } this user?`}
+          title={`Are you sure you want to ${
+            value === 1 ? "deactivate" : "activate"
+          } this user?`}
           okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
@@ -401,12 +408,14 @@ const Page: React.FC = () => {
     },
   ];
 
-
   return (
     <>
       {checkPermission("pages", "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4 flex"><MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />Pages</h1>
+          <h1 className="text-lg font-bold mb-4 flex">
+            <MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />
+            Pages
+          </h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4 ">
               <Space>
@@ -464,8 +473,8 @@ const Page: React.FC = () => {
               drawerContent === "AddPage"
                 ? "Add Page"
                 : drawerContent === "ManageSeo"
-                  ? "Manage SEO"
-                  : "Edit Page"
+                ? "Manage SEO"
+                : "Edit Page"
             }
             width={720}
             onClose={() => setOpen(false)}
@@ -486,11 +495,19 @@ const Page: React.FC = () => {
             )}
           </Drawer>
 
-
-<Drawer width="84%" onClose={() => setOpenPageBlocks(false)} open={openPageBlocks}  maskClosable={false}>
-  <PageBlocks record={selectedRecord} setOpenPageBlocks = {setOpenPageBlocks} openPageBlocks = {openPageBlocks} fetchPages={fetchPages} />
-</Drawer>
-
+          <Drawer
+            width="84%"
+            onClose={() => setOpenPageBlocks(false)}
+            open={openPageBlocks}
+            maskClosable={false}
+          >
+            <PageBlocks
+              record={selectedRecord}
+              setOpenPageBlocks={setOpenPageBlocks}
+              openPageBlocks={openPageBlocks}
+              fetchPages={fetchPages}
+            />
+          </Drawer>
         </div>
       ) : (
         // <p>You do not have permission to view this page.</p>

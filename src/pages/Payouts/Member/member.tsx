@@ -133,8 +133,12 @@ const Member: React.FC = () => {
         }));
         setPlaces(Listplace);
       }
-    } catch (error) {
-      console.error("Error fetching places:", error);
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -197,12 +201,16 @@ const Member: React.FC = () => {
         setMembers(response.payload.data);
         setTotalRecords(response.payload.paginationInfo?.total);
       } else {
-        message.error(response.message || "Failed to fetch members data");
+        message.error(response.message || "Failed to fetch members data", 2);
       }
-    } catch (error) {
-      console.error("Error fetching members:", error);
-      message.error("An error occurred while fetching members data");
-    } finally {
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    } 
+    finally {
       setLoading(false);
     }
   };
@@ -306,10 +314,10 @@ if(response.status===1){
       message.success("Report downloaded successfully.");
     }
     else{
-      message.warning("No data available to download.");
+      message.warning("No data available to download");
     }
     } catch (error) {
-      message.warning("No data available to download.");
+      message.warning("No data available to download");
       // message.error("Failed to download the report. Please try again.");
     }
   };

@@ -181,7 +181,8 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
       } else {
         message.error(response?.message || "Failed to add user");
       }
-    } catch (error: any) {
+    } 
+    catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())

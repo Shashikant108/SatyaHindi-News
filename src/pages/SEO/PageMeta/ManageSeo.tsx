@@ -79,7 +79,7 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
         fetchPages();
         setOpen(false);
       } else {
-        message.error(response.message || "Failed to save SEO details.");
+        message.error(response.message || "Failed to save SEO details.",2);
       }
     } 
    catch (error: any) {
@@ -87,7 +87,6 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
               ?.split(",")
               .map((e: string) => e.trim())
               .forEach((err: string) => message.error(err));
-            console.log(error);
           }
   };
 

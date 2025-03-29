@@ -183,11 +183,6 @@ const Index: React.FC = () => {
       message.success('Payment details uploaded successfully!');
       form.resetFields();
       setFileList([]);
-      // } catch (error) {
-      //   console.log(error)
-      //   console.error('Upload error:', error);
-      //   message.error('Failed to upload payment details.');
-      // }
     } catch (error: any) {
       error
         ?.split(",")
@@ -230,9 +225,12 @@ const Index: React.FC = () => {
       } else {
         message.error(response?.message || 'Failed to fetch data.');
       }
-    } catch (error) {
-      console.error('Fetch error:', error);
-      message.error('Failed to fetch data. Please try again.');
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 

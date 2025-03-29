@@ -54,8 +54,12 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
       } else {
         message.error("Failed to fetch static pages");
       }
-    } catch (error:any) {
-      message.error("Error fetching static pages:", error);
+    } 
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
     }
   };
 
@@ -144,12 +148,12 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
         message.error(response.message || "Failed to add board member.");
       }
     }
-    catch (error:any) {
-      message.error("Error adding page:", error);
-          error.map((e:any)=>{
-            message.error(e.trim())
-          })
-        }
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+    }
   };
 
   return (

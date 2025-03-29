@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer, message } from "antd";
 import {
   SearchOutlined,
   EyeOutlined,
@@ -116,8 +116,8 @@ const Index = () => {
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       }
-    } catch (error) {
-      console.error("Error fetching newsletters:", error);
+    } catch (error:any) {
+      message.error(error)
     }
     setLoading(false);
   };
@@ -157,11 +157,16 @@ const Index = () => {
       if (response?.status === 1) {
         fetchNewsletters();
       } else {
-        console.error("Failed to delete News:", response?.payload?.message);
+        message.error( response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting News:", error);
-    }
+    } 
+      catch (error: any) {
+         error
+           ?.split(",")
+           .map((e: string) => e.trim())
+           .forEach((err: string) => message.error(err,2));
+       }
+    
   };
   const canEdit = checkPermission("manage-newsletter ", "aEdit");
   const canDelete = checkPermission("manage-newsletter ", "aDelete");

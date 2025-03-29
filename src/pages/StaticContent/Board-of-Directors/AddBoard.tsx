@@ -109,9 +109,12 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
       } else {
         message.error(response.message || "Failed to add board member.");
       }
-    } catch (error:any) {
-      message.error( error);
-      message.error("Something went wrong.");
+    }
+     catch (error:any) {
+      message.error("Error adding page:", error);
+      error.map((e:any)=>{
+        message.error(e.trim())
+      })
     }
   };
 

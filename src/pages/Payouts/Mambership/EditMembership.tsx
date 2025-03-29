@@ -51,9 +51,13 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
           const descriptionObj = JSON.parse(record.description);
           descriptionTitle = descriptionObj.title || "";
           descriptionPoints = descriptionObj.points ? descriptionObj.points.join("\n") : "";
-        } catch (error) {
-          console.error("Error parsing description:", error);
         }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    }
     
         form.setFieldsValue({
           name: record.name,
@@ -103,7 +107,7 @@ const AddMembership: React.FC<MembershipFormValues> = ({ setOpen, record, fetchM
         fetchMemberships();
         setOpen(false);
       } else {
-        message.error(response.message || "Failed to add membership");
+        message.error(response.message || "Failed to add membership",2);
       }
     } catch (error: any) {
           error

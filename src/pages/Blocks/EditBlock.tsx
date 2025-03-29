@@ -310,9 +310,12 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
       }));
 
       setCurrentStep((prev) => prev + 1);
-    } catch (error) {
-      console.error("Validation failed:", error);
-      message.error("Please complete all required fields before proceeding.");
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -350,7 +353,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
         setOpen(false);
         Index();
       } else {
-        message.error(response?.message || "Failed to add block");
+        message.error(response?.message);
       }
     } catch (error: any) {
       console.log("error", error);
@@ -360,7 +363,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       } else {
-        message.error("An error occurred while saving");
+        message.error("An error occurred while saving",2);
       }
       console.log(error);
     }

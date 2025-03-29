@@ -46,10 +46,14 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
         });
 
       } else {
-        console.error("Failed to fetch static pages");
+      message.error(response.message)
       }
-    } catch (error) {
-      console.error("Error fetching static pages:", error);
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -84,9 +88,12 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
       } else {
         message.error(response.message || "Failed to update the page.");
       }
-    } catch (error: any) {
-      console.error("Error updating page:", error);
-      message.error(error.message || "An error occurred while updating the page.");
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 

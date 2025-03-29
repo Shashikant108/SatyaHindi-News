@@ -185,8 +185,12 @@ const Index: React.FC = () => {
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       }
-    } catch (error) {
-      console.error("Error fetching contributors:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
     setLoading(false);
   };
@@ -292,9 +296,12 @@ const Index: React.FC = () => {
       document.body.removeChild(link);
   
       message.success("Contribution Report downloaded successfully.");
-    } catch (error) {
-      console.error("Error downloading the report:", error);
-      message.error("Failed to download the report. Please try again.");
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
   

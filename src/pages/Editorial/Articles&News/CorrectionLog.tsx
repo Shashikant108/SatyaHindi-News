@@ -2,14 +2,14 @@
 import { DatePicker, Form, Input, message, Popconfirm, Spin, Table } from 'antd'
 import { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
-import { useLocation, useNavigate,  } from 'react-router-dom';
+import { useNavigate, useSearchParams, } from 'react-router-dom';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { useQueryState } from 'nuqs';
 import { createQueryString, usePermissions } from '../../../utils/helpers';
 import { DeleteOutlined, LoadingOutlined } from '@ant-design/icons';
 import { ColumnsType } from 'antd/es/table';
-
+import moment from "moment";
 
 
 interface correctionLog {
@@ -22,15 +22,11 @@ interface correctionLog {
 export default function CorrectionLog() {
     const [form] = Form.useForm();
 
-    const location = useLocation();
-    const selectedStory = location.state?.selectedStory;
+    // const location = useLocation();
+    // const selectedStoryID = location.state?.selectedStoryID;
 
-
-    // const [searchParams] = useSearchParams();
-    // const id = searchParams.get("Id"); // Extract ID from URL
-
-    // console.log("Extracted ID:", id);
-
+    const [searchParams] = useSearchParams();
+    const selectedStoryID = searchParams.get("storyId");
 
     // const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
@@ -41,13 +37,13 @@ export default function CorrectionLog() {
     const [totalRecords, setTotalRecords] = useState<number>(0);
     const { checkPermission } = usePermissions();
 
-    useEffect(() => {
-        if (selectedStory) {
-            form.setFieldsValue({ storyTitle: selectedStory.title });
-        }
-        fetchCorrectioLogs()
-    }, [selectedStory]);
+    const [dates, setDates] = useState<moment.Moment | null>(null);
 
+    const handleDateChange = (date: moment.Moment | null) => {
+        if (date) {
+            setDates(date); // Store selected date
+        }
+    };
 
 
     const handleSave = async () => {
@@ -63,15 +59,13 @@ export default function CorrectionLog() {
                 );
                 return;
             }
-
+            const unixTimestamp = dates ? dates.unix() : null;
 
             let requestData = {
-                storyId: selectedStory?.ID,
-                change_txt: values.correctionLog
+                storyId: selectedStoryID,
+                change_txt: values.correctionLog,
+                changeLoggedOn: unixTimestamp
             }
-
-
-            // Make the API request to add the election
             const response = await featuredFetch<ApiResult<any>>({
                 input: "article/save/log",
                 init: {
@@ -88,22 +82,16 @@ export default function CorrectionLog() {
             // Handle API response
             if (response?.status === 1) {
                 message.success(response.message);
-                form.resetFields();
+                fetchCorrectioLogs()
+                // form.resetFields();
 
             } else {
                 message.error(response?.message);
             }
         } catch (error: any) {
-            message.error(error
-            );
+            console.log(error,"err")
+            message.error(error || "Something went wrong");
         }
-    };
-
-    const [dates, setDates] = useState("");
-
-    // Handle Date Selection
-    const handleDateChange = (dateString: any) => {
-        setDates(dateString); // Update input value
     };
 
 
@@ -144,9 +132,9 @@ export default function CorrectionLog() {
     const handleCheckAccess = async () => {
 
         try {
- 
+
             const response = await featuredFetch<ApiResult<any>>({
-                input: `article/${selectedStory.ID}/check/story-access`,
+                input: `article/${selectedStoryID}/check/story-access`,
                 init: {
                     method: "GET",
                     headers: {
@@ -170,16 +158,10 @@ export default function CorrectionLog() {
     };
 
     useEffect(() => {
-        if (canAccess && selectedStory) {
-            navigate(`/editorial/articles-news/edit-post/?Id=${selectedStory.ID}`, {
-                state: {selectedStory: selectedStory },
-              });
+        if (canAccess && selectedStoryID) {
+            navigate(`/editorial/articles-news/edit-post/?storyId=${selectedStoryID}`);
         }
-
-        
-    }, [canAccess, selectedStory, navigate]);
-
-
+    }, [canAccess, selectedStoryID, navigate]);
 
 
     const fetchCorrectioLogs = async () => {
@@ -188,12 +170,14 @@ export default function CorrectionLog() {
             setData([]);
 
             const query = createQueryString({
-                page,
+                page: page,
                 recPerPage: pageSize,
+                storyId: selectedStoryID,
                 // q: search,
                 // orderBy,
-
             });
+
+
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: `article/corrction-logs?${query}`,
@@ -208,15 +192,21 @@ export default function CorrectionLog() {
             });
 
 
-            if (response && response.status === 1) {
-                const fetchedData: correctionLog[] = response.payload.data.map((correction: any) => ({
 
+            console.log(response, "response")
+
+            if (response && response.status === 1) {
+                form.setFieldsValue({
+                    storyTitle: response.payload.data.storyTitle,
+                });
+                const fetchedData: correctionLog[] = response.payload.data.logs.map((correction: any) => ({
                     ID: correction.ID,
                     correctionLog: correction.correctionLog.replace(/<\/?[^>]+(>|$)/g, ""),
                     lastModifiedOn: correction.createdOn ? correction.createdOn : correction.updatedOn,
 
                 }));
                 setData(fetchedData);
+
 
                 setTotalRecords(response.payload.paginationInfo?.total || 0);
 
@@ -230,6 +220,11 @@ export default function CorrectionLog() {
         }
 
     };
+
+    useEffect(() => {
+
+        fetchCorrectioLogs()
+    }, [selectedStoryID]);
 
     const columns: ColumnsType<correctionLog> = [
         {
@@ -315,26 +310,34 @@ export default function CorrectionLog() {
                 >
                     <div className='grid grid-cols-2 gap-4'>
 
-                        {/* <Form.Item label="Story Title" name="storyTitle">
-                            <Input placeholder="this-is-a-sample-news-article" />
-                        </Form.Item> */}
+
+
                         <Form.Item label="Story Title" name="storyTitle">
                             <Input disabled />
                         </Form.Item>
 
                         <Form.Item label="Correction Logged At" name="correctionLoggedAt">
-                            <DatePicker
+                            {/* <DatePicker
                                 showTime
                                 format="YYYY-MM-DD HH:mm:ss"
                                 onChange={handleDateChange}
                                 value={dates}
                                 allowClear
-                                style={{ width: "100%" }} // Full width
+                                className='w-full'
+                            /> */}
+
+                            <DatePicker
+                                showTime
+                                format="YYYY-MM-DD HH:mm A"
+                                value={dates}
+                                allowClear
+                                onChange={handleDateChange}
+                                className="w-full"
+                                disabledDate={(current) => current && current > moment().endOf("day")} // Disable future dates
                             />
                         </Form.Item>
                     </div>
 
-                    {/* Correction Log*/}
                     <Form.Item label="Correction Log" name="correctionLog">
 
                         <ReactQuill theme="snow" className='h-24 mb-10' placeholder="Enter change log" />
@@ -342,7 +345,6 @@ export default function CorrectionLog() {
                     </Form.Item>
 
 
-                    {/* Save Button */}
                     <Form.Item>
                         <button className="btn">
                             Save
@@ -352,6 +354,7 @@ export default function CorrectionLog() {
 
 
                 <div className='mt-20'>
+
                     <Table
                         className="border rounded-md"
                         columns={columns}

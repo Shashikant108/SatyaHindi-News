@@ -171,6 +171,7 @@ export default function UserAccess() {
                     action: log.action,
                     accessedOn: log.accessedOn,
                     ipAddress: log.ip_address,
+                    moduleName: log.module,
                     remarks: log.remarks || "--", // Agar remarks `null` hai toh `--` dikhe
                 }));
 
@@ -307,6 +308,8 @@ export default function UserAccess() {
             width: "25%",
             render: (_: any, record: any) => getActionTag(record.action, record.accessedOn),
         },
+
+        { title: "View Type", dataIndex: "moduleName", width: "15%", key: "moduleName", align: "center" },
         { title: "IP Address", dataIndex: "ipAddress", width: "10%", key: "ipAddress", align: "center" },
 
         { title: "Remarks", dataIndex: "remarks", key: "remarks", width: "30%", render: (text: string) => text || "--" },

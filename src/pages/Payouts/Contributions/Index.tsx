@@ -193,10 +193,10 @@ const Index: React.FC = () => {
 
   const handleDownload = async () => {
     try {
-      // Use the formatted dates from the component's state
+      
       const startDate = formattedDateFrom;
       const endDate = formattedDateTo;
-
+  
       const response: any = await featuredFetch({
         input: "contributor/list/download",
         init: {
@@ -211,26 +211,23 @@ const Index: React.FC = () => {
           }),
         },
       });
-
+  
       if (!response || response.status !== 1 || !response.payload) {
         message.error("Invalid response from the server.");
         return;
       }
-
+  
       const { summary = [], detail = [] } = response.payload;
-
+  
       if (summary.length === 0 && detail.length === 0) {
         message.warning("No data available to download.");
         return;
       }
-
-      // Create an array to hold the header rows
+  
       const headerRows = [["Date From", startDate], ["Date To", endDate], []];
-
-      // Create workbook and worksheet
+  
       const workbook = XLSX.utils.book_new();
-
-      // Convert summary data to worksheet
+  
       const updatedDetails = summary.map((item: SummaryItem) => ({
         ...item,
         "Payment Mode": item.paymentMode || "",
@@ -239,39 +236,53 @@ const Index: React.FC = () => {
           ? new Date(item.paymentDate).toLocaleDateString("en-GB")
           : "",
       }));
-
-      // Create worksheet with header rows
+  
+      // Compute grand total
+      const totalAmount = summary.reduce(
+        (acc: number, item: any) => acc + (item.amount || 0),
+        0
+      );
+      const totalPaid = summary.reduce(
+        (acc: number, item: any) => acc + (item.paidAmount || 0),
+        0
+      );
+  
+      // Grand total row
+      const grandTotalRow = ["GRAND TOTAL", "", "", "", "", "", "", totalAmount, "0", totalPaid,"0","0","0","0",];
+  
+      // Create worksheet
       const worksheet = XLSX.utils.aoa_to_sheet(headerRows);
-
-      // Add summary data to the worksheet
+  
+      // Add summary data
       XLSX.utils.sheet_add_json(worksheet, updatedDetails, {
         origin: headerRows.length,
+        skipHeader: false,
       });
-
-      // Add the worksheet to the workbook
+  
+      // Add grand total row at the end
+      const summaryEndRow = headerRows.length + summary.length;
+      XLSX.utils.sheet_add_aoa(worksheet, [grandTotalRow], {
+        origin: summaryEndRow + 1,
+      });
+  
       XLSX.utils.book_append_sheet(workbook, worksheet, "Contribution Summary");
-
+  
       // Add detail sheet if exists
       if (detail.length > 0) {
         let detailSheet = XLSX.utils.json_to_sheet(detail);
-        XLSX.utils.book_append_sheet(
-          workbook,
-          detailSheet,
-          "Contribution Detail"
-        );
+        XLSX.utils.book_append_sheet(workbook, detailSheet, "Contribution Detail");
       }
-
-      // Write the workbook and trigger download
+  
+      // Write workbook and trigger download
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",
         type: "array",
       });
-
+  
       const blob = new Blob([excelBuffer], {
         type: "application/octet-stream",
       });
-
-      // Create and trigger the download link
+  
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -279,13 +290,14 @@ const Index: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
+  
       message.success("Contribution Report downloaded successfully.");
     } catch (error) {
       console.error("Error downloading the report:", error);
       message.error("Failed to download the report. Please try again.");
     }
   };
+  
 
   // const handleDownload = async () => {
   //   try {
@@ -489,7 +501,6 @@ const Index: React.FC = () => {
                       onChange={handleDateChange}
                       allowClear
                       disabledDate={(current) => {
-                        // Sirf future dates disable hongi, past and current dates allow honge
                         return current > dayjs().endOf("day");
                       }}
                       defaultPickerValue={[
@@ -508,15 +519,6 @@ const Index: React.FC = () => {
                   </button>
                 </Space>
               </div>
-              {/* <div className="flex justify-end">
-        <DatePicker.RangePicker
-          className=" hover:border-red-600 w-60 mb-3"
-          value={dateRange}
-          format="DD/MM/YYYY"
-          // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
-          onChange={handleDateChange}
-        />
-        </div> */}
             </div>
 
             <Table

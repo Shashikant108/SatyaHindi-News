@@ -39,9 +39,14 @@ const RoleName: React.FC<{ roleid: number; rolename: string }> = ({ roleid, role
       } else {
         message.error(response?.message || "Failed to fetch data.");
       }
-    } catch (error:any) {
-      message.error("Failed to fetch data. Please try again.");
-    } finally {
+    } 
+       catch (error: any) {
+         error
+           ?.split(",")
+           .map((e: string) => e.trim())
+           .forEach((err: string) => message.error(err, 2));
+       }
+    finally {
       setLoading(false);
     }
   };

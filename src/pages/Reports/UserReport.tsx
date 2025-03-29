@@ -189,8 +189,7 @@ const UserReport: React.FC = () => {
       const headerMapping: Record<string, string> = {
         sNo: "S.No",
         nameLng: "User Name (Hindi)",
-        name: "User Name",
-        
+        name: "User Name", 
         profileImage: "Profile",
         newsCount: "News Count",
         images: "Images",

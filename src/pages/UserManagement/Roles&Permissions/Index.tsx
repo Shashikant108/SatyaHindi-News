@@ -122,9 +122,16 @@ const Index: React.FC = () => {
       } else {
         message.error("Failed to fetch users or invalid status");
       }
-    } catch (error:any) {
-      message.error("Error fetching users:", error);
     }
+    //  catch (error:any) {
+    //   message.error("Error fetching users:", error);
+    // }
+        catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err, 2));
+        }
   };
 
   const formatDate = (timestamp: number | null): string => {
@@ -155,9 +162,16 @@ const Index: React.FC = () => {
       } else {
         message.error("Failed to delete user:", response?.payload?.message);
       }
-    } catch (error:any) {
-      message.error("Error deleting user:", error);
     }
+    //  catch (error:any) {
+    //   message.error("Error deleting user:", error);
+    // }
+        catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err, 2));
+        }
   };
 
   const handleAddNewRole = () => {

@@ -191,10 +191,14 @@ const Index: React.FC = () => {
           );
         }
       } else {
-        message.error("Failed to fetch users or invalid status");
+        message.error(response.message);
       }
-    } catch (error: any) {
-      message.error("Error fetching users:", error);
+    } 
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -225,8 +229,12 @@ const Index: React.FC = () => {
       } else {
         message.error(response?.payload?.message);
       }
-    } catch (error: any) {
-      message.error("Error deleting user:", error);
+    } 
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -260,8 +268,7 @@ const Index: React.FC = () => {
         message.success("User status updated successfully.");
       } else {
         message.error(
-          response?.payload?.message || "Failed to update user status."
-        );
+          response?.payload?.message);
         // Revert local state on failure
         setDatalist((prev) =>
           prev.map((user) =>
@@ -272,7 +279,7 @@ const Index: React.FC = () => {
         );
       }
     } catch (error: any) {
-      message.error("Failed to update user status.");
+      message.error("Failed to update user status",2);
 
       // Revert local state on error
       setDatalist((prev) =>
@@ -550,6 +557,7 @@ const Index: React.FC = () => {
                 Editdata={editTagData}
                 setOpen={setOpen}
                 fetchUsers={fetchUsers}
+                
               />
             )}
           </Drawer>

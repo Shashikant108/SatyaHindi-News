@@ -113,9 +113,18 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
       } else {
         setModules([]);
       }
-    } catch (error:any) {
-      message.error("Error fetching modules:", error);
-    } finally {
+    }
+    //  catch (error:any) {
+    //   message.error("Error fetching modules", 2);
+    // } 
+
+        catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err, 2));
+        }
+    finally {
       setLoading(false);
     }
   };
@@ -178,67 +187,6 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
     });
   };
   
-  
-  // const handleCheckboxChange = (key: string, permission: keyof Permission) => {
-  //   setSelectedPermissions((prev) => {
-  //     const updatedPermissions = {
-  //       ...prev,
-  //       [key]: {
-  //         ...prev[key],
-  //         [permission]: prev[key]?.[permission] === 1 ? 0 : 1,
-  //       },
-  //     };
-  
-  //     // **Agar "View" ko uncheck karein, toh sabhi permissions bhi uncheck ho jayein**
-  //     if (permission === "View" && updatedPermissions[key].View === 0) {
-  //       updatedPermissions[key] = { View: 0, Add: 0, Edit: 0, Delete: 0 };
-  //     }
-  
-  //     // **Agar koi bhi (Add, Edit, Delete) select ho, to "View" aur module bhi check ho**
-  //     if (permission !== "View") {
-  //       updatedPermissions[key].View = 1;
-  //     }
-  
-  //     return updatedPermissions;
-  //   });
-  // };
-  
-  
-  // const handleCheckboxChange = (key: string, permission: keyof Permission) => {
-  //   setSelectedPermissions((prev) => {
-  //     const updatedPermissions = {
-  //       ...prev,
-  //       [key]: {
-  //         ...prev[key],
-  //         [permission]: prev[key]?.[permission] === 1 ? 0 : 1,
-  //       },
-  //     };
-  
-  //     // Agar koi bhi (Add, Edit, Delete) select ho, to Module aur View dono check ho jayein
-  //     if (permission !== "View") {
-  //       updatedPermissions[key].View = 1;
-  //     }
-  
-  //     return updatedPermissions;
-  //   });
-  // };
-  
-  // const handleModuleCheckboxChange = (key: string) => {
-  //   setSelectedPermissions((prev) => {
-  //     const newPermissions = { ...prev };
-
-  //     if (newPermissions[key]) {
-  //       delete newPermissions[key]; // Uncheck module and remove permissions
-  //     } else {
-  //       const module = modules.find((m) => m.key === key);
-  //       if (module) {
-  //         newPermissions[key] = { ...module.permissions }; // Check module and add permissions
-  //       }
-  //     }
-
-  //     return newPermissions;
-  //   });
-  // };
 
   const handleSubmit = () => {
     const modulesToSave: ModuleToSave[] = Object.keys(selectedPermissions).map((key) => ({

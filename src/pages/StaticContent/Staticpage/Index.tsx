@@ -95,11 +95,16 @@ const StaticPagesBoard = () => {
           response.payload.paginationInfo?.total || fetchedData.length
         );
       } else {
-        message.error("Failed to fetch static pages");
+        message.error(response.message);
       }
-    } catch (error:any) {
-      message.error("Error fetching static pages:", error);
     }
+    
+      catch (error:any) {
+       message.error("Error adding page:", error);
+       error.map((e:any)=>{
+         message.error(e.trim())
+       })
+     }
   };
 
   const handleDelete = async (Id: number) => {

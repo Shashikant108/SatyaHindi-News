@@ -137,13 +137,14 @@ const CategoryReport: React.FC = () => {
           setTotalRecords(total);
         } else {
           message.error(
-            "Error: `paginationInfo.total` is missing in API response"
+            "Error `paginationInfo.total` is missing in API response"
           );
         }
       } else {
         message.error(response.message);
       }
-    } catch (error: any) {
+    }
+     catch (error: any) {
       message.error(error);
     }
   };
@@ -253,7 +254,6 @@ const CategoryReport: React.FC = () => {
     }
     } catch (error: any) {
       message.error(error);
-      // message.error("Failed to download the report. Please try again.");
     }
   };
 

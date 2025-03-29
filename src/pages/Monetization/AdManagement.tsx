@@ -119,11 +119,16 @@ export default function AdManagement() {
         setAdCode(response.payload); // Store the fetched ad code
         setIsModalVisible(true);
       } else {
-        message.error(response?.message || "Failed to fetch ad code.");
+        message.error(response?.message);
       }
-    } catch (error: any) {
-      message.error("Error fetching ad code.");
-    } finally {
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    }
+    finally {
       setLoading(false);
     }
   };
@@ -386,7 +391,7 @@ export default function AdManagement() {
         message.success("Ad status updated successfully.");
       } else {
         message.error(
-          response?.payload?.message || "Failed to update Management status."
+          response?.payload?.message
         );
         setData((prev) =>
           prev.map((user) =>
@@ -394,9 +399,8 @@ export default function AdManagement() {
           )
         );
       }
-    } catch (error) {
-      console.error("Error updating Ad status:", error);
-      message.error("Failed to update Ad status.");
+    } catch (error:any) {
+      message.error(error);
 
       setData((prev) =>
         prev.map((user) =>

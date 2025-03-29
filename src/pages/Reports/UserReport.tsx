@@ -146,7 +146,7 @@ const UserReport: React.FC = () => {
           setTotalRecords(total);
         } else {
           message.error(
-            "Error: `paginationInfo.total` is missing in API response"
+            "Error `paginationInfo.total` is missing in API response"
           );
         }
       } else {

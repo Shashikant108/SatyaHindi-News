@@ -70,11 +70,16 @@ interface pages {
           seoKeywords: data.seoKeywords || '', 
         });
       } else {
-        console.error("Failed to fetch newsletter details or invalid status");
+        message.error(response.error)
       }
-    } catch (error) {
-      console.error("Error fetching newsletter details:", error);
-    }}
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    }
+  }
 
   // const handleTabChange = (key: string) => {
   //   setActiveTabKey(key);

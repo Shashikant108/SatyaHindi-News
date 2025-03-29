@@ -49,7 +49,8 @@ const AddStatic: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
       } else {
         message.error(response.message || "Failed to add the page.");
       }
-    } catch (error:any) {
+    }
+     catch (error:any) {
       message.error("Error adding page:", error);
       error.map((e:any)=>{
         message.error(e.trim())

@@ -10,6 +10,7 @@ import {
   Popconfirm,
   Menu,
   Input,
+  message,
 } from "antd";
 import AddChampaign from "./AddChampaign";
 import EditChampaign from "./EditChampaign";
@@ -107,16 +108,19 @@ const Index = () => {
           cpmrate: item.cpmRate,
           currency: item.currency,
         }));
-        console.log("text", fetchedData);
         setCampaignData(fetchedData);
         setTotalRecords(
           response.payload.paginationInfo?.total || fetchedData.length
         );
       } else {
-        console.error("Failed to fetch static pages");
+        message.error(response.message);
       }
-    } catch (error) {
-      console.error("Error fetching static pages:", error);
+    }
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -133,14 +137,18 @@ const Index = () => {
           },
         },
       });
-
+         
       if (response?.status === 1) {
         fetchdata();
       } else {
-        console.error("Failed to delete campaign:", response?.payload?.message);
+        message.error("Failed to delete campaign", response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting campaign:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 

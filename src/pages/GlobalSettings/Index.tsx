@@ -8,6 +8,7 @@ import {
   Menu,
   Form,
   Popconfirm,
+  message,
 } from "antd";
 import {
   PlusOutlined,
@@ -99,10 +100,14 @@ const Index = () => {
           response.payload.paginationInfo?.total || fetchedData.length
         );
       } else {
-        console.error("Failed to fetch static pages");
+        message.error(response.message)
       }
-    } catch (error) {
-      console.error("Error fetching static pages:", error);
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -132,10 +137,14 @@ const Index = () => {
         form.resetFields();
         setIsAdding(false);
       } else {
-        console.error("Failed to add setting key");
+        message.error(response.message)
       }
-    } catch (error) {
-      console.error("Error adding setting key:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -182,11 +191,15 @@ const Index = () => {
           fetchdata();
           setEditingKey(null);
         } else {
-          console.error("Failed to update setting key");
+          message.error(response.message);
         }
       }
-    } catch (error) {
-      console.error("Error saving/updating setting key:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -229,10 +242,10 @@ const Index = () => {
       if (response?.status === 1) {
         fetchdata();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        message.error(response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } catch (error:any) {
+      message.error(error);
     }
   };
 

@@ -64,10 +64,10 @@ const EditNews: React.FC<AddUserProps> = ({ setOpen, Index, editData }) =>  {
           storyId6: data.newsletterData?.storyids?.[5] || "",
         });
       } else {
-        console.error("Failed to fetch newsletter details or invalid status");
+        message.error(response.message)
       }
-    } catch (error) {
-      console.error("Error fetching newsletter details:", error);
+    } catch (error:any) {
+      message.error( error);
     }}
 
 
@@ -102,15 +102,13 @@ const onFinish = async (values: any) => {
         setOpen(false)
         Index()
       } else {
-        message.error(response.message || 'Failed to add newsletter');
+        message.error(response.message);
       }
     } catch (error:any) {
            error
                   ?.split(",")
                   .map((e: string) => e.trim())
                   .forEach((err: string) => message.error(err));
-                  console.log(error)
-          console.error('Error:', error);
         } 
   };
   

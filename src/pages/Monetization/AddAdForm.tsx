@@ -55,7 +55,8 @@ export default function AddAdForm({ form, setDrawerOpen, fetchAdvertiment }: For
 
                 setCampaignList(CampaignData)
             }
-        } catch (error: any) {
+        }
+         catch (error: any) {
             message.error(error);
         }
     };
@@ -128,9 +129,13 @@ export default function AddAdForm({ form, setDrawerOpen, fetchAdvertiment }: For
                 form.resetFields();
 
             }
-        } catch (error: any) {
-            message.error(error);
-        }
+        } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    }
     };
 
     return (

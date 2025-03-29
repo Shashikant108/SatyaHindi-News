@@ -52,7 +52,7 @@ const AddChampaign: React.FC<AddStaticProps> = ({
         fetchdata();
         setIsAddDrawerOpen(false);
       } else {
-        message.error(response.message || "Failed to add the campaign.");
+        message.error(response.message);
       }
     }
       catch (error: any) {

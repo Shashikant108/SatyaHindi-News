@@ -92,11 +92,15 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
           }));
           setRolesList(ListRole);
         } else {
-          message.error("Failed to fetch roles or invalid status");
+          message.error(response.message);
         }
-      } catch (error:any) {
-        message.error("Error fetching roles:", error);
       }
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
+    }
     };
 
     fetchRoles();
@@ -181,7 +185,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -239,7 +243,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
+        .forEach((err: string) => message.error(err,3));
     }
   };
 

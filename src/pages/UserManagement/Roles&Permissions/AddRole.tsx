@@ -76,7 +76,7 @@ const AddRole: React.FC<AddRoleProps> = ({
           setExpandedRows(modulesToExpand);
         }
       } else {
-        message.error(response?.message || "Failed to fetch modules.");
+        message.error(response?.message);
       }
     } catch (error: any) {
       if (typeof error === "string") {

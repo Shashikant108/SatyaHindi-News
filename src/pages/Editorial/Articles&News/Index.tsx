@@ -389,9 +389,7 @@ export default function ArticlesAndNews() {
 
   useEffect(() => {
     if (canAccess && selectedArticle) {
-      navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`, {
-        state: { selectedStory: selectedArticle },
-      });
+      navigate(`/editorial/articles-news/edit-post/?storyId=${selectedArticle.ID}`);
     }
   }, [canAccess, selectedArticle, navigate]);
 
@@ -496,33 +494,23 @@ export default function ArticlesAndNews() {
 
         const canEdit = checkPermission("news-and-articles", "aEdit");
         const canDelete = checkPermission("news-and-articles", "aDelete");
-
+        
         const menu = (
           <Menu>
-
             {canEdit && (
-
               <Menu.Item
                 key="edit"
               >
-
                 <button className="w-full flex gap-2" onClick={() => handleCheckAccess(record)}> <EditOutlined />Edit</button>
-
               </Menu.Item>
-
-
             )}
-            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} ><Link to={`/editorial/articles-news/correction-log?Id=${record.ID}`}
-              state={{ selectedStory: record }}
+            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
+            
+            <Link to={`/editorial/articles-news/correction-log?storyId=${record.ID}`}
             >
-              <>
-
-              </>
               Correction Log
             </Link>
             </Menu.Item>
-
-
 
             {canDelete && (
 
@@ -564,11 +552,6 @@ export default function ArticlesAndNews() {
 
   return (
     <>
-
-
-
-
-
 
       {checkPermission("news-and-articles", "aView") ? (
         <div className="bg-gray-100 ">

@@ -352,13 +352,15 @@ export default function AddNewPost() {
 
             if (key === "save") {
                 await form.validateFields();
-                await handleSave();
+                await handleSave(key);
 
             }
 
             if (key === "save_exit") {
-                const isSuccess: any = await handleSave();
+                const isSuccess: any = await handleSave(key);
+                console.log(isSuccess, "issuccess")
                 if (isSuccess) {
+                    console.log("jhugv")
                     await handleUnsetAccess()
                     navigate("/editorial/articles-news")
                 }
@@ -600,7 +602,7 @@ export default function AddNewPost() {
 
     }, [open, currentPage, imageSearch]);
 
-    const handleSave = async () => {
+    const handleSave = async (key: string) => {
         try {
 
             const values = await form.validateFields();
@@ -915,13 +917,21 @@ export default function AddNewPost() {
             });
             if (response?.status === 1) {
                 setCurrentStoryID(response.payload.ID)
-                // navigate(`/editorial/articles-news/edit-post/?Id=${response.payload.ID}`)
+
                 message.success(response.message);
+
+                if (key === "save") {
+                    navigate(`/editorial/articles-news/edit-post/?Id=${response.payload.ID}`, {
+                        state: { selectedStory: response.payload }
+                    });
+                }
+                return true
                 // form.resetFields();
                 // setImageUrl("")
 
             } else {
                 message.error(response?.message);
+                return false
             }
         } catch (error: any) {
             message.error(error);
@@ -1344,7 +1354,7 @@ export default function AddNewPost() {
                                     <iframe
                                         src={getEmbedUrl(leadVideoURL)}
                                         title={videoDetails.mediaTitle || "Video Preview"}
-                                        className="w-full h-96 rounded-lg shadow-lg"
+                                        className="w-full  rounded-lg shadow-lg"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowFullScreen
                                     />
@@ -1516,7 +1526,7 @@ export default function AddNewPost() {
                                                                 <img
                                                                     src={field.value}
                                                                     alt="Selected Preview"
-                                                                    className="w-full rounded-lg shadow-lg h-96"
+                                                                    className="w-full rounded-lg shadow-lg "
                                                                 />
                                                             </div>
                                                         )}
@@ -1549,7 +1559,7 @@ export default function AddNewPost() {
                                                                     <iframe
                                                                         src={getEmbedUrl(field.value)}
                                                                         title="Video Preview"
-                                                                        className="w-full h-96 rounded-lg shadow-lg"
+                                                                        className="w-full  rounded-lg shadow-lg"
                                                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                                         allowFullScreen
                                                                     />
@@ -1786,7 +1796,6 @@ export default function AddNewPost() {
                                                                     </>
                                                                 </Form.Item>
 
-
                                                                 <button
                                                                     className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
                                                                     onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
@@ -1800,7 +1809,7 @@ export default function AddNewPost() {
                                                                     <img
                                                                         src={field.image}
                                                                         alt="Selected Preview"
-                                                                        className="w-full rounded-lg shadow-lg h-96"
+                                                                        className="w-full rounded-lg shadow-lg "
                                                                     />
                                                                 </div>
                                                             )}
@@ -1811,7 +1820,7 @@ export default function AddNewPost() {
 
 
                                                 {field.key === "latest-news" && (
-                                                    <Form.Item key={field.id} name={`latest-news-${field.id}`}>
+                                                    <Form.Item key={field.id} name={`latest-news-`}>
                                                         <Input
                                                             type="text"
                                                             placeholder="Enter heading"
@@ -1830,7 +1839,7 @@ export default function AddNewPost() {
                                                 )}
 
                                                 {field.key === "category-news" && (
-                                                    <Form.Item key={field.id} name={`category-news-${field.id}`}>
+                                                    <Form.Item key={field.id} name={`category-news-`}>
                                                         <Input
                                                             type="text"
                                                             placeholder="Enter heading"
@@ -1851,7 +1860,7 @@ export default function AddNewPost() {
                                                 )}
 
                                                 {field.key === "most-read-news" && (
-                                                    <Form.Item key={field.id} name={`most-read-news-${field.id}`}>
+                                                    <Form.Item key={field.id} name={`most-read-news-`}>
                                                         <Input
                                                             type="text"
                                                             placeholder="Enter heading"
@@ -2362,13 +2371,13 @@ export default function AddNewPost() {
                                                     else {
                                                         setImageUrl(image.filePath)
                                                     }
-                                                    setOpen(false); // ✅ Close the Drawer
+                                                    setOpen(false); 
                                                 }}
                                             >
                                                 <img
                                                     src={image.filePath}
                                                     alt={image.title || `Uploaded-${index}`}
-                                                    className="w-full h-full object-cover"
+                                                    className="w-full  object-cover"
                                                 />
                                             </div>
                                         ))

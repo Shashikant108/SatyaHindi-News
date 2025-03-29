@@ -1036,43 +1036,22 @@ export default function ViewCategory() {
 
   const handleFiles = async (files: FileList) => {
     const selectedFile = files[0];
-
-
     const img = new Image();
     const objectUrl = URL.createObjectURL(selectedFile);
     img.src = objectUrl;
 
     img.onload = async () => {
-      const width = img.width;
-      const height = img.height;
-      const aspectRatio = width / height;
-
-      // ✅ Validate image dimensions and aspect ratio
-      if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
-        message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
-        URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
-        return;
-      }
-
-
-
-      setImageUrl(objectUrl); // ✅ Show temporary preview before upload
-      setIsUploading(true);
-
       try {
         await uploadImage(selectedFile); // ✅ Upload image
-        message.success("Image uploaded successfully!");
         fetchImages()
       } catch (error: any) {
         message.error(error.message || "Image upload failed.");
       } finally {
-        setIsUploading(false); // ✅ Hide "Uploading..." message
         URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
       }
     };
 
     img.onerror = () => {
-      alert("Invalid image file.");
       URL.revokeObjectURL(objectUrl); // ✅ Cleanup
     };
   };
@@ -1082,32 +1061,34 @@ export default function ViewCategory() {
       const token = localStorage.getItem("CMS_TOKEN");
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("imageType", "profile");
 
+      setIsUploading(true);
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload/image`, // API URL
         init: {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
+            Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
-          body: formData, // ✅ Pass FormData directly
+          body: formData,
         },
       });
 
       if (response && response.status === 1) {
-
         setImageUrl(response.payload.filePath);
-
+        message.success(response?.message)
 
       } else {
         throw new Error(response?.message || "File upload failed.");
       }
     } catch (error: any) {
-      throw new Error(error.message || "Error while uploading.");
+      message.error(error || "Error while uploading.");
+    } finally {
+      setIsUploading(false);
     }
   };
-
 
 
 

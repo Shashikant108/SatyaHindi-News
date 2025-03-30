@@ -185,119 +185,22 @@ const Index: React.FC = () => {
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       }
-    } catch (error) {
-      console.error("Error fetching contributors:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
     setLoading(false);
   };
 
-  // const handleDownload = async () => {
-  //     try {
-  //         const response: any = await featuredFetch({
-  //             input: 'contributor/list/download',
-  //             init: {
-  //                 method: 'POST',
-  //                 headers: {
-  //                     Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
-  //                     'Content-Type': 'application/json',
-  //                 },
-  //             },
-  //         });
-
-  //         if (!response || response.status !== 1 || !response.payload) {
-  //             message.error('Invalid response from the server.');
-  //             return;
-  //         }
-
-  //         const { summary = [], detail = [], dateFrom = '', dateTo = '' } = response.payload;
-
-  //         if (summary.length === 0 && detail.length === 0) {
-  //             message.warning('No data available to download.');
-  //             return;
-  //         }
-
-  //         const updatedDetails = summary.map((item:SummaryItem) => ({
-  //             ...item,
-  //             "Payment Mode": item.paymentMode || '',
-  //             "Cheque/Transaction ID": item.transactionId || '',
-  //             "Payment Date (DD/MM/YYYY)": item.paymentDate
-  //                 ? new Date(item.paymentDate).toLocaleDateString('en-GB')
-  //                 : '',
-  //         }));
-
-  //         // Create a new workbook
-  //         const workbook = XLSX.utils.book_new();
-
-  //         // // Create an empty sheet
-  //         // let sheet = XLSX.utils.aoa_to_sheet([
-  //         //     ['Date From:', dateFrom],
-  //         //     ['Date To:', dateTo],
-  //         //     [], // Empty row for spacing
-  //         // ]);
-
-  //         // // Convert JSON data to worksheet and append it
-  //         // let dataSheet = XLSX.utils.json_to_sheet(updatedDetails);
-  //         // XLSX.utils.sheet_add_json(dataSheet, updatedDetails, { origin: 3 });
-
-  //         // // Merge the date fields and table data
-  //         // Object.assign(sheet, dataSheet);
-
-  //         let sheet = XLSX.utils.aoa_to_sheet([
-  //             ['Date From:', dateFrom],
-  //             ['Date To:', dateTo],
-  //             [], // Empty row for spacing
-  //         ]);
-
-  //         // Convert JSON data to worksheet and append it
-  //         let dataSheet = XLSX.utils.json_to_sheet(updatedDetails, { origin: 3 });
-
-  //         // Merge the date fields and table data
-  //         Object.assign(sheet, dataSheet);
-
-  //         // Apply bold formatting to the header row
-  //         const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1');
-  //         for (let col = range.s.c; col <= range.e.c; col++) {
-  //             const cellAddress = XLSX.utils.encode_cell({ r: 3, c: col }); // Header row is now at index 3
-  //             if (!sheet[cellAddress]) continue;
-  //             sheet[cellAddress].s = {
-  //                 font: { bold: true },
-  //                 alignment: { horizontal: 'center' },
-  //             };
-  //         }
-
-  //         XLSX.utils.book_append_sheet(workbook, sheet, 'Contribution Summary');
-
-  //         if (detail.length > 0) {
-  //             let detailSheet = XLSX.utils.json_to_sheet(detail);
-  //             XLSX.utils.book_append_sheet(workbook, detailSheet, 'Contribution Detail');
-  //         }
-
-  //         // Write the workbook and trigger download
-  //         const excelBuffer = XLSX.write(workbook, {
-  //             bookType: 'xlsx',
-  //             type: 'array',
-  //         });
-
-  //         const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
-
-  //         // Create and trigger the download link
-  //         const url = window.URL.createObjectURL(blob);
-  //         const link = document.createElement('a');
-  //         link.href = url;
-  //         link.setAttribute('download', 'Contribution_Report.xlsx');
-  //         document.body.appendChild(link);
-  //         link.click();
-  //         document.body.removeChild(link);
-
-  //         message.success('Contribution Report downloaded successfully.');
-  //     } catch (error) {
-  //         console.error('Error downloading the report:', error);
-  //         message.error('Failed to download the report. Please try again.');
-  //     }
-  // };
-
   const handleDownload = async () => {
     try {
+      
+      const startDate = formattedDateFrom;
+      const endDate = formattedDateTo;
+  
       const response: any = await featuredFetch({
         input: "contributor/list/download",
         init: {
@@ -306,26 +209,29 @@ const Index: React.FC = () => {
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
             "Content-Type": "application/json",
           },
+          body: JSON.stringify({
+            startDate,
+            endDate,
+          }),
         },
       });
-
+  
       if (!response || response.status !== 1 || !response.payload) {
         message.error("Invalid response from the server.");
         return;
       }
-
-      const {
-        summary = [],
-        detail = [],
-        dateFrom = "",
-        dateTo = "",
-      } = response.payload;
-
+  
+      const { summary = [], detail = [] } = response.payload;
+  
       if (summary.length === 0 && detail.length === 0) {
         message.warning("No data available to download.");
         return;
       }
-
+  
+      const headerRows = [["Date From", startDate], ["Date To", endDate], []];
+  
+      const workbook = XLSX.utils.book_new();
+  
       const updatedDetails = summary.map((item: SummaryItem) => ({
         ...item,
         "Payment Mode": item.paymentMode || "",
@@ -334,42 +240,53 @@ const Index: React.FC = () => {
           ? new Date(item.paymentDate).toLocaleDateString("en-GB")
           : "",
       }));
-
-      // Append date information at the bottom
-      updatedDetails.push(
-        {}, // Empty row for spacing
-        { "Payment Mode": `Date From: ${dateFrom}` },
-        { "Payment Mode": `Date To: ${dateTo}` }
+  
+      // Compute grand total
+      const totalAmount = summary.reduce(
+        (acc: number, item: any) => acc + (item.amount || 0),
+        0
       );
-
-      // Create a new workbook
-      const workbook = XLSX.utils.book_new();
-
-      // Convert JSON data to worksheet
-      let dataSheet = XLSX.utils.json_to_sheet(updatedDetails);
-
-      XLSX.utils.book_append_sheet(workbook, dataSheet, "Contribution Summary");
-
+      const totalPaid = summary.reduce(
+        (acc: number, item: any) => acc + (item.paidAmount || 0),
+        0
+      );
+  
+      // Grand total row
+      const grandTotalRow = ["GRAND TOTAL", "", "", "", "", "", "", totalAmount, "0", totalPaid,"0","0","0","0",];
+  
+      // Create worksheet
+      const worksheet = XLSX.utils.aoa_to_sheet(headerRows);
+  
+      // Add summary data
+      XLSX.utils.sheet_add_json(worksheet, updatedDetails, {
+        origin: headerRows.length,
+        skipHeader: false,
+      });
+  
+      // Add grand total row at the end
+      const summaryEndRow = headerRows.length + summary.length;
+      XLSX.utils.sheet_add_aoa(worksheet, [grandTotalRow], {
+        origin: summaryEndRow + 1,
+      });
+  
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Contribution Summary");
+  
+      // Add detail sheet if exists
       if (detail.length > 0) {
         let detailSheet = XLSX.utils.json_to_sheet(detail);
-        XLSX.utils.book_append_sheet(
-          workbook,
-          detailSheet,
-          "Contribution Detail"
-        );
+        XLSX.utils.book_append_sheet(workbook, detailSheet, "Contribution Detail");
       }
-
-      // Write the workbook and trigger download
+  
+      // Write workbook and trigger download
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",
         type: "array",
       });
-
+  
       const blob = new Blob([excelBuffer], {
         type: "application/octet-stream",
       });
-
-      // Create and trigger the download link
+  
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -377,13 +294,106 @@ const Index: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
+  
       message.success("Contribution Report downloaded successfully.");
-    } catch (error) {
-      console.error("Error downloading the report:", error);
-      message.error("Failed to download the report. Please try again.");
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
+  
+
+  // const handleDownload = async () => {
+  //   try {
+  //     const response: any = await featuredFetch({
+  //       input: "contributor/list/download",
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //           "Content-Type": "application/json",
+  //         },
+  //       },
+  //     });
+
+  //     if (!response || response.status !== 1 || !response.payload) {
+  //       message.error("Invalid response from the server.");
+  //       return;
+  //     }
+
+  //     const {
+  //       summary = [],
+  //       detail = [],
+  //       dateFrom = "",
+  //       dateTo = "",
+  //     } = response.payload;
+
+  //     if (summary.length === 0 && detail.length === 0) {
+  //       message.warning("No data available to download.");
+  //       return;
+  //     }
+
+  //     const updatedDetails = summary.map((item: SummaryItem) => ({
+  //       ...item,
+  //       "Payment Mode": item.paymentMode || "",
+  //       "Cheque/Transaction ID": item.transactionId || "",
+  //       "Payment Date (DD/MM/YYYY)": item.paymentDate
+  //         ? new Date(item.paymentDate).toLocaleDateString("en-GB")
+  //         : "",
+  //     }));
+
+  //     // Append date information at the bottom
+  //     updatedDetails.push(
+  //       {}, // Empty row for spacing
+  //       { "Payment Mode": `Date From: ${dateFrom}` },
+  //       { "Payment Mode": `Date To: ${dateTo}` }
+  //     );
+
+  //     // Create a new workbook
+  //     const workbook = XLSX.utils.book_new();
+
+  //     // Convert JSON data to worksheet
+  //     let dataSheet = XLSX.utils.json_to_sheet(updatedDetails);
+
+  //     XLSX.utils.book_append_sheet(workbook, dataSheet, "Contribution Summary");
+
+  //     if (detail.length > 0) {
+  //       let detailSheet = XLSX.utils.json_to_sheet(detail);
+  //       XLSX.utils.book_append_sheet(
+  //         workbook,
+  //         detailSheet,
+  //         "Contribution Detail"
+  //       );
+  //     }
+
+  //     // Write the workbook and trigger download
+  //     const excelBuffer = XLSX.write(workbook, {
+  //       bookType: "xlsx",
+  //       type: "array",
+  //     });
+
+  //     const blob = new Blob([excelBuffer], {
+  //       type: "application/octet-stream",
+  //     });
+
+  //     // Create and trigger the download link
+  //     const url = window.URL.createObjectURL(blob);
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", "Contribution_Report.xlsx");
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+
+  //     message.success("Contribution Report downloaded successfully.");
+  //   } catch (error) {
+  //     console.error("Error downloading the report:", error);
+  //     message.error("Failed to download the report. Please try again.");
+  //   }
+  // };
 
   const columns: ColumnsType<ContributorData> = [
     {
@@ -497,6 +507,13 @@ const Index: React.FC = () => {
                       format="DD/MM/YYYY"
                       onChange={handleDateChange}
                       allowClear
+                      disabledDate={(current) => {
+                        return current > dayjs().endOf("day");
+                      }}
+                      defaultPickerValue={[
+                        dayjs().subtract(1, "month"),
+                        dayjs(),
+                      ]}
                     />
                   </Space>
                 </div>
@@ -509,15 +526,6 @@ const Index: React.FC = () => {
                   </button>
                 </Space>
               </div>
-              {/* <div className="flex justify-end">
-        <DatePicker.RangePicker
-          className=" hover:border-red-600 w-60 mb-3"
-          value={dateRange}
-          format="DD/MM/YYYY"
-          // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
-          onChange={handleDateChange}
-        />
-        </div> */}
             </div>
 
             <Table

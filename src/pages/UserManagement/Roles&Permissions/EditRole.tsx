@@ -63,11 +63,15 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
           name: data.roleFullName,
         });
       } else {
-        message.error("Failed to fetch Roles details or invalid status");
+        message.error("Failed to fetch Roles details or invalid status",2);
       }
-    } catch (error:any) {
-      message.error(error);
     }
+      catch (error: any) {
+        error
+          ?.split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err, 2));
+      }
   };
 
   // Find all modules that should be expanded (have selected children)
@@ -126,11 +130,16 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
         const modulesToExpand = findModulesToExpand(updatedModules);
         setExpandedRows(modulesToExpand);
       } else {
-        message.error(response?.message || 'Failed to fetch modules.');
+        message.error(response?.message);
       }
-    } catch (error:any) {
-      message.error('Failed to fetch modules. Please try again.');
-    } finally {
+    } 
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
+    }
+    finally {
       setLoading(false);
     }
   };
@@ -180,7 +189,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
         onSubmit({ name: values.name, modules: selectedModules.map(String) });
         fetchRoles();
       } else {
-        message.error(response?.message || 'Failed to update role.');
+        message.error(response?.message || 'Failed to update role',2);
       }
     } catch (error: any) {
       if (Array.isArray(error)) {
@@ -188,7 +197,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       } else {
-        message.error('An error occurred while updating the role.');
+        message.error('An error occurred while updating the role',2);
       }
     }
   };

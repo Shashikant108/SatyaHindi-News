@@ -255,7 +255,7 @@ const Board = () => {
       </div>
 
       {/* Drawer Component */}
-      <Drawer placement="right" width={780} onClose={() => setOpen(false)} open={open}>
+      <Drawer placement="right" width={780} onClose={() => setOpen(false)} open={open}  maskClosable={false}>
         {drawerContent === "AddNews" && <AddBoard setOpen={setOpen} open={open} fetchData={fetchData}/>}
         {drawerContent === "EditNews" && editTagData && <EditBoard setOpen={setOpen} fetchData={fetchData} editTagData={editTagData}/>}
       </Drawer>

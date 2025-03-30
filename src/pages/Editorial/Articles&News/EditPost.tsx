@@ -18,9 +18,10 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link,  useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
 import { useInView } from "react-intersection-observer";
+import ErrorBoundary from "../../../components/ErrorBoundary";
 
 
 import moment from "moment";
@@ -115,9 +116,14 @@ export default function EditPost() {
   const [publishTime, setPublishTime] = useState<moment.Moment | null>(null); // State for storing selected date
 
 
-  const location = useLocation();
+  // const location = useLocation();
 
-  const selectedStory = location.state?.selectedStory;
+  // const selectedStoryID = location.state?.selectedStoryID;
+
+  const [searchParams] = useSearchParams();
+  const selectedStoryID = searchParams.get("storyId");
+
+
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
 
@@ -173,6 +179,8 @@ export default function EditPost() {
         fileType: "image"
 
       });
+
+
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/list?${query}`,
@@ -486,7 +494,7 @@ export default function EditPost() {
 
     try {
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/details`,
+        input: `article/${selectedStoryID}/details`,
         init: {
           method: "GET",
           headers: {
@@ -502,6 +510,7 @@ export default function EditPost() {
         setExistingArticleDetails(response.payload); // ✅ Store API data in state
 
         const data = response.payload;
+        setSelectedPrimaryCategory(data?.pCategory?.nameLng)
         const { writerNames, editorIds, reporters } = data.author;
         const { newsBody } = data;
 
@@ -525,7 +534,7 @@ export default function EditPost() {
 
         if (reporters?.length) {
           const prefilledReporters = reporters.map((reporter: any) => ({
-            id: reporter.ID,
+            id: reporter?.ID,
             amount: reporter.amount
           }));
 
@@ -641,7 +650,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/set/story-access`, // API URL
+        input: `article/${selectedStoryID}/set/story-access`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -651,8 +660,6 @@ export default function EditPost() {
           },
         },
       });
-
-
     } catch (error: any) {
       message.error(error);
     }
@@ -675,7 +682,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/unset/story-access`, // API URL
+        input: `article/${selectedStoryID}/unset/story-access`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -756,6 +763,7 @@ export default function EditPost() {
         });
       }
 
+
       let VideoKeys = Object.keys(values).filter((key) =>
         key.startsWith("video-")
       );
@@ -823,7 +831,6 @@ export default function EditPost() {
       }
 
 
-
       // Handling Instagram posts
       let InstagramKeys = Object.keys(values).filter((key) => key.startsWith("instagram-"));
       if (InstagramKeys.length) {
@@ -861,6 +868,7 @@ export default function EditPost() {
       }
 
 
+
       // Handling Highlight
       let HighlightKeys = Object.keys(values).filter((key) => key.startsWith("highlight-"));
       if (HighlightKeys.length) {
@@ -879,11 +887,11 @@ export default function EditPost() {
       let LatestNewsKeys = Object.keys(values).filter((key) => key.startsWith("latest-news-"));
       if (LatestNewsKeys.length) {
         LatestNewsKeys.forEach((key) => {
-          let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ख़ास ख़बरें</p>`;
+          let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ताज़ा ख़बरें</p>`;
 
           newsBody.push({
             key: "latest-news",
-            val: values[key] || "ख़ास ख़बरें",
+            val: values[key] || "ताज़ा ख़बरें",
             html: latestNewsHtml,
           });
         });
@@ -897,7 +905,8 @@ export default function EditPost() {
 
           newsBody.push({
             key: "category-news",
-            val: values[key] || selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`,
+            // val: values[key] || selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`,
+            val: values[key] || (selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`),
             html: categoryNewsHtml,
           });
         });
@@ -942,7 +951,7 @@ export default function EditPost() {
         title: values.titleEnglish || existingArticleDetails.title,
         description: values.description || existingArticleDetails.description,
         synopsis: values.synopsis || existingArticleDetails.synopsis,
-        byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
+        // byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
 
         miscellaneous: {
           pCategoryId: values.primaryCategory || existingArticleDetails.pCategory?.id, // Set Primary Category
@@ -983,13 +992,12 @@ export default function EditPost() {
         }
       }
 
-
       if (newsBody.length > 0) {
         requestData.newsBody = newsBody; // ✅ Only add if it's not empty
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/update`,
+        input: `article/${selectedStoryID}/update`,
         init: {
           method: "PUT",
           headers: {
@@ -1023,7 +1031,7 @@ export default function EditPost() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/publish`, // API URL
+        input: `article/${selectedStoryID}/publish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -1038,7 +1046,7 @@ export default function EditPost() {
       });
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setData((prevData) => prevData.filter((item) => item?.ID !== selectedStoryID));
         setIsPublished(true);
         message.success(response.message || "Article published successfully.");
       }
@@ -1054,7 +1062,7 @@ export default function EditPost() {
       const token = localStorage.getItem("CMS_TOKEN");
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStory.ID}/unpublish`, // API URL
+        input: `article/${selectedStoryID}/unpublish`, // API URL
         init: {
           method: "PUT",
           headers: {
@@ -1067,7 +1075,7 @@ export default function EditPost() {
 
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item.ID !== selectedStory.ID));
+        setData((prevData) => prevData.filter((item) => item?.ID !== selectedStoryID));
         setIsPublished(false)
         message.success(response.message || "Article Unpublish successfully.");
       }
@@ -1109,7 +1117,7 @@ export default function EditPost() {
             </span>
 
           ),
-          value: writer.ID.toString(),
+          value: writer?.ID.toString(),
         }));
         setWriters(writerOptions);
       }
@@ -1150,7 +1158,7 @@ export default function EditPost() {
       if (response && response.status === 1 && response.payload) {
         const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
 
-          ID: Article.ID,
+          ID: Article?.ID,
           title: Article.title,
           titleLng: Article.titleLng,
           lastModifiedOn: Article.timestamps.lastModifiedOn,
@@ -1194,7 +1202,7 @@ export default function EditPost() {
       });
       if (response && response.status === 1 && response.payload) {
         const categoryData = response.payload.map((category: any) => ({
-          primaryCategoryID: category.ID,
+          primaryCategoryID: category?.ID,
           primaryCategoryName: category.name,
           primaryCategoryNameHindi: category.nameLng,
 
@@ -1206,7 +1214,7 @@ export default function EditPost() {
               {category.nameLng} <span className='text-xs font-semibold ml-1'>({category.name})</span>
             </span>
           ),
-          value: category.ID,
+          value: category?.ID,
         }));
 
         setPrimaryCategory(categoryData)
@@ -1296,12 +1304,12 @@ export default function EditPost() {
 
       if (response && response.status === 1 && response.payload) {
         const reporterData = response.payload.map((reporter: any) => ({
-          reporterID: reporter.ID,
+          reporterID: reporter?.ID,
           reporterName: reporter.firstName + " " + reporter.lastName,
           reporterNameHindi: reporter.firstNameLng + " " + reporter.lastNameLng,
         }));
         const tranlatorData = response.payload.map((tranlator: any) => ({
-          tranlatorID: tranlator.ID,
+          tranlatorID: tranlator?.ID,
           tranlatorName: tranlator.firstName + " " + tranlator.lastName,
           tranlatorNameHindi: tranlator.firstNameLng + " " + tranlator.lastNameLng,
         }));
@@ -1339,7 +1347,7 @@ export default function EditPost() {
     fetchArticleDetails()
 
 
-  }, [selectedStory.ID, isPublished])
+  }, [selectedStoryID, isPublished])
 
 
 
@@ -1412,7 +1420,7 @@ export default function EditPost() {
       [{ color: [] }, { background: [] }],
       [{ align: [] }],
       ["link", "image"],
-      ["clean"], 
+      ["clean"],
     ],
   };
 
@@ -1420,7 +1428,7 @@ export default function EditPost() {
   const { ref, inView } = useInView({ triggerOnce: true });
   const [isLoaded, setIsLoaded] = useState(false);
   if (inView && !isLoaded) setIsLoaded(true);
-  
+
 
 
   const columns: ColumnsType<Article> = [
@@ -1432,8 +1440,8 @@ export default function EditPost() {
       render: (_: any, record: Article) => (
 
         <Checkbox
-          checked={selectedRowIds.includes(record.ID.toString())} // Ensure it's string
-          onChange={() => handleRowSelection(record.ID.toString())} // Convert to string for consistency
+          checked={selectedRowIds.includes(record?.ID.toString())} // Ensure it's string
+          onChange={() => handleRowSelection(record?.ID.toString())} // Convert to string for consistency
         />
       ),
     },
@@ -1446,7 +1454,7 @@ export default function EditPost() {
       width: "60%",
       render: (_, record) => {
         const details = [
-          record.ID,
+          record?.ID,
           record.lastModifiedOn,
           record.categoryNameLng,
           record.categoryName,
@@ -1474,8 +1482,7 @@ export default function EditPost() {
       <div className=' font-semibold text-gray-600 flex gap-10'>
         <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
         <div className="">
-          <Link to={`/editorial/articles-news/correction-log?Id=${selectedStory.ID}`}
-            state={{ selectedStory: selectedStory }}
+          <Link to={`/editorial/articles-news/correction-log?storyId=${selectedStoryID}`}
           >
 
             Correction Log
@@ -1552,9 +1559,9 @@ export default function EditPost() {
                 style={{ width: "100%" }}
                 // notFoundContent={searchText.length < 3 ? null : undefined}
                 notFoundContent={loading ? <Spin size="small" /> : searchText.length < 3 ? null : "No writers found"}
-
               />
             </Form.Item>
+
 
             {selectedStoryType === 3 && (
               <Form.Item label="Lead Video URL" name="leadVideoURL" rules={[{ required: true }]}>
@@ -1569,6 +1576,7 @@ export default function EditPost() {
               </Form.Item>
             )}
 
+
             {selectedStoryType === 3 && leadVideoURL && (
 
               <div className="mt-4">
@@ -1576,7 +1584,7 @@ export default function EditPost() {
                   <iframe
                     src={getEmbedUrl(leadVideoURL)}
                     title={videoDetails.mediaTitle || "Video Preview"}
-                    className="w-full h-96 rounded-lg shadow-lg"
+                    className="w-full  rounded-lg shadow-lg"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
@@ -1739,7 +1747,7 @@ export default function EditPost() {
                                 <img
                                   src={field.value}
                                   alt="Selected Preview"
-                                  className="w-full rounded-lg shadow-lg h-96"
+                                  className="w-full rounded-lg shadow-lg "
                                 />
                               </div>
                             )}
@@ -1771,7 +1779,7 @@ export default function EditPost() {
                                   <iframe
                                     src={getEmbedUrl(field.value)}
                                     title="Video Preview"
-                                    className="w-full h-96 rounded-lg shadow-lg"
+                                    className="w-full  rounded-lg shadow-lg"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                     allowFullScreen
                                   />
@@ -1850,7 +1858,9 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                              <ErrorBoundary>
+                                <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                              </ErrorBoundary>
                             )}
                           </>
                         )}
@@ -1879,10 +1889,12 @@ export default function EditPost() {
                                 {/* <div>
                                 <XEmbed url={field.value} width={500} />
                               </div> */}
-
-                                <div ref={ref} style={{ minHeight: "200px" }}>
-                                  {isLoaded ? <XEmbed url={field.value} width={500} /> : <div>Loading...</div>}
-                                </div>
+                                <ErrorBoundary>
+                                  <div ref={ref} >
+                                    {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon}
+                                    /></div>}
+                                  </div>
+                                </ErrorBoundary>
                               </>
                             )}
 
@@ -1910,7 +1922,10 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              <InstagramEmbed url={field.value} width={500} key={field.value} />
+                              <ErrorBoundary>
+                                <InstagramEmbed url={field.value} width={500} key={field.value} />
+                              </ErrorBoundary>
+
                             )}
                           </>
                         )}
@@ -2031,7 +2046,7 @@ export default function EditPost() {
                                   <img
                                     src={field.image}
                                     alt="Selected Preview"
-                                    className="w-full rounded-lg shadow-lg h-96"
+                                    className="w-full rounded-lg shadow-lg "
                                   />
                                 </div>
                               )}
@@ -2041,12 +2056,13 @@ export default function EditPost() {
 
 
                         {field.key === "latest-news" && (
-                          <Form.Item key={`latest-news-${field.id}`} name={`latest-news-${field.id}`}>
+                          <Form.Item key={`latest-news-${field.id}`} name={`latest-news-`}>
                             <Input
                               type="text"
                               placeholder="Enter heading"
                               value={field.value} // ✅ Unique value per field
-                              defaultValue="ख़ास ख़बरें"
+                              defaultValue="ताज़ा ख़बरें
+"
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>
@@ -2060,13 +2076,23 @@ export default function EditPost() {
                         )}
 
                         {field.key === "category-news" && (
-                          <Form.Item key={`category-news-${field.id}`} name={`category-news-${field.id}`}>
+                          <Form.Item key={`category-news-${field.id}`}
+                            name={`category-news-`}
+                          >
                             <Input
                               type="text"
                               placeholder="Enter heading"
-                              value={field.value} // ✅ Unique value per field
+                              value={field.value || (selectedPrimaryCategory
+                                && `${selectedPrimaryCategory} से और खबरें`
+                              )}
 
-                              defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
+
+                              defaultValue={
+                                selectedPrimaryCategory
+                                  ? `${selectedPrimaryCategory} से और खबरें`
+                                  : "Choose.. से और खबरें"
+                              }
+
                               onChange={(e) =>
                                 setSelectedFields((prevFields) =>
                                   prevFields.map((f) =>
@@ -2081,7 +2107,7 @@ export default function EditPost() {
 
 
                         {field.key === "most-read-news" && (
-                          <Form.Item key={`most-read-news-${field.id}`} name={`most-read-news-${field.id}`}>
+                          <Form.Item key={`most-read-news-${field.id}`} name={`most-read-news-`}>
                             <Input
                               type="text"
                               placeholder="Enter heading"
@@ -2613,7 +2639,7 @@ export default function EditPost() {
                         <img
                           src={image.filePath}
                           alt={image.title || `Uploaded-${index}`}
-                          className="w-full h-full object-cover"
+                          className="w-full  object-cover"
                         />
                       </div>
                     ))

@@ -1,18 +1,17 @@
 
-import { useEffect, useState } from "react";
-import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select, message } from "antd";
+import { useEffect, useRef, useState } from "react";
+import { Table, Button, Input, Dropdown, Popconfirm, Menu, Spin, Form, Drawer, Select, message, Pagination } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { DeleteOutlined, EditOutlined, EllipsisOutlined, LoadingOutlined, SearchOutlined } from "@ant-design/icons";
-import { useQueryState } from "nuqs";
+import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { IoIosClose } from "react-icons/io";
-import featuredFetch from "../../utils/featured-fetch";
-import { ApiResult } from "../../utils/api-common";
-import { createQueryString } from "../../utils/helpers";
+import featuredFetch from "../../../utils/featured-fetch";
+import { ApiResult } from "../../../utils/api-common";
+import { createQueryString } from "../../../utils/helpers";
 import React from "react";
 
 interface CandidateResult {
   ID: string;
-  photo: string;
+  photo: any;
   title: string;
   titleLng: string;
   status: string;
@@ -22,33 +21,54 @@ interface CandidateResult {
 export default function CandidateResults(candidateData: any) {
 
 
-  const [data, setData] = useState<CandidateResult[]>([]);
-  const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
-  const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
-  const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [dataCandidate, setDataCandidate] = useState<CandidateResult[]>([]);
+  const [pageCandidate, setPageCandidate] = useState(1)
+  const [pageSizeCandidate, setPageSizeCandidate] = useState(50)
   const [loading, setLoading] = useState(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [totalRecords, setTotalRecords] = useState(0);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  // const [editingParty, setEditingParty] = useState<CandidateResult | null>(null);
   const [isEdit, setIsEdit] = useState<Boolean>(false);
-  const [preview, setPreview] = useState<string | null>(null);
+
+
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
+  const [imageList, setImageList] = useState<string[]>([]);
+  const [totalImages, setTotalImages] = useState(0); // Total 
+  const [imgPerPage, setImgPerPage] = useState(51);
+  const [imagequery, setImageQuery] = useState("");
+  const [imageSearch, setImageSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const recPerPage = 16;
+  const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
+
 
   const [status, setStatus] = useState<{ statusID: number; statusName: string; }[]>([]);
   const [editPartyID, setEditPartyID] = useState<string | null>(null);
-
   const [form] = Form.useForm();
-
   const [query, setQuery] = useState("");
+  const [searchCandidate, setSearchCandidate] = useState(""); // ✅ No URL update
   const handleSearch = () => {
-    setSearch(query);
+    setSearchCandidate(query);
   };
 
 
   const handleClear = () => {
     setQuery("");
-    setSearch("");
+    setSearchCandidate("");
+  };
+
+
+  
+
+
+  const closeDrawer = () => {
+    handleClear()
+    setDrawerVisible(false);
+    form.resetFields();
+    setImageUrl("")
+
   };
 
   const openDrawer = () => {
@@ -56,23 +76,23 @@ export default function CandidateResults(candidateData: any) {
   };
 
 
-  const closeDrawer = () => {
-    setDrawerVisible(false);
-    form.resetFields();
-    setPreview("")
-
-
+  const handleImageSearch = () => {
+    setImageSearch(imagequery);
+  };
+  const handleImageClear = () => {
+    setImageQuery("");
+    setImageSearch("");
   };
 
 
 
   const fetchCandidateList = async () => {
     setLoading(true);
-    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+    setDataCandidate([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
 
     try {
       const query = createQueryString({
-        page, recPerPage: pageSize, q: search, electionId: localStorage.getItem('electionID'),
+        pageCandidate, recPerPage: pageSizeCandidate, q: searchCandidate, electionId: localStorage.getItem('electionID'),
       });
 
       const response = await featuredFetch<ApiResult<{ data: CandidateResult[]; paginationInfo: { total: number } }>>({
@@ -87,22 +107,21 @@ export default function CandidateResults(candidateData: any) {
         },
       });
 
-      // console.log(response , "bhgtfdcfgvhjk")
-
       if (response && response.status === 1 && response.payload?.data) {
-        setData(
+        setDataCandidate(
           response.payload.data.map((data: any) => {
             return {
               ID: data.ID,
               title: data.candidate.name,
               titleLng: data.candidate.nameLng,
-              photo: data.media.thumbnail,
+              photo: data.media?.thumbnail,
               status: data.candidate.statusId,
               margin: data.margin
               ,
             };
           })
         );
+
 
         setTotalRecords(response.payload.paginationInfo.total); // ✅ Correct total count
       }
@@ -117,81 +136,153 @@ export default function CandidateResults(candidateData: any) {
   useEffect(() => {
     fetchCandidateList()
     fetchStatus()
-  }, [page, search, pageSize, candidateData])
+  }, [pageCandidate, searchCandidate, pageSizeCandidate, candidateData])
 
 
 
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0] || null;
 
-    if (selectedFile) {
-      setPreview(URL.createObjectURL(selectedFile)); // Generate preview for UI
-
-      try {
-        await uploadImage(selectedFile);
-
-        e.target.value = "";
-      } catch (error) {
-        console.error("Image upload failed:", error);
-      }
-    }
-  };
-  const handleRemove = () => {
-    setPreview(null);
-    setImageUrl(null)
-  };
-
-  const uploadImage = async (file: File) => {
+  const fetchImages = async (page = 1) => {
     try {
+      setImageList([])
+      setTotalImages(0)
       setLoading(true);
-      const formData = new FormData();
-      formData.append("file", file);
+
+      const query = createQueryString({
+        page,
+        recPerPage: imgPerPage,
+        q: imageSearch,
+        fileType: "image"
+
+      });
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: "media/upload/image",
+        input: `media/list?${query}`,
         init: {
-          method: "POST",
+          method: "GET",
           headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
-          body: formData,
         },
       });
 
-      if (response && response.status === 1) {
+      if (response?.status === 1 && response?.payload?.data) {
+        setImageList(response.payload.data); // ✅ Store full media object (not just title)
+        setTotalImages(response.payload.paginationInfo?.total || 0);
 
-        setImageUrl(response.payload.filePath);
+      } else {
+        message.error(response?.message || "Failed to load images");
       }
-    } catch (error: any) {
-      message.error(error)
+    } catch (err: any) {
+      // message.error(err);
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    if (open) {
+      fetchImages(currentPage);
+    }
+
+  }, [open, currentPage, imageSearch]);
+
+  const handleRemove = () => {
+    setImageUrl(null)
+  };
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFiles(files);
+    }
+  };
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      handleFiles(files);
+
+      e.target.value = "";
+
+    }
+  };
+
+  const handleFiles = async (files: FileList) => {
+    const selectedFile = files[0];
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(selectedFile);
+    img.src = objectUrl;
+
+    img.onload = async () => {
+        try {
+            await uploadImage(selectedFile); // ✅ Upload image
+            fetchImages()
+        } catch (error: any) {
+            message.error(error.message || "Image upload failed.");
+        } finally {
+            URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
+        }
+    };
+
+    img.onerror = () => {
+        URL.revokeObjectURL(objectUrl); // ✅ Cleanup
+    };
+};
+
+const uploadImage = async (file: File) => {
+    try {
+        const token = localStorage.getItem("CMS_TOKEN");
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("imageType", "profile");
 
 
+        setIsUploading(true);
+        const response = await featuredFetch<ApiResult<any>>({
+            input: `media/upload/image`, // API URL
+            init: {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`, 
+                    source: "web-admin",
+                },
+                body: formData, 
+            },
+        });
 
-  //   const handleImageRemove = () => {
-  //     setFile(null);
-  //     setPreview(null);
-  //     setImageUrl(null);
+        if (response && response.status === 1) {
+            setImageUrl(response.payload.filePath);
+            message.success(response?.message)
 
-  //     // Update formData state to ensure picture is removed
-  //     setFormData((prev) => ({
-  //         ...prev,
-  //         personalDetails: {
-  //             ...prev.personalDetails,
-  //             picture: "", // Ensure picture is removed from formData
-  //         },
-  //     }));
+        } else {
+            throw new Error(response?.message || "File upload failed.");
+        }
+    } catch (error: any) {
+        message.error(error || "Error while uploading.");
+    } finally {
+        setIsUploading(false);
+    }
+};
 
-  //     // Also reset in form fields to prevent UI issues
-  //     form.setFieldsValue({
-  //         picture: "",
-  //     });
-  // };
+
 
   const handleDeleteCandidate = async (candidateId: number) => {
     try {
@@ -242,13 +333,10 @@ export default function CandidateResults(candidateData: any) {
         },
       });
 
-      console.log(response, "htdfxcgvhjfxcv")
-
-
       if (response && response.status === 1) {
         const data = response.payload;
         setEditPartyID(candidateID.ID);
-        setPreview(data.media.thumbnail)
+        setImageUrl(data.media.thumbnail)
 
         form.setFieldsValue({
           nameEnglish: data.candidate.name,
@@ -342,14 +430,12 @@ export default function CandidateResults(candidateData: any) {
   };
 
   const handleInputChange = (key: string, field: keyof CandidateResult, value: any) => {
-    setData((prevData) =>
+    setDataCandidate((prevData) =>
       prevData.map((item) =>
         item.ID === key ? { ...item, [field]: value } : item
       )
     );
   };
-
-
 
 
   const fetchStatus = async () => {
@@ -381,8 +467,10 @@ export default function CandidateResults(candidateData: any) {
     }
   };
 
+
+
   const handleStatusChange = (id: any, newStatus: any) => {
-    setData((prevData) =>
+    setDataCandidate((prevData) =>
       prevData.map((item) =>
         item.ID === id ? { ...item, status: newStatus } : item
       )
@@ -391,7 +479,7 @@ export default function CandidateResults(candidateData: any) {
 
 
   const handleBulkUpdate = async () => {
-    const requestData = data.map((candidate) => {
+    const requestData = dataCandidate.map((candidate) => {
       return ({
         ID: candidate.ID,
         candidateStatus: candidate.status,
@@ -399,7 +487,6 @@ export default function CandidateResults(candidateData: any) {
       })
     });
 
-    console.log(requestData, "jhgfdxcgvbn")
 
     if (requestData && requestData.length) {
       try {
@@ -429,6 +516,7 @@ export default function CandidateResults(candidateData: any) {
     }
   }
 
+
   const columns: ColumnsType<CandidateResult> = [
     {
       title: "S. No",
@@ -436,15 +524,24 @@ export default function CandidateResults(candidateData: any) {
       key: "serial",
       width: "10%",
       render: (_: any, __: CandidateResult, index: number) => {
-        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+        return (pageCandidate - 1) * pageSizeCandidate + index + 1;
       },
     },
+
 
     {
       title: "Photo",
       dataIndex: "photo",
       key: "photo",
-      render: (_, record) => <img src={record?.photo || "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"} alt="" className="w-10 h-10 rounded-md object-cover" crossOrigin="anonymous" />
+      render: (_, record) => {
+        return (
+          <img
+            src={record?.photo || "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"}
+            alt="Candidate"
+            className="w-10 h-10 rounded-md object-cover"
+          />
+        );
+      },
     },
 
     {
@@ -545,14 +642,7 @@ export default function CandidateResults(candidateData: any) {
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         {/* Search Input & Buttons */}
         <div className="flex justify-between items-center mb-4">
-          {/* <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            allowClear
-          /> */}
+
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
@@ -574,7 +664,7 @@ export default function CandidateResults(candidateData: any) {
         <Table
           className="border rounded-md"
           columns={columns}
-          dataSource={data}
+          dataSource={dataCandidate}
           // loading={loading}
           loading={{
             spinning: loading,
@@ -584,16 +674,16 @@ export default function CandidateResults(candidateData: any) {
           rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
           pagination={{
-            current: page,
-            pageSize: pageSize,
+            current: pageCandidate,
+            pageSize: pageSizeCandidate,
             total: totalRecords,  // ✅ Fix: Use `paginationInfo.total`
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50", "100"],
             showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
             onChange: (newPage, newSize) => {
-              setPage(newPage);
-              setPageSize(newSize);
+              setPageCandidate(newPage);
+              setPageSizeCandidate(newSize);
             },
           }}
           rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
@@ -643,50 +733,136 @@ export default function CandidateResults(candidateData: any) {
               </Form.Item>
             </div>
 
-            <Form.Item className="h-32  border-dashed border flex items-center justify-center flex-col gap-3 p-4">
-              {/* Hidden File Input */}
-              <input
-                type="file"
-                id="category-image"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleFileChange}
-                className="relative"
-              />
 
-              {preview ? (
-                // Image Preview with Remove Button
-                <div >
-                  <img
+            <Form.Item
+              className="h-32 w-full aspect-[16/9] border-dashed border flex items-center justify-center"
+            >
+              <label
+                className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
+              >
+                {
+                  imageUrl ? (
 
-                    src={preview}
-                    alt="Preview"
-                    className="h-28 w-full object-cover rounded-md shadow-md"
-                  />
+                    <div className="  relative"  >
+                      <img
+                        src={imageUrl}
+                        alt="Preview"
+                        className=" h-32  object-fill rounded-md shadow-md"
+                      />
+                    </div>
 
-                  <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
-                    <IoIosClose size={25} />
-                  </button>
+                  )
+
+                    : (
+                      <>
+                        <PlusOutlined />
+                        Add image
+
+                      </>
+                    )}
+              </label>
+
+
+              {imageUrl &&
+                <div onClick={handleRemove} className='absolute -right-6 -top-5 border cursor-pointer  border-red-600   text-red-500  rounded-full ' >
+                  <IoIosClose size={25} />
                 </div>
-              ) : (
-                // Upload Prompt
-                <label
-                  htmlFor="category-image"
-                  className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 "
-                >
-                  Drop your files
-                  <span className="border border-gray-400 rounded-md px-2 bg-gray-200">Brower files</span>
-                </label>
-              )}
-            </Form.Item>
+              }
 
+
+            </Form.Item>
             <div className="flex  gap-2">
               <button className="btn" onClick={handleSave}>Save</button>
-              <button className="btn2" onClick={closeDrawer}>Close</button>
             </div>
           </Form>
 
         </div>
+
+        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+
+          <div
+            className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handleDrop}
+          >
+            <div className="flex flex-col items-center justify-center">
+              <InboxOutlined className="text-4xl text-red-500" />
+              <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+            </div>
+            <div className="mt-4 flex justify-center">
+              <label
+                htmlFor="fileInput"
+                className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+              >
+                {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                {isUploading ? "Uploading..." : "Upload Image"}
+              </label>
+              <input id="fileInput" ref={fileInputRef}
+                type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+            </div>
+          </div>
+
+
+          <div className='mt-20'>
+
+            <Input
+              placeholder="Search here"
+              className="w-1/3  rounded-md"
+              prefix={<SearchOutlined />}
+              value={imagequery}
+              onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
+              onPressEnter={handleImageSearch}
+              onClear={handleImageClear}
+              allowClear
+            />
+
+
+            <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
+
+              {imageList.length > 0 ? (
+                imageList.map((image: any, index: number) => (
+                  <div
+                    key={index}
+                    className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+
+                    onClick={() => {
+                      setImageUrl(image.filePath)
+                      setOpen(false); // ✅ Close the Drawer
+                    }}
+                  >
+                    <img
+                      src={image.filePath}
+                      alt={image.title || `Uploaded-${index}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-500 col-span-3 text-center">No images found</p>
+              )}
+            </div>
+
+
+            {totalImages > recPerPage && (
+              <div className="mt-5 flex justify-center">
+                <Pagination
+                  current={currentPage}
+                  pageSize={imgPerPage}
+                  total={totalImages}
+                  onChange={(page: number, size: number) => {
+                    setCurrentPage(page)
+                    setImgPerPage(size);
+                  }}
+                  showSizeChanger={false}
+                />
+              </div>
+            )}
+          </div>
+
+        </Drawer>
 
       </Drawer>
     </div>

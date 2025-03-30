@@ -105,10 +105,14 @@ const MembershipPage = () => {
       if (response?.status === 1) {
         fetchMemberships();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        console.error( response?.payload?.message, 2);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -142,7 +146,7 @@ const MembershipPage = () => {
         message.success("Membership status updated successfully.");
         fetchMemberships()
       } else {
-        message.error(response?.payload?.message || "Failed to update membership status.");
+        message.error(response?.payload?.message || "Failed to update membership status", 2);
         // Revert local state on failure
         setMembershipData((prev) =>
           prev.map((user) =>
@@ -150,10 +154,9 @@ const MembershipPage = () => {
           )
         );
       }
-    } catch (error) {
-      console.error("Error updating member status:", error);
-      message.error("Failed to update user status.");
-      // Revert local state on error
+    } 
+    catch (error:any) {
+      message.error(error);
       setMembershipData((prev) =>
         prev.map((user) =>
           user.ID === pageId ? { ...user, userStatus: currentStatus } : user
@@ -274,7 +277,7 @@ const MembershipPage = () => {
     <>
     {checkPermission("membership ", "aView") ? (
     <div className="bg-gray-100">
-      <h1 className="text-lg font-bold mb-4  flex"><FaUserPlus className="mr-1 mt-[8px] text-[15px]"/>Membership</h1>
+      <h1 className="text-lg font-bold mb-4  flex"><FaUserPlus className="mr-1 mt-[8px] text-[15px]"/>Membership Plan</h1>
       <div className="bg-white p-5 rounded-md shadow-md">
       
          <div className="flex justify-between items-center mb-4 ">
@@ -337,6 +340,7 @@ const MembershipPage = () => {
         width={700}
         onClose={() => setIsEditDrawerOpen(false)}
         open={isEditDrawerOpen}
+        maskClosable={false}
       >
         {editRecord && (
           <EditMembership record={editRecord} setOpen={setIsEditDrawerOpen} fetchMemberships={fetchMemberships} name={""} nameLng={""} type={""} descriptionTitle={""} descriptionPoints={""} price={0} status={false} />

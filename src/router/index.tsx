@@ -22,7 +22,7 @@ import Block from "../pages/Blocks/Index";
 import Contribution from "../pages/Payouts/Contributions/Index";
 import MakePayment from "../pages/Payouts/MakePayment/Index";
 import Membership from "../pages/Payouts/Mambership/Membership";
-import Election from "../pages/Election/Election";
+import Election from "../pages/Webmaster/Election/Election";
 import ResetPassword from "../pages/auth/ResetPassword";
 import Welcome from "../pages/Welcome/Welcome";
 import EditPost from "../pages/Editorial/Articles&News/EditPost";
@@ -146,14 +146,14 @@ const router = createBrowserRouter([
             },
 
             {
-              path: "/seo/page-meta-tag",
-              element: <Pagetag/>,
+                path: "/seo/page-meta-tag",
+                element: <Pagetag />,
             },
-           
+
             {
                 path: "/seo/static-page-meta-tag",
-                element: <StaticMetaPage/>,
-              },
+                element: <StaticMetaPage />,
+            },
 
             {
                 path: "editorial/category",
@@ -190,7 +190,7 @@ const router = createBrowserRouter([
 
             {
                 path: "/webmaster/static-content",
-                element: <Static/>
+                element: <Static />
 
             },
             {
@@ -216,7 +216,7 @@ const router = createBrowserRouter([
 
             {
                 path: "/monetization/ad-campaign",
-                element: <AdChampaign/>
+                element: <AdChampaign />
             },
             {
                 path: "payouts/makepayment",
@@ -268,15 +268,15 @@ const router = createBrowserRouter([
             },
             {
                 path: "/reports/contributor-report",
-                element: <ContributorReport/>
+                element: <ContributorReport />
             },
             {
                 path: "/reports/category-report",
-                element: <CategoryReport/>
+                element: <CategoryReport />
             },
             {
                 path: "/reports/user-report",
-                element: <UserReport/>
+                element: <UserReport />
             },
 
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**

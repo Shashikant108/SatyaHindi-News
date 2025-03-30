@@ -766,7 +766,7 @@
 
 
 import { useEffect, useRef, useState } from "react";
-import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Popconfirm, Spin, message } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Switch, Drawer, Select, Form, Popconfirm, Spin, message, Pagination } from "antd";
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined, InboxOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import ReactQuill from "react-quill";
@@ -792,8 +792,9 @@ interface Category {
 }
 
 
-export default function ViewCategory() {
 
+
+export default function ViewCategory() {
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
@@ -805,11 +806,21 @@ export default function ViewCategory() {
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  // const [preview, setPreview] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [drawerTitle, setDrawerTitle] = useState<string>("");
   const [parentCategories, setParentCategories] = useState<{ parentID: number; parentName: string; }[]>([]);
+
+  const [open, setOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
+  const [imageList, setImageList] = useState<string[]>([]);
+  const [totalImages, setTotalImages] = useState(0); // Total 
+  const [imgPerPage, setImgPerPage] = useState(51);
+  const [imagequery, setImageQuery] = useState("");
+  const [imageSearch, setImageSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const recPerPage = 16; // Fixed images per page
+  const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
 
 
@@ -825,6 +836,65 @@ export default function ViewCategory() {
     setQuery("");
     setSearch("");
   };
+
+
+  const handleImageSearch = () => {
+    setImageSearch(imagequery);
+  };
+  const handleImageClear = () => {
+    setImageQuery("");
+    setImageSearch("");
+  };
+
+
+  const fetchImages = async (page = 1) => {
+    try {
+      setImageList([])
+      setTotalImages(0)
+      setLoading(true);
+
+      const query = createQueryString({
+        page,
+        recPerPage: imgPerPage,
+        q: imageSearch,
+        fileType: "image"
+
+      });
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `media/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response?.status === 1 && response?.payload?.data) {
+        setImageList(response.payload.data); // ✅ Store full media object (not just title)
+        setTotalImages(response.payload.paginationInfo?.total || 0);
+
+      } else {
+        message.error(response?.message || "Failed to load images");
+      }
+    } catch (err: any) {
+      // message.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  useEffect(() => {
+    if (open) {
+      fetchImages(currentPage);
+    }
+
+  }, [open, currentPage, imageSearch]);
+
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
     setTimeout(() => {
@@ -925,58 +995,12 @@ export default function ViewCategory() {
     }
   };
 
+
+
+
   const handleRemove = () => {
     setImageUrl(null)
   };
-
-  //   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  //     const selectedFile = e.target.files?.[0] || null;
-
-  //     if (selectedFile) {
-  //       setImageUrl(URL.createObjectURL(selectedFile)); // Generate preview for UI
-
-  //       try {
-  //         await uploadImage(selectedFile);
-
-  //         e.target.value = "";
-  //       } catch (error: any) {
-  //         message.error(error);
-  //       }
-  //     }
-  //   };
-
-
-
-
-  //   const uploadImage = async (file: File) => {
-  //     try {
-  //         const token = localStorage.getItem("CMS_TOKEN");
-  //         const formData = new FormData();
-  //         formData.append("file", file);
-
-  //         const response = await featuredFetch<ApiResult<any>>({
-  //             input: `media/upload/image`, // API URL
-  //             init: {
-  //                 method: "POST",
-  //                 headers: {
-  //                     Authorization: `Bearer ${token}`,  
-  //                     source: "web-admin",
-  //                 },
-  //                 body: formData,  
-  //             },
-  //         });
-
-
-  //         if (response && response.status === 1) {
-  //             setImageUrl(response.payload.filePath);
-  //         } else {
-  //             message.error(response?.message || "File upload failed.");
-  //         }
-  //     } catch (error: any) {
-  //         message.error("Error uploading file: " + error.message);
-  //     }
-  // };
-
 
   const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
@@ -1012,39 +1036,22 @@ export default function ViewCategory() {
 
   const handleFiles = async (files: FileList) => {
     const selectedFile = files[0];
-
     const img = new Image();
     const objectUrl = URL.createObjectURL(selectedFile);
     img.src = objectUrl;
 
     img.onload = async () => {
-      const width = img.width;
-      const height = img.height;
-      const aspectRatio = width / height;
-
-      // ✅ Validate image dimensions and aspect ratio
-      if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
-        message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
-        URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
-        return;
-      }
-
-      setImageUrl(objectUrl);
-
-
       try {
         await uploadImage(selectedFile); // ✅ Upload image
-        message.success("Image uploaded successfully!");
+        fetchImages()
       } catch (error: any) {
         message.error(error.message || "Image upload failed.");
       } finally {
-        // setIsUploading(false); // ✅ Hide "Uploading..." message
         URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
       }
     };
 
     img.onerror = () => {
-      alert("Invalid image file.");
       URL.revokeObjectURL(objectUrl); // ✅ Cleanup
     };
   };
@@ -1054,29 +1061,38 @@ export default function ViewCategory() {
       const token = localStorage.getItem("CMS_TOKEN");
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("imageType", "profile");
 
+      setIsUploading(true);
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload/image`, // API URL
         init: {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
+            Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
-          body: formData, // ✅ Pass FormData directly
+          body: formData,
         },
       });
 
       if (response && response.status === 1) {
         setImageUrl(response.payload.filePath);
+        message.success(response?.message)
 
       } else {
         throw new Error(response?.message || "File upload failed.");
       }
     } catch (error: any) {
-      throw new Error(error.message || "Error while uploading.");
+      message.error(error || "Error while uploading.");
+    } finally {
+      setIsUploading(false);
     }
   };
+
+
+
+
 
 
   const PinnedToggleStatus = async (categoryId: number, currentStatus: number) => {
@@ -1191,6 +1207,7 @@ export default function ViewCategory() {
     setIsDrawerOpen(true); // Open drawer
   };
 
+
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
@@ -1292,6 +1309,9 @@ export default function ViewCategory() {
     fetchCategories();
   }
   useEffect(() => {
+    if (search) {
+      setQuery(search || ""); // ✅ Sync input field with URL when search changes
+    }
     setLoading(true);
     fetchCategories();
 
@@ -1409,7 +1429,6 @@ export default function ViewCategory() {
     },
   ];
 
-
   return (
     <>
       {checkPermission("categories", "aView") ? (
@@ -1475,7 +1494,6 @@ export default function ViewCategory() {
             />
           </div>
 
-          {/* Drawer */}
           <Drawer
             placement="right"
             width="50%"
@@ -1504,7 +1522,6 @@ export default function ViewCategory() {
                 </div>
               )}
 
-              {/* Conditional Rendering Based on Active Section */}
               <>
                 <Form
                   form={form}
@@ -1562,90 +1579,47 @@ export default function ViewCategory() {
                       </Select>
                     </Form.Item>
 
-                    {/* Upload Category Image */}
-
                   </div>
-                  {/* Hidden File Input */}
-                  {/* <input
-                      type="file"
-                      id="category-image"
-                      accept="image/*"
-                      style={{ display: "none" }}
-                      onChange={handleFileChange}
-                      className="relative"
-                      />
-                      
-                      
-                      {imageUrl ? (
-                        <div >
-                        <img
-                        
-                        src={imageUrl}
-                        alt="Preview"
-                        className="h-28 w-full object-cover rounded-md shadow-md"
-                        />
-                        
-                        <button onClick={handleRemove} className='absolute -top-4 -right-6  text-red-500  rounded-full p-1' >
+                  <Form.Item
+                    className="h-32 w-full aspect-[16/9] border-dashed border flex items-center justify-center"
+                  >
+                    <label
+                      className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
+                      onClick={() => setOpen(true)} // ✅ Click karne par Drawer ya File Upload khul jayega
+                    >
+                      {
+                        imageUrl ? (
+
+                          <div className="  relative"  >
+                            <img
+                              src={imageUrl}
+                              alt="Preview"
+                              className=" h-32  object-fill rounded-md shadow-md"
+                            />
+                          </div>
+
+                        )
+
+                          : (
+                            <>
+                              <PlusOutlined />
+                              Add Lead
+
+
+                            </>
+                          )}
+                    </label>
+
+
+                    {imageUrl &&
+                      <div onClick={handleRemove} className='absolute -right-6 -top-5 border cursor-pointer  border-red-600   text-red-500  rounded-full ' >
                         <IoIosClose size={25} />
-                        </button>
-                        </div>
-                        ) : (
-                          // Upload Prompt
-                          <label
-                          htmlFor="category-image"
-                          className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
-                          >
-                          <PlusOutlined />
-                          <span>Add Image</span>
-                          </label>
-                          )} */}
-
-
-                  <Form.Item >
-                    {imageUrl ? (
-
-                      <div className=" w-1/2 relative"  >
-                        <img
-
-                          src={imageUrl}
-                          alt="Preview"
-                          className="  object-cover rounded-md shadow-md"
-                        />
-                        <div onClick={handleRemove} className='absolute -right-6 -top-5 border cursor-pointer  border-red-600   text-red-500  rounded-full ' >
-                          <IoIosClose size={25} />
-                        </div>
                       </div>
+                    }
 
-                    ) :
-                      (
-                        <div
-                          className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
-                      border-dashed transition duration-200`}
-                          onDragEnter={handleDragEnter}
-                          onDragLeave={handleDragLeave}
-                          onDragOver={(e) => e.preventDefault()}
-                          onDrop={handleDrop}
-                        >
-                          <div className="flex flex-col items-center justify-center">
-                            <InboxOutlined className="text-4xl text-red-500" />
-                            <p className="text-lg font-medium text-gray-700">Click or drag image to this area to upload</p>
 
-                          </div>
-                          <div className="mt-4 flex justify-center">
-                            <label
-                              htmlFor="fileInput"
-                              className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-
-                            >
-                              <PlusOutlined className="mr-2" />
-                              Upload Image
-                            </label>
-                            <input id="fileInput" ref={fileInputRef} 
-                              type="file" accept="image/*" style={{display:"none"}} onChange={handleFileChange} />
-                          </div>
-                        </div>
-                      )}
                   </Form.Item>
+
 
 
                   {/* Category Description */}
@@ -1665,7 +1639,101 @@ export default function ViewCategory() {
               </>
 
             </div>
+
+
+
+            <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
+
+              <div
+                className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
+                onDragEnter={handleDragEnter}
+                onDragLeave={handleDragLeave}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleDrop}
+              >
+                <div className="flex flex-col items-center justify-center">
+                  <InboxOutlined className="text-4xl text-red-500" />
+                  <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                </div>
+                <div className="mt-4 flex justify-center">
+                  <label
+                    htmlFor="fileInput"
+                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                  >
+                    {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                    {isUploading ? "Uploading..." : "Upload Image"}
+                  </label>
+                  <input id="fileInput" ref={fileInputRef}
+                    type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                </div>
+              </div>
+
+
+              <div className='mt-20'>
+
+
+                <Input
+                  placeholder="Search here"
+                  className="w-1/3  rounded-md"
+                  prefix={<SearchOutlined />}
+                  value={imagequery}
+                  onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
+                  onPressEnter={handleImageSearch}
+                  onClear={handleImageClear}
+                  allowClear
+                />
+
+
+                <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
+
+                  {imageList.length > 0 ? (
+                    imageList.map((image: any, index: number) => (
+                      <div
+                        key={index}
+                        className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+
+                        onClick={() => {
+                          setImageUrl(image.filePath)
+                          setOpen(false); // ✅ Close the Drawer
+                        }}
+                      >
+                        <img
+                          src={image.filePath}
+                          alt={image.title || `Uploaded-${index}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-gray-500 col-span-3 text-center">No images found</p>
+                  )}
+                </div>
+
+
+                {totalImages > recPerPage && (
+                  <div className="mt-5 flex justify-center">
+                    <Pagination
+                      current={currentPage}
+                      pageSize={imgPerPage}
+                      total={totalImages}
+                      onChange={(page: number, size: number) => {
+                        setCurrentPage(page)
+                        setImgPerPage(size);
+                      }}
+                      showSizeChanger={false}
+                    />
+                  </div>
+                )}
+              </div>
+
+            </Drawer>
+
           </Drawer >
+
+
+          {/* image upload drawer */}
+
+
         </div >
       ) : (
         <div className="h-full flex justify-center items-center">

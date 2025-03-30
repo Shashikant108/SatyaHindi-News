@@ -79,10 +79,13 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
         }));
 
         setCurrentStep(index);
-      } catch (error) {
-        console.error("Validation failed:", error);
-        message.error("Please complete all required fields before proceeding.");
       }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    }
     } else {
       // Allow moving backward without validation
       setCurrentStep(index);
@@ -130,13 +133,14 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
           placement: "top",
         });
       }
-    } catch (error) {
-      console.error(`Error fetching data from ${endpoint}:`, error);
-      notification.error({
-        message: `An error occurred while fetching data from ${endpoint}`,
-        placement: "top",
-      });
-    } finally {
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
+    }
+     finally {
       // setLoading(false);
     }
   };
@@ -160,10 +164,14 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
       if (response && response.status === 1) {
         setTemplete(response.payload.data);
       } else {
-        console.error("Failed to fetch pages or invalid status");
+        console.error("Failed to fetch pages or invalid status",2);
       }
-    } catch (error) {
-      console.error("Error fetching pages:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
   const [formData, setFormData] = useState({
@@ -235,9 +243,12 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
       }));
 
       setCurrentStep((prev) => prev + 1);
-    } catch (error) {
-      console.error("Validation failed:", error);
-      message.error("Please complete all required fields before proceeding.");
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -277,17 +288,16 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
         setOpen(false);
         Index();
       } else {
-        message.error(response?.message || "Failed to add block");
+        message.error(response?.message || "Failed to add block", 2);
       }
-    } catch (error: any) {
-      console.log("error", error);
+    } catch (error: any) {;
       if (typeof error === "string") {
         error
           .split(",")
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       } else {
-        message.error("An error occurred while saving");
+        message.error("An error occurred while saving",2);
       }
       console.log(error);
     }

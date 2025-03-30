@@ -408,6 +408,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       const token = localStorage.getItem("CMS_TOKEN");
       const formData = new FormData();
       formData.append("file", file);
+      
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload/image`, // API URL

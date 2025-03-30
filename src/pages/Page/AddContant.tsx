@@ -60,7 +60,6 @@ const AddContent: React.FC<AddUserProps> = ({ fetchPages, setOpen, open }) => {
             ?.split(",")
             .map((e: string) => e.trim())
             .forEach((err: string) => message.error(err));
-          console.log(error);
         }
   };
 

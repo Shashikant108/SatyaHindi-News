@@ -6,6 +6,7 @@ import {
   // Switch,
   // Popconfirm,
   Drawer,
+  message,
   // Checkbox,
   // message,
 } from "antd";
@@ -125,10 +126,14 @@ const Page: React.FC = () => {
         // );
         // setCheckedRow(homePageIndex !== -1 ? homePageIndex : null);
       } else {
-        console.error("Failed to fetch pages or invalid status");
+        message.error(response.message)
       }
-    } catch (error) {
-      console.error("Error fetching pages:", error);
+    }
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 

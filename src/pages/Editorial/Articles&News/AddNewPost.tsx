@@ -20,6 +20,7 @@ import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
 import { useNavigate } from 'react-router-dom';
+import ErrorBoundary from "../../../components/ErrorBoundary";
 
 
 // }
@@ -118,6 +119,7 @@ export default function AddNewPost() {
     const navigate = useNavigate()
     const [imagequery, setImageQuery] = useState("");
     const [imageSearch, setImageSearch] = useState("");
+    const [currentStoryID, setCurrentStoryID] = useState(0);
 
 
     const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
@@ -312,9 +314,36 @@ export default function AddNewPost() {
         }
     };
 
+
+    const handleUnsetAccess = async () => {
+        try {
+            if (currentStoryID < 1) return
+            const token = localStorage.getItem("CMS_TOKEN");
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/${currentStoryID}/unset/story-access`, // API URL
+                init: {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                },
+            });
+
+            if (response && response.status === 1) {
+                // message.success(response.message || "Article Publish successfully.");
+            }
+        } catch (error: any) {
+            message.error(error);
+        }
+    }
+
     const handleMenuClick = async ({ key }: { key: string }) => {
 
         if (key === "exit") {
+            await handleUnsetAccess()
             navigate("/editorial/articles-news")
             return;
         }
@@ -323,12 +352,16 @@ export default function AddNewPost() {
 
             if (key === "save") {
                 await form.validateFields();
-                await handleSave();
+                await handleSave(key);
+
             }
 
             if (key === "save_exit") {
-                const isSuccess: any = await handleSave();
+                const isSuccess: any = await handleSave(key);
+                console.log(isSuccess, "issuccess")
                 if (isSuccess) {
+                    console.log("jhugv")
+                    await handleUnsetAccess()
                     navigate("/editorial/articles-news")
                 }
                 return;
@@ -442,7 +475,6 @@ export default function AddNewPost() {
 
             e.target.value = "";
 
-            
         }
     };
 
@@ -570,7 +602,7 @@ export default function AddNewPost() {
 
     }, [open, currentPage, imageSearch]);
 
-    const handleSave = async () => {
+    const handleSave = async (key: string) => {
         try {
 
             const values = await form.validateFields();
@@ -748,16 +780,15 @@ export default function AddNewPost() {
                 });
             }
 
-
             // Handling Latest News
             let LatestNewsKeys = Object.keys(values).filter((key) => key.startsWith("latest-news-"));
             if (LatestNewsKeys.length) {
                 LatestNewsKeys.forEach((key) => {
-                    let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ख़ास ख़बरें</p>`;
+                    let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ताज़ा ख़बरें</p>`;
 
                     newsBody.push({
                         key: "latest-news",
-                        val: values[key] || "ख़ास ख़बरें",
+                        val: values[key] || "ताज़ा ख़बरें",
                         html: latestNewsHtml,
                     });
                 });
@@ -823,7 +854,7 @@ export default function AddNewPost() {
                 shortTitle: values.shortTitle,
                 title: values.titleEnglish,
                 description: values.description,
-                byline: reporterIds.join(", "),
+                // byline: reporterIds.join(", "),
                 synopsis: values.synopsis,
                 miscellaneous: {
                     pCategoryId: values.primaryCategory, // Set Primary Category
@@ -885,12 +916,22 @@ export default function AddNewPost() {
                 },
             });
             if (response?.status === 1) {
+                setCurrentStoryID(response.payload.ID)
+
                 message.success(response.message);
+
+                if (key === "save") {
+                    navigate(`/editorial/articles-news/edit-post/?Id=${response.payload.ID}`, {
+                        state: { selectedStory: response.payload }
+                    });
+                }
+                return true
                 // form.resetFields();
                 // setImageUrl("")
 
             } else {
                 message.error(response?.message);
+                return false
             }
         } catch (error: any) {
             message.error(error);
@@ -1313,7 +1354,7 @@ export default function AddNewPost() {
                                     <iframe
                                         src={getEmbedUrl(leadVideoURL)}
                                         title={videoDetails.mediaTitle || "Video Preview"}
-                                        className="w-full h-96 rounded-lg shadow-lg"
+                                        className="w-full  rounded-lg shadow-lg"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowFullScreen
                                     />
@@ -1485,7 +1526,7 @@ export default function AddNewPost() {
                                                                 <img
                                                                     src={field.value}
                                                                     alt="Selected Preview"
-                                                                    className="w-full rounded-lg shadow-lg h-96"
+                                                                    className="w-full rounded-lg shadow-lg "
                                                                 />
                                                             </div>
                                                         )}
@@ -1518,7 +1559,7 @@ export default function AddNewPost() {
                                                                     <iframe
                                                                         src={getEmbedUrl(field.value)}
                                                                         title="Video Preview"
-                                                                        className="w-full h-96 rounded-lg shadow-lg"
+                                                                        className="w-full  rounded-lg shadow-lg"
                                                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                                         allowFullScreen
                                                                     />
@@ -1577,7 +1618,6 @@ export default function AddNewPost() {
                                                     </>
                                                 )}
 
-
                                                 {field.key === "facebook" && (
                                                     <>
                                                         <Form.Item key={field.id} name={`facebook-${field.id}`}>
@@ -1592,12 +1632,15 @@ export default function AddNewPost() {
                                                                         )
                                                                     )
                                                                 }
+
                                                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                             />
                                                         </Form.Item>
 
                                                         {field.value && (
-                                                            <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                                                            <ErrorBoundary>
+                                                                <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
+                                                            </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
@@ -1622,7 +1665,9 @@ export default function AddNewPost() {
                                                         </Form.Item>
 
                                                         {field.value && (
-                                                            <XEmbed url={field.value} width={500} key={field.value} />
+                                                            <ErrorBoundary>
+                                                                <XEmbed url={field.value} width={500} key={field.value} />
+                                                            </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
@@ -1646,7 +1691,9 @@ export default function AddNewPost() {
                                                         </Form.Item>
 
                                                         {field.value && (
-                                                            <InstagramEmbed url={field.value} width={500} key={field.value} />
+                                                            <ErrorBoundary>
+                                                                <InstagramEmbed url={field.value} width={500} key={field.value} />
+                                                            </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
@@ -1749,7 +1796,6 @@ export default function AddNewPost() {
                                                                     </>
                                                                 </Form.Item>
 
-
                                                                 <button
                                                                     className="border whitespace-nowrap px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
                                                                     onClick={() => { setOpen(true); setActiveBlockQuote(true); setActiveBlockQuoteFieldId(field.id) }}
@@ -1763,7 +1809,7 @@ export default function AddNewPost() {
                                                                     <img
                                                                         src={field.image}
                                                                         alt="Selected Preview"
-                                                                        className="w-full rounded-lg shadow-lg h-96"
+                                                                        className="w-full rounded-lg shadow-lg "
                                                                     />
                                                                 </div>
                                                             )}
@@ -1774,11 +1820,11 @@ export default function AddNewPost() {
 
 
                                                 {field.key === "latest-news" && (
-                                                    <Form.Item key={field.id} name={`latest-news-${field.id}`}>
+                                                    <Form.Item key={field.id} name={`latest-news-`}>
                                                         <Input
                                                             type="text"
                                                             placeholder="Enter heading"
-                                                            defaultValue="ख़ास ख़बरें"
+                                                            defaultValue="ताज़ा ख़बरें"
                                                             value={field.value} // ✅ Unique value per field
                                                             onChange={(e) =>
                                                                 setSelectedFields((prevFields) =>
@@ -1793,13 +1839,13 @@ export default function AddNewPost() {
                                                 )}
 
                                                 {field.key === "category-news" && (
-                                                    <Form.Item key={field.id} name={`category-news-${field.id}`}>
+                                                    <Form.Item key={field.id} name={`category-news-`}>
                                                         <Input
                                                             type="text"
                                                             placeholder="Enter heading"
                                                             // value={field.value} // ✅ Unique value per field
                                                             value={selectedFields.find(f => f.id === field.id)?.value || `${selectedPrimaryCategory} से और खबरें`}
-                                                            defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : ""}
+                                                            defaultValue={selectedPrimaryCategory ? `${selectedPrimaryCategory} से और खबरें` : "Choose.. से और खबरें"}
 
                                                             onChange={(e) =>
                                                                 setSelectedFields((prevFields) =>
@@ -1814,7 +1860,7 @@ export default function AddNewPost() {
                                                 )}
 
                                                 {field.key === "most-read-news" && (
-                                                    <Form.Item key={field.id} name={`most-read-news-${field.id}`}>
+                                                    <Form.Item key={field.id} name={`most-read-news-`}>
                                                         <Input
                                                             type="text"
                                                             placeholder="Enter heading"
@@ -2325,13 +2371,13 @@ export default function AddNewPost() {
                                                     else {
                                                         setImageUrl(image.filePath)
                                                     }
-                                                    setOpen(false); // ✅ Close the Drawer
+                                                    setOpen(false); 
                                                 }}
                                             >
                                                 <img
                                                     src={image.filePath}
                                                     alt={image.title || `Uploaded-${index}`}
-                                                    className="w-full h-full object-cover"
+                                                    className="w-full  object-cover"
                                                 />
                                             </div>
                                         ))
@@ -2356,8 +2402,6 @@ export default function AddNewPost() {
                                     </div>
                                 )}
                             </div>
-
-
 
                         </Drawer>
 

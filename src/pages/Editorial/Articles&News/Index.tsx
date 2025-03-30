@@ -90,6 +90,10 @@ export default function ArticlesAndNews() {
   );
 
   useEffect(() => {
+
+    if (search) {
+      setQuery(search || ""); // ✅ Sync input field with URL when search changes
+    }
     fetchArticles();
     fetchCategoryDropdown()
     fetchWriterDropdown()
@@ -158,9 +162,10 @@ export default function ArticlesAndNews() {
 
   };
 
-  
 
-  const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({}); 
+
+  const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({});
+
 
   const fetchCurrentlyAccessed = async () => {
     try {
@@ -176,20 +181,25 @@ export default function ArticlesAndNews() {
         },
       });
 
-
       if (response && response.status === 1 && response.payload) {
-        // Create a mapping of storyId -> accessorName
         const accessedMap: Record<number, string> = {};
-        response.payload.forEach((article: any) => {
-          accessedMap[article.storyId] = article.accessorName;
-        });
 
-        setAccessedArticles(accessedMap); // Update state
+        if (Array.isArray(response.payload) && response.payload.length > 0) {
+          response.payload.forEach((article: any) => {
+            accessedMap[article.storyId] = article.accessorName;
+          });
+        }
+
+        setAccessedArticles(accessedMap); // Ensure state updates
+      } else {
+        setAccessedArticles({}); // Reset state if no data
       }
     } catch (error) {
       console.error("Error fetching accessed articles:", error);
+      setAccessedArticles({}); // Ensure state is empty on error
     }
   };
+
 
 
   // ✅ Fetch accessed articles every 10 seconds
@@ -344,8 +354,10 @@ export default function ArticlesAndNews() {
 
   const [canAccess, setCanAccess] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const navigate = useNavigate(); // Ensure useNavigate is imported
+  const navigate = useNavigate();
 
+
+  
   const handleCheckAccess = async (article: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -361,7 +373,6 @@ export default function ArticlesAndNews() {
           },
         },
       });
-
       if (res && res.status === 1) {
         if (res.payload.canAccess) {
           setCanAccess(true);
@@ -375,13 +386,19 @@ export default function ArticlesAndNews() {
     }
   };
 
+
   useEffect(() => {
     if (canAccess && selectedArticle) {
-      navigate(`/editorial/articles-news/edit-post/?Id=${selectedArticle.ID}`, {
-        state: { selectedStory: selectedArticle },
-      });
+      navigate(`/editorial/articles-news/edit-post/?storyId=${selectedArticle.ID}`);
     }
   }, [canAccess, selectedArticle, navigate]);
+
+
+
+
+
+
+
 
   const columns: ColumnsType<Article> = [
     {
@@ -398,7 +415,7 @@ export default function ArticlesAndNews() {
       dataIndex: "title",
       key: "title",
       width: "60%",
-      render: (_, record:any) => {
+      render: (_, record: any) => {
         // ✅ Sirf available values ko filter karke join karein
         const details = [
           record.ID,
@@ -408,8 +425,8 @@ export default function ArticlesAndNews() {
           record.storyType,
           record.writerName,
         ]
-          .filter(Boolean) 
-          .join(" | "); 
+          .filter(Boolean)
+          .join(" | ");
 
         return (
           <div className="flex items-center gap-3">
@@ -427,13 +444,6 @@ export default function ArticlesAndNews() {
               <div className="text-gray-600">{record.title}</div>
               {details && <div className="text-gray-900 mt-2">{details}</div>}
 
-              {/* {record.currentAccessName && userID != record.currentAccessID && (
-                <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
-                  Currently Accessed by {record.currentAccessName}
-                </div>
-              )} */}
-              
-            
               {accessedArticles[record.ID] && userID !== record.currentAccessID && (
                 <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">
                   Currently Accessed by {accessedArticles[record.ID]}
@@ -452,7 +462,6 @@ export default function ArticlesAndNews() {
       width: "12%",
       align: "center",
       render: (_, record) => {
-        // ✅ Status ke basis par color aur date ka selection
         const isPublished = record.status === "Published";
         const isScheduled = record.status === "Scheduled";
 
@@ -485,33 +494,23 @@ export default function ArticlesAndNews() {
 
         const canEdit = checkPermission("news-and-articles", "aEdit");
         const canDelete = checkPermission("news-and-articles", "aDelete");
-
+        
         const menu = (
           <Menu>
-
             {canEdit && (
-
               <Menu.Item
                 key="edit"
               >
-
                 <button className="w-full flex gap-2" onClick={() => handleCheckAccess(record)}> <EditOutlined />Edit</button>
-
               </Menu.Item>
-
-
             )}
-            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} ><Link to={`/editorial/articles-news/correction-log?Id=${record.ID}`}
-              state={{ selectedStory: record }}
+            <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
+            
+            <Link to={`/editorial/articles-news/correction-log?storyId=${record.ID}`}
             >
-              <>
-
-              </>
               Correction Log
             </Link>
             </Menu.Item>
-
-
 
             {canDelete && (
 
@@ -553,6 +552,7 @@ export default function ArticlesAndNews() {
 
   return (
     <>
+
       {checkPermission("news-and-articles", "aView") ? (
         <div className="bg-gray-100 ">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
@@ -603,10 +603,11 @@ export default function ArticlesAndNews() {
                   {categories.map((category) => (
                     <Select.Option key={category.ID} value={category.ID}>
                       {category.name}
-                      {/* {category.nameLng} */}
                     </Select.Option>
                   ))}
                 </Select>
+
+
 
                 <Select
                   placeholder="Choose Author"

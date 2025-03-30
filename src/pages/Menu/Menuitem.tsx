@@ -74,10 +74,14 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setMenutype(Listpage);
       } else {
-        message.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status",2);
       }
-    } catch (error:any) {
-      // message.error("Error fetching menu details:", error);
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -103,10 +107,14 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         }));
         setCatList(Listpage);
       } else {
-        message.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status",2);
       }
-    } catch (error:any) {
-      // message.error("Error fetching menu details:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -133,10 +141,14 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setPagList(Listpage);
       } else {
-        message.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status",2);
       }
-    } catch (error:any) {
-      // message.error("Error fetching menu details:", error);
+    } 
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -179,10 +191,14 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           setItems(formattedItems);
         }
       } else {
-        message.error("Failed to fetch menu details or invalid status");
+        message.error("Failed to fetch menu details or invalid status",2);
       }
-    } catch (error:any) {
-      // message.error("Error fetching menu details:", error);
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 
@@ -292,7 +308,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         setIsDrawerOpen(false);
         fetchMenu();
       } else {
-        message.error("Failed to update menu.");
+        message.error("Failed to update menu.",2);
       }
     } catch (error: any) {
       error

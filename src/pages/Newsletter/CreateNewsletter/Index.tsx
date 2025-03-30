@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Popconfirm, Drawer, message } from "antd";
 import {
   SearchOutlined,
   EyeOutlined,
@@ -15,7 +15,7 @@ import ViewsNews from "./ViewsNews";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { createQueryString } from "../../../utils/helpers";
+import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import React from "react";
 // import { IoCreateOutline } from "react-icons/io5";
@@ -48,31 +48,7 @@ const Index = () => {
   );
   const [inputSearchText, setInputSearchText] = useState("");
   const [totalRecords, setTotalRecords] = useState(0);
-
-  const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
-
-  const checkPermission = (
-    moduleId: number,
-    permissionType: "aAdd" | "aEdit" | "aDelete" | "aView"
-  ): boolean => {
-    const findModule = (modules: any[]): any | null => {
-      for (const mod of modules) {
-        if (mod.moduleId === moduleId) {
-          return mod;
-        }
-        if (mod.children && mod.children.length > 0) {
-          const foundInChildren = findModule(mod.children);
-          if (foundInChildren) {
-            return foundInChildren;
-          }
-        }
-      }
-      return null;
-    };
-
-    const module = findModule(storedPermissions);
-    return module ? module[permissionType] === 1 : false;
-  };
+  const { checkPermission } = usePermissions();
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -140,8 +116,8 @@ const Index = () => {
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       }
-    } catch (error) {
-      console.error("Error fetching newsletters:", error);
+    } catch (error:any) {
+      message.error(error)
     }
     setLoading(false);
   };
@@ -181,14 +157,19 @@ const Index = () => {
       if (response?.status === 1) {
         fetchNewsletters();
       } else {
-        console.error("Failed to delete News:", response?.payload?.message);
+        message.error( response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting News:", error);
-    }
+    } 
+      catch (error: any) {
+         error
+           ?.split(",")
+           .map((e: string) => e.trim())
+           .forEach((err: string) => message.error(err,2));
+       }
+    
   };
-  const canEdit = checkPermission(1000073, "aEdit");
-  const canDelete = checkPermission(1000073, "aDelete");
+  const canEdit = checkPermission("manage-newsletter ", "aEdit");
+  const canDelete = checkPermission("manage-newsletter ", "aDelete");
   const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<Newsletter> = [
@@ -296,7 +277,7 @@ const Index = () => {
 
   return (
     <div>
-      {checkPermission(1000073, "aView") ? (
+      {checkPermission("manage-newsletter ", "aView") ? (
         <>
           <h1 className="text-lg font-bold mb-4 flex"><MdOutlineManageHistory className="mr-1 mt-[6px] text-[18px]"/>Manage Newsletter</h1>
 
@@ -323,7 +304,7 @@ const Index = () => {
               <button
                 className="btn"
                 onClick={() => handleDrawerOpen("AddNews")}
-                disabled={!checkPermission(1000073, "aAdd")}
+                disabled={!checkPermission("manage-newsletter ", "aAdd")}
               >
                 <PlusOutlined /> Add
               </button>
@@ -359,6 +340,7 @@ const Index = () => {
             width={720}
             onClose={() => setOpen(false)}
             open={open}
+            maskClosable={false}
           >
             {drawerContent === "AddNews" && (
               <AddNews Index={fetchNewsletters} setOpen={setOpen} open={open} />

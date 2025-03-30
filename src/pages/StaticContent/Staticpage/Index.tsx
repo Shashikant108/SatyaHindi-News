@@ -95,11 +95,16 @@ const StaticPagesBoard = () => {
           response.payload.paginationInfo?.total || fetchedData.length
         );
       } else {
-        message.error("Failed to fetch static pages");
+        message.error(response.message);
       }
-    } catch (error:any) {
-      message.error("Error fetching static pages:", error);
     }
+    
+      catch (error:any) {
+       message.error("Error adding page:", error);
+       error.map((e:any)=>{
+         message.error(e.trim())
+       })
+     }
   };
 
   const handleDelete = async (Id: number) => {
@@ -268,6 +273,7 @@ const StaticPagesBoard = () => {
         width={720}
         onClose={() => setOpen(false)}
         open={open}
+        maskClosable={false}
       >
         {drawerContent === "AddPage" && <AddStatic open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}
         {drawerContent === "EditPage" && editPageData && <EditStatic editdata={editPageData} open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}

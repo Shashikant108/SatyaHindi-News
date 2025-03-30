@@ -55,14 +55,14 @@ const onFinish = async (values: any) => {
         setOpen(false)
         Index()
       } else {
-        message.error(response.message || 'Failed to add newsletter');
+        message.error(response.message);
       }
-    }catch (error: any) {
+    }
+    catch (error: any) {
           error
             ?.split(",")
             .map((e: string) => e.trim())
             .forEach((err: string) => message.error(err));
-            console.log(error)
             
         }
   };

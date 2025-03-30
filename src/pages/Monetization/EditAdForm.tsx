@@ -170,8 +170,12 @@ export default function EditAdForm({
         form.resetFields();
 
       }
-    } catch (error: any) {
-      message.error(error);
+    }
+   catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err,2));
     }
   };
 

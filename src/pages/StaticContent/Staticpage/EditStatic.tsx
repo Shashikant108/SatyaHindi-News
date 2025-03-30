@@ -82,9 +82,12 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
       } else {
         message.error(response.message || "Failed to update the page.");
       }
-    } catch (error: any) {
-      message.error("Error updating page:", error);
-      message.error(error.message || "An error occurred while updating the page.");
+    }
+     catch (error:any) {
+      message.error("Error adding page:", error);
+      error.map((e:any)=>{
+        message.error(e.trim())
+      })
     }
   };
 

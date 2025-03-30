@@ -42,9 +42,18 @@ const EditUser: React.FC<AddUserProps> = ({
     fetchDetails();
   }, [Editdata.userId]);
 
+  // useEffect(() => {
+  //   if (Editdata.userId) {
+  //     fetchPermissions();
+  //   }
+  // }, [Editdata, selectedRoleIds]);
+
   useEffect(() => {
     if (Editdata.userId) {
-      fetchPermissions();
+      const timer = setTimeout(() => {
+        fetchPermissions();
+      }, 500); 
+      return () => clearTimeout(timer);
     }
   }, [Editdata, selectedRoleIds]);
 
@@ -58,8 +67,7 @@ const EditUser: React.FC<AddUserProps> = ({
     try {
 
       const queryString =
-        selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") +
-        `&userId=${Editdata.userId}`;
+        selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") +`&userId=${Editdata.userId}`;
       const response = await featuredFetch<{
         status: number;
         payload: { modules: Module[] }[];
@@ -108,8 +116,13 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         localStorage.removeItem("modulePermissions");
       }
-    } catch (error:any) {
-      // message.error("Error fetching permissions:", error);
+    }
+
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -167,10 +180,14 @@ const EditUser: React.FC<AddUserProps> = ({
             : []
         );
       } else {
-        message.error("Failed to fetch Roles details or invalid status");
+        message.error(response.message);
       }
-    } catch (error:any) {
-      message.error("Error fetching Roles details:", error);
+    } 
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
     }
   };
   useEffect(() => {
@@ -197,8 +214,12 @@ const EditUser: React.FC<AddUserProps> = ({
         } else {
           message.error("Failed to fetch roles or invalid status");
         }
-      } catch (error:any) {
-        message.error( error);
+      }
+      catch (error: any) {
+        error
+          ?.split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err, 2));
       }
     };
 
@@ -274,7 +295,7 @@ const EditUser: React.FC<AddUserProps> = ({
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
+        .forEach((err: string) => message.error(err,3));
     }
   };
 

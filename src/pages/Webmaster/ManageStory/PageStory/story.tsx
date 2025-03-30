@@ -128,60 +128,59 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   }, [searchTerm, currentStoryPage, pageStorySize, openDrawer]);
 
 
-  const handleSelectStory = (story: any, checked: boolean) => {
-    if (checked) {
-      if (selectedStories.length >= block.contentCount) {
-        message.error(`You can select only ${block.contentCount} stories.`)
-        return;
-      }
-      if (!selectedStories.some((s: any) => s.ID === story.ID)) {
-        setSelectedStories((prev) => [
-          ...prev,
-          { ...story, priority: prev.length + 1 },
-        ]);
-      }
-    } else {
-      setSelectedStories((prev) => {
-        const filteredStories = prev.filter((item: any) => item.ID !== story.ID);
-        return filteredStories.map((s, index) => ({ ...s, priority: index + 1 }));
-      });
-    }
-  };
+  // const handleSelectStory = (story: any, checked: boolean) => {
+  //   if (checked) {
+  //     if (selectedStories.length >= block.contentCount) {
+  //       message.error(`You can select only ${block.contentCount} stories.`)
+  //       return;
+  //     }
+  //     if (!selectedStories.some((s: any) => s.ID === story.ID)) {
+  //       setSelectedStories((prev) => [
+  //         ...prev,
+  //         { ...story, priority: prev.length + 1 },
+  //       ]);
+  //     }
+  //   } else {
+  //     setSelectedStories((prev) => {
+  //       const filteredStories = prev.filter((item: any) => item.ID !== story.ID);
+  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 }));
+  //     });
+  //   }
+  // };
 
+  // const handleDragEnd = (result: any) => {
+  //   if (!result.destination) return;
+  //   const { source, destination } = result;
 
-  const handleDragEnd = (result: any) => {
-    if (!result.destination) return;
-    const { source, destination } = result;
+  //   if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
+  //     if (selectedStories.length >= block.contentCount) {
+  //       message.error(`You can select only ${block.contentCount} stories.`);
+  //       return;
+  //     }
 
-    if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
-      if (selectedStories.length >= block.contentCount) {
-        message.error(`You can select only ${block.contentCount} stories.`);
-        return;
-      }
+  //     const storyToAdd: any = filteredStories[source.index];
+  //     if (storyToAdd && !selectedStories.some((s: any) => s.ID === storyToAdd.ID)) {
+  //       setSelectedStories((prev) => [
+  //         ...prev,
+  //         { ...storyToAdd, priority: prev.length + 1 },
+  //       ]);
+  //     }
+  //   }
 
-      const storyToAdd: any = filteredStories[source.index];
-      if (storyToAdd && !selectedStories.some((s: any) => s.ID === storyToAdd.ID)) {
-        setSelectedStories((prev) => [
-          ...prev,
-          { ...storyToAdd, priority: prev.length + 1 },
-        ]);
-      }
-    }
+  //   if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
+  //     const reorderedList = Array.from(selectedStories);
+  //     const [movedItem] = reorderedList.splice(source.index, 1);
+  //     reorderedList.splice(destination.index, 0, movedItem);
+  //     setSelectedStories(reorderedList.map((s, index) => ({ ...s, priority: index + 1 })));
+  //   }
 
-    if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
-      const reorderedList = Array.from(selectedStories);
-      const [movedItem] = reorderedList.splice(source.index, 1);
-      reorderedList.splice(destination.index, 0, movedItem);
-      setSelectedStories(reorderedList.map((s, index) => ({ ...s, priority: index + 1 })));
-    }
-
-    if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
-      setSelectedStories((prev) => {
-        const filteredStories = prev.filter((s: any) => s.ID !== selectedStories[source.index].ID);
-        return filteredStories.map((s, index) => ({ ...s, priority: index + 1 })); // Update priorities
-      });
-    }
-  };
+  //   if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
+  //     setSelectedStories((prev) => {
+  //       const filteredStories = prev.filter((s: any) => s.ID !== selectedStories[source.index].ID);
+  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 })); // Update priorities
+  //     });
+  //   }
+  // };
 
   const handleSave = async () => {
     try {
@@ -237,10 +236,78 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
 
-  const handleEditTitle = (id: number, newTitle: string) => {
-    setSelectedStories((prev) =>
-      prev.map((story) =>
-        story.ID === id ? { ...story, titleLng: newTitle } : story
+  // const handleEditTitle = (id: number, newTitle: string) => {
+  //   setSelectedStories((prev) =>
+  //     prev.map((story) =>
+  //       story.ID === id ? { ...story, titleLng: newTitle } : story
+  //     )
+  //   );
+  // };
+
+
+
+
+  const handleSelectStory = (story: any, checked: boolean) => {
+    if (checked) {
+      if (selectedStories.length >= block.contentCount) {
+        message.error(`You can select only ${block.contentCount} stories.`);
+        return;
+      }
+      if (!selectedStories.some((s) => s.ID === story.ID)) {
+        setSelectedStories((prev) => [
+          ...prev,
+          { ...story, priority: prev.length + 1 },
+        ]);
+      }
+    } else {
+      setSelectedStories((prev) => {
+        const filteredStories = prev.filter((item) => item.ID !== story.ID);
+        return filteredStories.map((s, index) => ({ ...s, priority: index + 1 }));
+      });
+    }
+  };
+
+  const handleDragEnd = (result: any) => {
+    if (!result.destination) return;
+    const { source, destination } = result;
+
+    // Moving from story list to selected stories
+    if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
+      if (selectedStories.length >= block.contentCount) {
+        message.error(`You can select only ${block.contentCount} stories.`);
+        return;
+      }
+
+      const storyToAdd = filteredStories[source.index];
+      if (storyToAdd && !selectedStories.some((s) => s.ID === storyToAdd.ID)) {
+        setSelectedStories((prev) => [
+          ...prev,
+          { ...storyToAdd, priority: prev.length + 1 },
+        ]);
+      }
+    }
+
+    // Reordering within selected stories
+    if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
+      const reorderedList = Array.from(selectedStories);
+      const [movedItem] = reorderedList.splice(source.index, 1);
+      reorderedList.splice(destination.index, 0, movedItem);
+      setSelectedStories(reorderedList.map((s, index) => ({ ...s, priority: index + 1 })));
+    }
+
+    // Moving from selected stories back to story list
+    if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
+      setSelectedStories((prev) => {
+        const filteredStories = prev.filter((s) => s.ID !== selectedStories[source.index].ID);
+        return filteredStories.map((s, index) => ({ ...s, priority: index + 1 }));
+      });
+    }
+  };
+
+  const handleEditTitle = (id: number, value: string) => {
+    setSelectedStories(prev =>
+      prev.map(story =>
+        story.ID === id ? { ...story, titleLng: value } : story
       )
     );
   };
@@ -471,7 +538,8 @@ const handleImageClear = () => {
                   </thead>
                   <tbody>
                     {filteredStories.map((story: any, index) => (
-                      <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}>
+                      // <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}>
+                      <Draggable key={`story-${story.ID}`} draggableId={`story-${story.ID}`} index={index}>
                         {(provided, snapshot) => (
                           <tr
                             ref={provided.innerRef}
@@ -582,7 +650,8 @@ const handleImageClear = () => {
                   <tbody>
                     {selectedStories.map((story: any, index) => (
                       <>
-                        <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}>
+                        {/* <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}> */}
+                        <Draggable key={`selected-${story.ID}`} draggableId={`selected-${story.ID}`} index={index}>
                           {(provided, snapshot) => (
 
                             <tr
@@ -689,6 +758,9 @@ const handleImageClear = () => {
 
         </div>
       </DragDropContext>
+
+
+      
       <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
         <div

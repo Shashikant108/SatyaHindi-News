@@ -23,6 +23,7 @@ interface Writer {
     firstNameLng: string;
     lastName: string;
     lastNameLng: string;
+    mobileNo :number;
     newsItems: Number;
     status: "Active" | "Inactive";
     hindiName?: string;
@@ -309,10 +310,10 @@ export default function Writer() {
                 init: {
                     method: "POST",
                     headers: {
-                        Authorization: `Bearer ${token}`, 
+                        Authorization: `Bearer ${token}`,
                         source: "web-admin",
                     },
-                    body: formData, 
+                    body: formData,
                 },
             });
 
@@ -359,6 +360,7 @@ export default function Writer() {
                 firstNameLng: values.firstNameLng || editInfo?.personalDetails?.firstNameLng || "",
                 lastNameLng: values.lastNameLng || editInfo?.personalDetails?.lastNameLng || "",
                 email: values.email || editInfo?.personalDetails?.email,
+                mobile: values.mobileNo || editInfo?.personalDetails?.mobile,
                 picture: imageUrl || null,
             },
             profileDetails: {
@@ -407,6 +409,7 @@ export default function Writer() {
                     firstNameLng: "",
                     lastNameLng: "",
                     email: "",
+                    mobileNo:"",
                     picture: "",
                 },
                 profileDetails: { about: "" },
@@ -567,7 +570,8 @@ export default function Writer() {
             if (response?.status === 1) {
                 message.success(response.message);
 
-                if (!editInfo) fetchWriters();
+                // if (!editInfo) fetchWriters();
+                fetchWriters();
 
                 if (response.payload?.ID) {
                     return response.payload; // ✅ 1st Step pe ID return karni zaroori hai
@@ -610,6 +614,7 @@ export default function Writer() {
                     firstNameLng: response.payload.personalDetails.firstNameLng,
                     lastNameLng: response.payload.personalDetails.lastNameLng,
                     email: response.payload.personalDetails.email,
+                    mobileNo: response.payload.personalDetails.mobile,
                     picture: response.payload.personalDetails.picture,
                     description: response.payload.profileDetails.about,
                     status: response.payload.profileDetails.status,
@@ -805,6 +810,7 @@ export default function Writer() {
 
         fetchBankDetails(ifsc);
     }, 500);
+
 
 
     const columns: ColumnsType<Writer> = [
@@ -1070,22 +1076,33 @@ export default function Writer() {
 
 
                                             <div className="grid grid-cols-2 gap-6 ">
-                                                <div className=" ">
+                                                <div className="">
 
-                                                    <Form.Item label="Email Address" name="email" required
+                                                    <Form.Item className="" label="Email Address" name="email" required
                                                         rules={[{ validator: validateEmail }]}>
                                                         <Input placeholder="Enter here" />
                                                     </Form.Item>
-                                                    {/* <Form.Item label="Status" name="status" valuePropName="checked">
-                                                <Switch defaultChecked />
-                                            </Form.Item> */}
+
+                                                    <Form.Item
+                                                        label="Mobile No"
+                                                        name="mobileNo"
+                                                        rules={[
+                                                            { required: true, message: "Mobile number is required" },
+                                                            {
+                                                                pattern: /^[0-9]{8,12}$/,
+                                                                message: "Enter a valid mobile number (8-12 digits only)",
+                                                            },
+                                                        ]}
+                                                    >
+                                                        <Input placeholder="Enter mobile number" maxLength={12} />
+                                                    </Form.Item>
 
                                                 </div>
 
 
 
                                                 <Form.Item
-                                                    className="h-32 w-full aspect-[16/9] border-dashed border flex items-center justify-center"
+                                                    className=" w-full aspect-[16/9] border-dashed border flex items-center justify-center"
                                                 >
                                                     <label
                                                         className="cursor-pointer flex flex-col justify-center items-center gap-y-3 text-gray-500 hover:text-red-700"
@@ -1131,7 +1148,7 @@ export default function Writer() {
 
 
                                             <Form.Item
-                                                label="Description"
+                                                label="Bio"
                                                 name="description"
                                                 className="w-full h-[200px]"
                                             >

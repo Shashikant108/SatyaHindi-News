@@ -1354,7 +1354,7 @@ export default function AddNewPost() {
                                     <iframe
                                         src={getEmbedUrl(leadVideoURL)}
                                         title={videoDetails.mediaTitle || "Video Preview"}
-                                        className="w-full  rounded-lg shadow-lg"
+                                        className="w-full min-h-96  rounded-lg shadow-lg"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowFullScreen
                                     />
@@ -1362,7 +1362,7 @@ export default function AddNewPost() {
                                     <video
                                         src={leadVideoURL}
                                         controls
-                                        className="w-full rounded-lg shadow-lg"
+                                        className="w-full min-h-96 rounded-lg shadow-lg"
                                     />
                                 )}
                                 {/* ✅ Show Title & Provider Name */}
@@ -1559,7 +1559,7 @@ export default function AddNewPost() {
                                                                     <iframe
                                                                         src={getEmbedUrl(field.value)}
                                                                         title="Video Preview"
-                                                                        className="w-full  rounded-lg shadow-lg"
+                                                                        className="w-full min-h-96  rounded-lg shadow-lg"
                                                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                                         allowFullScreen
                                                                     />
@@ -1567,7 +1567,7 @@ export default function AddNewPost() {
                                                                     <video
                                                                         src={field.value}
                                                                         controls
-                                                                        className="w-full  rounded-lg shadow-lg"
+                                                                        className="w-full min-h-96  rounded-lg shadow-lg"
                                                                     />
                                                                 )}
                                                             </div>
@@ -2143,13 +2143,12 @@ export default function AddNewPost() {
                             </Select>
                         </Form.Item>
 
-                        {/* Secondary Category */}
                         <Form.Item
                             label="Secondary Category"
                             name="secondaryCategory"
                         >
                             {/* Scrollable container */}
-                            <div className="max-h-[100px] overflow-y-auto p-2 rounded space-y-1">
+                            <div className="max-h-[150px] overflow-y-auto p-2 rounded space-y-1">
                                 <Checkbox.Group className='flex-col' options={secondaryCategory} onChange={handleSecondaryCategoryChange} // ✅ Handle selection change
                                 />
                             </div>

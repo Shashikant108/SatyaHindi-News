@@ -93,6 +93,7 @@ export default function EditPost() {
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
+
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [writers, setWriters] = useState([]); // API fetched options
   const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
@@ -103,6 +104,7 @@ export default function EditPost() {
   const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
   const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
   const [activeBrowse, setActiveBrowse] = useState(false);
+
 
   const [activeFieldId, setActiveFieldId] = useState(null);
   const [activeBlockQuote, setActiveBlockQuote] = useState(false);
@@ -115,10 +117,6 @@ export default function EditPost() {
   const recPerPage = 16;
   const [publishTime, setPublishTime] = useState<moment.Moment | null>(null); // State for storing selected date
 
-
-  // const location = useLocation();
-
-  // const selectedStoryID = location.state?.selectedStoryID;
 
   const [searchParams] = useSearchParams();
   const selectedStoryID = searchParams.get("storyId");
@@ -869,7 +867,6 @@ export default function EditPost() {
 
 
 
-      // Handling Highlight
       let HighlightKeys = Object.keys(values).filter((key) => key.startsWith("highlight-"));
       if (HighlightKeys.length) {
         HighlightKeys.forEach((key) => {
@@ -883,7 +880,6 @@ export default function EditPost() {
       }
 
 
-      // Handling Latest News
       let LatestNewsKeys = Object.keys(values).filter((key) => key.startsWith("latest-news-"));
       if (LatestNewsKeys.length) {
         LatestNewsKeys.forEach((key) => {
@@ -1584,7 +1580,7 @@ export default function EditPost() {
                   <iframe
                     src={getEmbedUrl(leadVideoURL)}
                     title={videoDetails.mediaTitle || "Video Preview"}
-                    className="w-full  rounded-lg shadow-lg"
+                    className="w-full min-h-96  rounded-lg shadow-lg"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
@@ -1592,7 +1588,7 @@ export default function EditPost() {
                   <video
                     src={leadVideoURL}
                     controls
-                    className="w-full rounded-lg shadow-lg"
+                    className="w-full min-h-96 rounded-lg shadow-lg"
                   />
                 )}
                 {/* ✅ Show Title & Provider Name */}
@@ -1774,12 +1770,12 @@ export default function EditPost() {
                             </Form.Item>
 
                             {field.value && (
-                              <div className="mt-4">
+                              <div className="mt-4 w-full h-96   ">
                                 {isYouTube(field.value) ? (
                                   <iframe
                                     src={getEmbedUrl(field.value)}
                                     title="Video Preview"
-                                    className="w-full  rounded-lg shadow-lg"
+                                    className="w-full min-h-96  rounded-lg shadow-lg"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                     allowFullScreen
                                   />
@@ -1787,7 +1783,7 @@ export default function EditPost() {
                                   <video
                                     src={field.value}
                                     controls
-                                    className="w-full  rounded-lg shadow-lg"
+                                    className="w-full min-h-96   rounded-lg shadow-lg"
                                   />
                                 )}
                               </div>

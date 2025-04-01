@@ -173,12 +173,12 @@ export default function PartyResults(partyData: any) {
     try {
       setLoading(true);
 
-      const query = createQueryString({
-        pageParty, recPerPage: pageSizeParty, q: searchParty, orderBy: "asc",
-      });
+      // const query = createQueryString({
+      //   pageParty, recPerPage: pageSizeParty, q: searchParty, orderBy: "asc",
+      // });
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `master-data/list/indian-states?${query}`,
+        input: `master-data/list/indian-states`,
         init: {
           method: "GET",
           headers: {
@@ -236,8 +236,8 @@ export default function PartyResults(partyData: any) {
         setImageUrl(data.media.thumbnail)
 
         form.setFieldsValue({
-          nameEnglish: data.title,
-          nameHindi: data.titleLng,
+          nameEnglish: data.party.politicalParty,
+          nameHindi: data.party.politicalPartyLng,
           partyImage: data.media.thumbnail,
           color: data.media.backgroundColor,
           sequence: data.sequence,

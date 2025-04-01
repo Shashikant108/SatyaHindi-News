@@ -1563,7 +1563,7 @@ export default function AddNewPost() {
                                                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                                         allowFullScreen
                                                                     />
-                                                                ) : (
+                                                                ) : ( 
                                                                     <video
                                                                         src={field.value}
                                                                         controls

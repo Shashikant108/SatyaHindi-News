@@ -134,7 +134,6 @@ const Index: React.FC = () => {
 
   const fetchContributors = async () => {
     setLoading(true);
-    // Format dates in DD-MM-YYYY format for API
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
       : undefined;
@@ -228,7 +227,12 @@ const Index: React.FC = () => {
         return;
       }
   
-      const headerRows = [["Date From", startDate], ["Date To", endDate], []];
+      // const headerRows = [["Date From", startDate.format("DD/MM/YYYY")], ["Date To", endDate], []];
+      const headerRows = [
+        ["Date From", dayjs(startDate).format("DD/MM/YYYY")],
+        ["Date To", dayjs(endDate).format("DD/MM/YYYY")],
+      ];
+      
   
       const workbook = XLSX.utils.book_new();
   

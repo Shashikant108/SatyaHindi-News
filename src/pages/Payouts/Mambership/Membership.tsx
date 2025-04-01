@@ -165,8 +165,8 @@ const MembershipPage = () => {
     }
   };
 
-  const canEdit = checkPermission("membership ", "aEdit"); 
-  const canDelete = checkPermission("membership " , "aDelete");
+  const canEdit = checkPermission("membership-plan", "aEdit"); 
+  const canDelete = checkPermission("membership-plan" , "aDelete");
   const hasPermission = canEdit || canDelete;
  
 
@@ -275,7 +275,7 @@ const MembershipPage = () => {
 
   return (
     <>
-    {checkPermission("membership ", "aView") ? (
+    {checkPermission("membership-plan", "aView") ? (
     <div className="bg-gray-100">
       <h1 className="text-lg font-bold mb-4  flex"><FaUserPlus className="mr-1 mt-[8px] text-[15px]"/>Membership Plan</h1>
       <div className="bg-white p-5 rounded-md shadow-md">
@@ -294,7 +294,7 @@ const MembershipPage = () => {
               </Space>
 
               <Space>
-                {checkPermission("membership ", "aAdd") && (
+                {checkPermission("membership-plan", "aAdd") && (
                   <button
                     className="btn"
                     onClick={() => setIsAddDrawerOpen(true)}

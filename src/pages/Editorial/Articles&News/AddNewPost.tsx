@@ -352,11 +352,12 @@ export default function AddNewPost() {
 
             if (key === "save") {
                 await form.validateFields();
-                await handleSave();
+                await handleSave(key);
+
             }
 
             if (key === "save_exit") {
-                const isSuccess: any = await handleSave();
+                const isSuccess: any = await handleSave(key);
                 console.log(isSuccess, "issuccess")
                 if (isSuccess) {
                     await handleUnsetAccess()
@@ -600,7 +601,7 @@ export default function AddNewPost() {
 
     }, [open, currentPage, imageSearch]);
 
-    const handleSave = async () => {
+    const handleSave = async (key: string) => {
         try {
 
             const values = await form.validateFields();
@@ -915,10 +916,11 @@ export default function AddNewPost() {
             });
             if (response?.status === 1) {
                 setCurrentStoryID(response.payload.ID)
-
                 message.success(response.message);
+
+                if (key === "save") {
                     navigate(`/editorial/articles-news/edit-post/?storyId=${response.payload.ID}`);
-            
+                }
                 return true
                 // form.resetFields();
                 // setImageUrl("")
@@ -1557,7 +1559,7 @@ export default function AddNewPost() {
                                                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                                         allowFullScreen
                                                                     />
-                                                                ) : ( 
+                                                                ) : (
                                                                     <video
                                                                         src={field.value}
                                                                         controls
@@ -2364,7 +2366,7 @@ export default function AddNewPost() {
                                                     else {
                                                         setImageUrl(image.filePath)
                                                     }
-                                                    setOpen(false); 
+                                                    setOpen(false);
                                                 }}
                                             >
                                                 <img

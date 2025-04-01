@@ -122,7 +122,6 @@ export default function EditPost() {
   const selectedStoryID = searchParams.get("storyId");
 
 
-
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
 
 

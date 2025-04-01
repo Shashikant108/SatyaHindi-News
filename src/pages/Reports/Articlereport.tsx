@@ -3,7 +3,8 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import * as XLSX from "xlsx";
+// import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { MdArticle } from "react-icons/md";
@@ -183,14 +184,116 @@ const Articlereport: React.FC = () => {
     }
   };
 
+  // const handleDownload = async () => {
+  //   const formattedStartDate = dateRange[0]
+  //   ? dateRange[0].format("DD-MM-YYYY")
+  //   : undefined;
+
+  // const formattedEndDate = dateRange[1]
+  //   ? dateRange[1].format("DD-MM-YYYY")
+  //   : undefined;
+  //   try {
+  //     const queryParams = createQueryString({
+  //       page: page,
+  //       recPerPage: pageSize,
+  //       q: searchText,
+  //       startDate: formattedStartDate,
+  //       endDate: formattedEndDate
+  //     });
+      
+  //     const response: any = await featuredFetch({
+  //       input: `reports/articles/download?${queryParams}`,
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //         },
+  //       },
+  //     });
+  //     if(response.status === 1){
+  //        message.success("Report downloaded successfully.");
+  //     const data = response.payload || [];  
+  //     const headerMapping: Record<string, string> = {
+  //       sNo: "S.No",
+  //       nameLng: "Title (Hindi)",
+  //       name: "Title",
+  //       profileImage: "Profile",
+  //       storyType: "Story Type",
+  //       isBreaking: "isBreaking",
+  //       author: "Author Name",
+  //       category: "Category Name",
+  //       views: "Views",
+  //       timestamps: "Last ModifiedOn"
+        
+  //     };
+  //     // Convert data and add S.No field
+  //     const formattedData = data.map(
+  //       (item: Record<string, any>, index: number) => {
+  //         return {
+  //           [headerMapping.sNo]: index + 1,
+  //           [headerMapping.name]: item.title || "",
+  //           [headerMapping.nameLng]: item.titleLng || "",
+  //           [headerMapping.profileImage]: item.postImg || 0,
+  //           [headerMapping.storyType]: item.storyType || 0,
+  //           [headerMapping.isBreaking]: item.isBreaking || false,
+  //           [headerMapping.author]: item.author.writerNames || 0,
+  //           [headerMapping.category]: item.category.name || 0,
+  //           [headerMapping.views]: item.views || 0, 
+  //           [headerMapping.timestamps]: item.timestamps.lastModifiedOn || '', 
+  //         };
+  //       }
+  //     );
+  //     // Create worksheet with formatted data
+  //     const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+  //       header: Object.values(headerMapping),
+  //     });
+  //     // Create workbook and append sheet
+  //     const workbook = XLSX.utils.book_new();
+  //     XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
+
+  //     // Convert to Excel buffer
+  //     const excelBuffer = XLSX.write(workbook, {
+  //       bookType: "xlsx",
+  //       type: "array",
+  //     });
+
+  //     // Create blob and trigger download
+  //     const blob = new Blob([excelBuffer], {
+  //       type: "application/octet-stream",
+  //     });
+
+  //     const url = window.URL.createObjectURL(blob);
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", "Article_report.xlsx");
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+  //   }
+  //   else{
+  //      message.warning("No data available to download.");
+  //   }
+  //   }
+  // catch (error: any) {
+  //   message.error(error);
+  //   // message.error(error)
+  //   //   error
+  //   //     ?.split(",")
+  //   //     .map((e: string) => e.trim())
+  //   //     .forEach((err: string) => message.error(err));
+  //   }
+  // };
+
   const handleDownload = async () => {
     const formattedStartDate = dateRange[0]
-    ? dateRange[0].format("DD-MM-YYYY")
-    : undefined;
-
-  const formattedEndDate = dateRange[1]
-    ? dateRange[1].format("DD-MM-YYYY")
-    : undefined;
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
+  
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+  
     try {
       const queryParams = createQueryString({
         page: page,
@@ -199,7 +302,7 @@ const Articlereport: React.FC = () => {
         startDate: formattedStartDate,
         endDate: formattedEndDate
       });
-      
+  
       const response: any = await featuredFetch({
         input: `reports/articles/download?${queryParams}`,
         init: {
@@ -210,80 +313,80 @@ const Articlereport: React.FC = () => {
           },
         },
       });
-      if(response.status === 1){
-         message.success("Report downloaded successfully.");
-      const data = response.payload || [];  
-      const headerMapping: Record<string, string> = {
-        sNo: "S.No",
-        nameLng: "Title (Hindi)",
-        name: "Title",
-        profileImage: "Profile",
-        storyType: "Story Type",
-        isBreaking: "isBreaking",
-        author: "Author Name",
-        category: "Category Name",
-        views: "Views",
-        timestamps: "Last ModifiedOn"
-        
-      };
-      // Convert data and add S.No field
-      const formattedData = data.map(
-        (item: Record<string, any>, index: number) => {
-          return {
-            [headerMapping.sNo]: index + 1,
-            [headerMapping.name]: item.title || "",
-            [headerMapping.nameLng]: item.titleLng || "",
-            [headerMapping.profileImage]: item.postImg || 0,
-            [headerMapping.storyType]: item.storyType || 0,
-            [headerMapping.isBreaking]: item.isBreaking || false,
-            [headerMapping.author]: item.author.writerNames || 0,
-            [headerMapping.category]: item.category.name || 0,
-            [headerMapping.views]: item.views || 0, 
-            [headerMapping.timestamps]: item.timestamps.lastModifiedOn || '', 
-          };
-        }
-      );
-      // Create worksheet with formatted data
-      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
-        header: Object.values(headerMapping),
-      });
-      // Create workbook and append sheet
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
-
-      // Convert to Excel buffer
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
-      });
-
-      // Create blob and trigger download
-      const blob = new Blob([excelBuffer], {
-        type: "application/octet-stream",
-      });
-
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Article_report.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-    else{
-       message.warning("No data available to download.");
-    }
-    }
-  catch (error: any) {
-    message.error(error);
-    // message.error(error)
-    //   error
-    //     ?.split(",")
-    //     .map((e: string) => e.trim())
-    //     .forEach((err: string) => message.error(err));
+  
+      if (response.status === 1) {
+        const data = response.payload || [];
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet("Article Report");
+  
+        // Define columns with proper widths and alignment
+        worksheet.columns = [
+          { header: "S.No", key: "sNo", width: 5, alignment: { horizontal: "center" } },
+          { header: "Title (Hindi)", key: "nameLng", width: 30 },
+          { header: "Title", key: "name", width: 30 },
+          { header: "Profile Image", key: "profileImage", width: 20 },
+          { header: "Story Type", key: "storyType", width: 15, alignment: { horizontal: "center" } },
+          { header: "Breaking", key: "isBreaking", width: 10, alignment: { horizontal: "center" } },
+          { header: "Author Name", key: "author", width: 20 },
+          { header: "Category Name", key: "category", width: 20 },
+          { header: "Views", key: "views", width: 10, alignment: { horizontal: "center" } },
+          { header: "Last Modified", key: "timestamps", width: 20 }
+        ];
+  
+        // Style header row
+        const headerRow = worksheet.getRow(1);
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true };
+        });
+  
+        // Add data rows
+        data.forEach((item: any, index: number) => {
+          const row = worksheet.addRow({
+            sNo: index + 1,
+            name: item.title || "",
+            nameLng: item.titleLng || "",
+            profileImage: item.postImg || "",
+            storyType: item.storyType || "",
+            isBreaking: item.isBreaking ? "Yes" : "No",
+            author: item.author?.writerNames || "",
+            category: item.category?.name || "",
+            views: item.views || 0,
+            timestamps: item.timestamps?.lastModifiedOn || ""
+          });
+  
+          // Center-align specific columns
+          ['sNo', 'storyType', 'isBreaking', 'views'].forEach((col) => {
+            const cell = row.getCell(col);
+            cell.alignment = { horizontal: "center" };
+          });
+        });
+  
+        // Format date column
+        worksheet.getColumn('timestamps').numFmt = 'dd-mm-yyyy hh:mm:ss';
+  
+        // Write to buffer
+        const buffer = await workbook.xlsx.writeBuffer();
+  
+        // Create blob and trigger download
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", "Article_report.xlsx");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+  
+        message.success("Article report downloaded successfully.");
+      } else {
+        message.warning("No data available to download.");
+      }
+    } catch (error: any) {
+      message.error(error.message || "Failed to download article report");
     }
   };
-
   const columns: ColumnsType<Article> = [
     {
       title: "S. No",

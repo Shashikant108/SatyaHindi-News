@@ -3,7 +3,8 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import * as XLSX from "xlsx";
+// import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 
@@ -149,111 +150,223 @@ const CategoryReport: React.FC = () => {
     }
   };
 
+  // const handleDownload = async () => {
+  //   const formattedStartDate = dateRange[0]
+  //     ? dateRange[0].format("DD-MM-YYYY")
+  //     : undefined;
+
+  //   const formattedEndDate = dateRange[1]
+  //     ? dateRange[1].format("DD-MM-YYYY")
+  //     : undefined;
+  //   try {
+  //     const queryParams = createQueryString({
+  //       page: page,
+  //       recPerPage: pageSize,
+  //       q: searchText,
+  //       startDate: formattedStartDate,
+  //       endDate: formattedEndDate,
+  //     });
+
+  //     const response: any = await featuredFetch({
+  //       input: `/reports/categories/downlaod?${queryParams}`,
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //         },
+  //       },
+  //     });
+
+  //     if(response.status===1){
+  //      message.success("Report downloaded successfully.");
+  //     const data = response.payload || [];
+  //     const headerMapping: Record<string, string> = {
+  //       sNo: "S.No",
+  //       nameLng: "Category Name (Hindi)",
+  //       name: "Category Name",
+ 
+  //       storyCount: "News Count",
+  //       views: "Views",
+  //     };
+  //     // Convert data and add S.No field
+  //     const formattedData = data.map(
+  //       (item: Record<string, any>, index: number) => {
+  //         return {
+  //           [headerMapping.sNo]: index + 1,
+  //           [headerMapping.name]: item.name || "",
+  //           [headerMapping.nameLng]: item.nameLng || "",
+  //           [headerMapping.storyCount]: item.storyCount || 0,
+  //           [headerMapping.views]: item.views || 0, // Default value if missing
+  //         };
+  //       }
+  //     );
+  //     // Create worksheet with formatted data
+  //     const worksheet = XLSX.utils.json_to_sheet(formattedData, {
+  //       header: Object.values(headerMapping),
+  //     });
+  //     // Create workbook and append sheet
+  //     const workbook = XLSX.utils.book_new();
+  //     XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
+
+  //     // Convert to Excel buffer
+  //     const excelBuffer = XLSX.write(workbook, {
+  //       bookType: "xlsx",
+  //       type: "array",
+  //     });
+
+  //     // Create blob and trigger download
+  //     const blob = new Blob([excelBuffer], {
+  //       type: "application/octet-stream",
+  //     });
+  //     const url = window.URL.createObjectURL(blob);
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", "Category_report.xlsx");
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+
+  //     // const data = response.payload || [];
+  //     // const worksheet = XLSX.utils.json_to_sheet(data);
+  //     // const workbook = XLSX.utils.book_new();
+  //     // XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
+
+  //     // const excelBuffer = XLSX.write(workbook, {
+  //     //   bookType: "xlsx",
+  //     //   type: "array",
+  //     // });
+  //     // const blob = new Blob([excelBuffer], {
+  //     //   type: "application/octet-stream",
+  //     // });
+
+  //     // const url = window.URL.createObjectURL(blob);
+  //     // const link = document.createElement("a");
+  //     // link.href = url;
+  //     // link.setAttribute("download", "Category_report.xlsx");
+  //     // document.body.appendChild(link);
+  //     // link.click();
+  //     // document.body.removeChild(link);
+
+ 
+  //   }
+  //   else{
+  //     message.warning("No data available to download.");
+  //   }
+  //   } catch (error: any) {
+  //     message.error(error);
+  //   }
+  // };
+
   const handleDownload = async () => {
-    const formattedStartDate = dateRange[0]
-      ? dateRange[0].format("DD-MM-YYYY")
-      : undefined;
-
-    const formattedEndDate = dateRange[1]
-      ? dateRange[1].format("DD-MM-YYYY")
-      : undefined;
-    try {
-      const queryParams = createQueryString({
-        page: page,
-        recPerPage: pageSize,
-        q: searchText,
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-      });
-
-      const response: any = await featuredFetch({
-        input: `/reports/categories/downlaod?${queryParams}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
+       const formattedStartDate = dateRange[0]
+        ? dateRange[0].format("DD-MM-YYYY")
+        : undefined;
+  
+      const formattedEndDate = dateRange[1]
+        ? dateRange[1].format("DD-MM-YYYY")
+        : undefined;
+      try {
+        const queryParams = createQueryString({
+          page: page,
+          recPerPage: pageSize,
+          q: searchText,
+          startDate: formattedStartDate,
+          endDate: formattedEndDate,
+        });
+  
+        const response: any = await featuredFetch({
+          input: `/reports/categories/downlaod?${queryParams}`,
+          init: {
+            method: "GET",
+            headers: {
+              source: "web-admin",
+              "Content-Type": "application/json",
+            },
           },
-        },
-      });
-
-      if(response.status===1){
-       message.success("Report downloaded successfully.");
-      const data = response.payload || [];
-      const headerMapping: Record<string, string> = {
-        sNo: "S.No",
-        nameLng: "Category Name (Hindi)",
-        name: "Category Name",
- 
-        storyCount: "News Count",
-        views: "Views",
-      };
-      // Convert data and add S.No field
-      const formattedData = data.map(
-        (item: Record<string, any>, index: number) => {
-          return {
-            [headerMapping.sNo]: index + 1,
-            [headerMapping.name]: item.name || "",
-            [headerMapping.nameLng]: item.nameLng || "",
-            [headerMapping.storyCount]: item.storyCount || 0,
-            [headerMapping.views]: item.views || 0, // Default value if missing
-          };
-        }
-      );
-      // Create worksheet with formatted data
-      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
-        header: Object.values(headerMapping),
-      });
-      // Create workbook and append sheet
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
-
-      // Convert to Excel buffer
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
-      });
-
-      // Create blob and trigger download
-      const blob = new Blob([excelBuffer], {
-        type: "application/octet-stream",
-      });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Category_report.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // const data = response.payload || [];
-      // const worksheet = XLSX.utils.json_to_sheet(data);
-      // const workbook = XLSX.utils.book_new();
-      // XLSX.utils.book_append_sheet(workbook, worksheet, "Category Report");
-
-      // const excelBuffer = XLSX.write(workbook, {
-      //   bookType: "xlsx",
-      //   type: "array",
-      // });
-      // const blob = new Blob([excelBuffer], {
-      //   type: "application/octet-stream",
-      // });
-
-      // const url = window.URL.createObjectURL(blob);
-      // const link = document.createElement("a");
-      // link.href = url;
-      // link.setAttribute("download", "Category_report.xlsx");
-      // document.body.appendChild(link);
-      // link.click();
-      // document.body.removeChild(link);
-
- 
-    }
-    else{
-      message.warning("No data available to download.");
-    }
+        });
+      if (response.status === 1) {
+        const data = response.payload || [];
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet("Category Report");
+  
+        // Define columns with same styling as Contributor Report
+        worksheet.columns = [
+          {
+            header: "S.No",
+            key: "sNo",
+            width: 5,
+            alignment: { horizontal: "center" },
+          },
+          { 
+            header: "Category Name (Hindi)", 
+            key: "nameLng", 
+            width: 20 
+          },
+          { 
+            header: "Category Name", 
+            key: "name", 
+            width: 20 
+          },
+          {
+            header: "News Count",
+            key: "storyCount",
+            width: 12,
+            alignment: { horizontal: "center" },
+          },
+          {
+            header: "Views",
+            key: "views",
+            width: 9,
+            alignment: { horizontal: "center" },
+          },
+        ];
+  
+        // Apply bold style to header row (same as Contributor Report)
+        const headerRow = worksheet.getRow(1);
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true };
+        });
+  
+        // Add data rows with same alignment as Contributor Report
+        data.forEach((item: any, index: number) => {
+          const row = worksheet.addRow({
+            sNo: index + 1,
+            name: item.name || "",
+            nameLng: item.nameLng || "",
+            storyCount: item.storyCount || 0,
+            views: item.views || 0,
+          });
+  
+          // Center-align specific columns (same as Contributor Report)
+          const centerAlignedCols = ["sNo", "storyCount", "views"];
+          centerAlignedCols.forEach((col) => {
+            const cell = row.getCell(col);
+            cell.alignment = { horizontal: "center" };
+          });
+        });
+  
+        // Write to buffer
+        const buffer = await workbook.xlsx.writeBuffer();
+  
+        // Create blob and trigger download
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", "Category_report.xlsx");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+  
+        message.success("Category report downloaded successfully.");
+      } else {
+        message.warning("No data available to download.");
+      }
     } catch (error: any) {
-      message.error(error);
+      message.error(error.message || "Failed to download category report");
     }
   };
 

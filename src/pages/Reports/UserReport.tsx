@@ -3,7 +3,8 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import * as XLSX from "xlsx";
+// import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 
 // import { AiOutlineGift } from "react-icons/ai";
@@ -89,10 +90,10 @@ const UserReport: React.FC = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [page, pageSize, searchText,dateRange]);
+  }, [page, pageSize, searchText, dateRange]);
 
   const fetchUsers = async () => {
-    setDataa([])
+    setDataa([]);
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
       : undefined;
@@ -110,7 +111,9 @@ const UserReport: React.FC = () => {
     });
 
     try {
-      const response = await featuredFetch<ApiResult<{paginationInfo: any; }> | null>({
+      const response = await featuredFetch<ApiResult<{
+        paginationInfo: any;
+      }> | null>({
         input: `/reports/users?${query}`,
         init: {
           method: "GET",
@@ -150,7 +153,7 @@ const UserReport: React.FC = () => {
           );
         }
       } else {
-          message.error(response.message);
+        message.error(response.message);
       }
     } catch (error: any) {
       message.error(error);
@@ -159,19 +162,19 @@ const UserReport: React.FC = () => {
 
   const handleDownload = async () => {
     const formattedStartDate = dateRange[0]
-    ? dateRange[0].format("DD-MM-YYYY")
-    : undefined;
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
 
-  const formattedEndDate = dateRange[1]
-    ? dateRange[1].format("DD-MM-YYYY")
-    : undefined;
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
     try {
       const queryParams = createQueryString({
         page: page,
         recPerPage: pageSize,
         q: searchText,
         startDate: formattedStartDate,
-        endDate: formattedEndDate
+        endDate: formattedEndDate,
       });
       const response: any = await featuredFetch({
         input: `/reports/users/download?${queryParams}`,
@@ -183,71 +186,111 @@ const UserReport: React.FC = () => {
           },
         },
       });
+      if (response.status === 1) {
+        const data = response.payload || [];
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet("User Report");
 
-      if(response.status===1){
-      const data = response.payload || [];  
-      const headerMapping: Record<string, string> = {
-        sNo: "S.No",
-        nameLng: "User Name (Hindi)",
-        name: "User Name", 
-        profileImage: "Profile",
-        newsCount: "News Count",
-        images: "Images",
-        videos: "Videos",
-        documents: "Documents",
-        views: "Views",
-      };
-      // Convert data and add S.No field
-      const formattedData = data.map(
-        (item: Record<string, any>, index: number) => {
-          return {
-            [headerMapping.sNo]: index + 1,
-            [headerMapping.name]: item.fullName || "",
-            [headerMapping.nameLng]: item.fullNameLng || "",
-            [headerMapping.profileImage]: item.profileImage || 0,
-            [headerMapping.newsCount]: item.newsCount || 0,
-            [headerMapping.images]: item.imageCount || 0,
-            [headerMapping.videos]: item.videoCount || 0,
-            [headerMapping.documents]: item.docxCount || 0,
-            [headerMapping.views]: item.views || 0, 
-          };
-        }
-      );
-      // Create worksheet with formatted data
-      const worksheet = XLSX.utils.json_to_sheet(formattedData, {
-        header: Object.values(headerMapping),
-      });
-      // Create workbook and append sheet
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
+        // Define columns (without applying bold to data rows)
+        worksheet.columns = [
+          {
+            header: "S.No",
+            key: "sNo",
+            width: 5,
+            alignment: { horizontal: "center" },
+          },
+          { header: "User Name (Hindi)", key: "nameLng", width: 20 },
+          { header: "User Name", key: "name", width: 20 },
+          { header: "Profile", key: "profileImage", width: 30 },
+          {
+            header: "News Count",
+            key: "newsCount",
+            width: 12,
+            alignment: { horizontal: "center" },
+          },
+          {
+            header: "Images",
+            key: "images",
+            width: 9,
+            alignment: { horizontal: "center" },
+          },
+          {
+            header: "Videos",
+            key: "videos",
+            width: 9,
+            alignment: { horizontal: "center" },
+          },
+          {
+            header: "Documents",
+            key: "documents",
+            width: 9,
+            alignment: { horizontal: "center" },
+          },
+          {
+            header: "Views",
+            key: "views",
+            width: 9,
+            alignment: { horizontal: "center" },
+          },
+        ];
 
-      // Convert to Excel buffer
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
-      });
+        // Apply bold style ONLY to the header row (first row)
+        const headerRow = worksheet.getRow(1);
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true };
+        });
 
-      // Create blob and trigger download
-      const blob = new Blob([excelBuffer], {
-        type: "application/octet-stream",
-      });
+        // Add data rows and apply center alignment to specific columns
+        data.forEach((item: any, index: number) => {
+          const row = worksheet.addRow({
+            sNo: index + 1,
+            name: item.fullName || "",
+            nameLng: item.fullNameLng || "",
+            profileImage: item.profileImage || 0,
+            newsCount: item.newsCount || 0,
+            images: item.imageCount || 0,
+            videos: item.videoCount || 0,
+            documents: item.docxCount || 0,
+            views: item.views || 0,
+          });
 
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "User_report.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+          // Center-align specific columns (S.No, News Count, Images, Videos, Documents, Views)
+          const centerAlignedCols = [
+            "sNo",
+            "newsCount",
+            "images",
+            "videos",
+            "documents",
+            "views",
+          ];
+          centerAlignedCols.forEach((col) => {
+            const cell = row.getCell(col);
+            cell.alignment = { horizontal: "center" };
+            cell.alignment = { horizontal: "center" };
+          });
+        });
 
-      message.success("Report downloaded successfully.");
-    }
-    else{
-       message.warning("No data available to download.");
-    }
-    } catch (error:any) {
-       message.error(error);
-      // message.error("Failed to download the report. Please try again.");
+        // Write to buffer
+        const buffer = await workbook.xlsx.writeBuffer();
+
+        // Create blob and trigger download
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", "User_report.xlsx");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        message.success("Report downloaded successfully.");
+      } else {
+        message.warning("No data available to download.");
+      }
+    } catch (error: any) {
+      message.error(error);
     }
   };
 

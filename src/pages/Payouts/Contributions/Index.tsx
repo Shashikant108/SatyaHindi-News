@@ -6,6 +6,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import * as XLSX from "xlsx";
+// import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
@@ -184,22 +185,21 @@ const Index: React.FC = () => {
         setData(formattedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
       }
-    } 
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
     setLoading(false);
   };
 
   const handleDownload = async () => {
     try {
-      
+
       const startDate = formattedDateFrom;
       const endDate = formattedDateTo;
-  
+
       const response: any = await featuredFetch({
         input: "contributor/list/download",
         init: {
@@ -214,28 +214,29 @@ const Index: React.FC = () => {
           }),
         },
       });
-  
+
+      console.log('df',response);
+
       if (!response || response.status !== 1 || !response.payload) {
         message.error("Invalid response from the server.");
         return;
       }
-  
+
       const { summary = [], detail = [] } = response.payload;
-  
+
       if (summary.length === 0 && detail.length === 0) {
         message.warning("No data available to download.");
         return;
       }
-  
+
       // const headerRows = [["Date From", startDate.format("DD/MM/YYYY")], ["Date To", endDate], []];
       const headerRows = [
         ["Date From", dayjs(startDate).format("DD/MM/YYYY")],
         ["Date To", dayjs(endDate).format("DD/MM/YYYY")],
       ];
-      
-  
+
       const workbook = XLSX.utils.book_new();
-  
+
       const updatedDetails = summary.map((item: SummaryItem) => ({
         ...item,
         "Payment Mode": item.paymentMode || "",
@@ -244,7 +245,7 @@ const Index: React.FC = () => {
           ? new Date(item.paymentDate).toLocaleDateString("en-GB")
           : "",
       }));
-  
+
       // Compute grand total
       const totalAmount = summary.reduce(
         (acc: number, item: any) => acc + (item.amount || 0),
@@ -254,43 +255,43 @@ const Index: React.FC = () => {
         (acc: number, item: any) => acc + (item.paidAmount || 0),
         0
       );
-  
+
       // Grand total row
       const grandTotalRow = ["GRAND TOTAL", "", "", "", "", "", "", totalAmount, "0", totalPaid,"0","0","0","0",];
-  
+
       // Create worksheet
       const worksheet = XLSX.utils.aoa_to_sheet(headerRows);
-  
+
       // Add summary data
       XLSX.utils.sheet_add_json(worksheet, updatedDetails, {
         origin: headerRows.length,
         skipHeader: false,
       });
-  
+
       // Add grand total row at the end
       const summaryEndRow = headerRows.length + summary.length;
       XLSX.utils.sheet_add_aoa(worksheet, [grandTotalRow], {
         origin: summaryEndRow + 1,
       });
-  
+
       XLSX.utils.book_append_sheet(workbook, worksheet, "Contribution Summary");
-  
+
       // Add detail sheet if exists
       if (detail.length > 0) {
         let detailSheet = XLSX.utils.json_to_sheet(detail);
         XLSX.utils.book_append_sheet(workbook, detailSheet, "Contribution Detail");
       }
-  
+
       // Write workbook and trigger download
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",
         type: "array",
       });
-  
+
       const blob = new Blob([excelBuffer], {
         type: "application/octet-stream",
       });
-  
+
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -298,7 +299,7 @@ const Index: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-  
+
       message.success("Contribution Report downloaded successfully.");
     }
    catch (error: any) {
@@ -308,96 +309,193 @@ const Index: React.FC = () => {
         .forEach((err: string) => message.error(err,2));
     }
   };
-  
 
-  // const handleDownload = async () => {
-  //   try {
-  //     const response: any = await featuredFetch({
-  //       input: "contributor/list/download",
-  //       init: {
-  //         method: "POST",
-  //         headers: {
-  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //           "Content-Type": "application/json",
-  //         },
-  //       },
-  //     });
+// const handleDownload = async () => {
+//   try {
+//     const startDate = formattedDateFrom;
+//     const endDate = formattedDateTo;
 
-  //     if (!response || response.status !== 1 || !response.payload) {
-  //       message.error("Invalid response from the server.");
-  //       return;
-  //     }
+//     const response: any = await featuredFetch({
+//       input: "contributor/list/download",
+//       init: {
+//         method: "POST",
+//         headers: {
+//           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify({ startDate, endDate }),
+//       },
+//     });
 
-  //     const {
-  //       summary = [],
-  //       detail = [],
-  //       dateFrom = "",
-  //       dateTo = "",
-  //     } = response.payload;
+//     if (!response || response.status !== 1 || !response.payload) {
+//       message.error("Invalid response from the server.");
+//       return;
+//     }
 
-  //     if (summary.length === 0 && detail.length === 0) {
-  //       message.warning("No data available to download.");
-  //       return;
-  //     }
+//     const { summary = [], detail = [] } = response.payload;
 
-  //     const updatedDetails = summary.map((item: SummaryItem) => ({
-  //       ...item,
-  //       "Payment Mode": item.paymentMode || "",
-  //       "Cheque/Transaction ID": item.transactionId || "",
-  //       "Payment Date (DD/MM/YYYY)": item.paymentDate
-  //         ? new Date(item.paymentDate).toLocaleDateString("en-GB")
-  //         : "",
-  //     }));
+//     if (summary.length === 0 && detail.length === 0) {
+//       message.warning("No data available to download.");
+//       return;
+//     }
 
-  //     // Append date information at the bottom
-  //     updatedDetails.push(
-  //       {}, // Empty row for spacing
-  //       { "Payment Mode": `Date From: ${dateFrom}` },
-  //       { "Payment Mode": `Date To: ${dateTo}` }
-  //     );
+//     const workbook = new ExcelJS.Workbook();
+//     const sheet = workbook.addWorksheet("Contribution Report");
 
-  //     // Create a new workbook
-  //     const workbook = XLSX.utils.book_new();
+//     // **Step 1: Add Metadata**
+//     sheet.addRow(["Date From", dayjs(startDate).format("DD/MM/YYYY")]);
+//     sheet.addRow(["Date To", dayjs(endDate).format("DD/MM/YYYY")]);
+//     sheet.addRow([]); // Separation row
 
-  //     // Convert JSON data to worksheet
-  //     let dataSheet = XLSX.utils.json_to_sheet(updatedDetails);
+//     // **Step 2: Define Headers using the column configuration approach**
+//     sheet.columns = [
+//       { header: "ID", key: "id", width: 10, alignment: { horizontal: "center" } },
+//       { header: "Writer Name", key: "writerName", width: 20 },
+//       { header: "Writer Name (Hindi)", key: "writerNameHindi", width: 20 },
+//       { header: "Story Count", key: "storyCount", width: 12, alignment: { horizontal: "center" } },
+//       { header: "Rate", key: "rate", width: 10, alignment: { horizontal: "center" } },
+//       { header: "Unit", key: "unit", width: 10, alignment: { horizontal: "center" } },
+//       { header: "Unit Name", key: "unitName", width: 15 },
+//       { header: "YTD Amount", key: "ytdAmount", width: 15, alignment: { horizontal: "center" } },
+//       { header: "YTD TDS Dues", key: "ytdTdsDues", width: 15, alignment: { horizontal: "center" } },
+//       { header: "YTD TDS Deducted", key: "ytdTdsDeducted", width: 18, alignment: { horizontal: "center" } },
+//       { header: "Amount", key: "amount", width: 15, alignment: { horizontal: "center" } },
+//       { header: "TDS", key: "tds", width: 10, alignment: { horizontal: "center" } },
+//       { header: "Payable", key: "payable", width: 15, alignment: { horizontal: "center" } }
+//     ];
 
-  //     XLSX.utils.book_append_sheet(workbook, dataSheet, "Contribution Summary");
+//     // Apply styling to the header row
+//     const headerRow = sheet.getRow(4); // Row 4 is the header (after date metadata)
+//     headerRow.eachCell((cell) => {
+//       cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+//       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4F81BD" } };
+//       cell.alignment = { vertical: "middle", horizontal: "center" };
+//       cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+//     });
 
-  //     if (detail.length > 0) {
-  //       let detailSheet = XLSX.utils.json_to_sheet(detail);
-  //       XLSX.utils.book_append_sheet(
-  //         workbook,
-  //         detailSheet,
-  //         "Contribution Detail"
-  //       );
-  //     }
+//     // **Step 3: Add Data Rows**
+//     let storyCountTotal = 0;
+//     let amountTotal = 0;
+//     let tdsTotal = 0;
+//     let payableTotal = 0;
 
-  //     // Write the workbook and trigger download
-  //     const excelBuffer = XLSX.write(workbook, {
-  //       bookType: "xlsx",
-  //       type: "array",
-  //     });
+//     summary.forEach((row, index) => {
+//       // Convert values to appropriate types
+//       const storyCount = Number(row.storyCount || 0);
+//       const rate = Number(row.rate || 0);
+//       const ytdAmount = Number(row.ytdAmount || 0);
+//       const ytdTdsDues = Number(row.ytdTdsDues || 0);
+//       const ytdTdsDeducted = Number(row.ytdTdsDeducted || 0);
+//       const amount = Number(row.amount || 0);
+//       const tds = Number(row.tds || 0);
+//       const payable = Number(row.payable || 0);
+      
+//       // Update totals
+//       storyCountTotal += storyCount;
+//       amountTotal += amount;
+//       tdsTotal += tds;
+//       payableTotal += payable;
 
-  //     const blob = new Blob([excelBuffer], {
-  //       type: "application/octet-stream",
-  //     });
+//       // Add data row using key-value pairs
+//       const dataRow = sheet.addRow({
+//         id: row.id || "-",
+//         writerName: row.writerName || "-",
+//         writerNameHindi: row.writerNameHindi || "-",
+//         storyCount: storyCount,
+//         rate: rate,
+//         unit: row.unit || "-",
+//         unitName: row.unitName || "-",
+//         ytdAmount: ytdAmount,
+//         ytdTdsDues: ytdTdsDues,
+//         ytdTdsDeducted: ytdTdsDeducted,
+//         amount: amount,
+//         tds: tds,
+//         payable: payable
+//       });
 
-  //     // Create and trigger the download link
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.setAttribute("download", "Contribution_Report.xlsx");
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
+//       // Apply number formats to numeric cells
+//       dataRow.getCell("storyCount").numFmt = '0'; // Story Count as whole number
+//       dataRow.getCell("rate").numFmt = '0.00'; // Rate as decimal
+//       dataRow.getCell("ytdAmount").numFmt = '0.00'; // YTD Amount as decimal
+//       dataRow.getCell("ytdTdsDues").numFmt = '0.00'; // YTD TDS Dues as decimal
+//       dataRow.getCell("ytdTdsDeducted").numFmt = '0.00'; // YTD TDS Deducted as decimal
+//       dataRow.getCell("amount").numFmt = '0.00'; // Amount as decimal
+//       dataRow.getCell("tds").numFmt = '0.00'; // TDS as decimal
+//       dataRow.getCell("payable").numFmt = '0.00'; // Payable as decimal
 
-  //     message.success("Contribution Report downloaded successfully.");
-  //   } catch (error) {
-  //     console.error("Error downloading the report:", error);
-  //     message.error("Failed to download the report. Please try again.");
-  //   }
-  // };
+//       // Apply borders to all cells
+//       dataRow.eachCell((cell) => {
+//         cell.border = { 
+//           top: { style: "thin" }, 
+//           left: { style: "thin" }, 
+//           bottom: { style: "thin" }, 
+//           right: { style: "thin" } 
+//         };
+//       });
+
+//       // Apply alternating row colors
+//       if (index % 2 === 0) {
+//         dataRow.eachCell((cell) => {
+//           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF2F2F2" } };
+//         });
+//       }
+//     });
+
+//     // **Step 4: Add GRAND TOTAL Row at the Bottom**
+//     const totalRowData = {
+//       id: "GRAND TOTAL",
+//       writerName: "",
+//       writerNameHindi: "",
+//       storyCount: storyCountTotal,
+//       rate: "",
+//       unit: "",
+//       unitName: "",
+//       ytdAmount: "",
+//       ytdTdsDues: "",
+//       ytdTdsDeducted: "",
+//       amount: amountTotal,
+//       tds: tdsTotal,
+//       payable: payableTotal
+//     };
+    
+//     const totalRow = sheet.addRow(totalRowData);
+    
+//     // Apply formatting to grand total row
+//     totalRow.eachCell((cell) => {
+//       cell.font = { bold: true };
+//       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9D9D9" } };
+//       cell.border = { 
+//         top: { style: "thin" }, 
+//         left: { style: "thin" }, 
+//         bottom: { style: "thin" }, 
+//         right: { style: "thin" } 
+//       };
+//     });
+    
+//     // Apply number formats to numeric cells in total row
+//     totalRow.getCell("storyCount").numFmt = '0'; // Story Count total
+//     totalRow.getCell("amount").numFmt = '0.00'; // Amount total
+//     totalRow.getCell("tds").numFmt = '0.00'; // TDS total
+//     totalRow.getCell("payable").numFmt = '0.00'; // Payable total
+
+//     // **Step 5: Generate and Download File**
+//     const buffer = await workbook.xlsx.writeBuffer();
+//     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+//     const url = window.URL.createObjectURL(blob);
+//     const link = document.createElement("a");
+//     link.href = url;
+//     link.setAttribute("download", `Contribution_Report_${dayjs(startDate).format("DDMMYYYY")}_to_${dayjs(endDate).format("DDMMYYYY")}.xlsx`);
+//     document.body.appendChild(link);
+//     link.click();
+//     document.body.removeChild(link);
+//     window.URL.revokeObjectURL(url); // Clean up
+
+//     message.success("Contribution Report downloaded successfully.");
+//   } catch (error: any) {
+//     console.error("Error generating report:", error);
+//     message.error(`Error generating report: ${error.message || "Unknown error"}`);
+//   }
+// };
 
   const columns: ColumnsType<ContributorData> = [
     {

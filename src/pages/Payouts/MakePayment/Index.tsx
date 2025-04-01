@@ -241,7 +241,7 @@ const Index: React.FC = () => {
       key: 'sno',
       width: "7%",
       render: (_: any, __:any, index: number) => {
-        return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+        return (page - 1) * pageSize + index + 1; 
       },
     },
     {

@@ -5,8 +5,8 @@ import type { ColumnsType } from "antd/es/table";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import * as XLSX from "xlsx";
-// import ExcelJS from "exceljs";
+// import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
@@ -31,11 +31,11 @@ interface ContributorData {
   writerNameLng?: string;
 }
 
-interface SummaryItem {
-  paymentMode?: string;
-  transactionId?: string;
-  paymentDate?: string;
-}
+// interface SummaryItem {
+//   paymentMode?: string;
+//   transactionId?: string;
+//   paymentDate?: string;
+// }
 
 const Index: React.FC = () => {
   const [dataa, setData] = useState<ContributorData[]>([]);
@@ -194,9 +194,124 @@ const Index: React.FC = () => {
     setLoading(false);
   };
 
+  // const handleDownload = async () => {
+  //   try {
+
+  //     const startDate = formattedDateFrom;
+  //     const endDate = formattedDateTo;
+
+  //     const response: any = await featuredFetch({
+  //       input: "contributor/list/download",
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify({
+  //           startDate,
+  //           endDate,
+  //         }),
+  //       },
+  //     });
+
+  //     console.log('df',response);
+
+  //     if (!response || response.status !== 1 || !response.payload) {
+  //       message.error("Invalid response from the server.");
+  //       return;
+  //     }
+
+  //     const { summary = [], detail = [] } = response.payload;
+
+  //     if (summary.length === 0 && detail.length === 0) {
+  //       message.warning("No data available to download.");
+  //       return;
+  //     }
+
+  //     // const headerRows = [["Date From", startDate.format("DD/MM/YYYY")], ["Date To", endDate], []];
+  //     const headerRows = [
+  //       ["Date From", dayjs(startDate).format("DD/MM/YYYY")],
+  //       ["Date To", dayjs(endDate).format("DD/MM/YYYY")],
+  //     ];
+
+  //     const workbook = XLSX.utils.book_new();
+
+  //     const updatedDetails = summary.map((item: SummaryItem) => ({
+  //       ...item,
+  //       "Payment Mode": item.paymentMode || "",
+  //       "Cheque/Transaction ID": item.transactionId || "",
+  //       "Payment Date (DD/MM/YYYY)": item.paymentDate
+  //         ? new Date(item.paymentDate).toLocaleDateString("en-GB")
+  //         : "",
+  //     }));
+
+  //     // Compute grand total
+  //     const totalAmount = summary.reduce(
+  //       (acc: number, item: any) => acc + (item.amount || 0),
+  //       0
+  //     );
+  //     const totalPaid = summary.reduce(
+  //       (acc: number, item: any) => acc + (item.paidAmount || 0),
+  //       0
+  //     );
+
+  //     // Grand total row
+  //     const grandTotalRow = ["GRAND TOTAL", "", "", "", "", "", "", totalAmount, "0", totalPaid,"0","0","0","0",];
+
+  //     // Create worksheet
+  //     const worksheet = XLSX.utils.aoa_to_sheet(headerRows);
+
+  //     // Add summary data
+  //     XLSX.utils.sheet_add_json(worksheet, updatedDetails, {
+  //       origin: headerRows.length,
+  //       skipHeader: false,
+  //     });
+
+  //     // Add grand total row at the end
+  //     const summaryEndRow = headerRows.length + summary.length;
+  //     XLSX.utils.sheet_add_aoa(worksheet, [grandTotalRow], {
+  //       origin: summaryEndRow + 1,
+  //     });
+
+  //     XLSX.utils.book_append_sheet(workbook, worksheet, "Contribution Summary");
+
+  //     // Add detail sheet if exists
+  //     if (detail.length > 0) {
+  //       let detailSheet = XLSX.utils.json_to_sheet(detail);
+  //       XLSX.utils.book_append_sheet(workbook, detailSheet, "Contribution Detail");
+  //     }
+
+  //     // Write workbook and trigger download
+  //     const excelBuffer = XLSX.write(workbook, {
+  //       bookType: "xlsx",
+  //       type: "array",
+  //     });
+
+  //     const blob = new Blob([excelBuffer], {
+  //       type: "application/octet-stream",
+  //     });
+
+  //     const url = window.URL.createObjectURL(blob);
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", "Contribution_Report.xlsx");
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+
+  //     message.success("Contribution Report downloaded successfully.");
+  //   }
+  //  catch (error: any) {
+  //     error
+  //       ?.split(",")
+  //       .map((e: string) => e.trim())
+  //       .forEach((err: string) => message.error(err,2));
+  //   }
+  // };
+
   const handleDownload = async () => {
     try {
-
       const startDate = formattedDateFrom;
       const endDate = formattedDateTo;
 
@@ -215,8 +330,6 @@ const Index: React.FC = () => {
         },
       });
 
-      console.log('df',response);
-
       if (!response || response.status !== 1 || !response.payload) {
         message.error("Invalid response from the server.");
         return;
@@ -229,273 +342,625 @@ const Index: React.FC = () => {
         return;
       }
 
-      // const headerRows = [["Date From", startDate.format("DD/MM/YYYY")], ["Date To", endDate], []];
-      const headerRows = [
-        ["Date From", dayjs(startDate).format("DD/MM/YYYY")],
-        ["Date To", dayjs(endDate).format("DD/MM/YYYY")],
+      // Create workbook
+      const workbook = new ExcelJS.Workbook();
+
+      // ==================== SUMMARY SHEET ====================
+      const summaryWorksheet = workbook.addWorksheet("Summary Report");
+
+      // Set summary worksheet columns
+      summaryWorksheet.columns = [
+        {
+          header: "ID",
+          key: "id",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        { header: "Writer Name", key: "writerName", width: 20 },
+        { header: "Writer Name (Hindi)", key: "writerNameHindi", width: 20 },
+        {
+          header: "Story Count",
+          key: "storyCount",
+          width: 12,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Rate",
+          key: "rate",
+          width: 10,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Unit",
+          key: "unit",
+          width: 10,
+          alignment: { horizontal: "center" },
+        },
+        { header: "Unit Name", key: "unitName", width: 15 },
+        {
+          header: "YTD Amount",
+          key: "ytdAmount",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "YTD TDS Dues",
+          key: "ytdTdsDues",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "YTD TDS Deducted",
+          key: "ytdTdsDeducted",
+          width: 18,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Amount",
+          key: "amount",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "TDS",
+          key: "tds",
+          width: 10,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Payable Amount",
+          key: "payable",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Paid Amount",
+          key: "paid",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Beneficiary",
+          key: "beneficiary",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Account Number",
+          key: "account",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "IFSC",
+          key: "ifsc",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Branch Name",
+          key: "branchname",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Bank Name",
+          key: "bankname",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "PAN",
+          key: "pan",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Payment Mode",
+          key: "paymentmode",
+          width: 15,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Cheque/transaction ID",
+          key: "cheque",
+          width: 20,
+          alignment: { horizontal: "center" },
+        },
+        {
+          header: "Payment Date(DD/MM/YYYY)",
+          key: "paymentdate",
+          width: 30,
+          alignment: { horizontal: "center" },
+        },
       ];
 
-      const workbook = XLSX.utils.book_new();
-
-      const updatedDetails = summary.map((item: SummaryItem) => ({
-        ...item,
-        "Payment Mode": item.paymentMode || "",
-        "Cheque/Transaction ID": item.transactionId || "",
-        "Payment Date (DD/MM/YYYY)": item.paymentDate
-          ? new Date(item.paymentDate).toLocaleDateString("en-GB")
-          : "",
-      }));
-
-      // Compute grand total
-      const totalAmount = summary.reduce(
-        (acc: number, item: any) => acc + (item.amount || 0),
-        0
-      );
-      const totalPaid = summary.reduce(
-        (acc: number, item: any) => acc + (item.paidAmount || 0),
-        0
-      );
-
-      // Grand total row
-      const grandTotalRow = ["GRAND TOTAL", "", "", "", "", "", "", totalAmount, "0", totalPaid,"0","0","0","0",];
-
-      // Create worksheet
-      const worksheet = XLSX.utils.aoa_to_sheet(headerRows);
-
-      // Add summary data
-      XLSX.utils.sheet_add_json(worksheet, updatedDetails, {
-        origin: headerRows.length,
-        skipHeader: false,
+      // Style summary header row
+      const summaryHeaderRow = summaryWorksheet.getRow(1);
+      summaryHeaderRow.eachCell((cell) => {
+        cell.font = { bold: true };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FFD9D9D9" },
+        };
       });
 
-      // Add grand total row at the end
-      const summaryEndRow = headerRows.length + summary.length;
-      XLSX.utils.sheet_add_aoa(worksheet, [grandTotalRow], {
-        origin: summaryEndRow + 1,
+      // Calculate totals
+      let totalStoryCount = 0;
+      let totalAmount = 0;
+      let totalTDS = 0;
+      let totalPayable = 0;
+      let totalPaid = 0;
+
+      // Add summary data rows
+      summary.forEach((item: any) => {
+        const row = summaryWorksheet.addRow({
+          id: item.ID || "",
+          writerName: item["Writer Name"] || "",
+          writerNameHindi: item["Writer Name (Hindi)"] || "",
+          storyCount: item["Story Count"] || 0,
+          rate: item.Rate || 0,
+          unit: item.Unit || "",
+          unitName: item["Unit Name"] || "",
+          ytdAmount: item["YTD Amount"] || 0,
+          ytdTdsDues: item["YTD TDS Dues"] || 0,
+          ytdTdsDeducted: item["YTD TDS Deducted"] || 0,
+          amount: item.Amount || 0,
+          tds: item.TDS || 0,
+          payable: item["Payable Amount"] || 0,
+          paid: item["Paid Amount"] || 0,
+          beneficiary: item.Beneficiary || "",
+          account: item["Account Number"] || "",
+          ifsc: item.IFSC || "",
+          branchname: item["Branch Name"] || "",
+          bankname: item["Bank Name"] || "",
+          pan: item.PAN || "",
+          paymentmode: item["Payment Mode"] || "",
+          cheque: item["Cheque/transaction ID"] || "",
+          paymentdate: item["Payment Date"] || "",
+        });
+
+        // Accumulate totals
+        totalStoryCount += Number(item["Story Count"]) || 0;
+        totalAmount += Number(item.Amount) || 0;
+        totalTDS += Number(item.TDS) || 0;
+        totalPayable += Number(item["Payable Amount"]) || 0;
+        totalPaid += Number(item["Paid Amount"]) || 0;
+
+        const centerAlignedCols = [
+          "storyCount",
+          "unitName",
+          "unit",
+          "payable",
+          "paid",
+          "beneficiary",
+          "account",
+          "pan",
+          "bankname",
+          "ytdAmount",
+          "ytdTdsDues",
+          "ytdTdsDeducted",
+          "amount",
+          "tds",
+          "paid",
+          "id",
+          "rate",
+        ];
+        centerAlignedCols.forEach((col) => {
+          const cell = row.getCell(col);
+          cell.alignment = { horizontal: "center" };
+          cell.alignment = { horizontal: "center" };
+        });
       });
 
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Contribution Summary");
+      // Add grand total row
+      const grandTotalRow = summaryWorksheet.addRow([
+        "GRAND TOTAL",
+        "",
+        "",
+        totalStoryCount,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        totalAmount,
+        totalTDS,
+        totalPayable,
+        totalPaid,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+      ]);
 
-      // Add detail sheet if exists
+      // Style grand total row
+      grandTotalRow.eachCell((cell, colNumber) => {
+        cell.font = { bold: true };
+        // cell.fill = {
+        //   type: "pattern",
+        //   pattern: "solid",
+        //   fgColor: { argb: "FFF2F2F2" },
+        // };
+
+        // Center-align numeric columns (4, 11-14)
+        if ([4, 11, 12, 13, 14].includes(colNumber)) {
+          cell.alignment = {
+            horizontal: "center",
+            vertical: "middle",
+          };
+        }
+
+        // Format numeric cells
+        if ([11, 12, 13, 14].includes(colNumber)) {
+          cell.numFmt = "#,##0.00";
+        }
+      });
+
+      // Special center alignment for story count (column 4)
+      grandTotalRow.getCell(4).alignment = {
+        horizontal: "center",
+        vertical: "middle",
+      };
+
+      // Format numeric cells in grand total row
+      [
+        summaryWorksheet.getColumn("amount"),
+        summaryWorksheet.getColumn("tds"),
+        summaryWorksheet.getColumn("payable"),
+        summaryWorksheet.getColumn("paid"),
+      ].forEach((col) => {
+        if (col.key) {
+          // Add type guard to ensure key exists
+          const cell = grandTotalRow.getCell(col.key);
+          cell.numFmt = "#,##0.00";
+        }
+      });
+
+      // Add date information at the top of summary sheet
+      // summaryWorksheet.insertRow(1, ["Date From", dayjs(startDate).format("DD/MM/YYYY")]);
+      // summaryWorksheet.insertRow(2, ["Date To", dayjs(endDate).format("DD/MM/YYYY")]);
+      // summaryWorksheet.insertRow(3, []);
+
+      // Add date information at the top
+      const dateFromRow = summaryWorksheet.insertRow(1, [
+        "Date From",
+        dayjs(startDate).format("DD/MM/YYYY"),
+      ]);
+      const dateToRow = summaryWorksheet.insertRow(2, [
+        "Date To",
+        dayjs(endDate).format("DD/MM/YYYY"),
+      ]);
+      summaryWorksheet.insertRow(3, []); // Empty row for spacing
+
+      // Style only the "Date From" and "Date To" labels (column A) to be bold
+      dateFromRow.getCell(1).font = { bold: true };
+      dateToRow.getCell(1).font = { bold: true };
+
+      // Align the merged content
+      dateFromRow.getCell(1).alignment = { horizontal: "left" };
+      dateToRow.getCell(1).alignment = { horizontal: "left" };
+
+      // ==================== DETAIL SHEET ====================
       if (detail.length > 0) {
-        let detailSheet = XLSX.utils.json_to_sheet(detail);
-        XLSX.utils.book_append_sheet(workbook, detailSheet, "Contribution Detail");
+        const detailWorksheet = workbook.addWorksheet("Detail Report");
+
+        // Set detail worksheet columns
+        detailWorksheet.columns = [
+          {
+            header: "ID",
+            key: "id",
+            width: 10,
+            alignment: { horizontal: "center" },
+          },
+          { header: "Writer Name", key: "writerName", width: 20 },
+          { header: "Writer Name (Hindi)", key: "writerNameHindi", width: 20 },
+          {
+            header: "Contributor Type",
+            key: "contributorType",
+            width: 20,
+            alignment: { horizontal: "center" },
+          },
+          {
+            header: "Date",
+            key: "date",
+            width: 12,
+            alignment: { horizontal: "center" },
+          },
+          { header: "Story Title", key: "storyTitle", width: 40 },
+          {
+            header: "Amount",
+            key: "amount",
+            width: 15,
+            alignment: { horizontal: "center" },
+          },
+        ];
+
+        // Style detail header row
+        const detailHeaderRow = detailWorksheet.getRow(1);
+        detailHeaderRow.eachCell((cell) => {
+          cell.font = { bold: true };
+          // cell.fill = {
+          //   type: "pattern",
+          //   pattern: "solid",
+          //   fgColor: { argb: "FFD9D9D9" },
+          // };
+        });
+
+        // Add detail data rows
+        detail.forEach((item: any) => {
+          const row = detailWorksheet.addRow({
+            id: item.ID || "",
+            writerName: item["Writer Name"] || "",
+            writerNameHindi: item["Writer Name (Hindi)"] || "",
+            contributorType: item["Contributor Type"] || "",
+            date: item.Date || "",
+            storyTitle: item.Story || "",
+            amount: item.Amount || 0,
+          });
+
+          const centerAlignedCols = ["amount", "id"];
+          centerAlignedCols.forEach((col) => {
+            const cell = row.getCell(col);
+            cell.alignment = { horizontal: "center" };
+            cell.alignment = { horizontal: "center" };
+          });
+
+          // Format numeric cells
+          const cell = row.getCell("amount");
+          cell.numFmt = "#,##0.00";
+        });
+
+        // Add total for detail sheet
+        // const detailTotalAmount = detail.reduce((sum, item) => sum + (Number(item.Amount) || 0), 0);
+        // const detailTotalRow = detailWorksheet.addRow([
+        //   "",
+        //   "",
+        //   "",
+        //   "",
+        //   "",
+        //   "TOTAL",
+        //   detailTotalAmount
+        // ]);
+
+        // Style detail total row
+        // detailTotalRow.eachCell((cell) => {
+        //   if (cell.value) {
+        //     cell.font = { bold: true };
+        //     cell.fill = {
+        //       type: 'pattern',
+        //       pattern: 'solid',
+        //       fgColor: { argb: 'FFF2F2F2' }
+        //     };
+        //   }
+        // });
       }
 
-      // Write workbook and trigger download
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
+      // Generate Excel file
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
-      const blob = new Blob([excelBuffer], {
-        type: "application/octet-stream",
-      });
-
+      // Trigger download
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "Contribution_Report.xlsx");
+      link.setAttribute(
+        "download",
+        `Contributor_Report_${dayjs().format("YYYYMMDD_HHmmss")}.xlsx`
+      );
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      message.success("Contribution Report downloaded successfully.");
-    }
-   catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+      message.success("Report downloaded successfully.");
+    } catch (error: any) {
+      console.error("Download error:", error);
+      if (typeof error === "string") {
+        error
+          .split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err, 2));
+      } else {
+        message.error("Failed to download report");
+      }
     }
   };
 
-// const handleDownload = async () => {
-//   try {
-//     const startDate = formattedDateFrom;
-//     const endDate = formattedDateTo;
+  // const handleDownload = async () => {
+  //   try {
+  //     const startDate = formattedDateFrom;
+  //     const endDate = formattedDateTo;
 
-//     const response: any = await featuredFetch({
-//       input: "contributor/list/download",
-//       init: {
-//         method: "POST",
-//         headers: {
-//           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({ startDate, endDate }),
-//       },
-//     });
+  //     const response: any = await featuredFetch({
+  //       input: "contributor/list/download",
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify({ startDate, endDate }),
+  //       },
+  //     });
 
-//     if (!response || response.status !== 1 || !response.payload) {
-//       message.error("Invalid response from the server.");
-//       return;
-//     }
+  //     if (!response || response.status !== 1 || !response.payload) {
+  //       message.error("Invalid response from the server.");
+  //       return;
+  //     }
 
-//     const { summary = [], detail = [] } = response.payload;
+  //     const { summary = [], detail = [] } = response.payload;
 
-//     if (summary.length === 0 && detail.length === 0) {
-//       message.warning("No data available to download.");
-//       return;
-//     }
+  //     if (summary.length === 0 && detail.length === 0) {
+  //       message.warning("No data available to download.");
+  //       return;
+  //     }
 
-//     const workbook = new ExcelJS.Workbook();
-//     const sheet = workbook.addWorksheet("Contribution Report");
+  //     const workbook = new ExcelJS.Workbook();
+  //     const sheet = workbook.addWorksheet("Contribution Report");
 
-//     // **Step 1: Add Metadata**
-//     sheet.addRow(["Date From", dayjs(startDate).format("DD/MM/YYYY")]);
-//     sheet.addRow(["Date To", dayjs(endDate).format("DD/MM/YYYY")]);
-//     sheet.addRow([]); // Separation row
+  //     // **Step 1: Add Metadata**
+  //     sheet.addRow(["Date From", dayjs(startDate).format("DD/MM/YYYY")]);
+  //     sheet.addRow(["Date To", dayjs(endDate).format("DD/MM/YYYY")]);
+  //     sheet.addRow([]); // Separation row
 
-//     // **Step 2: Define Headers using the column configuration approach**
-//     sheet.columns = [
-//       { header: "ID", key: "id", width: 10, alignment: { horizontal: "center" } },
-//       { header: "Writer Name", key: "writerName", width: 20 },
-//       { header: "Writer Name (Hindi)", key: "writerNameHindi", width: 20 },
-//       { header: "Story Count", key: "storyCount", width: 12, alignment: { horizontal: "center" } },
-//       { header: "Rate", key: "rate", width: 10, alignment: { horizontal: "center" } },
-//       { header: "Unit", key: "unit", width: 10, alignment: { horizontal: "center" } },
-//       { header: "Unit Name", key: "unitName", width: 15 },
-//       { header: "YTD Amount", key: "ytdAmount", width: 15, alignment: { horizontal: "center" } },
-//       { header: "YTD TDS Dues", key: "ytdTdsDues", width: 15, alignment: { horizontal: "center" } },
-//       { header: "YTD TDS Deducted", key: "ytdTdsDeducted", width: 18, alignment: { horizontal: "center" } },
-//       { header: "Amount", key: "amount", width: 15, alignment: { horizontal: "center" } },
-//       { header: "TDS", key: "tds", width: 10, alignment: { horizontal: "center" } },
-//       { header: "Payable", key: "payable", width: 15, alignment: { horizontal: "center" } }
-//     ];
+  //     // **Step 2: Define Headers using the column configuration approach**
+  //     sheet.columns = [
+  //       { header: "ID", key: "id", width: 10, alignment: { horizontal: "center" } },
+  //       { header: "Writer Name", key: "writerName", width: 20 },
+  //       { header: "Writer Name (Hindi)", key: "writerNameHindi", width: 20 },
+  //       { header: "Story Count", key: "storyCount", width: 12, alignment: { horizontal: "center" } },
+  //       { header: "Rate", key: "rate", width: 10, alignment: { horizontal: "center" } },
+  //       { header: "Unit", key: "unit", width: 10, alignment: { horizontal: "center" } },
+  //       { header: "Unit Name", key: "unitName", width: 15 },
+  //       { header: "YTD Amount", key: "ytdAmount", width: 15, alignment: { horizontal: "center" } },
+  //       { header: "YTD TDS Dues", key: "ytdTdsDues", width: 15, alignment: { horizontal: "center" } },
+  //       { header: "YTD TDS Deducted", key: "ytdTdsDeducted", width: 18, alignment: { horizontal: "center" } },
+  //       { header: "Amount", key: "amount", width: 15, alignment: { horizontal: "center" } },
+  //       { header: "TDS", key: "tds", width: 10, alignment: { horizontal: "center" } },
+  //       { header: "Payable", key: "payable", width: 15, alignment: { horizontal: "center" } }
+  //     ];
 
-//     // Apply styling to the header row
-//     const headerRow = sheet.getRow(4); // Row 4 is the header (after date metadata)
-//     headerRow.eachCell((cell) => {
-//       cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-//       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4F81BD" } };
-//       cell.alignment = { vertical: "middle", horizontal: "center" };
-//       cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
-//     });
+  //     // Apply styling to the header row
+  //     const headerRow = sheet.getRow(4); // Row 4 is the header (after date metadata)
+  //     headerRow.eachCell((cell) => {
+  //       cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  //       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4F81BD" } };
+  //       cell.alignment = { vertical: "middle", horizontal: "center" };
+  //       cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+  //     });
 
-//     // **Step 3: Add Data Rows**
-//     let storyCountTotal = 0;
-//     let amountTotal = 0;
-//     let tdsTotal = 0;
-//     let payableTotal = 0;
+  //     // **Step 3: Add Data Rows**
+  //     let storyCountTotal = 0;
+  //     let amountTotal = 0;
+  //     let tdsTotal = 0;
+  //     let payableTotal = 0;
 
-//     summary.forEach((row, index) => {
-//       // Convert values to appropriate types
-//       const storyCount = Number(row.storyCount || 0);
-//       const rate = Number(row.rate || 0);
-//       const ytdAmount = Number(row.ytdAmount || 0);
-//       const ytdTdsDues = Number(row.ytdTdsDues || 0);
-//       const ytdTdsDeducted = Number(row.ytdTdsDeducted || 0);
-//       const amount = Number(row.amount || 0);
-//       const tds = Number(row.tds || 0);
-//       const payable = Number(row.payable || 0);
-      
-//       // Update totals
-//       storyCountTotal += storyCount;
-//       amountTotal += amount;
-//       tdsTotal += tds;
-//       payableTotal += payable;
+  //     summary.forEach((row, index) => {
+  //       // Convert values to appropriate types
+  //       const storyCount = Number(row.storyCount || 0);
+  //       const rate = Number(row.rate || 0);
+  //       const ytdAmount = Number(row.ytdAmount || 0);
+  //       const ytdTdsDues = Number(row.ytdTdsDues || 0);
+  //       const ytdTdsDeducted = Number(row.ytdTdsDeducted || 0);
+  //       const amount = Number(row.amount || 0);
+  //       const tds = Number(row.tds || 0);
+  //       const payable = Number(row.payable || 0);
 
-//       // Add data row using key-value pairs
-//       const dataRow = sheet.addRow({
-//         id: row.id || "-",
-//         writerName: row.writerName || "-",
-//         writerNameHindi: row.writerNameHindi || "-",
-//         storyCount: storyCount,
-//         rate: rate,
-//         unit: row.unit || "-",
-//         unitName: row.unitName || "-",
-//         ytdAmount: ytdAmount,
-//         ytdTdsDues: ytdTdsDues,
-//         ytdTdsDeducted: ytdTdsDeducted,
-//         amount: amount,
-//         tds: tds,
-//         payable: payable
-//       });
+  //       // Update totals
+  //       storyCountTotal += storyCount;
+  //       amountTotal += amount;
+  //       tdsTotal += tds;
+  //       payableTotal += payable;
 
-//       // Apply number formats to numeric cells
-//       dataRow.getCell("storyCount").numFmt = '0'; // Story Count as whole number
-//       dataRow.getCell("rate").numFmt = '0.00'; // Rate as decimal
-//       dataRow.getCell("ytdAmount").numFmt = '0.00'; // YTD Amount as decimal
-//       dataRow.getCell("ytdTdsDues").numFmt = '0.00'; // YTD TDS Dues as decimal
-//       dataRow.getCell("ytdTdsDeducted").numFmt = '0.00'; // YTD TDS Deducted as decimal
-//       dataRow.getCell("amount").numFmt = '0.00'; // Amount as decimal
-//       dataRow.getCell("tds").numFmt = '0.00'; // TDS as decimal
-//       dataRow.getCell("payable").numFmt = '0.00'; // Payable as decimal
+  //       // Add data row using key-value pairs
+  //       const dataRow = sheet.addRow({
+  //         id: row.id || "-",
+  //         writerName: row.writerName || "-",
+  //         writerNameHindi: row.writerNameHindi || "-",
+  //         storyCount: storyCount,
+  //         rate: rate,
+  //         unit: row.unit || "-",
+  //         unitName: row.unitName || "-",
+  //         ytdAmount: ytdAmount,
+  //         ytdTdsDues: ytdTdsDues,
+  //         ytdTdsDeducted: ytdTdsDeducted,
+  //         amount: amount,
+  //         tds: tds,
+  //         payable: payable
+  //       });
 
-//       // Apply borders to all cells
-//       dataRow.eachCell((cell) => {
-//         cell.border = { 
-//           top: { style: "thin" }, 
-//           left: { style: "thin" }, 
-//           bottom: { style: "thin" }, 
-//           right: { style: "thin" } 
-//         };
-//       });
+  //       // Apply number formats to numeric cells
+  //       dataRow.getCell("storyCount").numFmt = '0'; // Story Count as whole number
+  //       dataRow.getCell("rate").numFmt = '0.00'; // Rate as decimal
+  //       dataRow.getCell("ytdAmount").numFmt = '0.00'; // YTD Amount as decimal
+  //       dataRow.getCell("ytdTdsDues").numFmt = '0.00'; // YTD TDS Dues as decimal
+  //       dataRow.getCell("ytdTdsDeducted").numFmt = '0.00'; // YTD TDS Deducted as decimal
+  //       dataRow.getCell("amount").numFmt = '0.00'; // Amount as decimal
+  //       dataRow.getCell("tds").numFmt = '0.00'; // TDS as decimal
+  //       dataRow.getCell("payable").numFmt = '0.00'; // Payable as decimal
 
-//       // Apply alternating row colors
-//       if (index % 2 === 0) {
-//         dataRow.eachCell((cell) => {
-//           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF2F2F2" } };
-//         });
-//       }
-//     });
+  //       // Apply borders to all cells
+  //       dataRow.eachCell((cell) => {
+  //         cell.border = {
+  //           top: { style: "thin" },
+  //           left: { style: "thin" },
+  //           bottom: { style: "thin" },
+  //           right: { style: "thin" }
+  //         };
+  //       });
 
-//     // **Step 4: Add GRAND TOTAL Row at the Bottom**
-//     const totalRowData = {
-//       id: "GRAND TOTAL",
-//       writerName: "",
-//       writerNameHindi: "",
-//       storyCount: storyCountTotal,
-//       rate: "",
-//       unit: "",
-//       unitName: "",
-//       ytdAmount: "",
-//       ytdTdsDues: "",
-//       ytdTdsDeducted: "",
-//       amount: amountTotal,
-//       tds: tdsTotal,
-//       payable: payableTotal
-//     };
-    
-//     const totalRow = sheet.addRow(totalRowData);
-    
-//     // Apply formatting to grand total row
-//     totalRow.eachCell((cell) => {
-//       cell.font = { bold: true };
-//       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9D9D9" } };
-//       cell.border = { 
-//         top: { style: "thin" }, 
-//         left: { style: "thin" }, 
-//         bottom: { style: "thin" }, 
-//         right: { style: "thin" } 
-//       };
-//     });
-    
-//     // Apply number formats to numeric cells in total row
-//     totalRow.getCell("storyCount").numFmt = '0'; // Story Count total
-//     totalRow.getCell("amount").numFmt = '0.00'; // Amount total
-//     totalRow.getCell("tds").numFmt = '0.00'; // TDS total
-//     totalRow.getCell("payable").numFmt = '0.00'; // Payable total
+  //       // Apply alternating row colors
+  //       if (index % 2 === 0) {
+  //         dataRow.eachCell((cell) => {
+  //           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF2F2F2" } };
+  //         });
+  //       }
+  //     });
 
-//     // **Step 5: Generate and Download File**
-//     const buffer = await workbook.xlsx.writeBuffer();
-//     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-//     const url = window.URL.createObjectURL(blob);
-//     const link = document.createElement("a");
-//     link.href = url;
-//     link.setAttribute("download", `Contribution_Report_${dayjs(startDate).format("DDMMYYYY")}_to_${dayjs(endDate).format("DDMMYYYY")}.xlsx`);
-//     document.body.appendChild(link);
-//     link.click();
-//     document.body.removeChild(link);
-//     window.URL.revokeObjectURL(url); // Clean up
+  //     // **Step 4: Add GRAND TOTAL Row at the Bottom**
+  //     const totalRowData = {
+  //       id: "GRAND TOTAL",
+  //       writerName: "",
+  //       writerNameHindi: "",
+  //       storyCount: storyCountTotal,
+  //       rate: "",
+  //       unit: "",
+  //       unitName: "",
+  //       ytdAmount: "",
+  //       ytdTdsDues: "",
+  //       ytdTdsDeducted: "",
+  //       amount: amountTotal,
+  //       tds: tdsTotal,
+  //       payable: payableTotal
+  //     };
 
-//     message.success("Contribution Report downloaded successfully.");
-//   } catch (error: any) {
-//     console.error("Error generating report:", error);
-//     message.error(`Error generating report: ${error.message || "Unknown error"}`);
-//   }
-// };
+  //     const totalRow = sheet.addRow(totalRowData);
+
+  //     // Apply formatting to grand total row
+  //     totalRow.eachCell((cell) => {
+  //       cell.font = { bold: true };
+  //       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9D9D9" } };
+  //       cell.border = {
+  //         top: { style: "thin" },
+  //         left: { style: "thin" },
+  //         bottom: { style: "thin" },
+  //         right: { style: "thin" }
+  //       };
+  //     });
+
+  //     // Apply number formats to numeric cells in total row
+  //     totalRow.getCell("storyCount").numFmt = '0'; // Story Count total
+  //     totalRow.getCell("amount").numFmt = '0.00'; // Amount total
+  //     totalRow.getCell("tds").numFmt = '0.00'; // TDS total
+  //     totalRow.getCell("payable").numFmt = '0.00'; // Payable total
+
+  //     // **Step 5: Generate and Download File**
+  //     const buffer = await workbook.xlsx.writeBuffer();
+  //     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  //     const url = window.URL.createObjectURL(blob);
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", `Contribution_Report_${dayjs(startDate).format("DDMMYYYY")}_to_${dayjs(endDate).format("DDMMYYYY")}.xlsx`);
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+  //     window.URL.revokeObjectURL(url); // Clean up
+
+  //     message.success("Contribution Report downloaded successfully.");
+  //   } catch (error: any) {
+  //     console.error("Error generating report:", error);
+  //     message.error(`Error generating report: ${error.message || "Unknown error"}`);
+  //   }
+  // };
 
   const columns: ColumnsType<ContributorData> = [
     {

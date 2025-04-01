@@ -238,6 +238,11 @@ const UserReport: React.FC = () => {
         const headerRow = worksheet.getRow(1);
         headerRow.eachCell((cell) => {
           cell.font = { bold: true };
+          // cell.fill = {
+          //   type: "pattern",
+          //   pattern: "solid",
+          //   fgColor: { argb: "FFD9D9D9" },
+          // };
         });
 
         // Add data rows and apply center alignment to specific columns

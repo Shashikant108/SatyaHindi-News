@@ -1,7 +1,7 @@
 
 
 
-// import { Form, Select, Input, notification } from 'antd';
+// import { Form, Select, Input, message } from 'antd';
 // import { useEffect, useState } from 'react';
 // import { createQueryString } from '../../utils/helpers';
 // import featuredFetch from '../../utils/featured-fetch';
@@ -158,11 +158,11 @@
 //                     status: data.status,
 //                 });
 //             } else {
-//                 notification.error({ message: "Failed to fetch election data." });
+//                 message.error({ message: "Failed to fetch election data." });
 //             }
 //         } catch (error) {
 //             console.error("❌ Error fetching election data:", error);
-//             notification.error({ message: "An error occurred while fetching election data." });
+//             message.error({ message: "An error occurred while fetching election data." });
 //         }
 //     };
 
@@ -294,7 +294,7 @@
 
 
 
-// import { Form, Select, Input, notification } from 'antd';
+// import { Form, Select, Input, message } from 'antd';
 // import { useEffect, useState } from 'react';
 // import { createQueryString } from '../../utils/helpers';
 // import featuredFetch from '../../utils/featured-fetch';
@@ -438,11 +438,11 @@
 //                     status: data.status,
 //                 });
 //             } else {
-//                 notification.error({ message: "Failed to fetch election data." });
+//                 message.error({ message: "Failed to fetch election data." });
 //             }
 //         } catch (error) {
 //             console.error("❌ Error fetching election data:", error);
-//             notification.error({ message: "An error occurred while fetching election data." });
+//             message.error({ message: "An error occurred while fetching election data." });
 //         }
 //     };
 
@@ -588,7 +588,7 @@
 
 
 
-import { Form, Select, Input, notification } from 'antd';
+import { Form, Select, Input, message } from 'antd';
 import { useEffect, useState } from 'react';
 import { createQueryString } from '../../../utils/helpers';
 import featuredFetch from '../../../utils/featured-fetch';
@@ -611,9 +611,6 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
 
 
 
-    const handleFinish = (values: any) => {
-        console.log("Form Submitted: ", values);
-    };
 
     const fetchStates = async () => {
         try {
@@ -642,11 +639,8 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
                 }));
 
                 setStates(fetchStatesData);
-            } else {
-                console.error("Failed to fetch states data.");
             }
         } catch (error) {
-            console.error("Error fetching states data:", error);
         }
     };
 
@@ -671,11 +665,8 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
                 }));
 
                 setElectionTypes(fetchElectionData);
-            } else {
-                console.error("Failed to fetch election types.");
-            }
+            } 
         } catch (error) {
-            console.error("Error fetching election types:", error);
         }
     };
 
@@ -700,11 +691,8 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
                 }));
 
                 setStatus(fetchStatusData);
-            } else {
-                console.error("Failed to fetch status.");
-            }
+            } 
         } catch (error) {
-            console.error("Error fetching status:", error);
         }
     };
 
@@ -724,7 +712,6 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
 
             if (response && response.status === 1) {
                 const data = response.payload;
-                // console.log("✅ Fetched Election Data:", data);
                 setStateId(data.state.stateId)
                 setElectionTypesId(data.election.typeId)
                 setStatusId(data.status.statusId)
@@ -741,11 +728,10 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
 
 
             } else {
-                notification.error({ message: "Failed to fetch election data." });
+                message.error(response.message || "Failed to fetch election data.");
             }
-        } catch (error) {
-            console.error("❌ Error fetching election data:", error);
-            notification.error({ message: "An error occurred while fetching election data." });
+        } catch (error: any) {
+            message.error(error);
         }
     };
 
@@ -769,7 +755,6 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
         try {
             // ✅ Validate form fields
             const values = await form.validateFields();
-            // console.log(values, "valuesay123456")
 
             // ✅ Map form values to correct API structure
             const finalData = {
@@ -787,10 +772,7 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
             // ✅ Ensure authentication token is available
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
-                notification.error({
-                    message: "Missing authentication token. Please log in again.",
-                    placement: "top",
-                });
+                message.error("Missing authentication token. Please log in again.");
                 return;
             }
 
@@ -798,7 +780,7 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
             const electionId = electionData?.ID || localStorage.getItem("electionID");
 
             if (!electionId) {
-                notification.error({ message: "Election ID missing. Cannot update election." });
+                message.error("Election ID missing. Cannot update election.");
                 return;
             }
 
@@ -821,27 +803,15 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
 
             // ✅ Handle API response
             if (response && response.status === 1) {
-                notification.success({
-                    message: "Election updated successfully.",
-                    placement: "top",
-                });
+                message.success(response.message || "Election updated successfully.");
 
                 fetchElections(); // ✅ Refresh election list
                 setIsDrawerOpen(false); // ✅ Close drawer
             } else {
-                console.error("❌ Error response from API:", response);
-                notification.error({
-                    message: "Failed to update election. Please try again.",
-                    description: response?.message || "Unknown error.",
-                    placement: "top",
-                });
+                message.error(response?.message || "Failed to update election. Please try again.");
             }
-        } catch (error) {
-            console.error("❌ Error saving election:", error);
-            notification.error({
-                message: "An error occurred while updating the election.",
-                placement: "top",
-            });
+        } catch (error: any) {
+            message.error(error);
         }
     };
 
@@ -851,7 +821,7 @@ export default function EditElection({ form, setIsDrawerOpen, fetchElections, el
         <div>
             <h2 className="py-2 rounded-md mb-8 text-red-600 font-semibold">Edit Election</h2>
 
-            <Form form={form} layout="vertical" onFinish={handleFinish} className="space-y-4">
+            <Form form={form} layout="vertical" className="space-y-4">
                 {/* First row with Election Name in Hindi and English */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Form.Item

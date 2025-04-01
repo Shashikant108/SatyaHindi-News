@@ -1,5 +1,5 @@
 
-import { Form, Select, Input, notification } from 'antd';
+import { Form, Select, Input, message } from 'antd';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { useEffect, useState } from 'react';
@@ -19,9 +19,7 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
 
 
     // Handle form submission
-    const handleFinish = (values: any) => {
-        console.log("Form Submitted: ", values);
-    };
+   
 
     // Handle Save button click
     const handleSave = async () => {
@@ -34,10 +32,7 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
             // Get authentication token from local storage
             const token = localStorage.getItem("CMS_TOKEN");
             if (!token) {
-                notification.error({
-                    message: "Authentication failed. Please log in again.",
-                    placement: "top",
-                });
+                message.error( "Authentication failed. Please log in again.");
                 return;
             }
 
@@ -53,7 +48,6 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                 status: values.status, // Status (Online, Offline)
             };
 
-            console.log("📤 Sending Data:", requestData);
 
             // Make the API request to add the election
             const response = await featuredFetch<ApiResult<any>>({
@@ -71,28 +65,18 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
 
             // Handle API response
             if (response?.status === 1) {
-                notification.success({
-                    message: response.message || "Election added successfully!",
-                    placement: "top",
-                });
+                message.success(response.message || "Election added successfully!");
 
                 setIsDrawerOpen(false)
                 form.resetFields();
                 fetchElections()
 
             } else {
-                notification.error({
-                    message: "Failed to add election",
-                    description: response?.message || "Something went wrong. Please try again.",
-                    placement: "top",
-                });
+                message.error(response?.message || "Something went wrong. Please try again."
+                );
             }
-        } catch (error) {
-            console.error("❌ Error:", error);
-            notification.error({
-                message: "An unexpected error occurred",
-                placement: "top",
-            });
+        } catch (error: any) {
+            message.error(error);
         }
     };
 
@@ -134,7 +118,6 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
             });
 
 
-            // console.log(response, "estate type")
 
             if (response && response.status === 1 && response.payload) {
                 const fetchStatesData = response.payload.data.map((states: any) => ({
@@ -143,11 +126,8 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                 }));
 
                 setStates(fetchStatesData)
-            } else {
-                console.error("Failed to fetch statesdata.");
-            }
+            } 
         } catch (error) {
-            console.error("Error fetching statesdata:", error);
         }
     };
 
@@ -167,7 +147,6 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                 },
             });
 
-            // console.log(response, "eletion type")
 
             if (response && response.status === 1 && response.payload) {
                 const fetchElectionData = response.payload.map((elction: any) => ({
@@ -175,11 +154,8 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                     elctionName: elction.label,
                 }));
                 setElectionTypes(fetchElectionData)
-            } else {
-                console.error("Failed to fetch electiontypes.");
-            }
+            } 
         } catch (error) {
-            console.error("Error fetching electiontypes:", error);
         }
     };
 
@@ -199,7 +175,6 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                 },
             });
 
-            // console.log(response, "statusaadfgcb")
 
             if (response && response.status === 1 && response.payload) {
                 const fetchStatusData = response.payload.map((status: any) => ({
@@ -208,11 +183,8 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                 }));
 
                 setStatus(fetchStatusData)
-            } else {
-                console.error("Failed to fetch status.");
-            }
+            } 
         } catch (error) {
-            console.error("Error fetching status:", error);
         }
     };
 
@@ -223,7 +195,7 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
             <h2 className="py-2 rounded-md mb-8 text-red-600 font-semibold">Add New Election</h2>
 
             {/* Form for adding election */}
-            <Form form={form} layout="vertical" onFinish={handleFinish} className="space-y-4">
+            <Form form={form} layout="vertical"  className="space-y-4">
                 {/* First row with Election Name in Hindi and English */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Form.Item
@@ -251,13 +223,13 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                         name="electionType"
                         rules={[{ required: true, message: "Please select election type" }]}
                     >
-                        <Select placeholder="Select election type" 
-                          allowClear
-                          showSearch
-                          optionFilterProp="children"
-                          filterOption={(input: string, option: any) =>
-                              option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                          }
+                        <Select placeholder="Select election type"
+                            allowClear
+                            showSearch
+                            optionFilterProp="children"
+                            filterOption={(input: string, option: any) =>
+                                option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                            }
                         >
                             {electionTypes.map((election) => {
                                 return (
@@ -275,12 +247,12 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
                         rules={[{ required: true, message: "Please select a year" }]}
                     >
                         <Select placeholder="Select Year" className="w-full"
-                          allowClear
-                          showSearch
-                          optionFilterProp="children"
-                          filterOption={(input: string, option: any) =>
-                              option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                          }>
+                            allowClear
+                            showSearch
+                            optionFilterProp="children"
+                            filterOption={(input: string, option: any) =>
+                                option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                            }>
                             {Array.from({ length: new Date().getFullYear() - 2000 + 1 }, (_, index) => 2000 + index).map((year) => (
                                 <Select.Option key={year} value={year}>
                                     {year}
@@ -326,12 +298,12 @@ export default function AddElection({ form, setIsDrawerOpen, fetchElections }: A
 
                     >
                         <Select placeholder="Select  State"
-                          allowClear
-                          showSearch
-                          optionFilterProp="children"
-                          filterOption={(input: string, option: any) =>
-                              option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                          }>
+                            allowClear
+                            showSearch
+                            optionFilterProp="children"
+                            filterOption={(input: string, option: any) =>
+                                option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                            }>
                             {states.map((state) => (
                                 <Select.Option key={state.statesID} value={state.statesID}>
                                     {state.statesName}

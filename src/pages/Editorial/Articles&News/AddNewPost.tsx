@@ -352,15 +352,13 @@ export default function AddNewPost() {
 
             if (key === "save") {
                 await form.validateFields();
-                await handleSave(key);
-
+                await handleSave();
             }
 
             if (key === "save_exit") {
-                const isSuccess: any = await handleSave(key);
+                const isSuccess: any = await handleSave();
                 console.log(isSuccess, "issuccess")
                 if (isSuccess) {
-                    console.log("jhugv")
                     await handleUnsetAccess()
                     navigate("/editorial/articles-news")
                 }
@@ -602,7 +600,7 @@ export default function AddNewPost() {
 
     }, [open, currentPage, imageSearch]);
 
-    const handleSave = async (key: string) => {
+    const handleSave = async () => {
         try {
 
             const values = await form.validateFields();
@@ -919,12 +917,8 @@ export default function AddNewPost() {
                 setCurrentStoryID(response.payload.ID)
 
                 message.success(response.message);
-
-                if (key === "save") {
-                    navigate(`/editorial/articles-news/edit-post/?Id=${response.payload.ID}`, {
-                        state: { selectedStory: response.payload }
-                    });
-                }
+                    navigate(`/editorial/articles-news/edit-post/?storyId=${response.payload.ID}`);
+            
                 return true
                 // form.resetFields();
                 // setImageUrl("")

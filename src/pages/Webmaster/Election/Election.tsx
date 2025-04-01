@@ -106,6 +106,8 @@ export default function Election() {
     setIsDrawerOpen(true);
   };
 
+ 
+  
 
   const fetchElections = async () => {
     setLoading(true);

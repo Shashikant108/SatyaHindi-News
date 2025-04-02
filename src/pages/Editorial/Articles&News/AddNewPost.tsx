@@ -5,7 +5,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown } from 'react-icons/io';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitter, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
+import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink,  AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
 import { GrBlockQuote } from "react-icons/gr";
@@ -21,6 +21,7 @@ import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import ErrorBoundary from "../../../components/ErrorBoundary";
+import { RiTwitterXFill } from 'react-icons/ri';
 
 
 // }
@@ -52,7 +53,8 @@ export default function AddNewPost() {
         PiSoundcloudLogo,
         AiOutlineLink,
         FaFacebookF,
-        AiOutlineTwitter,
+        // AiOutlineTwitter,
+        RiTwitterXFill,
         AiOutlineInstagram,
         ImMagicWand,
         GrBlockQuote,

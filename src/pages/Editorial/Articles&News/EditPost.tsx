@@ -5,7 +5,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown, IoMdEye } from 'react-icons/io';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineTwitter, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
+import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink,  AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
 import { GrBlockQuote } from "react-icons/gr";
@@ -24,6 +24,7 @@ import { useInView } from "react-intersection-observer";
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import dayjs from "dayjs";
 import moment from "moment";
+import { RiTwitterXFill } from 'react-icons/ri';
 
 interface Article {
   ID: string;
@@ -53,7 +54,8 @@ export default function EditPost() {
     PiSoundcloudLogo,
     AiOutlineLink,
     FaFacebookF,
-    AiOutlineTwitter,
+    RiTwitterXFill,
+
     AiOutlineInstagram,
     ImMagicWand,
     GrBlockQuote,
@@ -1773,9 +1775,7 @@ export default function EditPost() {
                                   }
                                   onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                 />
-
                               </Form.Item>
-
                               <button
                                 className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
                                 onClick={() => { setOpen(true); setActiveBrowse(true); setActiveFieldId(field.id) }}
@@ -1783,7 +1783,6 @@ export default function EditPost() {
                                 Browse
                               </button>
                             </div>
-
 
                             <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
                               <Input
@@ -2403,8 +2402,21 @@ export default function EditPost() {
               }
 
               <div className='w-full'>
-                <Form.Item>
+                {/* <Form.Item>
                   <button className=" flex justify-center items-center gap-2 bg-tertiary p-2 w-full  px-12 font-semibold text-white rounded-md">
+                    Preview Story
+                    <IoMdEye />
+                  </button>
+                </Form.Item> */}
+
+                <Form.Item>
+                  <button
+                    className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
+                    onClick={() => {
+                      const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL; // Access from environment variable
+                      window.open(`${portalUrl}/${selectedPrimaryCategory}/article-slug-${selectedStoryID}.html`, '_blank');
+                    }}
+                  >
                     Preview Story
                     <IoMdEye />
                   </button>

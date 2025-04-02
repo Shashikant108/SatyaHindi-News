@@ -418,7 +418,7 @@ export default function CategoryManageSeo() {
     <>
       {checkPermission("categories-meta-tag", "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4">Categories</h1>
+          <h1 className="text-lg font-bold mb-4">Categories Meta Tag</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
 

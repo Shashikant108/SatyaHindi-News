@@ -290,7 +290,6 @@ export default function Writer() {
                 URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
             }
         };
-
         img.onerror = () => {
             URL.revokeObjectURL(objectUrl); // ✅ Cleanup
         };

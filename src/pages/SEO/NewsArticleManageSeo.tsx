@@ -541,7 +541,7 @@ export default function ManageSeo() {
         <>
             {checkPermission("news-and-articles-meta-tag", "aView") ? (
                 <div className="bg-gray-100 ">
-                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
+                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles Meta Tag</h1>
 
                     <div className="bg-white p-5 rounded-md shadow-md">
                         {/* Search and Add Button */}

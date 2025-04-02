@@ -382,7 +382,7 @@ const Page: React.FC = () => {
 
   return (
     <>
-      {checkPermission("  page-meta-tag", "aView") ? (
+      {checkPermission("page-meta-tag", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <MdOutlinePages className="mr-1 mt-[5px] text-[17px]" />

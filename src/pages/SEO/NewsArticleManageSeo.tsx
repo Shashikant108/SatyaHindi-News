@@ -164,10 +164,6 @@ export default function ManageSeo() {
     };
 
 
-
-
-
-
     const fetchCategoryDropdown = async () => {
         try {
             setLoading(true);

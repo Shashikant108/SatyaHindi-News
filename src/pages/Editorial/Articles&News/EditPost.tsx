@@ -18,12 +18,11 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
-import { Link,  useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
 import { useInView } from "react-intersection-observer";
 import ErrorBoundary from "../../../components/ErrorBoundary";
-
-
+import dayjs from "dayjs";
 import moment from "moment";
 
 interface Article {
@@ -115,14 +114,17 @@ export default function EditPost() {
   const [leadVideoURL, setLeadVideoURL] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const recPerPage = 16;
-  const [publishTime, setPublishTime] = useState<moment.Moment | null>(null); // State for storing selected date
+  const [imagequery, setImageQuery] = useState("");
+  const [imageSearch, setImageSearch] = useState("");
+  const [publishTime, setPublishTime] = useState<moment.Moment>(moment());
+  const [isManualChange, setIsManualChange] = useState(false); // Track user selection
+  const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
 
 
   const [searchParams] = useSearchParams();
   const selectedStoryID = searchParams.get("storyId");
 
 
-  const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
 
 
   const handleRowSelection = (id: string) => {
@@ -132,14 +134,6 @@ export default function EditPost() {
         : [...prevSelected, id] // ✅ Add if not selected
     );
   };
-
-  const [imagequery, setImageQuery] = useState("");
-  const [imageSearch, setImageSearch] = useState("");
-
-  const handleDateChange = (date: moment.Moment | null) => {
-    setPublishTime(date);
-  };
-
 
 
   const [query, setQuery] = useState("");
@@ -214,7 +208,6 @@ export default function EditPost() {
 
 
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
-
 
 
   const addField = (key: string, label: string, parentId?: string) => {
@@ -1016,6 +1009,31 @@ export default function EditPost() {
 
 
 
+
+
+
+
+
+
+  // Update the time every second unless the user has selected a date
+  useEffect(() => {
+    if (!isManualChange) {
+      const interval = setInterval(() => {
+        setPublishTime(moment()); // Update the time every second
+      }, 1000);
+
+      return () => clearInterval(interval); // Cleanup on unmount
+    }
+  }, [isManualChange]); // Runs when `isManualChange` changes
+
+  const handleDateChange = (date: moment.Moment | null) => {
+    if (date) {
+      setIsManualChange(true); // Stop auto-updating
+      setPublishTime(date);
+    }
+  };
+
+
   const handlePublish = async () => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -1026,7 +1044,7 @@ export default function EditPost() {
       }
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStoryID}/publish`, // API URL
+        input: `article/${selectedStoryID}/publish`,
         init: {
           method: "PUT",
           headers: {
@@ -1035,7 +1053,7 @@ export default function EditPost() {
             source: "web-admin",
           },
           body: JSON.stringify({
-            datetime: publishTime.unix(), // Sending formatted date
+            datetime: publishTime.unix(), // Convert to Unix timestamp
           }),
         },
       });
@@ -1049,6 +1067,45 @@ export default function EditPost() {
       message.error(error);
     }
   };
+
+
+  // const handleDateChange = (date: moment.Moment | null) => {
+  //   setPublishTime(date);
+  // };
+
+  // const handlePublish = async () => {
+  //   try {
+  //     const token = localStorage.getItem("CMS_TOKEN");
+
+  //     if (!publishTime) {
+  //       message.error("Please select a publish time!");
+  //       return;
+  //     }
+
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `article/${selectedStoryID}/publish`, // API URL
+  //       init: {
+  //         method: "PUT",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //           source: "web-admin",
+  //         },
+  //         body: JSON.stringify({
+  //           datetime: publishTime.unix(), // Sending formatted date
+  //         }),
+  //       },
+  //     });
+
+  //     if (response && response.status === 1) {
+  //       setData((prevData) => prevData.filter((item) => item?.ID !== selectedStoryID));
+  //       setIsPublished(true);
+  //       message.success(response.message || "Article published successfully.");
+  //     }
+  //   } catch (error: any) {
+  //     message.error(error);
+  //   }
+  // };
 
 
   const handleUnpublish = async () => {
@@ -1423,6 +1480,7 @@ export default function EditPost() {
   const { ref, inView } = useInView({ triggerOnce: true });
   const [isLoaded, setIsLoaded] = useState(false);
   if (inView && !isLoaded) setIsLoaded(true);
+
 
 
 
@@ -2317,6 +2375,21 @@ export default function EditPost() {
                     value={publishTime}
                     allowClear
                     disabledDate={(current) => current && current < moment().startOf('day')} // Past dates disable
+                    disabledTime={(current) => {
+                      if (!current) return {};
+
+                      const now = dayjs();
+
+                      if (current.isSame(now, "day")) {
+                        return {
+                          disabledHours: () => [...Array(now.hour()).keys()], // Disable past hours
+                          disabledMinutes: (hour) =>
+                            hour === now.hour() ? [...Array(now.minute()).keys()] : [], // Disable past minutes
+                        };
+                      }
+                      return {};
+                    }}
+
                   />
                 </Form.Item>
                 :

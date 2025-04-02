@@ -1148,7 +1148,7 @@ export default function Writer() {
 
 
                                             <Form.Item
-                                                label="Bio"
+                                                label="Biography"
                                                 name="description"
                                                 className="w-full h-[200px]"
                                             >

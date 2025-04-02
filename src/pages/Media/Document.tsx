@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { DeleteOutlined, DownloadOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
@@ -19,7 +19,7 @@ interface MediaDocuments {
     mimeType: string;
     altText: string;
     description?: string;
-    picture?: string;
+    file?: string;
     lastModifiedOn?: string;
 
 
@@ -188,11 +188,12 @@ export default function Document() {
                     altText: Media.altText,
                     mimeType: Media.mimeType.replace("application/", ""),
                     description: Media.description,
-                    // picture: Media.filePath
+                    file: Media.filePath
                 }));
 
+
+
                 setData(fetchedData);
-                // setImageList(response.payload.data); // ✅ Store full media object (not just title)
                 setTotalRecords(response.payload.paginationInfo?.total || 0);
 
             } else {
@@ -209,7 +210,7 @@ export default function Document() {
     useEffect(() => {
         if (search) {
             setQuery(search || ""); // ✅ Sync input field with URL when search changes
-          }
+        }
         setLoading(true);
         fetchDocuments();
 
@@ -422,6 +423,13 @@ export default function Document() {
                                 Edit
                             </Menu.Item>
                         )}
+
+                        <Menu.Item
+                            key="download"
+                            onClick={() => window.open(record.file, "_blank")}
+                        >
+                            <DownloadOutlined />   Download File
+                        </Menu.Item>
                         {canDelete && (
 
                             <Popconfirm
@@ -482,7 +490,7 @@ export default function Document() {
                                         {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
                                         {isUploading ? "Uploading..." : "Upload Document"}
                                     </label>
-                                    <input id="fileInput"  ref={fileInputRef}  type="file" accept=".pdf,.doc,.docx,.xlsx" className="hidden" onChange={handleFileChange} />
+                                    <input id="fileInput" ref={fileInputRef} type="file" accept=".pdf,.doc,.docx,.xlsx" className="hidden" onChange={handleFileChange} />
                                 </div>
                             </div>
                         )}

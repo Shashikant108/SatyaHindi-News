@@ -212,7 +212,7 @@ export default function Images() {
     useEffect(() => {
         if (search) {
             setQuery(search || ""); // ✅ Sync input field with URL when search changes
-          }
+        }
         setLoading(true);
         fetchImages();
 
@@ -353,77 +353,34 @@ export default function Images() {
             title: "S. No",
             dataIndex: "serial",
             key: "serial",
-            width: "7%",
+            width: "9%",
             render: (_: any, __: MediaImages, index: number) => {
                 return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
             },
         },
         {
-            title: "Title",
-            dataIndex: "title",
-            key: "title",
-            width: "40%",
-
+            title: "Photo",
+            dataIndex: "photo",
+            key: "photo",
+            width: "25%",
             render: (_, record) => {
-
-                const details = [
-                    record.mimeType
-                        ? `<span class=" font-semibold">File Type:</span>  <span class ="uppercase"> ${record.mimeType} </span> `
-                        : null,
-                    record.altText
-                        ? `<span class="font-semibold">Alt Text:</span> ${record.altText}`
-                        : null,
-                ]
-                    .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-                    .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
-
                 return (
                     <div>
-
-                        <div className="flex items-center gap-3">
+                        <div className="">
                             <img
                                 src={record.picture}
                                 alt="User Avatar"
-                                className="w-14 h-14 rounded-md object-cover cursor-pointer"
+                                className=" h-16 rounded-md object-cover cursor-pointer"
                                 loading="lazy"
                                 onError={(e) => {
                                     e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
                                 }}
                                 onClick={() => handleImageClick(record.picture)}
                             />
-
-
-
-                            <div className="flex flex-col">
-                                <div className=" font-semibold text-gray-600">{record.titleLng}</div>
-                                <div className="  text-gray-600">{record.title}</div>
-                                {/* <div className="  text-gray-600">{record.lastModifiedOn}</div> */}
-                                {details && (
-                                    <div
-                                        className="text-gray-900 mt-2"
-                                        dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
-                                    />
-                                )}{" "}
-                            </div>
                         </div>
-                        {/* <Modal
-                            open={modalVisible}
-                            footer={null}
-                            onCancel={() => setModalVisible(false)}
-                            centered
-                            className="flex items-center justify-center opacity-5"
-                        >
-                            <div className=" h-screen flex items-center justify-center  ">
-                                <img
-                                    src={previewImage}
-                                    alt="Preview"
-                                    className=" max-h-screen object-contain rounded-lg shadow-lg"
-                                />
-                            </div>
-                        </Modal> */}
+
                         {modalVisible && (
                             <div className="fixed inset-0 flex items-center justify-center backdrop-blur-3xl backdrop-brightness-75 z-50">
-                                {/* Image Container with Close Button */}
                                 <div className="relative">
                                     <button
                                         onClick={() => setModalVisible(false)}
@@ -446,12 +403,48 @@ export default function Images() {
 
         },
 
-        { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "16%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
+        {
+            title: "Title",
+            dataIndex: "title",
+            key: "title",
+            width: "20%",
+
+            render: (_, record) => {
+
+                const details = [
+                    record.mimeType
+                        ? `<span class=" font-semibold">File Type:</span>  <span class ="uppercase"> ${record.mimeType} </span> `
+                        : null,
+                    record.altText
+                        ? `<span class="font-semibold">Alt Text:</span> ${record.altText}`
+                        : null,
+                ]
+                    .filter(Boolean) // ❌ Null, undefined, empty string hata dega
+                    .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+
+                return (
+                            <div className="flex  flex-col">
+                                <div className="  font-semibold text-gray-600">{record.titleLng}</div>
+                                <div className="  text-gray-600">{record.title}</div>
+                                {details && (
+                                    <div
+                                        className="text-gray-900 mt-2"
+                                        dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
+                                    />
+                                )}{" "}
+                            </div>
+                       
+                );
+            },
+
+        },
+      
+        { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "22%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
 
         {
             title: "Action",
             key: "action",
-            width: 100,
+            width: "10%",
             render: (_, record) => {
                 const canEdit = checkPermission(
                     "images ", "aEdit");

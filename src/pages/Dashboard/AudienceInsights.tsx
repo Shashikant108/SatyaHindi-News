@@ -198,7 +198,28 @@ export default function AudienceInsights() {
   };
 
   const writerData = {
-    labels: ["New Delhi","Mumbai","Bangalore","Chennai","Kolkata","Hyderabad","Pune","Ahmedabad","Jaipur","Surat","Lucknow","Chandigarh","Bhopal","Indore","Nagpur","Patna", "Vadodara","Ludhiana", "Coimbatore","Agra",],
+    labels: [
+      "New Delhi",
+      "Mumbai",
+      "Bangalore",
+      "Chennai",
+      "Kolkata",
+      "Hyderabad",
+      "Pune",
+      "Ahmedabad",
+      "Jaipur",
+      "Surat",
+      "Lucknow",
+      "Chandigarh",
+      "Bhopal",
+      "Indore",
+      "Nagpur",
+      "Patna",
+      "Vadodara",
+      "Ludhiana",
+      "Coimbatore",
+      "Agra",
+    ],
 
     datasets: [
       {
@@ -277,11 +298,6 @@ export default function AudienceInsights() {
                       items: timeRangeItems,
                       onClick: ({ key }) => setBrowerTimeRange(key),
                     }}
-                    className={`transform transition-all duration-700 ease-in-out ${
-                      browerTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 delay-[50ms]"
-                        : "opacity-100 translate-x-72 delay-0 !duration-500 mr-5"
-                    }`}
                   >
                     <Button className="flex items-center border border-gray-300 font-medium">
                       <Space>
@@ -292,30 +308,22 @@ export default function AudienceInsights() {
                       </Space>
                     </Button>
                   </Dropdown>
-                  {/* {browerTimeRange === "custom" && ( */}
-                  <div
-                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                      browerTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-                    }`}
-                  >
-                    <RangePicker
-                      className="w-[260px]"
-                      onChange={handleChannelCustomDateChange}
-                      // value={manualCustomDateRange}
-                    />
-                  </div>
-                  {/* )} */}
+
+                  {browerTimeRange === "custom" && (
+                    <div className="flex justify-end">
+                      <RangePicker
+                        className="w-[260px]"
+                        onChange={handleChannelCustomDateChange}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="h-[260px] flex justify-center mt-6 mb-4">
-                {/* <Pie data={data}/> */}
                 <Pie data={data} options={pieOptions} />
               </div>
 
-              {/* Custom Legend */}
               <div className="flex justify-center gap-2 mt-4">
                 {data.labels.map((label, index) => (
                   <div key={index} className="flex items-center gap-2">
@@ -332,67 +340,17 @@ export default function AudienceInsights() {
               </div>
             </Card>
 
-            {/* <Card className="flex-1 min-w-[300px]">
-<div className="flex justify-between items-center mb-6">
-  <h2 className="text-lg font-semibold text-gray-800">Browsers</h2>
-  <div className="flex gap-2">
-    <Dropdown
-      menu={{
-        items: timeRangeItems,
-        onClick: ({ key }) => setBrowerTimeRange(key),
-      }}
-    >
-      <Button className="flex items-center border border-gray-300 font-medium">
-        <Space>
-          {browerTimeRange === "custom"
-            ? "Custom Range"
-            : `Last ${browerTimeRange} Days`}
-          <DownOutlined />
-        </Space>
-      </Button>
-    </Dropdown>
-
-    {browerTimeRange === "custom" && (
-      <div className="flex justify-end">
-        <RangePicker className="w-[260px]" onChange={handleChannelCustomDateChange} />
-      </div>
-    )}
-  </div>
-</div>
-
-<div className="h-[260px] flex justify-center mt-6 mb-4">
-  <Pie data={data} options={pieOptions} />
-</div>
-
-<div className="flex justify-center gap-2 mt-4">
-  {data.labels.map((label, index) => (
-    <div key={index} className="flex items-center gap-2">
-      <span
-        className="w-4 h-4 rounded-full"
-        style={{ backgroundColor: data.datasets[0].backgroundColor[index] }}
-      ></span>
-      <span className="text-gray-700">{`${label} (${data.datasets[0].data[index]}%)`}</span>
-    </div>
-  ))}
-</div>
-      </Card> */}
-
             <Card className="flex-1 min-w-[300px]">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold text-gray-800">
                   Languages
                 </h2>
-                <div className="flex gap-2">
+                <div className="flex justify-end gap-2">
                   <Dropdown
                     menu={{
                       items: timeRangeItems,
                       onClick: ({ key }) => setLangTimeRange(key),
                     }}
-                    className={`transform transition-all duration-700 ease-in-out ${
-                      langTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 delay-[50ms]"
-                        : "opacity-100 translate-x-72 delay-0 !duration-500 mr-6"
-                    }`}
                   >
                     <Button className="flex items-center border border-gray-300 font-medium">
                       <Space>
@@ -403,21 +361,14 @@ export default function AudienceInsights() {
                       </Space>
                     </Button>
                   </Dropdown>
-                  {/* {langTimeRange === "custom" && ( */}
                   <div
-                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                      langTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-                    }`}
+                    className={langTimeRange === "custom" ? "block" : "hidden"}
                   >
                     <RangePicker
-                      className="w-[260px]"
+                      className="max-w-[15rem] hover:border-red-600"
                       onChange={handleManualCustomDateChange}
-                      // value={manualCustomDateRange}
                     />
                   </div>
-                  {/* )} */}
                 </div>
               </div>
               <div className="h-[300px] flex justify-center">
@@ -432,17 +383,12 @@ export default function AudienceInsights() {
                 <h2 className="text-lg font-semibold text-gray-800">
                   Top Cities
                 </h2>
-                <div className="flex gap-2">
+                <div className="flex justify-end gap-2">
                   <Dropdown
                     menu={{
                       items: timeRangeItems,
                       onClick: ({ key }) => setCityTimeRange(key),
                     }}
-                    className={`transform transition-all duration-700 ease-in-out ${
-                      cityTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 delay-[50ms]"
-                        : "opacity-100 translate-x-72 delay-0 !duration-500"
-                    }`}
                   >
                     <Button className="flex items-center border border-gray-300 font-medium">
                       <Space>
@@ -453,20 +399,14 @@ export default function AudienceInsights() {
                       </Space>
                     </Button>
                   </Dropdown>
-                  {/* {cityTimeRange === "custom" && ( */}
                   <div
-                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                      cityTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-                    }`}
+                    className={cityTimeRange === "custom" ? "block" : "hidden"}
                   >
                     <RangePicker
+                      className="max-w-[16rem] hover:border-red-600"
                       onChange={handleManualCustomDateChange}
-                      // value={manualCustomDateRange}
                     />
                   </div>
-                  {/* )} */}
                 </div>
               </div>
 
@@ -478,20 +418,16 @@ export default function AudienceInsights() {
           </div>
 
           <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
+            {/* Gender Card */}
             <Card className="flex-1 min-w-[300px]">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold text-gray-800">Gender</h2>
-                <div className="flex gap-2">
+                <div className="flex justify-end gap-2">
                   <Dropdown
                     menu={{
                       items: timeRangeItems,
                       onClick: ({ key }) => setGenTimeRange(key),
                     }}
-                    className={`transform transition-all duration-700 ease-in-out ${
-                      genTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 delay-[50ms]"
-                        : "opacity-100 translate-x-72 delay-0 !duration-500 mr-5"
-                    }`}
                   >
                     <Button className="flex items-center border border-gray-300 font-medium">
                       <Space>
@@ -502,21 +438,14 @@ export default function AudienceInsights() {
                       </Space>
                     </Button>
                   </Dropdown>
-                  {/* {genTimeRange === "custom" && ( */}
                   <div
-                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                      genTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-                    }`}
+                    className={genTimeRange === "custom" ? "block" : "hidden"}
                   >
                     <RangePicker
-                      className="w-[260px]"
+                      className="max-w-[15rem] hover:border-red-600"
                       onChange={handleChannelCustomDateChange}
-                      // value={manualCustomDateRange}
                     />
                   </div>
-                  {/* )} */}
                 </div>
               </div>
 
@@ -541,22 +470,18 @@ export default function AudienceInsights() {
               </div>
             </Card>
 
+            {/* Age Group Card */}
             <Card className="flex-1 min-w-[300px]">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold text-gray-800">
                   Age Group
                 </h2>
-                <div className="flex gap-2">
+                <div className="flex justify-end gap-2">
                   <Dropdown
                     menu={{
                       items: timeRangeItems,
                       onClick: ({ key }) => setAgeTimeRange(key),
                     }}
-                    className={`transform transition-all duration-700 ease-in-out ${
-                      ageTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 delay-[50ms]"
-                        : "opacity-100 translate-x-72 delay-0 !duration-500 mr-6"
-                    }`}
                   >
                     <Button className="flex items-center border border-gray-300 font-medium">
                       <Space>
@@ -567,21 +492,14 @@ export default function AudienceInsights() {
                       </Space>
                     </Button>
                   </Dropdown>
-                  {/* {ageTimeRange === "custom" && ( */}
                   <div
-                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                      ageTimeRange === "custom"
-                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-                    }`}
+                    className={ageTimeRange === "custom" ? "block" : "hidden"}
                   >
                     <RangePicker
-                      className="w-[260px]"
+                      className="max-w-[15rem] hover:border-red-600"
                       onChange={handleManualCustomDateChange}
-                      // value={manualCustomDateRange}
                     />
                   </div>
-                  {/* )} */}
                 </div>
               </div>
               <div className="h-[300px] flex justify-center">

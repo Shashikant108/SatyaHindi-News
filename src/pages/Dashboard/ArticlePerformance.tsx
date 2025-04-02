@@ -3,7 +3,6 @@ import { Bar } from "react-chartjs-2";
 import { RiArticleFill } from "react-icons/ri";
 import { ChartOptions } from "chart.js";
 
-
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -20,7 +19,6 @@ import { DownOutlined } from "@ant-design/icons";
 import moment from "moment";
 import { usePermissions } from "../../utils/helpers";
 import Permissiondenied from "../notFound/Permissiondenied";
-
 
 // Register Chart.js components
 ChartJS.register(
@@ -163,34 +161,36 @@ export default function ArticlePerformance() {
     ],
   };
 
-  const writerData = { 
+  const writerData = {
     labels: [
-      ["राजेश शर्मा", "Rajesh Sharma"], 
-      ["संगीता वर्मा", "Sangeeta Verma"], 
-      ["अमित त्रिवेदी", "Amit Trivedi"], 
-      ["नीरज चौहान", "Neeraj Chauhan"], 
-      ["सोनाली मिश्रा", "Sonali Mishra"], 
-      ["प्रकाश सिंह", "Prakash Singh"], 
-      ["किरण गुप्ता", "Kiran Gupta"], 
-      ["विवेक अग्रवाल", "Vivek Agarwal"], 
-      ["रोहित मेहता", "Rohit Mehta"], 
+      ["राजेश शर्मा", "Rajesh Sharma"],
+      ["संगीता वर्मा", "Sangeeta Verma"],
+      ["अमित त्रिवेदी", "Amit Trivedi"],
+      ["नीरज चौहान", "Neeraj Chauhan"],
+      ["सोनाली मिश्रा", "Sonali Mishra"],
+      ["प्रकाश सिंह", "Prakash Singh"],
+      ["किरण गुप्ता", "Kiran Gupta"],
+      ["विवेक अग्रवाल", "Vivek Agarwal"],
+      ["रोहित मेहता", "Rohit Mehta"],
       ["प्रीति कश्यप", "Preeti Kashyap"],
-      ["राजेश शर्मा", "Rajesh Sharma"], 
-      ["संगीता वर्मा", "Sangeeta Verma"], 
-      ["अमित त्रिवेदी", "Amit Trivedi"], 
-      ["नीरज चौहान", "Neeraj Chauhan"], 
-      ["सोनाली मिश्रा", "Sonali Mishra"], 
-      ["प्रकाश सिंह", "Prakash Singh"], 
-      ["किरण गुप्ता", "Kiran Gupta"], 
-      ["विवेक अग्रवाल", "Vivek Agarwal"], 
-      ["रोहित मेहता", "Rohit Mehta"], 
+      ["राजेश शर्मा", "Rajesh Sharma"],
+      ["संगीता वर्मा", "Sangeeta Verma"],
+      ["अमित त्रिवेदी", "Amit Trivedi"],
+      ["नीरज चौहान", "Neeraj Chauhan"],
+      ["सोनाली मिश्रा", "Sonali Mishra"],
+      ["प्रकाश सिंह", "Prakash Singh"],
+      ["किरण गुप्ता", "Kiran Gupta"],
+      ["विवेक अग्रवाल", "Vivek Agarwal"],
+      ["रोहित मेहता", "Rohit Mehta"],
       ["प्रीति कश्यप", "Preeti Kashyap"],
     ],
     datasets: [
       {
         label: "Number of Writer",
         data: [
-          120, 300, 130, 248, 40, 270, 300, 87, 44, 90, 81, 100, 104, 205, 270, 300, 87, 44, 90, 81, 100, 104, 205, 120, 300, 130, 248, 40, 270, 300, 87, 44,
+          120, 300, 130, 248, 40, 270, 300, 87, 44, 90, 81, 100, 104, 205, 270,
+          300, 87, 44, 90, 81, 100, 104, 205, 120, 300, 130, 248, 40, 270, 300,
+          87, 44,
         ],
         backgroundColor: "#13534d",
         borderWidth: 0,
@@ -205,12 +205,12 @@ export default function ArticlePerformance() {
       x: {
         ticks: {
           callback: function (val, index) {
-            console.log(val)
+            console.log(val);
             const labelPair = writerData?.labels?.[index] || ["", ""];
-            return [labelPair[0], labelPair[1]]; 
+            return [labelPair[0], labelPair[1]];
           },
           font: (context) => {
-            console.log(context)
+            console.log(context);
             return {
               size: 12, // Adjust size for readability
               weight: "bold",
@@ -245,12 +245,12 @@ export default function ArticlePerformance() {
       x: {
         ticks: {
           callback: function (val, index) {
-            console.log(val)
+            console.log(val);
             const labelPair = categoryData?.labels?.[index] || ["", ""];
             return [labelPair[0], labelPair[1]]; // English on top, Hindi below
           },
           font: (context) => {
-            console.log(context)
+            console.log(context);
             return {
               size: 12, // Adjust size for readability
               weight: "bold",
@@ -277,7 +277,6 @@ export default function ArticlePerformance() {
       },
     },
   };
-  
 
   // **Table Columns**
   const columns = [
@@ -397,16 +396,18 @@ export default function ArticlePerformance() {
 
   return (
     <>
-    {checkPermission("article-performance", "aView") ? (
-    <div>
-      <h1 className="text-lg font-bold mb-4 flex">
-        <RiArticleFill className="mr-1 mt-[6px] text-[18px]" /> Article
-        Performance
-      </h1>
-      <Card className="flex-1 min-w-[300px]">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold text-gray-800">Top Articles</h2>
-          {/* <div className="flex gap-2">
+      {checkPermission("article-performance", "aView") ? (
+        <div>
+          <h1 className="text-lg font-bold mb-4 flex">
+            <RiArticleFill className="mr-1 mt-[6px] text-[18px]" /> Article
+            Performance
+          </h1>
+          <Card className="flex-1 min-w-[300px]">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold text-gray-800">
+                Top Articles
+              </h2>
+              {/* <div className="flex gap-2">
             <Dropdown
               menu={{
                 items: timeRangeItems,
@@ -437,166 +438,161 @@ export default function ArticlePerformance() {
               <RangePicker onChange={handleChannelCustomDateChange} />
             </div>
           </div> */}
-          <div className="flex gap-2">
-            {/* Dropdown Animation */}
-            <Dropdown
-              menu={{
-                items: timeRangeItems,
-                onClick: ({ key }) => setChannelTimeRange(key),
-              }}
-              className={`transform transition-all duration-700 ease-in-out ${
-                channelTimeRange === "custom"
-                  ? "opacity-100 translate-x-0 delay-[50ms] "
-                  : "opacity-100 translate-x-72 delay-0 !duration-500"
-              }`}
-            >
-              <Button className="flex items-center border border-gray-300 font-medium">
-                <Space>
-                  {channelTimeRange === "custom"
-                    ? "Custom Range"
-                    : `Last ${channelTimeRange} Days`}
-                  <DownOutlined />
-                </Space>
-              </Button>
-            </Dropdown>
+              <div className="flex justify-end gap-2">
+                {/* Dropdown without animation */}
+                <Dropdown
+                  menu={{
+                    items: timeRangeItems,
+                    onClick: ({ key }) => setChannelTimeRange(key),
+                  }}
+                >
+                  <Button className="flex items-center border border-gray-300 font-medium">
+                    <Space>
+                      {channelTimeRange === "custom"
+                        ? "Custom Range"
+                        : `Last ${channelTimeRange} Days`}
+                      <DownOutlined />
+                    </Space>
+                  </Button>
+                </Dropdown>
 
-            {/* RangePicker Animation (Delayed) */}
-            <div
-              className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                channelTimeRange === "custom"
-                  ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                  : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-              }`}
-            >
-              <RangePicker onChange={handleChannelCustomDateChange} />
+                {/* RangePicker without animation */}
+                <div
+                  className={channelTimeRange === "custom" ? "block" : "hidden"}
+                >
+                  <RangePicker onChange={handleChannelCustomDateChange}  className="!w-full max-w-[16rem] hover:border-red-600" />
+                </div>
+              </div>
             </div>
+
+            <Table
+              columns={columns}
+              dataSource={sourceData}
+              pagination={{
+                // current: page,
+                // pageSize: pageSize,
+                // total: totalRecords,
+                showSizeChanger: true,
+                pageSizeOptions: ["10", "20", "50", "100"],
+                showTotal: (total, range) =>
+                  `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+                // onChange: (newPage, newSize) => {
+                //   setPage(newPage);
+                //   setPageSize(newSize);
+                // },
+              }}
+              rowClassName={(_, index) =>
+                index % 2 === 0 ? "bg-gray-50" : "bg-white"
+              }
+              className="border rounded-md"
+            />
+          </Card>
+
+          {/* Bar Layout */}
+          <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
+            <Card className="flex-1 min-w-[300px]">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Top Categories
+                </h2>
+                <div className="flex gap-2">
+                  <Dropdown
+                    menu={{
+                      items: timeRangeItems,
+                      onClick: ({ key }) => setManualTimeRange(key),
+                    }}
+                    className={`transform transition-all duration-700 ease-in-out ${
+                      manualTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 delay-[50ms] "
+                        : "opacity-100 translate-x-72 delay-0 !duration-500"
+                    }`}
+                  >
+                    <Button className="flex items-center border border-gray-300 font-medium">
+                      <Space>
+                        {manualTimeRange === "custom"
+                          ? "Custom Range"
+                          : `Last ${manualTimeRange} Days`}
+                        <DownOutlined />
+                      </Space>
+                    </Button>
+                  </Dropdown>
+                  <div
+                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                      manualTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                    }`}
+                  >
+                    <RangePicker
+                     className="!w-full max-w-[16rem] hover:border-red-600"
+                      onChange={handleManualCustomDateChange}
+                      // value={manualCustomDateRange}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Bar Chart for Top Categories */}
+              <div style={{ height: 380, marginBottom: 20 }}>
+                <Bar data={categoryData} options={catbarOptions} />
+              </div>
+            </Card>
+          </div>
+
+          <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
+            <Card className="flex-1 min-w-[300px]">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Top Writers
+                </h2>
+                <div className="flex gap-2">
+                  <Dropdown
+                    menu={{
+                      items: timeRangeItems,
+                      onClick: ({ key }) => setWriterTimeRange(key),
+                    }}
+                    className={`transform transition-all duration-700 ease-in-out ${
+                      writerTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 delay-[50ms] "
+                        : "opacity-100 translate-x-72 delay-0 !duration-500"
+                    }`}
+                  >
+                    <Button className="flex items-center border border-gray-300 font-medium">
+                      <Space>
+                        {writerTimeRange === "custom"
+                          ? "Custom Range"
+                          : `Last ${writerTimeRange} Days`}
+                        <DownOutlined />
+                      </Space>
+                    </Button>
+                  </Dropdown>
+                  <div
+                    className={`flex justify-end transform transition-all duration-700 ease-in-out ${
+                      writerTimeRange === "custom"
+                        ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
+                        : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
+                    }`}
+                  >
+                    <RangePicker
+                     className="!w-full max-w-[16rem] hover:border-red-600"
+                      onChange={handleManualCustomDateChange}
+                      // value={manualCustomDateRange}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Bar Chart for Top Categories */}
+              <div style={{ height: 380, marginBottom: 20 }}>
+                <Bar data={writerData} options={barOptions} />
+              </div>
+            </Card>
           </div>
         </div>
-
-        <Table
-          columns={columns}
-          dataSource={sourceData}
-          pagination={{
-            // current: page,
-            // pageSize: pageSize,
-            // total: totalRecords,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50", "100"],
-            showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} records`,
-
-            // onChange: (newPage, newSize) => {
-            //   setPage(newPage);
-            //   setPageSize(newSize);
-            // },
-          }}
-          rowClassName={(_, index) =>
-            index % 2 === 0 ? "bg-gray-50" : "bg-white"
-          }
-          className="border rounded-md"
-        />
-      </Card>
-
-      {/* Bar Layout */}
-      <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
-        <Card className="flex-1 min-w-[300px]">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">
-              Top Categories
-            </h2>
-            <div className="flex gap-2">
-              <Dropdown
-                menu={{
-                  items: timeRangeItems,
-                  onClick: ({ key }) => setManualTimeRange(key),
-                }}
-                className={`transform transition-all duration-700 ease-in-out ${
-                  manualTimeRange === "custom"
-                    ? "opacity-100 translate-x-0 delay-[50ms] "
-                    : "opacity-100 translate-x-72 delay-0 !duration-500"
-                }`}
-              >
-                <Button className="flex items-center border border-gray-300 font-medium">
-                  <Space>
-                    {manualTimeRange === "custom"
-                      ? "Custom Range"
-                      : `Last ${manualTimeRange} Days`}
-                    <DownOutlined />
-                  </Space>
-                </Button>
-              </Dropdown>
-              <div
-                className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                  manualTimeRange === "custom"
-                    ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                    : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-                }`}
-              >
-                <RangePicker
-                  onChange={handleManualCustomDateChange}
-                  // value={manualCustomDateRange}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Bar Chart for Top Categories */}
-          <div style={{ height: 380, marginBottom: 20 }}>
-            <Bar data={categoryData} options={catbarOptions} />
-          </div>
-        </Card>
-      </div>
-
-      <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
-        <Card className="flex-1 min-w-[300px]">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">Top Writers</h2>
-            <div className="flex gap-2">
-              <Dropdown
-                menu={{
-                  items: timeRangeItems,
-                  onClick: ({ key }) => setWriterTimeRange(key),
-                }}
-                className={`transform transition-all duration-700 ease-in-out ${
-                  writerTimeRange === "custom"
-                    ? "opacity-100 translate-x-0 delay-[50ms] "
-                    : "opacity-100 translate-x-72 delay-0 !duration-500"
-                }`}
-              >
-                <Button className="flex items-center border border-gray-300 font-medium">
-                  <Space>
-                    {writerTimeRange === "custom"
-                      ? "Custom Range"
-                      : `Last ${writerTimeRange} Days`}
-                    <DownOutlined />
-                  </Space>
-                </Button>
-              </Dropdown>
-              <div
-                className={`flex justify-end transform transition-all duration-700 ease-in-out ${
-                  writerTimeRange === "custom"
-                    ? "opacity-100 translate-x-0 h-auto delay-[150ms]"
-                    : "opacity-0 translate-x-[130px] h-0 overflow-hidden delay-0 pointer-events-none"
-                }`}
-              >
-                <RangePicker
-                  onChange={handleManualCustomDateChange}
-                  // value={manualCustomDateRange}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Bar Chart for Top Categories */}
-          <div style={{ height: 380, marginBottom: 20 }}>
-            <Bar data={writerData} options={barOptions} />
-          </div> 
-        </Card>
-      </div>
-    </div>
-         ) : (
-            <Permissiondenied />
-          )}
-          </>
+      ) : (
+        <Permissiondenied />
+      )}
+    </>
   );
 }

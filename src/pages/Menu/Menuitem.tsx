@@ -388,27 +388,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                           {/* Dynamic Inputs Based on Type */}
                           {item.type === "categories" && (
                             <>
-                              {/* <Select
-                                placeholder="Choose Category"
-                                className="w-[11rem]"
-                                value={item.value || undefined}
-                                onChange={(value) => {
-                                  const category = catlist.find(
-                                    (cat: any) => cat.name === value
-                                  );
-                                  const newItems = [...items];
-
-                                  if (category) {
-                                    newItems[index].value = category.name;
-                                    newItems[index].selectedValue =
-                                      category.nameLng;
-                                  } else {
-                                    newItems[index].selectedValue = "";
-                                  }
-
-                                  setItems(newItems);
-                                }}
-                              > */}
                               <Select
                                 placeholder="Choose Category"
                                 allowClear

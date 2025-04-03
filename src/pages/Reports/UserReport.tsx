@@ -155,7 +155,8 @@ const UserReport: React.FC = () => {
       } else {
         message.error(response.message);
       }
-    } catch (error: any) {
+    } 
+    catch (error: any) {
       message.error(error);
     }
   };

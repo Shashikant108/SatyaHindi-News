@@ -18,11 +18,11 @@ import { DownOutlined } from "@ant-design/icons";
 import moment from "moment";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import Permissiondenied from "../notFound/Permissiondenied";
-// import React from "react";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { parseAsString, useQueryState } from "nuqs";
 import dayjs from "dayjs";
+// import React from "react";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement);
 Chart.register(ArcElement, Tooltip, Legend);
@@ -45,14 +45,11 @@ export default function AudienceInsights() {
     parseAsString.withDefault("7")
   );
   const [browserDateFrom, setBrowserDateFrom] = useQueryState(
-    "browserDateFrom",
-    parseAsString.withDefault("")
+    "browserDateFrom"
   );
   const [browserDateTo, setBrowserDateTo] = useQueryState(
-    "browserDateTo",
-    parseAsString.withDefault("")
+    "browserDateTo"
   );
-  const [browserLoading, setBrowserLoading] = useState<boolean>(false);
 
   // Languages states
   const [langTimeRange, setLangTimeRange] = useQueryState(
@@ -60,14 +57,11 @@ export default function AudienceInsights() {
     parseAsString.withDefault("7")
   );
   const [langDateFrom, setLangDateFrom] = useQueryState(
-    "langDateFrom",
-    parseAsString.withDefault("")
+    "langDateFrom"
   );
   const [langDateTo, setLangDateTo] = useQueryState(
-    "langDateTo",
-    parseAsString.withDefault("")
+    "langDateTo"
   );
-  const [langLoading, setLangLoading] = useState<boolean>(false);
 
   // Top Cities states
   const [cityTimeRange, setCityTimeRange] = useQueryState(
@@ -75,13 +69,14 @@ export default function AudienceInsights() {
     parseAsString.withDefault("7")
   );
   const [cityDateFrom, setCityDateFrom] = useQueryState(
-    "cityDateFrom",
-    parseAsString.withDefault("")
+    "cityDateFrom"
   );
   const [cityDateTo, setCityDateTo] = useQueryState(
-    "cityDateTo",
-    parseAsString.withDefault("")
+    "cityDateTo"
   );
+
+  const [browserLoading, setBrowserLoading] = useState<boolean>(false);
+  const [langLoading, setLangLoading] = useState<boolean>(false);
   const [cityLoading, setCityLoading] = useState<boolean>(false);
 
   // Initialize date ranges for each section
@@ -92,47 +87,26 @@ export default function AudienceInsights() {
   // Browsers date range
   const [browserDateRange, setBrowserDateRange] = useState<any>(() => {
     if (browserDateFrom && browserDateTo) {
-      return [moment(browserDateFrom), moment(browserDateTo)] as any;
+      return [moment(browserDateFrom), moment(browserDateTo)];
     }
-    return getDefaultDateRange(browserTimeRange) as any;
+    return getDefaultDateRange(browserTimeRange);
   });
 
   // Languages date range
   const [langDateRange, setLangDateRange] = useState<any>(() => {
     if (langDateFrom && langDateTo) {
-      return [moment(langDateFrom), moment(langDateTo)] as any;
+      return [moment(langDateFrom), moment(langDateTo)];
     }
-    return getDefaultDateRange(langTimeRange) as any;
+    return getDefaultDateRange(langTimeRange);
   });
 
   // Top Cities date range
   const [cityDateRange, setCityDateRange] = useState<any>(() => {
     if (cityDateFrom && cityDateTo) {
-      return [moment(cityDateFrom), moment(cityDateTo)] as any;
+      return [moment(cityDateFrom), moment(cityDateTo)];
     }
-    return getDefaultDateRange(cityTimeRange) as any;
+    return getDefaultDateRange(cityTimeRange);
   });
-
-  // DatePicker states for each section
-  const [browserCustomDateRange, setBrowserCustomDateRange] = useState<
-    any | null
-  >(
-    browserDateFrom && browserDateTo
-      ? [moment(browserDateFrom), moment(browserDateTo)]
-      : null
-  );
-
-  const [langCustomDateRange, setLangCustomDateRange] = useState<any | null>(
-    langDateFrom && langDateTo
-      ? [moment(langDateFrom), moment(langDateTo)]
-      : null
-  );
-
-  const [cityCustomDateRange, setCityCustomDateRange] = useState<any | null>(
-    cityDateFrom && cityDateTo
-      ? [moment(cityDateFrom), moment(cityDateTo)]
-      : null
-  );
 
   // Handle browser date range change
   const handleBrowserDateChange = (dates: any | null) => {
@@ -141,8 +115,14 @@ export default function AudienceInsights() {
       setBrowserDateFrom(dates[0].format("YYYY-MM-DD"));
       setBrowserDateTo(dates[1].format("YYYY-MM-DD"));
       setBrowserTimeRange("custom");
-      setBrowserCustomDateRange([dates[0], dates[1]]);
       fetchBrowsersData(dates[0], dates[1]);
+    } else {
+      // Clear custom dates and reset to default time range
+      setBrowserDateFrom(null);
+      setBrowserDateTo(null);
+      const newRange = getDefaultDateRange(browserTimeRange);
+      setBrowserDateRange(newRange);
+      fetchBrowsersData(newRange[0], newRange[1]);
     }
   };
 
@@ -153,8 +133,14 @@ export default function AudienceInsights() {
       setLangDateFrom(dates[0].format("YYYY-MM-DD"));
       setLangDateTo(dates[1].format("YYYY-MM-DD"));
       setLangTimeRange("custom");
-      setLangCustomDateRange([dates[0], dates[1]]);
       fetchTLang(dates[0], dates[1]);
+    } else {
+      // Clear custom dates and reset to default time range
+      setLangDateFrom(null);
+      setLangDateTo(null);
+      const newRange = getDefaultDateRange(langTimeRange);
+      setLangDateRange(newRange);
+      fetchTLang(newRange[0], newRange[1]);
     }
   };
 
@@ -165,8 +151,14 @@ export default function AudienceInsights() {
       setCityDateFrom(dates[0].format("YYYY-MM-DD"));
       setCityDateTo(dates[1].format("YYYY-MM-DD"));
       setCityTimeRange("custom");
-      setCityCustomDateRange([dates[0], dates[1]]);
       fetchTopCities(dates[0], dates[1]);
+    } else {
+      // Clear custom dates and reset to default time range
+      setCityDateFrom(null);
+      setCityDateTo(null);
+      const newRange = getDefaultDateRange(cityTimeRange);
+      setCityDateRange(newRange);
+      fetchTopCities(newRange[0], newRange[1]);
     }
   };
 
@@ -175,9 +167,8 @@ export default function AudienceInsights() {
     if (browserTimeRange !== "custom") {
       const newRange = getDefaultDateRange(browserTimeRange);
       setBrowserDateRange(newRange);
-      setBrowserDateFrom(newRange[0].format("YYYY-MM-DD"));
-      setBrowserDateTo(newRange[1].format("YYYY-MM-DD"));
-      setBrowserCustomDateRange(null);
+      setBrowserDateFrom(null);
+      setBrowserDateTo(null);
       fetchBrowsersData(newRange[0], newRange[1]);
     }
   }, [browserTimeRange]);
@@ -186,9 +177,8 @@ export default function AudienceInsights() {
     if (langTimeRange !== "custom") {
       const newRange = getDefaultDateRange(langTimeRange);
       setLangDateRange(newRange);
-      setLangDateFrom(newRange[0].format("YYYY-MM-DD"));
-      setLangDateTo(newRange[1].format("YYYY-MM-DD"));
-      setLangCustomDateRange(null);
+      setLangDateFrom(null);
+      setLangDateTo(null);
       fetchTLang(newRange[0], newRange[1]);
     }
   }, [langTimeRange]);
@@ -197,9 +187,8 @@ export default function AudienceInsights() {
     if (cityTimeRange !== "custom") {
       const newRange = getDefaultDateRange(cityTimeRange);
       setCityDateRange(newRange);
-      setCityDateFrom(newRange[0].format("YYYY-MM-DD"));
-      setCityDateTo(newRange[1].format("YYYY-MM-DD"));
-      setCityCustomDateRange(null);
+      setCityDateFrom(null);
+      setCityDateTo(null);
       fetchTopCities(newRange[0], newRange[1]);
     }
   }, [cityTimeRange]);
@@ -615,8 +604,11 @@ export default function AudienceInsights() {
                   {browserTimeRange === "custom" && (
                     <div className="flex justify-end">
                       <RangePicker
-                        // className="w-[260px]"
-                        value={browserCustomDateRange}
+                        value={
+                          browserDateFrom && browserDateTo
+                            ? [dayjs(browserDateFrom), dayjs(browserDateTo)]
+                            : null
+                        }
                         onChange={handleBrowserDateChange}
                         className="!w-full max-w-[15rem] hover:border-red-600"
                         disabledDate={(current) => {
@@ -687,9 +679,12 @@ export default function AudienceInsights() {
                   >
                     <RangePicker
                       className="max-w-[15rem] hover:border-red-600"
-                      value={langCustomDateRange}
+                      value={
+                        langDateFrom && langDateTo
+                          ? [dayjs(langDateFrom), dayjs(langDateTo)]
+                          : null
+                      }
                       onChange={handleLangDateChange}
-                      // className="!w-full max-w-[15rem] hover:border-red-600"
                       disabledDate={(current) => {
                         return current && current > dayjs().endOf("day");
                       }}
@@ -703,7 +698,7 @@ export default function AudienceInsights() {
                     <Spin tip="Loading language data..." />
                   </div>
                 ) : Langdata.labels.length > 0 ? (
-                  <Bar data={Langdata} options={Langoptions} />
+                  <Bar data={Langdata} options={Langoptions} className="h-full" />
                 ) : (
                   <div className="flex items-center justify-center h-full">
                     No data available
@@ -740,9 +735,12 @@ export default function AudienceInsights() {
                   >
                     <RangePicker
                       className="max-w-[16rem] hover:border-red-600"
-                      value={cityCustomDateRange}
+                      value={
+                        cityDateFrom && cityDateTo
+                          ? [dayjs(cityDateFrom), dayjs(cityDateTo)]
+                          : null
+                      }
                       onChange={handleCityDateChange}
-                      // className="!w-full max-w-[15rem] hover:border-red-600"
                       disabledDate={(current) => {
                         return current && current > dayjs().endOf("day");
                       }}

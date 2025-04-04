@@ -113,6 +113,7 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
 
   const defaultImage =
   "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+  
   const onFinish = async (values: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");

@@ -5,7 +5,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown, IoMdEye } from 'react-icons/io';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink,  AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
+import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
 import { GrBlockQuote } from "react-icons/gr";
@@ -16,7 +16,7 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
-import { createQueryString } from '../../../utils/helpers';
+import { createQueryString, slugify } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
@@ -121,6 +121,7 @@ export default function EditPost() {
   const [publishTime, setPublishTime] = useState<moment.Moment>(moment());
   const [isManualChange, setIsManualChange] = useState(false); // Track user selection
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
+  const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
 
 
   const [searchParams] = useSearchParams();
@@ -503,6 +504,7 @@ export default function EditPost() {
 
         const data = response.payload;
         setSelectedPrimaryCategory(data?.pCategory?.nameLng)
+        setSelectedPrimaryCategoryEng(data?.pCategory?.name)
         const { writerNames, editorIds, reporters } = data.author;
         const { newsBody } = data;
 
@@ -613,6 +615,7 @@ export default function EditPost() {
       if (key === "save") {
         await form.validateFields();
         await handleSave();
+        await fetchArticleDetails()
       }
       if (key === "save_exit") {
         const isSuccess = await handleSave();
@@ -1483,6 +1486,9 @@ export default function EditPost() {
   const [isLoaded, setIsLoaded] = useState(false);
   if (inView && !isLoaded) setIsLoaded(true);
 
+
+  const EnglishTitleslug = slugify(existingArticleDetails?.title);
+  const primarycategory = slugify(selectedPrimaryCategoryEng);
 
 
 
@@ -2414,7 +2420,7 @@ export default function EditPost() {
                     className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
                     onClick={() => {
                       const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL; // Access from environment variable
-                      window.open(`${portalUrl}/${selectedPrimaryCategory}/article-slug-${selectedStoryID}.html`, '_blank');
+                      window.open(`${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`, '_blank');
                     }}
                   >
                     Preview Story
@@ -2505,8 +2511,10 @@ export default function EditPost() {
                 onChange={(value) => {
                   const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
                   const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
+                  const categoryNameEnglish = selectedCategory ? selectedCategory.primaryCategoryName : "";
 
                   setSelectedPrimaryCategory(categoryNameHindi as any);
+                  setSelectedPrimaryCategoryEng(categoryNameEnglish as any);
                 }}
               >
                 {primaryCategory?.map((category) => (

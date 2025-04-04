@@ -37,6 +37,7 @@ interface Membership {
   description: string;
   price: number;
   status: number;
+  icon: string;
 }
 
 const MembershipPage = () => {
@@ -182,7 +183,7 @@ const MembershipPage = () => {
         <div className="flex items-center gap-4">
         <img
         src={
-          // record.icon ||
+          record.icon ||
           "https://www.shutterstock.com/image-vector/vector-illustration-ayushman-bharat-diwas-600nw-2269896795.jpg"
         }
         alt="User Avatar"

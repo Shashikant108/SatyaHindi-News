@@ -91,7 +91,7 @@ const AddMembership: React.FC<any> = ({
           descriptionPoints,
           image: record.icon,
         });
-        setImage(record.media || "");
+        setImage(record.icon || "");
       }
     }
   };
@@ -145,7 +145,7 @@ const AddMembership: React.FC<any> = ({
   };
 
   const defaultImage =
-    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+    "https://www.shutterstock.com/image-vector/vector-illustration-ayushman-bharat-diwas-600nw-2269896795.jpg";
 
   const handleFinish = async (values: MembershipFormValues) => {
     const payload = {
@@ -158,7 +158,7 @@ const AddMembership: React.FC<any> = ({
       },
       price: values.price,
       status: values.status ? 1 : 0,
-      media: image || defaultImage,
+      icon: image || defaultImage,
     };
 
     try {

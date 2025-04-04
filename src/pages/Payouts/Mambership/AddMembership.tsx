@@ -97,7 +97,7 @@ const AddMembership: React.FC<AddMembershipProps> = ({
   };
 
   const defaultImage =
-    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+    "https://www.shutterstock.com/image-vector/vector-illustration-ayushman-bharat-diwas-600nw-2269896795.jpg";
 
   const handleFinish = async (values: MembershipFormValues) => {
     const payload = {
@@ -132,6 +132,8 @@ const AddMembership: React.FC<AddMembershipProps> = ({
         message.success("Membership added successfully");
         setOpen(false);
         fetchMemberships();
+        setImage("");
+        setFileList([]);
         form.resetFields();
       } else {
         message.error(response.message || "Failed to add membership");

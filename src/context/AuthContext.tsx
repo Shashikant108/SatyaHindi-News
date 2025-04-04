@@ -180,36 +180,21 @@ type UserContextProviderProps = {
 
 const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const [state, dispatch] = useReducer(userReducer, initialState);
-  // const login = (userInfo: UserInfo, authToken: string, rememberMe: boolean = false) => {
-  //   // console.log("rememberMe context:", rememberMe);
-
-  //   const expirationTime = new Date().getTime() + (rememberMe ? 30 : 1) * 24 * 60 * 60 * 1000; // 30 days or 1 day
-  //   // console.log("expirationTime", expirationTime);
-
-  //   dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
-
-  //   localStorage.setItem(CMS_USERINFO, JSON.stringify(userInfo));
-  //   localStorage.setItem(CMS_TOKEN, authToken);
-  //   localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
-  // };
-
-  
-
   const login = (userInfo: UserInfo, authToken: string, rememberMe: boolean = false) => {
-    // If rememberMe is true, set expiration for 30 days; otherwise, don't set expiration
-    const expirationTime = rememberMe ? new Date().getTime() + 30 * 24 * 60 * 60 * 1000 : undefined;
+    // console.log("rememberMe context:", rememberMe);
 
-    dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime ?? 0 });
+    const expirationTime = new Date().getTime() + (rememberMe ? 30 : 1) * 24 * 60 * 60 * 1000; // 30 days or 1 day
+    // console.log("expirationTime", expirationTime);
+
+    dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
 
     localStorage.setItem(CMS_USERINFO, JSON.stringify(userInfo));
     localStorage.setItem(CMS_TOKEN, authToken);
+    localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
+  };
 
-    if (rememberMe) {
-        localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime!.toString());
-    } else {
-        localStorage.removeItem(CMS_TOKEN_EXPIRATION); // Remove expiration time if not remembering
-    }
-};
+
+
 
 
 

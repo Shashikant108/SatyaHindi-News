@@ -5,7 +5,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown } from 'react-icons/io';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink,  AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
+import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
 import { ImMagicWand } from "react-icons/im";
 import { GrBlockQuote } from "react-icons/gr";
@@ -1276,7 +1276,7 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Synopsis */}
-                        <Form.Item label="Synopsis" name="synopsis" className='my-10'  >
+                        <Form.Item label="Synopsis" name="synopsis" rules={[{ required: true }]} className='my-10'  >
                             <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
                         </Form.Item>
 
@@ -2185,7 +2185,7 @@ export default function AddNewPost() {
 
                                 </Form.Item> */}
 
-                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`}>
+                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true }]} >
                                     <Select
                                         placeholder="Choose..."
                                         allowClear

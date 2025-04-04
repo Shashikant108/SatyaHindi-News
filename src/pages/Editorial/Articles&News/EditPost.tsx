@@ -1590,7 +1590,7 @@ export default function EditPost() {
             </Form.Item>
 
             {/* Synopsis */}
-            <Form.Item label="Synopsis" name="synopsis" className='mb-12'  >
+            <Form.Item label="Synopsis" name="synopsis" className='mb-12' rules={[{ required: true }]}   >
               <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
             </Form.Item>
 
@@ -2415,6 +2415,7 @@ export default function EditPost() {
                   </button>
                 </Form.Item> */}
 
+
                 <Form.Item>
                   <button
                     className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
@@ -2552,7 +2553,7 @@ export default function EditPost() {
                     <MdDeleteForever size={15} />
                   </button>
                 )}
-                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} >
+                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} rules={[{ required: true }]}  >
 
                   <Select placeholder="Choose..."
                     allowClear

@@ -433,7 +433,7 @@ export default function ArticlesAndNews() {
             <img
               src={record.picture}
               alt="User Avatar"
-              className="w-20  rounded-md object-cover"
+              className="w-40  rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
@@ -442,7 +442,7 @@ export default function ArticlesAndNews() {
             <div>
               <div className="font-semibold text-gray-600">{record.titleLng}</div>
               <div className="text-gray-600">{record.title}</div>
-              {details && <div className="text-gray-900 mt-2">{details}</div>}
+              {details && <div className="text-gray-800 mt-2 text-xs font-semibold">{details}</div>}
 
               {accessedArticles[record.ID] && userID !== record.currentAccessID && (
                 <div className="bg-red-100 text-red-700 border-red-300 text-xs p-1 mt-2 border rounded font-semibold w-fit">

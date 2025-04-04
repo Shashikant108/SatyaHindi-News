@@ -124,7 +124,7 @@ export const getFileTypeFromUrl = (url: string): string => {
   }
 };
 
-export const changeLoginStatus = async ( token: string) => {
+export const changeLoginStatus = async (token: string) => {
   if (!token) {
     message.error("User not authenticated");
     return;
@@ -143,10 +143,24 @@ export const changeLoginStatus = async ( token: string) => {
       },
     });
     return response; // Return response if needed
-    
+
   } catch (error: any) {
     // console.error(error );
     throw error; // Re-throw error for further handling
   }
 };
 
+
+export const slugify = (str: string | null) => {
+  if (!str) return 'n-a';
+
+  return str
+    .normalize('NFKD') // Normalize accents
+    .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
+    .toLowerCase()
+    .replace(/[.;:]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+};

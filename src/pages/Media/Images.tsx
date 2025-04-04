@@ -370,10 +370,10 @@ export default function Images() {
                             <img
                                 src={record.picture}
                                 alt="User Avatar"
-                                className=" h-16 rounded-md object-cover cursor-pointer"
+                                className=" w-full rounded-md object-cover cursor-pointer"
                                 loading="lazy"
                                 onError={(e) => {
-                                    e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
+                                    e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; 
                                 }}
                                 onClick={() => handleImageClick(record.picture)}
                             />
@@ -423,9 +423,9 @@ export default function Images() {
                     .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
 
                 return (
-                            <div className="flex  flex-col">
-                                <div className="  font-semibold text-gray-600">{record.titleLng}</div>
-                                <div className="  text-gray-600">{record.title}</div>
+                            <div className="flex  flex-col flex-wrap">
+                                <div className="    font-semibold text-gray-600">{record.titleLng}</div>
+                                <div className="  w-fit  text-gray-600">{record.title}</div>
                                 {details && (
                                     <div
                                         className="text-gray-900 mt-2"

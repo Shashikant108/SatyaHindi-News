@@ -2553,7 +2553,7 @@ export default function EditPost() {
                     <MdDeleteForever size={15} />
                   </button>
                 )}
-                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} rules={[{ required: true }]}  >
+                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} rules={[{ required: true ,message: 'Reporter is required' }]}  >
 
                   <Select placeholder="Choose..."
                     allowClear

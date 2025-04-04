@@ -370,10 +370,10 @@ export default function Images() {
                             <img
                                 src={record.picture}
                                 alt="User Avatar"
-                                className=" w-full rounded-md object-cover cursor-pointer"
+                                className="  rounded-md object-cover cursor-pointer"
                                 loading="lazy"
                                 onError={(e) => {
-                                    e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; 
+                                    e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
                                 }}
                                 onClick={() => handleImageClick(record.picture)}
                             />
@@ -407,7 +407,7 @@ export default function Images() {
             title: "Title",
             dataIndex: "title",
             key: "title",
-            width: "20%",
+            width: "30%",
 
             render: (_, record) => {
 
@@ -419,28 +419,30 @@ export default function Images() {
                         ? `<span class="font-semibold">Alt Text:</span> ${record.altText}`
                         : null,
                 ]
-                    .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-                    .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+                    .filter(Boolean)
+                    .join(" | ");
 
                 return (
-                            <div className="flex  flex-col flex-wrap">
-                                <div className="    font-semibold text-gray-600">{record.titleLng}</div>
-                                <div className="  w-fit  text-gray-600">{record.title}</div>
-                                {details && (
-                                    <div
-                                        className="text-gray-900 mt-2"
-                                        dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
-                                    />
-                                )}{" "}
-                            </div>
-                       
+                    <div className="">
+                            <div className="   font-semibold text-gray-600">{record.titleLng}</div>
+                            <div className=" text-gray-600">{record.title}</div>
+                        {details && (
+                            <div
+                                className="text-gray-900 mt-2"
+                                dangerouslySetInnerHTML={{ __html: details }} // ✅ HTML render karne ke liye
+                            />
+                        )}{" "}
+
+                    </div>
+
                 );
             },
 
         },
-      
-        { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "22%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
 
+        { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "18%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
+
+        
         {
             title: "Action",
             key: "action",
@@ -555,7 +557,7 @@ export default function Images() {
                                 spinning: loading,
                                 indicator: <Spin indicator={redLoaderIcon} />,
                             }}
-
+                            tableLayout="fixed"
                             rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
                             pagination={{

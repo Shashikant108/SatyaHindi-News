@@ -424,6 +424,7 @@ export default function Document() {
                             </Menu.Item>
                         )}
 
+
                         <Menu.Item
                             key="download"
                             onClick={() => window.open(record.file, "_blank")}
@@ -447,7 +448,7 @@ export default function Document() {
                     </Menu>
                 )
 
-
+                
                 return (
                     <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
                         <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />

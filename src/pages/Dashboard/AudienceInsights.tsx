@@ -22,7 +22,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { parseAsString, useQueryState } from "nuqs";
 import dayjs from "dayjs";
-// import React from "react";
+
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement);
 Chart.register(ArcElement, Tooltip, Legend);
@@ -692,7 +692,7 @@ export default function AudienceInsights() {
                   </div>
                 </div>
               </div>
-              <div className="h-[300px] flex justify-center">
+              <div className="min-h-[400px] flex justify-center">
                 {langLoading ? (
                   <div className="flex items-center justify-center h-full">
                     <Spin tip="Loading language data..." />

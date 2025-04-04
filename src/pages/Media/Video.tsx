@@ -1,7 +1,7 @@
 
 
 
-import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { DeleteOutlined, DownloadOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
@@ -22,7 +22,8 @@ interface MediaVideos {
   mimeType: string;
   altText: string;
   description?: string;
-  picture?: string;
+  thumbnail?: string;
+  video: string
   lastModifiedOn?: string;
 
 
@@ -41,7 +42,6 @@ export default function Video() {
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [editingMedia, setEditingMedia] = useState<MediaVideos | null>(null);
-  const [videoError, setVideoError] = useState(false);
 
   const [form] = Form.useForm();
 
@@ -99,7 +99,9 @@ export default function Video() {
           altText: Media.altText,
           mimeType: Media.mimeType.replace("video/", ""),
           description: Media.description,
-          picture: Media.filePath
+          thumbnail: Media.thumbnail,
+          video: Media.filePath
+
         }));
 
         setData(fetchedData);
@@ -272,8 +274,8 @@ export default function Video() {
       handleFiles(files);
     }
   };
-  
-  
+
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -328,6 +330,26 @@ export default function Video() {
   };
 
 
+
+
+
+  // const handleDownload = (videoUrl) => {
+  //   if (!videoUrl) {
+  //     console.error("No video URL found!");
+  //     return;
+  //   }
+
+  //   const link = document.createElement("a");
+  //   link.href = videoUrl;
+  //   link.setAttribute("download", "video.mp4"); // Force download
+  //   link.style.display = "none";
+
+  //   document.body.appendChild(link);
+  //   link.click();
+  //   document.body.removeChild(link);
+  // };
+
+
   const columns: ColumnsType<MediaVideos> = [
     {
       title: "S. No",
@@ -338,6 +360,35 @@ export default function Video() {
         return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
       },
     },
+
+    {
+      title: "Preview",
+      dataIndex: "thumbnail",
+      key: "thumbnail",
+      width: "18%",
+      render: (_, record) => {
+        const handleVideoPlay = () => {
+          if (record.video) {
+            window.open(record.video, "_blank"); // Video link naye tab me open karega
+          }
+        };
+        return (
+          <div className=" cursor-pointer" onClick={handleVideoPlay}>
+            {record.thumbnail ? (
+              <img
+                src={record.thumbnail}
+                alt="Preview"
+                className="w-full rounded-md object-cover"
+              />
+            ) : (
+              <LiaFileVideo className="  text-4xl text-gray-700" />
+            )}
+          </div>
+        );
+      },
+
+    },
+
 
     {
       title: "Title",
@@ -360,18 +411,6 @@ export default function Video() {
 
         return (
           <div className="flex items-center gap-3">
-            {!videoError ? (
-              <img
-                src={record.picture}
-                alt="Preview"
-                className="w-full h-full object-cover"
-                onError={() => setVideoError(true)}
-              />
-            ) : (
-              <LiaFileVideo className="text-4xl text-gray-700" />
-            )}
-
-
 
             <div className="flex flex-col">
               <div className=" font-semibold text-gray-600">{record.titleLng}</div>
@@ -403,7 +442,6 @@ export default function Video() {
           <Menu>
             {canEdit && (
 
-
               <Menu.Item
                 key="edit"
                 icon={<EditOutlined />}
@@ -414,6 +452,17 @@ export default function Video() {
                 Edit
               </Menu.Item>
             )}
+
+            <Menu.Item key="download" icon={<DownloadOutlined />}>
+              <a href={record.video} target="_blank" download rel="noopener noreferrer" >
+                Download
+              </a>
+            </Menu.Item>
+            
+            {/* <Menu.Item key="download" icon={<DownloadOutlined />} onClick={() => handleDownload(record.video)}>
+              Download
+            </Menu.Item> */}
+
             {canDelete && (
 
               <Popconfirm
@@ -448,7 +497,7 @@ export default function Video() {
     <>
       {checkPermission("videos", "aView") ? (
         <div className="bg-gray-100 ">
-          <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <MdOutlineVideoSettings /> video</h1>
+          <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <MdOutlineVideoSettings /> Video</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
 
             {checkPermission("videos", "aAdd") && (
@@ -472,7 +521,7 @@ export default function Video() {
                     {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
                     {isUploading ? "Uploading..." : "Upload Video"}
                   </label>
-                  <input id="fileInput" type="file"              ref={fileInputRef} 
+                  <input id="fileInput" type="file" ref={fileInputRef}
                     accept="video/*"
                     className="hidden" onChange={handleFileChange} />
                 </div>

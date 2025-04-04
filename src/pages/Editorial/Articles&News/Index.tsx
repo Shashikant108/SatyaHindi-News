@@ -42,6 +42,7 @@ export default function ArticlesAndNews() {
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
   const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
@@ -54,10 +55,9 @@ export default function ArticlesAndNews() {
   const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
   const { checkPermission } = usePermissions();
+  const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({});
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  // const [picture, setPicture] = useState<number>(0);
-
   const [userID, setUserID] = useState<number>(0);
 
 
@@ -89,21 +89,13 @@ export default function ArticlesAndNews() {
     parseAsString.withDefault("")
   );
 
-  useEffect(() => {
 
-    if (search) {
-      setQuery(search || ""); // ✅ Sync input field with URL when search changes
-    }
-    fetchArticles();
-    fetchCategoryDropdown()
-    fetchWriterDropdown()
-    fetchStatusDropdown()
-  }, [page, pageSize, search, author, category, statusList, startDate, endDate]);
 
   const fetchArticles = async () => {
     try {
       setLoading(true);
       setData([]);
+
 
       const query = createQueryString({
         page,
@@ -159,12 +151,19 @@ export default function ArticlesAndNews() {
     } finally {
       setLoading(false);
     }
-
   };
 
 
+  useEffect(() => {
+    if (search) {
+      setQuery(search || "");
+    }
+    fetchArticles();
 
-  const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({});
+    fetchCategoryDropdown()
+    fetchWriterDropdown()
+    fetchStatusDropdown()
+  }, [page, pageSize, search, author, category, statusList, startDate, endDate]);
 
 
   const fetchCurrentlyAccessed = async () => {
@@ -195,7 +194,7 @@ export default function ArticlesAndNews() {
         setAccessedArticles({}); // Reset state if no data
       }
     } catch (error) {
-      console.error("Error fetching accessed articles:", error);
+      // console.error("Error fetching accessed articles:", error);
       setAccessedArticles({}); // Ensure state is empty on error
     }
   };
@@ -357,7 +356,7 @@ export default function ArticlesAndNews() {
   const navigate = useNavigate();
 
 
-  
+
   const handleCheckAccess = async (article: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -494,7 +493,7 @@ export default function ArticlesAndNews() {
 
         const canEdit = checkPermission("news-and-articles", "aEdit");
         const canDelete = checkPermission("news-and-articles", "aDelete");
-        
+
         const menu = (
           <Menu>
             {canEdit && (
@@ -505,11 +504,11 @@ export default function ArticlesAndNews() {
               </Menu.Item>
             )}
             <Menu.Item key="correction-log" icon={<SiNginxproxymanager />} >
-            
-            <Link to={`/editorial/articles-news/correction-log?storyId=${record.ID}`}
-            >
-              Correction Log
-            </Link>
+
+              <Link to={`/editorial/articles-news/correction-log?storyId=${record.ID}`}
+              >
+                Correction Log
+              </Link>
             </Menu.Item>
 
             {canDelete && (
@@ -650,9 +649,7 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
               </Space>
-              {/* <Space>
-              <DatePicker.RangePicker className="hover:border-red-600" />
-            </Space> */}
+
 
               <Space>
                 <DatePicker.RangePicker
@@ -684,11 +681,11 @@ export default function ArticlesAndNews() {
                 showSizeChanger: true,
                 pageSizeOptions: ["10", "20", "50", "100"],
                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-
                 onChange: (newPage, newSize) => {
                   setData([]);
                   setPage(newPage);
                   setPageSize(newSize);
+
                 },
               }}
               rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

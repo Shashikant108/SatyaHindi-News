@@ -2181,11 +2181,9 @@ export default function AddNewPost() {
                                             </Select.Option>
                                         ))}
                                     </Select>
-
-
                                 </Form.Item> */}
 
-                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true }]} >
+                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true,message: 'Reporter is required'  }]} >
                                     <Select
                                         placeholder="Choose..."
                                         allowClear

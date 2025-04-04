@@ -23,10 +23,8 @@ import { ApiResult } from "../../utils/api-common";
 import { parseAsString, useQueryState } from "nuqs";
 import dayjs from "dayjs";
 
-
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement);
 Chart.register(ArcElement, Tooltip, Legend);
-
 const { RangePicker } = DatePicker;
 
 export default function AudienceInsights() {
@@ -39,7 +37,7 @@ export default function AudienceInsights() {
     { key: "custom", label: "Custom" },
   ];
 
-  // Browsers states
+  // Browsers states---------
   const [browserTimeRange, setBrowserTimeRange] = useQueryState(
     "browserDayRange",
     parseAsString.withDefault("7")
@@ -51,7 +49,7 @@ export default function AudienceInsights() {
     "browserDateTo"
   );
 
-  // Languages states
+  // Languages states----------
   const [langTimeRange, setLangTimeRange] = useQueryState(
     "langDayRange",
     parseAsString.withDefault("7")
@@ -63,7 +61,7 @@ export default function AudienceInsights() {
     "langDateTo"
   );
 
-  // Top Cities states
+  // Top Cities states-------------
   const [cityTimeRange, setCityTimeRange] = useQueryState(
     "cityDayRange",
     parseAsString.withDefault("7")
@@ -79,12 +77,12 @@ export default function AudienceInsights() {
   const [langLoading, setLangLoading] = useState<boolean>(false);
   const [cityLoading, setCityLoading] = useState<boolean>(false);
 
-  // Initialize date ranges for each section
+  // Initialize date ranges for each section--------------
   const getDefaultDateRange = (days: string) => {
     return [moment().subtract(parseInt(days) - 0, "days"), moment()];
   };
 
-  // Browsers date range
+  // Browsers date range---------------
   const [browserDateRange, setBrowserDateRange] = useState<any>(() => {
     if (browserDateFrom && browserDateTo) {
       return [moment(browserDateFrom), moment(browserDateTo)];
@@ -92,7 +90,7 @@ export default function AudienceInsights() {
     return getDefaultDateRange(browserTimeRange);
   });
 
-  // Languages date range
+  // Languages date range---------------------
   const [langDateRange, setLangDateRange] = useState<any>(() => {
     if (langDateFrom && langDateTo) {
       return [moment(langDateFrom), moment(langDateTo)];
@@ -100,7 +98,7 @@ export default function AudienceInsights() {
     return getDefaultDateRange(langTimeRange);
   });
 
-  // Top Cities date range
+  // Top Cities date range--------------------------
   const [cityDateRange, setCityDateRange] = useState<any>(() => {
     if (cityDateFrom && cityDateTo) {
       return [moment(cityDateFrom), moment(cityDateTo)];
@@ -108,7 +106,7 @@ export default function AudienceInsights() {
     return getDefaultDateRange(cityTimeRange);
   });
 
-  // Handle browser date range change
+  // Handle browser date range change---------------
   const handleBrowserDateChange = (dates: any | null) => {
     if (dates && dates[0] && dates[1]) {
       setBrowserDateRange([dates[0], dates[1]]);
@@ -336,7 +334,7 @@ export default function AudienceInsights() {
     const query = createQueryString({
       startDate: formattedStartDate,
       endDate: formattedEndDate,
-      limit: 30,
+      limit: 20,
     });
 
     setCityLoading(true);

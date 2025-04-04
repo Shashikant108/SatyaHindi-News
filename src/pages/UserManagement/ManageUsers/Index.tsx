@@ -5,25 +5,18 @@ import {
   Button,
   Input,
   Space,
-  // DatePicker,
   Switch,
   Popconfirm,
   Drawer,
   Dropdown,
   Menu,
   message,
-  // Tooltip,
 } from "antd";
 import {
   SearchOutlined,
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  // DownOutlined,
-  // FilterOutlined,
-  // ExportOutlined,
-  // FilePdfOutlined,
-  // FileExcelOutlined,
   EllipsisOutlined,
   UsergroupAddOutlined,
 } from "@ant-design/icons";
@@ -31,10 +24,9 @@ import type { ColumnsType } from "antd/es/table";
 import AddUser from "./AddUser";
 import EditUser from "./EditUser";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import dayjs from "dayjs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
-// import { ApiResult } from '../../../utils/api-common';
+
 
 interface ApiResult<T> {
   status: number;
@@ -80,34 +72,6 @@ const Index: React.FC = () => {
   );
   const [inputSearchText, setInputSearchText] = useState("");
   const { checkPermission } = usePermissions();
-
-  // const [dateFrom, setDateFrom] = useQueryState(
-  //   "dateFrom",
-  //   parseAsString.withDefault("2025-01-01")
-  // );
-  // const [dateTo, setDateTo] = useQueryState(
-  //   "dateTo",
-  //   parseAsString.withDefault("2025-12-31")
-  // );
-
- 
-
-  // Convert query state values to dayjs objects for DatePicker
-  // const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
-  //   dayjs(dateFrom),
-  //   dayjs(dateTo),
-  // ]);
-
-  // // Handle DatePicker change and update query state
-  // const handleDateChange = (dates: any) => {
-  //   if (dates && dates[0] && dates[1]) {
-  //     setDateRange([dates[0], dates[1]]);
-  //     setDateFrom(dates[0].format("YYYY-MM-DD"));
-  //     setDateTo(dates[1].format("YYYY-MM-DD"));
-  //   } else {
-  //     // setDateRange(null);
-  //   }
-  // };
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -164,10 +128,7 @@ const Index: React.FC = () => {
           phone: user.phone || "",
           email: user.email || "",
           location: user.location || "",
-          // createdOn:
-          //   new Date(user.createdOn * 1000).toLocaleDateString() || "-",
           createdOn: formatDate(user.createdOn),
-          // createdAt: user.createdOn || '',
           lastActivity: user.lastActivity || "",
           userImage:
             user.userImage ||
@@ -175,7 +136,6 @@ const Index: React.FC = () => {
           userName: user.userName || "",
           userStatus: user.userStatus,
           roleIds: user.roles ? user.roles.map((role: any) => role.roleId) : [],
-          // roleIds: user.roles ? user.roles.map((role) => role.roleId).join(', ') : '',
           roleNames: user.roles
             ? user.roles.map((role: any) => role.roleName)
             : [],
@@ -193,8 +153,7 @@ const Index: React.FC = () => {
       } else {
         message.error(response.message);
       }
-    } 
-    catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
@@ -229,8 +188,7 @@ const Index: React.FC = () => {
       } else {
         message.error(response?.payload?.message);
       }
-    } 
-    catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
@@ -267,8 +225,7 @@ const Index: React.FC = () => {
       if (response?.status === 1) {
         message.success("User status updated successfully.");
       } else {
-        message.error(
-          response?.payload?.message);
+        message.error(response?.payload?.message);
         // Revert local state on failure
         setDatalist((prev) =>
           prev.map((user) =>
@@ -279,7 +236,7 @@ const Index: React.FC = () => {
         );
       }
     } catch (error: any) {
-      message.error("Failed to update user status",2);
+      message.error("Failed to update user status", 2);
 
       // Revert local state on error
       setDatalist((prev) =>
@@ -319,7 +276,6 @@ const Index: React.FC = () => {
       width: "350px",
       render: (text, record) => (
         <div className="flex items-center gap-4">
-          {/* <p><StarOutlined /></p> */}
           <img
             src={
               record.userImage ||
@@ -557,7 +513,6 @@ const Index: React.FC = () => {
                 Editdata={editTagData}
                 setOpen={setOpen}
                 fetchUsers={fetchUsers}
-                
               />
             )}
           </Drawer>

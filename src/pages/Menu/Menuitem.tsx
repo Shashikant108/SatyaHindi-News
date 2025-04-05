@@ -5,6 +5,10 @@ import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { MdOutlineDragIndicator } from "react-icons/md";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { IconPicker } from "../../components/IconPicker";
+import * as LucideIcons from "react-icons/lu";
+import { IconBaseProps } from "react-icons";
+console.log("IconPicker", IconPicker);
 
 const { Option } = Select;
 
@@ -13,16 +17,6 @@ interface Category {
   name: string;
   nameLng: string;
 }
-
-// interface MenuItem {
-//   id: string;
-//   type: string;
-//   value: string;
-//   selectedValue: string;
-//   target: string;
-//   ID?: number;
-//   showSubCategory: boolean;
-// }
 
 interface AddRoleProps {
   fetchMenu: () => void;
@@ -40,6 +34,47 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
   const [menutype, setMenutype] = useState<any[]>([]);
+
+  // Icon picker
+  // Remove this global state
+  // const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
+
+  // Keep the picker state
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  // Add a state to track which item we're editing
+  const [currentEditingIndex, setCurrentEditingIndex] = useState<number | null>(
+    null
+  );
+
+  // Update these handlers to work with the specific item
+  const handleOpenPicker = (index: number) => {
+    setCurrentEditingIndex(index);
+    setIsPickerOpen(true);
+  };
+
+  const handleClosePicker = () => {
+    setIsPickerOpen(false);
+    setCurrentEditingIndex(null);
+  };
+
+  const handleSelectIcon = (iconName: string) => {
+    if (currentEditingIndex !== null) {
+      // Clone the items array
+      const newItems = [...items];
+      // Update the icon for the specific item
+      newItems[currentEditingIndex].icon = iconName;
+      setItems(newItems);
+    }
+    handleClosePicker();
+  };
+
+  const renderSelectedIcon = (iconName: string | null) => {
+    if (!iconName) return null;
+    const IconComponent = LucideIcons[
+      iconName as keyof typeof LucideIcons
+    ] as React.FC<IconBaseProps>;
+    return IconComponent ? <IconComponent size={24} /> : null;
+  };
 
   useEffect(() => {
     fetchDetails();
@@ -74,14 +109,13 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setMenutype(Listpage);
       } else {
-        message.error("Failed to fetch menu details or invalid status",2);
+        message.error("Failed to fetch menu details or invalid status", 2);
       }
-    }
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -107,14 +141,13 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         }));
         setCatList(Listpage);
       } else {
-        message.error("Failed to fetch menu details or invalid status",2);
+        message.error("Failed to fetch menu details or invalid status", 2);
       }
-    } 
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -141,21 +174,25 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         // setCatList(Listpage);
         setPagList(Listpage);
       } else {
-        message.error("Failed to fetch menu details or invalid status",2);
+        message.error("Failed to fetch menu details or invalid status", 2);
       }
-    } 
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
   const fetchDetails = async () => {
+    if (!record?.ID) {
+      // message.error("No menu ID available");
+      return;
+    }
     try {
       const response = await featuredFetch<ApiResult<any> | null>({
-        input: `/menu/${record?.ID}/details`,
+        // input: `/menu/${record?.ID}/details`,
+        input: `/menu/${record.ID}/details`,
         init: {
           method: "GET",
           headers: {
@@ -165,6 +202,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           },
         },
       });
+      console.log("res", response);
       if (response && response.status === 1 && response.payload) {
         const data = response.payload;
         form.setFieldsValue({
@@ -187,18 +225,18 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
             selectedValue: item.textLng ? item.textLng : item.path,
             target: item.isTragetBlank === true ? "New Window" : "Same Window",
             showSubCategory: item.showSubCategory === 1,
+            icon: item.icon || null,
           }));
           setItems(formattedItems);
         }
       } else {
-        message.error("Failed to fetch menu details or invalid status",2);
+        message.error("Failed to fetch menu details or invalid status", 2);
       }
-    }
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -272,6 +310,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           menuPath: menuPath,
           isTragetBlank: item.target === "New Window" ? 1 : 0,
           priority: index + 1,
+          menuIcon: item.icon || null,
         };
 
         // Add showSubCategory only if item type is "categories"
@@ -288,7 +327,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         },
         items: formattedItems,
       };
-
 
       const response = await featuredFetch({
         input: "menu/update/submenu",
@@ -308,14 +346,13 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         setIsDrawerOpen(false);
         fetchMenu();
       } else {
-        message.error("Failed to update menu.",2);
+        message.error("Failed to update menu.", 2);
       }
     } catch (error: any) {
       error
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
     } finally {
-
     }
   };
 
@@ -335,6 +372,13 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
         <p className="text-gray-600 font-semibold text-sm mb-5">
           You can add items to a menu by choosing a category or page.
         </p>
+        <div className="p-4">
+          <IconPicker
+            isOpen={isPickerOpen}
+            onClose={handleClosePicker}
+            onSelect={handleSelectIcon}
+          />
+        </div>
         <div className="grid grid-cols-1 gap-4 mx-auto">
           <DragDropContext onDragEnd={handleDragEnd}>
             <Droppable droppableId="droppable">
@@ -347,13 +391,16 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                       index={index}
                     >
                       {(provided) => (
+                        // <Space
+                        //   ref={provided.innerRef}
+                        //   {...provided.draggableProps}
+                        //   className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(8rem,10%)] items-center place-items-stretch w-full gap-3 mb-4"
+                        // >
                         <Space
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(8rem,10%)] items-center place-items-stretch w-full gap-3 mb-4"
-
-
-                        >
+  ref={provided.innerRef}
+  {...provided.draggableProps}
+  className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(10rem,1fr)] items-center place-items-stretch w-full gap-3 mb-4"
+>
                           {/* Drag Handle */}
                           <span
                             {...provided.dragHandleProps}
@@ -392,7 +439,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 placeholder="Choose Category"
                                 allowClear
                                 showSearch
-                                className="!w-full max-w-[20rem]"  
+                                className="!w-full max-w-[20rem]"
                                 optionFilterProp="label"
                                 value={item.value || undefined}
                                 onChange={(value) => {
@@ -417,11 +464,18 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 //     .includes(input.toLowerCase())
                                 // }
                                 filterOption={(input, option) => {
-                                  const label = (option?.label as string)?.toLowerCase();
-                                  const value = (option?.value as string)?.toLowerCase();
+                                  const label = (
+                                    option?.label as string
+                                  )?.toLowerCase();
+                                  const value = (
+                                    option?.value as string
+                                  )?.toLowerCase();
                                   const searchInput = input.toLowerCase();
-                                  
-                                  return label.includes(searchInput) || value.includes(searchInput);
+
+                                  return (
+                                    label.includes(searchInput) ||
+                                    value.includes(searchInput)
+                                  );
                                 }}
                               >
                                 {catlist.map((category) => (
@@ -479,21 +533,27 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
-                                // filterOption={(input, option) =>
-                                //   (option?.label as string)
-                                //     ?.toLowerCase()
-                                //     .includes(input.toLowerCase())
-                                // }
                                 filterOption={(input, option) => {
-                                  const label = (option?.label as string)?.toLowerCase();
-                                  const value = (option?.value as string)?.toLowerCase();
+                                  const label = (
+                                    option?.label as string
+                                  )?.toLowerCase();
+                                  const value = (
+                                    option?.value as string
+                                  )?.toLowerCase();
                                   const searchInput = input.toLowerCase();
-                                  
-                                  return label.includes(searchInput) || value.includes(searchInput);
+
+                                  return (
+                                    label.includes(searchInput) ||
+                                    value.includes(searchInput)
+                                  );
                                 }}
                               >
                                 {paglist.map((page) => (
-                                  <Option key={page.ID} value={page.name} label={page.nameLng}>
+                                  <Option
+                                    key={page.ID}
+                                    value={page.name}
+                                    label={page.nameLng}
+                                  >
                                     <div className="flex flex-col leading-tight min-h-[32px]">
                                       <span>{page.nameLng}</span>
                                       <span className="text-gray-400 text-[12px]">
@@ -574,12 +634,41 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 }}
                               />
                             )}
+
+                            <button
+                              className="btn2 relative p-2 rounded hover:bg-gray-100 transition-colors"
+                              onClick={() => handleOpenPicker(index)}
+                            >
+                              {item.icon ? (
+                                <div >
+                                  {renderSelectedIcon(item.icon)}
+                                  <span
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const newItems = [...items];
+                                      newItems[index].icon = null;
+                                      setItems(newItems);
+                                    }}
+                                    title="Remove"
+                                    className="absolute -top-1 -right-1 bg-white rounded-full w-4 h-4 flex items-center justify-center shadow-sm border border-gray-200 text-red-500 text-xs cursor-pointer hover:bg-red-50 transition-colors"
+                                  >
+                                    ×
+                                  </span>
+                                </div>
+                              ) : (
+                                <div className="w-[24px] h-[24px] flex items-center justify-center">
+                                  <LucideIcons.LuImage className="text-gray-400 w-5 h-5" />
+                                </div>
+                              )}
+                            </button>
+
                             <button
                               className="btn"
                               onClick={() => handleAdd(index)}
                             >
                               <PlusOutlined />
                             </button>
+
                             <Button
                               danger
                               icon={<DeleteOutlined />}

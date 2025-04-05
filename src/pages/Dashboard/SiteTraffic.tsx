@@ -18,6 +18,7 @@ import {
   DatePicker,
   Select,
   message,
+  Spin,
 } from "antd";
 import {
   ArrowDownOutlined,
@@ -557,68 +558,68 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
           </h1>
 
           <div className="p-6 bg-white rounded-lg shadow-sm">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-gray-800">
-                Website Traffic
-              </h2>
-              <div className="flex justify-end gap-2">
-                <Select
-                  value={pipelineType}
-                  onChange={(value) => setPipelineType(value)}
-                  options={pipelineItems.map((item) => ({
-                    label: item.label,
-                    value: item.key,
-                  }))}
-                  className="w-28"
-                />
+  <div className="flex justify-between items-center mb-4">
+    <h2 className="text-lg font-semibold text-gray-800">
+      Website Traffic
+    </h2>
+    <div className="flex justify-end gap-2">
+      <Select
+        value={pipelineType}
+        onChange={(value) => setPipelineType(value)}
+        options={pipelineItems.map((item) => ({
+          label: item.label,
+          value: item.key,
+        }))}
+        className="w-28"
+      />
 
-                <Select
-                  value={chartTimeRange}
-                  onChange={(value) => {
-                    setChartTimeRange(value);
-                    if (value !== "custom") {
-                      const days = parseInt(value);
-                      const startDate = moment().subtract(days - 0, "days");
-                      const endDate = moment();
-                      setChartDateRange([startDate, endDate]);
-                      setChartCustomDateRange(null);
-                      setChartDateFrom('');
-                      setChartDateTo('');
-                    }
-                  }}
-                  options={timeRangeItems.map((item) => ({
-                    label:
-                      item.label === "custom" ? "Custom Range" : item.label,
-                    value: item.key,
-                  }))}
-                  className="w-32"
-                />
+      <Select
+        value={chartTimeRange}
+        onChange={(value) => {
+          setChartTimeRange(value);
+          if (value !== "custom") {
+            const days = parseInt(value);
+            const startDate = moment().subtract(days - 0, "days");
+            const endDate = moment();
+            setChartDateRange([startDate, endDate]);
+            setChartCustomDateRange(null);
+            setChartDateFrom('');
+            setChartDateTo('');
+          }
+        }}
+        options={timeRangeItems.map((item) => ({
+          label:
+            item.label === "custom" ? "Custom Range" : item.label,
+          value: item.key,
+        }))}
+        className="w-32"
+      />
 
-                <div
-                  className={chartTimeRange === "custom" ? "block" : "hidden"}
-                >
-                  <RangePicker
-                    value={chartCustomDateRange}
-                    onChange={handleChartCustomDateChange}
-                    className="!w-full max-w-[16rem] hover:border-red-600"
-                    disabledDate={(current) => {
-                      return current && current > dayjs().endOf("day");
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+      <div
+        className={chartTimeRange === "custom" ? "block" : "hidden"}
+      >
+        <RangePicker
+          value={chartCustomDateRange}
+          onChange={handleChartCustomDateChange}
+          className="!w-full max-w-[16rem] hover:border-red-600"
+          disabledDate={(current) => {
+            return current && current > dayjs().endOf("day");
+          }}
+        />
+      </div>
+    </div>
+  </div>
 
-            <div style={{ height: 380 }}>
-              {loading ? (
-                <div className="flex justify-center items-center h-full">
-                  <Typography.Text>Loading chart data...</Typography.Text>
-                </div>
-              ) : (
-                <Line data={chartDataConfig} options={options} />
-              )}
-            </div>
-          </div>
+  <div style={{ height: 380 }}>
+    {loading ? (
+      <div className="flex justify-center items-center h-full">
+        <Spin tip="Loading chart data..." size="large" />
+      </div>
+    ) : (
+      <Line data={chartDataConfig} options={options} />
+    )}
+  </div>
+</div>
 
           <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
             <Card className="flex-1 min-w-[300px]">

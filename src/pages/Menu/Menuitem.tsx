@@ -397,10 +397,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                         //   className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(8rem,10%)] items-center place-items-stretch w-full gap-3 mb-4"
                         // >
                         <Space
-  ref={provided.innerRef}
-  {...provided.draggableProps}
-  className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(10rem,1fr)] items-center place-items-stretch w-full gap-3 mb-4"
->
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(10rem,1fr)] items-center place-items-stretch w-full gap-3 mb-4"
+                        >
                           {/* Drag Handle */}
                           <span
                             {...provided.dragHandleProps}
@@ -640,7 +640,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               onClick={() => handleOpenPicker(index)}
                             >
                               {item.icon ? (
-                                <div >
+                                <div>
                                   {renderSelectedIcon(item.icon)}
                                   <span
                                     onClick={(e) => {

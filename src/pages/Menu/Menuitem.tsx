@@ -18,16 +18,6 @@ interface Category {
   nameLng: string;
 }
 
-// interface MenuItem {
-//   id: string;
-//   type: string;
-//   value: string;
-//   selectedValue: string;
-//   target: string;
-//   ID?: number;
-//   showSubCategory: boolean;
-// }
-
 interface AddRoleProps {
   fetchMenu: () => void;
   setIsDrawerOpen: (open: boolean) => void;
@@ -212,6 +202,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           },
         },
       });
+      console.log("res", response);
       if (response && response.status === 1 && response.payload) {
         const data = response.payload;
         form.setFieldsValue({
@@ -234,6 +225,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
             selectedValue: item.textLng ? item.textLng : item.path,
             target: item.isTragetBlank === true ? "New Window" : "Same Window",
             showSubCategory: item.showSubCategory === 1,
+            icon: item.icon || null,
           }));
           setItems(formattedItems);
         }
@@ -318,6 +310,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           menuPath: menuPath,
           isTragetBlank: item.target === "New Window" ? 1 : 0,
           priority: index + 1,
+          menuIcon: item.icon || null,
         };
 
         // Add showSubCategory only if item type is "categories"
@@ -380,18 +373,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           You can add items to a menu by choosing a category or page.
         </p>
         <div className="p-4">
-          {/* <Button type="primary" onClick={handleOpenPicker}>
-            Choose an Icon
-          </Button> */}
-
-          {/* {selectedIcon && (
-            <div className="mt-4 flex items-center">
-              <span className="mr-2">Selected Icon:</span>
-              {renderSelectedIcon(selectedIcon)}
-              <span className="ml-2">{selectedIcon}</span>
-            </div>
-          )} */}
-
           <IconPicker
             isOpen={isPickerOpen}
             onClose={handleClosePicker}
@@ -410,11 +391,16 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                       index={index}
                     >
                       {(provided) => (
+                        // <Space
+                        //   ref={provided.innerRef}
+                        //   {...provided.draggableProps}
+                        //   className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(8rem,10%)] items-center place-items-stretch w-full gap-3 mb-4"
+                        // >
                         <Space
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(8rem,10%)] items-center place-items-stretch w-full gap-3 mb-4"
-                        >
+  ref={provided.innerRef}
+  {...provided.draggableProps}
+  className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(10rem,1fr)] items-center place-items-stretch w-full gap-3 mb-4"
+>
                           {/* Drag Handle */}
                           <span
                             {...provided.dragHandleProps}
@@ -648,24 +634,33 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 }}
                               />
                             )}
-                            <Button
-                              className="btn2"
+
+                            <button
+                              className="btn2 relative p-2 rounded hover:bg-gray-100 transition-colors"
                               onClick={() => handleOpenPicker(index)}
                             >
                               {item.icon ? (
-                                renderSelectedIcon(item.icon)
+                                <div >
+                                  {renderSelectedIcon(item.icon)}
+                                  <span
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const newItems = [...items];
+                                      newItems[index].icon = null;
+                                      setItems(newItems);
+                                    }}
+                                    title="Remove"
+                                    className="absolute -top-1 -right-1 bg-white rounded-full w-4 h-4 flex items-center justify-center shadow-sm border border-gray-200 text-red-500 text-xs cursor-pointer hover:bg-red-50 transition-colors"
+                                  >
+                                    ×
+                                  </span>
+                                </div>
                               ) : (
-                                <LucideIcons.LuImage />
+                                <div className="w-[24px] h-[24px] flex items-center justify-center">
+                                  <LucideIcons.LuImage className="text-gray-400 w-5 h-5" />
+                                </div>
                               )}
-                            </Button>
-
-                            {/* {selectedIcon && (
-                              <div className="mt-4 flex items-center">
-                                <span className="mr-2">Selected Icon:</span>
-                                {renderSelectedIcon(selectedIcon)}
-                                <span className="ml-2">{selectedIcon}</span>
-                              </div>
-                            )} */}
+                            </button>
 
                             <button
                               className="btn"
@@ -673,6 +668,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                             >
                               <PlusOutlined />
                             </button>
+
                             <Button
                               danger
                               icon={<DeleteOutlined />}

@@ -789,7 +789,7 @@ interface Category {
   image: string;
   description: string;
   viewType: string;
-}
+} 
 
 
 

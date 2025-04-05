@@ -183,8 +183,9 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const login = (userInfo: UserInfo, authToken: string, rememberMe: boolean = false) => {
     // console.log("rememberMe context:", rememberMe);
 
-    const expirationTime = new Date().getTime() + (rememberMe ? 30 : 1) * 24 * 60 * 60 * 1000; // 30 days or 365 day 
-    // console.log("expirationTime", expirationTime);
+    const expirationTime = new Date().getTime() + (rememberMe ? 30 : 365) * 24 * 60 * 60 * 1000; // 30 days or 365 day 
+
+    // const expirationTime = new Date().getTime() + (rememberMe ? 15 : 20) * 1000; // 15s or 20s based on rememberMe
 
     dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
 

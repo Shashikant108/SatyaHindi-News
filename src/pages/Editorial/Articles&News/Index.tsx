@@ -159,10 +159,11 @@ export default function ArticlesAndNews() {
       setQuery(search || "");
     }
     fetchArticles();
-
     fetchCategoryDropdown()
     fetchWriterDropdown()
     fetchStatusDropdown()
+
+   
   }, [page, pageSize, search, author, category, statusList, startDate, endDate]);
 
 
@@ -553,10 +554,10 @@ export default function ArticlesAndNews() {
     <>
 
       {checkPermission("news-and-articles", "aView") ? (
-        <div className="bg-gray-100 ">
+        <div className="bg-gray-100  ">
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 
-          <div className="bg-white p-5 rounded-md shadow-md">
+          <div className="bg-white p-5 rounded-md shadow-md ">
             {/* Search and Add Button */}
             <div className="flex justify-between items-center mb-4">
 

@@ -79,7 +79,7 @@ export default function AudienceInsights() {
 
   // Initialize date ranges for each section--------------
   const getDefaultDateRange = (days: string) => {
-    return [moment().subtract(parseInt(days) - 0, "days"), moment()];
+    return [moment().subtract(parseInt(days) - 1, "days"), moment()];
   };
 
   // Browsers date range---------------

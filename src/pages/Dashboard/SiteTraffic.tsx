@@ -20,10 +20,7 @@ import {
   message,
   Spin,
 } from "antd";
-import {
-  ArrowDownOutlined,
-  ArrowUpOutlined,
-} from "@ant-design/icons";
+import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
 import moment from "moment";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { createQueryString, usePermissions } from "../../utils/helpers";
@@ -95,7 +92,7 @@ export default function ProjectsByStage() {
     "chartDayRange",
     parseAsString.withDefault("15")
   );
-  
+
   const [pipelineType, setPipelineType] = useQueryState(
     "UserType",
     parseAsString.withDefault("activeUsers")
@@ -103,12 +100,12 @@ export default function ProjectsByStage() {
 
   const [chartDateFrom, setChartDateFrom] = useQueryState(
     "chartDateFrom",
-    parseAsString.withDefault('')
+    parseAsString.withDefault("")
   );
 
   const [chartDateTo, setChartDateTo] = useQueryState(
     "chartDateTo",
-    parseAsString.withDefault('')
+    parseAsString.withDefault("")
   );
 
   // Channel Source states
@@ -116,15 +113,15 @@ export default function ProjectsByStage() {
     "channelDayRange",
     parseAsString.withDefault("30")
   );
-  
+
   const [channelDateFrom, setChannelDateFrom] = useQueryState(
     "channelDateFrom",
-    parseAsString.withDefault('')
+    parseAsString.withDefault("")
   );
 
   const [channelDateTo, setChannelDateTo] = useQueryState(
     "channelDateTo",
-    parseAsString.withDefault('')
+    parseAsString.withDefault("")
   );
 
   // Manual Source states
@@ -132,21 +129,21 @@ export default function ProjectsByStage() {
     "manualDayRange",
     parseAsString.withDefault("30")
   );
-  
+
   const [manualDateFrom, setManualDateFrom] = useQueryState(
     "manualDateFrom",
-    parseAsString.withDefault('')
+    parseAsString.withDefault("")
   );
 
   const [manualDateTo, setManualDateTo] = useQueryState(
     "manualDateTo",
-    parseAsString.withDefault('')
+    parseAsString.withDefault("")
   );
-  
+
   const [loading, setLoading] = useState<boolean>(false);
   const [channelLoading, setChannelLoading] = useState<boolean>(false);
   const [manualLoading, setManualLoading] = useState<boolean>(false);
-  
+
   const [chartData, setChartData] = useState<DataPoint[]>([]);
   const [trafficData, setTrafficData] = useState<TrafficData[]>([]);
   const [channelData, setChannelData] = useState<ChannelData[]>([]);
@@ -154,44 +151,80 @@ export default function ProjectsByStage() {
 
   // Initialize date ranges for each section
   const getDefaultDateRange = (days: string) => {
-    return [moment().subtract(parseInt(days) - 0, "days"), moment()];
+    return [moment().subtract(parseInt(days) -0, "days"), moment()];
   };
-  
-// Website Traffic date range
-const [chartDateRange, setChartDateRange] = useState<[moment.Moment, moment.Moment]>(() => {
-  if (chartDateFrom && chartDateTo) {
-    return [moment(chartDateFrom), moment(chartDateTo)] as [moment.Moment, moment.Moment];
-  }
-  return getDefaultDateRange(chartTimeRange) as [moment.Moment, moment.Moment];
-});
 
-// Channel Source date range
-const [channelDateRange, setChannelDateRange] = useState<[moment.Moment, moment.Moment]>(() => {
-  if (channelDateFrom && channelDateTo) {
-    return [moment(channelDateFrom), moment(channelDateTo)] as [moment.Moment, moment.Moment];
-  }
-  return getDefaultDateRange(channelTimeRange) as [moment.Moment, moment.Moment];
-});
+  // Website Traffic date range
+  const [chartDateRange, setChartDateRange] = useState<
+    [moment.Moment, moment.Moment]
+  >(() => {
+    if (chartDateFrom && chartDateTo) {
+      return [moment(chartDateFrom), moment(chartDateTo)] as [
+        moment.Moment,
+        moment.Moment
+      ];
+    }
+    return getDefaultDateRange(chartTimeRange) as [
+      moment.Moment,
+      moment.Moment
+    ];
+  });
 
-// Manual Source date range
-const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Moment]>(() => {
-  if (manualDateFrom && manualDateTo) {
-    return [moment(manualDateFrom), moment(manualDateTo)] as [moment.Moment, moment.Moment];
-  }
-  return getDefaultDateRange(manualTimeRange) as [moment.Moment, moment.Moment];
-});
+  // Channel Source date range
+  const [channelDateRange, setChannelDateRange] = useState<
+    [moment.Moment, moment.Moment]
+  >(() => {
+    if (channelDateFrom && channelDateTo) {
+      return [moment(channelDateFrom), moment(channelDateTo)] as [
+        moment.Moment,
+        moment.Moment
+      ];
+    }
+    return getDefaultDateRange(channelTimeRange) as [
+      moment.Moment,
+      moment.Moment
+    ];
+  });
+
+  // Manual Source date range
+  const [manualDateRange, setManualDateRange] = useState<
+    [moment.Moment, moment.Moment]
+  >(() => {
+    if (manualDateFrom && manualDateTo) {
+      return [moment(manualDateFrom), moment(manualDateTo)] as [
+        moment.Moment,
+        moment.Moment
+      ];
+    }
+    return getDefaultDateRange(manualTimeRange) as [
+      moment.Moment,
+      moment.Moment
+    ];
+  });
 
   // DatePicker states for each section
-  const [chartCustomDateRange, setChartCustomDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(
-    chartDateFrom && chartDateTo ? [dayjs(chartDateFrom), dayjs(chartDateTo)] : null
+  const [chartCustomDateRange, setChartCustomDateRange] = useState<
+    [dayjs.Dayjs, dayjs.Dayjs] | null
+  >(
+    chartDateFrom && chartDateTo
+      ? [dayjs(chartDateFrom), dayjs(chartDateTo)]
+      : null
   );
 
-  const [channelCustomDateRange, setChannelCustomDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(
-    channelDateFrom && channelDateTo ? [dayjs(channelDateFrom), dayjs(channelDateTo)] : null
+  const [channelCustomDateRange, setChannelCustomDateRange] = useState<
+    [dayjs.Dayjs, dayjs.Dayjs] | null
+  >(
+    channelDateFrom && channelDateTo
+      ? [dayjs(channelDateFrom), dayjs(channelDateTo)]
+      : null
   );
 
-  const [manualCustomDateRange, setManualCustomDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(
-    manualDateFrom && manualDateTo ? [dayjs(manualDateFrom), dayjs(manualDateTo)] : null
+  const [manualCustomDateRange, setManualCustomDateRange] = useState<
+    [dayjs.Dayjs, dayjs.Dayjs] | null
+  >(
+    manualDateFrom && manualDateTo
+      ? [dayjs(manualDateFrom), dayjs(manualDateTo)]
+      : null
   );
 
   // Website Traffic functions
@@ -224,14 +257,12 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
       } else {
         message.error(response?.message);
       }
-    }
-     catch (error:any) {
-      message.error( error);
-      error.map((e:any)=>{
-        message.error(e.trim())
-      })
-    } 
-    finally {
+    } catch (error: any) {
+      message.error(error);
+      error.map((e: any) => {
+        message.error(e.trim());
+      });
+    } finally {
       setLoading(false);
     }
   };
@@ -266,22 +297,22 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
       // Set URL query params
       setChartDateFrom(dates[0].format("YYYY-MM-DD"));
       setChartDateTo(dates[1].format("YYYY-MM-DD"));
-      
+
       // Update DatePicker state
       setChartCustomDateRange([dates[0], dates[1]]);
-      
+
       // Update moment date range for API calls
       setChartDateRange([moment(dates[0].toDate()), moment(dates[1].toDate())]);
-      
+
       // Set to custom mode
       setChartTimeRange("custom");
     } else {
       // Reset to default
       setChartCustomDateRange(null);
-      const defaultDates:any = getDefaultDateRange("15");
+      const defaultDates: any = getDefaultDateRange("15");
       setChartDateRange(defaultDates);
-      setChartDateFrom('');
-      setChartDateTo('');
+      setChartDateFrom("");
+      setChartDateTo("");
       setChartTimeRange("15");
     }
   };
@@ -322,14 +353,12 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
       } else {
         message.error(response?.message || "Failed to load channel data");
       }
-    }
-    catch (error:any) {
-      message.error( error);
-      error.map((e:any)=>{
-        message.error(e.trim())
-      })
-    } 
-    finally {
+    } catch (error: any) {
+      message.error(error);
+      error.map((e: any) => {
+        message.error(e.trim());
+      });
+    } finally {
       setChannelLoading(false);
     }
   };
@@ -341,22 +370,25 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
       // Set URL query params
       setChannelDateFrom(dates[0].format("YYYY-MM-DD"));
       setChannelDateTo(dates[1].format("YYYY-MM-DD"));
-      
+
       // Update DatePicker state
       setChannelCustomDateRange([dates[0], dates[1]]);
-      
+
       // Update moment date range for API calls
-      setChannelDateRange([moment(dates[0].toDate()), moment(dates[1].toDate())]);
-      
+      setChannelDateRange([
+        moment(dates[0].toDate()),
+        moment(dates[1].toDate()),
+      ]);
+
       // Set to custom mode
       setChannelTimeRange("custom");
     } else {
       // Reset to default
       setChannelCustomDateRange(null);
-      const defaultDates:any = getDefaultDateRange("30");
+      const defaultDates: any = getDefaultDateRange("30");
       setChannelDateRange(defaultDates);
-      setChannelDateFrom('');
-      setChannelDateTo('');
+      setChannelDateFrom("");
+      setChannelDateTo("");
       setChannelTimeRange("30");
     }
   };
@@ -397,14 +429,12 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
       } else {
         message.error(response?.message || "Failed to load manual data");
       }
-    }
-    catch (error:any) {
-      message.error( error);
-      error.map((e:any)=>{
-        message.error(e.trim())
-      })
-    } 
-     finally {
+    } catch (error: any) {
+      message.error(error);
+      error.map((e: any) => {
+        message.error(e.trim());
+      });
+    } finally {
       setManualLoading(false);
     }
   };
@@ -416,22 +446,25 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
       // Set URL query params
       setManualDateFrom(dates[0].format("YYYY-MM-DD"));
       setManualDateTo(dates[1].format("YYYY-MM-DD"));
-      
+
       // Update DatePicker state
       setManualCustomDateRange([dates[0], dates[1]]);
-      
+
       // Update moment date range for API calls
-      setManualDateRange([moment(dates[0].toDate()), moment(dates[1].toDate())]);
-      
+      setManualDateRange([
+        moment(dates[0].toDate()),
+        moment(dates[1].toDate()),
+      ]);
+
       // Set to custom mode
       setManualTimeRange("custom");
     } else {
       // Reset to default
       setManualCustomDateRange(null);
-      const defaultDates:any = getDefaultDateRange("30");
+      const defaultDates: any = getDefaultDateRange("30");
       setManualDateRange(defaultDates);
-      setManualDateFrom('');
-      setManualDateTo('');
+      setManualDateFrom("");
+      setManualDateTo("");
       setManualTimeRange("30");
     }
   };
@@ -457,13 +490,17 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
 
   // Chart configuration
   const chartDataConfig = {
-    labels: chartData.map((d) => d.date),
+    labels: chartData
+      .filter(d => !dayjs(d.date).isSame(dayjs(), 'day')) // Exclude today's data
+      .map((d) => d.date),
     datasets: [
       {
         label:
           pipelineItems.find((item) => item.key === pipelineType)?.label ||
           "Traffic",
-        data: chartData.map((d) => d.value),
+        data: chartData
+          .filter(d => !dayjs(d.date).isSame(dayjs(), 'day')) // Exclude today's data
+          .map((d) => d.value),
         borderColor: "#ff0000",
         backgroundColor: "rgba(255, 0, 0, 0.3)",
         fill: true,
@@ -558,68 +595,68 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
           </h1>
 
           <div className="p-6 bg-white rounded-lg shadow-sm">
-  <div className="flex justify-between items-center mb-4">
-    <h2 className="text-lg font-semibold text-gray-800">
-      Website Traffic
-    </h2>
-    <div className="flex justify-end gap-2">
-      <Select
-        value={pipelineType}
-        onChange={(value) => setPipelineType(value)}
-        options={pipelineItems.map((item) => ({
-          label: item.label,
-          value: item.key,
-        }))}
-        className="w-28"
-      />
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold text-gray-800">
+                Website Traffic
+              </h2>
+              <div className="flex justify-end gap-2">
+                <Select
+                  value={pipelineType}
+                  onChange={(value) => setPipelineType(value)}
+                  options={pipelineItems.map((item) => ({
+                    label: item.label,
+                    value: item.key,
+                  }))}
+                  className="w-28"
+                />
 
-      <Select
-        value={chartTimeRange}
-        onChange={(value) => {
-          setChartTimeRange(value);
-          if (value !== "custom") {
-            const days = parseInt(value);
-            const startDate = moment().subtract(days - 0, "days");
-            const endDate = moment();
-            setChartDateRange([startDate, endDate]);
-            setChartCustomDateRange(null);
-            setChartDateFrom('');
-            setChartDateTo('');
-          }
-        }}
-        options={timeRangeItems.map((item) => ({
-          label:
-            item.label === "custom" ? "Custom Range" : item.label,
-          value: item.key,
-        }))}
-        className="w-32"
-      />
+                <Select
+                  value={chartTimeRange}
+                  onChange={(value) => {
+                    setChartTimeRange(value);
+                    if (value !== "custom") {
+                      const days = parseInt(value);
+                      const startDate = moment().subtract(days -0,"days");
+                      const endDate = moment();
+                      setChartDateRange([startDate, endDate]);
+                      setChartCustomDateRange(null);
+                      setChartDateFrom("");
+                      setChartDateTo("");
+                    }
+                  }}
+                  options={timeRangeItems.map((item) => ({
+                    label:
+                      item.label === "custom" ? "Custom Range" : item.label,
+                    value: item.key,
+                  }))}
+                  className="w-32"
+                />
 
-      <div
-        className={chartTimeRange === "custom" ? "block" : "hidden"}
-      >
-        <RangePicker
-          value={chartCustomDateRange}
-          onChange={handleChartCustomDateChange}
-          className="!w-full max-w-[16rem] hover:border-red-600"
-          disabledDate={(current) => {
-            return current && current > dayjs().endOf("day");
-          }}
-        />
-      </div>
-    </div>
-  </div>
+                <div
+                  className={chartTimeRange === "custom" ? "block" : "hidden"}
+                >
+                  <RangePicker
+                    value={chartCustomDateRange}
+                    onChange={handleChartCustomDateChange}
+                    className="!w-full max-w-[16rem] hover:border-red-600"
+                    disabledDate={(current) => {
+                      return current && current > dayjs().endOf("day");
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
 
-  <div style={{ height: 380 }}>
-    {loading ? (
-      <div className="flex justify-center items-center h-full">
-        <Spin tip="Loading chart data..." size="large" />
-      </div>
-    ) : (
-      <Line data={chartDataConfig} options={options} />
-    )}
-  </div>
-</div>
+            <div style={{ height: 380 }}>
+              {loading ? (
+                <div className="flex justify-center items-center h-full">
+                  <Spin tip="Loading chart data..." size="large" />
+                </div>
+              ) : (
+                <Line data={chartDataConfig} options={options} />
+              )}
+            </div>
+          </div>
 
           <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
             <Card className="flex-1 min-w-[300px]">
@@ -634,12 +671,12 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
                       setChannelTimeRange(value);
                       if (value !== "custom") {
                         const days = parseInt(value);
-                        const startDate = moment().subtract(days - 0, "days");
+                        const startDate = moment().subtract(days - 1, "days");
                         const endDate = moment();
                         setChannelDateRange([startDate, endDate]);
                         setChannelCustomDateRange(null);
-                        setChannelDateFrom('');
-                        setChannelDateTo('');
+                        setChannelDateFrom("");
+                        setChannelDateTo("");
                       }
                     }}
                     options={timeRangeItems.map((item) => ({
@@ -690,12 +727,12 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
                       setManualTimeRange(value);
                       if (value !== "custom") {
                         const days = parseInt(value);
-                        const startDate = moment().subtract(days - 0, "days");
+                        const startDate = moment().subtract(days - 1, "days");
                         const endDate = moment();
                         setManualDateRange([startDate, endDate]);
                         setManualCustomDateRange(null);
-                        setManualDateFrom('');
-                        setManualDateTo('');
+                        setManualDateFrom("");
+                        setManualDateTo("");
                       }
                     }}
                     options={timeRangeItems.map((item) => ({
@@ -740,4 +777,3 @@ const [manualDateRange, setManualDateRange] = useState<[moment.Moment, moment.Mo
     </>
   );
 }
-

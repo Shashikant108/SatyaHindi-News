@@ -20,6 +20,7 @@ interface PageBlockProps {
   openPageBlocks: any
 }
 const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlocks, fetchPages }) => {
+  console.log(openPageBlocks)
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);

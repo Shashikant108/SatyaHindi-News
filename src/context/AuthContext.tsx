@@ -143,6 +143,7 @@ const initialState: UserState = {
   isLogin: !!(localStorage.getItem(CMS_USERINFO) && localStorage.getItem(CMS_TOKEN)),
 };
 
+
 const userReducer = (state: UserState, action: UserAction): UserState => {
   switch (action.type) {
     case 'LOGIN':
@@ -181,11 +182,10 @@ type UserContextProviderProps = {
 const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const [state, dispatch] = useReducer(userReducer, initialState);
   const login = (userInfo: UserInfo, authToken: string, rememberMe: boolean = false) => {
-    // console.log("rememberMe context:", rememberMe);
 
-    const expirationTime = new Date().getTime() + (rememberMe ? 30 : 365) * 24 * 60 * 60 * 1000; // 30 days or 365 day 
+    // const expirationTime = new Date().getTime() + (rememberMe ? 365 : 1) * 24 * 60 * 60 * 1000; // 365 days or 1 day 
 
-    // const expirationTime = new Date().getTime() + (rememberMe ? 15 : 20) * 1000; // 15s or 20s based on rememberMe
+    const expirationTime = new Date().getTime() + (rememberMe ? 15 : 20) * 1000; // 15s or 20s based on rememberMe
 
     dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
 
@@ -194,12 +194,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
   };
 
-
-
-
-
-
-
+  
   const logout = async () => {
     try {
       if (state.token) {
@@ -232,15 +227,16 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
 
 
 
-
-
   // Check token expiration every 10 seconds to ensure logout
   useEffect(() => {
     const checkTokenExpiration = () => {
       const currentTime = new Date().getTime();
-      if (state.token && state.tokenExpiration && currentTime > state.tokenExpiration) {
+
+
+      if (  state.token && state.tokenExpiration && currentTime > state.tokenExpiration) {
         logout(); // Token expired, log the user out
       }
+
     };
 
     // Run check on mount
@@ -257,7 +253,6 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     login,
     logout,
   };
-
   return <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>;
 };
 

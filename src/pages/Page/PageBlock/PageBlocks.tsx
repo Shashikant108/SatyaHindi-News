@@ -25,6 +25,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   const [pageId, setPageId] = useState(null);
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
+  console.log(openPageBlocks)
 
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],

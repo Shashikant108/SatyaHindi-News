@@ -125,12 +125,14 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         setStory(response.payload.data);
         setTotal(response.payload.paginationInfo.total);
 
-        setLoading(false);
+        // setLoading(false);
       } else {
         message.error(response?.message);
       }
     } catch (error) {
       message.error("Error fetching stories");
+    }finally {
+      setLoading(false);
     }
   };
 

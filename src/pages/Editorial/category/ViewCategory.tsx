@@ -1526,6 +1526,9 @@ export default function ViewCategory() {
                 <Form
                   form={form}
                   layout="vertical"
+                  initialValues={{
+                    viewType: "grid-view", // <-- 👈 default value
+                  }}
                 >
                   <div className="flex gap-4">
                     {/* Name (Hindi) */}

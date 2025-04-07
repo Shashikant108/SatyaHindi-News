@@ -22,7 +22,6 @@ interface PageStoryProps {
 }
 
 const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawer, setOpenPageBlocks, fetchManageStory, }) => {
-
   const [selectedStories, setSelectedStories] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [storyData, setStory] = useState<any[]>([]);
@@ -31,7 +30,10 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [pageStorySize, setPageStorySize] = useState(15);
   const [total, setTotal] = useState(0);
   const block = blockData;
-  
+
+  // Location
+  const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+
   const filteredStories = storyData
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
@@ -51,6 +53,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const fetchPageStoryDetails = async () => {
     try {
+
+      setLoading(true);
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
         input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
         init: {
@@ -67,6 +71,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         setSelectedStories(response.payload.data);
         setEditInfo(response.payload.data);
 
+        setLoading(false);
+
       } else {
         console.error("Blocks is not an array");
       }
@@ -78,6 +84,10 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
   useEffect(() => {
+    if (!openDrawer) {
+      setSelectedStories([]);
+      setSearchTerm("")
+    }
     if (openDrawer) {
       fetchPageStoryDetails();
     }
@@ -85,6 +95,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const fetchActiveStory = async (searchKey = "") => {
     try {
+
+      setLoading(true);
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         message.error("Authentication failed. Please log in again.");
@@ -95,9 +107,10 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         recPerPage: pageStorySize,
         searchKeyword: searchKey,
         status: "publish",
+        blockId: blockData.blockId
       });
       const response = await featuredFetch<ApiResult<any>>({
-        input: `/story/active-story-list?${query}`,
+        input: `/block/block-block-story?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -111,6 +124,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       if (response?.status === 1) {
         setStory(response.payload.data);
         setTotal(response.payload.paginationInfo.total);
+
+        setLoading(false);
       } else {
         message.error(response?.message);
       }
@@ -207,7 +222,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       const finalData = { locations: groupedStories };
 
       const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
-      console.log("isEditMode",isEditMode)
+      console.log("isEditMode", isEditMode)
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: isEditMode ? `/block/block-story-update?pageId=${pageId}` : `/block/block-story?pageId=${pageId}`,
         init: {
@@ -408,7 +423,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       const token = localStorage.getItem("CMS_TOKEN");
       const formData = new FormData();
       formData.append("file", file);
-      
+
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload/image`, // API URL
@@ -492,16 +507,16 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       fetchImages(currentPage);
     }
 
-  }, [open, currentPage,imageSearch]);
+  }, [open, currentPage, imageSearch]);
 
 
   const handleImageSearch = () => {
     setImageSearch(imagequery);
-};
-const handleImageClear = () => {
+  };
+  const handleImageClear = () => {
     setImageQuery("");
     setImageSearch("");
-};
+  };
   return (
     <>
       <Input
@@ -521,6 +536,7 @@ const handleImageClear = () => {
       <DragDropContext onDragEnd={handleDragEnd}>
         <div className="flex flex-col md:flex-row gap-6">
           {/* Story List */}
+
           <Droppable droppableId="storyList">
             {(provided) => (
               <div
@@ -537,79 +553,90 @@ const handleImageClear = () => {
                       <th className="text-left text-[14px] font-semibold p-2 rounded-tr-md">Title</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {filteredStories.map((story: any, index) => (
-                      // <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}>
-                      <Draggable key={`story-${story.ID}`} draggableId={`story-${story.ID}`} index={index}>
-                        {(provided, snapshot) => (
-                          <tr
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                            className={`cursor-grab p-2 border ${snapshot.isDragging ? "bg-blue-100 scale-105 shadow-md" : ""
-                              }`}
-                          >
-                            <td className="p-2">
-                              <Checkbox
-                                checked={selectedStories.some((s: any) => s.ID === story.ID)}
-                                onChange={(e) => handleSelectStory(story, e.target.checked)}
-                              />
-                            </td>
 
-                            <td className="p-3 text-left align-middle border-b border-gray-300">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={2} className="p-4 text-center">
+                        <Spin indicator={redLoaderIcon} />
+                        <div className="text-gray-500 mt-2">Loading stories...</div>
+                      </td>
+                    </tr>
+                  ) : (
+                    <tbody>
+                      {filteredStories.map((story: any, index) => (
+                        // <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}>
+                        <Draggable key={`story-${story.ID}`} draggableId={`story-${story.ID}`} index={index}>
+                          {(provided, snapshot) => (
+                            <tr
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              {...provided.dragHandleProps}
+                              className={`cursor-grab p-2 border ${snapshot.isDragging ? "bg-blue-100 scale-105 shadow-md" : ""
+                                }`}
+                            >
+                              <td className="p-2">
+                                <Checkbox
+                                  checked={selectedStories.some((s: any) => s.ID === story.ID)}
+                                  onChange={(e) => handleSelectStory(story, e.target.checked)}
+                                />
+                              </td>
 
-                              <div className="flex items-center space-x-4">
+                              <td className="p-3 text-left align-middle border-b border-gray-300">
 
-                                <div className="w-[60px] flex-shrink-0 flex items-center justify-center  rounded-md">
-                                  {story.storyMapImagePage ? (
-                                    <img src={story.storyMapImagePage} alt="Story" className="w-[60px] object-cover rounded-md" />
-                                  ) : (
-                                    <img src={story.image} alt="Story" className="w-[60px] object-cover rounded-md" />
-                                  )}
+                                <div className="flex items-center space-x-4">
+
+                                  <div className="w-[60px] flex-shrink-0 flex items-center justify-center  rounded-md">
+                                    {story.storyMapImagePage ? (
+                                      <img src={story.storyMapImagePage} alt="Story" className="w-[60px] object-cover rounded-md" />
+                                    ) : (
+                                      <img src={story.image} alt="Story" className="w-[60px] object-cover rounded-md" />
+                                    )}
+                                  </div>
+
+                                  <div className="flex flex-col space-y-1 flex-1">
+
+
+                                    <div className="text-sm font-semibold text-gray-800">
+                                      {story.titleLngMapPage
+                                        ? story.titleLngMapPage
+                                        : story.shortTitle
+                                          ? story.shortTitle
+                                          : story.titleLng}
+                                    </div>
+
+                                    <div className="text-sm font-semibold text-gray-600">{story.title}</div>
+                                    <div className="text-sm text-gray-600">
+                                      {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
+                                      {story.categoryLng && story.category && " | "}
+
+                                      {story.category && <span className="font-medium">{story.category}</span>}
+                                      {story.category && story.writerNames && " | "}
+
+                                      {story.writerNames && <span className="font-medium">{story.writerNames}</span>}
+                                      {story.writerNames && story.storyType && " | "}
+
+                                      {story.storyType && <span className="font-medium">{story.storyType}</span>}
+                                    </div>
+
+
+                                    <div className="text-xs text-gray-400">
+                                      Created On: {story.createdOn} | Published On: {story.publishedOn}
+                                    </div>
+                                  </div>
                                 </div>
 
-                                <div className="flex flex-col space-y-1 flex-1">
 
 
-                                  <div className="text-sm font-semibold text-gray-800">
-                                    {story.titleLngMapPage
-                                      ? story.titleLngMapPage
-                                      : story.shortTitle
-                                        ? story.shortTitle
-                                        : story.titleLng}
-                                  </div>
+                              </td>
 
-                                  <div className="text-sm font-semibold text-gray-600">{story.title}</div>
-                                  <div className="text-sm text-gray-600">
-                                    {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
-                                    {story.categoryLng && story.category && " | "}
+                            </tr>
+                          )}
+                        </Draggable>
+                      ))}
+                      {provided.placeholder}
 
-                                    {story.category && <span className="font-medium">{story.category}</span>}
-                                    {story.category && story.writerNames && " | "}
-
-                                    {story.writerNames && <span className="font-medium">{story.writerNames}</span>}
-                                    {story.writerNames && story.storyType && " | "}
-
-                                    {story.storyType && <span className="font-medium">{story.storyType}</span>}
-                                  </div>
-
-
-                                  <div className="text-xs text-gray-400">
-                                    Created On: {story.createdOn} | Published On: {story.publishedOn}
-                                  </div>
-                                </div>
-                              </div>
-
-
-
-                            </td>
-
-                          </tr>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </tbody>
+                    </tbody>
+                  )}
                 </table>
                 <div className="mt-5 flex justify-end">
                   <Pagination
@@ -648,91 +675,104 @@ const handleImageClear = () => {
                       <th className="text-left text-[14px] font-semibold p-2 rounded-tr-md">Action</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {selectedStories.map((story: any, index) => (
-                      <>
-                        {/* <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}> */}
-                        <Draggable key={`selected-${story.ID}`} draggableId={`selected-${story.ID}`} index={index}>
-                          {(provided, snapshot) => (
 
-                            <tr
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                              className={`cursor-grab p-2 border ${snapshot.isDragging ? "bg-blue-100 scale-105 shadow-md" : "bg-white"
-                                }`}
-                            >
-                              <td className="p-3 text-left align-middle border-b border-gray-300 font-semibold text-gray-700">
-                                {index + 1}
-                              </td>
 
-                              <div className="py-3 flex items-center space-x-4 border-b pb-3">
-                                {/* Image Section */}
-                                <div className="w-[60px]  flex-shrink-0 flex flex-col items-center">
-                                  {imageUrl || story.image ? (
-                                    <img
-                                      src={imageUrl || story.image}
-                                      alt="Story"
-                                      className="w-[70px]  object-cover rounded-md shadow-md"
+                  {loading ? (
+                    <tr>
+                      <td colSpan={2} className="p-4 text-center">
+                        <Spin indicator={redLoaderIcon} />
+                        <div className="text-gray-500 mt-2">Loading stories...</div>
+                      </td>
+                    </tr>
+                  ) : (
+
+
+                    <tbody>
+                      {selectedStories.map((story: any, index) => (
+                        <>
+                          {/* <Draggable key={story.ID} draggableId={story.ID.toString()} index={index}> */}
+                          <Draggable key={`selected-${story.ID}`} draggableId={`selected-${story.ID}`} index={index}>
+                            {(provided, snapshot) => (
+
+                              <tr
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                                className={`cursor-grab p-2 border ${snapshot.isDragging ? "bg-blue-100 scale-105 shadow-md" : "bg-white"
+                                  }`}
+                              >
+                                <td className="p-3 text-left align-middle border-b border-gray-300 font-semibold text-gray-700">
+                                  {index + 1}
+                                </td>
+
+                                <div className="py-3 flex items-center space-x-4 border-b pb-3">
+                                  {/* Image Section */}
+                                  <div className="w-[60px]  flex-shrink-0 flex flex-col items-center">
+                                    {imageUrl || story.image ? (
+                                      <img
+                                        src={imageUrl || story.image}
+                                        alt="Story"
+                                        className="w-[70px]  object-cover rounded-md shadow-md"
+                                      />
+                                    ) : (
+                                      <CiImageOn className="text-gray-400 text-3xl" />
+                                    )}
+                                    <p
+                                      className="text-xs text-blue-500 mt-1 cursor-pointer hover:underline"
+                                      onClick={() => {
+                                        setSelectedStoryId(story.ID);
+                                        setOpen(true);
+                                      }}
+                                    >
+                                      Change
+                                    </p>
+
+                                  </div>
+                                  <div className="flex flex-col flex-1 space-y-1">
+
+
+                                    <input
+                                      type="text"
+                                      className="border p-2 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400"
+                                      value={story.titleLng}
+                                      onChange={(e) => handleEditTitle(story.ID, e.target.value)}
                                     />
-                                  ) : (
-                                    <CiImageOn className="text-gray-400 text-3xl" />
-                                  )}
-                                  <p
-                                    className="text-xs text-blue-500 mt-1 cursor-pointer hover:underline"
-                                    onClick={() => {
-                                      setSelectedStoryId(story.ID);
-                                      setOpen(true);
-                                    }}
-                                  >
-                                    Change
-                                  </p>
+                                    <div className="text-sm font-semibold text-gray-700">
+                                      {story.title}
+                                    </div>
+                                    <div className="text-sm text-gray-600 leading-tight">
+                                      {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
+                                      {story.categoryLng && story.category && " | "}
+                                      {story.category && <span className="font-medium">{story.category}</span>}
+                                      {story.category && story.writerNames && " | "}
+                                      {story.writerNames && <span className="font-medium">{story.writerNames}</span>}
+                                      {story.writerNames && story.storyType && " | "}
+                                      {story.storyType && <span className="font-medium">{story.storyType}</span>}
+                                    </div>
 
+                                    <div className="text-xs text-gray-400">
+                                      Created On: {story.createdOn} | Published On: {story.publishedOn}
+                                    </div>
+                                  </div>
                                 </div>
-                                <div className="flex flex-col flex-1 space-y-1">
 
-
-                                  <input
-                                    type="text"
-                                    className="border p-2 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400"
-                                    value={story.titleLng}
-                                    onChange={(e) => handleEditTitle(story.ID, e.target.value)}
+                                <td className="p-2">
+                                  <AiOutlineDelete
+                                    className="cursor-pointer"
+                                    size={20}
+                                    color="red"
+                                    onClick={() => handleSelectStory(story, false)}
                                   />
-                                  <div className="text-sm font-semibold text-gray-700">
-                                    {story.title}
-                                  </div>
-                                  <div className="text-sm text-gray-600 leading-tight">
-                                    {story.categoryLng && <span className="font-medium">{story.categoryLng}</span>}
-                                    {story.categoryLng && story.category && " | "}
-                                    {story.category && <span className="font-medium">{story.category}</span>}
-                                    {story.category && story.writerNames && " | "}
-                                    {story.writerNames && <span className="font-medium">{story.writerNames}</span>}
-                                    {story.writerNames && story.storyType && " | "}
-                                    {story.storyType && <span className="font-medium">{story.storyType}</span>}
-                                  </div>
+                                </td>
+                              </tr>
 
-                                  <div className="text-xs text-gray-400">
-                                    Created On: {story.createdOn} | Published On: {story.publishedOn}
-                                  </div>
-                                </div>
-                              </div>
-
-                              <td className="p-2">
-                                <AiOutlineDelete
-                                  className="cursor-pointer"
-                                  size={20}
-                                  color="red"
-                                  onClick={() => handleSelectStory(story, false)}
-                                />
-                              </td>
-                            </tr>
-
-                          )}
-                        </Draggable>
-                      </>
-                    ))}
-                    {provided.placeholder}
-                  </tbody>
+                            )}
+                          </Draggable>
+                        </>
+                      ))}
+                      {provided.placeholder}
+                    </tbody>
+                  )}
                 </table>
 
                 <div className="flex justify-end mt-2">
@@ -761,7 +801,7 @@ const handleImageClear = () => {
       </DragDropContext>
 
 
-      
+
       <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
 
         <div
@@ -788,16 +828,16 @@ const handleImageClear = () => {
         </div>
         <div className="mt-20">
 
-        <Input
-                                    placeholder="Search here"
-                                    className="w-1/3  rounded-md"
-                                    prefix={<SearchOutlined />}
-                                    value={imagequery}
-                                    onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
-                                    onPressEnter={handleImageSearch}
-                                    onClear={handleImageClear}
-                                    allowClear
-                                />
+          <Input
+            placeholder="Search here"
+            className="w-1/3  rounded-md"
+            prefix={<SearchOutlined />}
+            value={imagequery}
+            onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
+            onPressEnter={handleImageSearch}
+            onClear={handleImageClear}
+            allowClear
+          />
 
           <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
             {imageList.length > 0 ? (

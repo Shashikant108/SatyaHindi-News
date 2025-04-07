@@ -21,6 +21,7 @@ interface PageBlockProps {
   fetchManageStory: any
 }
 const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageStory }) => {
+
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
@@ -393,14 +394,14 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
                                 onClick={() => handleStoryOpen({ ...row, selectedBlock: col })}  // Pass specific block
                               >
                                 <MdOutlinePlaylistAddCircle size={28} />
-                                <span>Manual Story Add</span>
+                                <span>Add stories manually</span>
                               </button>
                             </Tooltip>
                           ) : (
                             <Tooltip title="Automatic Mode Enabled. No Manual Changes Allowed" placement="top">
                               <div className="flex items-center gap-2 text-gray-500 cursor-not-allowed font-medium">
                                 <MdOutlinePlaylistAddCheckCircle size={28} />
-                                <span>Automatic Story Add</span>
+                                <span>Add stories automatically</span>
                               </div>
                             </Tooltip>
                           )}

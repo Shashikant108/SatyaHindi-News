@@ -523,7 +523,7 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
             const labels = tooltipItems.chart.data.labels as string[][];
             return labels?.[index]?.join(" / ") || "";
           },
-          label: (context:any) => `Views: ${context.raw}`,
+          label: (context: TooltipItem<'bar'>) => `Views: ${context.raw}`,
         },
       },
     },

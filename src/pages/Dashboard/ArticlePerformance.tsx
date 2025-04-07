@@ -91,7 +91,7 @@ export default function ArticlePerformance() {
   // Pagination states
   const [pageSize, setPageSize] = useQueryState(
     "pageSize",
-    parseAsInteger.withDefault(50)
+    parseAsInteger.withDefault(10)
   );
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
 
@@ -287,10 +287,10 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
  
       if (response && response.status === 1) {
         const mappedData = response.payload.data.map((item:any, index:any) => ({
-          key: item.ID.toString(),  
+          key: item.ID ? item.ID.toString() : null,  
           serialNumber: (page - 1) * pageSize + index + 1,
-          name: item.title,       
-          nameLng: item.titleLng,  
+          name: item.title ?  item.title : 'N/A',       
+          nameLng: item.titleLng ? item.titleLng : 'N/A',  
           views: item.totalViews,  
         }));
         setArticleData(mappedData);
@@ -497,7 +497,7 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
     scales: {
       x: {
         ticks: {
-          callback: function (index:any) {
+          callback: function (index: any) {
             const labelPair = writerData?.labels?.[index] as string[] || ["", ""];
             return [labelPair[0], labelPair[1]];
           },
@@ -517,13 +517,18 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
         position: "top",
       },
       tooltip: {
+        enabled: true,
         callbacks: {
-          title: (tooltipItems:any) => {
-            const index = tooltipItems[0]?.dataIndex;
-            const labels = tooltipItems.chart.data.labels as string[][];
-            return labels?.[index]?.join(" / ") || "";
+          title: (tooltipItems: any) => {
+            if (!tooltipItems?.length) return "";
+            const index = tooltipItems[0].dataIndex;
+            const labels = writerData?.labels || [];
+            const currentLabels = Array.isArray(labels[index]) ? labels[index] as string[] : [labels[index] as string];
+            return currentLabels.join(" / ") || "No Data";
           },
-          label: (context:any) => `Views: ${context.raw}`,
+          label: (context: TooltipItem<'bar'>) => {
+            return `Views: ${context.raw ?? 0}`;
+          },
         },
       },
     },

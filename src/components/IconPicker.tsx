@@ -6,30 +6,17 @@ import { BiSearch } from "react-icons/bi";
 
 // Import all icon packs
 import * as Ai from "react-icons/ai";
-import * as Bs from "react-icons/bs";
 import * as Bi from "react-icons/bi";
 import * as Ci from "react-icons/ci";
 import * as Di from "react-icons/di";
 import * as Fi from "react-icons/fi";
 import * as Fc from "react-icons/fc";
-import * as Fa from "react-icons/fa";
-import * as Fa6 from "react-icons/fa6";
-import * as Gi from "react-icons/gi";
-import * as Gr from "react-icons/gr";
-import * as Hi from "react-icons/hi";
-import * as Hi2 from "react-icons/hi2";
-import * as Im from "react-icons/im";
 import * as Io from "react-icons/io";
 import * as Io5 from "react-icons/io5";
 import * as Lu from "react-icons/lu";
-import * as Md from "react-icons/md";
-import * as Pi from "react-icons/pi";
 import * as Ri from "react-icons/ri";
 import * as Rx from "react-icons/rx";
-import * as Si from "react-icons/si";
 import * as Sl from "react-icons/sl";
-import * as Tb from "react-icons/tb";
-import * as Ti from "react-icons/ti";
 import * as Tfi from "react-icons/tfi";
 import * as Vsc from "react-icons/vsc";
 import * as Wi from "react-icons/wi";
@@ -78,19 +65,6 @@ export const IconPicker: React.FC<IconPickerProps> = ({
       render: (iconName, props = { size: 24 }) => {
         const IconComponent = Ai[
           iconName as keyof typeof Ai
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Bs: {
-      ...Bs,
-      getNames: () =>
-        Object.keys(Bs).filter(
-          (name) => typeof Bs[name as keyof typeof Bs] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Bs[
-          iconName as keyof typeof Bs
         ] as React.FC<IconBaseProps>;
         return IconComponent ? <IconComponent {...props} /> : null;
       },
@@ -160,105 +134,6 @@ export const IconPicker: React.FC<IconPickerProps> = ({
         return IconComponent ? <IconComponent {...props} /> : null;
       },
     },
-    Fa: {
-      ...Fa,
-      getNames: () =>
-        Object.keys(Fa).filter(
-          (name) => typeof Fa[name as keyof typeof Fa] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Fa[
-          iconName as keyof typeof Fa
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Fa6: {
-      ...Fa6,
-      getNames: () =>
-        Object.keys(Fa6).filter(
-          (name) => typeof Fa6[name as keyof typeof Fa6] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Fa6[
-          iconName as keyof typeof Fa6
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Gi: {
-      ...Gi,
-      getNames: () =>
-        Object.keys(Gi).filter(
-          (name) => typeof Gi[name as keyof typeof Gi] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Gi[
-          iconName as keyof typeof Gi
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    // Go: {
-    //   ...Go,
-    //   getNames: () => Object.keys(Go).filter(name => typeof Go[name as keyof typeof Go] === "function"),
-    //   render: (iconName, props = { size: 24 }) => {
-    //     const IconComponent = Go[name as keyof typeof Go] as React.FC<IconBaseProps>;
-    //     return IconComponent ? <IconComponent {...props} /> : null;
-    //   }
-    // },
-    Gr: {
-      ...Gr,
-      getNames: () =>
-        Object.keys(Gr).filter(
-          (name) => typeof Gr[name as keyof typeof Gr] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Gr[
-          iconName as keyof typeof Gr
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Hi: {
-      ...Hi,
-      getNames: () =>
-        Object.keys(Hi).filter(
-          (name) => typeof Hi[name as keyof typeof Hi] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Hi[
-          iconName as keyof typeof Hi
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Hi2: {
-      ...Hi2,
-      getNames: () =>
-        Object.keys(Hi2).filter(
-          (name) => typeof Hi2[name as keyof typeof Hi2] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Hi2[
-          iconName as keyof typeof Hi2
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Im: {
-      ...Im,
-      getNames: () =>
-        Object.keys(Im).filter(
-          (name) => typeof Im[name as keyof typeof Im] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Im[
-          iconName as keyof typeof Im
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
     Io: {
       ...Io,
       getNames: () =>
@@ -298,32 +173,6 @@ export const IconPicker: React.FC<IconPickerProps> = ({
         return IconComponent ? <IconComponent {...props} /> : null;
       },
     },
-    Md: {
-      ...Md,
-      getNames: () =>
-        Object.keys(Md).filter(
-          (name) => typeof Md[name as keyof typeof Md] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Md[
-          iconName as keyof typeof Md
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Pi: {
-      ...Pi,
-      getNames: () =>
-        Object.keys(Pi).filter(
-          (name) => typeof Pi[name as keyof typeof Pi] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Pi[
-          iconName as keyof typeof Pi
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
     Ri: {
       ...Ri,
       getNames: () =>
@@ -350,19 +199,6 @@ export const IconPicker: React.FC<IconPickerProps> = ({
         return IconComponent ? <IconComponent {...props} /> : null;
       },
     },
-    Si: {
-      ...Si,
-      getNames: () =>
-        Object.keys(Si).filter(
-          (name) => typeof Si[name as keyof typeof Si] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Si[
-          iconName as keyof typeof Si
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
     Sl: {
       ...Sl,
       getNames: () =>
@@ -372,32 +208,6 @@ export const IconPicker: React.FC<IconPickerProps> = ({
       render: (iconName, props = { size: 24 }) => {
         const IconComponent = Sl[
           iconName as keyof typeof Sl
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Tb: {
-      ...Tb,
-      getNames: () =>
-        Object.keys(Tb).filter(
-          (name) => typeof Tb[name as keyof typeof Tb] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Tb[
-          iconName as keyof typeof Tb
-        ] as React.FC<IconBaseProps>;
-        return IconComponent ? <IconComponent {...props} /> : null;
-      },
-    },
-    Ti: {
-      ...Ti,
-      getNames: () =>
-        Object.keys(Ti).filter(
-          (name) => typeof Ti[name as keyof typeof Ti] === "function"
-        ),
-      render: (iconName, props = { size: 24 }) => {
-        const IconComponent = Ti[
-          iconName as keyof typeof Ti
         ] as React.FC<IconBaseProps>;
         return IconComponent ? <IconComponent {...props} /> : null;
       },

@@ -20,7 +20,6 @@ interface PartyResult {
 export default function PartyResults(partyData: any) {
 
   const [data, setData] = useState<PartyResult[]>([]);
-
   const [searchParty, setSearchParty] = useState("")
   const [pageParty, setPageParty] = useState(1);
   const [pageSizeParty, setPageSizeParty] = useState(50)

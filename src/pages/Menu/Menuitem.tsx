@@ -8,7 +8,6 @@ import { ApiResult } from "../../utils/api-common";
 import { IconPicker } from "../../components/IconPicker";
 import * as LucideIcons from "react-icons/lu";
 import { IconBaseProps } from "react-icons";
-console.log("IconPicker", IconPicker);
 
 const { Option } = Select;
 
@@ -36,10 +35,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const [menutype, setMenutype] = useState<any[]>([]);
 
   // Icon picker
-  // Remove this global state
-  // const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
-
-  // Keep the picker state
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   // Add a state to track which item we're editing
   const [currentEditingIndex, setCurrentEditingIndex] = useState<number | null>(
@@ -55,25 +50,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const handleClosePicker = () => {
     setIsPickerOpen(false);
     setCurrentEditingIndex(null);
-  };
-
-  const handleSelectIcon = (iconName: string) => {
-    if (currentEditingIndex !== null) {
-      // Clone the items array
-      const newItems = [...items];
-      // Update the icon for the specific item
-      newItems[currentEditingIndex].icon = iconName;
-      setItems(newItems);
-    }
-    handleClosePicker();
-  };
-
-  const renderSelectedIcon = (iconName: string | null) => {
-    if (!iconName) return null;
-    const IconComponent = LucideIcons[
-      iconName as keyof typeof LucideIcons
-    ] as React.FC<IconBaseProps>;
-    return IconComponent ? <IconComponent size={24} /> : null;
   };
 
   useEffect(() => {
@@ -191,7 +167,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
     }
     try {
       const response = await featuredFetch<ApiResult<any> | null>({
-        // input: `/menu/${record?.ID}/details`,
         input: `/menu/${record.ID}/details`,
         init: {
           method: "GET",
@@ -202,7 +177,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           },
         },
       });
-      console.log("res", response);
       if (response && response.status === 1 && response.payload) {
         const data = response.payload;
         form.setFieldsValue({
@@ -270,6 +244,35 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
     setItems(newItems);
   };
 
+
+
+  // Update the icon picker handlers
+  const handleSelectIcon = (svgString: string, ) => { //iconName: string
+    if (currentEditingIndex !== null) {
+      const newItems = [...items];
+      // Store both the SVG string and icon name if needed
+      newItems[currentEditingIndex].icon = svgString; // Or svgString if you prefer
+      setItems(newItems);
+    }
+    handleClosePicker();
+  };
+
+  // Create a proper icon renderer function
+  const renderIcon = (icon: string | undefined) => {
+    if (!icon) return null;
+
+    // First check if it's an SVG string
+    if (icon.startsWith("<svg")) {
+      return <div dangerouslySetInnerHTML={{ __html: icon }} />;
+    }
+
+    // Otherwise try to render as Lucide icon
+    const IconComponent = LucideIcons[
+      icon as keyof typeof LucideIcons
+    ] as React.FC<IconBaseProps>;
+    return IconComponent ? <IconComponent size={24} /> : null;
+  };
+
   const handleSubmit = async () => {
     try {
       // setSubmitting(true);
@@ -310,7 +313,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           menuPath: menuPath,
           isTragetBlank: item.target === "New Window" ? 1 : 0,
           priority: index + 1,
-          menuIcon: item.icon || null,
+          menuIcon:  item.icon || null,
         };
 
         // Add showSubCategory only if item type is "categories"
@@ -391,11 +394,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                       index={index}
                     >
                       {(provided) => (
-                        // <Space
-                        //   ref={provided.innerRef}
-                        //   {...provided.draggableProps}
-                        //   className="grid grid-cols-[minmax(20px,20px)_repeat(4,minmax(9rem,1fr))_minmax(8rem,10%)] items-center place-items-stretch w-full gap-3 mb-4"
-                        // >
                         <Space
                           ref={provided.innerRef}
                           {...provided.draggableProps}
@@ -458,11 +456,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                                   setItems(newItems);
                                 }}
-                                // filterOption={(input, option) =>
-                                //   (option?.label as string)
-                                //     ?.toLowerCase()
-                                //     .includes(input.toLowerCase())
-                                // }
                                 filterOption={(input, option) => {
                                   const label = (
                                     option?.label as string
@@ -641,12 +634,12 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                             >
                               {item.icon ? (
                                 <div>
-                                  {renderSelectedIcon(item.icon)}
+                                  {renderIcon(item.icon)}
                                   <span
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       const newItems = [...items];
-                                      newItems[index].icon = null;
+                                      newItems[index].icon = undefined;
                                       setItems(newItems);
                                     }}
                                     title="Remove"
@@ -661,7 +654,6 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                 </div>
                               )}
                             </button>
-
                             <button
                               className="btn"
                               onClick={() => handleAdd(index)}

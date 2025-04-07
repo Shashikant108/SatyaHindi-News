@@ -69,8 +69,8 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
   }, [Editdata.uniqueId]);
 
   useEffect(() => {
-    fetchData("master-data/list/categories", setCategories);
-    fetchData("master-data/list/story-type", setStory);
+    fetchData("master-data/list/categories?page=1&recPerPage=2000", setCategories);
+    fetchData("master-data/list/story-type?page=1&recPerPage=2000", setStory);
     fetchTemp();
   }, [Editdata.uniqueId]);
 

@@ -455,7 +455,7 @@ export default function Video() {
 
             <Menu.Item key="download" icon={<DownloadOutlined />}>
               <a href={record.video} target="_blank" download rel="noopener noreferrer" >
-                Download
+                Download Video
               </a>
             </Menu.Item>
             

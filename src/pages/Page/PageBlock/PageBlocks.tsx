@@ -26,9 +26,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
 
-  console.log("openPageBlocks", openPageBlocks)
-  console.log("editInfo", editInfo)
-
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
     "6-6": [6, 6],
@@ -183,7 +180,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   const handleSave = async () => {
     try {
       const formValues = form.getFieldsValue(true);
-      const formattedBlocks = formValues.rows.flatMap((row: any) =>
+      const formattedBlocks = formValues.rows.flatMap((row: any,rowIndex: number) =>
         row.layout.map((block: any) => ({
           locationId: block.locationId || null,
           blockId: block.blockId || null,
@@ -198,6 +195,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           desktopWidth: block.desktopWidth || "full",
           mobileWidth: block.mobileWidth || "full",
           appWidth: block.appWidth || "full",
+          priority: rowIndex + 1,
         }))
       );
 
@@ -341,15 +339,25 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     });
   };
 
+  // const handleDragEnd = (result: any) => {
+  //   if (!result.destination) return;
+  //   let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+  //   const [movedItem] = currentRows.splice(result.source.index, 1);
+  //   let movedRowData = { ...movedItem, isExpanded: false };
+  //   currentRows.splice(result.destination.index, 0, movedRowData);
+  //   form.setFieldsValue({ rows: currentRows });
+  //   setRows(currentRows);
+  // };
+
   const handleDragEnd = (result: any) => {
-    if (!result.destination) return;
-    let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
-    const [movedItem] = currentRows.splice(result.source.index, 1);
-    let movedRowData = { ...movedItem, isExpanded: false };
-    currentRows.splice(result.destination.index, 0, movedRowData);
-    form.setFieldsValue({ rows: currentRows });
-    setRows(currentRows);
-  };
+  if (!result.destination) return;
+  let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+  const [movedItem] = currentRows.splice(result.source.index, 1);
+  let movedRowData = { ...movedItem, isExpanded: false };
+  currentRows.splice(result.destination.index, 0, movedRowData);
+  form.setFieldsValue({ rows: currentRows });
+  setRows(currentRows);
+};
 
   const getDropdownMenu = (index: number) => (
     <Menu onClick={({ key }) => addRow(key as string, index)}>

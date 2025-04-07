@@ -38,6 +38,7 @@ export default function Images() {
     const [editingMedia, setEditingMedia] = useState<MediaImages | null>(null);
     const [modalVisible, setModalVisible] = useState(false);
     const [previewImage, setPreviewImage] = useState("");
+    const tableTopRef = useRef<HTMLDivElement | null>(null);
 
     const [form] = Form.useForm();
 
@@ -169,6 +170,7 @@ export default function Images() {
                 fileType: "image"
             });
 
+            
             const response = await featuredFetch<ApiResult<any>>({
                 input: `media/list?${query}`,
                 init: {
@@ -528,7 +530,7 @@ export default function Images() {
 
         <>
             {checkPermission("images ", "aView") ? (
-                <div className="bg-gray-100 ">
+                <div className="bg-gray-100 " ref={tableTopRef}>
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <FaRegImages /> Images</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">
 
@@ -600,6 +602,13 @@ export default function Images() {
 
                                     setPage(newPage);
                                     setPageSize(newSize);
+                                    if (tableTopRef.current) {
+                                        tableTopRef.current.scrollIntoView({ behavior: "smooth" });
+                                      }
+                                      else {
+                                        // Fallback
+                                        window.scrollTo({ top: 0, behavior: "smooth" });
+                                      }                                    
                                 },
                             }}
                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

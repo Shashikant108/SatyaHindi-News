@@ -28,7 +28,7 @@ const AddContent: React.FC<AddUserProps> = ({ fetchPages, setOpen, open }) => {
       pageNameLng: values.pageNameHindi,
       description: values.description,
       redirectURL: values.redirectionUrl,
-      isFrontPage: values.status ? 1 : 0,
+      isFrontPage: 0,
       status: values.status ? 1 : 0,
       visibility: values.visibility === "Visible" ? 1 : 0,
     };
@@ -131,7 +131,7 @@ const AddContent: React.FC<AddUserProps> = ({ fetchPages, setOpen, open }) => {
         <Form.Item
           name="redirectionUrl"
           label="Redirection URL"
-          rules={[{ type: "url", message: "Please enter a valid URL" }]}
+          // rules={[{ type: "url", message: "Please enter a valid URL" }]}
         >
           <Input placeholder="Enter redirection URL" />
         </Form.Item>

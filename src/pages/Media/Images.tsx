@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { DeleteOutlined,  EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
@@ -38,6 +38,7 @@ export default function Images() {
     const [editingMedia, setEditingMedia] = useState<MediaImages | null>(null);
     const [modalVisible, setModalVisible] = useState(false);
     const [previewImage, setPreviewImage] = useState("");
+    const tableTopRef = useRef<HTMLDivElement | null>(null);
 
     const [form] = Form.useForm();
 
@@ -169,6 +170,7 @@ export default function Images() {
                 fileType: "image"
             });
 
+            
             const response = await featuredFetch<ApiResult<any>>({
                 input: `media/list?${query}`,
                 init: {
@@ -348,6 +350,25 @@ export default function Images() {
     };
 
 
+    // const handleDownload = async (url: any) => {
+    //     try {
+    //         const response = await fetch(url, { mode: "cors" }); // or 'no-cors' if you want to test CORS issues
+    //         const blob = await response.blob();
+
+    //         const blobUrl = window.URL.createObjectURL(blob);
+    //         const link = document.createElement("a");
+    //         link.href = blobUrl;
+    //         link.download = url.split("/").pop() || "download.jpg"; // or provide custom name
+    //         document.body.appendChild(link);
+    //         link.click();
+    //         document.body.removeChild(link);
+    //         window.URL.revokeObjectURL(blobUrl);
+    //     } catch (err) {
+    //         console.error("Image download failed", err);
+    //     }
+    // };
+
+
     const columns: ColumnsType<MediaImages> = [
         {
             title: "S. No",
@@ -424,8 +445,8 @@ export default function Images() {
 
                 return (
                     <div className="">
-                            <div className="   font-semibold text-gray-600">{record.titleLng}</div>
-                            <div className=" text-gray-600">{record.title}</div>
+                        <div className="   font-semibold text-gray-600">{record.titleLng}</div>
+                        <div className=" text-gray-600">{record.title}</div>
                         {details && (
                             <div
                                 className="text-gray-900 mt-2"
@@ -442,7 +463,7 @@ export default function Images() {
 
         { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "18%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
 
-        
+
         {
             title: "Action",
             key: "action",
@@ -456,7 +477,6 @@ export default function Images() {
                     <Menu>
                         {canEdit && (
 
-
                             <Menu.Item
                                 key="edit"
                                 icon={<EditOutlined />}
@@ -467,6 +487,15 @@ export default function Images() {
                                 Edit
                             </Menu.Item>
                         )}
+
+                        {/* <Menu.Item
+                            key="download"
+                            icon={<DownloadOutlined />}
+                            onClick={() => handleDownload(record.picture)}
+                        >
+                            Download
+                        </Menu.Item> */}
+
                         {canDelete && (
 
                             <Popconfirm
@@ -501,7 +530,7 @@ export default function Images() {
 
         <>
             {checkPermission("images ", "aView") ? (
-                <div className="bg-gray-100 ">
+                <div className="bg-gray-100 " ref={tableTopRef}>
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <FaRegImages /> Images</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">
 
@@ -573,6 +602,13 @@ export default function Images() {
 
                                     setPage(newPage);
                                     setPageSize(newSize);
+                                    if (tableTopRef.current) {
+                                        tableTopRef.current.scrollIntoView({ behavior: "smooth" });
+                                      }
+                                      else {
+                                        // Fallback
+                                        window.scrollTo({ top: 0, behavior: "smooth" });
+                                      }                                    
                                 },
                             }}
                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

@@ -128,6 +128,13 @@ export default function EditPost() {
   const selectedStoryID = searchParams.get("storyId");
 
 
+  const formTopRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (selectedStoryID && formTopRef.current) {
+      formTopRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [selectedStoryID]);
 
 
   const handleRowSelection = (id: string) => {
@@ -1539,13 +1546,12 @@ export default function EditPost() {
   ];
 
   return (
-    <div className=" p-4 bg-white  rounded-md ">
+    <div className=" p-4 bg-white  rounded-md " ref={formTopRef}>
       <div className=' font-semibold text-gray-600 flex gap-10'>
         <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
         <div className="">
           <Link to={`/editorial/articles-news/correction-log?storyId=${selectedStoryID}`}
           >
-
             Correction Log
           </Link>
         </div>
@@ -2382,14 +2388,12 @@ export default function EditPost() {
                     disabledDate={(current) => current && current < moment().startOf('day')} // Past dates disable
                     disabledTime={(current) => {
                       if (!current) return {};
-
                       const now = dayjs();
-
                       if (current.isSame(now, "day")) {
                         return {
-                          disabledHours: () => [...Array(now.hour()).keys()], // Disable past hours
+                          disabledHours: () => [...Array(now.hour()).keys()], 
                           disabledMinutes: (hour) =>
-                            hour === now.hour() ? [...Array(now.minute()).keys()] : [], // Disable past minutes
+                            hour === now.hour() ? [...Array(now.minute()).keys()] : [], 
                         };
                       }
                       return {};

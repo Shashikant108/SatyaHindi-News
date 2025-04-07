@@ -39,6 +39,7 @@ export default function Document() {
     const [isDrawerVisible, setIsDrawerVisible] = useState(false);
     const [editingMedia, setEditingMedia] = useState<MediaDocuments | null>(null);
     const [isUploading, setIsUploading] = useState(false);
+    const tableTopRef = useRef<HTMLDivElement | null>(null);
 
     const [form] = Form.useForm();
 
@@ -459,12 +460,11 @@ export default function Document() {
     ];
 
 
-
     return (
         <>
             {checkPermission("documents", "aView") ? (
 
-                <div className="bg-gray-100 ">
+                <div className="bg-gray-100 " ref={tableTopRef}>
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <IoDocumentsOutline /> Document</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">
 
@@ -533,6 +533,13 @@ export default function Document() {
 
                                     setPage(newPage);
                                     setPageSize(newSize);
+                                    if (tableTopRef.current) {
+                                        tableTopRef.current.scrollIntoView({ behavior: "smooth" });
+                                      }
+                                      else {
+                                        // Fallback
+                                        window.scrollTo({ top: 0, behavior: "smooth" });
+                                      }
                                 },
                             }}
                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

@@ -59,8 +59,8 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
   }, [open, form]);
 
   useEffect(() => {
-    fetchData("master-data/list/categories", setCategories);
-    fetchData("master-data/list/story-type", setStory);
+    fetchData("master-data/list/categories?page=1&recPerPage=2000", setCategories);
+    fetchData("master-data/list/story-type?page=1&recPerPage=2000", setStory);
     fetchTemp();
   }, []);
 

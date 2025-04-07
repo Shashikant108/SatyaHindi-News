@@ -60,7 +60,6 @@ export default function Election() {
     setIsDrawerOpen(false); // Drawer band karein
     localStorage.removeItem('electionID'); // Local storage se electionID hata dein
     form.resetFields(); // ✅ Drawer close hone pe form reset
-
   };
 
 

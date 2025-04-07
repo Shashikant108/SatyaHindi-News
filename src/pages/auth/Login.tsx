@@ -295,8 +295,6 @@ const Login = () => {
           navigate("/");
 
         }
-
-
         else {
           message.error(result.message || "Login failed");
         }

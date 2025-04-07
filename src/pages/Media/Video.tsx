@@ -42,6 +42,7 @@ export default function Video() {
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const [editingMedia, setEditingMedia] = useState<MediaVideos | null>(null);
+  const tableTopRef = useRef<HTMLDivElement | null>(null);
 
   const [form] = Form.useForm();
 
@@ -455,7 +456,7 @@ export default function Video() {
 
             <Menu.Item key="download" icon={<DownloadOutlined />}>
               <a href={record.video} target="_blank" download rel="noopener noreferrer" >
-                Download
+                Download Video
               </a>
             </Menu.Item>
             
@@ -496,7 +497,7 @@ export default function Video() {
   return (
     <>
       {checkPermission("videos", "aView") ? (
-        <div className="bg-gray-100 ">
+        <div className="bg-gray-100 " ref={tableTopRef}>
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2 "> <MdOutlineVideoSettings /> Video</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
 
@@ -566,6 +567,13 @@ export default function Video() {
 
                   setPage(newPage);
                   setPageSize(newSize);
+                  if (tableTopRef.current) {
+                    tableTopRef.current.scrollIntoView({ behavior: "smooth" });
+                  }
+                  else {
+                    // Fallback
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
                 },
               }}
               rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

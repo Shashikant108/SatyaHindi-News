@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, } from "antd";
 import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -59,7 +59,10 @@ export default function ArticlesAndNews() {
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [userID, setUserID] = useState<number>(0);
-
+  const [canAccess, setCanAccess] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState<any>(null);
+  const navigate = useNavigate();
+  const tableTopRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const userInfo = localStorage.getItem("CMS_USERINFO")
@@ -154,6 +157,10 @@ export default function ArticlesAndNews() {
   };
 
 
+
+
+
+
   useEffect(() => {
     if (search) {
       setQuery(search || "");
@@ -163,7 +170,7 @@ export default function ArticlesAndNews() {
     fetchWriterDropdown()
     fetchStatusDropdown()
 
-   
+
   }, [page, pageSize, search, author, category, statusList, startDate, endDate]);
 
 
@@ -265,7 +272,8 @@ export default function ArticlesAndNews() {
 
       if (response && response.status === 1 && response.payload) {
         const fetchedParentData = response.payload.map((category: any) => ({
-          ID: category.ID,
+          // ID: category.ID,
+          ID: String(category.ID),
           name: category.name,
           nameLng: category.nameLng ? category.nameLng : category.name
         }));
@@ -300,7 +308,8 @@ export default function ArticlesAndNews() {
 
       if (response && response.status === 1 && response.payload) {
         const fetchedwriterData = response.payload.map((writer: any) => ({
-          ID: writer.ID,
+          // ID: writer.ID,
+          ID: String(writer.ID),
           name: writer.firstName + " " + writer.lastName,
           nameLng: writer.firstNameLng + " " + writer.lastNameLng ? writer.firstNameLng + " " + writer.lastNameLng : writer.firstName + " " + writer.lastName
         }));
@@ -335,7 +344,8 @@ export default function ArticlesAndNews() {
 
       if (response && response.status === 1 && response.payload) {
         const fetchedStatusData = response.payload.map((status: any) => ({
-          value: status.value,
+          // value: status.value,
+          value: String(status.value), // 👈 string conversion if needed
           label: status.label,
         }));
 
@@ -352,9 +362,6 @@ export default function ArticlesAndNews() {
   };
 
 
-  const [canAccess, setCanAccess] = useState(false);
-  const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const navigate = useNavigate();
 
 
 
@@ -554,12 +561,12 @@ export default function ArticlesAndNews() {
     <>
 
       {checkPermission("news-and-articles", "aView") ? (
-        <div className="bg-gray-100  ">
+        <div className="bg-gray-100  " ref={tableTopRef}>
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 
           <div className="bg-white p-5 rounded-md shadow-md ">
             {/* Search and Add Button */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4" >
 
               <Input
                 placeholder="Search here"
@@ -591,8 +598,10 @@ export default function ArticlesAndNews() {
                   placeholder="All Categories"
                   allowClear
                   className="w-48"
+                  value={category || undefined} // set selected value
+
                   onChange={(newCategory) => {
-                    setCategory(newCategory || null, { shallow: true });
+                    setCategory(newCategory || "", { shallow: true });
                   }}
                   showSearch
                   optionFilterProp="children"
@@ -613,8 +622,10 @@ export default function ArticlesAndNews() {
                   placeholder="Choose Author"
                   allowClear
                   className="w-48"
-                  onChange={(newAuthor) => {
-                    setAuthor(newAuthor || null, { shallow: true });
+                  value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
+
+                  onChange={(newAuthor: any) => {
+                    setAuthor(newAuthor || "", { shallow: true });
                   }}
 
                   showSearch
@@ -630,10 +641,13 @@ export default function ArticlesAndNews() {
                     </Select.Option>
                   ))}
                 </Select>
+
                 <Select
                   placeholder="All Status"
                   className="w-48"
                   allowClear
+                  value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
+
                   onChange={(newStatus) => {
                     setStatusList(newStatus || null, { shallow: true });
                   }}
@@ -650,8 +664,6 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
               </Space>
-
-
               <Space>
                 <DatePicker.RangePicker
                   format="DD-MM-YYYY"
@@ -686,12 +698,21 @@ export default function ArticlesAndNews() {
                   setData([]);
                   setPage(newPage);
                   setPageSize(newSize);
-
+                  // Try scrollIntoView
+                  if (tableTopRef.current) {
+                    tableTopRef.current.scrollIntoView({ behavior: "smooth" });
+                  }
+                  else {
+                    // Fallback
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
                 },
               }}
               rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
               bordered={false}
             />
+
+
           </div>
         </div>
       ) : (

@@ -943,9 +943,9 @@ export default function ViewCategory() {
           lastModifiedOn: category.lastModifiedOn,
           newsItems: category.newsItems,
           status: category.status,
-          image: category.media?.thumbnail,
-          description: category.description || "No Description",
-          viewType: category.viewType || "",
+          // image: category.media?.thumbnail,
+          // description: category.description || "No Description",
+          // viewType: category.viewType || "Grid View",
         }));
 
 
@@ -1225,7 +1225,7 @@ export default function ViewCategory() {
         parent: values.parentCategory || null,
         imageURL: imageUrl ?? null,
         description: values.description || "",
-        viewType: values.viewType || "",
+        viewType: values.viewType || "Grid View",
       };
 
       if (editingCategory) {
@@ -1570,7 +1570,6 @@ export default function ViewCategory() {
                         ))}
                       </Select>
                     </Form.Item>
-
 
                     <Form.Item label="View Type" name="viewType" className="w-1/2">
                       <Select placeholder="Select View Type" allowClear>

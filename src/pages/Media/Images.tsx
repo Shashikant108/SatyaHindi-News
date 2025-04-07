@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { DeleteOutlined,  EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
@@ -348,6 +348,25 @@ export default function Images() {
     };
 
 
+    // const handleDownload = async (url: any) => {
+    //     try {
+    //         const response = await fetch(url, { mode: "cors" }); // or 'no-cors' if you want to test CORS issues
+    //         const blob = await response.blob();
+
+    //         const blobUrl = window.URL.createObjectURL(blob);
+    //         const link = document.createElement("a");
+    //         link.href = blobUrl;
+    //         link.download = url.split("/").pop() || "download.jpg"; // or provide custom name
+    //         document.body.appendChild(link);
+    //         link.click();
+    //         document.body.removeChild(link);
+    //         window.URL.revokeObjectURL(blobUrl);
+    //     } catch (err) {
+    //         console.error("Image download failed", err);
+    //     }
+    // };
+
+
     const columns: ColumnsType<MediaImages> = [
         {
             title: "S. No",
@@ -424,8 +443,8 @@ export default function Images() {
 
                 return (
                     <div className="">
-                            <div className="   font-semibold text-gray-600">{record.titleLng}</div>
-                            <div className=" text-gray-600">{record.title}</div>
+                        <div className="   font-semibold text-gray-600">{record.titleLng}</div>
+                        <div className=" text-gray-600">{record.title}</div>
                         {details && (
                             <div
                                 className="text-gray-900 mt-2"
@@ -442,7 +461,7 @@ export default function Images() {
 
         { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "18%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
 
-        
+
         {
             title: "Action",
             key: "action",
@@ -456,7 +475,6 @@ export default function Images() {
                     <Menu>
                         {canEdit && (
 
-
                             <Menu.Item
                                 key="edit"
                                 icon={<EditOutlined />}
@@ -467,6 +485,15 @@ export default function Images() {
                                 Edit
                             </Menu.Item>
                         )}
+
+                        {/* <Menu.Item
+                            key="download"
+                            icon={<DownloadOutlined />}
+                            onClick={() => handleDownload(record.picture)}
+                        >
+                            Download
+                        </Menu.Item> */}
+
                         {canDelete && (
 
                             <Popconfirm

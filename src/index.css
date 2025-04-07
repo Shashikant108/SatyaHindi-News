@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
 * {
   margin: 0;
   padding: 0;
@@ -15,20 +14,16 @@
   color: white;
 }
 
-
-
-
-
 /* button styles */
 .btn {
-  background-color: #C11A06;
+  background-color: #c11a06;
   /* Tailwind's red-700 */
   color: white;
   /* Optional for better contrast */
 
-  padding-top: 0.30rem;
+  padding-top: 0.3rem;
   /* py-3 */
-  padding-bottom: 0.30rem;
+  padding-bottom: 0.3rem;
   /* py-3 */
   padding-left: 0.7rem;
   /* px-4 */
@@ -44,7 +39,6 @@
   gap: 3px;
 }
 
-
 /* button styles */
 .InactiveBTN {
   background-color: #9ca3af;
@@ -52,9 +46,9 @@
   color: white;
   /* Optional for better contrast */
 
-  padding-top: 0.30rem;
+  padding-top: 0.3rem;
   /* py-3 */
-  padding-bottom: 0.30rem;
+  padding-bottom: 0.3rem;
   /* py-3 */
   padding-left: 0.7rem;
   /* px-4 */
@@ -77,9 +71,9 @@
 }
 
 .btn2 {
-  padding-top: 0.30rem;
+  padding-top: 0.3rem;
   /* py-3 */
-  padding-bottom: 0.30rem;
+  padding-bottom: 0.3rem;
   /* py-3 */
   padding-left: 0.7rem;
   /* px-4 */
@@ -95,7 +89,6 @@
   /* Smooth hover effect */
   /* Default text color */
   color: inherit;
-
 }
 
 .btn2:hover {
@@ -105,36 +98,30 @@
   /* hover:text-red-600 */
 }
 
-
-
-
 /* Select  tag*/
 .ant-input-outlined:focus-within {
-
   box-shadow: none !important;
-  border-color: #C11A06 !important;
-
+  border-color: #c11a06 !important;
 }
 
 .ant-input-outlined:hover {
-
-  border-color: #C11A06 !important;
-
+  border-color: #c11a06 !important;
 }
 
-
 .ant-select-selector:hover {
-  border-color: #C11A06 !important;
+  border-color: #c11a06 !important;
   box-shadow: none !important;
 }
 
 .ant-select-selection-search-input:hover {
-  border-color: #C11A06 !important;
+  border-color: #c11a06 !important;
   box-shadow: none !important;
-
 }
 
-.ant-select-focused.ant-select-outlined:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-pagination-size-changer) .ant-select-selector {
+.ant-select-focused.ant-select-outlined:not(.ant-select-disabled):not(
+    .ant-select-customize-input
+  ):not(.ant-pagination-size-changer)
+  .ant-select-selector {
   border-color: red !important;
   /* Change to your desired color */
   box-shadow: none !important;
@@ -143,74 +130,93 @@
   /* Ensure no outline appears */
 }
 
-
 :where(.css-dev-only-do-not-override-1v613y0).ant-switch.ant-switch-checked {
-  background: #C11A06 !important;
+  background: #c11a06 !important;
 }
 
-
 /* table */
-.ant-table-thead>tr>th {
-  background-color: #D1D5DB !important;
+.ant-table-thead > tr > th {
+  background-color: #d1d5db !important;
   /*  background gray 400 */
-  color: #1F2937 !important;
+  color: #1f2937 !important;
   /* Gray-800 text for contrast */
 }
 
-:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-thead>tr>th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before {
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper
+  .ant-table-thead
+  > tr
+  > th:not(:last-child):not(.ant-table-selection-column):not(
+    .ant-table-row-expand-icon-cell
+  ):not([colspan])::before {
   width: 0px !important;
-  background-color: #D1D5DB !important;
+  background-color: #d1d5db !important;
 }
 
-:where(.css-dev-only-do-not-override-1v613y0).ant-pagination .ant-pagination-total-text {
-
+:where(.css-dev-only-do-not-override-1v613y0).ant-pagination
+  .ant-pagination-total-text {
   margin-inline-end: 300px !important;
-
 }
 
-:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-pagination.ant-pagination {
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper
+  .ant-table-pagination.ant-pagination {
   margin: 16px 11px !important;
 }
 
 :where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-cell,
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-thead>tr>th,
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>th,
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper .ant-table-tbody>tr>td,
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>th,
-:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot>tr>td {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper
+  .ant-table-thead
+  > tr
+  > th,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper
+  .ant-table-tbody
+  > tr
+  > th,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper
+  .ant-table-tbody
+  > tr
+  > td,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper tfoot > tr > th,
+:where(.css-dev-only-do-not-override-1htoz2s).ant-table-wrapper
+  tfoot
+  > tr
+  > td {
   position: relative;
   padding: 15px 15px;
   overflow-wrap: break-word;
 }
 
-
-
-
-:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:first-child {
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper
+  .ant-table-container
+  table
+  > thead
+  > tr:first-child
+  > *:first-child {
   border-start-start-radius: 5px !important;
 }
 
-
-:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper .ant-table-container table>thead>tr:first-child>*:last-child {
+:where(.css-dev-only-do-not-override-1v613y0).ant-table-wrapper
+  .ant-table-container
+  table
+  > thead
+  > tr:first-child
+  > *:last-child {
   border-start-end-radius: 5px !important;
 }
 
-
-
 .ant-pagination-item-active {
-  border-color: #C11A06 !important;
+  border-color: #c11a06 !important;
   /* Match border color with background */
 }
 
 .ant-pagination-item-active a {
-  color: #C11A06 !important;
+  color: #c11a06 !important;
   /* Ensure the text inside the link is white */
 }
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-pagination .ant-pagination-total-text {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-pagination
+  .ant-pagination-total-text {
   position: absolute;
   left: 1%;
-
 }
 
 /* form */
@@ -225,18 +231,16 @@
   /* text-gray-700 in Tailwind */
 }
 
-.ant-form-item-label>label {
+.ant-form-item-label > label {
   color: #4b5563 !important;
   /* text-gray-700 in Tailwind */
   font-weight: 600;
 }
 
-
-
-
-
-
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-process.ant-steps-item-custom .ant-steps-item-icon>.ant-steps-icon {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps
+  .ant-steps-item-process.ant-steps-item-custom
+  .ant-steps-item-icon
+  > .ant-steps-icon {
   color: red;
 }
 
@@ -245,31 +249,41 @@
   border-bottom: 1px solid #e5e7eb !important;
 }
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-custom>.ant-steps-item-container>.ant-steps-item-icon>.ant-steps-icon {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps
+  .ant-steps-item-custom
+  > .ant-steps-item-container
+  > .ant-steps-item-icon
+  > .ant-steps-icon {
   font-size: 15px !important;
-
 }
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps.ant-steps-vertical>.ant-steps-item>.ant-steps-item-container>.ant-steps-item-tail {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps.ant-steps-vertical
+  > .ant-steps-item
+  > .ant-steps-item-container
+  > .ant-steps-item-tail {
   height: 0px !important;
-
 }
 
-
-
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish.ant-steps-item-custom .ant-steps-item-icon>.ant-steps-icon {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps
+  .ant-steps-item-finish.ant-steps-item-custom
+  .ant-steps-item-icon
+  > .ant-steps-icon {
   color: red;
 }
 
-
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon>.ant-steps-icon {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps
+  .ant-steps-item-finish
+  .ant-steps-item-icon
+  > .ant-steps-icon {
   color: #1677ff;
 }
 
-:where(.css-dev-only-do-not-override-1htoz2s).ant-steps .ant-steps-item-finish .ant-steps-item-icon>.ant-steps-icon {
+:where(.css-dev-only-do-not-override-1htoz2s).ant-steps
+  .ant-steps-item-finish
+  .ant-steps-item-icon
+  > .ant-steps-icon {
   color: black;
 }
-
 
 /* .custom-steps .ant-steps-item::after {
   display: none !important;
@@ -289,26 +303,36 @@
   font-weight: 400;
 }
 
-
 /* .custom-steps .ant-steps-item-process .ant-steps-item-icon {
   color: white !important;
 }  */
 
-
 .election_status.offline .ant-select-selection-item {
-  @apply text-primary
+  @apply text-primary;
 }
 
 .election_status.live .ant-select-selection-item {
-  @apply text-green-600
+  @apply text-green-600;
 }
 
 .election_status.preview .ant-select-selection-item {
-  @apply text-secondary
+  @apply text-secondary;
 }
 
+.custom-tabs .ant-tabs-nav {
+  margin: 0 !important;
+}
 
+.custom-tabs .ant-tabs-tab {
+  padding: 10px 8px !important;
+  margin: 0 1px !important;
+  line-height: 1.2;
+}
 
+.custom-tabs .ant-tabs-tab-btn {
+  font-size: 12px;
+}
 
-/* Submenu ko parent ke niche show karne ke liye */
-
+.custom-tabs .ant-tabs-nav-more {
+  display: none;
+}

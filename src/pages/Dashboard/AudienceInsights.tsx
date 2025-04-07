@@ -42,36 +42,25 @@ export default function AudienceInsights() {
     "browserDayRange",
     parseAsString.withDefault("7")
   );
-  const [browserDateFrom, setBrowserDateFrom] = useQueryState(
-    "browserDateFrom"
-  );
-  const [browserDateTo, setBrowserDateTo] = useQueryState(
-    "browserDateTo"
-  );
+  const [browserDateFrom, setBrowserDateFrom] =
+    useQueryState("browserDateFrom");
+  const [browserDateTo, setBrowserDateTo] = useQueryState("browserDateTo");
 
   // Languages states----------
   const [langTimeRange, setLangTimeRange] = useQueryState(
     "langDayRange",
     parseAsString.withDefault("7")
   );
-  const [langDateFrom, setLangDateFrom] = useQueryState(
-    "langDateFrom"
-  );
-  const [langDateTo, setLangDateTo] = useQueryState(
-    "langDateTo"
-  );
+  const [langDateFrom, setLangDateFrom] = useQueryState("langDateFrom");
+  const [langDateTo, setLangDateTo] = useQueryState("langDateTo");
 
   // Top Cities states-------------
   const [cityTimeRange, setCityTimeRange] = useQueryState(
     "cityDayRange",
     parseAsString.withDefault("7")
   );
-  const [cityDateFrom, setCityDateFrom] = useQueryState(
-    "cityDateFrom"
-  );
-  const [cityDateTo, setCityDateTo] = useQueryState(
-    "cityDateTo"
-  );
+  const [cityDateFrom, setCityDateFrom] = useQueryState("cityDateFrom");
+  const [cityDateTo, setCityDateTo] = useQueryState("cityDateTo");
 
   const [browserLoading, setBrowserLoading] = useState<boolean>(false);
   const [langLoading, setLangLoading] = useState<boolean>(false);
@@ -652,50 +641,58 @@ export default function AudienceInsights() {
             </Card>
 
             <Card className="flex-1 min-w-[300px]">
-  <div className="flex justify-between items-center mb-4">
-    <h2 className="text-lg font-semibold text-gray-800">Languages</h2>
-    <div className="flex justify-end gap-2">
-      <Dropdown
-        menu={{
-          items: timeRangeItems,
-          onClick: ({ key }) => setLangTimeRange(key),
-        }}
-      >
-        <Button className="flex items-center border border-gray-300 font-medium">
-          <Space>
-            {langTimeRange === "custom"
-              ? "Custom Range"
-              : `Last ${langTimeRange} Days`}
-            <DownOutlined />
-          </Space>
-        </Button>
-      </Dropdown>
-      <div className={langTimeRange === "custom" ? "block" : "hidden"}>
-        <RangePicker
-          className="max-w-[15rem] hover:border-red-600"
-          value={
-            langDateFrom && langDateTo
-              ? [dayjs(langDateFrom), dayjs(langDateTo)]
-              : null
-          }
-          onChange={handleLangDateChange}
-          disabledDate={(current) => {
-            return current && current > dayjs().endOf("day");
-          }}
-        />
-      </div>
-    </div>
-  </div>
-  <div className="min-h-[400px] flex items-center justify-center">
-    {langLoading ? (
-      <Spin tip="Loading language data..." />
-    ) : Langdata.labels.length > 0 ? (
-      <Bar data={Langdata} options={Langoptions} className="h-full w-full" />
-    ) : (
-      <div>No data available</div>
-    )}
-  </div>
-</Card>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Languages
+                </h2>
+                <div className="flex justify-end gap-2">
+                  <Dropdown
+                    menu={{
+                      items: timeRangeItems,
+                      onClick: ({ key }) => setLangTimeRange(key),
+                    }}
+                  >
+                    <Button className="flex items-center border border-gray-300 font-medium">
+                      <Space>
+                        {langTimeRange === "custom"
+                          ? "Custom Range"
+                          : `Last ${langTimeRange} Days`}
+                        <DownOutlined />
+                      </Space>
+                    </Button>
+                  </Dropdown>
+                  <div
+                    className={langTimeRange === "custom" ? "block" : "hidden"}
+                  >
+                    <RangePicker
+                      className="max-w-[15rem] hover:border-red-600"
+                      value={
+                        langDateFrom && langDateTo
+                          ? [dayjs(langDateFrom), dayjs(langDateTo)]
+                          : null
+                      }
+                      onChange={handleLangDateChange}
+                      disabledDate={(current) => {
+                        return current && current > dayjs().endOf("day");
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="min-h-[400px] flex items-center justify-center">
+                {langLoading ? (
+                  <Spin tip="Loading language data..." />
+                ) : Langdata.labels.length > 0 ? (
+                  <Bar
+                    data={Langdata}
+                    options={Langoptions}
+                    className="h-full w-full"
+                  />
+                ) : (
+                  <div>No data available</div>
+                )}
+              </div>
+            </Card>
           </div>
 
           <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">

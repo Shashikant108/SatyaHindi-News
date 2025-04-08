@@ -614,7 +614,7 @@ const EditUser: React.FC<AddUserProps> = ({
       </Row>
 
       <Row gutter={16}>
-        <Col span={12}>
+        {/* <Col span={12}>
           <Form.Item
             name="role"
             label="Role"
@@ -636,7 +636,39 @@ const EditUser: React.FC<AddUserProps> = ({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
+<Col span={12}>
+  <Form.Item
+    name="role"
+    label="Role"
+    className="font-semibold text-grey-500"
+    rules={[
+      { required: true, message: "Please select at least one role!" },
+    ]}
+  >
+    <Select
+      placeholder="Select Roles"
+      mode="multiple"
+      allowClear
+      showSearch
+      optionFilterProp="children"
+      filterOption={(input, option) => {
+        if (!option || !option.children) return false;
+        return (
+          String(option.children).toLowerCase().includes(input.toLowerCase()) ||
+          String(option.value).toLowerCase().includes(input.toLowerCase())
+        );
+      }}
+      onChange={(value: number[]) => setSelectedRoleIds(value)}
+    >
+      {rolesList.map((role) => (
+        <Select.Option key={role.roleId} value={role.roleId}>
+          {role.roleFullName}
+        </Select.Option>
+      ))}
+    </Select>
+  </Form.Item>
+</Col>
 
         <Col span={12}>
           <button

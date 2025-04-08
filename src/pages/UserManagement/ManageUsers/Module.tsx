@@ -94,7 +94,7 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
             Add: module.aAdd,
             Edit: module.aEdit,
             Delete: module.aDelete,
-          },
+          },  
           priority: module.priority || 10,
         }));
 

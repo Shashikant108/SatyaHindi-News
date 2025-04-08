@@ -37,6 +37,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const filteredStories = storyData
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingRight, setLoadingRight] = useState<boolean>(false);
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
   console.log(loading)
 
@@ -53,6 +54,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const fetchPageStoryDetails = async () => {
     try {
+      setLoading(true); // Left table
+      setLoadingRight(true); // Right table
 
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
         input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
@@ -78,6 +81,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
     } catch (error) {
       console.error("Error fetching active blocks:", error);
+    }finally {
+      setLoading(false);
+      setLoadingRight(false);
     }
   };
 
@@ -94,7 +100,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const fetchActiveStory = async (searchKey = "") => {
     try {
 
+
       setLoading(true);
+      setStory([])
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         message.error("Authentication failed. Please log in again.");
@@ -121,7 +129,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
       if (response?.status === 1) {
         setStory(response.payload.data);
-        setTotal(response.payload.paginationInfo.total);
+
+          setTotal(response.payload.paginationInfo.total);
+        
 
         // setLoading(false);
       } else {
@@ -141,59 +151,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   }, [ currentStoryPage, pageStorySize, openDrawer]);
 
 
-  // const handleSelectStory = (story: any, checked: boolean) => {
-  //   if (checked) {
-  //     if (selectedStories.length >= block.contentCount) {
-  //       message.error(`You can select only ${block.contentCount} stories.`)
-  //       return;
-  //     }
-  //     if (!selectedStories.some((s: any) => s.ID === story.ID)) {
-  //       setSelectedStories((prev) => [
-  //         ...prev,
-  //         { ...story, priority: prev.length + 1 },
-  //       ]);
-  //     }
-  //   } else {
-  //     setSelectedStories((prev) => {
-  //       const filteredStories = prev.filter((item: any) => item.ID !== story.ID);
-  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 }));
-  //     });
-  //   }
-  // };
-
-  // const handleDragEnd = (result: any) => {
-  //   if (!result.destination) return;
-  //   const { source, destination } = result;
-
-  //   if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
-  //     if (selectedStories.length >= block.contentCount) {
-  //       message.error(`You can select only ${block.contentCount} stories.`);
-  //       return;
-  //     }
-
-  //     const storyToAdd: any = filteredStories[source.index];
-  //     if (storyToAdd && !selectedStories.some((s: any) => s.ID === storyToAdd.ID)) {
-  //       setSelectedStories((prev) => [
-  //         ...prev,
-  //         { ...storyToAdd, priority: prev.length + 1 },
-  //       ]);
-  //     }
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
-  //     const reorderedList = Array.from(selectedStories);
-  //     const [movedItem] = reorderedList.splice(source.index, 1);
-  //     reorderedList.splice(destination.index, 0, movedItem);
-  //     setSelectedStories(reorderedList.map((s, index) => ({ ...s, priority: index + 1 })));
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
-  //     setSelectedStories((prev) => {
-  //       const filteredStories = prev.filter((s: any) => s.ID !== selectedStories[source.index].ID);
-  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 })); // Update priorities
-  //     });
-  //   }
-  // };
 
   const handleSave = async () => {
     try {
@@ -249,13 +206,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
 
-  // const handleEditTitle = (id: number, newTitle: string) => {
-  //   setSelectedStories((prev) =>
-  //     prev.map((story) =>
-  //       story.ID === id ? { ...story, titleLng: newTitle } : story
-  //     )
-  //   );
-  // };
 
 
 
@@ -675,7 +625,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                   </thead>
 
 
-                  {loading ? (
+                  {loadingRight  ? (
                     <tr>
                       <td colSpan={2} className="p-4 text-center">
                         <Spin indicator={redLoaderIcon} />

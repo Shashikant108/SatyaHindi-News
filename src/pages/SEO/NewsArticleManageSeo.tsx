@@ -79,9 +79,11 @@ export default function ManageSeo() {
         setSearch("");
     };
     const handleCloseSeoDrawer = () => {
-        setSeoDrawerVisible(false); // ✅ Close the drawer
+        setSeoDrawerVisible(false); 
+
     };
 
+   
     const handleDateChange = (dates: any) => {
         if (dates) {
             setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
@@ -268,8 +270,6 @@ export default function ManageSeo() {
     };
 
 
-
-
     const fetchTags = async (searchText: string) => {
         if (searchText.length < 3) {
             setTags([]); // Hide dropdown if input is less than 3 letters
@@ -335,11 +335,11 @@ export default function ManageSeo() {
 
 
                 form.setFieldsValue({
-                    url: seoData.shortenURL || null, // ✅ Fixed: Uses shortenURL directly
-                    metaTitle: seoData.metaTitle || null,
+                    url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
+                    metaTitle: seoData.title || null,
                     keywords: seoData.metaKeyword || null, // ✅ Convert array to string
                     metaDescription: seoData.metaDesc || null,
-                    standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined, // ✅ Ensures 0 or 1 is set
+                    standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined,
                 });
 
 
@@ -369,10 +369,12 @@ export default function ManageSeo() {
             // ✅ Set prefilled tags in the form when drawer opens
             form.setFieldsValue({ tags: prefilledTags });
 
+
             // ✅ Update selected tags state
             setSelectedTags(prefilledTags.map((tag: any) => tag.value));
         }
     }, [seoDrawerVisible, existingArticleDetails])
+
 
     const handleSaveSEO = async () => {
         try {
@@ -694,14 +696,14 @@ export default function ManageSeo() {
                                     standout: "No",
                                 }}
                             >
-                                <div className='grid grid-cols-3 gap-4'>
 
-                                    {/* Page URL */}
+                                {/* Page URL */}
 
-                                    <Form.Item label="Page URL" name="url" >
-                                        <Input disabled placeholder="" />
-                                    </Form.Item>
+                                <Form.Item label="Page URL" name="url" >
+                                    <Input disabled placeholder="" />
+                                </Form.Item>
 
+                                <div className='grid grid-cols-2 gap-4'>
                                     {/* Meta Title */}
                                     <Form.Item label="Meta Title" name="metaTitle">
                                         <Input placeholder="Enter meta title" />

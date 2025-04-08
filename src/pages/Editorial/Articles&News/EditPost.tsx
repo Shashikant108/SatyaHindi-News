@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, DatePicker, } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, DatePicker, Popconfirm, } from 'antd';
 import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -536,7 +536,9 @@ export default function EditPost() {
         if (reporters?.length) {
           const prefilledReporters = reporters.map((reporter: any) => ({
             id: reporter?.ID,
-            amount: reporter.amount
+            amount: reporter.amount,
+            skipByline: reporter.skipByline || false // default false if not provided
+
           }));
 
 
@@ -544,7 +546,9 @@ export default function EditPost() {
           prefilledReporters.forEach((rep: any, idx: number) => {
             form.setFieldsValue({
               [`reporter-${rep.id}-${idx}`]: rep.id,
-              [`contributionAmount-${rep.id}-${idx}`]: rep.amount
+              [`contributionAmount-${rep.id}-${idx}`]: rep.amount,
+              [`skipByline-${rep.id}-${idx}`]: rep.skipByline
+
             });
           });
 
@@ -731,6 +735,10 @@ export default function EditPost() {
       let reporterIds = Object.keys(values)
         .filter(key => key.startsWith("reporter-"))
         .map(key => Number(values[key])).filter(id => !isNaN(id) && id > 0);
+     
+        let skipByline = Object.keys(values)
+        .filter(key => key.startsWith("skipByline-"))
+        .map(key => values[key] ? 1 : 0);
 
       let newsBody: any = [];
 
@@ -958,7 +966,8 @@ export default function EditPost() {
           sCategoryIds: selectedSecondaryCategories.length > 0
             ? selectedSecondaryCategories
             : existingArticleDetails.sCategories?.map((cat: any) => cat.id) || [], // Set Secondary Categories (Array)
-          storyType: values.storyType || existingArticleDetails.story?.typeId
+          storyType: values.storyType || existingArticleDetails.story?.typeId,
+          skipByline :skipByline
         },
         media: {
           heroMedia: {
@@ -1414,7 +1423,6 @@ export default function EditPost() {
   }, [selectedStoryID, isPublished])
 
 
-
   useEffect(() => {
     if (open) {
       fetchImages(currentPage); // Fetch images when Drawer opens
@@ -1497,8 +1505,186 @@ export default function EditPost() {
   const EnglishTitleslug = slugify(existingArticleDetails?.title);
   const primarycategory = slugify(selectedPrimaryCategoryEng);
 
+  const [tags, setTags] = useState([]); // API fetched options
+  const [selectedTags, setSelectedTags] = useState([]); // User selected values
+  const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
+  const handleCloseSeoDrawer = () => {
+    setSeoDrawerVisible(false); // ✅ Close the drawer
+  };
+
+  const fetchTags = async (searchText: string) => {
+    if (searchText.length < 3) {
+      setTags([]); // Hide dropdown if input is less than 3 letters
+      return;
+    }
+
+    setLoading(true);
+    const query = createQueryString({ q: searchText });
+
+    try {
+      const response = await featuredFetch({
+        input: `tags/list/basic?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        const tagOptions = response.payload.map((tag: any) => ({
+          label: tag.name,
+          value: tag.ID.toString(), // Ensure value is always a string
+        }));
+        setTags(tagOptions);
+      }
+    } catch (error: any) {
+      // message.error(error);
+    }
+    setLoading(false);
+  };
+
+  // Debounce function to optimize API calls
+  const debouncedFetchTags = useCallback(debounce(fetchTags, 500), []);
 
 
+  const [existingSEODetails, setExistingSEODetails] = useState<any>(null);
+
+  useEffect(() => {
+    if (seoDrawerVisible && existingSEODetails?.tags?.length) {
+      // Map API tags to { label, value } format for Select
+      const prefilledTags = existingSEODetails.tags.map((tag: string) => ({
+        label: tag,
+        value: tag, // ✅ Keep value same as label for Select component
+      }));
+
+      // ✅ Set prefilled tags in the form when drawer opens
+      form.setFieldsValue({ tags: prefilledTags });
+
+      // ✅ Update selected tags state
+      setSelectedTags(prefilledTags.map((tag: any) => tag.value));
+    }
+  }, [seoDrawerVisible, existingSEODetails])
+
+  const handleOpenSeoDrawer = async (selectedStoryID: any) => {
+    setSeoDrawerVisible(true);
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/${selectedStoryID}/seo`,
+
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+
+      if (response?.status === 1 && response?.payload) {
+        const seoData = response.payload[0];
+        setExistingSEODetails(seoData)
+
+
+        form.setFieldsValue({
+          url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
+          metaTitle: seoData.title || null,
+          keywords: seoData.metaKeyword || null, // ✅ Convert array to string
+          metaDescription: seoData.metaDesc || null,
+          standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined, // ✅ Ensures 0 or 1 is set
+        });
+
+
+      } else {
+        form.setFieldsValue({
+          url: "",
+          metaTitle: "",
+          keywords: "",
+        });
+      }
+    } catch (error: any) {
+      // error
+      //   ?.split(",")
+      //   .map((e: string) => e.trim())
+      //   .forEach((err: string) => message.error(err));
+      // console.error('Error:', error);
+    }
+  };
+
+  const handleSaveSEO = async () => {
+    try {
+      const values = await form.validateFields();
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      if (!token) {
+        message.error("Authentication failed. Please log in again.");
+        return;
+      }
+
+      if (!selectedStoryID) {
+        message.error("No valid category selected for SEO update");
+        return;
+      }
+      let tags = values.tags
+        ? values.tags.map((tag: any) => tag.label) // ✅ Extract labels as strings
+        : [];
+
+      const requestData = {
+        metaTitle: values.metaTitle,
+        metaDesc: values.metaDescription,
+        metaKeyword: values.keywords,
+        metaStandout: values.standout,
+        tags: tags
+
+      };
+
+
+      const apiUrl = `article/${selectedStoryID}/update/seo`; // ✅ Correct SEO API Endpoint
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: apiUrl,
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(requestData),
+        },
+      });
+
+
+      if (response?.status === 1) {
+        message.success(response.message || "SEO data updated successfully!");
+
+        // ✅ Update state only if response has payload with metaData
+        if (response.payload && 'metaData' in response.payload) {
+          setData((prevCategories) =>
+            prevCategories.map((cat) =>
+              cat.ID === selectedStoryID ? { ...cat, ...response.payload.metaData } : cat
+            )
+          );
+        }
+
+        setSeoDrawerVisible(false); // ✅ Close Drawer
+      } else {
+        message.error(
+          response?.message || "Something went wrong. Please try again."
+        );
+      }
+    } catch (error: any) {
+      error
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+      console.error('Error:', error);
+    }
+  };
   const columns: ColumnsType<Article> = [
     {
       title: "#",
@@ -1555,8 +1741,158 @@ export default function EditPost() {
             Correction Log
           </Link>
         </div>
+        <div className="cursor-pointer hover:text-blue-400"
+          onClick={() => handleOpenSeoDrawer(selectedStoryID)}
+        >
+          Manage SEO
+        </div>
       </div>
 
+      {/* Manage SEO form */}
+      <Drawer
+        placement="right"
+        width="50%"
+        onClose={handleCloseSeoDrawer}
+        open={seoDrawerVisible}
+        maskClosable={false}
+      >
+        <div className=" ">
+          <div className="text-red-600 mb-5 font-semibold">Manage SEO</div>
+
+          <Form
+            form={form}
+            layout="vertical"
+            initialValues={{
+              standout: "No",
+            }}
+          >
+
+            {/* Page URL */}
+
+            <Form.Item label="Page URL" name="url" >
+              <Input disabled placeholder="" />
+            </Form.Item>
+
+            <div className='grid grid-cols-2 gap-4'>
+              {/* Meta Title */}
+              <Form.Item label="Meta Title" name="metaTitle">
+                <Input placeholder="Enter meta title" />
+              </Form.Item>
+
+              <Form.Item label="Is standout article?" name="standout">
+                <Select>
+                  <Select.Option value={1}>Yes</Select.Option>
+                  <Select.Option value={0}>No</Select.Option>
+                </Select>
+              </Form.Item>
+            </div>
+
+            {/* Description */}
+            <Form.Item label="Description" name="metaDescription">
+              <Input placeholder="Enter description" />
+            </Form.Item>
+
+            {/* Keywords */}
+            <Form.Item label="Keywords" name="keywords">
+              <Select
+                mode="tags"
+                placeholder="Enter keywords and press Space or Enter"
+                tokenSeparators={[' ', ',']} // Space and comma will create tags
+              />
+            </Form.Item>
+
+
+            {/* Tags */}
+
+            <Form.Item label="Tags (Only English)" name="tags">
+              <Select
+                mode="multiple"
+                showSearch
+                placeholder="Type at least 3 letters..."
+                value={selectedTags?.map((id: any) => {
+                  const tag: any = tags.find((t: any) => t.value === id);
+                  return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                })}
+
+
+                labelInValue
+                onChange={(value: any) => {
+                  setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
+                  setSearchText(""); // Clear input after selection
+                  setTags([]); // Close dropdown after selecting
+                }}
+                onSearch={(value) => {
+                  setSearchText(value);
+                  debouncedFetchTags(value);
+                }}
+                options={tags}
+                filterOption={false}
+                loading={loading}
+                style={{ width: "100%" }}
+                notFoundContent={searchText.length < 3 ? null : undefined}
+              />
+            </Form.Item>
+
+            {/* <Form.Item label="Tags (Only English)" name="tags">
+                                    <Select
+                                        mode="multiple"
+                                        showSearch
+                                        placeholder="Type at least 3 letters..."
+                                        value={selectedTags?.map((id: any) => {
+                                            const tag: any = tags.find((t: any) => t.value === id);
+                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                                        })}
+                                        labelInValue
+                                        onChange={(value: any) => {
+                                            setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
+                                            setSearchText(""); // Clear input after selection
+                                            setTags([]); // Close dropdown after selecting
+                                        }}
+                                        onSearch={(value) => {
+                                            setSearchText(value);
+                                            debouncedFetchTags(value);
+                                        }}
+                                        onInputKeyDown={(e) => {
+                                            if ((e.key === "Enter" || e.key === " ") && searchText.trim().length > 0) {
+                                                e.preventDefault(); // Default submit behavior rokne ke liye
+
+                                                const newTag = { label: searchText.trim(), value: searchText.trim() };
+
+                                                if (!tags.some((tag: any) => tag.value === searchText.trim())) {
+                                                    setTags((prev): any => [...prev, newTag]); // Add new tag to options
+                                                }
+
+                                                if (!selectedTags.includes(searchText.trim())) {
+                                                    setSelectedTags((prev): any => [...prev, searchText.trim()]); // Add to selected
+                                                }
+
+                                                setSearchText(""); // Clear input
+                                            }
+                                        }}
+                                        options={tags}
+                                        filterOption={false}
+                                        loading={loading}
+                                        style={{ width: "100%" }}
+                                        notFoundContent={searchText.length < 3 ? null : undefined}
+                                    />
+                                </Form.Item> */}
+
+
+
+
+            {/* Save Button */}
+            <Form.Item>
+              <div className="btn w-fit" onClick={handleSaveSEO}>
+                Save
+              </div>
+            </Form.Item>
+          </Form>
+        </div>
+      </Drawer>
+
+
+
+      {/* Edit post form */}
       <Form
         form={form}
         layout="vertical"
@@ -2365,12 +2701,18 @@ export default function EditPost() {
                 </div>
                 <div className='flex-1'>
                   <Form.Item>
-                    <button
-                      className="bg-red-700 text-white font-semibold px-[24px] py-[5px] rounded-md hover:bg-red-800"
-                      onClick={isPublished ? handleUnpublish : handlePublish}
+
+                    <Popconfirm
+                      title={isPublished ? "Are you sure you want to Unpublish this story" : "Are you sure you want to publish this story"}
+                      onConfirm={isPublished ? handleUnpublish : handlePublish}
+                      okText="Yes"
+                      cancelText="No"
+                      okButtonProps={{ danger: true }}
                     >
-                      {isPublished ? "Unpublish" : "Publish"}
-                    </button>
+                      <button className="bg-red-700 text-white font-semibold px-[24px] py-[5px] rounded-md hover:bg-red-800">
+                        {isPublished ? "Unpublish" : "Publish"}
+                      </button>
+                    </Popconfirm>
                   </Form.Item>
                 </div>
               </div>
@@ -2391,9 +2733,9 @@ export default function EditPost() {
                       const now = dayjs();
                       if (current.isSame(now, "day")) {
                         return {
-                          disabledHours: () => [...Array(now.hour()).keys()], 
+                          disabledHours: () => [...Array(now.hour()).keys()],
                           disabledMinutes: (hour) =>
-                            hour === now.hour() ? [...Array(now.minute()).keys()] : [], 
+                            hour === now.hour() ? [...Array(now.minute()).keys()] : [],
                         };
                       }
                       return {};
@@ -2412,13 +2754,6 @@ export default function EditPost() {
               }
 
               <div className='w-full'>
-                {/* <Form.Item>
-                  <button className=" flex justify-center items-center gap-2 bg-tertiary p-2 w-full  px-12 font-semibold text-white rounded-md">
-                    Preview Story
-                    <IoMdEye />
-                  </button>
-                </Form.Item> */}
-
 
                 <Form.Item>
                   <button
@@ -2475,33 +2810,6 @@ export default function EditPost() {
               </Form.Item>
             )}
 
-            {/* Primary Category */}
-            {/* <Form.Item label="Primary Category" name="primaryCategory"
-              rules={[{ required: true, message: "Please select primary category!" }]}
-            >
-              <Select placeholder="Choose..."
-                allowClear
-                showSearch
-                optionFilterProp="children"
-                filterOption={(input: string, option: any) =>
-                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                }
-                onChange={(value) => {
-                  const selectedCategory = primaryCategory.find(cat => cat.primaryCategoryID === value);
-                  const categoryNameHindi = selectedCategory ? selectedCategory.primaryCategoryNameHindi : "";
-
-                  // ✅ Update state when primary category changes
-                  setSelectedPrimaryCategory(categoryNameHindi as any);
-                }}
-              >
-                {primaryCategory?.map((category) => (
-                  <Select.Option key={category.primaryCategoryID} value={category.primaryCategoryID}>
-                    <span className='text-sm  '>{category.primaryCategoryNameHindi}</span>
-                    <span className='text-xs ml-1 font-semibold'>({category.primaryCategoryName})</span>
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item> */}
 
             <Form.Item label="Primary Category" name="primaryCategory"
               rules={[{ required: true, message: "Please select primary category!" }]}>
@@ -2557,7 +2865,7 @@ export default function EditPost() {
                     <MdDeleteForever size={15} />
                   </button>
                 )}
-                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} rules={[{ required: true ,message: 'Reporter is required' }]}  >
+                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} rules={[{ required: true, message: 'Reporter is required' }]}  >
 
                   <Select placeholder="Choose..."
                     allowClear
@@ -2582,7 +2890,7 @@ export default function EditPost() {
                   </Select>
                 </Form.Item>
 
-                <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}-${idx}`} >
+                <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}-${idx}`} className='mt-0' >
                   <Input
                     type="number"
                     placeholder="Enter amount"
@@ -2597,13 +2905,17 @@ export default function EditPost() {
                   />
                 </Form.Item>
 
+                <Form.Item name={`skipByline-${rep.id}-${idx}`} valuePropName="checked">
+                  <Checkbox className='font-semibold text-gray-600'>Skip Byline</Checkbox>
+                </Form.Item>
+
               </div>
             ))}
 
             <Form.Item>
-              <button className='btn' onClick={addReporter}>
+              <div className='btn w-fit cursor-pointer' onClick={addReporter}>
                 Add Reporter
-              </button>
+              </div>
             </Form.Item>
 
             {/* Translator/Other */}

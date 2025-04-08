@@ -62,7 +62,7 @@ export default function CategoryManageSeo() {
     setTimeout(() => {
       setEditingCategory(null);
       form.resetFields();
-    }, 300); // Small delay to prevent UI flicker
+    }, 300); 
   };
 
 
@@ -362,41 +362,7 @@ export default function CategoryManageSeo() {
       ),
     },
 
-    // {
-    //   title: "Action",
-    //   key: "action",
-    //   width: 80,
-    //   render: (_, record) => {
-
-
-    //     const canEdit = checkPermission(" ctegories-meta-tag", "aEdit");
-
-
-    //     const menu = (
-
-
-    //       <Menu>
-
-    //         {canEdit && (
-    //           <>
-    //             <Menu.Item key="seo" icon={<SiNginxproxymanager />} onClick={() => handleSEO(record)}>
-    //               Manage SEO
-    //             </Menu.Item>
-    //           </>
-    //         )}
-
-
-    //       </Menu>
-    //     );
-
-    //     return (
-    //       <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
-    //         <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
-    //       </Dropdown>
-    //     );
-    //   },
-    // },
-
+    
     {
       title: "Action",
       key: "action",
@@ -449,7 +415,6 @@ export default function CategoryManageSeo() {
 
               rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
 
-
               pagination={{
                 current: page,
                 pageSize: pageSize,
@@ -493,13 +458,14 @@ export default function CategoryManageSeo() {
               layout="vertical"
               initialValues={{
                 standout: "No",
+
               }}
             >
 
               {/* Page URL */}
 
-              <Form.Item label="Page URL" name="url">
-                <Input placeholder="this-is-a-sample-news-article" />
+              <Form.Item label="Page URL" name="url" >
+                <Input placeholder="" disabled />
               </Form.Item>
 
               {/* Meta Title */}

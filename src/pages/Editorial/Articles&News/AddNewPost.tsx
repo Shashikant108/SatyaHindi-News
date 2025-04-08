@@ -629,7 +629,9 @@ export default function AddNewPost() {
                 .filter(key => key.startsWith("reporter-"))
                 .map(key => Number(values[key])).filter(id => !isNaN(id) && id > 0);
 
-
+            let skipByline = Object.keys(values)
+                .filter(key => key.startsWith("skipByline-"))
+                .map(key => values[key] ? 1 : 0);
             let newsBody: any = [];
 
             let paragraphKeys = Object.keys(values).filter((key) =>
@@ -860,7 +862,9 @@ export default function AddNewPost() {
                 miscellaneous: {
                     pCategoryId: values.primaryCategory, // Set Primary Category
                     sCategoryIds: selectedSecondaryCategories || [], // Set Secondary Categories (Array)
-                    storyType: values.storyType
+                    storyType: values.storyType,
+                    skipByline: skipByline
+
                 },
                 media: {
                     heroMedia: {
@@ -2183,7 +2187,7 @@ export default function AddNewPost() {
                                     </Select>
                                 </Form.Item> */}
 
-                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true,message: 'Reporter is required'  }]} >
+                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true, message: 'Reporter is required' }]} >
                                     <Select
                                         placeholder="Choose..."
                                         allowClear
@@ -2224,6 +2228,9 @@ export default function AddNewPost() {
                                             }
                                         }}
                                     />
+                                </Form.Item>
+                                <Form.Item name={`skipByline-${rep.id}`} valuePropName="checked">
+                                    <Checkbox className='font-semibold text-gray-600'>Skip Byline</Checkbox>
                                 </Form.Item>
 
                             </div>

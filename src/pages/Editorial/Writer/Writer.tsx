@@ -78,6 +78,8 @@ export default function Writer() {
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
+        // setPageSize(50)
+        setPage(1)
     };
 
 

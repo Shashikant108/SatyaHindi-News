@@ -1,4 +1,4 @@
-import { DeleteOutlined,  EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
@@ -47,6 +47,8 @@ export default function Images() {
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
+        // setPageSize(50)
+        setPage(1)
     };
 
     const handleImageClick = (imageUrl: any) => {
@@ -163,6 +165,8 @@ export default function Images() {
         try {
             setData([])
             setLoading(true);
+
+
             const query = createQueryString({
                 page,
                 recPerPage: pageSize,
@@ -170,7 +174,7 @@ export default function Images() {
                 fileType: "image"
             });
 
-            
+
             const response = await featuredFetch<ApiResult<any>>({
                 input: `media/list?${query}`,
                 init: {
@@ -213,7 +217,7 @@ export default function Images() {
 
     useEffect(() => {
         if (search) {
-            setQuery(search || ""); // ✅ Sync input field with URL when search changes
+            setQuery(search || "");
         }
         setLoading(true);
         fetchImages();
@@ -604,11 +608,11 @@ export default function Images() {
                                     setPageSize(newSize);
                                     if (tableTopRef.current) {
                                         tableTopRef.current.scrollIntoView({ behavior: "smooth" });
-                                      }
-                                      else {
+                                    }
+                                    else {
                                         // Fallback
                                         window.scrollTo({ top: 0, behavior: "smooth" });
-                                      }                                    
+                                    }
                                 },
                             }}
                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

@@ -50,6 +50,8 @@ export default function PartyResults(partyData: any) {
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearchParty(query);
+    // setPageSizeParty(50)
+    setPageParty(1)
   };
 
 

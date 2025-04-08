@@ -181,7 +181,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   const handleSave = async () => {
     try {
       const formValues = form.getFieldsValue(true);
-      const formattedBlocks = formValues.rows.flatMap((row: any,rowIndex: number) =>
+      let globalPriority = 1;
+      const formattedBlocks = formValues.rows.flatMap((row: any) =>
         row.layout.map((block: any) => ({
           locationId: block.locationId || null,
           blockId: block.blockId || null,
@@ -196,16 +197,15 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           desktopWidth: block.desktopWidth || "full",
           mobileWidth: block.mobileWidth || "full",
           appWidth: block.appWidth || "full",
-          priority: rowIndex + 1,
+          priority: globalPriority++,
         }))
       );
 
+      
       const finalData = {
         pageId: pageId,
         blocks: formattedBlocks.filter((block: any) => block.blockId),
       };
-
-
       const isEditMode = editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0;
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: isEditMode ? `/block/page-block-update` : `/block/page-block`,

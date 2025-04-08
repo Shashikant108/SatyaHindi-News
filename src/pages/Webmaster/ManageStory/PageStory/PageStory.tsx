@@ -325,8 +325,17 @@ console.log(openPageBlocks)
                       const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
                       if (layoutWidths.includes("half")) {
                         width = "50%";
-                      } else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
-                        width = index === 0 ? "70%" : "30%";
+                      } 
+                      // else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
+                      //   width = index === 0 ? "70%" : "30%";
+                      // }
+
+                      else if (
+                        (layoutWidths.includes("quarter") && layoutWidths.includes("3-quarter")) ||
+                        (layoutWidths[0] === "quarter" && layoutWidths[1] === "3-quarter") ||
+                        (layoutWidths[0] === "3-quarter" && layoutWidths[1] === "quarter")
+                      ) {
+                        width = row.layout[index]?.desktopWidth === "3-quarter" ? "70%" : "30%";
                       }
                     }
 

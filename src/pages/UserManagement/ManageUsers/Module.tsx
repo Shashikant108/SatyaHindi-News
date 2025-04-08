@@ -79,6 +79,7 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
         },
+
       });
 
       if (response && response.status === 1 && response.payload.length > 0) {
@@ -86,9 +87,12 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
           .flatMap((item:any) => item.modules)
           .filter((module:any, index:any, self:any) => index === self.findIndex((m:any) => m.moduleId === module.moduleId));
 
+
         const transformedModules = modulesData.map((module) => ({
+
           key: module.moduleId.toString(),
-          name: module.moduleName.trim(),
+          // name: module.moduleName.trim(),
+          name: (module.moduleName || "").trim(),
           permissions: {
             View: module.aView ?? 0,
             Add: module.aAdd,
@@ -119,6 +123,8 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
     // } 
 
         catch (error: any) {
+
+          console.log("error",error)
           error
             ?.split(",")
             .map((e: string) => e.trim())

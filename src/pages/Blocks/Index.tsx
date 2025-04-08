@@ -72,6 +72,12 @@ const Index: React.FC = () => {
     setSearchText(inputSearchText);
     setPage(1);
   };
+  // const handleSearch = () => {
+  //   // Reset to page 1 when searching
+  //   setPage(1).then(() => {
+  //     setSearchText(inputSearchText);
+  //   });
+  // };
 
   // Handle Enter key press for search
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {

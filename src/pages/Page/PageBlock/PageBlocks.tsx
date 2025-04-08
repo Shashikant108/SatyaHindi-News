@@ -201,7 +201,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         }))
       );
 
-      
+
       const finalData = {
         pageId: pageId,
         blocks: formattedBlocks.filter((block: any) => block.blockId),
@@ -285,7 +285,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         setTempOptions(
           response.payload.data.map((temp: any) => ({
             value: temp.ID,
-            label: `${temp.nameLng} (${temp.name})`, 
+            label: `${temp.nameLng} (${temp.name})`,
           }))
         );
 
@@ -351,14 +351,14 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   // };
 
   const handleDragEnd = (result: any) => {
-  if (!result.destination) return;
-  let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
-  const [movedItem] = currentRows.splice(result.source.index, 1);
-  let movedRowData = { ...movedItem, isExpanded: false };
-  currentRows.splice(result.destination.index, 0, movedRowData);
-  form.setFieldsValue({ rows: currentRows });
-  setRows(currentRows);
-};
+    if (!result.destination) return;
+    let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+    const [movedItem] = currentRows.splice(result.source.index, 1);
+    let movedRowData = { ...movedItem, isExpanded: false };
+    currentRows.splice(result.destination.index, 0, movedRowData);
+    form.setFieldsValue({ rows: currentRows });
+    setRows(currentRows);
+  };
 
   const getDropdownMenu = (index: number) => (
     <Menu onClick={({ key }) => addRow(key as string, index)}>
@@ -447,7 +447,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           </Col>
         </Row>
       </Row>
-      
+
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="rows">
           {(provided) => (
@@ -456,7 +456,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
               ref={provided.innerRef}
               style={{ overflow: "visible" }}
             >
-              {rows.map((row:any, rowIndex) => (
+              {rows.map((row: any, rowIndex) => (
                 <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
                   {(provided) => (
                     <div
@@ -511,8 +511,16 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                 const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
                                 if (layoutWidths.includes("half")) {
                                   width = "50%";
-                                } else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
-                                  width = index === 0 ? "70%" : "30%";
+                                }
+                                // else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
+                                //   width = index === 0 ? "70%" : "30%";
+                                // }
+                                else if (
+                                  (layoutWidths.includes("quarter") && layoutWidths.includes("3-quarter")) ||
+                                  (layoutWidths[0] === "quarter" && layoutWidths[1] === "3-quarter") ||
+                                  (layoutWidths[0] === "3-quarter" && layoutWidths[1] === "quarter")
+                                ) {
+                                  width = row.layout[index]?.desktopWidth === "3-quarter" ? "70%" : "30%";
                                 }
                               }
 
@@ -637,7 +645,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                 label: "",
                                 name: "locationId",
                                 type: "input",
-                                hidden: true, 
+                                hidden: true,
                               }
                             ];
 
@@ -696,7 +704,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
                                           >
                                             {field.type === "input" ? (
-                                              <Input placeholder={field.placeholder} disabled={field.disabled}  hidden={field.hidden}/>
+                                              <Input placeholder={field.placeholder} disabled={field.disabled} hidden={field.hidden} />
                                             ) : (
                                               <Select
                                                 options={field.options}

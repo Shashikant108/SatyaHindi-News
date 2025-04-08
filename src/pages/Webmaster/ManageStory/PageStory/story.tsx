@@ -54,7 +54,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const fetchPageStoryDetails = async () => {
     try {
 
-      setLoading(true);
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
         input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
         init: {
@@ -71,7 +70,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         setSelectedStories(response.payload.data);
         setEditInfo(response.payload.data);
 
-        setLoading(false);
 
       } else {
         console.error("Blocks is not an array");
@@ -137,12 +135,10 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
   useEffect(() => {
-    fetchActiveStory();
-    if (openDrawer || searchTerm || currentStoryPage || pageStorySize) {
-
+    if (openDrawer  || currentStoryPage || pageStorySize) {
       fetchActiveStory();
     }
-  }, [searchTerm, currentStoryPage, pageStorySize, openDrawer]);
+  }, [ currentStoryPage, pageStorySize, openDrawer]);
 
 
   // const handleSelectStory = (story: any, checked: boolean) => {

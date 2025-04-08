@@ -447,6 +447,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           </Col>
         </Row>
       </Row>
+      
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="rows">
           {(provided) => (

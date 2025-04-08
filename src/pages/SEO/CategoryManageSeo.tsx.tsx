@@ -44,11 +44,13 @@ export default function CategoryManageSeo() {
   // State for input fields
   const [form] = Form.useForm(); // Ant Design form hook
   const { checkPermission } = usePermissions();
-
-
   const [query, setQuery] = useState("");
+
+
   const handleSearch = () => {
     setSearch(query);
+    setPage(1)
+
   };
 
   const handleClear = () => {
@@ -414,7 +416,7 @@ export default function CategoryManageSeo() {
 
 
   return (
-    
+
     <>
       {checkPermission("categories-meta-tag", "aView") ? (
         <div className="bg-gray-100">
@@ -511,7 +513,7 @@ export default function CategoryManageSeo() {
 
               </Form.Item>
 
-             
+
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"

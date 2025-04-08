@@ -63,6 +63,8 @@ export default function UserAccess() {
 
     const handleSearch = () => {
         setSearch(query);
+        // setPageSize(50)
+        setPage(1)
     };
 
 

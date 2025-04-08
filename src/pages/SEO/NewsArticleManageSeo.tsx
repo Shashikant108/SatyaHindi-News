@@ -72,6 +72,7 @@ export default function ManageSeo() {
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
+        setPage(1)
     };
     const handleClear = () => {
         setQuery("");
@@ -94,7 +95,7 @@ export default function ManageSeo() {
     useEffect(() => {
         if (search) {
             setQuery(search || ""); // ✅ Sync input field with URL when search changes
-          }
+        }
         fetchArticles();
         fetchCategoryDropdown()
         fetchWriterDropdown()
@@ -182,7 +183,7 @@ export default function ManageSeo() {
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedParentData = response.payload.map((category: any) => ({
-                    ID: category.ID,
+                    ID: String(category.ID),
                     name: category.name,
                     nameLng: category.nameLng ? category.nameLng : category.name
                 }));
@@ -217,7 +218,7 @@ export default function ManageSeo() {
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedwriterData = response.payload.map((writer: any) => ({
-                    ID: writer.ID,
+                    ID: String(writer.ID),
                     name: writer.firstName + " " + writer.lastName,
                     nameLng: writer.firstNameLng + " " + writer.lastNameLng ? writer.firstNameLng + " " + writer.lastNameLng : writer.firstName + " " + writer.lastName
                 }));
@@ -252,11 +253,9 @@ export default function ManageSeo() {
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedStatusData = response.payload.map((status: any) => ({
-                    value: status.value,
+                    value: String(status.value),
                     label: status.label,
                 }));
-
-
                 setStatus(fetchedStatusData)
             } else {
                 console.error("Failed to fetch parentcategories.");
@@ -568,8 +567,10 @@ export default function ManageSeo() {
                                     placeholder="All Categories"
                                     allowClear
                                     className="w-48"
+                                    value={category || undefined} // set selected value
+
                                     onChange={(newCategory) => {
-                                        setCategory(newCategory || null, { shallow: true });
+                                        setCategory(newCategory || "", { shallow: true });
                                     }}
                                     showSearch
                                     optionFilterProp="children"
@@ -580,17 +581,20 @@ export default function ManageSeo() {
                                     {categories.map((category) => (
                                         <Select.Option key={category.ID} value={category.ID}>
                                             {category.name}
-                                            {/* {category.nameLng} */}
                                         </Select.Option>
                                     ))}
                                 </Select>
+
+
 
                                 <Select
                                     placeholder="Choose Author"
                                     allowClear
                                     className="w-48"
-                                    onChange={(newAuthor) => {
-                                        setAuthor(newAuthor || null, { shallow: true });
+                                    value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
+
+                                    onChange={(newAuthor: any) => {
+                                        setAuthor(newAuthor || "", { shallow: true });
                                     }}
 
                                     showSearch
@@ -606,10 +610,13 @@ export default function ManageSeo() {
                                         </Select.Option>
                                     ))}
                                 </Select>
+
                                 <Select
                                     placeholder="All Status"
                                     className="w-48"
                                     allowClear
+                                    value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
+
                                     onChange={(newStatus) => {
                                         setStatusList(newStatus || null, { shallow: true });
                                     }}
@@ -724,7 +731,7 @@ export default function ManageSeo() {
 
 
                                 {/* Tags */}
-                                                              
+
                                 <Form.Item label="Tags (Only English)" name="tags">
                                     <Select
                                         mode="multiple"

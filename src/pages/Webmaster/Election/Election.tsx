@@ -46,6 +46,8 @@ export default function Election() {
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearch(query);
+    // setPageSize(50)
+    setPage(1)
   };
 
 

@@ -19,9 +19,10 @@ interface PageBlockProps {
   record: any | null;
   setOpenPageBlocks: any
   fetchManageStory: any
+  openPageBlocks:any
 }
-const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageStory }) => {
-
+const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageStory,openPageBlocks }) => {
+console.log(openPageBlocks)
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);

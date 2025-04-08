@@ -62,6 +62,8 @@ export default function ScheduledPost() {
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
+        // setPageSize(50)
+        setPage(1)
     };
     const handleClear = () => {
         setQuery("");
@@ -71,7 +73,7 @@ export default function ScheduledPost() {
     useEffect(() => {
         if (search) {
             setQuery(search || ""); // ✅ Sync input field with URL when search changes
-          }
+        }
         fetchArticles();
         fetchCategoryDropdown()
         fetchWriterDropdown()
@@ -298,11 +300,10 @@ export default function ScheduledPost() {
                 },
             });
 
-            // console.log(response, "pareant")
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedParentData = response.payload.map((category: any) => ({
-                    ID: category.ID,
+                    ID: String(category.ID),
                     name: category.name,
                     nameLng: category.nameLng ? category.nameLng : category.name
                 }));
@@ -337,7 +338,7 @@ export default function ScheduledPost() {
 
             if (response && response.status === 1 && response.payload) {
                 const fetchedwriterData = response.payload.map((writer: any) => ({
-                    ID: writer.ID,
+                    ID: String(writer.ID),
                     name: writer.firstName + " " + writer.lastName,
                     nameLng: writer.firstNameLng + " " + writer.lastNameLng ? writer.firstNameLng + " " + writer.lastNameLng : writer.firstName + " " + writer.lastName
                 }));
@@ -436,7 +437,7 @@ export default function ScheduledPost() {
                         </Popconfirm>
 
 
-    
+
                         <>
                             {/* Reschedule Button (Opens Modal) */}
                             <button
@@ -450,13 +451,13 @@ export default function ScheduledPost() {
                             <Modal
                                 title="Select Reschedule Date"
                                 open={isModalOpen}
-                                onCancel={() => {setIsModalOpen(false); setRescheduleDate(null)}}
+                                onCancel={() => { setIsModalOpen(false); setRescheduleDate(null) }}
                                 maskClosable={false}
                                 footer={[
 
                                     <button
                                         className="btn"
-                                        onClick={()=>handleReschedule(record)}
+                                        onClick={() => handleReschedule(record)}
                                         disabled={!rescheduleDate}
                                     >
                                         Confirm
@@ -494,7 +495,7 @@ export default function ScheduledPost() {
 
                             </button>
                         </Popconfirm>
-{/* 
+                        {/* 
                         {canDelete && (
                             <Popconfirm
                                 title="Are you sure you want to delete this acticle?"
@@ -553,12 +554,15 @@ export default function ScheduledPost() {
                         <div className="flex justify-between items-center mb-4">
                             <Space>
 
+
                                 <Select
                                     placeholder="All Categories"
                                     allowClear
                                     className="w-48"
+                                    value={category || undefined} // set selected value
+
                                     onChange={(newCategory) => {
-                                        setCategory(newCategory || null, { shallow: true });
+                                        setCategory(newCategory || "", { shallow: true });
                                     }}
                                     showSearch
                                     optionFilterProp="children"
@@ -569,17 +573,20 @@ export default function ScheduledPost() {
                                     {categories.map((category) => (
                                         <Select.Option key={category.ID} value={category.ID}>
                                             {category.name}
-                                            {/* {category.nameLng} */}
                                         </Select.Option>
                                     ))}
                                 </Select>
+
+
 
                                 <Select
                                     placeholder="Choose Author"
                                     allowClear
                                     className="w-48"
-                                    onChange={(newAuthor) => {
-                                        setAuthor(newAuthor || null, { shallow: true });
+                                    value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
+
+                                    onChange={(newAuthor: any) => {
+                                        setAuthor(newAuthor || "", { shallow: true });
                                     }}
 
                                     showSearch

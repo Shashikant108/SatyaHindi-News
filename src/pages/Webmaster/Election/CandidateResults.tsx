@@ -51,6 +51,8 @@ export default function CandidateResults(candidateData: any) {
   const [searchCandidate, setSearchCandidate] = useState(""); // ✅ No URL update
   const handleSearch = () => {
     setSearchCandidate(query);
+    setPageCandidate(1)
+    // setPageSizeCandidate(50)
   };
 
 

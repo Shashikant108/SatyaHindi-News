@@ -72,8 +72,7 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
       }
   };
 
-  const defaultImage =
-  "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+const defaultImage ='/images/fallback-user.png'
   
   const onFinish = async (values: any) => {
     try {

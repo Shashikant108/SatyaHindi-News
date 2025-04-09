@@ -154,6 +154,7 @@ const userReducer = (state: UserState, action: UserAction): UserState => {
         tokenExpiration: action.tokenExpiration,
         isLogin: true,
       };
+
     case 'LOGOUT':
       return {
         ...state,
@@ -185,7 +186,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
 
     const expirationTime = new Date().getTime() + (rememberMe ? 365 : 1) * 24 * 60 * 60 * 1000; // 365 days or 1 day 
 
-    // const expirationTime = new Date().getTime() + (rememberMe ? 15 : 10) * 1000; // 15s or 20s based on rememberMe
+    // const expirationTime = new Date().getTime() + (rememberMe ? 20 : 15) * 1000; // 15s or 20s based on rememberMe
 
     dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
 
@@ -238,10 +239,8 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
       }
 
     };
-
     // Run check on mount
     checkTokenExpiration();
-
     // Run check every 10 seconds
     const interval = setInterval(checkTokenExpiration, 10000);
 

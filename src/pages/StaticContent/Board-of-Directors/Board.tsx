@@ -15,6 +15,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import React from "react";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { ApiResult } from "../../../utils/api-common";
+import { UserImageWithFallback } from "../../../components/ImageWithFallback";
 
 
 interface BoardMember {
@@ -155,11 +156,12 @@ const Board = () => {
       width: "60%",
       render: (_text: string, record: BoardMember) => (
         <div className="flex items-center gap-4">
-          <img
+          {/* <img
             src={record.media || "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"}
             alt="Board Member"
             className="w-9 h-9 rounded-md object-cover"
-          />
+          /> */}
+          <UserImageWithFallback src={record.media} alt={'Directors'}  />
           <div>
             <div className="text-gray-500 font-semibold">{record.nameLng}</div>
             <div className="text-gray-500 text-sm">{record.name}</div>

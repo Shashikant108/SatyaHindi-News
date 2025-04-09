@@ -666,7 +666,8 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
               </Space>
-              <Space>
+
+              <Space className="">
                 <DatePicker.RangePicker
                   format="DD-MM-YYYY"
                   onChange={handleDateChange}

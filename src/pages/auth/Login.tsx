@@ -196,19 +196,19 @@
 
 
 import { useEffect, useState } from "react";
-import { FiMail } from "react-icons/fi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useUserContext } from "../../context/AuthContext";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { message } from "antd";
+import { FaRegUser } from "react-icons/fa";
 
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [emailError, setEmailError] = useState<string | null>(null);
+  // const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);  // Add rememberMe state
@@ -239,24 +239,24 @@ const Login = () => {
   }, [loginMessage]);
 
 
-  const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
+  // const validateEmail = (email: string) => {
+  //   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  //   return emailRegex.test(email);
+  // };
 
   const handleLogin = async () => {
-    setEmailError(null);
+    // setEmailError(null);
     setPasswordError(null);
 
     let isValid = true;
 
-    if (!email) {
-      setEmailError("Email is required");
-      isValid = false;
-    } else if (!validateEmail(email)) {
-      setEmailError("Please enter a valid email address");
-      isValid = false;
-    }
+    // if (!email) {
+    //   setEmailError("Email is required");
+    //   isValid = false;
+    // } else if (!validateEmail(email)) {
+    //   setEmailError("Please enter a valid email address");
+    //   isValid = false;
+    // }
 
     if (!password) {
       setPasswordError("Password is required");
@@ -276,7 +276,7 @@ const Login = () => {
             source: "web-admin",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ username, password }),
         },
       });
 
@@ -330,15 +330,15 @@ const Login = () => {
             <div className=" w-full flex-1 mt-5">
               <div className="container mx-auto relative">
                 {/* Email Input */}
-                <label>Email Address</label>
+                <label>Email / Mobile No</label>
                 <input
                   className="w-full px-5 py-3 mt-2 rounded-lg font-medium border border-gray-500 focus:outline-red-400 text-sm"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  // type="email"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                 />
-                <FiMail className="absolute top-11 right-4 text-gray-700" />
-                {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
+                <FaRegUser className="absolute top-11 right-4 text-gray-700" />
+                {/* {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>} */}
 
                 {/* Password Input */}
                 <div className="relative mt-5">

@@ -1047,16 +1047,22 @@ export default function EditPost() {
 
   // Update time every second when autoUpdate is enabled
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    // Using number type instead of NodeJS.Timeout
+    let timer: number | undefined;
 
     if (autoUpdate) {
-      timer = setInterval(() => {
+      timer = window.setInterval(() => {
         setPublishTime(moment());
       }, 1000);
     }
 
-    return () => clearInterval(timer);
+    return () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+      }
+    };
   }, [autoUpdate]);
+
 
   // Handle date change from picker
   const handleDateChange = (value: Moment | null) => {
@@ -1097,6 +1103,9 @@ export default function EditPost() {
       if (response && response.status === 1) {
         setData((prevData) => prevData.filter((item) => item?.ID !== selectedStoryID));
         setIsPublished(true);
+
+
+
         message.success(response.message || "Article published successfully.");
       }
     } catch (error: any) {
@@ -1105,7 +1114,7 @@ export default function EditPost() {
   };
 
 
- 
+
 
   const handleUnpublish = async () => {
 
@@ -1613,7 +1622,7 @@ export default function EditPost() {
         : [];
 
       const requestData = {
-        metaTitle: values.metaTitle ,
+        metaTitle: values.metaTitle,
         metaDesc: values.metaDescription || null,
         metaKeyword: values.keywords || [],
         metaStandout: values.standout || null,
@@ -2048,7 +2057,6 @@ export default function EditPost() {
                 {selectedFields.map((field) => (
                   <>
 
-
                     <div key={`container-${field.id}`} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
 
 
@@ -2058,8 +2066,6 @@ export default function EditPost() {
                             {field.label}
                           </h2>
                         </div>
-
-
 
                         {field.key === "paragraph" && (
                           <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}>
@@ -2669,9 +2675,9 @@ export default function EditPost() {
                   <Form.Item shouldUpdate={false}>
                     <Dropdown overlay={addHandler} trigger={["click"]}>
                       <div className="btn cursor-pointer w-full"
-                       
+
                         onClick={(e) => e.stopPropagation()}>
-                        Save <IoIosArrowDown className=''/>
+                        Save <IoIosArrowDown className='' />
                       </div>
                     </Dropdown>
                   </Form.Item>
@@ -2753,7 +2759,17 @@ export default function EditPost() {
                 </Form.Item>
                 :
                 <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
-                  Published on <span className='font-medium '>
+
+                  Published on
+                  {/* <span>
+                    {
+                      moment(existingArticleDetails.timestamps.publishedOn).unix() > Math.floor(new Date().getTime() / 1000)
+                        ? "Scheduled for"
+                        : "Published on"}
+                  </span> */}
+
+
+                  <span className='font-medium '>
                     {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
                       : "-/-/-"}
                   </span>

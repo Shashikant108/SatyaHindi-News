@@ -1715,7 +1715,6 @@ export default function EditPost() {
       },
     },
     { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
-
   ];
 
   return (

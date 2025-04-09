@@ -10,6 +10,7 @@ import {
   Drawer,
   message,
   Button,
+  Tooltip,
 } from "antd";
 import {
   DeleteOutlined,
@@ -52,7 +53,7 @@ const EditUser: React.FC<AddUserProps> = ({
     if (Editdata.userId) {
       const timer = setTimeout(() => {
         fetchPermissions();
-      }, 500); 
+      }, 500);
       return () => clearTimeout(timer);
     }
   }, [Editdata, selectedRoleIds]);
@@ -65,9 +66,9 @@ const EditUser: React.FC<AddUserProps> = ({
 
   const fetchPermissions = async () => {
     try {
-
       const queryString =
-        selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") +`&userId=${Editdata.userId}`;
+        selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") +
+        `&userId=${Editdata.userId}`;
       const response = await featuredFetch<{
         status: number;
         payload: { modules: Module[] }[];
@@ -116,13 +117,11 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         localStorage.removeItem("modulePermissions");
       }
-    }
-
-    catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err, 2));
+    } catch (error: any) {
+      // error
+      //   ?.split(",")
+      //   .map((e: string) => e.trim())
+      //   .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -182,8 +181,7 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         message.error(response.message);
       }
-    } 
-    catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
@@ -214,8 +212,7 @@ const EditUser: React.FC<AddUserProps> = ({
         } else {
           message.error("Failed to fetch roles or invalid status");
         }
-      }
-      catch (error: any) {
+      } catch (error: any) {
         error
           ?.split(",")
           .map((e: string) => e.trim())
@@ -295,7 +292,7 @@ const EditUser: React.FC<AddUserProps> = ({
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,3));
+        .forEach((err: string) => message.error(err, 3));
     }
   };
 
@@ -320,15 +317,15 @@ const EditUser: React.FC<AddUserProps> = ({
       formData.append("imageType", "profile");
 
       const response = await featuredFetch<ApiResult<any>>({
-          input: `media/upload/image`, 
-          init: {
-              method: "POST",
-              headers: {
-                  Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
-                  source: "web-admin",
-              },
-              body: formData,  // ✅ FormData pass kiya
+        input: `media/upload/image`,
+        init: {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`, // ✅ Content-Type header HATA diya
+            source: "web-admin",
           },
+          body: formData, // ✅ FormData pass kiya
+        },
       });
       // if (response.status === 1 && response.payload?.length > 0) {
       //   const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
@@ -351,13 +348,12 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         message.error(response.message || "Failed to upload image.");
       }
-    } 
-    catch (error: any) {
-         error
-           ?.split(",")
-           .map((e: string) => e.trim())
-           .forEach((err: string) => message.error(err));
-       }
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+    }
   };
 
   return (
@@ -637,52 +633,68 @@ const EditUser: React.FC<AddUserProps> = ({
             </Select>
           </Form.Item>
         </Col> */}
-<Col span={12}>
-  <Form.Item
-    name="role"
-    label="Role"
-    className="font-semibold text-grey-500"
-    rules={[
-      { required: true, message: "Please select at least one role!" },
-    ]}
-  >
-    <Select
-      placeholder="Select Roles"
-      mode="multiple"
-      allowClear
-      showSearch
-      optionFilterProp="children"
-      filterOption={(input, option) => {
-        if (!option || !option.children) return false;
-        return (
-          String(option.children).toLowerCase().includes(input.toLowerCase()) ||
-          String(option.value).toLowerCase().includes(input.toLowerCase())
-        );
-      }}
-      onChange={(value: number[]) => setSelectedRoleIds(value)}
-    >
-      {rolesList.map((role) => (
-        <Select.Option key={role.roleId} value={role.roleId}>
-          {role.roleFullName}
-        </Select.Option>
-      ))}
-    </Select>
-  </Form.Item>
-</Col>
+        <Col span={12}>
+          <Form.Item
+            name="role"
+            label="Role"
+            className="font-semibold text-grey-500"
+            rules={[
+              { required: true, message: "Please select at least one role!" },
+            ]}
+          >
+            <Select
+              placeholder="Select Roles"
+              mode="multiple"
+              allowClear
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) => {
+                if (!option || !option.children) return false;
+                return (
+                  String(option.children)
+                    .toLowerCase()
+                    .includes(input.toLowerCase()) ||
+                  String(option.value)
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
+                );
+              }}
+              onChange={(value: number[]) => setSelectedRoleIds(value)}
+            >
+              {rolesList.map((role) => (
+                <Select.Option key={role.roleId} value={role.roleId}>
+                  {role.roleFullName}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Col>
 
         <Col span={12}>
+        <Tooltip
+  title={selectedRoleIds.length === 0 ? "Please select at least one role" : ""}
+>
           <button
             onClick={showDrawer}
             type="button"
+            // style={{
+            //   marginTop: "30px",
+            //   color: "blueviolet",
+            //   backgroundColor: "#F3EDFF",
+            // }}
             style={{
               marginTop: "30px",
               color: "blueviolet",
               backgroundColor: "#F3EDFF",
+              cursor: selectedRoleIds.length === 0 ? 'not-allowed' : 'pointer',
+              opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
             }}
             className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+            disabled={selectedRoleIds.length === 0}
           >
             <KeyOutlined /> Permission
           </button>
+          </Tooltip>
         </Col>
       </Row>
 

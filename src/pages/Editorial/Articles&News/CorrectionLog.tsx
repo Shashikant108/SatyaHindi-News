@@ -360,10 +360,10 @@ export default function CorrectionLog() {
 
             const requestData = {
                 metaTitle: values.metaTitle,
-                metaDesc: values.metaDescription,
-                metaKeyword: values.keywords,
-                metaStandout: values.standout,
-                tags: tags
+                metaDesc: values.metaDescription || null,
+                metaKeyword: values.keywords || [], 
+                metaStandout: values.standout || null,
+                tags: tags || []
 
             };
 

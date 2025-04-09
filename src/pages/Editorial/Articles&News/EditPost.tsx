@@ -1,5 +1,14 @@
 
 import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, DatePicker, Popconfirm, } from 'antd';
+// Import and configure moment for Ant Design
+import 'antd/es/date-picker/style';
+import { ConfigProvider } from 'antd';
+import momentGenerateConfig from 'rc-picker/lib/generate/moment';
+
+// Create a DatePicker that uses moment instead of dayjs
+const MomentDatePicker = DatePicker.generatePicker<Moment>(momentGenerateConfig);
+
+
 import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -22,8 +31,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
 import { useInView } from "react-intersection-observer";
 import ErrorBoundary from "../../../components/ErrorBoundary";
-import dayjs from "dayjs";
-import moment from "moment";
+import moment, { Moment } from "moment";
 import { RiTwitterXFill } from 'react-icons/ri';
 
 interface Article {
@@ -118,8 +126,8 @@ export default function EditPost() {
   const recPerPage = 16;
   const [imagequery, setImageQuery] = useState("");
   const [imageSearch, setImageSearch] = useState("");
-  const [publishTime, setPublishTime] = useState<moment.Moment>(moment());
-  const [isManualChange, setIsManualChange] = useState(false); // Track user selection
+  // const [publishTime, setPublishTime] = useState<moment.Moment>(moment());
+  // const [isManualChange, setIsManualChange] = useState(false); // Track user selection
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
 
@@ -537,7 +545,7 @@ export default function EditPost() {
           const prefilledReporters = reporters.map((reporter: any) => ({
             id: reporter?.ID,
             amount: reporter.amount,
-            skipByline: reporter.skipByline || false // default false if not provided
+            // skipByline: reporter.skipByline || false // default false if not provided
 
           }));
 
@@ -547,7 +555,7 @@ export default function EditPost() {
             form.setFieldsValue({
               [`reporter-${rep.id}-${idx}`]: rep.id,
               [`contributionAmount-${rep.id}-${idx}`]: rep.amount,
-              [`skipByline-${rep.id}-${idx}`]: rep.skipByline
+              // [`skipByline-${rep.id}-${idx}`]: rep.skipByline
 
             });
           });
@@ -735,10 +743,10 @@ export default function EditPost() {
       let reporterIds = Object.keys(values)
         .filter(key => key.startsWith("reporter-"))
         .map(key => Number(values[key])).filter(id => !isNaN(id) && id > 0);
-     
-        let skipByline = Object.keys(values)
-        .filter(key => key.startsWith("skipByline-"))
-        .map(key => values[key] ? 1 : 0);
+
+      // let skipByline = Object.keys(values)
+      // .filter(key => key.startsWith("skipByline-"))
+      // .map(key => values[key] ? 1 : 0);
 
       let newsBody: any = [];
 
@@ -967,7 +975,7 @@ export default function EditPost() {
             ? selectedSecondaryCategories
             : existingArticleDetails.sCategories?.map((cat: any) => cat.id) || [], // Set Secondary Categories (Array)
           storyType: values.storyType || existingArticleDetails.story?.typeId,
-          skipByline :skipByline
+          // skipByline :skipByline
         },
         media: {
           heroMedia: {
@@ -1031,28 +1039,35 @@ export default function EditPost() {
 
 
 
+  const [publishTime, setPublishTime] = useState<Moment>(moment());
+  const [autoUpdate, setAutoUpdate] = useState(true);
+  const dateFormat = 'D MMM, YYYY HH:mm:ss A';
 
+  // 8 Apr, 2025 6:11:49 PM
 
-
-
-
-  // Update the time every second unless the user has selected a date
+  // Update time every second when autoUpdate is enabled
   useEffect(() => {
-    if (!isManualChange) {
-      const interval = setInterval(() => {
-        setPublishTime(moment()); // Update the time every second
+    let timer: NodeJS.Timeout;
+
+    if (autoUpdate) {
+      timer = setInterval(() => {
+        setPublishTime(moment());
       }, 1000);
-
-      return () => clearInterval(interval); // Cleanup on unmount
     }
-  }, [isManualChange]); // Runs when `isManualChange` changes
 
-  const handleDateChange = (date: moment.Moment | null) => {
-    if (date) {
-      setIsManualChange(true); // Stop auto-updating
-      setPublishTime(date);
+    return () => clearInterval(timer);
+  }, [autoUpdate]);
+
+  // Handle date change from picker
+  const handleDateChange = (value: Moment | null) => {
+    if (value && moment.isMoment(value)) {
+
+      console.log(value)
+      setPublishTime(value);
+      setAutoUpdate(false); // Stop auto updating when user selects a time
     }
   };
+
 
 
   const handlePublish = async () => {
@@ -1090,44 +1105,7 @@ export default function EditPost() {
   };
 
 
-  // const handleDateChange = (date: moment.Moment | null) => {
-  //   setPublishTime(date);
-  // };
-
-  // const handlePublish = async () => {
-  //   try {
-  //     const token = localStorage.getItem("CMS_TOKEN");
-
-  //     if (!publishTime) {
-  //       message.error("Please select a publish time!");
-  //       return;
-  //     }
-
-  //     const response = await featuredFetch<ApiResult<any>>({
-  //       input: `article/${selectedStoryID}/publish`, // API URL
-  //       init: {
-  //         method: "PUT",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //           source: "web-admin",
-  //         },
-  //         body: JSON.stringify({
-  //           datetime: publishTime.unix(), // Sending formatted date
-  //         }),
-  //       },
-  //     });
-
-  //     if (response && response.status === 1) {
-  //       setData((prevData) => prevData.filter((item) => item?.ID !== selectedStoryID));
-  //       setIsPublished(true);
-  //       message.success(response.message || "Article published successfully.");
-  //     }
-  //   } catch (error: any) {
-  //     message.error(error);
-  //   }
-  // };
-
+ 
 
   const handleUnpublish = async () => {
 
@@ -1596,7 +1574,7 @@ export default function EditPost() {
           metaTitle: seoData.title || null,
           keywords: seoData.metaKeyword || null, // ✅ Convert array to string
           metaDescription: seoData.metaDesc || null,
-          standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined, // ✅ Ensures 0 or 1 is set
+          standout: seoData.metaStandout !== null ? seoData.metaStandout : null, // ✅ Ensures 0 or 1 is set
         });
 
 
@@ -1635,11 +1613,11 @@ export default function EditPost() {
         : [];
 
       const requestData = {
-        metaTitle: values.metaTitle,
-        metaDesc: values.metaDescription,
-        metaKeyword: values.keywords,
-        metaStandout: values.standout,
-        tags: tags
+        metaTitle: values.metaTitle ,
+        metaDesc: values.metaDescription || null,
+        metaKeyword: values.keywords || [],
+        metaStandout: values.standout || null,
+        tags: tags || []
 
       };
 
@@ -1897,7 +1875,6 @@ export default function EditPost() {
         form={form}
         layout="vertical"
       >
-
         <div className="flex justify-between gap-4">
           <div className="w-[70%]">
             {/* Title in Hindi */}
@@ -2685,21 +2662,22 @@ export default function EditPost() {
 
           <div className="w-[25%]">
 
-            <div className='flex flex-col justify-center items-center min-w-[86%] max-w-[86%] place-self-center '>
+            <div className='w-full flex flex-col justify-center items-center  place-self-center '>
 
-              <div className='flex justify-between gap-2'>
-                <div className='flex-1'>
+              <div className='grid grid-cols-2 gap-4 w-full'>
+                <div className=''>
                   <Form.Item shouldUpdate={false}>
                     <Dropdown overlay={addHandler} trigger={["click"]}>
-                      <button type="button" className="bg-red-700 text-white font-semibold px-[24px] flex items-center gap-1 py-[5px] rounded-md  hover:bg-red-800"
+                      <div className="btn cursor-pointer w-full"
+                       
                         onClick={(e) => e.stopPropagation()}>
-                        Save <IoIosArrowDown />
-                      </button>
+                        Save <IoIosArrowDown className=''/>
+                      </div>
                     </Dropdown>
                   </Form.Item>
 
                 </div>
-                <div className='flex-1'>
+                <div className=''>
                   <Form.Item>
 
                     <Popconfirm
@@ -2709,9 +2687,9 @@ export default function EditPost() {
                       cancelText="No"
                       okButtonProps={{ danger: true }}
                     >
-                      <button className="bg-red-700 text-white font-semibold px-[24px] py-[5px] rounded-md hover:bg-red-800">
+                      <div className="btn cursor-pointer w-full">
                         {isPublished ? "Unpublish" : "Publish"}
-                      </button>
+                      </div>
                     </Popconfirm>
                   </Form.Item>
                 </div>
@@ -2719,9 +2697,10 @@ export default function EditPost() {
 
 
               {!isPublished ?
-                <Form.Item label="Publish Time" name="publishTime">
+                <Form.Item label="Publish Time" name="publishTime" className='w-full'>
 
-                  <DatePicker
+                  {/* <DatePicker
+                  className='w-full'
                     showTime
                     format="DD MMM YYYY, h:mm A"
                     onChange={handleDateChange}
@@ -2741,7 +2720,36 @@ export default function EditPost() {
                       return {};
                     }}
 
-                  />
+                  /> */}
+                  <ConfigProvider>
+                    <MomentDatePicker
+                      className="w-full"
+                      showTime={{ format: 'HH:mm:ss' }}
+                      format={dateFormat}
+                      onChange={handleDateChange}
+                      value={publishTime}
+                      allowClear={false}
+                      disabledDate={(current) =>
+                        current ? current.isBefore(moment().startOf('day')) : false
+                      }
+                      disabledTime={(current) => {
+                        if (!current || !current.isSame(moment(), 'day')) return {};
+
+                        const now = moment();
+                        return {
+                          disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
+                          disabledMinutes: (hour: number) =>
+                            hour === now.hour()
+                              ? Array.from({ length: now.minute() }, (_, i) => i)
+                              : [],
+                          disabledSeconds: (hour: number, minute: number) =>
+                            hour === now.hour() && minute === now.minute()
+                              ? Array.from({ length: now.second() }, (_, i) => i)
+                              : [],
+                        };
+                      }}
+                    />
+                  </ConfigProvider>
                 </Form.Item>
                 :
                 <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
@@ -2865,7 +2873,7 @@ export default function EditPost() {
                     <MdDeleteForever size={15} />
                   </button>
                 )}
-                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} rules={[{ required: true, message: 'Reporter is required' }]}  >
+                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}-${idx}`} rules={[{ required: true, message: 'Reporter is required' }]} className='mb-4' >
 
                   <Select placeholder="Choose..."
                     allowClear
@@ -2890,7 +2898,7 @@ export default function EditPost() {
                   </Select>
                 </Form.Item>
 
-                <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}-${idx}`} className='mt-0' >
+                <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}-${idx}`} className='' >
                   <Input
                     type="number"
                     placeholder="Enter amount"
@@ -2905,9 +2913,9 @@ export default function EditPost() {
                   />
                 </Form.Item>
 
-                <Form.Item name={`skipByline-${rep.id}-${idx}`} valuePropName="checked">
+                {/* <Form.Item name={`skipByline-${rep.id}-${idx}`} valuePropName="checked">
                   <Checkbox className='font-semibold text-gray-600'>Skip Byline</Checkbox>
-                </Form.Item>
+                </Form.Item> */}
 
               </div>
             ))}
@@ -3081,5 +3089,9 @@ export default function EditPost() {
     </div>
   );
 }
+
+
+
+
 
 

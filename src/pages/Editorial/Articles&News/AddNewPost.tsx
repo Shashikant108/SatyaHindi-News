@@ -15,7 +15,7 @@ import { IoIosAttach } from "react-icons/io";
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
-import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
+import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
@@ -125,6 +125,7 @@ export default function AddNewPost() {
 
 
     const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
+    // const [embedHtml, setEmbedHtml] = useState<string | null>(null);
 
 
     const handleImageSearch = () => {
@@ -135,6 +136,112 @@ export default function AddNewPost() {
         setImageSearch("");
     };
 
+
+    // const fetchtwitter = async (url: string) => {
+    //     try {
+
+    //         setLoading(true);
+
+    //         const query = createQueryString({
+    //             embed: "txtTwitter",
+    //             url: url
+
+    //         });
+
+    //         const response = await featuredFetch<ApiResult<any>>({
+    //             input: `/article/embed-data?${query}`,
+    //             init: {
+    //                 method: "GET",
+    //                 headers: {
+    //                     source: "web-admin",
+    //                     "Content-Type": "application/json",
+    //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+    //                 },
+    //             },
+    //         });
+
+    //         if (response?.status === 1 && response?.payload) {
+    //             const data = response?.payload
+    //             setEmbedHtml(data.html);
+
+    //         } else {
+    //             setEmbedHtml(null);
+    //             message.error(response?.message || "Failed to load");
+    //         }
+    //     } catch (err: any) {
+    //         // message.error(err);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+    // useEffect(() => {
+    //     if (!embedHtml) return;
+
+    //     const script = document.createElement("script");
+    //     script.src = "https://platform.twitter.com/widgets.js";
+    //     script.async = true;
+    //     script.charset = "utf-8";
+    //     document.body.appendChild(script);
+
+    //     return () => {
+    //         document.body.removeChild(script);
+    //     };
+    // }, [embedHtml]); // 👈 Run this every time embedHtml changes
+
+    const fetchtwitter = async (url: string, id: number) => {
+        try {
+            setLoading(true);
+
+            const query = createQueryString({
+                embed: "txtTwitter",
+                url,
+            });
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `/article/embed-data?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response?.status === 1 && response?.payload?.html) {
+                const html = response.payload.html;
+
+                // ✅ Only update the matching field
+                setSelectedFields((prevFields) =>
+                    prevFields.map((f) =>
+                        f.id === id ? { ...f, embedHtml: html } : f
+                    )
+                );
+            } else {
+                message.error(response?.message || "Failed to load");
+            }
+        } catch (err: any) {
+            message.error("Something went wrong");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        const scriptExists = !!document.querySelector("script[src*='platform.twitter.com']");
+
+        if (!scriptExists) {
+            const script = document.createElement("script");
+            script.src = "https://platform.twitter.com/widgets.js";
+            script.async = true;
+            document.body.appendChild(script);
+        } else {
+            (window as any).twttr?.widgets?.load();
+        }
+    }, [selectedFields.map((f) => f.embedHtml).join("")]); // ✅ detects any change
+
+    
 
     const fetchImages = async (page = 1) => {
         try {
@@ -231,7 +338,6 @@ export default function AddNewPost() {
         }
     };
 
-
     const handleRowSelection = (fieldId: string, id: string) => {
         setSelectedRowIds((prev) => ({
             ...prev,
@@ -241,8 +347,6 @@ export default function AddNewPost() {
         }));
     };
 
-
-
     const handleSecondaryCategoryChange = (checkedValues: any) => {
         setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
         form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
@@ -251,8 +355,6 @@ export default function AddNewPost() {
 
     // Function to detect if the URL is a SoundCloud link
     const isSoundCloud = (url: string) => url.includes("soundcloud.com");
-
-
 
 
     const addField = (key: string, label: string, parentId?: string) => {
@@ -1649,13 +1751,15 @@ export default function AddNewPost() {
                                                 )}
 
 
-                                                {field.key === "twitter" && (
+
+                                                {/* {field.key === "twitter" && (
                                                     <>
                                                         <Form.Item key={field.id} name={`twitter-${field.id}`}>
+                                                           
                                                             <Input
                                                                 type="text"
                                                                 placeholder="Enter Twitter URL..."
-                                                                value={field.value} // ✅ Unique value per field
+                                                                value={field.value}
                                                                 onChange={(e) =>
                                                                     setSelectedFields((prevFields) =>
                                                                         prevFields.map((f) =>
@@ -1663,17 +1767,80 @@ export default function AddNewPost() {
                                                                         )
                                                                     )
                                                                 }
-                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                                                onKeyDown={(e) => {
+                                                                    if (e.key === "Enter") {
+                                                                        e.preventDefault();
+                                                                        if (field.value) {
+                                                                            fetchtwitter(field.value); // 👈 Call API on Enter
+                                                                        }
+                                                                    }
+                                                                }}
+                                                                onBlur={() => {
+                                                                    if (field.value) {
+                                                                        fetchtwitter(field.value); // 👈 Call API on blur (optional)
+                                                                    }
+                                                                }}
                                                             />
                                                         </Form.Item>
 
                                                         {field.value && (
                                                             <ErrorBoundary>
-                                                                <XEmbed url={field.value} width={500} key={field.value} />
+
+                                                                <div
+                                                                    className="twitter-embed"
+                                                                    dangerouslySetInnerHTML={{ __html: embedHtml as string }}
+                                                                />
+
+                                                            </ErrorBoundary>
+                                                        )}
+                                                    </>
+                                                )} */}
+
+                                                {field.key === "twitter" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`twitter-${field.id}`}>
+                                                            <Input
+                                                                placeholder="Enter Twitter URL..."
+                                                                value={field.value}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id
+                                                                                ? { ...f, value: val, embedHtml: val ? f.embedHtml : undefined }
+                                                                                : f
+                                                                        )
+                                                                    );
+                                                                }}
+                                                                onKeyDown={(e) => {
+                                                                    if (e.key === "Enter") {
+                                                                        e.preventDefault();
+                                                                        if (field.value) {
+                                                                            fetchtwitter(field.value, field.id);
+                                                                        }
+                                                                    }
+                                                                }}
+                                                                onBlur={() => {
+                                                                    if (field.value) {
+                                                                        fetchtwitter(field.value, field.id);
+                                                                    }
+                                                                }}
+                                                            />
+                                                        </Form.Item>
+
+                                                        {field.embedHtml && (
+                                                            <ErrorBoundary>
+                                                                <div
+                                                                    className="twitter-embed"
+                                                                    dangerouslySetInnerHTML={{ __html: field.embedHtml }}
+                                                                />
                                                             </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
+
+
 
                                                 {field.key === "instagram" && (
                                                     <>

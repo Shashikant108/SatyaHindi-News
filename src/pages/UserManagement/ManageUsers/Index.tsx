@@ -132,8 +132,7 @@ const Index: React.FC = () => {
           createdOn: formatDate(user.createdOn),
           lastActivity: user.lastActivity || "",
           userImage:
-            user.userImage ||
-            "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
+            user.userImage,
           userName: user.userName || "",
           userStatus: user.userStatus,
           roleIds: user.roles ? user.roles.map((role: any) => role.roleId) : [],

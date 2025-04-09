@@ -1,41 +1,4 @@
-// export const ImageWithFallback = ({ src, alt, fallback }) => {
-//     const handleError = (e:any) => {
-//       e.target.onerror = null; 
-//       e.target.src = fallback;
-//     };
-  
-//     return <img src={src} alt={alt} onError={handleError} />;
-//   };
-  
-//   export const UserImageWithFallback = ({ src, alt,key }:{src:string;alt?:string|null,key?:string|null}) => {
-//     const handleError = (e:any) => {
-//       e.target.onerror = null; 
-//       e.target.src = '/images/fallback-user.png'
-//     };
-  
-//     return <img src={src} alt={alt} onError={handleError} key={key} className="w-9 h-9 rounded-md object-cover"
-//      loading="lazy"
-//     // crossOrigin="anonymous"
-//      />;
-//   };
-  
-// import { ImgHTMLAttributes } from 'react';
-
-interface ImageWithFallbackProps {
-  src: string;
-  alt?: string;
-  fallback: string;
-}
-
-export const ImageWithFallback = ({ src, alt, fallback }: ImageWithFallbackProps) => {
-  const handleError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-    const target = e.target as HTMLImageElement;
-    target.onerror = null; 
-    target.src = fallback;
-  };
-
-  return <img src={src} alt={alt} onError={handleError} />;
-};
+import { ImgHTMLAttributes } from "react";
 
 interface UserImageWithFallbackProps {
   src: string;
@@ -43,21 +6,54 @@ interface UserImageWithFallbackProps {
   key?: string;
 }
 
-export const UserImageWithFallback = ({ src, alt, key }: UserImageWithFallbackProps) => {
+interface ImageWithFallbackProps extends ImgHTMLAttributes<HTMLImageElement> {
+  fallbackSrc?: string;
+}
+
+export const UserImageWithFallback = ({
+  src,
+  alt,
+  key,
+}: UserImageWithFallbackProps) => {
   const handleError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     const target = e.target as HTMLImageElement;
-    target.onerror = null; 
-    target.src = '/images/fallback-user.png';
+    target.onerror = null;
+    target.src = "/images/fallback-user.png";
   };
 
   return (
-    <img 
-      src={src} 
-      alt={alt || ''} 
-      onError={handleError} 
-      key={key} 
+    <img
+      src={src}
+      alt={alt || ""}
+      onError={handleError}
+      key={key}
       className="w-9 h-9 rounded-md object-cover"
       loading="lazy"
+    />
+  );
+};
+
+export const ImageWithFallback = ({
+  src,
+  alt = "",
+  fallbackSrc = "/images/fallback-user.png",
+  className = "w-9 h-9 rounded-md object-cover",
+  ...props
+}: ImageWithFallbackProps) => {
+  const handleError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+    const target = e.target as HTMLImageElement;
+    target.onerror = null;
+    target.src = fallbackSrc;
+  };
+
+  return (
+    <img
+    loading="lazy"
+      src={src}
+      alt={alt}
+      onError={handleError}
+      className={className}
+      {...props} // Spread all other props
     />
   );
 };

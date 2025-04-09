@@ -21,6 +21,7 @@ import {
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import { ImageWithFallback} from "../../../components/ImageWithFallback";
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
@@ -442,7 +443,7 @@ const EditUser: React.FC<AddUserProps> = ({
           >
             {image ? (
               <>
-                <img
+                {/* <img
                   src={image}
                   alt="uploaded"
                   style={{
@@ -452,7 +453,8 @@ const EditUser: React.FC<AddUserProps> = ({
                     borderRadius: "4px",
                   }}
                   // crossOrigin=""
-                />
+                /> */}
+                <ImageWithFallback src={image} alt={'user'} className="w-full object-cover rounded-sm" />
                 {/* Delete button with inline function */}
                 <Button
                   shape="circle"

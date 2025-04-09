@@ -234,6 +234,9 @@ export default function CorrectionLog() {
 
     const handleCloseSeoDrawer = () => {
         setSeoDrawerVisible(false); // ✅ Close the drawer
+        form.setFieldsValue({ tags: [] }); // Reset only the tags field
+        setSelectedTags([]); // Reset selected tags state
+        setExistingSEODetails(null); // Reset existing article details
     };
 
     const fetchTags = async (searchText: string) => {
@@ -362,7 +365,7 @@ export default function CorrectionLog() {
                 metaTitle: values.metaTitle,
                 metaDesc: values.metaDescription || null,
                 metaKeyword: values.keywords || [], 
-                metaStandout: values.standout || null,
+                metaStandout: values.standout ?? null,
                 tags: tags || []
 
             };

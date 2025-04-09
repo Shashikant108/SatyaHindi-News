@@ -78,9 +78,12 @@ export default function ManageSeo() {
         setQuery("");
         setSearch("");
     };
+    
     const handleCloseSeoDrawer = () => {
-        setSeoDrawerVisible(false); 
-
+        setSeoDrawerVisible(false);
+        form.resetFields(); // Reset all form fields
+        setSelectedTags([]); // Reset selected tags state
+        setExistingArticleDetails(null); // Reset existing article details
     };
 
    
@@ -398,7 +401,7 @@ export default function ManageSeo() {
                 metaTitle: values.metaTitle,
                 metaDesc: values.metaDescription || null,
                 metaKeyword: values.keywords || [], 
-                metaStandout: values.standout || null,
+                metaStandout: values.standout ?? null,
                 tags: tags || []
 
             };
@@ -698,11 +701,9 @@ export default function ManageSeo() {
                             >
 
                                 {/* Page URL */}
-
                                 <Form.Item label="Page URL" name="url" >
                                     <Input disabled placeholder="" />
                                 </Form.Item>
-
                                 <div className='grid grid-cols-2 gap-4'>
                                     {/* Meta Title */}
                                     <Form.Item label="Meta Title" name="metaTitle">
@@ -730,7 +731,6 @@ export default function ManageSeo() {
                                         tokenSeparators={[' ', ',']} // Space and comma will create tags
                                     />
                                 </Form.Item>
-
 
                                 {/* Tags */}
 
@@ -763,49 +763,6 @@ export default function ManageSeo() {
                                     />
                                 </Form.Item>
 
-                                {/* <Form.Item label="Tags (Only English)" name="tags">
-                                    <Select
-                                        mode="multiple"
-                                        showSearch
-                                        placeholder="Type at least 3 letters..."
-                                        value={selectedTags?.map((id: any) => {
-                                            const tag: any = tags.find((t: any) => t.value === id);
-                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                        })}
-                                        labelInValue
-                                        onChange={(value: any) => {
-                                            setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
-                                            setSearchText(""); // Clear input after selection
-                                            setTags([]); // Close dropdown after selecting
-                                        }}
-                                        onSearch={(value) => {
-                                            setSearchText(value);
-                                            debouncedFetchTags(value);
-                                        }}
-                                        onInputKeyDown={(e) => {
-                                            if ((e.key === "Enter" || e.key === " ") && searchText.trim().length > 0) {
-                                                e.preventDefault(); // Default submit behavior rokne ke liye
-
-                                                const newTag = { label: searchText.trim(), value: searchText.trim() };
-
-                                                if (!tags.some((tag: any) => tag.value === searchText.trim())) {
-                                                    setTags((prev): any => [...prev, newTag]); // Add new tag to options
-                                                }
-
-                                                if (!selectedTags.includes(searchText.trim())) {
-                                                    setSelectedTags((prev): any => [...prev, searchText.trim()]); // Add to selected
-                                                }
-
-                                                setSearchText(""); // Clear input
-                                            }
-                                        }}
-                                        options={tags}
-                                        filterOption={false}
-                                        loading={loading}
-                                        style={{ width: "100%" }}
-                                        notFoundContent={searchText.length < 3 ? null : undefined}
-                                    />
-                                </Form.Item> */}
 
 
 

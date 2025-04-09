@@ -1495,9 +1495,15 @@ export default function EditPost() {
   const [tags, setTags] = useState([]); // API fetched options
   const [selectedTags, setSelectedTags] = useState([]); // User selected values
   const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
+ 
   const handleCloseSeoDrawer = () => {
     setSeoDrawerVisible(false); // ✅ Close the drawer
+    form.setFieldsValue({ tags: [] }); // Reset only the tags field
+    setSelectedTags([]); // Reset selected tags state
+    setExistingSEODetails(null); // Reset existing article details
   };
+
+  
 
   const fetchTags = async (searchText: string) => {
     if (searchText.length < 3) {
@@ -1625,9 +1631,9 @@ export default function EditPost() {
         metaTitle: values.metaTitle,
         metaDesc: values.metaDescription || null,
         metaKeyword: values.keywords || [],
-        metaStandout: values.standout || null,
+        metaStandout: values.standout ?? null,
         tags: tags || []
-
+       
       };
 
 
@@ -1749,7 +1755,7 @@ export default function EditPost() {
             form={form}
             layout="vertical"
             initialValues={{
-              standout: "No",
+              standout: 0, // Number
             }}
           >
 

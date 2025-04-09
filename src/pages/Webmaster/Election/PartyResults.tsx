@@ -632,21 +632,13 @@ const uploadImage = async (file: File) => {
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         {/* Search Input & Buttons */}
         <div className="flex justify-between items-center mb-4">
-          {/* <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            value={search}
-            onChange={(e) => setSearchParty(e.target.value)}
-            allowClear
-          /> */}
 
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             value={query}
-            onChange={(e) => setQuery(e.target.value.toLowerCase())}
+            onChange={(e) => setQuery(e.target.value)}
             onPressEnter={handleSearch}
             onClear={handleClear}
             allowClear

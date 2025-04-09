@@ -10,10 +10,9 @@ import "./MainLayout.css";
 import Profile from "../components/Profile";
 import Sidebar from "./Sidebar";
 import { Footer } from "antd/es/layout/layout";
-import { changeLoginStatus } from "../utils/helpers";
 import { RxCross2 } from "react-icons/rx";
-// import { RxCross2 } from "react-icons/rx";
 
+import { useUserContext } from "../context/AuthContext";
 const { Header, Content } = Layout;
 
 const MainLayout = () => {
@@ -21,6 +20,25 @@ const MainLayout = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
+
+
+
+  const { state, changeLoginStatus } = useUserContext();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!state.token) return;
+    const interval = setInterval(async () => {
+      try {
+        await changeLoginStatus(state.token!);
+      } catch (error) {
+        // console.error("Error updating login status:", error);
+      }
+    }, 10000);
+
+
+    return () => clearInterval(interval);
+  }, [state.token, location.pathname]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -35,25 +53,6 @@ const MainLayout = () => {
     };
   }, []);
 
-
-  const token = localStorage.getItem("CMS_TOKEN");
-  const location = useLocation();
-
-  useEffect(() => {
-    if (!token) return;
-
-    const interval = setInterval(async () => {
-      try {
-        await changeLoginStatus(token);
-      } catch (error) {
-        console.error("Error updating login status:", error);
-      }
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [token, location.pathname]);
-
-
   return (
     <Layout className="w-full  ">
       {
@@ -64,13 +63,13 @@ const MainLayout = () => {
             open={drawerVisible}
             width="40%"
             bodyStyle={{ padding: 0, overflow: "hidden" }}
-          maskClosable={false}
+            maskClosable={false}
 
           >
-            
+
             <button onClick={() => setDrawerVisible(false)} className="  "
             >
-              <RxCross2  />
+              <RxCross2 />
             </button>
             <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 

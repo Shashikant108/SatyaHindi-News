@@ -171,6 +171,8 @@ const userReducer = (state: UserState, action: UserAction): UserState => {
 type UserContextProps = {
   login: (userInfo: UserInfo, authToken: string, rememberMe: boolean) => void;
   logout: () => void;
+  changeLoginStatus: (token: string) => Promise<any>; // <- Add this line
+
   state: UserState;
 };
 
@@ -195,7 +197,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
   };
 
-  
+
   const logout = async () => {
     try {
       if (state.token) {
@@ -227,17 +229,44 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
   };
 
 
+  const changeLoginStatus = async (token: string) => {
+    if (!token) {
+      message.error("User not authenticated");
+      return;
+    }
+
+    try {
+      const response = await featuredFetch({
+        input: "/auth/login/change-status",
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            source: "web-admin",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      });
+      
+      const data = await response.json();
+      const unauthorizedCodes = ["UNAUTHORIZED", "FORBIDDEN"];
+      if (unauthorizedCodes.includes(data.messageCode)) {
+        await logout();
+      }
+
+      return response;
+    } catch (error: any) {
+      throw error;
+    }
+  };
 
   // Check token expiration every 10 seconds to ensure logout
   useEffect(() => {
     const checkTokenExpiration = () => {
       const currentTime = new Date().getTime();
-
-
-      if (  state.token && state.tokenExpiration && currentTime > state.tokenExpiration) {
+      if (state.token && state.tokenExpiration && currentTime > state.tokenExpiration) {
         logout(); // Token expired, log the user out
       }
-
     };
     // Run check on mount
     checkTokenExpiration();
@@ -251,6 +280,8 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     state,
     login,
     logout,
+    changeLoginStatus, // <- Add this line
+
   };
   return <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>;
 };

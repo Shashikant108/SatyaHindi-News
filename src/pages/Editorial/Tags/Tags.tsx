@@ -338,20 +338,12 @@ export default function Tags() {
             {/* Search Bar */}
             <div className="flex justify-between items-center mb-4">
 
-              {/* <Input
-                placeholder="Search here"
-                className="w-full lg:w-1/4 rounded-md"
-                prefix={<SearchOutlined />}
-                value={search}
-                onChange={(e) => setSearch(e.target.value.toLowerCase())}
-                allowClear
-              /> */}
               <Input
                 placeholder="Search here"
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
-                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onChange={(e) => setQuery(e.target.value)}
                 onPressEnter={handleSearch}
                 onClear={handleClear}
                 allowClear

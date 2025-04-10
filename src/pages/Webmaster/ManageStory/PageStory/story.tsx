@@ -81,7 +81,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
     } catch (error) {
       console.error("Error fetching active blocks:", error);
-    }finally {
+    } finally {
       setLoading(false);
       setLoadingRight(false);
     }
@@ -97,24 +97,76 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     }
   }, [openDrawer]);
 
-  const fetchActiveStory = async (searchKey = "") => {
+  // const fetchActiveStory = async (searchKey = "") => {
+  //   try {
+
+
+  //     setLoading(true);
+  //     setStory([])
+  //     const token = localStorage.getItem("CMS_TOKEN");
+  //     if (!token) {
+  //       message.error("Authentication failed. Please log in again.");
+  //       return;
+  //     }
+  //     const query = createQueryString({
+  //       page: currentStoryPage,
+  //       recPerPage: pageStorySize,
+  //       searchKeyword: searchKey,
+  //       status: "publish",
+  //       blockId: blockData.blockId
+  //     });
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `/block/block-block-story?${query}`,
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //           source: "web-admin",
+  //         },
+  //       },
+  //     });
+
+  //     console.log("response",response)
+
+  //     if (response?.status === 1) {
+  //       setStory(response.payload.data);
+
+  //         setTotal(response.payload.paginationInfo.total);
+
+
+  //       // setLoading(false);
+  //     } else {
+  //       message.error(response?.message);
+  //     }
+  //   } catch (error) {
+  //     message.error("Error fetching stories");
+  //   }finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+
+
+
+  const fetchActiveStory = async (searchKey = searchTerm, page = currentStoryPage) => {
     try {
-
-
       setLoading(true);
-      setStory([])
+      setStory([]);
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         message.error("Authentication failed. Please log in again.");
         return;
       }
+
       const query = createQueryString({
-        page: currentStoryPage,
+        page: page, // Use the passed page parameter
         recPerPage: pageStorySize,
         searchKeyword: searchKey,
         status: "publish",
         blockId: blockData.blockId
       });
+
       const response = await featuredFetch<ApiResult<any>>({
         input: `/block/block-block-story?${query}`,
         init: {
@@ -129,27 +181,27 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
       if (response?.status === 1) {
         setStory(response.payload.data);
-
-          setTotal(response.payload.paginationInfo.total);
-        
-
-        // setLoading(false);
+        setTotal(response.payload.paginationInfo.total);
       } else {
         message.error(response?.message);
       }
     } catch (error) {
       message.error("Error fetching stories");
-    }finally {
+    } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (openDrawer  || currentStoryPage || pageStorySize) {
+    if (openDrawer) {
       fetchActiveStory();
     }
-  }, [ currentStoryPage, pageStorySize, openDrawer]);
+  }, [currentStoryPage, pageStorySize, openDrawer]);
 
+  const handleSearch = () => {
+    setCurrentStoryPage(1);
+    fetchActiveStory(searchTerm, 1);
+  };
 
 
   const handleSave = async () => {
@@ -467,7 +519,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
   return (
     <>
-      <Input
+      {/* <Input
         placeholder="Search story..."
         allowClear
         type="search"
@@ -479,7 +531,23 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
             fetchActiveStory(searchTerm);
           }
         }}
+      /> */}
+
+
+      <Input
+        placeholder="Search story..."
+        allowClear
+        type="search"
+        className="w-[49%] mb-3"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            handleSearch();
+          }
+        }}
       />
+
 
       <DragDropContext onDragEnd={handleDragEnd}>
         <div className="flex flex-col md:flex-row gap-6">
@@ -586,6 +654,23 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                     </tbody>
                   )}
                 </table>
+                {/* <div className="mt-5 flex justify-end">
+                  <Pagination
+                    current={currentStoryPage}
+                    pageSize={pageStorySize}
+                    total={total}
+                    onChange={(page: number, size: number) => {
+                      setCurrentStoryPage(page);
+                      setPageStorySize(size);
+                    }}
+                    showSizeChanger={false}
+                  />
+
+                  
+                </div> */}
+
+
+
                 <div className="mt-5 flex justify-end">
                   <Pagination
                     current={currentStoryPage}
@@ -625,7 +710,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                   </thead>
 
 
-                  {loadingRight  ? (
+                  {loadingRight ? (
                     <tr>
                       <td colSpan={2} className="p-4 text-center">
                         <Spin indicator={redLoaderIcon} />

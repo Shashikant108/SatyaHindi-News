@@ -104,7 +104,9 @@ export default function AddNewPost() {
     const [imageList, setImageList] = useState<string[]>([]);
     const [totalImages, setTotalImages] = useState(0); // Total 
     const [imgPerPage, setImgPerPage] = useState(51);
-    const [currentPage, setCurrentPage] = useState(1);
+    // const [currentPage, setCurrentPage] = useState(1);
+    const [imagepage, setImgPage] = useState(1);
+
     const recPerPage = 16; // Fixed images per page
     const [selectedStoryType, setSelectedStoryType] = useState(null);
     const [activeBrowse, setactiveBrowse] = useState(false);
@@ -129,6 +131,7 @@ export default function AddNewPost() {
 
     const handleImageSearch = () => {
         setImageSearch(imagequery);
+        setImgPage(1)
     };
     const handleImageClear = () => {
         setImageQuery("");
@@ -212,8 +215,8 @@ export default function AddNewPost() {
             else {
                 message.error(response?.message || "Failed to load");
             }
-        } catch (err) {
-            message.error("Something went wrong");
+        } catch (err:any) {
+            message.error(err);
         } finally {
             setSelectedFields(prevFields =>
                 prevFields.map(f =>
@@ -240,14 +243,14 @@ export default function AddNewPost() {
 
 
     // Image
-    const fetchImages = async (page = 1) => {
+    const fetchImages = async () => {
         try {
             setImageList([])
             setTotalImages(0)
             setLoading(true);
 
             const query = createQueryString({
-                page,
+                page: imagepage,
                 recPerPage: imgPerPage,
                 q: imageSearch,
                 fileType: "image"
@@ -697,10 +700,10 @@ export default function AddNewPost() {
 
     useEffect(() => {
         if (open) {
-            fetchImages(currentPage); // Fetch images when Drawer opens
+            fetchImages(); // Fetch images when Drawer opens
         }
 
-    }, [open, currentPage, imageSearch]);
+    }, [open, imagepage, imageSearch]);
 
     const handleSave = async (key: string) => {
         try {
@@ -2550,11 +2553,11 @@ export default function AddNewPost() {
                                 {totalImages > recPerPage && (
                                     <div className="mt-5 flex justify-center">
                                         <Pagination
-                                            current={currentPage}
+                                            current={imagepage}
                                             pageSize={imgPerPage}
                                             total={totalImages}
                                             onChange={(page: number, size: number) => {
-                                                setCurrentPage(page)
+                                                setImgPage(page)
                                                 setImgPerPage(size);
                                             }}
                                             showSizeChanger={false}

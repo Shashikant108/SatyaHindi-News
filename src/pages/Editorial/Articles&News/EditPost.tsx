@@ -121,12 +121,13 @@ export default function EditPost() {
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
   const [isPublished, setIsPublished] = useState<boolean>(false);
   const [leadVideoURL, setLeadVideoURL] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  // const [currentPage, setCurrentPage] = useState(1);
+  const [imagepage, setImgPage] = useState(1);
+
   const recPerPage = 16;
   const [imagequery, setImageQuery] = useState("");
   const [imageSearch, setImageSearch] = useState("");
-  // const [publishTime, setPublishTime] = useState<moment.Moment>(moment());
-  // const [isManualChange, setIsManualChange] = useState(false); // Track user selection
+  
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
 
@@ -166,6 +167,7 @@ export default function EditPost() {
 
   const handleImageSearch = () => {
     setImageSearch(imagequery);
+    setImgPage(1)
   };
   const handleImageClear = () => {
     setImageQuery("");
@@ -265,11 +267,12 @@ export default function EditPost() {
           )
         );
       }
+
       else {
         message.error(response?.message || "Failed to load");
       }
-    } catch (err) {
-      message.error("Something went wrong");
+    } catch (err:any) {
+      message.error(err);
     } finally {
       setSelectedFields(prevFields =>
         prevFields.map(f =>
@@ -293,14 +296,14 @@ export default function EditPost() {
   }, [selectedFields.map((f) => f.embedHtml).join("")]);
 
 
-  const fetchImages = async (page = 1) => {
+  const fetchImages = async () => {
     try {
       setImageList([])
       setTotalImages(0)
       setLoading(true);
 
       const query = createQueryString({
-        page,
+        page:imagepage,
         recPerPage: imgPerPage,
         q: imageSearch,
         fileType: "image"
@@ -532,6 +535,7 @@ export default function EditPost() {
     };
   };
 
+
   const uploadImage = async (file: File) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -571,6 +575,7 @@ export default function EditPost() {
       throw new Error(error.message || "Error while uploading.");
     }
   };
+
 
 
   useEffect(() => {
@@ -968,7 +973,8 @@ export default function EditPost() {
       if (TwitterKeys.length) {
         TwitterKeys.forEach((key) => {
           let twitterHtml = values[key]
-            ? `<p class='twitter-post' data-href='${values[key]}'></p>`
+            // ? `<p class='twitter-post' data-href='${values[key]}'></p>`
+            ?`<blockquote class="twitter-tweet"><a href="${values[key]}"></a></blockquote>`
             : null;
 
           newsBody.push({
@@ -985,7 +991,7 @@ export default function EditPost() {
       if (InstagramKeys.length) {
         InstagramKeys.forEach((key) => {
           let instagramHtml = values[key]
-            ? `<a href='${values[key]}'>Instagram</a>`
+            ? `<blockquote class="instagram-post"><a href='${values[key]}'>Instagram</a></blockquote>`
             : null;
 
           newsBody.push({
@@ -1521,9 +1527,9 @@ export default function EditPost() {
 
   useEffect(() => {
     if (open) {
-      fetchImages(currentPage); // Fetch images when Drawer opens
+      fetchImages(); // Fetch images when Drawer opens
     }
-  }, [open, currentPage, imageSearch]);
+  }, [open, imagepage, imageSearch]);
 
   useEffect(() => {
     fetchBlockOption()
@@ -1983,7 +1989,7 @@ export default function EditPost() {
 
             {/* Save Button */}
             <Form.Item>
-              <div className="btn w-fit" onClick={handleSaveSEO}>
+              <div className="btn w-fit cursor-pointer" onClick={handleSaveSEO}>
                 Save
               </div>
             </Form.Item>
@@ -3226,11 +3232,11 @@ export default function EditPost() {
                 {totalImages > recPerPage && (
                   <div className="mt-5 flex justify-center">
                     <Pagination
-                      current={currentPage}
+                      current={imagepage}
                       pageSize={imgPerPage}
                       total={totalImages}
                       onChange={(page: number, size: number) => {
-                        setCurrentPage(page)
+                        setImgPage(page)
                         setImgPerPage(size);
                       }}
                       showSizeChanger={false}

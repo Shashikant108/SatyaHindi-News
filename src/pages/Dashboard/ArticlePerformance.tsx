@@ -82,6 +82,7 @@ export default function ArticlePerformance() {
   const { checkPermission } = usePermissions();
   const [articleData, setArticleData] = useState<TableDataItem[]>([]);
   const [totalRecords, setTotalRecords] = useState<number>(0);
+  console.log('totalRecords',totalRecords)
   const [loading, setLoading] = useState({
     articles: false,
     categories: false,
@@ -266,7 +267,7 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
       startDate: formattedStartDate,
       endDate: formattedEndDate,
       page: page,
-      pageSize: pageSize
+      recPerPage: pageSize
     });
   
     setLoading(prev => ({...prev, articles: true}));
@@ -284,7 +285,6 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
           },
         },
       });
-      console.log("res",response)
       if (response && response.status === 1) {
        
         const mappedData = response.payload.data.map((item:any, index:any) => ({
@@ -295,7 +295,7 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
           views: item.totalViews,  
         }));
         setArticleData(mappedData);
-        setTotalRecords(response.payload.totalRecords || 0);
+        setTotalRecords(response.payload.paginationInfo.total || 0);
       } else {
         // message.error(response?.message || "Failed to fetch articles");
         setArticleData([]);

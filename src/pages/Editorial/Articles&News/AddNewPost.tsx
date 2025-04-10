@@ -212,8 +212,8 @@ export default function AddNewPost() {
             else {
                 message.error(response?.message || "Failed to load");
             }
-        } catch (err) {
-            message.error("Something went wrong");
+        } catch (err:any) {
+            message.error(err);
         } finally {
             setSelectedFields(prevFields =>
                 prevFields.map(f =>

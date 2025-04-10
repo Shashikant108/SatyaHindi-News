@@ -125,7 +125,6 @@ export default function AddNewPost() {
 
 
     const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
-    // const [embedHtml, setEmbedHtml] = useState<string | null>(null);
 
 
     const handleImageSearch = () => {
@@ -137,67 +136,59 @@ export default function AddNewPost() {
     };
 
 
-    // const fetchtwitter = async (url: string) => {
-    //     try {
 
-    //         setLoading(true);
 
-    //         const query = createQueryString({
-    //             embed: "txtTwitter",
-    //             url: url
+    // twitter   
+    const useDebounce = (value: any, delay: any) => {
+        const [debouncedValue, setDebouncedValue] = useState(value);
 
-    //         });
+        useEffect(() => {
+            const handler = setTimeout(() => {
+                setDebouncedValue(value);
+            }, delay);
 
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: `/article/embed-data?${query}`,
-    //             init: {
-    //                 method: "GET",
-    //                 headers: {
-    //                     source: "web-admin",
-    //                     "Content-Type": "application/json",
-    //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-    //                 },
-    //             },
-    //         });
+            return () => {
+                clearTimeout(handler);
+            };
+        }, [value, delay]);
 
-    //         if (response?.status === 1 && response?.payload) {
-    //             const data = response?.payload
-    //             setEmbedHtml(data.html);
+        return debouncedValue;
+    };
 
-    //         } else {
-    //             setEmbedHtml(null);
-    //             message.error(response?.message || "Failed to load");
-    //         }
-    //     } catch (err: any) {
-    //         // message.error(err);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
-    // useEffect(() => {
-    //     if (!embedHtml) return;
+    const [twitterUrl, setTwitterUrl] = useState<{ id: string; url: string } | null>(null);
+    const debouncedUrl = useDebounce(twitterUrl, 800); // 800ms delay
 
-    //     const script = document.createElement("script");
-    //     script.src = "https://platform.twitter.com/widgets.js";
-    //     script.async = true;
-    //     script.charset = "utf-8";
-    //     document.body.appendChild(script);
 
-    //     return () => {
-    //         document.body.removeChild(script);
-    //     };
-    // }, [embedHtml]); // 👈 Run this every time embedHtml changes
 
-    const fetchtwitter = async (url: string, id: number) => {
+
+    useEffect(() => {
+        if (
+            debouncedUrl?.url &&
+            (debouncedUrl.url.includes("twitter.com/") || debouncedUrl.url.includes("x.com/"))
+        ) {
+            const fieldToUpdate = selectedFields.find((f) => f.id === debouncedUrl.id);
+            if (fieldToUpdate) {
+                fetchtwitter(debouncedUrl.url, fieldToUpdate.id);
+            }
+        }
+    }, [debouncedUrl]);
+
+    const fetchtwitter = async (url: any, id: any) => {
+        if (!url || url.length < 10) return;
+
         try {
-            setLoading(true);
-
+            // setLoading(true);
+            setSelectedFields(prevFields =>
+                prevFields.map(f =>
+                    f.id === id ? { ...f, loading: true } : f
+                )
+            );
             const query = createQueryString({
                 embed: "txtTwitter",
                 url,
             });
 
-            const response = await featuredFetch<ApiResult<any>>({
+            const response = await featuredFetch({
                 input: `/article/embed-data?${query}`,
                 init: {
                     method: "GET",
@@ -212,19 +203,23 @@ export default function AddNewPost() {
             if (response?.status === 1 && response?.payload?.html) {
                 const html = response.payload.html;
 
-                // ✅ Only update the matching field
                 setSelectedFields((prevFields) =>
                     prevFields.map((f) =>
                         f.id === id ? { ...f, embedHtml: html } : f
                     )
                 );
-            } else {
+            }
+            else {
                 message.error(response?.message || "Failed to load");
             }
-        } catch (err: any) {
+        } catch (err) {
             message.error("Something went wrong");
         } finally {
-            setLoading(false);
+            setSelectedFields(prevFields =>
+                prevFields.map(f =>
+                    f.id === id ? { ...f, loading: false } : f
+                )
+            );
         }
     };
 
@@ -237,12 +232,14 @@ export default function AddNewPost() {
             script.async = true;
             document.body.appendChild(script);
         } else {
-            (window as any).twttr?.widgets?.load();
+            (window).twttr?.widgets?.load();
         }
-    }, [selectedFields.map((f) => f.embedHtml).join("")]); // ✅ detects any change
+    }, [selectedFields.map((f) => f.embedHtml).join("")]);
 
-    
-    
+
+
+
+    // Image
     const fetchImages = async (page = 1) => {
         try {
             setImageList([])
@@ -1752,51 +1749,43 @@ export default function AddNewPost() {
 
 
 
-                                                {/* {field.key === "twitter" && (
+                                                {field.key === "twitter" && (
                                                     <>
                                                         <Form.Item key={field.id} name={`twitter-${field.id}`}>
-                                                           
                                                             <Input
-                                                                type="text"
                                                                 placeholder="Enter Twitter URL..."
                                                                 value={field.value}
-                                                                onChange={(e) =>
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+
+                                                                    // Update field value
                                                                     setSelectedFields((prevFields) =>
                                                                         prevFields.map((f) =>
-                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                            f.id === field.id
+                                                                                ? { ...f, value: val, embedHtml: val ? f.embedHtml : undefined }
+                                                                                : f
                                                                         )
-                                                                    )
-                                                                }
-                                                                onKeyDown={(e) => {
-                                                                    if (e.key === "Enter") {
-                                                                        e.preventDefault();
-                                                                        if (field.value) {
-                                                                            fetchtwitter(field.value); // 👈 Call API on Enter
-                                                                        }
-                                                                    }
+                                                                    );
+
+                                                                    // Also set the debounced object with id and value
+                                                                    setTwitterUrl({ id: field.id, url: val });
                                                                 }}
-                                                                onBlur={() => {
-                                                                    if (field.value) {
-                                                                        fetchtwitter(field.value); // 👈 Call API on blur (optional)
-                                                                    }
-                                                                }}
+                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                             />
                                                         </Form.Item>
+                                                        {selectedFields.find(f => f.id === field.id)?.loading && <div>Loading tweet...</div>}
 
-                                                        {field.value && (
+                                                        {field.embedHtml && (
                                                             <ErrorBoundary>
-
                                                                 <div
                                                                     className="twitter-embed"
-                                                                    dangerouslySetInnerHTML={{ __html: embedHtml as string }}
+                                                                    dangerouslySetInnerHTML={{ __html: field.embedHtml }}
                                                                 />
-
                                                             </ErrorBoundary>
                                                         )}
                                                     </>
-                                                )} */}
-
-                                                {field.key === "twitter" && (
+                                                )}
+                                                {/* {field.key === "twitter" && (
                                                     <>
                                                         <Form.Item key={field.id} name={`twitter-${field.id}`}>
                                                             <Input
@@ -1826,6 +1815,7 @@ export default function AddNewPost() {
                                                                         fetchtwitter(field.value, field.id);
                                                                     }
                                                                 }}
+
                                                             />
                                                         </Form.Item>
 
@@ -1838,7 +1828,7 @@ export default function AddNewPost() {
                                                             </ErrorBoundary>
                                                         )}
                                                     </>
-                                                )}
+                                                )} */}
 
 
 

@@ -67,9 +67,8 @@ const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
     if (response.status === 401) {
       localStorage.removeItem(CMS_USERINFO);
       localStorage.removeItem(CMS_TOKEN);      
-      window.location.href = '/account/login';
+      // window.location.href = '/account/login';
       return await response.json();
-
 
     }
 

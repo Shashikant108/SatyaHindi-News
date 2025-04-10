@@ -37,6 +37,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const filteredStories = storyData
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingLeft, setLoadingLight] = useState<boolean>(false);
   const [loadingRight, setLoadingRight] = useState<boolean>(false);
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
   console.log(loading)
@@ -54,7 +55,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const fetchPageStoryDetails = async () => {
     try {
-      setLoading(true); // Left table
+      setLoadingLight(true); // Left table
       setLoadingRight(true); // Right table
 
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
@@ -82,7 +83,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     } catch (error) {
       console.error("Error fetching active blocks:", error);
     } finally {
-      setLoading(false);
+      setLoadingLight(false);
       setLoadingRight(false);
     }
   };
@@ -151,7 +152,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const fetchActiveStory = async (searchKey = searchTerm, page = currentStoryPage) => {
     try {
-      setLoading(true);
+      setLoadingLight(true);
       setStory([]);
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
@@ -188,7 +189,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     } catch (error) {
       message.error("Error fetching stories");
     } finally {
-      setLoading(false);
+      setLoadingLight(false);
     }
   };
 
@@ -462,12 +463,12 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
 
-  const fetchImages = async (page = 1) => {
+  const fetchImages = async () => {
     try {
       setLoading(true);
 
       const query = createQueryString({
-        page,
+      page:  currentPage,
         recPerPage: imgPerPage,
         // q: search,
         q: imageSearch,
@@ -504,7 +505,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   useEffect(() => {
     if (open) {
-      fetchImages(currentPage);
+      fetchImages();
     }
 
   }, [open, currentPage, imageSearch]);
@@ -512,6 +513,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const handleImageSearch = () => {
     setImageSearch(imagequery);
+    setCurrentPage(1)
   };
   const handleImageClear = () => {
     setImageQuery("");
@@ -570,7 +572,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                     </tr>
                   </thead>
 
-                  {loading ? (
+                  {loadingLeft ? (
                     <tr>
                       <td colSpan={2} className="p-4 text-center">
                         <Spin indicator={redLoaderIcon} />

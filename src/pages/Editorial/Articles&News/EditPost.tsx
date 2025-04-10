@@ -729,7 +729,7 @@ export default function EditPost() {
           titleEnglish: data.title,
           shortTitle: data.shortTitle,
           description: data.description,
-          synopsis: data.synopsis,
+          synopsis: !data.synopsis ? data.description : data.synopsis, 
           storyType: data.story?.typeId,
           primaryCategory: data.pCategory?.id,
           translator: data.author.translatorId,
@@ -740,6 +740,8 @@ export default function EditPost() {
           timeLimit: data.miscellaneous.breakingTime
 
         });
+
+
         const v = data.timestamps.publishedOn === 0 || data.timestamps.publishedOn === null
         setIsPublished(!v)
         setImageUrl(data.media.heroImage.src)
@@ -1103,7 +1105,7 @@ export default function EditPost() {
         shortTitle: values.shortTitle || existingArticleDetails.shortTitle,
         title: values.titleEnglish || existingArticleDetails.title,
         description: values.description || existingArticleDetails.description,
-        synopsis: values.synopsis || existingArticleDetails.synopsis,
+        synopsis: values.synopsis || existingArticleDetails.synopsis ,
         // byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
 
         miscellaneous: {

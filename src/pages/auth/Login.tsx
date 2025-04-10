@@ -243,12 +243,23 @@ const Login = () => {
   //   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   //   return emailRegex.test(email);
   // };
+  const [usernameError, setUsernameError] = useState<string | null>(null);
 
   const handleLogin = async () => {
     // setEmailError(null);
     setPasswordError(null);
 
     let isValid = true;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const mobileRegex = /^[6-9]\d{9}$/;
+
+    if (!username) {
+      setUsernameError("email or mobile number is required");
+      isValid = false;
+    } else if (!emailRegex.test(username) && !mobileRegex.test(username)) {
+      setUsernameError("Please enter a valid email or mobile number");
+      isValid = false;
+    }
 
     // if (!email) {
     //   setEmailError("Email is required");
@@ -339,6 +350,8 @@ const Login = () => {
                 />
                 <FaRegUser className="absolute top-11 right-4 text-gray-700" />
                 {/* {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>} */}
+                {usernameError && <p className="text-red-500 text-sm mt-1">{usernameError}</p>}
+
 
                 {/* Password Input */}
                 <div className="relative mt-5">

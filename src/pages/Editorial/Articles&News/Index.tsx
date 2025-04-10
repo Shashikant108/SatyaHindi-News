@@ -575,7 +575,7 @@ export default function ArticlesAndNews() {
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
-                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onChange={(e) => setQuery(e.target.value)}
                 onPressEnter={handleSearch}
                 onClear={handleClear}
                 allowClear
@@ -666,7 +666,8 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
               </Space>
-              <Space>
+
+              <Space className="">
                 <DatePicker.RangePicker
                   format="DD-MM-YYYY"
                   onChange={handleDateChange}

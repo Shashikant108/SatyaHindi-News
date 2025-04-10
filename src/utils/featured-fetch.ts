@@ -70,7 +70,6 @@ const featuredFetch = async <ResponseType>(props: FeaturedFetchType) => {
       // window.location.href = '/account/login';
       return await response.json();
 
-
     }
 
 

@@ -1,16 +1,37 @@
-import  { useState } from "react";
+import { useEffect, useState } from "react";
 import { Avatar, Button, Dropdown } from "antd";
 import { UserOutlined, LogoutOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useUserContext } from "../context/AuthContext";
 
+
+
+interface UserInfo {
+  firstName: string;
+  firstNameLng: string;
+  lastName: string;
+  lastNameLng: string;
+  phone: string;
+  userImage: string;
+  username: string;
+
+}
 const Profile = () => {
   const [visible, setVisible] = useState(false);
-  const {logout} = useUserContext()
+  const { logout } = useUserContext()
 
   const handleVisibleChange = (flag: boolean) => {
     setVisible(flag);
   };
+
+  const [user, setUser] = useState<UserInfo | null>(null);
+
+  useEffect(() => {
+    const userInfo = localStorage.getItem("CMS_USERINFO");
+    if (userInfo) {
+      setUser(JSON.parse(userInfo));
+    }
+  }, []);
 
   const profileContent = (
     <div className="w-52 bg-white shadow-lg rounded-lg p-2 mt-2">
@@ -37,8 +58,14 @@ const Profile = () => {
             <div className="w-8 h-8 bg-blue-100 flex items-center justify-center rounded-full">
               <UserOutlined className="text-blue-600" />
             </div>
-            <div>
-              <p className="text-gray-800 font-medium m-0">My Profile</p>
+            <div className="leading-5">
+              <p className="text-gray-800 text-sm  leading-3 font-semibold m-0 capitalize">
+                {user?.firstName && user?.lastName
+                  ? `${user.firstName} ${user.lastName}`
+                  : "User"}
+                <br />
+              </p>
+                <span className="text-xs leading-3 text-gray-800">{user?.username}</span>
             </div>
           </div>
         </Link>
@@ -49,7 +76,7 @@ const Profile = () => {
         to="/account/login"
         className="  flex items-center justify-center mt-2 border-red-300"
       >
-        <Button className="w-full bg-gray-100" type="text" icon={<LogoutOutlined /> } onClick={()=>logout()} danger>
+        <Button className="w-full bg-gray-100" type="text" icon={<LogoutOutlined />} onClick={() => logout()} danger>
           Logout
         </Button>
       </Link>

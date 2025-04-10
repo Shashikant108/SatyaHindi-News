@@ -452,7 +452,7 @@ const transformMenuItems = (modules: any[]): any[] => {
         type: "group",
         children: module.children?.map((child: any) => ({
           key: child.moduleId,
-         
+
           label: (
             < Tooltip title={child.moduleName} >
               {child.modulePath && child.modulePath.trim() === "/settings/global-settings" ? (
@@ -569,8 +569,23 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
     fetchSidebarModules();
   }, []);
 
+
+
+
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    handleResize(); // initial check
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   return (
-    <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={220}>
+    <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={isMobile ? "" : '17%'}
+>
       <Link to="/">
         <div className="flex items-center justify-center w-full bg-white">
           {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2" /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}

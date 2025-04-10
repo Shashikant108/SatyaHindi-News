@@ -13,9 +13,12 @@ import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import { debounce } from "lodash";
 import { TfiWrite } from "react-icons/tfi";
+import { UserImageWithFallback } from "../../../components/ImageWithFallback";
+import React from "react";
 
 
 interface Writer {
+    key: any
     ID: Number;
     EnglishName: string;
     HindiName: string;
@@ -157,7 +160,7 @@ export default function Writer() {
                     ID: writer.ID.toString(),
                     EnglishName: `${writer.personalDetails.firstName} ${writer.personalDetails.lastName}`,
                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
-                    picture: writer.personalDetails.picture || "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png",
+                    picture: writer.personalDetails.picture ,
                     description: writer.profileDetails.about,
                     newsItems: writer.profileDetails.newsItems,
                     status: writer.profileDetails.status,
@@ -837,8 +840,8 @@ export default function Writer() {
 
                 return (
                     <div className="flex items-center gap-3">
-                        <img
-                            key={imageUrl} // Force re-rendering in React
+                        {/* <img
+                            key={imageUrl} 
                             src={record.picture}
                             alt="User Avatar"
                             className="w-10 h-10 rounded-md object-cover"
@@ -847,7 +850,8 @@ export default function Writer() {
                                 console.error("Image failed to load:", imageUrl);
                                 e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
                             }}
-                        />
+                        /> */}
+                         <UserImageWithFallback   src={record.picture||''} alt={"writer Avatar"}  />
                         <div>
                             <div className=" font-semibold text-gray-600">{record.HindiName}</div>
                             <div className="  text-gray-600">{record.EnglishName}</div>
@@ -947,7 +951,7 @@ export default function Writer() {
                                 className="w-full lg:w-1/4 rounded-md"
                                 prefix={<SearchOutlined />}
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                onChange={(e) => setQuery(e.target.value)}
                                 onPressEnter={handleSearch}
                                 onClear={handleClear}
                                 allowClear

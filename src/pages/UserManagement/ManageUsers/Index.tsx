@@ -26,6 +26,7 @@ import EditUser from "./EditUser";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
 import Permissiondenied from "../../notFound/Permissiondenied";
+import { UserImageWithFallback } from "../../../components/ImageWithFallback";
 
 
 interface ApiResult<T> {
@@ -131,8 +132,7 @@ const Index: React.FC = () => {
           createdOn: formatDate(user.createdOn),
           lastActivity: user.lastActivity || "",
           userImage:
-            user.userImage ||
-            "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
+            user.userImage,
           userName: user.userName || "",
           userStatus: user.userStatus,
           roleIds: user.roles ? user.roles.map((role: any) => role.roleId) : [],
@@ -276,15 +276,7 @@ const Index: React.FC = () => {
       width: "350px",
       render: (text, record) => (
         <div className="flex items-center gap-4">
-          <img
-            src={
-              record.userImage ||
-              "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
-            }
-            alt="User Avatar"
-            className="w-9 h-9 rounded-md object-cover"
-            // crossOrigin="anonymous"
-          />
+          <UserImageWithFallback src={record.userImage} alt={'user'}  />
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">
               {record.fullName}

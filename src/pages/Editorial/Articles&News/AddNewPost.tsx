@@ -15,7 +15,7 @@ import { IoIosAttach } from "react-icons/io";
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
-import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
+import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
@@ -136,6 +136,110 @@ export default function AddNewPost() {
     };
 
 
+
+
+    // twitter   
+    const useDebounce = (value: any, delay: any) => {
+        const [debouncedValue, setDebouncedValue] = useState(value);
+
+        useEffect(() => {
+            const handler = setTimeout(() => {
+                setDebouncedValue(value);
+            }, delay);
+
+            return () => {
+                clearTimeout(handler);
+            };
+        }, [value, delay]);
+
+        return debouncedValue;
+    };
+
+    const [twitterUrl, setTwitterUrl] = useState<{ id: string; url: string } | null>(null);
+    const debouncedUrl = useDebounce(twitterUrl, 800); // 800ms delay
+
+
+
+
+    useEffect(() => {
+        if (
+            debouncedUrl?.url &&
+            (debouncedUrl.url.includes("twitter.com/") || debouncedUrl.url.includes("x.com/"))
+        ) {
+            const fieldToUpdate = selectedFields.find((f) => f.id === debouncedUrl.id);
+            if (fieldToUpdate) {
+                fetchtwitter(debouncedUrl.url, fieldToUpdate.id);
+            }
+        }
+    }, [debouncedUrl]);
+
+    const fetchtwitter = async (url: any, id: any) => {
+        if (!url || url.length < 10) return;
+
+        try {
+            // setLoading(true);
+            setSelectedFields(prevFields =>
+                prevFields.map(f =>
+                    f.id === id ? { ...f, loading: true } : f
+                )
+            );
+            const query = createQueryString({
+                embed: "txtTwitter",
+                url,
+            });
+
+            const response = await featuredFetch({
+                input: `/article/embed-data?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response?.status === 1 && response?.payload?.html) {
+                const html = response.payload.html;
+
+                setSelectedFields((prevFields) =>
+                    prevFields.map((f) =>
+                        f.id === id ? { ...f, embedHtml: html } : f
+                    )
+                );
+            }
+            else {
+                message.error(response?.message || "Failed to load");
+            }
+        } catch (err) {
+            message.error("Something went wrong");
+        } finally {
+            setSelectedFields(prevFields =>
+                prevFields.map(f =>
+                    f.id === id ? { ...f, loading: false } : f
+                )
+            );
+        }
+    };
+
+    useEffect(() => {
+        const scriptExists = !!document.querySelector("script[src*='platform.twitter.com']");
+
+        if (!scriptExists) {
+            const script = document.createElement("script");
+            script.src = "https://platform.twitter.com/widgets.js";
+            script.async = true;
+            document.body.appendChild(script);
+        } else {
+            (window).twttr?.widgets?.load();
+        }
+    }, [selectedFields.map((f) => f.embedHtml).join("")]);
+
+
+
+
+    // Image
     const fetchImages = async (page = 1) => {
         try {
             setImageList([])
@@ -175,8 +279,7 @@ export default function AddNewPost() {
             setLoading(false);
         }
     };
-
-
+    
     const fetchArticles = async (fieldId: string) => {
         try {
 
@@ -241,8 +344,6 @@ export default function AddNewPost() {
         }));
     };
 
-
-
     const handleSecondaryCategoryChange = (checkedValues: any) => {
         setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
         form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
@@ -251,8 +352,6 @@ export default function AddNewPost() {
 
     // Function to detect if the URL is a SoundCloud link
     const isSoundCloud = (url: string) => url.includes("soundcloud.com");
-
-
 
 
     const addField = (key: string, label: string, parentId?: string) => {
@@ -629,6 +728,9 @@ export default function AddNewPost() {
                 .filter(key => key.startsWith("reporter-"))
                 .map(key => Number(values[key])).filter(id => !isNaN(id) && id > 0);
 
+            // let skipByline = Object.keys(values)
+            //     .filter(key => key.startsWith("skipByline-"))
+            //     .map(key => values[key] ? 1 : 0);
 
             let newsBody: any = [];
 
@@ -860,7 +962,9 @@ export default function AddNewPost() {
                 miscellaneous: {
                     pCategoryId: values.primaryCategory, // Set Primary Category
                     sCategoryIds: selectedSecondaryCategories || [], // Set Secondary Categories (Array)
-                    storyType: values.storyType
+                    storyType: values.storyType,
+                    // skipByline: skipByline
+
                 },
                 media: {
                     heroMedia: {
@@ -1644,31 +1748,89 @@ export default function AddNewPost() {
                                                 )}
 
 
+
                                                 {field.key === "twitter" && (
                                                     <>
                                                         <Form.Item key={field.id} name={`twitter-${field.id}`}>
                                                             <Input
-                                                                type="text"
                                                                 placeholder="Enter Twitter URL..."
-                                                                value={field.value} // ✅ Unique value per field
-                                                                onChange={(e) =>
+                                                                value={field.value}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+
+                                                                    // Update field value
                                                                     setSelectedFields((prevFields) =>
                                                                         prevFields.map((f) =>
-                                                                            f.id === field.id ? { ...f, value: e.target.value } : f
+                                                                            f.id === field.id
+                                                                                ? { ...f, value: val, embedHtml: val ? f.embedHtml : undefined }
+                                                                                : f
                                                                         )
-                                                                    )
-                                                                }
+                                                                    );
+
+                                                                    // Also set the debounced object with id and value
+                                                                    setTwitterUrl({ id: field.id, url: val });
+                                                                }}
                                                                 onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                             />
                                                         </Form.Item>
+                                                        {selectedFields.find(f => f.id === field.id)?.loading && <div>Loading tweet...</div>}
 
-                                                        {field.value && (
+                                                        {field.embedHtml && (
                                                             <ErrorBoundary>
-                                                                <XEmbed url={field.value} width={500} key={field.value} />
+                                                                <div
+                                                                    className="twitter-embed"
+                                                                    dangerouslySetInnerHTML={{ __html: field.embedHtml }}
+                                                                />
                                                             </ErrorBoundary>
                                                         )}
                                                     </>
                                                 )}
+                                                {/* {field.key === "twitter" && (
+                                                    <>
+                                                        <Form.Item key={field.id} name={`twitter-${field.id}`}>
+                                                            <Input
+                                                                placeholder="Enter Twitter URL..."
+                                                                value={field.value}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+
+                                                                    setSelectedFields((prevFields) =>
+                                                                        prevFields.map((f) =>
+                                                                            f.id === field.id
+                                                                                ? { ...f, value: val, embedHtml: val ? f.embedHtml : undefined }
+                                                                                : f
+                                                                        )
+                                                                    );
+                                                                }}
+                                                                onKeyDown={(e) => {
+                                                                    if (e.key === "Enter") {
+                                                                        e.preventDefault();
+                                                                        if (field.value) {
+                                                                            fetchtwitter(field.value, field.id);
+                                                                        }
+                                                                    }
+                                                                }}
+                                                                onBlur={() => {
+                                                                    if (field.value) {
+                                                                        fetchtwitter(field.value, field.id);
+                                                                    }
+                                                                }}
+
+                                                            />
+                                                        </Form.Item>
+
+                                                        {field.embedHtml && (
+                                                            <ErrorBoundary>
+                                                                <div
+                                                                    className="twitter-embed"
+                                                                    dangerouslySetInnerHTML={{ __html: field.embedHtml }}
+                                                                />
+                                                            </ErrorBoundary>
+                                                        )}
+                                                    </>
+                                                )} */}
+
+
 
                                                 {field.key === "instagram" && (
                                                     <>
@@ -2183,7 +2345,7 @@ export default function AddNewPost() {
                                     </Select>
                                 </Form.Item> */}
 
-                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true,message: 'Reporter is required'  }]} >
+                                <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true, message: 'Reporter is required' }]} className='mb-4' >
                                     <Select
                                         placeholder="Choose..."
                                         allowClear
@@ -2212,7 +2374,7 @@ export default function AddNewPost() {
                                 </Form.Item>
 
 
-                                <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}`} >
+                                <Form.Item label="Contribution Amount" name={`contributionAmount-${rep.id}`} className='' >
                                     <Input
                                         type="number"
                                         placeholder="Enter amount"
@@ -2225,6 +2387,9 @@ export default function AddNewPost() {
                                         }}
                                     />
                                 </Form.Item>
+                                {/* <Form.Item name={`skipByline-${rep.id}`} valuePropName="checked">
+                                    <Checkbox className='font-semibold text-gray-600'>Skip Byline</Checkbox>
+                                </Form.Item> */}
 
                             </div>
                         ))}

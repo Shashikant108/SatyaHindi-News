@@ -78,10 +78,15 @@ export default function ManageSeo() {
         setQuery("");
         setSearch("");
     };
+    
     const handleCloseSeoDrawer = () => {
-        setSeoDrawerVisible(false); // ✅ Close the drawer
+        setSeoDrawerVisible(false);
+        form.resetFields(); // Reset all form fields
+        setSelectedTags([]); // Reset selected tags state
+        setExistingArticleDetails(null); // Reset existing article details
     };
 
+   
     const handleDateChange = (dates: any) => {
         if (dates) {
             setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
@@ -268,8 +273,6 @@ export default function ManageSeo() {
     };
 
 
-
-
     const fetchTags = async (searchText: string) => {
         if (searchText.length < 3) {
             setTags([]); // Hide dropdown if input is less than 3 letters
@@ -335,11 +338,11 @@ export default function ManageSeo() {
 
 
                 form.setFieldsValue({
-                    url: seoData.shortenURL || null, // ✅ Fixed: Uses shortenURL directly
-                    metaTitle: seoData.metaTitle || null,
+                    url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
+                    metaTitle: seoData.title || null,
                     keywords: seoData.metaKeyword || null, // ✅ Convert array to string
                     metaDescription: seoData.metaDesc || null,
-                    standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined, // ✅ Ensures 0 or 1 is set
+                    standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined,
                 });
 
 
@@ -369,10 +372,12 @@ export default function ManageSeo() {
             // ✅ Set prefilled tags in the form when drawer opens
             form.setFieldsValue({ tags: prefilledTags });
 
+
             // ✅ Update selected tags state
             setSelectedTags(prefilledTags.map((tag: any) => tag.value));
         }
     }, [seoDrawerVisible, existingArticleDetails])
+
 
     const handleSaveSEO = async () => {
         try {
@@ -394,10 +399,10 @@ export default function ManageSeo() {
 
             const requestData = {
                 metaTitle: values.metaTitle,
-                metaDesc: values.metaDescription,
-                metaKeyword: values.keywords,
-                metaStandout: values.standout,
-                tags: tags
+                metaDesc: values.metaDescription || null,
+                metaKeyword: values.keywords || [], 
+                metaStandout: values.standout ?? null,
+                tags: tags || []
 
             };
 
@@ -551,7 +556,7 @@ export default function ManageSeo() {
                                 className="w-full lg:w-1/4 rounded-md"
                                 prefix={<SearchOutlined />}
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                onChange={(e) => setQuery(e.target.value)}
                                 onPressEnter={handleSearch}
                                 onClear={handleClear}
                                 allowClear
@@ -694,14 +699,12 @@ export default function ManageSeo() {
                                     standout: "No",
                                 }}
                             >
-                                <div className='grid grid-cols-3 gap-4'>
 
-                                    {/* Page URL */}
-
-                                    <Form.Item label="Page URL" name="url" >
-                                        <Input disabled placeholder="" />
-                                    </Form.Item>
-
+                                {/* Page URL */}
+                                <Form.Item label="Page URL" name="url" >
+                                    <Input disabled placeholder="" />
+                                </Form.Item>
+                                <div className='grid grid-cols-2 gap-4'>
                                     {/* Meta Title */}
                                     <Form.Item label="Meta Title" name="metaTitle">
                                         <Input placeholder="Enter meta title" />
@@ -728,7 +731,6 @@ export default function ManageSeo() {
                                         tokenSeparators={[' ', ',']} // Space and comma will create tags
                                     />
                                 </Form.Item>
-
 
                                 {/* Tags */}
 
@@ -761,49 +763,6 @@ export default function ManageSeo() {
                                     />
                                 </Form.Item>
 
-                                {/* <Form.Item label="Tags (Only English)" name="tags">
-                                    <Select
-                                        mode="multiple"
-                                        showSearch
-                                        placeholder="Type at least 3 letters..."
-                                        value={selectedTags?.map((id: any) => {
-                                            const tag: any = tags.find((t: any) => t.value === id);
-                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                        })}
-                                        labelInValue
-                                        onChange={(value: any) => {
-                                            setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
-                                            setSearchText(""); // Clear input after selection
-                                            setTags([]); // Close dropdown after selecting
-                                        }}
-                                        onSearch={(value) => {
-                                            setSearchText(value);
-                                            debouncedFetchTags(value);
-                                        }}
-                                        onInputKeyDown={(e) => {
-                                            if ((e.key === "Enter" || e.key === " ") && searchText.trim().length > 0) {
-                                                e.preventDefault(); // Default submit behavior rokne ke liye
-
-                                                const newTag = { label: searchText.trim(), value: searchText.trim() };
-
-                                                if (!tags.some((tag: any) => tag.value === searchText.trim())) {
-                                                    setTags((prev): any => [...prev, newTag]); // Add new tag to options
-                                                }
-
-                                                if (!selectedTags.includes(searchText.trim())) {
-                                                    setSelectedTags((prev): any => [...prev, searchText.trim()]); // Add to selected
-                                                }
-
-                                                setSearchText(""); // Clear input
-                                            }
-                                        }}
-                                        options={tags}
-                                        filterOption={false}
-                                        loading={loading}
-                                        style={{ width: "100%" }}
-                                        notFoundContent={searchText.length < 3 ? null : undefined}
-                                    />
-                                </Form.Item> */}
 
 
 

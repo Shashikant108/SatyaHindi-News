@@ -10,6 +10,7 @@ import {
   Drawer,
   message,
   Button,
+  Tooltip,
 } from "antd";
 import {
   DeleteOutlined,
@@ -20,6 +21,7 @@ import {
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import { ImageWithFallback} from "../../../components/ImageWithFallback";
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
@@ -52,7 +54,7 @@ const EditUser: React.FC<AddUserProps> = ({
     if (Editdata.userId) {
       const timer = setTimeout(() => {
         fetchPermissions();
-      }, 500); 
+      }, 500);
       return () => clearTimeout(timer);
     }
   }, [Editdata, selectedRoleIds]);
@@ -65,9 +67,9 @@ const EditUser: React.FC<AddUserProps> = ({
 
   const fetchPermissions = async () => {
     try {
-
       const queryString =
-        selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") +`&userId=${Editdata.userId}`;
+        selectedRoleIds.map((id) => `roleIds[]=${id}`).join("&") +
+        `&userId=${Editdata.userId}`;
       const response = await featuredFetch<{
         status: number;
         payload: { modules: Module[] }[];
@@ -116,17 +118,75 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         localStorage.removeItem("modulePermissions");
       }
-    }
-
-    catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err, 2));
+    } catch (error: any) {
+      // error
+      //   ?.split(",")
+      //   .map((e: string) => e.trim())
+      //   .forEach((err: string) => message.error(err, 2));
     }
   };
 
   const fetchDetails = async () => {
+    // try {
+    //   const response = await featuredFetch<ApiResult<any> | null>({
+    //     input: `user/details-list?userId=${Editdata.userId}`,
+    //     init: {
+    //       method: "GET",
+    //       headers: {
+    //         source: "web-admin",
+    //         "Content-Type": "application/json",
+    //         Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+    //       },
+    //     },
+    //   });
+
+    //   if (
+    //     response &&
+    //     response.status === 1 &&
+    //     Array.isArray(response.payload) &&
+    //     response.payload.length > 0
+    //   ) {
+    //     const data = response.payload[0];
+    //     form.setFieldsValue({
+    //       firstName: data.fullName?.split(" ")[0] || "",
+    //       lastName: data.fullName?.split(" ")[1] || "",
+    //       firstNameLng: Editdata.fullName?.split(" ")[0] || "",
+    //       lastNameLng: Editdata.fullName?.split(" ")[1] || "",
+    //       email: Editdata.userName || "",
+    //       phone: Editdata.phone || "",
+    //       roleNames: Editdata.roleNames,
+    //       userImage: Editdata.userImage || "",
+    //       status: Editdata.userStatus === 1,
+    //       roleIds: Editdata.roleIds || [],
+    //       role: Editdata.roleIds || [],
+    //     });
+    //     // Set the image preview
+    //     setImage(Editdata.userImage || "");
+    //     setFileList([
+    //       {
+    //         uid: "-1",
+    //         name: "Uploaded Image",
+    //         status: "done",
+    //         url: Editdata.userImage,
+    //         crossOrigin: "anonymous",
+    //       },
+    //     ]);
+    //     setSelectedRoleIds(
+    //       Array.isArray(Editdata.roleIds)
+    //         ? Editdata.roleIds
+    //         : Editdata.roleIds
+    //         ? [Editdata.roleIds]
+    //         : []
+    //     );
+    //   } else {
+    //     message.error(response.message);
+    //   }
+    // } catch (error: any) {
+    //   error
+    //     ?.split(",")
+    //     .map((e: string) => e.trim())
+    //     .forEach((err: string) => message.error(err, 2));
+    // }
     try {
       const response = await featuredFetch<ApiResult<any> | null>({
         input: `user/details-list?userId=${Editdata.userId}`,
@@ -139,7 +199,7 @@ const EditUser: React.FC<AddUserProps> = ({
           },
         },
       });
-
+    
       if (
         response &&
         response.status === 1 &&
@@ -147,49 +207,50 @@ const EditUser: React.FC<AddUserProps> = ({
         response.payload.length > 0
       ) {
         const data = response.payload[0];
+        
+        // Extract roleIds and roleNames from the roles array
+        const roleIds = data.roles?.map((role: any) => role.roleId) || [];
+        const roleNames = data.roles?.map((role: any) => role.roleName) || [];
+    
         form.setFieldsValue({
-          firstName: data.fullName?.split(" ")[0] || "",
-          lastName: data.fullName?.split(" ")[1] || "",
-          firstNameLng: Editdata.fullName?.split(" ")[0] || "",
-          lastNameLng: Editdata.fullName?.split(" ")[1] || "",
-          email: Editdata.userName || "",
-          phone: Editdata.phone || "",
-          roleNames: Editdata.roleNames,
-          userImage: Editdata.userImage || "",
-          status: Editdata.userStatus === 1,
-          roleIds: Editdata.roleIds || [],
-          role: Editdata.roleIds || [],
+          firstName: data.firstName || "",
+          lastName: data.lastName || "",
+          firstNameLng: data.firstNameLng || "",
+          lastNameLng: data.lastNameLng || "",
+          email: data.userName || "",
+          phone: data.phone || "",
+          roleNames: roleNames,
+          userImage: data.userImage || "",
+          status: data.userStatus === 1,
+          roleIds: roleIds,
+          role: roleIds,
         });
-
+    
         // Set the image preview
-        setImage(Editdata.userImage || "");
-        setFileList([
-          {
-            uid: "-1",
-            name: "Uploaded Image",
-            status: "done",
-            url: Editdata.userImage,
-            crossOrigin: "anonymous",
-          },
-        ]);
-        setSelectedRoleIds(
-          Array.isArray(Editdata.roleIds)
-            ? Editdata.roleIds
-            : Editdata.roleIds
-            ? [Editdata.roleIds]
+        setImage(data.userImage || "");
+        setFileList(
+          data.userImage
+            ? [
+                {
+                  uid: "-1",
+                  name: "Uploaded Image",
+                  status: "done",
+                  url: data.userImage,
+                  crossOrigin: "anonymous",
+                },
+              ]
             : []
         );
+        setSelectedRoleIds(roleIds);
       } else {
-        message.error(response.message);
+        message.error(response?.message || "Failed to fetch user details");
       }
-    } 
-    catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err, 2));
+    } catch (error) {
+      console.error("Error fetching user details:", error);
+      message.error("An error occurred while fetching user details");
     }
   };
+
   useEffect(() => {
     const fetchRoles = async () => {
       try {
@@ -214,20 +275,17 @@ const EditUser: React.FC<AddUserProps> = ({
         } else {
           message.error("Failed to fetch roles or invalid status");
         }
-      }
-      catch (error: any) {
+      } catch (error: any) {
         error
           ?.split(",")
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err, 2));
       }
     };
-
     fetchRoles();
   }, []);
-  const defaultImage =
-    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
 
+  const defaultImage = "/images/fallback-user.png";
   const onFinish = async (values: any) => {
     const storedPermissions = localStorage.getItem("modulePermissions");
     const modulePermissions = storedPermissions
@@ -295,7 +353,7 @@ const EditUser: React.FC<AddUserProps> = ({
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,3));
+        .forEach((err: string) => message.error(err, 3));
     }
   };
 
@@ -320,15 +378,15 @@ const EditUser: React.FC<AddUserProps> = ({
       formData.append("imageType", "profile");
 
       const response = await featuredFetch<ApiResult<any>>({
-          input: `media/upload/image`, 
-          init: {
-              method: "POST",
-              headers: {
-                  Authorization: `Bearer ${token}`,  // ✅ Content-Type header HATA diya
-                  source: "web-admin",
-              },
-              body: formData,  // ✅ FormData pass kiya
+        input: `media/upload/image`,
+        init: {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`, // ✅ Content-Type header HATA diya
+            source: "web-admin",
           },
+          body: formData, // ✅ FormData pass kiya
+        },
       });
       // if (response.status === 1 && response.payload?.length > 0) {
       //   const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
@@ -351,13 +409,12 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         message.error(response.message || "Failed to upload image.");
       }
-    } 
-    catch (error: any) {
-         error
-           ?.split(",")
-           .map((e: string) => e.trim())
-           .forEach((err: string) => message.error(err));
-       }
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+    }
   };
 
   return (
@@ -386,7 +443,7 @@ const EditUser: React.FC<AddUserProps> = ({
           >
             {image ? (
               <>
-                <img
+                {/* <img
                   src={image}
                   alt="uploaded"
                   style={{
@@ -396,7 +453,8 @@ const EditUser: React.FC<AddUserProps> = ({
                     borderRadius: "4px",
                   }}
                   // crossOrigin=""
-                />
+                /> */}
+                <ImageWithFallback src={image} alt={'user'} className="w-full object-cover rounded-sm" />
                 {/* Delete button with inline function */}
                 <Button
                   shape="circle"
@@ -637,52 +695,73 @@ const EditUser: React.FC<AddUserProps> = ({
             </Select>
           </Form.Item>
         </Col> */}
-<Col span={12}>
-  <Form.Item
-    name="role"
-    label="Role"
-    className="font-semibold text-grey-500"
-    rules={[
-      { required: true, message: "Please select at least one role!" },
-    ]}
-  >
-    <Select
-      placeholder="Select Roles"
-      mode="multiple"
-      allowClear
-      showSearch
-      optionFilterProp="children"
-      filterOption={(input, option) => {
-        if (!option || !option.children) return false;
-        return (
-          String(option.children).toLowerCase().includes(input.toLowerCase()) ||
-          String(option.value).toLowerCase().includes(input.toLowerCase())
-        );
-      }}
-      onChange={(value: number[]) => setSelectedRoleIds(value)}
-    >
-      {rolesList.map((role) => (
-        <Select.Option key={role.roleId} value={role.roleId}>
-          {role.roleFullName}
-        </Select.Option>
-      ))}
-    </Select>
-  </Form.Item>
-</Col>
+        <Col span={12}>
+          <Form.Item
+            name="role"
+            label="Role"
+            className="font-semibold text-grey-500"
+            rules={[
+              { required: true, message: "Please select at least one role!" },
+            ]}
+          >
+            <Select
+              placeholder="Select Roles"
+              mode="multiple"
+              allowClear
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) => {
+                if (!option || !option.children) return false;
+                return (
+                  String(option.children)
+                    .toLowerCase()
+                    .includes(input.toLowerCase()) ||
+                  String(option.value)
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
+                );
+              }}
+              onChange={(value: number[]) => setSelectedRoleIds(value)}
+            >
+              {rolesList.map((role) => (
+                <Select.Option key={role.roleId} value={role.roleId}>
+                  {role.roleFullName}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Col>
 
         <Col span={12}>
-          <button
-            onClick={showDrawer}
-            type="button"
-            style={{
-              marginTop: "30px",
-              color: "blueviolet",
-              backgroundColor: "#F3EDFF",
-            }}
-            className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+          <Tooltip
+            title={
+              selectedRoleIds.length === 0
+                ? "Please select at least one role"
+                : ""
+            }
           >
-            <KeyOutlined /> Permission
-          </button>
+            <button
+              onClick={showDrawer}
+              type="button"
+              // style={{
+              //   marginTop: "30px",
+              //   color: "blueviolet",
+              //   backgroundColor: "#F3EDFF",
+              // }}
+              style={{
+                marginTop: "30px",
+                color: "blueviolet",
+                backgroundColor: "#F3EDFF",
+                cursor:
+                  selectedRoleIds.length === 0 ? "not-allowed" : "pointer",
+                opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
+              }}
+              className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+              disabled={selectedRoleIds.length === 0}
+            >
+              <KeyOutlined /> Permission
+            </button>
+          </Tooltip>
         </Col>
       </Row>
 

@@ -279,8 +279,7 @@ export default function AddNewPost() {
             setLoading(false);
         }
     };
-
-
+    
     const fetchArticles = async (fieldId: string) => {
         try {
 
@@ -334,6 +333,7 @@ export default function AddNewPost() {
             settableLoading((prev: any) => ({ ...prev, [fieldId]: false }));
         }
     };
+
 
     const handleRowSelection = (fieldId: string, id: string) => {
         setSelectedRowIds((prev) => ({

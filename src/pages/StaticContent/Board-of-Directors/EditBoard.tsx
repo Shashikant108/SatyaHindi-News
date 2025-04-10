@@ -5,6 +5,7 @@ import "react-quill/dist/quill.snow.css";
 import { DeleteOutlined, PictureOutlined, UploadOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import { ImageWithFallback } from "../../../components/ImageWithFallback";
 // import React from "react";
 
 interface EditBoardProps{
@@ -111,8 +112,7 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
        }
   };
 
-  const defaultImage =
-  "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+const defaultImage ='/images/fallback-user.png'
   
   const onFinish = async (values: any) => {
     try {
@@ -225,7 +225,7 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
               >
                 {image ? (
                   <>
-                    <img
+                    {/* <img
                       src={image}
                       alt="uploaded"
                       style={{
@@ -234,7 +234,8 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
                         objectFit: "cover",
                         borderRadius: "4px",
                       }}
-                    />
+                    /> */}
+                     <ImageWithFallback src={image} alt={'user'} className="w-full object-cover rounded-sm" />
                     <Button
                       shape="circle"
                       icon={<DeleteOutlined />}

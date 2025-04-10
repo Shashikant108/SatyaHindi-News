@@ -10,6 +10,7 @@ import {
   Drawer,
   message,
   Button,
+  Tooltip,
 } from "antd";
 import {
   DeleteOutlined,
@@ -105,8 +106,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
 
     fetchRoles();
   }, []);
-  const defaultImage =
-    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+  const defaultImage ='/images/fallback-user.png'
 
   const onFinish = async (values: FormValues) => {
     const {
@@ -191,7 +191,11 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
   };
 
   const showDrawer = () => {
+    if (!selectedRoleIds || selectedRoleIds.length === 0) {
+      setSelectedRoleIds([]); 
+    }
     setIsDrawerVisible(true);
+
   };
 
   const closeDrawer = () => {
@@ -543,18 +547,45 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
         </Col>
 
         <Col span={12}>
-          <button
+          {/* <button
             onClick={showDrawer}
             type="button"
+            // style={{
+            //   marginTop: "30px",
+            //   color: "blueviolet",
+            //   backgroundColor: "#F3EDFF",
+            // }}
             style={{
               marginTop: "30px",
               color: "blueviolet",
               backgroundColor: "#F3EDFF",
+              cursor: selectedRoleIds.length === 0 ? 'not-allowed' : 'pointer',
+              opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
             }}
             className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+            disabled={selectedRoleIds.length === 0}
           >
             <KeyOutlined /> Permission
-          </button>
+          </button> */}
+          <Tooltip
+  title={selectedRoleIds.length === 0 ? "Please select at least one role" : ""}
+>
+  <button
+    onClick={showDrawer}
+    type="button"
+    style={{
+      marginTop: "30px",
+      color: "blueviolet",
+      backgroundColor: "#F3EDFF",
+      cursor: selectedRoleIds.length === 0 ? 'not-allowed' : 'pointer',
+      opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
+    }}
+    className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+    disabled={selectedRoleIds.length === 0}
+  >
+    <KeyOutlined /> Permission
+  </button>
+</Tooltip>
         </Col>
       </Row>
 

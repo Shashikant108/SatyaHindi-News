@@ -195,7 +195,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     localStorage.setItem(CMS_USERINFO, JSON.stringify(userInfo));
     localStorage.setItem(CMS_TOKEN, authToken);
     localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
-  };
+  }; 
 
 
   const logout = async () => {

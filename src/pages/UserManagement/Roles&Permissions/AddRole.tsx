@@ -160,9 +160,8 @@ const AddRole: React.FC<AddRoleProps> = ({
     });
   };
 
-  // Find rows that should be expanded based on selected modules
   const findModulesToExpand = (
-    modules: ModuleData[],
+    _modules: ModuleData[],
     selectedIds: number[] = selectedModules
   ): number[] => {
     let expandedIds: number[] = [];

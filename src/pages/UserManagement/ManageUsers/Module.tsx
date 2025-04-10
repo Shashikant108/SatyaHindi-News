@@ -269,7 +269,7 @@ import { Table, Checkbox, Form, Spin, message } from "antd";
 import { useState, useEffect } from "react";
 import featuredFetch from "../../../utils/featured-fetch";
 import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
-import React from "react";
+// import React from "react";
 
 interface Permission {
   View: number;
@@ -606,7 +606,7 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
           paddingLeft:
             record.children.length === 0
               ? `${(record.level || 0) * 10}px`
-              : `${(record.level || 0) * -5}px`,
+              : `${(record.level || 0) * 0}px`,
         };
         // Get all child keys (including nested children)
         const getAllChildKeys = (module: any): string[] => {
@@ -733,7 +733,6 @@ const Module = ({ roleIds, setIsOpen = () => {}, Userid }: ModuleProps) => {
     }
     return [];
   };
-
   return (
     <div>
       <h3 className="text-lg font-bold mb-4">Modules Permissions</h3>

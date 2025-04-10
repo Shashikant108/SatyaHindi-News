@@ -24,12 +24,11 @@ import { IoIosAttach } from "react-icons/io";
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
-import { FacebookEmbed, InstagramEmbed, XEmbed } from 'react-social-media-embed';
+import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { createQueryString, slugify } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
-import { useInView } from "react-intersection-observer";
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import moment, { Moment } from "moment";
 import { RiTwitterXFill } from 'react-icons/ri';
@@ -122,12 +121,13 @@ export default function EditPost() {
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
   const [isPublished, setIsPublished] = useState<boolean>(false);
   const [leadVideoURL, setLeadVideoURL] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  // const [currentPage, setCurrentPage] = useState(1);
+  const [imagepage, setImgPage] = useState(1);
+
   const recPerPage = 16;
   const [imagequery, setImageQuery] = useState("");
   const [imageSearch, setImageSearch] = useState("");
-  // const [publishTime, setPublishTime] = useState<moment.Moment>(moment());
-  // const [isManualChange, setIsManualChange] = useState(false); // Track user selection
+  
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
 
@@ -167,6 +167,7 @@ export default function EditPost() {
 
   const handleImageSearch = () => {
     setImageSearch(imagequery);
+    setImgPage(1)
   };
   const handleImageClear = () => {
     setImageQuery("");
@@ -175,14 +176,134 @@ export default function EditPost() {
 
 
 
-  const fetchImages = async (page = 1) => {
+
+  // twitter   
+  const useDebounce = (value: any, delay: any) => {
+    const [debouncedValue, setDebouncedValue] = useState(value);
+
+    useEffect(() => {
+      const handler = setTimeout(() => {
+        setDebouncedValue(value);
+      }, delay);
+
+      return () => {
+        clearTimeout(handler);
+      };
+    }, [value, delay]);
+
+    return debouncedValue;
+  };
+
+  const [twitterUrl, setTwitterUrl] = useState<{ id: string; url: string } | null>(null);
+  const debouncedUrl = useDebounce(twitterUrl, 800); // 800ms delay
+
+
+
+
+  useEffect(() => {
+    if (
+      debouncedUrl?.url &&
+      (debouncedUrl.url.includes("twitter.com/") || debouncedUrl.url.includes("x.com/"))
+    ) {
+      const fieldToUpdate = selectedFields.find((f) => f.id === debouncedUrl.id);
+      if (fieldToUpdate) {
+        fetchtwitter(debouncedUrl.url, fieldToUpdate.id);
+      }
+    }
+  }, [debouncedUrl]);
+
+
+  // useEffect(() => {
+  //   if (!selectedFields?.length) return;
+
+  //   selectedFields.forEach((field) => {
+  //     if (
+  //       field.key === "twitter" &&
+  //       field.value &&
+  //       !field.embedHtml && // ✅ Optional: prevent refetch if already has embed
+  //       (field.value.includes("twitter.com/") || field.value.includes("x.com/"))
+  //     ) {
+  //       fetchtwitter(field.value, field.id);
+  //     }
+  //   });
+  // }, [selectedFields]);
+
+
+
+
+  const fetchtwitter = async (url: any, id: any) => {
+    if (!url || url.length < 10) return;
+
+    try {
+      // setLoading(true);
+      setSelectedFields(prevFields =>
+        prevFields.map(f =>
+          f.id === id ? { ...f, loading: true } : f
+        )
+      );
+      const query = createQueryString({
+        embed: "txtTwitter",
+        url,
+      });
+
+      const response = await featuredFetch({
+        input: `/article/embed-data?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response?.status === 1 && response?.payload?.html) {
+        const html = response.payload.html;
+
+        setSelectedFields((prevFields) =>
+          prevFields.map((f) =>
+            f.id === id ? { ...f, embedHtml: html } : f
+          )
+        );
+      }
+
+      else {
+        message.error(response?.message || "Failed to load");
+      }
+    } catch (err:any) {
+      message.error(err);
+    } finally {
+      setSelectedFields(prevFields =>
+        prevFields.map(f =>
+          f.id === id ? { ...f, loading: false } : f
+        )
+      );
+    }
+  };
+
+  useEffect(() => {
+    const scriptExists = !!document.querySelector("script[src*='platform.twitter.com']");
+
+    if (!scriptExists) {
+      const script = document.createElement("script");
+      script.src = "https://platform.twitter.com/widgets.js";
+      script.async = true;
+      document.body.appendChild(script);
+    } else {
+      (window).twttr?.widgets?.load();
+    }
+  }, [selectedFields.map((f) => f.embedHtml).join("")]);
+
+
+  const fetchImages = async () => {
     try {
       setImageList([])
       setTotalImages(0)
       setLoading(true);
 
       const query = createQueryString({
-        page,
+        page:imagepage,
         recPerPage: imgPerPage,
         q: imageSearch,
         fileType: "image"
@@ -414,6 +535,7 @@ export default function EditPost() {
     };
   };
 
+
   const uploadImage = async (file: File) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -455,6 +577,7 @@ export default function EditPost() {
   };
 
 
+
   useEffect(() => {
     if (selectedFields.length > 0) {
       const updatedFields = selectedFields.map((field: any) => ({
@@ -493,6 +616,19 @@ export default function EditPost() {
 
       form.setFieldsValue(formValues);
     }
+
+    if (!selectedFields?.length) return;
+
+    selectedFields.forEach((field) => {
+      if (
+        field.key === "twitter" &&
+        field.value &&
+        !field.embedHtml && // ✅ Optional: prevent refetch if already has embed
+        (field.value.includes("twitter.com/") || field.value.includes("x.com/"))
+      ) {
+        fetchtwitter(field.value, field.id);
+      }
+    });
   }, [existingArticleDetails]);
 
 
@@ -837,7 +973,8 @@ export default function EditPost() {
       if (TwitterKeys.length) {
         TwitterKeys.forEach((key) => {
           let twitterHtml = values[key]
-            ? `<p class='twitter-post' data-href='${values[key]}'></p>`
+            // ? `<p class='twitter-post' data-href='${values[key]}'></p>`
+            ?`<blockquote class="twitter-tweet"><a href="${values[key]}"></a></blockquote>`
             : null;
 
           newsBody.push({
@@ -854,7 +991,7 @@ export default function EditPost() {
       if (InstagramKeys.length) {
         InstagramKeys.forEach((key) => {
           let instagramHtml = values[key]
-            ? `<a href='${values[key]}'>Instagram</a>`
+            ? `<blockquote class="instagram-post"><a href='${values[key]}'>Instagram</a></blockquote>`
             : null;
 
           newsBody.push({
@@ -1043,7 +1180,6 @@ export default function EditPost() {
   const [autoUpdate, setAutoUpdate] = useState(true);
   const dateFormat = 'D MMM, YYYY HH:mm:ss A';
 
-  // 8 Apr, 2025 6:11:49 PM
 
   // Update time every second when autoUpdate is enabled
   useEffect(() => {
@@ -1112,9 +1248,6 @@ export default function EditPost() {
       message.error(error);
     }
   };
-
-
-
 
   const handleUnpublish = async () => {
 
@@ -1384,37 +1517,19 @@ export default function EditPost() {
   };
 
 
-  // const LazyXEmbed = ({ url }: { url: string }) => {
-  //   const [shouldLoad, setShouldLoad] = useState(false);
-
-  //   useEffect(() => {
-  //     const timeout = setTimeout(() => setShouldLoad(true), 2000); // 2 sec delay
-  //     return () => clearTimeout(timeout); // Cleanup timeout if URL changes
-  //   }, [url]);
-
-  //   return shouldLoad ? (
-  //     <div>
-  //       <XEmbed url={url} width={500} />
-  //     </div>
-  //   ) : (
-  //     <p>Loading preview...</p> // Placeholder before embed loads
-  //   );
-  // };  
 
 
   useEffect(() => {
 
     fetchArticleDetails()
-
-
   }, [selectedStoryID, isPublished])
 
 
   useEffect(() => {
     if (open) {
-      fetchImages(currentPage); // Fetch images when Drawer opens
+      fetchImages(); // Fetch images when Drawer opens
     }
-  }, [open, currentPage, imageSearch]);
+  }, [open, imagepage, imageSearch]);
 
   useEffect(() => {
     fetchBlockOption()
@@ -1484,9 +1599,9 @@ export default function EditPost() {
   };
 
 
-  const { ref, inView } = useInView({ triggerOnce: true });
-  const [isLoaded, setIsLoaded] = useState(false);
-  if (inView && !isLoaded) setIsLoaded(true);
+  // const { ref, inView } = useInView({ triggerOnce: true });
+  // const [isLoaded, setIsLoaded] = useState(false);
+  // if (inView && !isLoaded) setIsLoaded(true);
 
 
   const EnglishTitleslug = slugify(existingArticleDetails?.title);
@@ -1495,7 +1610,7 @@ export default function EditPost() {
   const [tags, setTags] = useState([]); // API fetched options
   const [selectedTags, setSelectedTags] = useState([]); // User selected values
   const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
- 
+
   const handleCloseSeoDrawer = () => {
     setSeoDrawerVisible(false); // ✅ Close the drawer
     form.setFieldsValue({ tags: [] }); // Reset only the tags field
@@ -1503,7 +1618,7 @@ export default function EditPost() {
     setExistingSEODetails(null); // Reset existing article details
   };
 
-  
+
 
   const fetchTags = async (searchText: string) => {
     if (searchText.length < 3) {
@@ -1633,7 +1748,7 @@ export default function EditPost() {
         metaKeyword: values.keywords || [],
         metaStandout: values.standout ?? null,
         tags: tags || []
-       
+
       };
 
 
@@ -1874,7 +1989,7 @@ export default function EditPost() {
 
             {/* Save Button */}
             <Form.Item>
-              <div className="btn w-fit" onClick={handleSaveSEO}>
+              <div className="btn w-fit cursor-pointer" onClick={handleSaveSEO}>
                 Save
               </div>
             </Form.Item>
@@ -2245,6 +2360,7 @@ export default function EditPost() {
                               />
                             </Form.Item>
 
+
                             {field.value && (
                               <ErrorBoundary>
                                 <FacebookEmbed url={field.value} className='flex justify-center items-center' key={field.value} />
@@ -2256,7 +2372,7 @@ export default function EditPost() {
 
                         {field.key === "twitter" && (
                           <>
-                            <Form.Item key={`twitter-${field.id}`} name={`twitter-${field.id}`}>
+                            {/* <Form.Item key={`twitter-${field.id}`} name={`twitter-${field.id}`}>
                               <Input
                                 type="text"
                                 placeholder="Enter Twitter URL..."
@@ -2274,9 +2390,7 @@ export default function EditPost() {
 
                             {field.value && (
                               <>
-                                {/* <div>
-                                <XEmbed url={field.value} width={500} />
-                              </div> */}
+                               
                                 <ErrorBoundary>
                                   <div ref={ref} >
                                     {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon}
@@ -2284,9 +2398,41 @@ export default function EditPost() {
                                   </div>
                                 </ErrorBoundary>
                               </>
+                            )} */}
+
+                            <Form.Item key={field.id} name={`twitter-${field.id}`}>
+                              <Input
+                                placeholder="Enter Twitter URL..."
+                                value={field.value}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+
+                                  // Update field value
+                                  setSelectedFields((prevFields) =>
+                                    prevFields.map((f) =>
+                                      f.id === field.id
+                                        ? { ...f, value: val, embedHtml: val ? f.embedHtml : undefined }
+                                        : f
+                                    )
+                                  );
+
+                                  // Also set the debounced object with id and value
+                                  setTwitterUrl({ id: field.id, url: val });
+                                }}
+                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                              />
+                            </Form.Item>
+                            {selectedFields.find(f => f.id === field.id)?.loading && <div>Loading tweet...</div>}
+
+                            {field.embedHtml && (
+                              <ErrorBoundary>
+                                <div
+                                  className="twitter-embed"
+                                  dangerouslySetInnerHTML={{ __html: field.embedHtml }}
+                                />
+                              </ErrorBoundary>
                             )}
 
-                            {/* {field.value && <LazyXEmbed url={field.value} />} */}
 
                           </>
                         )}
@@ -3086,11 +3232,11 @@ export default function EditPost() {
                 {totalImages > recPerPage && (
                   <div className="mt-5 flex justify-center">
                     <Pagination
-                      current={currentPage}
+                      current={imagepage}
                       pageSize={imgPerPage}
                       total={totalImages}
                       onChange={(page: number, size: number) => {
-                        setCurrentPage(page)
+                        setImgPage(page)
                         setImgPerPage(size);
                       }}
                       showSizeChanger={false}

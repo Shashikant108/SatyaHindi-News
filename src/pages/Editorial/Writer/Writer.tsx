@@ -65,7 +65,8 @@ export default function Writer() {
     const [imgPerPage, setImgPerPage] = useState(51);
     const [imagequery, setImageQuery] = useState("");
     const [imageSearch, setImageSearch] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [imagepage, setImgPage] = useState(1);
+
     const recPerPage = 16; // Fixed images per page
     const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
@@ -94,6 +95,8 @@ export default function Writer() {
 
     const handleImageSearch = () => {
         setImageSearch(imagequery);
+        setImgPage(1)
+
     };
     const handleImageClear = () => {
         setImageQuery("");
@@ -199,14 +202,14 @@ export default function Writer() {
     };
 
 
-    const fetchImages = async (page = 1) => {
+    const fetchImages = async () => {
         try {
             setImageList([])
             setTotalImages(0)
             setLoading(true);
 
             const query = createQueryString({
-                page,
+                page:imagepage,
                 recPerPage: imgPerPage,
                 q: imageSearch,
                 fileType: "image"
@@ -242,10 +245,10 @@ export default function Writer() {
 
     useEffect(() => {
         if (open) {
-            fetchImages(currentPage);
+            fetchImages();
         }
 
-    }, [open, currentPage, imageSearch]);
+    }, [open, imagepage, imageSearch]);
 
     const handleDragEnter = (e: React.DragEvent) => {
         e.preventDefault();
@@ -1397,11 +1400,11 @@ export default function Writer() {
                                 {totalImages > recPerPage && (
                                     <div className="mt-5 flex justify-center">
                                         <Pagination
-                                            current={currentPage}
+                                            current={imagepage}
                                             pageSize={imgPerPage}
                                             total={totalImages}
                                             onChange={(page: number, size: number) => {
-                                                setCurrentPage(page)
+                                                setImgPage(page)
                                                 setImgPerPage(size);
                                             }}
                                             showSizeChanger={false}

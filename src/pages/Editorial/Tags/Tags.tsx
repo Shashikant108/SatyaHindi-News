@@ -64,7 +64,6 @@ export default function Tags() {
         page,
         recPerPage: pageSize,
         q: search,
-        orderBy: "asc",
       });
 
       setLoading(true);

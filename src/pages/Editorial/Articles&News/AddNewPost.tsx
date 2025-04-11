@@ -395,7 +395,7 @@ export default function AddNewPost() {
             delete updated[id];
             return updated;
         });
-
+ 
     };
 
 

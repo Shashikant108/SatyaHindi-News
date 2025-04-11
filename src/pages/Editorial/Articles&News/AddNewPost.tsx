@@ -724,7 +724,9 @@ export default function AddNewPost() {
                 : [];
             let contributionAmounts = Object.keys(values)
                 .filter(key => key.startsWith("contributionAmount-"))
-                .map(key => Number(values[key])).filter(amount => !isNaN(amount) && amount > 0);
+                // .map(key => Number(values[key] )).filter(amount => !isNaN(amount) && amount > 0);
+                .map(key => Number(values[key] || '0')).filter(amount => !isNaN(amount))
+
 
             // Convert reporter IDs to an array
             let reporterIds = Object.keys(values)
@@ -1081,6 +1083,7 @@ export default function AddNewPost() {
                         html: mostReadNewsHtml,
                     });
                 }
+
 
                 else if (key.startsWith("relpost-")) {
                     let fieldId = key.replace("relpost-", "");
@@ -2537,6 +2540,9 @@ export default function AddNewPost() {
                                         }}
                                     />
                                 </Form.Item>
+
+                                
+
                                 {/* <Form.Item name={`skipByline-${rep.id}`} valuePropName="checked">
                                     <Checkbox className='font-semibold text-gray-600'>Skip Byline</Checkbox>
                                 </Form.Item> */}

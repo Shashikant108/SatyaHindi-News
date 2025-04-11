@@ -268,6 +268,35 @@ export default function AudienceInsights() {
   };
 
   //----------------- TopCity bar chart-----------------------------------------
+  // const CityOptions: ChartOptions<"bar"> = {
+  //   responsive: true,
+  //   maintainAspectRatio: false,
+  //   plugins: {
+  //     tooltip: {
+  //       callbacks: {
+  //         label: (context) => {
+  //           return String(context.raw);
+  //         },
+  //       },
+  //     },
+  //   },
+  //   scales: {
+  //     y: {
+  //       type: "linear",
+  //       beginAtZero: true,
+  //       grid: {
+  //         color: "transparent",
+  //       },
+  //     },
+  //     x: {
+  //       type: "category",
+  //       grid: {
+  //         display: false,
+  //       },
+  //     },
+  //   },
+  // };
+
   const CityOptions: ChartOptions<"bar"> = {
     responsive: true,
     maintainAspectRatio: false,
@@ -285,17 +314,26 @@ export default function AudienceInsights() {
         type: "linear",
         beginAtZero: true,
         grid: {
-          color: "transparent",
+          color: "#e0e0e0", // Light gray lines
+          // drawBorder: false,
+        },
+        ticks: {
+          color: "#555", // Optional: make ticks more visible
         },
       },
       x: {
         type: "category",
         grid: {
-          display: false,
+          color: "#e0e0e0",
+          // drawBorder: false,
+        },
+        ticks: {
+          color: "#555",
         },
       },
     },
   };
+  
 
   const initialCityData = {
     labels: [],
@@ -487,68 +525,68 @@ export default function AudienceInsights() {
   };
 
   // Age Group data
-  const Ageoptions = {
-    indexAxis: "y" as const,
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: false,
-      },
-    },
-    scales: {
-      x: {
-        beginAtZero: true,
-      },
-    },
-  };
+  // const Ageoptions = {
+  //   indexAxis: "y" as const,
+  //   responsive: true,
+  //   maintainAspectRatio: false,
+  //   plugins: {
+  //     legend: {
+  //       display: false,
+  //     },
+  //   },
+  //   scales: {
+  //     x: {
+  //       beginAtZero: true,
+  //     },
+  //   },
+  // };
 
-  const Agedata = {
-    labels: ["20-25", "25-30", "30-35", "35-40", "40-45", "45-50", "50-55"],
-    datasets: [
-      {
-        label: "Count",
-        data: [200, 250, 300, 100, 200, 180, 280, 40],
-        backgroundColor: "#73C076",
-        borderRadius: 5,
-      },
-    ],
-  };
+  // const Agedata = {
+  //   labels: ["20-25", "25-30", "30-35", "35-40", "40-45", "45-50", "50-55"],
+  //   datasets: [
+  //     {
+  //       label: "Count",
+  //       data: [200, 250, 300, 100, 200, 180, 280, 40],
+  //       backgroundColor: "#73C076",
+  //       borderRadius: 5,
+  //     },
+  //   ],
+  // };
 
   // Gender data
-  const genderData = {
-    labels: ["Male", "Female"],
-    datasets: [
-      {
-        data: [35.4, 25.5],
-        backgroundColor: ["#FF4D4F", "#00C49F"],
-        hoverOffset: 4,
-      },
-    ],
-  };
+  // const genderData = {
+  //   labels: ["Male", "Female"],
+  //   datasets: [
+  //     {
+  //       data: [35.4, 25.5],
+  //       backgroundColor: ["#FF4D4F", "#00C49F"],
+  //       hoverOffset: 4,
+  //     },
+  //   ],
+  // };
 
-  const genderOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: false,
-      },
-      tooltip: {
-        callbacks: {
-          label: (tooltipItem: any) => `${tooltipItem.raw}%`,
-        },
-      },
-      datalabels: {
-        display: true,
-        color: "#000",
-        font: {
-          weight: "bold",
-        },
-        formatter: (value: any) => `${value}%`,
-      },
-    },
-  };
+  // const genderOptions = {
+  //   responsive: true,
+  //   maintainAspectRatio: false,
+  //   plugins: {
+  //     legend: {
+  //       display: false,
+  //     },
+  //     tooltip: {
+  //       callbacks: {
+  //         label: (tooltipItem: any) => `${tooltipItem.raw}%`,
+  //       },
+  //     },
+  //     datalabels: {
+  //       display: true,
+  //       color: "#000",
+  //       font: {
+  //         weight: "bold",
+  //       },
+  //       formatter: (value: any) => `${value}%`,
+  //     },
+  //   },
+  // };
 
   // Initial data fetch
   useEffect(() => {
@@ -752,8 +790,8 @@ export default function AudienceInsights() {
             </Card>
           </div>
 
-          <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
-            {/* Gender Card */}
+          {/* <div className="flex flex-wrap lg:flex-nowrap gap-6 mt-8">
+            
             <Card className="flex-1 min-w-[300px]">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold text-gray-800">Gender</h2>
@@ -793,7 +831,7 @@ export default function AudienceInsights() {
               </div>
             </Card>
 
-            {/* Age Group Card */}
+          
             <Card className="flex-1 min-w-[300px]">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold text-gray-800">
@@ -818,7 +856,7 @@ export default function AudienceInsights() {
                 <Bar data={Agedata} options={Ageoptions} />
               </div>
             </Card>
-          </div>
+          </div> */}
         </div>
       ) : (
         <Permissiondenied />

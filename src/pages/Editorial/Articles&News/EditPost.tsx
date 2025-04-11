@@ -2040,8 +2040,8 @@ const debouncedFetchTags = useCallback(
             <Form.Item label="Keywords" name="keywords">
               <Select
                 mode="tags"
-                placeholder="Enter keywords and press Enter"
-                tokenSeparators={[]} // Space and comma will create tags
+                placeholder="Enter keywords and press Enter and Comma"
+                tokenSeparators={[","]} // ✅ Allows tag creation on comma
               />
             </Form.Item>
 

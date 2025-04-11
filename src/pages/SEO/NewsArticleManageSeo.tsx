@@ -790,8 +790,8 @@ export default function ManageSeo() {
                                 <Form.Item label="Keywords" name="keywords">
                                     <Select
                                         mode="tags"
-                                        placeholder="Enter keywords and press Enter"
-                                        tokenSeparators={[","]} // ✅ Allows tag creation on comma
+                                        placeholder="Enter keywords and press Enter and Comma"
+                                        tokenSeparators={[","]} 
 
                                     />
                                 </Form.Item>

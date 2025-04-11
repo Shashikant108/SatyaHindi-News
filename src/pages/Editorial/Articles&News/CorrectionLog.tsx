@@ -481,6 +481,7 @@ export default function CorrectionLog() {
         },
     ];
 
+
     const canEdit = checkPermission("news-and-articles", "aEdit");
 
 
@@ -497,7 +498,6 @@ export default function CorrectionLog() {
 
                         }>  Edit Post
                         </div>
-
                     )}
                     <div className="cursor-pointer hover:text-blue-400"
                         onClick={() => handleOpenSeoDrawer(selectedStoryID)}
@@ -526,7 +526,6 @@ export default function CorrectionLog() {
                                 standout: "No",
                             }}
                         >
-
                                 {/* Page URL */}
 
                                 <Form.Item label="Page URL" name="url" >
@@ -561,10 +560,7 @@ export default function CorrectionLog() {
                                 />
                             </Form.Item>
 
-
-                            {/* Tags */}
-
-                          
+                            {/* Tags */}                          
                             <Form.Item label="Tags (Only English)" name="tags">
                                    
                                    <Select
@@ -608,8 +604,6 @@ export default function CorrectionLog() {
                                    />
                                </Form.Item>
                           
-
-
                             {/* Save Button */}
                             <Form.Item>
                                 <div className="btn  w-fit" onClick={handleSaveSEO}>

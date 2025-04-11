@@ -454,7 +454,7 @@ export default function ManageSeo() {
                 // If it's an object (label/value), use either label or value depending on what you want
                 return tag.label || tag.value;
             });
-            
+
             const requestData = {
                 metaTitle: values.metaTitle,
                 metaDesc: values.metaDescription || null,
@@ -581,6 +581,7 @@ export default function ManageSeo() {
             },
         },
 
+
         {
             title: "Action",
             key: "action",
@@ -588,6 +589,7 @@ export default function ManageSeo() {
             align: "center",
             render: (_, record) => (
                 <div className="flex justify-center">
+
                     <SiNginxproxymanager
                         size={20}
                         className="text-gray-600 hover:text-red-500 cursor-pointer"
@@ -599,9 +601,15 @@ export default function ManageSeo() {
     ];
 
 
+    // const canEdit = checkPermission("news-and-articles-meta-tag", "aEdit");
+    // const canAdd = checkPermission("news-and-articles-meta-tag", "aAdd");
+
+
+
     return (
         <>
             {checkPermission("news-and-articles-meta-tag", "aView") ? (
+
                 <div className="bg-gray-100 ">
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles Meta Tag</h1>
 
@@ -647,8 +655,6 @@ export default function ManageSeo() {
                                         </Select.Option>
                                     ))}
                                 </Select>
-
-
 
                                 <Select
                                     placeholder="Choose Author"
@@ -752,7 +758,6 @@ export default function ManageSeo() {
                             <Form
                                 form={form}
                                 layout="vertical"
-                                onFinish={handleSaveSEO}
                                 initialValues={{
                                     standout: "No",
                                 }}
@@ -786,8 +791,9 @@ export default function ManageSeo() {
                                     <Select
                                         mode="tags"
                                         placeholder="Enter keywords and press Enter"
-                                        tokenSeparators={[]} // No separators, only Enter will create 
-                                        />
+                                        tokenSeparators={[","]} // ✅ Allows tag creation on comma
+
+                                    />
                                 </Form.Item>
 
                                 {/* Tags */}
@@ -822,11 +828,11 @@ export default function ManageSeo() {
                                 </Form.Item> */}
 
                                 <Form.Item label="Tags (Only English)" name="tags">
-                                   
+
                                     <Select
                                         mode="tags"
                                         showSearch
-                                       placeholder="Type at least 3 letters... (only in english)"
+                                        placeholder="Type at least 3 letters... (only in english)"
                                         value={selectedTags?.map((id: any) => {
                                             const tag: any = tags.find((t: any) => t.value === id);
                                             return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
@@ -836,7 +842,7 @@ export default function ManageSeo() {
                                             // Process the values to handle both new and existing tags
                                             const processedValues = value.map((item: any) => {
                                                 // Check if this is a completely new tag (not in our tags array)
-                                                const existingTag = tags.find((tag:any) => tag.value === item.value);
+                                                const existingTag = tags.find((tag: any) => tag.value === item.value);
                                                 if (!existingTag && item.value) {
                                                     // For new tags, make the label and value the same
                                                     return {
@@ -865,15 +871,13 @@ export default function ManageSeo() {
                                 </Form.Item>
 
 
-
-
-
                                 {/* Save Button */}
-                                <Form.Item>
-                                    <button className="btn">
-                                        Save
-                                    </button>
-                                </Form.Item>
+                                    <Form.Item>
+                                        <button className="btn" onClick={handleSaveSEO}>
+                                            Save
+                                        </button>
+                                    </Form.Item>
+                        
                             </Form>
                         </div>
                     </Drawer>

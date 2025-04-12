@@ -1840,13 +1840,8 @@ export default function EditPost() {
         });
 
 
-      } else {
-        form.setFieldsValue({
-          url: "",
-          metaTitle: "",
-          keywords: "",
-        });
-      }
+      } 
+    
     } catch (error: any) {
       // error
       //   ?.split(",")
@@ -2062,7 +2057,7 @@ export default function EditPost() {
               <Select
                 mode="tags"
                 showSearch
-                placeholder="Type at least 3 letters... (only in english)"
+                placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
                 value={selectedTags?.map((id: any) => {
                   const tag: any = tags.find((t: any) => t.value === id);
                   return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
@@ -2939,10 +2934,7 @@ export default function EditPost() {
 
           </div>
 
-          <div className="w-[25%] h-screen   overflow-y-auto  pr-4 sticky top-10 " style={{
-                        scrollbarWidth: 'none', /* Firefox */
-                        msOverflowStyle: 'none',  /* IE and Edge */
-                    }} >
+          <div className="w-[25%] h-screen   overflow-y-auto  pr-4 sticky top-0  "  >
             <div className='w-full flex flex-col justify-center items-center  place-self-center '>
 
               <div className='grid grid-cols-2 gap-4 w-full'>

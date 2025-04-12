@@ -2359,10 +2359,12 @@ export default function AddNewPost() {
                         </div>
                     </div>
 
-                    <div className="w-[25%] h-screen  overflow-auto pr-4 sticky top-0 " style={{
-                        scrollbarWidth: 'none', /* Firefox */
-                        msOverflowStyle: 'none',  /* IE and Edge */
-                    }} >
+                    <div className="w-[25%] h-screen  overflow-auto pr-4 sticky top-0 "
+                    //  style={{
+                    //     scrollbarWidth: 'none', /* Firefox */
+                    //     msOverflowStyle: 'none',  /* IE and Edge */
+                    // }} 
+                    >
                         {/* Submit Button */}
 
                         <Form.Item shouldUpdate={false}>

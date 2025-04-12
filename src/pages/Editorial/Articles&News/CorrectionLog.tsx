@@ -337,12 +337,6 @@ export default function CorrectionLog() {
                 });
 
 
-            } else {
-                form.setFieldsValue({
-                    url: "",
-                    metaTitle: "",
-                    keywords: "",
-                });
             }
         } catch (error: any) {
             // error
@@ -574,7 +568,7 @@ export default function CorrectionLog() {
                                    <Select
                                        mode="tags"
                                        showSearch
-                                       placeholder="Type at least 3 letters... (only in english)"
+                                       placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
                                        value={selectedTags?.map((id: any) => {
                                            const tag: any = tags.find((t: any) => t.value === id);
                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };

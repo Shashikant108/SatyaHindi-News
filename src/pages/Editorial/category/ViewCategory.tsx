@@ -1546,7 +1546,7 @@ export default function ViewCategory() {
                     <Form.Item
                       label="Name (In Hindi)"
                       name="nameHindi"
-                      // rules={[{ required: true, message: "Please enter category name in Hindi" }]}
+                      rules={[{ required: true, message: "Please enter category name in Hindi" }]}
                       className="w-1/2"
                     >
                       <Input placeholder="Enter here" />
@@ -1555,7 +1555,7 @@ export default function ViewCategory() {
                     <Form.Item
                       label="Name (In English)"
                       name="nameEnglish"
-                      // rules={[{ required: true, message: "Please enter category name in English" }]}
+                      rules={[{ required: true, message: "Please enter category name in English" }]}
                       className="w-1/2"
                     >
                       <Input placeholder="Enter here" />

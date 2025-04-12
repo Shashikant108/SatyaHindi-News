@@ -1006,15 +1006,15 @@ export default function AddNewPost() {
                     });
                 }
 
+                
                 else if (key.startsWith("twitter-")) {
-                    let twitterHtml = values[key]
-                        ? `<p class='twitter-post' data-href='${values[key]}'></p>`
-                        : null;
+                    const matchedField = selectedFields.find(f => f.key === "twitter" && values[key] === f.value);
                     newsBody.push({
-                        key: "twitter",
-                        val: values[key],
-                        html: twitterHtml,
+                      key: "twitter",
+                      val: values[key],
+                      html: matchedField?.embedHtml || null,
                     });
+          
                 }
 
                 else if (key.startsWith("instagram-")) {

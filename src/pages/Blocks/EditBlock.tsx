@@ -108,14 +108,16 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
         if (Editdata) {
           try {
             // Parse categories from JSON string
+
             const parsedCategories = Editdata.categories
               ? JSON.parse(Editdata.categories).map(
                 (cat: any) => cat.termTypeId
               )
               : [];
+
             const parsedStoryType = Editdata.storyType
               ? Editdata.storyType.split(",").map(Number)
-              : [];
+              : []; 
 
             form.setFieldsValue({
               blockNameHindi: Editdata.blockName || "",

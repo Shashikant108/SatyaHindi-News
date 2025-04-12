@@ -488,13 +488,13 @@ export default function CategoryManageSeo() {
                       e.stopPropagation();
                     }
                   }}
-// =======
+=======
                   placeholder="Enter keywords and press Space or Enter"
                   tokenSeparators={[' ', ',']} 
-// <<<<<<< HEAD
-// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
-// =======
-// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
+<<<<<<< HEAD
+>>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
+=======
+>>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
                 />
               </Form.Item>
 

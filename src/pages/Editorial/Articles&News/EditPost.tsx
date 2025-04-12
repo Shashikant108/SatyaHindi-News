@@ -940,16 +940,6 @@ export default function EditPost() {
           });
 
           
-          // let twitterHtml = values[key]
-          //   ? `<p class='twitter-post' data-href='${values[key]}'></p>`
-          //   : null;
-          // newsBody.push({
-          //   key: "twitter",
-          //   val: values[key],
-          //   html: field.embedHtml ,
-          // });
-
-
         } else if (key.startsWith("instagram-")) {
           let instagramHtml = values[key]
             ? `<a href='${values[key]}'>Instagram</a>`
@@ -1462,7 +1452,7 @@ export default function EditPost() {
 
   useEffect(() => {
     if (open) {
-      fetchImages(); // Fetch images when Drawer opens
+      fetchImages(); 
     }
   }, [open, imagepage, imageSearch]);
 

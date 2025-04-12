@@ -27,13 +27,17 @@ interface Category {
   status: number;
 }
 
+
 interface AddUserProps {
   setOpen: (open: boolean) => void;
   Index: any;
   Editdata: any;
+  open: any
+  form: any
 }
-const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
-  const [form] = Form.useForm();
+const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,form }) => {
+
+  // const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(0);
   const [editInfo] = useState<any>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -64,6 +68,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
   //   fetchTemp();
   // }, []);
 
+
   useEffect(() => {
     setCurrentStep(0);
   }, [Editdata.uniqueId]);
@@ -75,8 +80,8 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
   }, [Editdata.uniqueId]);
 
   useEffect(() => {
-    fetchDetails();
-  }, [Editdata.uniqueId]);
+    if (open) fetchDetails();
+  }, [Editdata.uniqueId,open]);
 
   const fetchDetails = async () => {
     try {
@@ -91,24 +96,28 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
           },
         },
       });
+
       if (
         response &&
         response.status === 1 &&
         Array.isArray(response.payload) &&
         response.payload.length > 0
       ) {
+
         const Editdata = response.payload[0];
         if (Editdata) {
           try {
             // Parse categories from JSON string
+
             const parsedCategories = Editdata.categories
               ? JSON.parse(Editdata.categories).map(
-                  (cat: any) => cat.termTypeId
-                )
+                (cat: any) => cat.termTypeId
+              )
               : [];
+
             const parsedStoryType = Editdata.storyType
               ? Editdata.storyType.split(",").map(Number)
-              : [];
+              : []; 
 
             form.setFieldsValue({
               blockNameHindi: Editdata.blockName || "",
@@ -311,11 +320,11 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
 
       setCurrentStep((prev) => prev + 1);
     }
-   catch (error: any) {
+    catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -363,7 +372,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       } else {
-        message.error("An error occurred while saving",2);
+        message.error("An error occurred while saving", 2);
       }
       console.log(error);
     }
@@ -377,18 +386,16 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
             <div key={index} className="flex flex-col w-full">
               {/* Step Item */}
               <div
-                className={`flex items-center gap-4 group px-4 py-2 transition-all duration-300 cursor-pointer ${
-                  currentStep === index
-                    ? "bg-[#FCE9E6] !text-red-500" 
+                className={`flex items-center gap-4 group px-4 py-2 transition-all duration-300 cursor-pointer ${currentStep === index
+                    ? "bg-[#FCE9E6] !text-red-500"
                     : "text-gray-600 hover:bg-[#FCE9E6]"
-                }`}
+                  }`}
                 onClick={() => handleStepChange(index)}
               >
                 {/* Step Icon */}
                 <div
-                  className={`flex items-center justify-center rounded-full ${
-                    currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
-                  }`}
+                  className={`flex items-center justify-center rounded-full ${currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
+                    }`}
                 >
                   {step.icon}
                 </div>
@@ -396,9 +403,8 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen }) => {
                 {/* Step Title */}
                 <div>
                   <p
-                    className={`font-semibold ${
-                      currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
-                    }`}
+                    className={`font-semibold ${currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
+                      }`}
                   >
                     {step.title}
                   </p>

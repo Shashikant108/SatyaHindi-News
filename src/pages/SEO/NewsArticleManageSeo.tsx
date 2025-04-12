@@ -802,40 +802,6 @@ export default function ManageSeo() {
                                     />
                                 </Form.Item>
 
-
-
-
-
-                                {/* Tags */}
-                                {/* <Form.Item label="Tags (Only English)" name="tags">
-                                    <Select
-                                        mode="multiple"
-                                        showSearch
-                                        placeholder="Type at least 3 letters..."
-                                        value={selectedTags?.map((id: any) => {
-                                            const tag: any = tags.find((t: any) => t.value === id);
-                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                        })}
-
-
-                                        labelInValue
-                                        onChange={(value: any) => {
-                                            setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
-                                            setSearchText(""); // Clear input after selection
-                                            setTags([]); // Close dropdown after selecting
-                                        }}
-                                        onSearch={(value) => {
-                                            setSearchText(value);
-                                            debouncedFetchTags(value);
-                                        }}
-                                        options={tags}
-                                        filterOption={false}
-                                        loading={loading}
-                                        style={{ width: "100%" }}
-                                        notFoundContent={searchText.length < 3 ? null : undefined}
-                                    />
-                                </Form.Item> */}
-
                                 <Form.Item label="Tags (Only English)" name="tags">
                                     
                                     <Select

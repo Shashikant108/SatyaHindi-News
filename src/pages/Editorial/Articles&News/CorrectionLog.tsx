@@ -555,8 +555,16 @@ export default function CorrectionLog() {
                             <Form.Item label="Keywords" name="keywords">
                                 <Select
                                     mode="tags"
-                                    placeholder="Enter keywords and press Enter and Comma"
+                                    placeholder="Enter keywords and type Comma to make tag"
                                     tokenSeparators={[","]} // ✅ Allows tag creation on comma
+                                    onInputKeyDown={(e) => {
+                                        if (e.key === "Enter" ) {
+                                            // ✅ Block Enter only if input is empty
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                        }
+                                    }}
+
                                 />
                             </Form.Item>
 
@@ -599,8 +607,13 @@ export default function CorrectionLog() {
                                        filterOption={false}
                                        tokenSeparators={[',']}
                                        loading={loading}
-                                       style={{ width: "100%" }}
-                                       notFoundContent={searchText.length < 3 ? null : undefined}
+                                       onInputKeyDown={(e) => {
+                                        if (e.key === "Enter" ) {
+                                            // ✅ Block Enter only if input is empty
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                        }
+                                    }}                                       notFoundContent={searchText.length < 3 ? null : undefined}
                                    />
                                </Form.Item>
                           

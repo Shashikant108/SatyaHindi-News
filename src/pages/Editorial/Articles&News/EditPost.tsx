@@ -94,7 +94,7 @@ export default function EditPost() {
   const [selectedStoryType, setSelectedStoryType] = useState(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10); 
+  const [pageSize, setPageSize] = useState(10);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [data, setData] = useState<Article[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -1191,12 +1191,12 @@ export default function EditPost() {
           let titleValue = values[key] || "सम्बंधित खबरें";
           let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
           newsBody.push({
-              key: "relpost",
-              html: htmlContent,
-              title: titleValue,
-              val: selectedRowIds.join(","),
+            key: "relpost",
+            html: htmlContent,
+            title: titleValue,
+            val: selectedRowIds.join(","),
           });
-      }
+        }
       });
 
 
@@ -1744,51 +1744,51 @@ export default function EditPost() {
   const fetchTags = async (searchText: string) => {
 
     if (searchText.length < 3) {
-        setTags([]);
-        return;
+      setTags([]);
+      return;
     }
 
     setLoading(true);
     const query = createQueryString({ q: searchText });
 
     try {
-        const response = await featuredFetch({
-            input: `tags/list/basic?${query}`,
-            init: {
-                method: "GET",
-                headers: {
-                    source: "web-admin",
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                },
-            },
-        });
+      const response = await featuredFetch({
+        input: `tags/list/basic?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
 
 
-        if (response && response.status === 1) {
-            const tagOptions = response.payload.map((tag: any) => ({
-                label: tag.name,
-                value: tag.ID.toString(),
-            }));
-            setTags(tagOptions);
-        } else {
-            setTags([]);
-        }
-    } catch (error: any) {
-        // console.error("Error fetching tags:", error);
+      if (response && response.status === 1) {
+        const tagOptions = response.payload.map((tag: any) => ({
+          label: tag.name,
+          value: tag.ID.toString(),
+        }));
+        setTags(tagOptions);
+      } else {
         setTags([]);
+      }
+    } catch (error: any) {
+      // console.error("Error fetching tags:", error);
+      setTags([]);
     }
 
     setLoading(false);
-};
+  };
 
 
-const debouncedFetchTags = useCallback(
+  const debouncedFetchTags = useCallback(
     debounce((searchText) => {
-        fetchTags(searchText);
+      fetchTags(searchText);
     }, 500),
     []
-);
+  );
 
 
   const [existingSEODetails, setExistingSEODetails] = useState<any>(null);
@@ -1873,11 +1873,11 @@ const debouncedFetchTags = useCallback(
       const processedTags = values.tags.map((tag: any) => {
         // If it's a new tag (created from input), tag will be a string (like "sanny deol")
         if (typeof tag === "string") {
-            return tag; // Use directly
+          return tag; // Use directly
         }
         // If it's an object (label/value), use either label or value depending on what you want
         return tag.label || tag.value;
-    });
+      });
 
       const requestData = {
         metaTitle: values.metaTitle,
@@ -2040,58 +2040,72 @@ const debouncedFetchTags = useCallback(
             <Form.Item label="Keywords" name="keywords">
               <Select
                 mode="tags"
-                placeholder="Enter keywords and press Enter and Comma"
+                placeholder="Enter keywords and type Comma to make tag"
                 tokenSeparators={[","]} // ✅ Allows tag creation on comma
+                onInputKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    // ✅ Block Enter only if input is empty
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }
+                }}
+
               />
             </Form.Item>
 
 
             {/* Tags */}
 
-          
-            <Form.Item label="Tags (Only English)" name="tags">
-                                   
-                                   <Select
-                                       mode="tags"
-                                       showSearch
-                                       placeholder="Type at least 3 letters... (only in english)"
-                                       value={selectedTags?.map((id: any) => {
-                                           const tag: any = tags.find((t: any) => t.value === id);
-                                           return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                       })}
-                                       labelInValue
-                                       onChange={(value: any) => {
-                                           // Process the values to handle both new and existing tags
-                                           const processedValues = value.map((item: any) => {
-                                               // Check if this is a completely new tag (not in our tags array)
-                                               const existingTag = tags.find((tag:any) => tag.value === item.value);
-                                               if (!existingTag && item.value) {
-                                                   // For new tags, make the label and value the same
-                                                   return {
-                                                       label: item.value,
-                                                       value: `new-${item.value}` // Add prefix to identify new tags
-                                                   };
-                                               }
-                                               return item;
-                                           });
 
-                                           setSelectedTags(processedValues);
-                                           setSearchText("");
-                                           setTags([]);
-                                       }}
-                                       onSearch={(value) => {
-                                           setSearchText(value);
-                                           debouncedFetchTags(value);
-                                       }}
-                                       options={tags}
-                                       filterOption={false}
-                                       tokenSeparators={[',']}
-                                       loading={loading}
-                                       style={{ width: "100%" }}
-                                       notFoundContent={searchText.length < 3 ? null : undefined}
-                                   />
-                               </Form.Item>
-           
+            <Form.Item label="Tags (Only English)" name="tags">
+
+              <Select
+                mode="tags"
+                showSearch
+                placeholder="Type at least 3 letters... (only in english)"
+                value={selectedTags?.map((id: any) => {
+                  const tag: any = tags.find((t: any) => t.value === id);
+                  return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                })}
+                labelInValue
+                onChange={(value: any) => {
+                  // Process the values to handle both new and existing tags
+                  const processedValues = value.map((item: any) => {
+                    // Check if this is a completely new tag (not in our tags array)
+                    const existingTag = tags.find((tag: any) => tag.value === item.value);
+                    if (!existingTag && item.value) {
+                      // For new tags, make the label and value the same
+                      return {
+                        label: item.value,
+                        value: `new-${item.value}` // Add prefix to identify new tags
+                      };
+                    }
+                    return item;
+                  });
+
+                  setSelectedTags(processedValues);
+                  setSearchText("");
+                  setTags([]);
+                }}
+                onSearch={(value) => {
+                  setSearchText(value);
+                  debouncedFetchTags(value);
+                }}
+                options={tags}
+                filterOption={false}
+                tokenSeparators={[',']}
+                loading={loading}
+                onInputKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    // ✅ Block Enter only if input is empty
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }
+                }}
+                notFoundContent={searchText.length < 3 ? null : undefined}
+              />
+            </Form.Item>
+
 
 
 
@@ -2925,8 +2939,10 @@ const debouncedFetchTags = useCallback(
 
           </div>
 
-          <div className="w-[25%]">
-
+          <div className="w-[25%] h-screen   overflow-y-auto  pr-4 sticky top-10 " style={{
+                        scrollbarWidth: 'none', /* Firefox */
+                        msOverflowStyle: 'none',  /* IE and Edge */
+                    }} >
             <div className='w-full flex flex-col justify-center items-center  place-self-center '>
 
               <div className='grid grid-cols-2 gap-4 w-full'>

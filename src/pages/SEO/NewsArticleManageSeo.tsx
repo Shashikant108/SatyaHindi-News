@@ -601,8 +601,6 @@ export default function ManageSeo() {
     ];
 
 
-    // const canEdit = checkPermission("news-and-articles-meta-tag", "aEdit");
-    // const canAdd = checkPermission("news-and-articles-meta-tag", "aAdd");
 
 
 
@@ -787,17 +785,34 @@ export default function ManageSeo() {
                                 </Form.Item>
 
                                 {/* Keywords */}
-                                <Form.Item label="Keywords" name="keywords">
+                                {/* <Form.Item label="Keywords" name="keywords">
                                     <Select
                                         mode="tags"
                                         placeholder="Enter keywords and press Enter and Comma"
                                         tokenSeparators={[","]} 
-
+                                    />
+                                </Form.Item> */}
+                                <Form.Item label="Keywords" name="keywords">
+                                    <Select
+                                        mode="tags"
+                                        tokenSeparators={[","]}
+                                        placeholder="Enter keywords and type Comma to make tag"
+                                        showSearch
+                                        onInputKeyDown={(e) => {
+                                            if (e.key === "Enter" ) {
+                                                // ✅ Block Enter only if input is empty
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                            }
+                                        }}
                                     />
                                 </Form.Item>
 
-                                {/* Tags */}
 
+
+
+
+                                {/* Tags */}
                                 {/* <Form.Item label="Tags (Only English)" name="tags">
                                     <Select
                                         mode="multiple"
@@ -864,20 +879,27 @@ export default function ManageSeo() {
                                         options={tags}
                                         filterOption={false}
                                         tokenSeparators={[',']}
+                                        onInputKeyDown={(e) => {
+                                            if (e.key === "Enter" ) {
+                                                // ✅ Block Enter only if input is empty
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                            }
+                                        }}
+
                                         loading={loading}
-                                        style={{ width: "100%" }}
                                         notFoundContent={searchText.length < 3 ? null : undefined}
                                     />
                                 </Form.Item>
 
 
                                 {/* Save Button */}
-                                    <Form.Item>
-                                        <button className="btn" onClick={handleSaveSEO}>
-                                            Save
-                                        </button>
-                                    </Form.Item>
-                        
+                                <Form.Item>
+                                    <button className="btn" onClick={handleSaveSEO}>
+                                        Save
+                                    </button>
+                                </Form.Item>
+
                             </Form>
                         </div>
                     </Drawer>

@@ -37,6 +37,7 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
         },
       },
     });
+
     if (response?.status === 1) {
     const record= response.payload[0]
     const metaKeyword = record.metaKeyword?.join(', ') || '';
@@ -151,7 +152,6 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
                                         showSearch
                                         onInputKeyDown={(e) => {
                                             if (e.key === "Enter" ) {
-                                                // ✅ Block Enter only if input is empty
                                                 e.preventDefault();
                                                 e.stopPropagation();
                                             }

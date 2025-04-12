@@ -477,7 +477,7 @@ export default function CategoryManageSeo() {
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"
-<<<<<<< HEAD
+// <<<<<<< HEAD
                   tokenSeparators={[","]}
                   placeholder="Enter keywords and type Comma to make tag"
                   showSearch
@@ -488,13 +488,13 @@ export default function CategoryManageSeo() {
                       e.stopPropagation();
                     }
                   }}
-=======
-                  placeholder="Enter keywords and press Space or Enter"
-                  tokenSeparators={[' ', ',']} 
-<<<<<<< HEAD
->>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
-=======
->>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
+// =======
+//                   placeholder="Enter keywords and press Space or Enter"
+//                   tokenSeparators={[' ', ',']} 
+// <<<<<<< HEAD
+// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
+// =======
+// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
                 />
               </Form.Item>
 

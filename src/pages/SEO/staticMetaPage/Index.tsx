@@ -8,8 +8,6 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import AddStatic from "./AddStatic";
-import EditStatic from "./EditStatic";
 import React from "react";
 import featuredFetch from "../../../utils/featured-fetch";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
@@ -17,6 +15,8 @@ import { createQueryString, usePermissions } from "../../../utils/helpers";
 import { ApiResult } from "../../../utils/api-common";
 import { RiPagesLine } from "react-icons/ri";
 import Permissiondenied from "../../notFound/Permissiondenied";
+import { SiNginxproxymanager } from "react-icons/si";
+import ManageSeo from "./ManageSeo";
 
 // Define the interface for static page data
 interface StaticPage {
@@ -39,6 +39,7 @@ const StaticPagesBoard = () => {
   const [searchText, setSearchText] = useQueryState("search", parseAsString.withDefault("") );
   const [inputSearchText, setInputSearchText] = useState("");
   const { checkPermission } = usePermissions();
+    const [editdata, setEditData] = useState<any>(null);
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {
@@ -105,38 +106,11 @@ const StaticPagesBoard = () => {
     }
   };
 
-  const handleDelete = async (Id: number) => {
-    try {
-      const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: `static/pages/delete/${Id}`,
-        init: {
-          method: "DELETE",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-      if (response?.status === 1) {
-        fetchStatic();
-      } else {
-        console.error("Failed to delete user:", response?.payload?.message);
-      }
-    } catch (error) {
-      console.error("Error deleting user:", error);
-    }
-  };
-
-
   // Open drawer for Add or Edit
-  const handleDrawerOpen = (
-    type: "AddPage" | "EditPage",
-    record: StaticPage | null = null
-  ) => {
-    setDrawerContent(type);
-    setEditPageData(record);
+  const handleDrawerOpen = (content: "ManageSeo", record?: any) => {
+    console.log(content, record);
+    // setDrawerContent(content);
+    setEditData(record || null);
     setOpen(true);
   };
 
@@ -164,47 +138,62 @@ const StaticPagesBoard = () => {
         </div>
       ),
     },
+    // {
+    //   title: "Action",
+    //   key: "action",
+    //   width: 100,
+    //   render: (_, record) => {
+    //     const menu = (
+    //       <Menu>
+    //         <Menu.Item
+    //           key="edit"
+    //           icon={<EditOutlined />}
+    //           onClick={() => handleDrawerOpen("EditPage", record)}
+    //         >
+    //           Edit
+    //         </Menu.Item>
+    //         <Menu.Item key="delete">
+    //           <Popconfirm
+    //             title="Are you sure you want to delete this static page?"
+    //             onConfirm={() => handleDelete(record.id)}
+    //             okText="YES"
+    //             okButtonProps={{ danger: true }}
+    //             cancelText="No"
+    //           >
+    //             <div className="flex items-center text-red-500">
+    //               <DeleteOutlined className="mr-2" />
+    //               Delete
+    //             </div>
+    //           </Popconfirm>
+    //         </Menu.Item>
+    //       </Menu>
+    //     );
+
+    //     return (
+    //       <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+    //         <Button
+    //           type="text"
+    //           icon={<EllipsisOutlined rotate={90} />}
+    //           className="bg-gray-100 hover:bg-gray-200"
+    //         />
+    //       </Dropdown>
+    //     );
+    //   },
+    // },
     {
       title: "Action",
       key: "action",
-      width: 100,
-      render: (_, record) => {
-        const menu = (
-          <Menu>
-            <Menu.Item
-              key="edit"
-              icon={<EditOutlined />}
-              onClick={() => handleDrawerOpen("EditPage", record)}
-            >
-              Edit
-            </Menu.Item>
-            <Menu.Item key="delete">
-              <Popconfirm
-                title="Are you sure you want to delete this static page?"
-                onConfirm={() => handleDelete(record.id)}
-                okText="YES"
-                okButtonProps={{ danger: true }}
-                cancelText="No"
-              >
-                <div className="flex items-center text-red-500">
-                  <DeleteOutlined className="mr-2" />
-                  Delete
-                </div>
-              </Popconfirm>
-            </Menu.Item>
-          </Menu>
-        );
-
-        return (
-          <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-            <Button
-              type="text"
-              icon={<EllipsisOutlined rotate={90} />}
-              className="bg-gray-100 hover:bg-gray-200"
-            />
-          </Dropdown>
-        );
-      },
+      width: "10%",
+      align: "center",
+      render: (_, record) => (
+        <div className="flex justify-center">
+          <SiNginxproxymanager
+            size={20}
+            className="text-gray-600 hover:text-red-500 cursor-pointer"
+            onClick={() => handleDrawerOpen("ManageSeo", record)}
+          />
+        </div>
+      ),
     },
   ];
 
@@ -232,13 +221,6 @@ const StaticPagesBoard = () => {
             allowClear
           />
 
-          <button
-            type="button"
-            className="btn"
-            onClick={() => handleDrawerOpen("AddPage")}
-          >
-            <PlusOutlined /> Add
-          </button>
         </div>
 
         <Table
@@ -268,7 +250,7 @@ const StaticPagesBoard = () => {
       </div>
 
       {/* Drawer Component */}
-      <Drawer
+      {/* <Drawer
         placement="right"
         width={720}
         onClose={() => setOpen(false)}
@@ -276,7 +258,15 @@ const StaticPagesBoard = () => {
       >
         {drawerContent === "AddPage" && <AddStatic open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}
         {drawerContent === "EditPage" && editPageData && <EditStatic editdata={editPageData} open={open} setOpen={setOpen} fetchStatic={fetchStatic}/>}
-      </Drawer>
+      </Drawer> */}
+                <Drawer width="52%" onClose={() => setOpen(false)} open={open}>
+            <ManageSeo
+              editdata={editdata}
+              setOpen={setOpen}
+              open={open}
+              fetchPages={fetchStatic}
+            />
+          </Drawer>
     </div>
         ) : (
             <div className="h-full flex justify-center items-center">

@@ -484,7 +484,7 @@ export default function CategoryManageSeo() {
                 <Select
                   mode="tags"
                   placeholder="Enter keywords and press Space or Enter"
-                  tokenSeparators={[' ', ',']} // Space and comma will create tags
+                  tokenSeparators={[' ', ',']} 
                 />
               </Form.Item>
 

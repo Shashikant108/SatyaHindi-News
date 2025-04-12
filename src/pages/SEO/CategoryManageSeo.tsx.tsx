@@ -62,7 +62,8 @@ export default function CategoryManageSeo() {
     setTimeout(() => {
       setEditingCategory(null);
       form.resetFields();
-    }, 300); 
+      form.setFieldsValue({ keywords: [] })
+    }, 300);
   };
 
 
@@ -96,12 +97,7 @@ export default function CategoryManageSeo() {
           metaDescription: seoData.description || null
 
         });
-      } else {
-        form.setFieldsValue({
-          url: "",
-          metaTitle: "",
-          keywords: "",
-        });
+
       }
     } catch (error: any) {
       // error
@@ -362,7 +358,7 @@ export default function CategoryManageSeo() {
       ),
     },
 
-    
+
     {
       title: "Action",
       key: "action",
@@ -458,7 +454,6 @@ export default function CategoryManageSeo() {
               layout="vertical"
               initialValues={{
                 standout: "No",
-
               }}
             >
 
@@ -479,14 +474,22 @@ export default function CategoryManageSeo() {
 
               </Form.Item>
 
-
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"
-                  placeholder="Enter keywords and press Space or Enter"
-                  tokenSeparators={[' ', ',']} // Space and comma will create tags
+                  tokenSeparators={[","]}
+                  placeholder="Enter keywords and type Comma to make tag"
+                  showSearch
+                
+                  onInputKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }
+                  }}
                 />
               </Form.Item>
+
 
               {/* Save Button */}
               <Form.Item>

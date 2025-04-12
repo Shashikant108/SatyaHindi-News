@@ -134,7 +134,7 @@ export default function CategoryManageSeo() {
       };
 
 
-      const apiUrl = `category/${editingCategory.ID}/update/seo`; // ✅ Correct SEO API Endpoint
+      const apiUrl = `category/${editingCategory.ID}/update/seo`; 
 
       const response = await featuredFetch<ApiResult<any>>({
         input: apiUrl,
@@ -477,6 +477,7 @@ export default function CategoryManageSeo() {
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"
+<<<<<<< HEAD
                   tokenSeparators={[","]}
                   placeholder="Enter keywords and type Comma to make tag"
                   showSearch
@@ -487,6 +488,10 @@ export default function CategoryManageSeo() {
                       e.stopPropagation();
                     }
                   }}
+=======
+                  placeholder="Enter keywords and press Space or Enter"
+                  tokenSeparators={[' ', ',']} 
+>>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
                 />
               </Form.Item>
 

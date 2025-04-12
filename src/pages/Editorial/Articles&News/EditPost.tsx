@@ -886,202 +886,6 @@ export default function EditPost() {
       // .filter(key => key.startsWith("skipByline-"))
       // .map(key => values[key] ? 1 : 0);
 
-      // let newsBody: any = [];
-
-
-
-      // let paragraphKeys = Object.keys(values).filter((key) =>
-      //   key.startsWith("paragraph-")
-      // );
-
-      // if (paragraphKeys.length) {
-      //   paragraphKeys.forEach((key) => {
-      //     newsBody.push({
-      //       key: "paragraph",
-      //       val: values[key],
-      //       html: values[key],
-      //     });
-      //   });
-      // }
-
-      // let ImageKeys = Object.keys(values).filter((key) =>
-      //   key.startsWith("image-")
-      // );
-      // if (ImageKeys.length) {
-      //   ImageKeys.forEach((key) => {
-
-      //     let fieldId = key.replace("image-", ""); // Extracting ID from key
-      //     newsBody.push({
-      //       key: "image",
-      //       val: values[key],
-      //       html: values[key],
-      //       caption: values[`caption-${fieldId}`]
-
-      //     });
-      //   });
-      // }
-
-
-      // let VideoKeys = Object.keys(values).filter((key) =>
-      //   key.startsWith("video-")
-      // );
-      // if (VideoKeys.length) {
-      //   VideoKeys.forEach((key) => {
-      //     let videoHtml = values[key]
-      //       ? `
-      //       <iframe width='200' height='113' src="${values[key]}" frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen title=''></iframe>`
-      //       : null;
-      //     newsBody.push({
-      //       key: "video",
-      //       val: values[key],
-      //       html: videoHtml,
-      //     });
-      //   });
-      // }
-
-
-      // let AudioKeys = Object.keys(values).filter((key) =>
-      //   key.startsWith("audio-")
-      // );
-      // if (AudioKeys.length) {
-      //   AudioKeys.forEach((key) => {
-      //     let audioHtml = values[key]
-      //       ? `<iframe width='100%' height='400' scrolling='no' frameborder='no' src='${values[key]}'></iframe>`
-      //       : null;
-      //     newsBody.push({
-      //       key: "audio",
-      //       val: values[key],
-      //       html: audioHtml,
-      //     });
-      //   });
-      // }
-
-      // let FacebookKeys = Object.keys(values).filter((key) => key.startsWith("facebook-"));
-      // if (FacebookKeys.length) {
-      //   FacebookKeys.forEach((key) => {
-      //     let facebookHtml = values[key]
-      //       ? `<div class='fb-post' data-href='${values[key]}'></div>`
-      //       : null;
-
-      //     newsBody.push({
-      //       key: "facebook",
-      //       val: values[key],
-      //       html: facebookHtml,
-      //     });
-      //   });
-      // }
-
-
-      // // Handling Twitter posts
-      // let TwitterKeys = Object.keys(values).filter((key) => key.startsWith("twitter-"));
-      // if (TwitterKeys.length) {
-      //   TwitterKeys.forEach((key) => {
-      //     let twitterHtml = values[key]
-      //       // ? `<p class='twitter-post' data-href='${values[key]}'></p>`
-      //       ?`<blockquote class="twitter-tweet"><a href="${values[key]}"></a></blockquote>`
-      //       : null;
-
-      //     newsBody.push({
-      //       key: "twitter",
-      //       val: values[key],
-      //       html: twitterHtml,
-      //     });
-      //   });
-      // }
-
-
-      // // Handling Instagram posts
-      // let InstagramKeys = Object.keys(values).filter((key) => key.startsWith("instagram-"));
-      // if (InstagramKeys.length) {
-      //   InstagramKeys.forEach((key) => {
-      //     let instagramHtml = values[key]
-      //       ? `<blockquote class="instagram-post"><a href='${values[key]}'>Instagram</a></blockquote>`
-      //       : null;
-
-      //     newsBody.push({
-      //       key: "instagram",
-      //       val: values[key],
-      //       html: instagramHtml,
-      //     });
-      //   });
-      // }
-
-
-      // let BlockquoteKeys = Object.keys(values).filter((key) => key.startsWith("blockquote-"));
-
-      // if (BlockquoteKeys.length) {
-      //   BlockquoteKeys.forEach((key) => {
-      //     let fieldId = key.replace("blockquote-", ""); // Extracting ID from key
-
-      //     newsBody.push({
-      //       key: "blockquote",
-      //       val: values[key] || "", // Blockquote text
-      //       html: values[key] || "",
-      //       image: values[`blockQuoteimage-${fieldId}`] || "", // Get the image for this blockquote
-      //       source: {
-      //         title: values[`title-${fieldId}`] || "", // Get title specific to this blockquote
-      //         subTitle: values[`subTitle-${fieldId}`] || "", // Get subtitle specific to this blockquote
-      //       },
-      //     });
-      //   });
-      // }
-
-
-
-      // let HighlightKeys = Object.keys(values).filter((key) => key.startsWith("highlight-"));
-      // if (HighlightKeys.length) {
-      //   HighlightKeys.forEach((key) => {
-      //     let highlightHtml = values[key] ? `<p>${values[key]}</p>` : null;
-      //     newsBody.push({
-      //       key: "highlight",
-      //       val: values[key],
-      //       html: highlightHtml,
-      //     });
-      //   });
-      // }
-
-
-      // let LatestNewsKeys = Object.keys(values).filter((key) => key.startsWith("latest-news-"));
-      // if (LatestNewsKeys.length) {
-      //   LatestNewsKeys.forEach((key) => {
-      //     let latestNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>ताज़ा ख़बरें</p>`;
-
-      //     newsBody.push({
-      //       key: "latest-news",
-      //       val: values[key] || "ताज़ा ख़बरें",
-      //       html: latestNewsHtml,
-      //     });
-      //   });
-      // }
-
-      // // Handling Category News
-      // let CategoryNewsKeys = Object.keys(values).filter((key) => key.startsWith("category-news-"));
-      // if (CategoryNewsKeys.length) {
-      //   CategoryNewsKeys.forEach((key) => {
-      //     let categoryNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>${selectedPrimaryCategory} से और खबरें</p>`;
-
-      //     newsBody.push({
-      //       key: "category-news",
-      //       // val: values[key] || selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`,
-      //       val: values[key] || (selectedPrimaryCategory && `${selectedPrimaryCategory} से और खबरें`),
-      //       html: categoryNewsHtml,
-      //     });
-      //   });
-      // }
-
-      // // Handling Most Read News
-      // let MostReadNewsKeys = Object.keys(values).filter((key) => key.startsWith("most-read-news-"));
-      // if (MostReadNewsKeys.length) {
-      //   MostReadNewsKeys.forEach((key) => {
-      //     let mostReadNewsHtml = values[key] ? `<p>${values[key]}</p>` : `<p>सर्वाधिक पढ़ी गयी खबरें</p>`;
-      //     newsBody.push({
-      //       key: "most-read-news",
-      //       val: values[key] || "सर्वाधिक पढ़ी गयी खबरें",
-      //       html: mostReadNewsHtml,
-      //     });
-      //   });
-      // }
-
 
       let newsBody: any[] = [];
 
@@ -1128,14 +932,24 @@ export default function EditPost() {
             html: facebookHtml,
           });
         } else if (key.startsWith("twitter-")) {
-          let twitterHtml = values[key]
-            ? `<p class='twitter-post' data-href='${values[key]}'></p>`
-            : null;
+          const matchedField = selectedFields.find(f => f.key === "twitter" && values[key] === f.value);
           newsBody.push({
             key: "twitter",
             val: values[key],
-            html: twitterHtml,
+            html: matchedField?.embedHtml || null,
           });
+
+          
+          // let twitterHtml = values[key]
+          //   ? `<p class='twitter-post' data-href='${values[key]}'></p>`
+          //   : null;
+          // newsBody.push({
+          //   key: "twitter",
+          //   val: values[key],
+          //   html: field.embedHtml ,
+          // });
+
+
         } else if (key.startsWith("instagram-")) {
           let instagramHtml = values[key]
             ? `<a href='${values[key]}'>Instagram</a>`
@@ -1840,8 +1654,8 @@ export default function EditPost() {
         });
 
 
-      } 
-    
+      }
+
     } catch (error: any) {
       // error
       //   ?.split(",")
@@ -2489,33 +2303,7 @@ export default function EditPost() {
 
                         {field.key === "twitter" && (
                           <>
-                            {/* <Form.Item key={`twitter-${field.id}`} name={`twitter-${field.id}`}>
-                              <Input
-                                type="text"
-                                placeholder="Enter Twitter URL..."
-                                value={field.value} // ✅ Unique value per field
-                                onChange={(e) =>
-                                  setSelectedFields((prevFields) =>
-                                    prevFields.map((f) =>
-                                      f.id === field.id ? { ...f, value: e.target.value } : f
-                                    )
-                                  )
-                                }
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
-                            </Form.Item>
 
-                            {field.value && (
-                              <>
-                               
-                                <ErrorBoundary>
-                                  <div ref={ref} >
-                                    {isLoaded ? <XEmbed url={field.value} width={500} key={field.value} /> : <div> <Spin indicator={redLoaderIcon}
-                                    /></div>}
-                                  </div>
-                                </ErrorBoundary>
-                              </>
-                            )} */}
 
                             <Form.Item key={field.id} name={`twitter-${field.id}`}>
                               <Input

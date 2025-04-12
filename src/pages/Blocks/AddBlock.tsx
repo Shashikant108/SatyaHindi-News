@@ -30,9 +30,9 @@ interface AddUserProps {
   setOpen: (open: boolean) => void;
   Index: any;
   open: boolean;
+  form:any
 }
-const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open }) => {
-  const [form] = Form.useForm();
+const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [editInfo] = useState<any>(null);
   const [categories, setCategories] = useState<Category[]>([]);

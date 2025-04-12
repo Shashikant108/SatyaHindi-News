@@ -1971,7 +1971,7 @@ export default function EditPost() {
   ];
 
   return (
-    <div className=" p-4 bg-white  rounded-md " ref={formTopRef}>
+    <div className=" py-4 pl-4 bg-white  rounded-md " ref={formTopRef}>
       <div className=' font-semibold text-gray-600 flex gap-10'>
         <div className="mb-10 font-semibold text-red-600 underline">Edit Post</div>
         <div className="">

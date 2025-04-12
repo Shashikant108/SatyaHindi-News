@@ -238,10 +238,10 @@ export default function CorrectionLog() {
         setSelectedTags([]); // Reset selected tags state
         setExistingSEODetails(null); // Reset existing article details
     };
-
     const fetchTags = async (searchText: string) => {
+
         if (searchText.length < 3) {
-            setTags([]); // Hide dropdown if input is less than 3 letters
+            setTags([]);
             return;
         }
 
@@ -261,21 +261,31 @@ export default function CorrectionLog() {
                 },
             });
 
+
             if (response && response.status === 1) {
                 const tagOptions = response.payload.map((tag: any) => ({
                     label: tag.name,
-                    value: tag.ID.toString(), // Ensure value is always a string
+                    value: tag.ID.toString(),
                 }));
                 setTags(tagOptions);
+            } else {
+                setTags([]);
             }
         } catch (error: any) {
-            // message.error(error);
+            // console.error("Error fetching tags:", error);
+            setTags([]);
         }
+
         setLoading(false);
     };
 
-    // Debounce function to optimize API calls
-    const debouncedFetchTags = useCallback(debounce(fetchTags, 500), []);
+
+    const debouncedFetchTags = useCallback(
+        debounce((searchText) => {
+            fetchTags(searchText);
+        }, 500),
+        []
+    );
 
 
     const [existingSEODetails, setExistingSEODetails] = useState<any>(null);
@@ -357,16 +367,21 @@ export default function CorrectionLog() {
                 message.error("No valid category selected for SEO update");
                 return;
             }
-            let tags = values.tags
-                ? values.tags.map((tag: any) => tag.label) // ✅ Extract labels as strings
-                : [];
+            const processedTags = values.tags.map((tag: any) => {
+                // If it's a new tag (created from input), tag will be a string (like "sanny deol")
+                if (typeof tag === "string") {
+                    return tag; // Use directly
+                }
+                // If it's an object (label/value), use either label or value depending on what you want
+                return tag.label || tag.value;
+            });
 
             const requestData = {
                 metaTitle: values.metaTitle,
                 metaDesc: values.metaDescription || null,
                 metaKeyword: values.keywords || [], 
                 metaStandout: values.standout ?? null,
-                tags: tags || []
+                tags: processedTags || []
 
             };
 
@@ -466,6 +481,7 @@ export default function CorrectionLog() {
         },
     ];
 
+
     const canEdit = checkPermission("news-and-articles", "aEdit");
 
 
@@ -482,7 +498,6 @@ export default function CorrectionLog() {
 
                         }>  Edit Post
                         </div>
-
                     )}
                     <div className="cursor-pointer hover:text-blue-400"
                         onClick={() => handleOpenSeoDrawer(selectedStoryID)}
@@ -511,7 +526,6 @@ export default function CorrectionLog() {
                                 standout: "No",
                             }}
                         >
-
                                 {/* Page URL */}
 
                                 <Form.Item label="Page URL" name="url" >
@@ -541,90 +555,68 @@ export default function CorrectionLog() {
                             <Form.Item label="Keywords" name="keywords">
                                 <Select
                                     mode="tags"
-                                    placeholder="Enter keywords and press Space or Enter"
-                                    tokenSeparators={[' ', ',']} // Space and comma will create tags
+                                    placeholder="Enter keywords and type Comma to make tag"
+                                    tokenSeparators={[","]} // ✅ Allows tag creation on comma
+                                    onInputKeyDown={(e) => {
+                                        if (e.key === "Enter" ) {
+                                            // ✅ Block Enter only if input is empty
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                        }
+                                    }}
+
                                 />
                             </Form.Item>
 
-
-                            {/* Tags */}
-
+                            {/* Tags */}                          
                             <Form.Item label="Tags (Only English)" name="tags">
-                                <Select
-                                    mode="multiple"
-                                    showSearch
-                                    placeholder="Type at least 3 letters..."
-                                    value={selectedTags?.map((id: any) => {
-                                        const tag: any = tags.find((t: any) => t.value === id);
-                                        return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                    })}
+                                   
+                                   <Select
+                                       mode="tags"
+                                       showSearch
+                                       placeholder="Type at least 3 letters... (only in english)"
+                                       value={selectedTags?.map((id: any) => {
+                                           const tag: any = tags.find((t: any) => t.value === id);
+                                           return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                                       })}
+                                       labelInValue
+                                       onChange={(value: any) => {
+                                           // Process the values to handle both new and existing tags
+                                           const processedValues = value.map((item: any) => {
+                                               // Check if this is a completely new tag (not in our tags array)
+                                               const existingTag = tags.find((tag:any) => tag.value === item.value);
+                                               if (!existingTag && item.value) {
+                                                   // For new tags, make the label and value the same
+                                                   return {
+                                                       label: item.value,
+                                                       value: `new-${item.value}` // Add prefix to identify new tags
+                                                   };
+                                               }
+                                               return item;
+                                           });
 
-
-                                    labelInValue
-                                    onChange={(value: any) => {
-                                        setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
-                                        setSearchText(""); // Clear input after selection
-                                        setTags([]); // Close dropdown after selecting
-                                    }}
-                                    onSearch={(value) => {
-                                        setSearchText(value);
-                                        debouncedFetchTags(value);
-                                    }}
-                                    options={tags}
-                                    filterOption={false}
-                                    loading={loading}
-                                    style={{ width: "100%" }}
-                                    notFoundContent={searchText.length < 3 ? null : undefined}
-                                />
-                            </Form.Item>
-
-                            {/* <Form.Item label="Tags (Only English)" name="tags">
-                                    <Select
-                                        mode="multiple"
-                                        showSearch
-                                        placeholder="Type at least 3 letters..."
-                                        value={selectedTags?.map((id: any) => {
-                                            const tag: any = tags.find((t: any) => t.value === id);
-                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                        })}
-                                        labelInValue
-                                        onChange={(value: any) => {
-                                            setSelectedTags(value.map((item: any) => item.value)); // ✅ Always store ID properly
-                                            setSearchText(""); // Clear input after selection
-                                            setTags([]); // Close dropdown after selecting
-                                        }}
-                                        onSearch={(value) => {
-                                            setSearchText(value);
-                                            debouncedFetchTags(value);
-                                        }}
-                                        onInputKeyDown={(e) => {
-                                            if ((e.key === "Enter" || e.key === " ") && searchText.trim().length > 0) {
-                                                e.preventDefault(); // Default submit behavior rokne ke liye
-
-                                                const newTag = { label: searchText.trim(), value: searchText.trim() };
-
-                                                if (!tags.some((tag: any) => tag.value === searchText.trim())) {
-                                                    setTags((prev): any => [...prev, newTag]); // Add new tag to options
-                                                }
-
-                                                if (!selectedTags.includes(searchText.trim())) {
-                                                    setSelectedTags((prev): any => [...prev, searchText.trim()]); // Add to selected
-                                                }
-
-                                                setSearchText(""); // Clear input
-                                            }
-                                        }}
-                                        options={tags}
-                                        filterOption={false}
-                                        loading={loading}
-                                        style={{ width: "100%" }}
-                                        notFoundContent={searchText.length < 3 ? null : undefined}
-                                    />
-                                </Form.Item> */}
-
-
-
-
+                                           setSelectedTags(processedValues);
+                                           setSearchText("");
+                                           setTags([]);
+                                       }}
+                                       onSearch={(value) => {
+                                           setSearchText(value);
+                                           debouncedFetchTags(value);
+                                       }}
+                                       options={tags}
+                                       filterOption={false}
+                                       tokenSeparators={[',']}
+                                       loading={loading}
+                                       onInputKeyDown={(e) => {
+                                        if (e.key === "Enter" ) {
+                                            // ✅ Block Enter only if input is empty
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                        }
+                                    }}                                       notFoundContent={searchText.length < 3 ? null : undefined}
+                                   />
+                               </Form.Item>
+                          
                             {/* Save Button */}
                             <Form.Item>
                                 <div className="btn  w-fit" onClick={handleSaveSEO}>

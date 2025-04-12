@@ -1444,6 +1444,20 @@ export default function AddNewPost() {
     }, [tablesearch]);
 
 
+    // body scroll disabled
+    // useEffect(() => {
+    //     const content = document.querySelector('.ant-layout-content');
+    //     if (content) {
+    //         content.style.overflow = 'hidden'; // disables body scroll
+    //     }
+
+    //     return () => {
+    //         if (content) {
+    //             content.style.overflow = 'auto';
+    //         }
+    //     };
+    // }, []);
+
 
     const columns = (fieldId: string): ColumnsType<Article> => [
         {
@@ -1488,16 +1502,16 @@ export default function AddNewPost() {
     ];
     return (
 
-        <div className=" p-4 bg-white  rounded-md ">
+        <div className=" py-4 pl-4 bg-white  rounded-md  "  >
             <div className="mb-10 font-semibold text-gray-600">Add New Post</div>
 
             <Form
                 form={form}
                 layout="vertical"
             >
-                <div className="flex justify-between gap-4">
+                <div className="flex justify-between gap-4 " >
 
-                    <div className="w-[70%]">
+                    <div className="w-[70%]    ">
                         {/* Title in Hindi */}
                         <Form.Item
                             label="Title (In Hindi)"
@@ -2345,7 +2359,10 @@ export default function AddNewPost() {
                         </div>
                     </div>
 
-                    <div className="w-[25%]">
+                    <div className="w-[25%] h-screen  overflow-auto pr-4 sticky top-0 " style={{
+                        scrollbarWidth: 'none', /* Firefox */
+                        msOverflowStyle: 'none',  /* IE and Edge */
+                    }} >
                         {/* Submit Button */}
 
                         <Form.Item shouldUpdate={false}>
@@ -2541,7 +2558,7 @@ export default function AddNewPost() {
                                     />
                                 </Form.Item>
 
-                                
+
 
                                 {/* <Form.Item name={`skipByline-${rep.id}`} valuePropName="checked">
                                     <Checkbox className='font-semibold text-gray-600'>Skip Byline</Checkbox>

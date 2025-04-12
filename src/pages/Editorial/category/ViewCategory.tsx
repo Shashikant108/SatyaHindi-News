@@ -1277,10 +1277,18 @@ export default function ViewCategory() {
           response?.message || `Failed to ${editingCategory ? "update" : "add"} category`,);
       }
     } catch (error: any) {
-      error
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
+      const errMsg = error;
+      if (Array.isArray(errMsg)) {
+        errMsg
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err));
+      } else if (typeof errMsg === 'string') {
+        message.error(errMsg.trim());
+      } else {
+        message.error("Something went wrong!");
+      }
     }
+    
 
   };
   const handleDelete = async (categoryId: any) => {
@@ -1293,7 +1301,7 @@ export default function ViewCategory() {
         init: {
           method: "DELETE",
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type": "application/json", 
             Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
@@ -1538,17 +1546,16 @@ export default function ViewCategory() {
                     <Form.Item
                       label="Name (In Hindi)"
                       name="nameHindi"
-                      rules={[{ required: true, message: "Please enter category name in Hindi" }]}
+                      // rules={[{ required: true, message: "Please enter category name in Hindi" }]}
                       className="w-1/2"
                     >
                       <Input placeholder="Enter here" />
                     </Form.Item>
 
-                    {/* Name (English) */}
                     <Form.Item
                       label="Name (In English)"
                       name="nameEnglish"
-                      rules={[{ required: true, message: "Please enter category name in English" }]}
+                      // rules={[{ required: true, message: "Please enter category name in English" }]}
                       className="w-1/2"
                     >
                       <Input placeholder="Enter here" />

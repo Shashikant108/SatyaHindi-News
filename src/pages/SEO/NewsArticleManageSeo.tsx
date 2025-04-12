@@ -78,7 +78,7 @@ export default function ManageSeo() {
         setQuery("");
         setSearch("");
     };
-    
+
     const handleCloseSeoDrawer = () => {
         setSeoDrawerVisible(false);
         form.resetFields(); // Reset all form fields
@@ -86,7 +86,7 @@ export default function ManageSeo() {
         setExistingArticleDetails(null); // Reset existing article details
     };
 
-   
+
     const handleDateChange = (dates: any) => {
         if (dates) {
             setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
@@ -273,9 +273,46 @@ export default function ManageSeo() {
     };
 
 
+    // const fetchTags = async (searchText: string) => {
+    //     if (searchText.length < 3) {
+    //         setTags([]); // Hide dropdown if input is less than 3 letters
+    //         return;
+    //     }
+
+    //     setLoading(true);
+    //     const query = createQueryString({ q: searchText });
+
+    //     try {
+    //         const response = await featuredFetch({
+    //             input: `tags/list/basic?${query}`,
+    //             init: {
+    //                 method: "GET",
+    //                 headers: {
+    //                     source: "web-admin",
+    //                     "Content-Type": "application/json",
+    //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+    //                 },
+    //             },
+    //         });
+
+    //         if (response && response.status === 1) {
+    //             const tagOptions = response.payload.map((tag: any) => ({
+    //                 label: tag.name,
+    //                 value: tag.ID.toString(), // Ensure value is always a string
+    //             }));
+    //             setTags(tagOptions);
+    //         }
+    //     } catch (error: any) {
+    //         // message.error(error);
+    //     }
+    //     setLoading(false);
+    // };
+
+    // Debounce function to optimize API calls
     const fetchTags = async (searchText: string) => {
+
         if (searchText.length < 3) {
-            setTags([]); // Hide dropdown if input is less than 3 letters
+            setTags([]);
             return;
         }
 
@@ -295,21 +332,33 @@ export default function ManageSeo() {
                 },
             });
 
+
             if (response && response.status === 1) {
                 const tagOptions = response.payload.map((tag: any) => ({
                     label: tag.name,
-                    value: tag.ID.toString(), // Ensure value is always a string
+                    value: tag.ID.toString(),
                 }));
                 setTags(tagOptions);
+            } else {
+                setTags([]);
             }
         } catch (error: any) {
-            // message.error(error);
+            // console.error("Error fetching tags:", error);
+            setTags([]);
         }
+
         setLoading(false);
     };
 
-    // Debounce function to optimize API calls
-    const debouncedFetchTags = useCallback(debounce(fetchTags, 500), []);
+
+    const debouncedFetchTags = useCallback(
+        debounce((searchText) => {
+            fetchTags(searchText);
+        }, 500),
+        []
+    );
+
+    // const debouncedFetchTags = useCallback(debounce(fetchTags, 500), []);
 
 
 
@@ -393,16 +442,25 @@ export default function ManageSeo() {
                 message.error("No valid category selected for SEO update");
                 return;
             }
-            let tags = values.tags
-                ? values.tags.map((tag: any) => tag.label) // ✅ Extract labels as strings
-                : [];
+            // let tags = values.tags
+            //     ? values.tags.map((tag: any) => tag.label) // ✅ Extract labels as strings
+            //     : [];
+
+            const processedTags = values.tags.map((tag: any) => {
+                // If it's a new tag (created from input), tag will be a string (like "sanny deol")
+                if (typeof tag === "string") {
+                    return tag; // Use directly
+                }
+                // If it's an object (label/value), use either label or value depending on what you want
+                return tag.label || tag.value;
+            });
 
             const requestData = {
                 metaTitle: values.metaTitle,
                 metaDesc: values.metaDescription || null,
-                metaKeyword: values.keywords || [], 
+                metaKeyword: values.keywords || [],
                 metaStandout: values.standout ?? null,
-                tags: tags || []
+                tags: processedTags || []
 
             };
 
@@ -523,6 +581,7 @@ export default function ManageSeo() {
             },
         },
 
+
         {
             title: "Action",
             key: "action",
@@ -530,6 +589,7 @@ export default function ManageSeo() {
             align: "center",
             render: (_, record) => (
                 <div className="flex justify-center">
+
                     <SiNginxproxymanager
                         size={20}
                         className="text-gray-600 hover:text-red-500 cursor-pointer"
@@ -541,9 +601,13 @@ export default function ManageSeo() {
     ];
 
 
+
+
+
     return (
         <>
             {checkPermission("news-and-articles-meta-tag", "aView") ? (
+
                 <div className="bg-gray-100 ">
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles Meta Tag</h1>
 
@@ -589,8 +653,6 @@ export default function ManageSeo() {
                                         </Select.Option>
                                     ))}
                                 </Select>
-
-
 
                                 <Select
                                     placeholder="Choose Author"
@@ -694,7 +756,6 @@ export default function ManageSeo() {
                             <Form
                                 form={form}
                                 layout="vertical"
-                                onFinish={handleSaveSEO}
                                 initialValues={{
                                     standout: "No",
                                 }}
@@ -724,17 +785,35 @@ export default function ManageSeo() {
                                 </Form.Item>
 
                                 {/* Keywords */}
+                                {/* <Form.Item label="Keywords" name="keywords">
+                                    <Select
+                                        mode="tags"
+                                        placeholder="Enter keywords and press Enter and Comma"
+                                        tokenSeparators={[","]} 
+                                    />
+                                </Form.Item> */}
                                 <Form.Item label="Keywords" name="keywords">
                                     <Select
                                         mode="tags"
-                                        placeholder="Enter keywords and press Space or Enter"
-                                        tokenSeparators={[' ', ',']} // Space and comma will create tags
+                                        tokenSeparators={[","]}
+                                        placeholder="Enter keywords and type Comma to make tag"
+                                        showSearch
+                                        onInputKeyDown={(e) => {
+                                            if (e.key === "Enter" ) {
+                                                // ✅ Block Enter only if input is empty
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                            }
+                                        }}
                                     />
                                 </Form.Item>
 
-                                {/* Tags */}
 
-                                <Form.Item label="Tags (Only English)" name="tags">
+
+
+
+                                {/* Tags */}
+                                {/* <Form.Item label="Tags (Only English)" name="tags">
                                     <Select
                                         mode="multiple"
                                         showSearch
@@ -761,18 +840,66 @@ export default function ManageSeo() {
                                         style={{ width: "100%" }}
                                         notFoundContent={searchText.length < 3 ? null : undefined}
                                     />
+                                </Form.Item> */}
+
+                                <Form.Item label="Tags (Only English)" name="tags">
+
+                                    <Select
+                                        mode="tags"
+                                        showSearch
+                                        placeholder="Type at least 3 letters... (only in english)"
+                                        value={selectedTags?.map((id: any) => {
+                                            const tag: any = tags.find((t: any) => t.value === id);
+                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                                        })}
+                                        labelInValue
+                                        onChange={(value: any) => {
+                                            // Process the values to handle both new and existing tags
+                                            const processedValues = value.map((item: any) => {
+                                                // Check if this is a completely new tag (not in our tags array)
+                                                const existingTag = tags.find((tag: any) => tag.value === item.value);
+                                                if (!existingTag && item.value) {
+                                                    // For new tags, make the label and value the same
+                                                    return {
+                                                        label: item.value,
+                                                        value: `new-${item.value}` // Add prefix to identify new tags
+                                                    };
+                                                }
+                                                return item;
+                                            });
+
+                                            setSelectedTags(processedValues);
+                                            setSearchText("");
+                                            setTags([]);
+                                        }}
+                                        onSearch={(value) => {
+                                            setSearchText(value);
+                                            debouncedFetchTags(value);
+                                        }}
+                                        options={tags}
+                                        filterOption={false}
+                                        tokenSeparators={[',']}
+                                        onInputKeyDown={(e) => {
+                                            if (e.key === "Enter" ) {
+                                                // ✅ Block Enter only if input is empty
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                            }
+                                        }}
+
+                                        loading={loading}
+                                        notFoundContent={searchText.length < 3 ? null : undefined}
+                                    />
                                 </Form.Item>
-
-
-
 
 
                                 {/* Save Button */}
                                 <Form.Item>
-                                    <button className="btn">
+                                    <button className="btn" onClick={handleSaveSEO}>
                                         Save
                                     </button>
                                 </Form.Item>
+
                             </Form>
                         </div>
                     </Drawer>

@@ -138,7 +138,7 @@ export default function CategoryManageSeo() {
       };
 
 
-      const apiUrl = `category/${editingCategory.ID}/update/seo`; // ✅ Correct SEO API Endpoint
+      const apiUrl = `category/${editingCategory.ID}/update/seo`; 
 
       const response = await featuredFetch<ApiResult<any>>({
         input: apiUrl,

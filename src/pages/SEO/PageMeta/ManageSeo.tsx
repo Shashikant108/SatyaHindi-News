@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Form, Input, Col, Row, message, Select } from 'antd';
-import ReactQuill from 'react-quill';
+// import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import featuredFetch from '../../../utils/featured-fetch';
 
@@ -56,7 +56,8 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
       const token = localStorage.getItem("CMS_TOKEN");
       const payload = {
         metaTitle: values.seoMetaTitle,
-        metaKeyword: values.seoKeywords.split(',').map((keyword: string) => keyword.trim()),
+        // metaKeyword: values.seoKeywords.split(',').map((keyword: string) => keyword.trim()),
+        metaKeyword: values.seoKeywords,
         metaDesc: values.description,
       };
 
@@ -81,7 +82,8 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
         message.error(response.message || "Failed to save SEO details.",2);
       }
     } 
-   catch (error: any) {
+   catch (error: any) 
+   {
             error
               ?.split(",")
               .map((e: string) => e.trim())
@@ -143,10 +145,18 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
         >
           {/* <Input placeholder="Comma-separated keywords" /> */}
           <Select
-                  mode="tags"
-                  placeholder="Enter keywords and press Space or Enter"
-                  tokenSeparators={[' ', ',']} 
-                />
+                                        mode="tags"
+                                        tokenSeparators={[","]}
+                                        placeholder="Enter keywords and type Comma to make tag"
+                                        showSearch
+                                        onInputKeyDown={(e) => {
+                                            if (e.key === "Enter" ) {
+                                                // ✅ Block Enter only if input is empty
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                            }
+                                        }}
+                                    />
         </Form.Item>
 
         <Form.Item className="flex justify-end">

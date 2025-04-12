@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
-import { Form, Input, Col, Row, message, Select } from 'antd';
-import 'react-quill/dist/quill.snow.css';
-import featuredFetch from '../../../utils/featured-fetch';
+import React, { useEffect } from "react";
+import { Form, Input, Col, Row, message, Select } from "antd";
+// import "react-quill/dist/quill.snow.css";
+import featuredFetch from "../../../utils/featured-fetch";
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
@@ -10,9 +10,14 @@ interface AddUserProps {
   editdata: any;
 }
 
-const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata }) =>  {
+const ManageSeo: React.FC<AddUserProps> = ({
+  fetchPages,
+  setOpen,
+  open,
+  editdata,
+}) => {
   const [form] = Form.useForm();
-  console.log("editdata",editdata)
+  console.log("editdata", editdata);
 
   useEffect(() => {
     if (open) {
@@ -20,14 +25,13 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
     }
   }, [open]);
 
-  useEffect(()=>{
+  useEffect(() => {
     pagesdetails();
-  },[editdata.key])
+  }, [editdata.key]);
 
   const pagesdetails = async () => {
-    const response = await featuredFetch<{
-    }>({
-      input: `page/${editdata.key}/seo`,
+    const response = await featuredFetch<{}>({
+      input: `static/page/seo/${editdata.key}`,
       init: {
         method: "GET",
         headers: {
@@ -38,17 +42,17 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
       },
     });
     if (response?.status === 1) {
-    const record= response.payload[0]
-    const metaKeyword = record.metaKeyword?.join(', ') || '';
-        form.setFieldsValue({
-          metaTitle: record.metaTitle,
-          metaKeyword: metaKeyword,
-          // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
-          description: record.metaDesc,
-          pageUrl: record.shortenURL ,
-          pageID: record.pageID,
-        });
-      }
+      const record = response.payload[0];
+      const metaKeyword = record.metaKeyword?.join(", ") || "";
+      form.setFieldsValue({
+        metaTitle: record.metaTitle,
+        metaKeyword: metaKeyword,
+        // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
+        description: record.metaDesc,
+        pageUrl: record.shortenURL,
+        pageID: record.pageID,
+      });
+    }
   };
 
   const onFinish = async (values: any) => {
@@ -56,12 +60,13 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
       const token = localStorage.getItem("CMS_TOKEN");
       const payload = {
         metaTitle: values.seoMetaTitle,
-        metaKeyword: values.seoKeywords.split(',').map((keyword: string) => keyword.trim()),
+        // metaKeyword: values.seoKeywords.split(',').map((keyword: string) => keyword.trim()),
+        metaKeyword: values.seoKeywords,
         metaDesc: values.description,
       };
 
       const response = await featuredFetch({
-        input: `/page/${editdata.key}/manage/seo`,
+        input: `static/page/seo/${editdata.key}`,
         init: {
           method: "PUT",
           headers: {
@@ -78,39 +83,27 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
         fetchPages();
         setOpen(false);
       } else {
-        message.error(response.message || "Failed to save SEO details.",2);
+        message.error(response.message || "Failed to save SEO details.", 2);
       }
-    } 
-   catch (error: any) {
-            error
-              ?.split(",")
-              .map((e: string) => e.trim())
-              .forEach((err: string) => message.error(err));
-          }
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err));
+    }
   };
 
   return (
     <div className="mx-auto">
-           <div
-              className={`py-1 rounded-md text-red-600`} >
-              Manage SEO
-            </div>
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-      >
+      <div className={`py-1 rounded-md text-red-600`}>Manage SEO</div>
+      <Form form={form} layout="vertical" onFinish={onFinish}>
         <Row gutter={16}>
           <Col span={24}>
-            <Form.Item
-              label="Page URL"
-              name="pageUrl"
-            >
+            <Form.Item label="Page URL" name="pageUrl">
               <Input placeholder="page URL" disabled />
             </Form.Item>
           </Col>
         </Row>
-        
 
         <Row gutter={16}>
           <Col span={24}>
@@ -143,14 +136,22 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
         >
           {/* <Input placeholder="Comma-separated keywords" /> */}
           <Select
-                  mode="tags"
-                  placeholder="Enter keywords and press Space or Enter"
-                  tokenSeparators={[' ', ',']} 
-                />
+            mode="tags"
+            tokenSeparators={[","]}
+            placeholder="Enter keywords and type Comma to make tag"
+            showSearch
+            onInputKeyDown={(e) => {
+              if (e.key === "Enter") {
+                // ✅ Block Enter only if input is empty
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
+          />
         </Form.Item>
 
         <Form.Item className="flex justify-end">
-          <button type="submit" className='btn mt-10'>
+          <button type="submit" className="btn mt-10">
             Save
           </button>
         </Form.Item>
@@ -160,5 +161,3 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
 };
 
 export default ManageSeo;
-
-

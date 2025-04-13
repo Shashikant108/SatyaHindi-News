@@ -43,10 +43,12 @@ const ManageSeo: React.FC<AddUserProps> = ({
     if (response?.status === 1) {
       const record = response.payload[0];
       const metaKeyword = record.metaKeyword?.join(", ") || "";
+      // const metaKeyword = record.metaKeyword || [];
       form.setFieldsValue({
         seoMetaTitle: record.metaTitle,
         seoKeywords: metaKeyword,
         // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
+        
         description: record.metaDesc,
         pageUrl: record.slug ,
         pageID: record.pageID,

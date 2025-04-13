@@ -18,11 +18,11 @@ const ManageSeo: React.FC<AddUserProps> = ({
   editdata,
 }) => {
   const [form] = Form.useForm();
-  console.log("editdata", editdata);
 
   useEffect(() => {
     if (open) {
       form.resetFields();
+      pagesdetails();
     }
   }, [open]);
 
@@ -46,11 +46,11 @@ const ManageSeo: React.FC<AddUserProps> = ({
       const record = response.payload[0];
       const metaKeyword = record.metaKeyword?.join(", ") || "";
       form.setFieldsValue({
-        metaTitle: record.metaTitle,
-        metaKeyword: metaKeyword,
+        seoMetaTitle: record.metaTitle,
+        seoKeywords: metaKeyword,
         // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
         description: record.metaDesc,
-        pageUrl: record.shortenURL,
+        pageUrl: record.slug ,
         pageID: record.pageID,
       });
     }
@@ -101,7 +101,9 @@ const ManageSeo: React.FC<AddUserProps> = ({
         <Row gutter={16}>
           <Col span={24}>
             <Form.Item label="Page URL" name="pageUrl">
-              <Input placeholder="page URL" disabled />
+              <Input 
+              // placeholder="page URL" 
+              disabled />
             </Form.Item>
           </Col>
         </Row>

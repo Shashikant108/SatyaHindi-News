@@ -12,6 +12,7 @@ import featuredFetch from "../../../../utils/featured-fetch";
 // import { ApiResult } from "../../../../utils/api-common";
 import { SiNginxproxymanager } from "react-icons/si";
 import ManageSeo from "./ManageSeo";
+import { UserImageWithFallback } from "../../../../components/ImageWithFallback";
 
 
 interface BoardMember {
@@ -37,7 +38,8 @@ const Index = () => {
   const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
   const [searchText, setSearchText] = useQueryState("search", parseAsString.withDefault("") );
   const [inputSearchText, setInputSearchText] = useState("");
-        const [editdata, setEditData] = useState<any>(null);
+  const [editdata, setEditData] = useState<any>(null);
+
 
   useEffect(() => {
     setInputSearchText(searchText);
@@ -134,7 +136,7 @@ const Index = () => {
             alt="Board Member"
             className="w-9 h-9 rounded-md object-cover"
           /> */}
-          {/* <UserImageWithFallback src={record.media} alt={'Editorial'}  /> */}
+          <UserImageWithFallback src={record.media} alt={'Editorial'}  />
           <div>
             <div className="text-gray-500 font-semibold">{record.nameLng}</div>
             <div className="text-gray-500 text-sm">{record.name}</div>

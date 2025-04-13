@@ -11,6 +11,7 @@ import featuredFetch from "../../../../utils/featured-fetch";
 // import { ApiResult } from "../../../../utils/api-common";
 import { SiNginxproxymanager } from "react-icons/si";
 import ManageSeo from "./ManageSeo";
+import { UserImageWithFallback } from "../../../../components/ImageWithFallback";
 
 
 interface BoardMember {
@@ -134,7 +135,7 @@ const Board = () => {
             alt="Board Member"
             className="w-9 h-9 rounded-md object-cover"
           /> */}
-          {/* <UserImageWithFallback src={record.media} alt={'Directors'}  /> */}
+          <UserImageWithFallback src={record.media} alt={'Directors'}  />
           <div>
             <div className="text-gray-500 font-semibold">{record.nameLng}</div>
             <div className="text-gray-500 text-sm">{record.name}</div>

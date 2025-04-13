@@ -13,10 +13,11 @@ interface AddUserProps {
 
 const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata }) =>  {
   const [form] = Form.useForm();
-
+  
   useEffect(() => {
     if (open) {
       form.resetFields();
+       pagesdetails();
     }
   }, [open]);
 
@@ -42,11 +43,11 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
     const record= response.payload[0]
     const metaKeyword = record.metaKeyword?.join(', ') || '';
         form.setFieldsValue({
-          metaTitle: record.metaTitle,
-          metaKeyword: metaKeyword,
+          seoMetaTitle: record.metaTitle,
+          seoKeywords: metaKeyword,
           // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
           description: record.metaDesc,
-          pageUrl: record.shortenURL ,
+          pageUrl: record.slug ,
           pageID: record.pageID,
         });
       }

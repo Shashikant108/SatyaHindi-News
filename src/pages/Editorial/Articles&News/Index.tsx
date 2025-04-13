@@ -30,8 +30,8 @@ interface Article {
   draftedDate: string
   scheduleDate: string
   picture?: string;
-  currentAccessName: string
-  currentAccessID: Number
+  // currentAccessName: string
+  // currentAccessID: Number
 
 
 
@@ -142,8 +142,8 @@ export default function ArticlesAndNews() {
           draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn,
           picture: Article.postImg,
-          currentAccessName: Article.access.accessorName,
-          currentAccessID: Article.access.currAccessedBy
+          // currentAccessName: Article.access.accessorName,
+          // currentAccessID: Article.access.currAccessedBy
         }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);

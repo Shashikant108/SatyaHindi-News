@@ -783,8 +783,13 @@ const uploadImage = async (file: File) => {
 
         </div>
 
-        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
-
+        <Drawer width="50%" placement="right" 
+            onClose={() => {
+              setOpen(false);
+              handleImageClear();
+            }}
+             open={open} 
+             maskClosable={false}>
           <div
             className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
             onDragEnter={handleDragEnter}

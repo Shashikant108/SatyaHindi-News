@@ -1006,15 +1006,15 @@ export default function AddNewPost() {
                     });
                 }
 
-                
+
                 else if (key.startsWith("twitter-")) {
                     const matchedField = selectedFields.find(f => f.key === "twitter" && values[key] === f.value);
                     newsBody.push({
-                      key: "twitter",
-                      val: values[key],
-                      html: matchedField?.embedHtml || null,
+                        key: "twitter",
+                        val: values[key],
+                        html: matchedField?.embedHtml || null,
                     });
-          
+
                 }
 
                 else if (key.startsWith("instagram-")) {
@@ -2644,8 +2644,13 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Drawer Component */}
-                        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
-
+                        <Drawer width="50%" placement="right"
+                            onClose={() => {
+                                setOpen(false);
+                                handleImageClear();
+                            }}
+                            open={open}
+                            maskClosable={false}>
                             <div
                                 className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
                                 onDragEnter={handleDragEnter}

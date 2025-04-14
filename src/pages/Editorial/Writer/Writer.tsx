@@ -26,7 +26,7 @@ interface Writer {
     firstNameLng: string;
     lastName: string;
     lastNameLng: string;
-    mobileNo :number;
+    mobileNo: number;
     newsItems: Number;
     status: "Active" | "Inactive";
     hindiName?: string;
@@ -163,7 +163,7 @@ export default function Writer() {
                     ID: writer.ID.toString(),
                     EnglishName: `${writer.personalDetails.firstName} ${writer.personalDetails.lastName}`,
                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
-                    picture: writer.personalDetails.picture ,
+                    picture: writer.personalDetails.picture,
                     description: writer.profileDetails.about,
                     newsItems: writer.profileDetails.newsItems,
                     status: writer.profileDetails.status,
@@ -209,7 +209,7 @@ export default function Writer() {
             setLoading(true);
 
             const query = createQueryString({
-                page:imagepage,
+                page: imagepage,
                 recPerPage: imgPerPage,
                 q: imageSearch,
                 fileType: "image"
@@ -416,7 +416,7 @@ export default function Writer() {
                     firstNameLng: "",
                     lastNameLng: "",
                     email: "",
-                    mobileNo:"",
+                    mobileNo: "",
                     picture: "",
                 },
                 profileDetails: { about: "" },
@@ -854,7 +854,7 @@ export default function Writer() {
                                 e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
                             }}
                         /> */}
-                         <UserImageWithFallback   src={record.picture||''} alt={"writer Avatar"}  />
+                        <UserImageWithFallback src={record.picture || ''} alt={"writer Avatar"} />
                         <div>
                             <div className=" font-semibold text-gray-600">{record.HindiName}</div>
                             <div className="  text-gray-600">{record.EnglishName}</div>
@@ -1329,8 +1329,13 @@ export default function Writer() {
                             </div>
                         </div >
 
-                        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
-
+                        <Drawer width="50%" placement="right"
+                            onClose={() => {
+                                setOpen(false);
+                                handleImageClear();
+                            }}
+                            open={open}
+                            maskClosable={false}>
                             <div
                                 className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
                                 onDragEnter={handleDragEnter}

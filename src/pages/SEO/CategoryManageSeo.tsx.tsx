@@ -94,7 +94,7 @@ export default function CategoryManageSeo() {
         const seoData = response.payload;
 
         form.setFieldsValue({
-          url:  EnglishTitleslug,
+          url: seoData?.url,
           metaTitle: seoData.title || null,
           keywords: seoData.keywords || null,
           metaDescription: seoData.description || null
@@ -102,6 +102,12 @@ export default function CategoryManageSeo() {
         });
 
       }
+      form.setFieldsValue({
+        url: EnglishTitleslug,
+        metaTitle: null,
+        keywords: [],
+        metaDescription: null,
+      });
     } catch (error: any) {
       // error
       //   ?.split(",")
@@ -126,18 +132,18 @@ export default function CategoryManageSeo() {
         return;
       }
 
-      // ✅ Prepare request data
+
       const requestData = {
         metaData: {
           url: values.url,
           title: values.metaTitle,
           description: values.metaDescription,
-          keywords: values.keywords,
+          keywords: values.keywords ,
         }
       };
 
 
-      const apiUrl = `category/${editingCategory.ID}/update/seo`; 
+      const apiUrl = `category/${editingCategory.ID}/update/seo`; // ✅ Correct SEO API Endpoint
 
       const response = await featuredFetch<ApiResult<any>>({
         input: apiUrl,
@@ -463,7 +469,7 @@ export default function CategoryManageSeo() {
               {/* Page URL */}
 
               <Form.Item label="Page URL" name="url" >
-                <Input placeholder="" readOnly />
+                <Input placeholder="" disabled />
               </Form.Item>
 
               {/* Meta Title */}
@@ -480,7 +486,6 @@ export default function CategoryManageSeo() {
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"
-// <<<<<<< HEAD
                   tokenSeparators={[","]}
                   placeholder="Enter keywords and type Comma to make tag"
                   showSearch
@@ -491,13 +496,6 @@ export default function CategoryManageSeo() {
                       e.stopPropagation();
                     }
                   }}
-// =======
-//                   placeholder="Enter keywords and press Space or Enter"
-//                   tokenSeparators={[' ', ',']} 
-// <<<<<<< HEAD
-// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
-// =======
-// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
                 />
               </Form.Item>
 

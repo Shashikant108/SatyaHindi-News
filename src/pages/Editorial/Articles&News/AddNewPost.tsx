@@ -22,6 +22,7 @@ import { debounce } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import { RiTwitterXFill } from 'react-icons/ri';
+import { GiSave } from 'react-icons/gi';
 
 
 // }
@@ -1707,6 +1708,22 @@ export default function AddNewPost() {
                                                 </div>
                                             );
                                         })}
+                                        <div className='flex items-center  '>
+                                            <div className="h-4 w-[1px] bg-gray-300 "></div>
+                                            {/* <Tooltip title="Save"> */}
+
+                                            <Form.Item shouldUpdate={false} className='mb-0 '>
+                                                <Dropdown overlay={addHandler} trigger={["click"]}>
+                                                    <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+
+                                                        onClick={(e) => e.stopPropagation()}>
+                                                        <GiSave className="text-xl" />
+                                                    </div>
+                                                </Dropdown>
+                                            </Form.Item>
+                                            {/* </Tooltip> */}
+
+                                        </div>
                                     </div>
                                 </div>
                             </Form.Item>
@@ -2337,6 +2354,22 @@ export default function AddNewPost() {
                                                     })}
                                                 </div>
 
+                                                <div className='flex items-center  '>
+                                                    <div className="h-4 w-[1px] bg-gray-300 "></div>
+                                                    {/* <Tooltip title="Save"> */}
+
+                                                    <Form.Item shouldUpdate={false} className='mb-0 '>
+                                                        <Dropdown overlay={addHandler} trigger={["click"]}>
+                                                            <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+
+                                                                onClick={(e) => e.stopPropagation()}>
+                                                                <GiSave className="text-xl" />
+                                                            </div>
+                                                        </Dropdown>
+                                                    </Form.Item>
+                                                    {/* </Tooltip> */}
+
+                                                </div>
                                                 <div className='flex items-center'>
                                                     <div className="h-4 w-[1px] bg-gray-300 "></div>
                                                     <Tooltip title="Delete ">

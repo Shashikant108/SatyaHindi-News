@@ -536,7 +536,7 @@ export default function ViewCategory() {
         init: {
           method: "DELETE",
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type": "application/json", 
             Authorization: `Bearer ${token}`,
             source: "web-admin",
           },

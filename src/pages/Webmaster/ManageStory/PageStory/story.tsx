@@ -40,7 +40,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const [loadingLeft, setLoadingLight] = useState<boolean>(false);
   const [loadingRight, setLoadingRight] = useState<boolean>(false);
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
-  console.log(loading)
+  console.log(loading,setOpenPageBlocks)
 
   const [imageList, setImageList] = useState<string[]>([]);
   const [totalImages, setTotalImages] = useState(0);
@@ -98,58 +98,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     }
   }, [openDrawer]);
 
-  // const fetchActiveStory = async (searchKey = "") => {
-  //   try {
-
-
-  //     setLoading(true);
-  //     setStory([])
-  //     const token = localStorage.getItem("CMS_TOKEN");
-  //     if (!token) {
-  //       message.error("Authentication failed. Please log in again.");
-  //       return;
-  //     }
-  //     const query = createQueryString({
-  //       page: currentStoryPage,
-  //       recPerPage: pageStorySize,
-  //       searchKeyword: searchKey,
-  //       status: "publish",
-  //       blockId: blockData.blockId
-  //     });
-  //     const response = await featuredFetch<ApiResult<any>>({
-  //       input: `/block/block-block-story?${query}`,
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //           source: "web-admin",
-  //         },
-  //       },
-  //     });
-
-  //     console.log("response",response)
-
-  //     if (response?.status === 1) {
-  //       setStory(response.payload.data);
-
-  //         setTotal(response.payload.paginationInfo.total);
-
-
-  //       // setLoading(false);
-  //     } else {
-  //       message.error(response?.message);
-  //     }
-  //   } catch (error) {
-  //     message.error("Error fetching stories");
-  //   }finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-
-
-
   const fetchActiveStory = async (searchKey = searchTerm, page = currentStoryPage) => {
     try {
       setLoadingLight(true);
@@ -179,6 +127,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
           },
         },
       });
+
 
       if (response?.status === 1) {
         setStory(response.payload.data);
@@ -247,10 +196,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       if (response.status == 1) {
         message.success(response.message);
         setOpenDrawer(false);
-        setOpenPageBlocks(false)
         setSelectedStories([]);
         fetchManageStory();
-        // window.location.reload();
       }
     } catch (error) {
       console.error("Validation Error:", error);
@@ -521,20 +468,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
   return (
     <>
-      {/* <Input
-        placeholder="Search story..."
-        allowClear
-        type="search"
-        className="w-[49%] mb-3"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            fetchActiveStory(searchTerm);
-          }
-        }}
-      /> */}
-
 
       <Input
         placeholder="Search story..."
@@ -656,23 +589,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                     </tbody>
                   )}
                 </table>
-                {/* <div className="mt-5 flex justify-end">
-                  <Pagination
-                    current={currentStoryPage}
-                    pageSize={pageStorySize}
-                    total={total}
-                    onChange={(page: number, size: number) => {
-                      setCurrentStoryPage(page);
-                      setPageStorySize(size);
-                    }}
-                    showSizeChanger={false}
-                  />
-
-                  
-                </div> */}
-
-
-
                 <div className="mt-5 flex justify-end">
                   <Pagination
                     current={currentStoryPage}

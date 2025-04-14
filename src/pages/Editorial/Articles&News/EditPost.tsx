@@ -32,6 +32,7 @@ import { debounce } from 'lodash';
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import moment, { Moment } from "moment";
 import { RiTwitterXFill } from 'react-icons/ri';
+import { GiSave } from "react-icons/gi";
 
 interface Article {
   ID: string;
@@ -939,7 +940,7 @@ export default function EditPost() {
             html: matchedField?.embedHtml || null,
           });
 
-          
+
         } else if (key.startsWith("instagram-")) {
           let instagramHtml = values[key]
             ? `<a href='${values[key]}'>Instagram</a>`
@@ -1452,7 +1453,7 @@ export default function EditPost() {
 
   useEffect(() => {
     if (open) {
-      fetchImages(); 
+      fetchImages();
     }
   }, [open, imagepage, imageSearch]);
 
@@ -2090,6 +2091,22 @@ export default function EditPost() {
                         </div>
                       );
                     })}
+                    <div className='flex items-center  '>
+                      <div className="h-4 w-[1px] bg-gray-300 "></div>
+                      {/* <Tooltip title="Save"> */}
+
+                      <Form.Item shouldUpdate={false} className='mb-0 '>
+                        <Dropdown overlay={addHandler} trigger={["click"]}>
+                          <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+
+                            onClick={(e) => e.stopPropagation()}>
+                            <GiSave  className="text-xl"/>
+                          </div>
+                        </Dropdown>
+                      </Form.Item>
+                      {/* </Tooltip> */}
+
+                    </div>
                   </div>
                 </div>
               </Form.Item>
@@ -2690,6 +2707,23 @@ export default function EditPost() {
                           })}
                         </div>
 
+
+                        <div className='flex items-center  '>
+                          <div className="h-4 w-[1px] bg-gray-300 "></div>
+                          {/* <Tooltip title="Save"> */}
+
+                          <Form.Item shouldUpdate={false} className='mb-0 '>
+                            <Dropdown overlay={addHandler} trigger={["click"]}>
+                              <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+
+                                onClick={(e) => e.stopPropagation()}>
+                                <GiSave  className="text-xl" />
+                              </div>
+                            </Dropdown>
+                          </Form.Item>
+                          {/* </Tooltip> */}
+
+                        </div>
                         <div className='flex items-center'>
                           <div className="h-4 w-[1px] bg-gray-300 "></div>
                           <Tooltip title="Delete ">
@@ -2701,6 +2735,7 @@ export default function EditPost() {
                             </button>
                           </Tooltip>
                         </div>
+
                       </div>
                     </div>
 
@@ -3045,13 +3080,13 @@ export default function EditPost() {
             </Form.Item>
 
             {/* Drawer Component */}
-            <Drawer width="50%" placement="right" 
-            onClose={() => {
-              setOpen(false);
-              handleImageClear();
-            }}
-             open={open} 
-             maskClosable={false}>
+            <Drawer width="50%" placement="right"
+              onClose={() => {
+                setOpen(false);
+                handleImageClear();
+              }}
+              open={open}
+              maskClosable={false}>
 
               <div
                 className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500

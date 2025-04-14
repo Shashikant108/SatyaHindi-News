@@ -7,7 +7,7 @@ import type { ColumnsType } from "antd/es/table";
 import { SiNginxproxymanager } from "react-icons/si";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { createQueryString, usePermissions } from "../../utils/helpers";
+import { createQueryString, slugify, usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
 
@@ -86,12 +86,15 @@ export default function CategoryManageSeo() {
         },
       });
 
+      const EnglishTitleslug = slugify(category?.EnglishName);
+
+      // console.log(EnglishTitleslug, "slug")
 
       if (response?.status === 1 && response?.payload) {
         const seoData = response.payload;
 
         form.setFieldsValue({
-          url: seoData.url !== null ? seoData.url : null,
+          url: seoData?.url,
           metaTitle: seoData.title || null,
           keywords: seoData.keywords || null,
           metaDescription: seoData.description || null
@@ -99,6 +102,12 @@ export default function CategoryManageSeo() {
         });
 
       }
+      form.setFieldsValue({
+        url: EnglishTitleslug,
+        metaTitle: null,
+        keywords: [],
+        metaDescription: null,
+      });
     } catch (error: any) {
       // error
       //   ?.split(",")
@@ -123,18 +132,18 @@ export default function CategoryManageSeo() {
         return;
       }
 
-      // ✅ Prepare request data
+
       const requestData = {
         metaData: {
           url: values.url,
           title: values.metaTitle,
           description: values.metaDescription,
-          keywords: values.keywords,
+          keywords: values.keywords ,
         }
       };
 
 
-      const apiUrl = `category/${editingCategory.ID}/update/seo`; 
+      const apiUrl = `category/${editingCategory.ID}/update/seo`; // ✅ Correct SEO API Endpoint
 
       const response = await featuredFetch<ApiResult<any>>({
         input: apiUrl,
@@ -477,24 +486,16 @@ export default function CategoryManageSeo() {
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"
-// <<<<<<< HEAD
                   tokenSeparators={[","]}
                   placeholder="Enter keywords and type Comma to make tag"
                   showSearch
-                
+
                   onInputKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
                       e.stopPropagation();
                     }
                   }}
-// =======
-//                   placeholder="Enter keywords and press Space or Enter"
-//                   tokenSeparators={[' ', ',']} 
-// <<<<<<< HEAD
-// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
-// =======
-// >>>>>>> e774c7fac535adbd328d0a6c418f1d81ee14f8a3
                 />
               </Form.Item>
 

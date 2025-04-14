@@ -21,7 +21,7 @@
   /* Text color for selected item */
   background-color: #FCE9E6 !important;
   /* Optional: add background for selected */
-  
+
 }
 
 :where(.ant-menu-light) .ant-menu-submenu-selected>.ant-menu-submenu-title,

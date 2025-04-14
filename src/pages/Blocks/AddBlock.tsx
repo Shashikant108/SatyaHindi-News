@@ -1,12 +1,5 @@
 import { SetStateAction, useEffect, useState } from "react";
-import {
-  Input,
-  Switch,
-  Form,
-  notification,
-  Checkbox,
-  message,
-} from "antd";
+import { Input, Switch, Form, notification, Checkbox, message } from "antd";
 import {
   UserOutlined,
   // ShareAltOutlined,
@@ -30,9 +23,9 @@ interface AddUserProps {
   setOpen: (open: boolean) => void;
   Index: any;
   open: boolean;
-  form:any
+  form: any;
 }
-const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
+const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open, form }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [editInfo] = useState<any>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -59,7 +52,10 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
   }, [open, form]);
 
   useEffect(() => {
-    fetchData("master-data/list/categories?page=1&recPerPage=2000", setCategories);
+    fetchData(
+      "master-data/list/categories?page=1&recPerPage=2000",
+      setCategories
+    );
     fetchData("master-data/list/story-type?page=1&recPerPage=2000", setStory);
     fetchTemp();
   }, []);
@@ -79,13 +75,12 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
         }));
 
         setCurrentStep(index);
+      } catch (error: any) {
+        error
+          ?.split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err, 2));
       }
-   catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
-    }
     } else {
       // Allow moving backward without validation
       setCurrentStep(index);
@@ -125,6 +120,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
           },
         },
       });
+      console.log("story", response);
       if (response?.status === 1 && response.payload.data) {
         setData(response.payload.data);
       } else {
@@ -133,14 +129,12 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
           placement: "top",
         });
       }
-    } 
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
-    }
-     finally {
+        .forEach((err: string) => message.error(err, 2));
+    } finally {
       // setLoading(false);
     }
   };
@@ -164,14 +158,13 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
       if (response && response.status === 1) {
         setTemplete(response.payload.data);
       } else {
-        console.error("Failed to fetch pages or invalid status",2);
+        console.error("Failed to fetch pages or invalid status", 2);
       }
-    } 
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
   const [formData, setFormData] = useState({
@@ -243,12 +236,11 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
       }));
 
       setCurrentStep((prev) => prev + 1);
-    } 
-   catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -290,14 +282,14 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
       } else {
         message.error(response?.message || "Failed to add block", 2);
       }
-    } catch (error: any) {;
+    } catch (error: any) {
       if (typeof error === "string") {
         error
           .split(",")
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       } else {
-        message.error("An error occurred while saving",2);
+        message.error("An error occurred while saving", 2);
       }
       console.log(error);
     }
@@ -313,7 +305,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
               <div
                 className={`flex items-center gap-4 group px-4 py-2 transition-all duration-300 cursor-pointer ${
                   currentStep === index
-                    ? "bg-[#FCE9E6] !text-red-500" 
+                    ? "bg-[#FCE9E6] !text-red-500"
                     : "text-gray-600 hover:bg-[#FCE9E6]"
                 }`}
                 onClick={() => handleStepChange(index)}
@@ -321,7 +313,9 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
                 {/* Step Icon */}
                 <div
                   className={`flex items-center justify-center rounded-full ${
-                    currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
+                    currentStep === index
+                      ? "text-red-500"
+                      : "text-gray-700 group-hover:text-red-500"
                   }`}
                 >
                   {step.icon}
@@ -331,7 +325,9 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
                 <div>
                   <p
                     className={`font-semibold ${
-                      currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
+                      currentStep === index
+                        ? "text-red-500"
+                        : "text-gray-700 group-hover:text-red-500"
                     }`}
                   >
                     {step.title}
@@ -476,7 +472,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
                 >
                   <Checkbox.Group>
                     <div className="flex flex-wrap gap-8">
-                      {storyTypes.map((type) => (
+                      {/* {storyTypes.map((type) => (
                         <div
                           key={type.ID}
                           className="flex items-center w-full md:w-1/5"
@@ -488,7 +484,27 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
                             {type.name}
                           </Checkbox>
                         </div>
-                      ))}
+                      ))} */}
+                      {storyTypes.map((type: any) => {
+                        const code = parseInt(
+                          JSON.parse(type.description).code,
+                          10
+                        );
+
+                        return (
+                          <div
+                            key={type.ID}
+                            className="flex items-center w-full md:w-1/5"
+                          >
+                            <Checkbox
+                              className="font-medium text-gray-500"
+                              value={code}
+                            >
+                              {type.name}
+                            </Checkbox>
+                          </div>
+                        );
+                      })}
                     </div>
                   </Checkbox.Group>
                 </Form.Item>

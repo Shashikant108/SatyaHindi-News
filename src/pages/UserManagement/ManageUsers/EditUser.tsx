@@ -245,8 +245,8 @@ const EditUser: React.FC<AddUserProps> = ({
       } else {
         message.error(response?.message || "Failed to fetch user details");
       }
-    } catch (error) {
-      console.error("Error fetching user details:", error);
+    } catch (error:any) {
+      message.error("Error fetching user details:", error);
       message.error("An error occurred while fetching user details");
     }
   };

@@ -102,7 +102,7 @@ const MembershipPage = () => {
       if (response?.status === 1) {
         fetchMemberships();
       } else {
-        console.error(response?.payload?.message, 2);
+        message.error(response?.payload?.message, 2);
       }
     } catch (error: any) {
       error

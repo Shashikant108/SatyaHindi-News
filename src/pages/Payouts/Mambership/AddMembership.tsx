@@ -143,7 +143,6 @@ const AddMembership: React.FC<AddMembershipProps> = ({
         ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.log(error);
     }
   };
 

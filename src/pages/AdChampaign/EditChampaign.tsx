@@ -71,10 +71,10 @@ const EditChampaign: React.FC<AddStaticProps> = ({
         // Update state with valid type
         setSelectedRate(rateType);
       } else {
-        console.error("Failed to fetch campaign details or invalid status");
+        message.error("Failed to fetch campaign details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching campaign details:", error);
+    } catch (error:any) {
+      message.error("Error fetching campaign details:", error);
     }
   };
   
@@ -118,7 +118,6 @@ const EditChampaign: React.FC<AddStaticProps> = ({
              .map((e: string) => e.trim())
              .forEach((err: string) => message.error(err));
          }
-         console.log(error);
        }
   };
 

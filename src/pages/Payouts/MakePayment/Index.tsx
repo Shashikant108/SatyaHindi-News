@@ -135,15 +135,12 @@ const Index: React.FC = () => {
         },
       });
 
-      console.log(uploadResponse)
-
       if (uploadResponse.status !== 1) {
         message.error(uploadResponse.message || 'Failed to upload file.');
         return;
       }
 
       const fileUrl = uploadResponse.payload.filePath;
-      console.log("fileUrl",fileUrl)
 
       // Step 2: Send the file URL to the payment API
       const paymentResponse: any = await featuredFetch({

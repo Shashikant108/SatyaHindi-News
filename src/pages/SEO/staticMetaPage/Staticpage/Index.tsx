@@ -150,7 +150,7 @@ const StaticPagesBoard = () => {
 
   return (
     <div>
-      <h1 className="text-lg font-bold mb-4">Static Pages</h1>
+      <h1 className="text-lg font-bold mb-4">Static Pages Meta Tag</h1>
 
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         <div className="flex justify-between items-center mb-6">

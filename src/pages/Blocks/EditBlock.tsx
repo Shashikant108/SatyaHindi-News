@@ -27,21 +27,26 @@ interface Category {
   status: number;
 }
 
-
 interface AddUserProps {
   setOpen: (open: boolean) => void;
   Index: any;
   Editdata: any;
-  open: any
-  form: any
+  open: any;
+  form: any;
 }
-const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,form }) => {
-
+const EditBlock: React.FC<AddUserProps> = ({
+  Editdata,
+  Index,
+  setOpen,
+  open,
+  form,
+}) => {
   // const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(0);
   const [editInfo] = useState<any>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [storyTypes, setStory] = useState<Category[]>([]);
+  console.log("shashi", storyTypes);
   const [templete, setTemplete] = useState<Category[]>([]);
   console.log(templete);
   // const [loading, setLoading] = useState(true);
@@ -68,20 +73,22 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
   //   fetchTemp();
   // }, []);
 
-
   useEffect(() => {
     setCurrentStep(0);
   }, [Editdata.uniqueId]);
 
   useEffect(() => {
-    fetchData("master-data/list/categories?page=1&recPerPage=2000", setCategories);
+    fetchData(
+      "master-data/list/categories?page=1&recPerPage=2000",
+      setCategories
+    );
     fetchData("master-data/list/story-type?page=1&recPerPage=2000", setStory);
     fetchTemp();
   }, [Editdata.uniqueId]);
 
   useEffect(() => {
     if (open) fetchDetails();
-  }, [Editdata.uniqueId,open]);
+  }, [Editdata.uniqueId, open]);
 
   const fetchDetails = async () => {
     try {
@@ -103,7 +110,6 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
         Array.isArray(response.payload) &&
         response.payload.length > 0
       ) {
-
         const Editdata = response.payload[0];
         if (Editdata) {
           try {
@@ -111,13 +117,13 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
 
             const parsedCategories = Editdata.categories
               ? JSON.parse(Editdata.categories).map(
-                (cat: any) => cat.termTypeId
-              )
+                  (cat: any) => cat.termTypeId
+                )
               : [];
 
             const parsedStoryType = Editdata.storyType
               ? Editdata.storyType.split(",").map(Number)
-              : []; 
+              : [];
 
             form.setFieldsValue({
               blockNameHindi: Editdata.blockNameLng || "",
@@ -319,8 +325,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
       }));
 
       setCurrentStep((prev) => prev + 1);
-    }
-    catch (error: any) {
+    } catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
@@ -386,16 +391,20 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
             <div key={index} className="flex flex-col w-full">
               {/* Step Item */}
               <div
-                className={`flex items-center gap-4 group px-4 py-2 transition-all duration-300 cursor-pointer ${currentStep === index
+                className={`flex items-center gap-4 group px-4 py-2 transition-all duration-300 cursor-pointer ${
+                  currentStep === index
                     ? "bg-[#FCE9E6] !text-red-500"
                     : "text-gray-600 hover:bg-[#FCE9E6]"
-                  }`}
+                }`}
                 onClick={() => handleStepChange(index)}
               >
                 {/* Step Icon */}
                 <div
-                  className={`flex items-center justify-center rounded-full ${currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
-                    }`}
+                  className={`flex items-center justify-center rounded-full ${
+                    currentStep === index
+                      ? "text-red-500"
+                      : "text-gray-700 group-hover:text-red-500"
+                  }`}
                 >
                   {step.icon}
                 </div>
@@ -403,8 +412,11 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
                 {/* Step Title */}
                 <div>
                   <p
-                    className={`font-semibold ${currentStep === index ? "text-red-500" : "text-gray-700 group-hover:text-red-500"
-                      }`}
+                    className={`font-semibold ${
+                      currentStep === index
+                        ? "text-red-500"
+                        : "text-gray-700 group-hover:text-red-500"
+                    }`}
                   >
                     {step.title}
                   </p>
@@ -589,7 +601,7 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
                 >
                   <Checkbox.Group>
                     <div className="flex flex-wrap gap-8">
-                      {storyTypes.map((type) => (
+                      {/* {storyTypes.map((type) => (
                         <div
                           key={type.ID}
                           className="flex items-center w-full md:w-1/5"
@@ -601,7 +613,26 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
                             {type.name}
                           </Checkbox>
                         </div>
-                      ))}
+                      ))} */}
+
+                      {storyTypes.map((type:any) => {
+                      
+                        const code = parseInt(JSON.parse(type.description).code,10)
+
+                        return (
+                          <div
+                            key={type.ID}
+                            className="flex items-center w-full md:w-1/5"
+                          >
+                            <Checkbox
+                              className="font-medium text-gray-500"
+                              value={code}
+                            >
+                              {type.name}
+                            </Checkbox>
+                          </div>
+                        );
+                      })}
                     </div>
                   </Checkbox.Group>
                 </Form.Item>

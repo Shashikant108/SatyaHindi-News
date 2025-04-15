@@ -163,7 +163,7 @@ const Index = () => {
 
   return (
     <div>
-      <h1 className="text-lg font-bold mb-4">Editorial Board</h1>
+      <h1 className="text-lg font-bold mb-4">Editorial Board Meta Tag</h1>
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         <div className="flex justify-between items-center mb-6">
           <Input

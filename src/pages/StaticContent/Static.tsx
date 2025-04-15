@@ -39,7 +39,7 @@ const Static: React.FC = () => {
       {checkPermission("static-content", "aView") ? (
 <div className="flex h-screen bg-white">
   {/* Sidebar */}
-  <div className="border-r flex flex-col items-start py-6 space-y-2 px-2" style={{ width: "18%" }}>
+  <div className="border-r flex flex-col items-start py-6 space-y-2 px-2 whitespace-nowrap" style={{ width: "18%" }}>
   <div 
     className={`text-left px-5 py-2 rounded-sm transition-all duration-300 cursor-pointer w-full ${
       activeTab === 'staticPages' 
@@ -76,7 +76,7 @@ const Static: React.FC = () => {
   </div>
 </div>
 
-  <div className="flex-grow overflow-auto p-6" style={{ width: "82%" }}>
+  <div className="flex-grow overflow-auto p-6 " style={{ width: "82%" }}>
     {renderContent()}
   </div>
 </div> 

@@ -595,7 +595,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         <div className="flex justify-center items-center h-full">
           <Spin indicator={redLoaderIcon} />
         </div>
-      ) : (
+      ) : (       
         <Menu
           mode="inline"
           className="menu-scrollable h-full px-2 custom-menu"

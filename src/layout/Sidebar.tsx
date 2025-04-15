@@ -530,7 +530,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         const userInfo = localStorage.getItem("CMS_USERINFO");
 
         if (!userInfo) {
-          console.error("User info not found in localStorage");
           return;
         }
         const userId = JSON.parse(userInfo).ID;
@@ -551,7 +550,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         localStorage.setItem("Module", JSON.stringify(response?.payload));
 
         if (response?.status !== 1 || !response.payload) {
-          console.warn("Invalid response format", response);
           return;
         }
 
@@ -559,7 +557,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         const transformedItems = transformMenuItems(response.payload);
         setMenuItems(transformedItems);
       } catch (error) {
-        console.error("Failed to fetch sidebar modules:", error);
+        // console.error("Failed to fetch sidebar modules:", error);
       } finally {
         setLoading(false);
       }

@@ -96,10 +96,12 @@ const MainLayout = () => {
                   }
                 }}
               />
+
+              
               <Link to="/" className="hover:text-red-500" onClick={() => {
                 localStorage.removeItem("selectedMenuKey");
                 localStorage.removeItem("openMenuKeys");
-                // window.location.href = '/';
+                window.location.href = '/';
               }} >
                 <FaHome size={20} />
               </Link>

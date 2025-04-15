@@ -120,8 +120,8 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
               : []; 
 
             form.setFieldsValue({
-              blockNameHindi: Editdata.blockName || "",
-              blockNameEnglish: Editdata.blockNameLng || "",
+              blockNameHindi: Editdata.blockNameLng || "",
+              blockNameEnglish: Editdata.blockName|| "",
               description: Editdata.description || "",
               codeText: Editdata.codeText || "",
               linkUrl: Editdata.linkURL || "",
@@ -261,11 +261,11 @@ const EditBlock: React.FC<AddUserProps> = ({ Editdata, Index, setOpen, open ,for
 
     if (currentStep === 0 || currentStep === undefined) {
       data.personalDetails = {
-        blockName:
+        blockNameLng:
           values.blockNameHindi ||
           editInfo?.personalDetails?.blockNameHindi ||
           "",
-        blockNameLng:
+        blockName:
           values.blockNameEnglish ||
           editInfo?.personalDetails?.blockNameEnglish ||
           "",

@@ -1525,9 +1525,6 @@ export default function EditPost() {
   };
 
 
-  // const { ref, inView } = useInView({ triggerOnce: true });
-  // const [isLoaded, setIsLoaded] = useState(false);
-  // if (inView && !isLoaded) setIsLoaded(true);
 
 
   const EnglishTitleslug = slugify(existingArticleDetails?.title);
@@ -2096,8 +2093,8 @@ export default function EditPost() {
                       {/* <Tooltip title="Save"> */}
 
                       <Form.Item shouldUpdate={false} className='mb-0 '>
-                        <Dropdown overlay={addHandler} trigger={["click"]}>
-                          <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+                        <Dropdown overlay={addHandler} trigger={["hover"]}>
+                          <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 cursor-pointer"
 
                             onClick={(e) => e.stopPropagation()}>
                             <GiSave  className="text-xl"/>
@@ -2707,14 +2704,13 @@ export default function EditPost() {
                           })}
                         </div>
 
-
                         <div className='flex items-center  '>
                           <div className="h-4 w-[1px] bg-gray-300 "></div>
                           {/* <Tooltip title="Save"> */}
 
                           <Form.Item shouldUpdate={false} className='mb-0 '>
-                            <Dropdown overlay={addHandler} trigger={["click"]}>
-                              <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+                            <Dropdown overlay={addHandler} trigger={["hover"]}> 
+                              <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1  cursor-pointer    "
 
                                 onClick={(e) => e.stopPropagation()}>
                                 <GiSave  className="text-xl" />
@@ -2753,7 +2749,7 @@ export default function EditPost() {
               <div className='grid grid-cols-2 gap-4 w-full'>
                 <div className=''>
                   <Form.Item shouldUpdate={false}>
-                    <Dropdown overlay={addHandler} trigger={["click"]}>
+                    <Dropdown overlay={addHandler} trigger={["hover"]}>
                       <div className="btn cursor-pointer w-full"
 
                         onClick={(e) => e.stopPropagation()}>

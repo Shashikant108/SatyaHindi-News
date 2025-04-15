@@ -1713,8 +1713,8 @@ export default function AddNewPost() {
                                             {/* <Tooltip title="Save"> */}
 
                                             <Form.Item shouldUpdate={false} className='mb-0 '>
-                                                <Dropdown overlay={addHandler} trigger={["click"]}>
-                                                    <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+                                                <Dropdown overlay={addHandler} trigger={["hover"]}>
+                                                    <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 cursor-pointer"
 
                                                         onClick={(e) => e.stopPropagation()}>
                                                         <GiSave className="text-xl" />
@@ -2359,8 +2359,8 @@ export default function AddNewPost() {
                                                     {/* <Tooltip title="Save"> */}
 
                                                     <Form.Item shouldUpdate={false} className='mb-0 '>
-                                                        <Dropdown overlay={addHandler} trigger={["click"]}>
-                                                            <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+                                                        <Dropdown overlay={addHandler} trigger={["hover"]}>
+                                                            <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 cursor-pointer"
 
                                                                 onClick={(e) => e.stopPropagation()}>
                                                                 <GiSave className="text-xl" />
@@ -2398,15 +2398,22 @@ export default function AddNewPost() {
                     //     msOverflowStyle: 'none',  /* IE and Edge */
                     // }} 
                     >
-                        {/* Submit Button */}
 
-                        <Form.Item shouldUpdate={false}>
-                            <Dropdown overlay={addHandler} trigger={["click"]}>
-                                <button type="button" className="btn" onClick={(e) => e.stopPropagation()}>
-                                    Save <IoIosArrowDown />
-                                </button>
-                            </Dropdown>
-                        </Form.Item>
+                        {/* Submit Button */}
+                        <div className='grid grid-cols-2 gap-4 w-full'>
+                            <div className=''>
+                                <Form.Item shouldUpdate={false}>
+                                    <Dropdown overlay={addHandler} trigger={["hover"]}>
+                                        <div className="btn cursor-pointer w-full"
+
+                                            onClick={(e) => e.stopPropagation()}>
+                                            Save <IoIosArrowDown className='' />
+                                        </div>
+                                    </Dropdown>
+                                </Form.Item>
+
+                            </div>
+                        </div>
 
 
                         {/* Story Type */}

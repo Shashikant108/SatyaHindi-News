@@ -185,11 +185,11 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open , form }) => {
 
     if (currentStep === 0 || currentStep === undefined) {
       data.personalDetails = {
-        blockName:
+        blockNameLng:
           values.blockNameHindi ||
           editInfo?.personalDetails?.blockNameHindi ||
           "",
-        blockNameLng:
+        blockName:
           values.blockNameEnglish ||
           editInfo?.personalDetails?.blockNameEnglish ||
           "",

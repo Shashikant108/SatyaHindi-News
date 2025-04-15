@@ -283,10 +283,10 @@ const Index: React.FC = () => {
       key: "blockNameHindi",
       render: (_text: string, record: BlockData) => (
         <div>
+          <div className="text-sm text-gray-500">{record.blockNameEnglish}</div>
           <div className="font-semibold text-gray-500">
             {record.blockNameHindi}
           </div>
-          <div className="text-sm text-gray-500">{record.blockNameEnglish}</div>
         </div>
       ),
     },

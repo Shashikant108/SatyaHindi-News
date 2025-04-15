@@ -46,7 +46,6 @@ const EditBlock: React.FC<AddUserProps> = ({
   const [editInfo] = useState<any>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [storyTypes, setStory] = useState<Category[]>([]);
-  console.log("shashi", storyTypes);
   const [templete, setTemplete] = useState<Category[]>([]);
   console.log(templete);
   // const [loading, setLoading] = useState(true);
@@ -146,11 +145,9 @@ const EditBlock: React.FC<AddUserProps> = ({
             console.error("Error parsing Editdata:", error);
           }
         }
-      } else {
-        console.error("Failed to fetch Roles details or invalid status");
-      }
-    } catch (error) {
-      console.error("Error fetching Roles details:", error);
+      } 
+    } catch (error:any) {
+      message.error("Error fetching Roles details:", error);
     }
   };
 
@@ -170,7 +167,6 @@ const EditBlock: React.FC<AddUserProps> = ({
 
         setCurrentStep(index);
       } catch (error) {
-        console.error("Validation failed:", error);
         message.error("Please complete all required fields before proceeding.");
       }
     } else {
@@ -220,12 +216,8 @@ const EditBlock: React.FC<AddUserProps> = ({
           placement: "top",
         });
       }
-    } catch (error) {
-      console.error(`Error fetching data from ${endpoint}:`, error);
-      notification.error({
-        message: `An error occurred while fetching data from ${endpoint}`,
-        placement: "top",
-      });
+    } catch (error:any) {
+      message.error(error);
     } finally {
       // setLoading(false);
     }
@@ -253,7 +245,7 @@ const EditBlock: React.FC<AddUserProps> = ({
         console.error("Failed to fetch pages or invalid status");
       }
     } catch (error) {
-      console.error("Error fetching pages:", error);
+      console.error( error);
     }
   };
   const [formData, setFormData] = useState({

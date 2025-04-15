@@ -259,7 +259,6 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open, form }) => {
         ...finalStepData,
       };
 
-      console.log("Saving data:", finalData);
 
       const response = await featuredFetch<ApiResult>({
         input: "block/add",
@@ -291,7 +290,7 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open, form }) => {
       } else {
         message.error("An error occurred while saving", 2);
       }
-      console.log(error);
+      // console.log(error);
     }
   };
 

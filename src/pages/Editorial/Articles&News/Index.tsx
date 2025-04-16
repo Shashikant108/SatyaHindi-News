@@ -75,8 +75,7 @@ export default function ArticlesAndNews() {
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearch(query);
-    // setPageSize(50)
-    setPage(1)
+  
   };
   const handleClear = () => {
     setQuery("");
@@ -100,6 +99,7 @@ export default function ArticlesAndNews() {
     try {
       setLoading(true);
       setData([]);
+      setPage(1)
 
       const query = createQueryString({
         page,
@@ -587,7 +587,7 @@ export default function ArticlesAndNews() {
             </div>
 
             {/* Filters */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center flex-wrap mb-4">
               <Space>
 
                 <Select

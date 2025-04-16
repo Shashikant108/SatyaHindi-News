@@ -58,7 +58,7 @@ export default function Welcome() {
                 id: i,
                 character: hindiChars[i % hindiChars.length],
                 color: colors[i % 3],
-                size: Math.random() * 8 + 8,
+                size: Math.random() * 7 + 7,
                 top: Math.random() * 100,
                 left: Math.random() * 100,
                 animationDuration: Math.floor(Math.random() * 5 + 3),
@@ -68,7 +68,7 @@ export default function Welcome() {
                 fadeInDelay: i * 20 // slight delay for each letter for smoother overall effect
             });
         }
-
+        
         return letters;
     };
 
@@ -92,7 +92,7 @@ export default function Welcome() {
         <div className="flex flex-col items-center justify-center w-full h-full bg-gray-100 overflow-hidden relative">
 
             <div className="mb-6">
-                <h1 className="text-4xl font-bold tracking-wide drop-shadow-lg">
+                <h1 className="text-2xl md:text-4xl font-bold tracking-wide drop-shadow-lg">
                     {letters.map((letter, index) => (
                         <span
                             key={index}
@@ -136,7 +136,7 @@ export default function Welcome() {
                 ))}
             </div>
 
-            {/* CSS */}
+
             <style>{`
                 @keyframes moveFast {
                     0% { transform: translate(0, 0) rotate(var(--rotation)); }

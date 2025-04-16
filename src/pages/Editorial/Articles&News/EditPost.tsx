@@ -1130,7 +1130,6 @@ export default function EditPost() {
   const handleDateChange = (value: Moment | null) => {
     if (value && moment.isMoment(value)) {
 
-      console.log(value)
       setPublishTime(value);
       setAutoUpdate(false); // Stop auto updating when user selects a time
     }
@@ -1649,7 +1648,6 @@ export default function EditPost() {
       //   ?.split(",")
       //   .map((e: string) => e.trim())
       //   .forEach((err: string) => message.error(err));
-      // console.error('Error:', error);
     }
   };
 
@@ -1724,7 +1722,6 @@ export default function EditPost() {
       error
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.error('Error:', error);
     }
   };
   const columns: ColumnsType<Article> = [

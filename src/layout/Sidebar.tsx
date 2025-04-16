@@ -565,7 +565,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
       }
     };
 
-
     fetchSidebarModules();
   }, []);
 
@@ -588,7 +587,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
 >
       <Link to="/">
         <div className="flex items-center justify-center w-full bg-white">
-          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2" /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
+          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2 " /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
         </div>
       </Link>
       {loading ? (
@@ -600,9 +599,9 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
           mode="inline"
           className="menu-scrollable h-full px-2 custom-menu"
           items={menuItems}
-          selectedKeys={selectedKeys}  // ✅ Selected item maintain karega
-          openKeys={openKeys}  // ✅ Parent expanded maintain karega
-          onClick={handleMenuClick}  // 🛠 Selection & Expansion save karega
+          selectedKeys={selectedKeys} 
+          openKeys={openKeys}  
+          onClick={handleMenuClick}  
           onOpenChange={(keys) => {
             setOpenKeys(keys);
             localStorage.setItem("openMenuKeys", JSON.stringify(keys));

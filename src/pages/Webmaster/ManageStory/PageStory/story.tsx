@@ -57,9 +57,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     try {
       setLoadingLight(true); // Left table
       setLoadingRight(true); // Right table
-
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
-        input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
+        input: `/story/page-story-details?locationId=${block.locationId}`,
         init: {
           method: "GET",
           headers: {
@@ -174,12 +173,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
           })),
         },
       ];
-
-
       const finalData = { locations: groupedStories };
-
       const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
-      console.log("isEditMode", isEditMode)
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: isEditMode ? `/block/block-story-update?pageId=${pageId}` : `/block/block-story?pageId=${pageId}`,
         init: {

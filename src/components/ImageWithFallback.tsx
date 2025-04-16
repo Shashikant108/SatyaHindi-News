@@ -27,7 +27,7 @@ export const UserImageWithFallback = ({
       alt={alt || ""}
       onError={handleError}
       key={key}
-      className="w-9 h-9 rounded-md object-cover"
+      className="w-11 h-11 rounded-md object-cover"
       loading="lazy"
     />
   );

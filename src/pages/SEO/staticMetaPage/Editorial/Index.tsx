@@ -12,7 +12,7 @@ import featuredFetch from "../../../../utils/featured-fetch";
 // import { ApiResult } from "../../../../utils/api-common";
 import { SiNginxproxymanager } from "react-icons/si";
 import ManageSeo from "./ManageSeo";
-import { UserImageWithFallback } from "../../../../components/ImageWithFallback";
+import { ImageWithFallback } from "../../../../components/ImageWithFallback";
 
 
 interface BoardMember {
@@ -136,12 +136,13 @@ const Index = () => {
             alt="Board Member"
             className="w-9 h-9 rounded-md object-cover"
           /> */}
-          <UserImageWithFallback src={record.media} alt={'Editorial'}  />
-          <div>
-            <div className="text-gray-500 font-semibold">{record.nameLng}</div>
-            <div className="text-gray-500 text-sm">{record.name}</div>
-          </div>
-        </div>
+           <ImageWithFallback src={record.media} alt={'Editorial'} className="w-20 h-20 object-cover rounded-md" />
+                   <div>
+                     <div className="text-gray-500 font-semibold">{record.nameLng}</div>
+                     <div className="text-gray-500 text-sm">{record.name}</div>
+                     <div className="text-blue-600 text-xs">{record.designation}</div>
+                   </div>
+                 </div>
       ),
     },
     {

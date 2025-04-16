@@ -288,7 +288,6 @@ const Member: React.FC = () => {
 
     if (response.status === 1 && response.payload?.length > 0) {
       const data = response.payload;
-      console.log("data",data)
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Member Report");
 
@@ -382,7 +381,6 @@ const Member: React.FC = () => {
       message.warning("No data available to download");
     }
   } catch (error) {
-    console.error("Download failed:", error);
     message.error("Failed to download the report. Please try again.");
   }
 };

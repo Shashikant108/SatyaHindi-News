@@ -530,7 +530,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         const userInfo = localStorage.getItem("CMS_USERINFO");
 
         if (!userInfo) {
-          console.error("User info not found in localStorage");
           return;
         }
         const userId = JSON.parse(userInfo).ID;
@@ -551,7 +550,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         localStorage.setItem("Module", JSON.stringify(response?.payload));
 
         if (response?.status !== 1 || !response.payload) {
-          console.warn("Invalid response format", response);
           return;
         }
 
@@ -559,12 +557,11 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         const transformedItems = transformMenuItems(response.payload);
         setMenuItems(transformedItems);
       } catch (error) {
-        console.error("Failed to fetch sidebar modules:", error);
+        // console.error("Failed to fetch sidebar modules:", error);
       } finally {
         setLoading(false);
       }
     };
-
 
     fetchSidebarModules();
   }, []);
@@ -588,7 +585,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
 >
       <Link to="/">
         <div className="flex items-center justify-center w-full bg-white">
-          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2" /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
+          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2 " /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
         </div>
       </Link>
       {loading ? (
@@ -600,9 +597,9 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
           mode="inline"
           className="menu-scrollable h-full px-2 custom-menu"
           items={menuItems}
-          selectedKeys={selectedKeys}  // ✅ Selected item maintain karega
-          openKeys={openKeys}  // ✅ Parent expanded maintain karega
-          onClick={handleMenuClick}  // 🛠 Selection & Expansion save karega
+          selectedKeys={selectedKeys} 
+          openKeys={openKeys}  
+          onClick={handleMenuClick}  
           onOpenChange={(keys) => {
             setOpenKeys(keys);
             localStorage.setItem("openMenuKeys", JSON.stringify(keys));

@@ -49,7 +49,6 @@ const AddGlobal: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
       }
     } catch (error:any) {
       error.map((e:any)=>{
-        console.log(e)
         message.error(e.trim())
       })
     }

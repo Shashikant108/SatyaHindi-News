@@ -30,6 +30,8 @@ interface Article {
     publishedDate: string
     draftedDate: string
     scheduleDate: string
+    picture: string
+
 
 }
 
@@ -151,9 +153,8 @@ export default function ManageSeo() {
                     status: Article.status,
                     publishedDate: Article.timestamps.publishedOn,
                     draftedDate: Article.timestamps.lastModifiedOn,
-                    scheduleDate: Article.timestamps.publishedOn
-
-
+                    scheduleDate: Article.timestamps.publishedOn,
+                    picture: Article.postImg,
                 }));
                 setData(fetchedData);
                 setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -401,7 +402,7 @@ export default function ManageSeo() {
             //   ?.split(",")
             //   .map((e: string) => e.trim())
             //   .forEach((err: string) => message.error(err));
-            // console.error('Error:', error);
+            // console.error('Error:', error); 
         }
     };
     useEffect(() => {
@@ -534,12 +535,23 @@ export default function ManageSeo() {
                     .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
 
                 return (
+                    <div className="flex items-center gap-3">
+                    <img
+                      src={record.picture}
+                      alt="News image"
+                      className="w-40  rounded-md object-cover"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
+                      }}
+                    />
                     <div>
                         <div className="font-semibold text-gray-600">{record.titleLng}</div>
                         <div className="text-gray-600">{record.title}</div>
                         {/* ✅ Sirf agar `details` me kuch value ho tab dikhayega */}
 
                         {details && <div className="text-gray-900 mt-2">{details}</div>}
+                    </div>
                     </div>
                 );
             },

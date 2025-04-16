@@ -34,7 +34,7 @@ const Profile = () => {
   }, []);
 
   const profileContent = (
-    <div className="w-52 bg-white shadow-lg rounded-lg p-2 mt-2">
+    <div className="w-56 bg-white shadow-lg rounded-lg p-2 mt-2">
       {/* Header Section */}
       {/* <div className="flex flex-col items-center">
         <Avatar
@@ -55,8 +55,8 @@ const Profile = () => {
       <div className="space-y-2">
         <Link to="/myprofile">
           <div className="flex items-center   gap-4 p-2 rounded-lg bg-gray-100 hover:bg-gray-200 cursor-pointer">
-            <div className="w-8 h-8 bg-blue-100 flex items-center justify-center rounded-full">
-              <UserOutlined className="text-blue-600" />
+            <div className="w-7 h-7 border border-red-600 bg-white flex items-center justify-center rounded-full">
+              <UserOutlined className=" text-black "  />
             </div>
             <div className="leading-5">
               <p className="text-gray-800 text-sm  leading-3 font-semibold m-0 capitalize">
@@ -94,9 +94,9 @@ const Profile = () => {
       >
         <Avatar
           size="large"
-          src="https://static.vecteezy.com/system/resources/thumbnails/053/547/120/small_2x/generic-user-profile-avatar-for-online-platforms-and-social-media-vector.jpg"
-          alt="Avatar"
-          className="cursor-pointer bg-red-500"
+          src="/images/fallback-user.png"
+          alt="user"
+          className="cursor-pointer  border-2  border-red-700 text-white"
         />
       </Dropdown>
     </div>

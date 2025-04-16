@@ -332,7 +332,7 @@ export default function AddNewPost() {
                 message.error(response?.message);
             }
         } catch (error: any) {
-            console.error(`Error fetching articles for field ID: ${fieldId}`, error);
+            // console.error(`Error fetching articles for field ID: ${fieldId}`, error);
         } finally {
             settableLoading((prev: any) => ({ ...prev, [fieldId]: false }));
         }
@@ -463,7 +463,6 @@ export default function AddNewPost() {
 
             if (key === "save_exit") {
                 const isSuccess: any = await handleSave(key);
-                console.log(isSuccess, "issuccess")
                 if (isSuccess) {
                     await handleUnsetAccess()
                     navigate("/editorial/articles-news")
@@ -1431,7 +1430,6 @@ export default function AddNewPost() {
     useEffect(() => {
         selectedFields.forEach((field) => {
             if (field.key === "relpost") {
-                console.log(`Fetching articles for field ID: ${field.id}`); // Debugging line
                 fetchArticles(field.id);
             }
         });
@@ -1713,8 +1711,8 @@ export default function AddNewPost() {
                                             {/* <Tooltip title="Save"> */}
 
                                             <Form.Item shouldUpdate={false} className='mb-0 '>
-                                                <Dropdown overlay={addHandler} trigger={["click"]}>
-                                                    <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+                                                <Dropdown overlay={addHandler} trigger={["hover"]}>
+                                                    <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 cursor-pointer"
 
                                                         onClick={(e) => e.stopPropagation()}>
                                                         <GiSave className="text-xl" />
@@ -2359,8 +2357,8 @@ export default function AddNewPost() {
                                                     {/* <Tooltip title="Save"> */}
 
                                                     <Form.Item shouldUpdate={false} className='mb-0 '>
-                                                        <Dropdown overlay={addHandler} trigger={["click"]}>
-                                                            <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 "
+                                                        <Dropdown overlay={addHandler} trigger={["hover"]}>
+                                                            <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 cursor-pointer"
 
                                                                 onClick={(e) => e.stopPropagation()}>
                                                                 <GiSave className="text-xl" />
@@ -2398,15 +2396,22 @@ export default function AddNewPost() {
                     //     msOverflowStyle: 'none',  /* IE and Edge */
                     // }} 
                     >
-                        {/* Submit Button */}
 
-                        <Form.Item shouldUpdate={false}>
-                            <Dropdown overlay={addHandler} trigger={["click"]}>
-                                <button type="button" className="btn" onClick={(e) => e.stopPropagation()}>
-                                    Save <IoIosArrowDown />
-                                </button>
-                            </Dropdown>
-                        </Form.Item>
+                        {/* Submit Button */}
+                        <div className='grid grid-cols-2 gap-4 w-full'>
+                            <div className=''>
+                                <Form.Item shouldUpdate={false}>
+                                    <Dropdown overlay={addHandler} trigger={["hover"]}>
+                                        <div className="btn cursor-pointer w-full"
+
+                                            onClick={(e) => e.stopPropagation()}>
+                                            Save <IoIosArrowDown className='' />
+                                        </div>
+                                    </Dropdown>
+                                </Form.Item>
+
+                            </div>
+                        </div>
 
 
                         {/* Story Type */}

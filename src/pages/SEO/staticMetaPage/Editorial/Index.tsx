@@ -12,7 +12,7 @@ import featuredFetch from "../../../../utils/featured-fetch";
 // import { ApiResult } from "../../../../utils/api-common";
 import { SiNginxproxymanager } from "react-icons/si";
 import ManageSeo from "./ManageSeo";
-import { UserImageWithFallback } from "../../../../components/ImageWithFallback";
+import { ImageWithFallback } from "../../../../components/ImageWithFallback";
 
 
 interface BoardMember {
@@ -110,8 +110,7 @@ const Index = () => {
 
   // Open drawer for Add or Edit
   const handleDrawerOpen = (content: "ManageSeo", record?: any) => {
-    console.log(content, record);
-    // setDrawerContent(content);
+    console.log(content)
     setEditData(record || null);
     setOpen(true);
   };
@@ -136,12 +135,13 @@ const Index = () => {
             alt="Board Member"
             className="w-9 h-9 rounded-md object-cover"
           /> */}
-          <UserImageWithFallback src={record.media} alt={'Editorial'}  />
-          <div>
-            <div className="text-gray-500 font-semibold">{record.nameLng}</div>
-            <div className="text-gray-500 text-sm">{record.name}</div>
-          </div>
-        </div>
+           <ImageWithFallback src={record.media} alt={'Editorial'} className="w-20 h-20 object-cover rounded-md" />
+                   <div>
+                     <div className="text-gray-500 font-semibold">{record.nameLng}</div>
+                     <div className="text-gray-500 text-sm">{record.name}</div>
+                     <div className="text-blue-600 text-xs">{record.designation}</div>
+                   </div>
+                 </div>
       ),
     },
     {
@@ -163,7 +163,7 @@ const Index = () => {
 
   return (
     <div>
-      <h1 className="text-lg font-bold mb-4">Editorial Board</h1>
+      <h1 className="text-lg font-bold mb-4">Editorial Board Meta Tag</h1>
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         <div className="flex justify-between items-center mb-6">
           <Input

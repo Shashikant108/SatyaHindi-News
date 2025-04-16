@@ -104,7 +104,7 @@ const StaticPagesBoard = () => {
   };
 
   const handleDrawerOpen = (content: "ManageSeo", record?: any) => {
-    console.log(content, record);
+    console.log(content)
     setEditData(record || null);
     setOpen(true);
   };

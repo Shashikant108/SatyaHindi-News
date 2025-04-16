@@ -203,10 +203,10 @@ const Index: React.FC = () => {
       if (response?.status === 1) {
         fetchBlocks();
       } else {
-        message.error(response?.payload?.message || "Failed to delete user:");
+        message.error("Failed to delete user:", response?.payload?.message);
       }
-    } catch (error) {
-      // console.error("Error deleting user:", error);
+    } catch (error:any) {
+      message.error("Error deleting user:", error);
     }
   };
 
@@ -235,8 +235,6 @@ const Index: React.FC = () => {
           }),
         },
       });
-
-
       if (response?.status === 1) {
         message.success("Block status updated successfully.");
         fetchBlocks();

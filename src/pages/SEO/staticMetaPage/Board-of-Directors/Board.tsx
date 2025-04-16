@@ -107,8 +107,7 @@ const Board = () => {
 
   // Open drawer for Add or Edit
   const handleDrawerOpen = (content: "ManageSeo", record?: any) => {
-    console.log(content, record);
-    // setDrawerContent(content);
+    console.log(content)
     setEditData(record || null);
     setOpen(true);
   };

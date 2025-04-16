@@ -763,7 +763,6 @@ const Index: React.FC = () => {
 
       message.success("Report downloaded successfully.");
     } catch (error: any) {
-      console.error("Download error:", error);
       if (typeof error === "string") {
         error
           .split(",")

@@ -46,7 +46,7 @@ const ManageSeo: React.FC = () => {
   const handleSubmit = () => {
     // Here you can add your logic for submitting the form data
     // Example: sending data to an API or saving it locally
-    console.log('Form Submitted:', formData);
+    // console.log('Form Submitted:', formData);
 
     // Simulating a save action, e.g., API call could go here
     // For example: 

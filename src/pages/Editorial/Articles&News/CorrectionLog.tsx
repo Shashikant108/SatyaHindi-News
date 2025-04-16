@@ -89,7 +89,6 @@ export default function CorrectionLog() {
                 message.error(response?.message);
             }
         } catch (error: any) {
-            console.log(error, "err")
             message.error(error || "Something went wrong");
         }
     };
@@ -193,7 +192,6 @@ export default function CorrectionLog() {
 
 
 
-            console.log(response, "response")
 
             if (response && response.status === 1) {
                 form.setFieldsValue({
@@ -418,7 +416,6 @@ export default function CorrectionLog() {
             error
                 .map((e: string) => e.trim())
                 .forEach((err: string) => message.error(err));
-            console.error('Error:', error);
         }
     };
     const columns: ColumnsType<correctionLog> = [

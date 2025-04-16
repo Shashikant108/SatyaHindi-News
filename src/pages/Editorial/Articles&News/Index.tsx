@@ -101,7 +101,6 @@ export default function ArticlesAndNews() {
       setLoading(true);
       setData([]);
 
-
       const query = createQueryString({
         page,
         recPerPage: pageSize,
@@ -282,8 +281,6 @@ export default function ArticlesAndNews() {
 
 
         setCategories(fetchedParentData)
-      } else {
-        console.error("Failed to fetch parentcategories.");
       }
     } catch (error: any) {
       console.error(error);
@@ -318,9 +315,7 @@ export default function ArticlesAndNews() {
 
 
         setWriters(fetchedwriterData)
-      } else {
-        console.error("Failed to fetch parentcategories.");
-      }
+      } 
     } catch (error: any) {
       console.error(error);
     } finally {
@@ -353,9 +348,7 @@ export default function ArticlesAndNews() {
 
 
         setStatus(fetchedStatusData)
-      } else {
-        console.error("Failed to fetch parentcategories.");
-      }
+      } 
     } catch (error) {
       console.error("Error fetching parentcategories:", error);
     } finally {
@@ -441,7 +434,7 @@ export default function ArticlesAndNews() {
           <div className="flex items-center gap-3">
             <img
               src={record.picture}
-              alt="User Avatar"
+              alt="News image"
               className="w-40  rounded-md object-cover"
               loading="lazy"
               onError={(e) => {

@@ -175,9 +175,7 @@ export default function Writer() {
                 const total = response.payload.paginationInfo?.total;
                 if (total !== undefined) {
                     setTotalRecords(total);
-                } else {
-                    console.error("Error: `paginationInfo.total` is missing in API response");
-                }
+                } 
             } else {
                 message.error(response?.message)
             }
@@ -521,7 +519,6 @@ export default function Writer() {
 
             // 🛑 Agar saveSuccess false hai to next step pe mat jao
             if (!saveSuccess) {
-                console.warn("❌ Save failed! Staying on the current step.");
                 return;
             }
 
@@ -529,7 +526,7 @@ export default function Writer() {
             setSavedSteps((prev) => new Set([...prev, currentStep]));
             setCurrentStep((prev) => prev + 1);
         } catch (error) {
-            console.error("Validation failed:", error);
+            // console.error("Validation failed:", error);
         }
     };
 
@@ -553,7 +550,6 @@ export default function Writer() {
 
             if (editInfo?.ID) {
                 if (isFirstStep) {
-                    console.warn("❌ First step ke baad direct PUT nahi chalega!");
                     return false;
                 }
 
@@ -657,7 +653,6 @@ export default function Writer() {
                 ?.split(",")
                 .map((e: string) => e.trim())
                 .forEach((err: string) => message.error(err));
-            console.error('Error:', error);
         }
     };
 
@@ -686,7 +681,6 @@ export default function Writer() {
                 message.error("Please complete the current step before moving.");
             }
         } catch (error) {
-            console.error("Validation failed:", error);
             message.error("Please complete the information before moving.");
         }
     };
@@ -719,7 +713,6 @@ export default function Writer() {
                 ?.split(",")
                 .map((e: string) => e.trim())
                 .forEach((err: string) => message.error(err));
-            console.error('Error:', error);
         }
         fetchWriters()
     };
@@ -843,17 +836,6 @@ export default function Writer() {
 
                 return (
                     <div className="flex items-center gap-3">
-                        {/* <img
-                            key={imageUrl} 
-                            src={record.picture}
-                            alt="User Avatar"
-                            className="w-10 h-10 rounded-md object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                                console.error("Image failed to load:", imageUrl);
-                                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
-                            }}
-                        /> */}
                         <UserImageWithFallback src={record.picture || ''} alt={"writer Avatar"} />
                         <div>
                             <div className=" font-semibold text-gray-600">{record.HindiName}</div>

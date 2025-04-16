@@ -116,13 +116,9 @@ export default function Tags() {
     fetchTags();
   }, [page, pageSize, search]);
 
-  useEffect(() => {
-    console.log("📊 Updated Total Records in State:", totalRecords);
-  }, [totalRecords]); // ✅ Debugging ke liye
 
 
   const handleEdit = (tag: Tag) => {
-    console.log("Editing Tag Data:", tag);
     setEditingTag({
       ID: tag.ID, name: tag.name, nameLng: tag.nameLng, counts: tag.counts
     });
@@ -134,7 +130,6 @@ export default function Tags() {
   };
 
   const handleDelete = async (tagId: number) => {
-    console.log("✅ Deleting tag with ID:", tagId);
 
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -203,7 +198,6 @@ export default function Tags() {
         status: values.status || 1
       };
 
-      // console.log("📤 Sending Update Request:", requestData); // ✅ Debugging ke liye
 
       const apiUrl = `tags/${editingTag.ID}/update`;
       const response = await featuredFetch<ApiResult<any>>({
@@ -219,7 +213,6 @@ export default function Tags() {
         },
       });
 
-      // console.log("🛠️ Update Response:", response);
 
       if (response?.status === 1) {
         message.success("Tag updated successfully!");
@@ -241,7 +234,6 @@ export default function Tags() {
       error
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
-      console.error('Error:', error);
     }
   };
 

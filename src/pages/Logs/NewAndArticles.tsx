@@ -92,14 +92,16 @@ export default function NewAndArticles() {
                 },
             });
             if (response?.status === 1 && response.payload?.data) {
-                // ✅ Format API response
-                const formattedData: UserLog[] = response.payload.data.map((userLog: any) => ({
+
+                console.log(response,"res")             
+                   const formattedData: UserLog[] = response.payload.data.map((userLog: any) => ({
                     ID: userLog.storyId,
                     accessedBy: userLog.accessedBy,
                     title: userLog.title,
                     titleLng: userLog.titleLng,
                     fullName: userLog.fullName,
                     fullNameLng: userLog.fullNameLng,
+
 
                 }));
 
@@ -150,7 +152,6 @@ export default function NewAndArticles() {
                 },
             });
 
-            console.log(response, "responseAction");
 
             if (response?.status === 1 && response.payload?.data) {
                 const formattedData: LogEntry[] = response.payload.data.map((log: any, index: number) => ({
@@ -227,18 +228,20 @@ export default function NewAndArticles() {
             width: "6%",
             align: "center",
             render: (_: any, __: UserLog, index: number) => (page - 1) * pageSize + (index + 1), // ✅ Corrected Serial Number
-
         },
+
+        
         {
             title: "Title",
             dataIndex: "title",
             key: "title",
             width: "40%",
             render: (_, record) => (
-                <div>
-                    <div className="text-gray-600">{record.titleLng}</div>
-                    <div className="font-semibold">{record.title}</div>
-                </div>
+               
+                    <div>
+                        <div className="text-gray-600">{record.titleLng}</div>
+                        <div className="font-semibold">{record.title}</div>
+                    </div>
             ),
         },
         {

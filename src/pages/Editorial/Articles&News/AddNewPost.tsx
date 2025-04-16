@@ -332,7 +332,7 @@ export default function AddNewPost() {
                 message.error(response?.message);
             }
         } catch (error: any) {
-            console.error(`Error fetching articles for field ID: ${fieldId}`, error);
+            // console.error(`Error fetching articles for field ID: ${fieldId}`, error);
         } finally {
             settableLoading((prev: any) => ({ ...prev, [fieldId]: false }));
         }
@@ -463,7 +463,6 @@ export default function AddNewPost() {
 
             if (key === "save_exit") {
                 const isSuccess: any = await handleSave(key);
-                console.log(isSuccess, "issuccess")
                 if (isSuccess) {
                     await handleUnsetAccess()
                     navigate("/editorial/articles-news")
@@ -1431,7 +1430,6 @@ export default function AddNewPost() {
     useEffect(() => {
         selectedFields.forEach((field) => {
             if (field.key === "relpost") {
-                console.log(`Fetching articles for field ID: ${field.id}`); // Debugging line
                 fetchArticles(field.id);
             }
         });

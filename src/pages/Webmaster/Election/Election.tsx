@@ -231,9 +231,7 @@ export default function Election() {
     }
   };
 
-  // useEffect(() => {
-  //   fetchStatus();
-  // }, []);
+  
 
 
   const handleStatusChange = async (electionID: number, newStatus: number) => {
@@ -259,6 +257,8 @@ export default function Election() {
     }
   };
 
+
+  
   const columns: ColumnsType<Election> = [
     {
       title: "S. No",
@@ -274,10 +274,9 @@ export default function Election() {
       key: "title",
       width: 200,
       render: (_, record) => {
-        // ✅ Sirf available values ko filter karke join karein
         const details = [record.StateName, record.StateNameLng, record.ElectionType]
-          .filter(Boolean) // ❌ Null/undefined/empty string hata dega
-          .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+          .filter(Boolean) 
+          .join(" | "); 
 
         return (
           <div>
@@ -357,7 +356,7 @@ export default function Election() {
             }}
             onDropdownVisibleChange={(open) => {
               if (open) {
-                fetchStatus(); // ✅ Jab dropdown open hoga, tabhi call hoga
+                fetchStatus(); 
               }
             }}
 

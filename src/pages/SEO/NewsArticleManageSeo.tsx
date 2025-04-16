@@ -74,7 +74,6 @@ export default function ManageSeo() {
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
-        setPage(1)
     };
     const handleClear = () => {
         setQuery("");
@@ -113,6 +112,7 @@ export default function ManageSeo() {
         try {
             setLoading(true);
             setData([]);
+            setPage(1)
 
             const query = createQueryString({
                 page,

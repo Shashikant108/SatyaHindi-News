@@ -6,8 +6,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useUserContext } from "../../context/AuthContext";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { message } from "antd";
+import { message, Spin } from "antd";
 import { FaRegUser } from "react-icons/fa";
+import { LoadingOutlined } from "@ant-design/icons";
 
 
 const Login = () => {
@@ -18,6 +19,7 @@ const Login = () => {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);  // Add rememberMe state
+  const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
   const { login } = useUserContext();
   const navigate = useNavigate();
@@ -212,7 +214,7 @@ const Login = () => {
                     } transition-all duration-300 flex items-center justify-center focus:outline-none`}
                   disabled={loading}
                 >
-                  {loading ? "Signing in..." : "Sign in"}
+                  {loading ? <Spin indicator={whiteLoaderIcon} /> : "Sign in"}
                 </button>
               </div>
               <div className=" flex items-center ">

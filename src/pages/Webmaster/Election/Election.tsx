@@ -49,7 +49,7 @@ export default function Election() {
     // setPageSize(50)
     setPage(1)
   };
-
+ 
 
   const handleClear = () => {
     setQuery("");

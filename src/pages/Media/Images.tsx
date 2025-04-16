@@ -409,7 +409,7 @@ export default function Images() {
                                 <div className="relative">
                                     <button
                                         onClick={() => setModalVisible(false)}
-                                        className="absolute -top-4 -right-4 bg-white/60 text-gray-800 hover:bg-white  transition-transform p-2 rounded-full shadow-lg"
+                                        className="absolute -top-4 -right-4 bg-white/60 text-red-800 hover:bg-white  transition-transform p-2 rounded-full shadow-lg"
                                     >
                                         ✖
                                     </button>

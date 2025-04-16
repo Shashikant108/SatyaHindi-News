@@ -61,7 +61,7 @@ const MainLayout = () => {
             placement="left"
             closable={false}
             open={drawerVisible}
-            width="40%"
+            width="70%"
             bodyStyle={{ padding: 0, overflow: "hidden" }}
             maskClosable={false}
 

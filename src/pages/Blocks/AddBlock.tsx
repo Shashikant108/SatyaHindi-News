@@ -489,6 +489,8 @@ const AddBlock: React.FC<AddUserProps> = ({ setOpen, Index, open, form }) => {
                           10
                         );
 
+                        if (code === 2) return null;
+
                         return (
                           <div
                             key={type.ID}

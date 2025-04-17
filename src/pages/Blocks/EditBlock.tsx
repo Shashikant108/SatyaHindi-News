@@ -611,6 +611,8 @@ const EditBlock: React.FC<AddUserProps> = ({
                           JSON.parse(type.description).code,
                           10
                         );
+                        
+                        if (code === 2) return null;
 
                         return (
                           <div

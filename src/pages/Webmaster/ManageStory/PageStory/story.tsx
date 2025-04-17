@@ -112,7 +112,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         recPerPage: pageStorySize,
         searchKeyword: searchKey,
         status: "publish",
-        blockId: blockData.blockId
+        locationId:block.locationId
       });
 
       const response = await featuredFetch<ApiResult<any>>({

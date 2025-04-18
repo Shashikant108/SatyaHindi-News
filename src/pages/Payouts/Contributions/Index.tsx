@@ -312,11 +312,26 @@ const Index: React.FC = () => {
 
   const handleDownload = async () => {
     try {
-      const startDate = formattedDateFrom;
-      const endDate = formattedDateTo;
+      // const startDate = formattedDateFrom;
+      // const endDate = formattedDateTo;
+      const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
+
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      searchKey: searchText,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+      // orderBy: "asc",
+    });
 
       const response: any = await featuredFetch({
-        input: "contributor/list/download",
+        input: `contributor/list/download?${query}`,
         init: {
           method: "POST",
           headers: {
@@ -324,8 +339,8 @@ const Index: React.FC = () => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            startDate,
-            endDate,
+            // startDate,
+            // endDate,
           }),
         },
       });
@@ -632,13 +647,13 @@ const Index: React.FC = () => {
       // Add date information at the top
       const dateFromRow = summaryWorksheet.insertRow(1, [
         "Date From",
-        dayjs(startDate).format("DD/MM/YYYY"),
+        dateRange[0] ? dateRange[0].format("DD/MM/YYYY") : "",
       ]);
       const dateToRow = summaryWorksheet.insertRow(2, [
         "Date To",
-        dayjs(endDate).format("DD/MM/YYYY"),
+        dateRange[1] ? dateRange[1].format("DD/MM/YYYY") : "",
       ]);
-      summaryWorksheet.insertRow(3, []); // Empty row for spacing
+      summaryWorksheet.insertRow(3, []);
 
       // Style only the "Date From" and "Date To" labels (column A) to be bold
       dateFromRow.getCell(1).font = { bold: true };

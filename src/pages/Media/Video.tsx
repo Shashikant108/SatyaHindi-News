@@ -565,7 +565,7 @@ export default function Video() {
                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
                 onChange: (newPage, newSize) => {
-                  setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+                  setData([]); 
 
                   setPage(newPage);
                   setPageSize(newSize);

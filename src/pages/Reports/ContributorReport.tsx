@@ -3,8 +3,7 @@ import { Table, Input, Space, DatePicker, message } from "antd";
 import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
-import ExcelJS from "exceljs";
+// import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import Permissiondenied from "../notFound/Permissiondenied";
@@ -103,7 +102,8 @@ const ContributorReport: React.FC = () => {
 
     try {
       const response = await featuredFetch<ApiResult<{paginationInfo: any; }> | null>({
-        input: `writer/list?${query}`,
+        // input: `writer/list?${query}`,
+        input: `/reports/contributor?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -113,17 +113,17 @@ const ContributorReport: React.FC = () => {
           },
         },
       });
-
       if (response && response.status === 1) {
+
         const userList: any = response.payload.data.map((user: any) => ({
           key: user.ID || '',  
           userId: user.ID,  
-          name: `${user.personalDetails.firstName || ""} ${user.personalDetails.lastName || ""}`.trim(),
-          fullName: `${user.personalDetails.firstNameLng || ""} ${user.personalDetails.lastNameLng || ""}`.trim(),
-          storyCount: user.profileDetails?.storyCount || 0,
+          name: user.WriterName || "",
+          fullName: user.WriterNameLng || "" ,
+          storyCount: user.StoryCount || 0,
           views: user.views || 0,
           userImage:
-            user.personalDetails.picture ||
+            user.userImage||
             "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png",
         }));
       
@@ -143,198 +143,222 @@ const ContributorReport: React.FC = () => {
     }
   };
 
-  // const handleDownload = async () => {
-  //   const formattedStartDate = dateRange[0]
-  //   ? dateRange[0].format("DD-MM-YYYY")
-  //   : undefined;
 
-  // const formattedEndDate = dateRange[1]
-  //   ? dateRange[1].format("DD-MM-YYYY")
-  //   : undefined;
-  //   try {
-  //     const queryParams = createQueryString({
-  //       page: page,
-  //       recPerPage: pageSize,
-  //       q: searchText,
-  //       startDate: formattedStartDate,
-  //       endDate: formattedEndDate
-  //     });
-  //     const response: any = await featuredFetch({
-  //       input: `/reports/users/download?${queryParams}`,
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //         },
-  //       },
-  //     });
-  //     if(response.status===1){
-  //     const data = response.payload || [];  
-  //     const headerMapping: Record<string, string> = {
-  //       sNo: "S.No",
-  //       nameLng: "Contributor Name (Hindi)",
-  //       name: "Contributor Name",
-        
-  //       profileImage: "Profile",
-  //       newsCount: "Story Count",
-  //       views: "Views",
-  //     };
-  //     // Convert data and add S.No field
-  //     const formattedData = data.map(
-  //       (item: Record<string, any>, index: number) => {
-  //         return {
-  //           [headerMapping.sNo]: index + 1,
-  //           [headerMapping.name]: item.fullName || "",
-  //           [headerMapping.nameLng]: item.fullNameLng || "",
-  //           [headerMapping.profileImage]: item.profileImage || 0,
-  //           [headerMapping.newsCount]: item.newsCount || 0,
-  //           [headerMapping.views]: item.views || 0, 
-  //         };
-  //       }
-  //     );
-  //     // Create worksheet with formatted data
-  //     const worksheet = XLSX.utils.json_to_sheet(formattedData, {
-  //       header: Object.values(headerMapping),
-  //     });
-  //     // Create workbook and append sheet
-  //     const workbook = XLSX.utils.book_new();
-  //     XLSX.utils.book_append_sheet(workbook, worksheet, "Contributor Report");
+//   const handleDownload = async () => {
+//     const formattedStartDate = dateRange[0]
+//         ? dateRange[0].format("DD-MM-YYYY")
+//         : undefined;
 
-  //     // Convert to Excel buffer
-  //     const excelBuffer = XLSX.write(workbook, {
-  //       bookType: "xlsx",
-  //       type: "array",
-  //     });
+//     const formattedEndDate = dateRange[1]
+//         ? dateRange[1].format("DD-MM-YYYY")
+//         : undefined;
+//     try {
+//         const queryParams = createQueryString({
+//             page: page,
+//             recPerPage: pageSize,
+//             q: searchText,
+//             startDate: formattedStartDate,
+//             endDate: formattedEndDate
+//         });
+//         const response: any = await featuredFetch({
+//             input: `/reports/contributor/download?${queryParams}`,
+//             init: {
+//                 method: "GET",
+//                 headers: {
+//                     source: "web-admin",
+//                     "Content-Type": "application/json",
+//                 },
+//             },
+//         });
 
-  //     // Create blob and trigger download
-  //     const blob = new Blob([excelBuffer], {
-  //       type: "application/octet-stream",
-  //     });
+//         console.log("response",response)
+//         if (response.status === 1) {
+//             const data = response.payload || [];
+//             const workbook = new ExcelJS.Workbook();
+//             const worksheet = workbook.addWorksheet("Contributor Report");
 
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.setAttribute("download", "Contributor_report.xlsx");
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
+//             // Define columns
+//             worksheet.columns = [
+//                 {
+//                     header: "S.No",
+//                     key: "sNo",
+//                     width: 5,
+//                     alignment: { horizontal: "center" },
+//                 },
+//                 { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 20 },
+//                 { header: "Contributor Name", key: "WriterName", width: 20 },
+//                 { header: "Profile", key: "userImage", width: 30 },
+//                 {
+//                     header: "Story Count",
+//                     key: "StoryCount",
+//                     width: 12,
+//                     alignment: { horizontal: "center" },
+//                 },
+//                 {
+//                     header: "Views",
+//                     key: "views",
+//                     width: 9,
+//                     alignment: { horizontal: "center" },
+//                 },
+//             ];
 
-  //     message.success("Report downloaded successfully.");
-  //   }
-  //   else{
-  //      message.warning("No data available to download.");
-  //   }
-  //   } catch (error:any) {
-  //      message.error(error);
-  //     // message.error("Failed to download the report. Please try again.");
-  //   }
-  // };
+//             // Apply bold style ONLY to the header row (first row)
+//             const headerRow = worksheet.getRow(1);
+//             headerRow.eachCell((cell) => {
+//                 cell.font = { bold: true };
+//             });
 
-  const handleDownload = async () => {
-    const formattedStartDate = dateRange[0]
-        ? dateRange[0].format("DD-MM-YYYY")
-        : undefined;
 
-    const formattedEndDate = dateRange[1]
-        ? dateRange[1].format("DD-MM-YYYY")
-        : undefined;
-    try {
-        const queryParams = createQueryString({
-            page: page,
-            recPerPage: pageSize,
-            q: searchText,
-            startDate: formattedStartDate,
-            endDate: formattedEndDate
-        });
-        const response: any = await featuredFetch({
-            input: `/reports/users/download?${queryParams}`,
-            init: {
-                method: "GET",
-                headers: {
-                    source: "web-admin",
-                    "Content-Type": "application/json",
-                },
-            },
-        });
-        if (response.status === 1) {
-            const data = response.payload || [];
-            const workbook = new ExcelJS.Workbook();
-            const worksheet = workbook.addWorksheet("Contributor Report");
+//             // Add data rows and apply center alignment to specific columns
+//             data.forEach((item: any, index: number) => {
+//                 const row = worksheet.addRow({
+//                     sNo: index + 1,
+//                     name: item.WriterName || "",
+//                     nameLng: item.WriterNameLng || "",
+//                     profileImage: item.userImage || 0,
+//                     newsCount: item.StoryCount || 0,
+//                     views: item.views || 0,
+//                 });
 
-            // Define columns
-            worksheet.columns = [
-                {
-                    header: "S.No",
-                    key: "sNo",
-                    width: 5,
-                    alignment: { horizontal: "center" },
-                },
-                { header: "Contributor Name (Hindi)", key: "nameLng", width: 20 },
-                { header: "Contributor Name", key: "name", width: 20 },
-                { header: "Profile", key: "profileImage", width: 30 },
-                {
-                    header: "Story Count",
-                    key: "newsCount",
-                    width: 12,
-                    alignment: { horizontal: "center" },
-                },
-                {
-                    header: "Views",
-                    key: "views",
-                    width: 9,
-                    alignment: { horizontal: "center" },
-                },
-            ];
+//                 // Center-align specific columns (S.No, Story Count, Views)
+//                 const centerAlignedCols = ["sNo", "StoryCount", "views"];
+//                 centerAlignedCols.forEach((col) => {
+//                     const cell = row.getCell(col);
+//                     cell.alignment = { horizontal: "center" };
+//                 });
+//             });
 
-            // Apply bold style ONLY to the header row (first row)
-            const headerRow = worksheet.getRow(1);
-            headerRow.eachCell((cell) => {
-                cell.font = { bold: true };
-            });
+//             // Write to buffer
+//             const buffer = await workbook.xlsx.writeBuffer();
 
-            // Add data rows and apply center alignment to specific columns
-            data.forEach((item: any, index: number) => {
-                const row = worksheet.addRow({
-                    sNo: index + 1,
-                    name: item.fullName || "",
-                    nameLng: item.fullNameLng || "",
-                    profileImage: item.profileImage || 0,
-                    newsCount: item.newsCount || 0,
-                    views: item.views || 0,
-                });
+//             // Create blob and trigger download
+//             const blob = new Blob([buffer], {
+//                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+//             });
+//             const url = window.URL.createObjectURL(blob);
+//             const link = document.createElement("a");
+//             link.href = url;
+//             link.setAttribute("download", "Contributor_report.xlsx");
+//             document.body.appendChild(link);
+//             link.click();
+//             document.body.removeChild(link);
 
-                // Center-align specific columns (S.No, Story Count, Views)
-                const centerAlignedCols = ["sNo", "newsCount", "views"];
-                centerAlignedCols.forEach((col) => {
-                    const cell = row.getCell(col);
-                    cell.alignment = { horizontal: "center" };
-                });
-            });
+//             message.success("Report downloaded successfully.");
+//         } else {
+//             message.warning("No data available to download.");
+//         }
+//     } catch (error: any) {
+//         message.error(error);
+//     }
+// };
 
-            // Write to buffer
-            const buffer = await workbook.xlsx.writeBuffer();
+const handleDownload = async () => {
+  const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
 
-            // Create blob and trigger download
-            const blob = new Blob([buffer], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            });
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.setAttribute("download", "Contributor_report.xlsx");
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+  const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
 
-            message.success("Report downloaded successfully.");
-        } else {
-            message.warning("No data available to download.");
-        }
-    } catch (error: any) {
-        message.error(error);
-    }
+  try {
+      const queryParams = createQueryString({
+          page: page,
+          recPerPage: pageSize,
+          q: searchText,
+          startDate: formattedStartDate,
+          endDate: formattedEndDate,
+      });
+
+      const response: any = await featuredFetch({
+          input: `/reports/contributor/download?${queryParams}`,
+          init: {
+              method: "GET",
+              headers: {
+                  source: "web-admin",
+                  "Content-Type": "application/json",
+              },
+          },
+      });
+
+      console.log("response", response);
+      if (response.status === 1) {
+          const data = response.payload?.data || [];
+
+          const ExcelJS = await import("exceljs"); // Import if needed dynamically
+          const workbook = new ExcelJS.Workbook();
+          const worksheet = workbook.addWorksheet("Contributor Report");
+
+          // Define columns
+          worksheet.columns = [
+              { header: "S.No", key: "sNo", width: 6 },
+              { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 25 },
+              { header: "Contributor Name", key: "WriterName", width: 25 },
+              { header: "Profile", key: "userImage", width: 50 },
+              { header: "Story Count", key: "StoryCount", width: 15 },
+              { header: "Views", key: "views", width: 10 },
+          ];
+
+          // Make header bold
+          const headerRow = worksheet.getRow(1);
+          headerRow.eachCell((cell) => {
+              cell.font = { bold: true };
+          });
+
+          // Add data rows
+          data.forEach((item: any, index: number) => {
+              const row = worksheet.addRow({
+                  sNo: index + 1,
+                  WriterNameLng: item.WriterNameLng || "",
+                  WriterName: item.WriterName || "",
+                  userImage: item.userImage || "",
+                  StoryCount: item.StoryCount || 0,
+                  views: item.views || 0,
+              });
+
+              // Center-align S.No (1), Story Count (5), Views (6)
+              [row.getCell(1), row.getCell(5), row.getCell(6)].forEach((cell) => {
+                  cell.alignment = { horizontal: "center" };
+              });
+          });
+
+          // Optional: Auto-resize columns based on content
+          worksheet.columns.forEach((column:any) => {
+              let maxLength = 10;
+              column.eachCell({ includeEmpty: true }, (cell:any) => {
+                  const cellLength = cell.value ? cell.value.toString().length : 0;
+                  if (cellLength > maxLength) {
+                      maxLength = cellLength;
+                  }
+              });
+              column.width = maxLength + 2;
+          });
+
+          // Write to buffer
+          const buffer = await workbook.xlsx.writeBuffer();
+
+          // Trigger file download
+          const blob = new Blob([buffer], {
+              type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute("download", "Contributor_Report.xlsx");
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          message.success("Report downloaded successfully.");
+      } else {
+          message.warning("No data available to download.");
+      }
+  } catch (error: any) {
+      console.error(error);
+      message.error("Failed to download report.");
+  }
 };
+
 
   const columns: ColumnsType<ContributorData> = [
     {

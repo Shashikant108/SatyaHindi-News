@@ -1197,8 +1197,8 @@ export default function Writer() {
 
                                             <Form.Item label="Unit" name="unit" >
                                                 <Select>
-                                                    <Select.Option value={0}>0</Select.Option>
-                                                    <Select.Option value={1}>1</Select.Option>
+                                                    <Select.Option value={1}>Per Article</Select.Option>
+                                                    <Select.Option value={2}>Per Month</Select.Option>
                                                 </Select>
                                             </Form.Item>
 

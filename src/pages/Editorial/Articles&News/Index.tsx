@@ -950,6 +950,8 @@ export default function ArticlesAndNews() {
       setStartDate(null);
       setEndDate(null);
     }
+    setPage(1); // 👈 Reset to first page on date filter change
+
   };
 
   const handleDelete = async (articleId: any) => {
@@ -1322,6 +1324,8 @@ export default function ArticlesAndNews() {
 
                   onChange={(newCategory) => {
                     setCategory(newCategory || "", { shallow: true });
+                    setPage(1); // 👈 Reset to page 1
+
                   }}
                   showSearch
                   optionFilterProp="children"
@@ -1346,6 +1350,8 @@ export default function ArticlesAndNews() {
 
                   onChange={(newAuthor: any) => {
                     setAuthor(newAuthor || "", { shallow: true });
+                    setPage(1); // 👈 Reset to page 1
+
                   }}
 
                   showSearch
@@ -1370,6 +1376,8 @@ export default function ArticlesAndNews() {
 
                   onChange={(newStatus) => {
                     setStatusList(newStatus || null, { shallow: true });
+                    setPage(1); // 👈 Reset to page 1
+
                   }}
                   showSearch
                   optionFilterProp="children"

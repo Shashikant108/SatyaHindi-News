@@ -74,6 +74,8 @@ export default function ManageSeo() {
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
+        setPage(1)
+
     };
     const handleClear = () => {
         setQuery("");
@@ -96,6 +98,8 @@ export default function ManageSeo() {
             setStartDate(null);
             setEndDate(null);
         }
+        setPage(1); // 👈 Reset to first page on date filter change
+
     };
 
     useEffect(() => {
@@ -112,7 +116,6 @@ export default function ManageSeo() {
         try {
             setLoading(true);
             setData([]);
-            setPage(1)
 
             const query = createQueryString({
                 page,
@@ -646,6 +649,8 @@ export default function ManageSeo() {
 
                                     onChange={(newCategory) => {
                                         setCategory(newCategory || "", { shallow: true });
+                                        setPage(1); // 👈 Reset to page 1
+
                                     }}
                                     showSearch
                                     optionFilterProp="children"
@@ -668,6 +673,8 @@ export default function ManageSeo() {
 
                                     onChange={(newAuthor: any) => {
                                         setAuthor(newAuthor || "", { shallow: true });
+                                        setPage(1); // 👈 Reset to page 1
+
                                     }}
 
                                     showSearch
@@ -692,6 +699,8 @@ export default function ManageSeo() {
 
                                     onChange={(newStatus) => {
                                         setStatusList(newStatus || null, { shallow: true });
+                                        setPage(1); // 👈 Reset to page 1
+
                                     }}
                                     showSearch
                                     optionFilterProp="children"

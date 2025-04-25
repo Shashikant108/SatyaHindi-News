@@ -44,6 +44,19 @@ interface Article {
 
 }
 
+interface ReporterType  {
+    reporterID: number;
+    reporterName: string;
+    reporterNameHindi: string;
+    amount: number;
+  };
+
+  interface TranslatorType {
+    tranlatorID: number;
+    tranlatorName: string;
+    tranlatorNameHindi: string;
+    amount: number;
+  };
 export default function AddNewPost() {
 
     const iconsMap: any = {
@@ -73,8 +86,11 @@ export default function AddNewPost() {
     const [menuItems, setMenuItems] = useState<any | null>(null);
     const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
     const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
-    const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
-    const [tranlator, setTranlator] = useState<{ tranlatorID: number; tranlatorName: string; tranlatorNameHindi: string; }[]>([]);
+    // const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
+    const [reporter, setReporter] = useState<ReporterType[]>([]);
+
+    const [tranlator, setTranlator] = useState<TranslatorType[]>([]);
+    
     const [secondaryCategory, setSecondaryCategory] = useState([]);
     const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
     const [leadVideoURL, setLeadVideoURL] = useState("");
@@ -1366,11 +1382,15 @@ export default function AddNewPost() {
                     reporterID: reporter.ID,
                     reporterName: reporter.firstName + " " + reporter.lastName,
                     reporterNameHindi: reporter.firstNameLng + " " + reporter.lastNameLng,
+                    amount: reporter.amount, // ✅ this is important
+
                 }));
                 const tranlatorData = response.payload.map((tranlator: any) => ({
                     tranlatorID: tranlator.ID,
                     tranlatorName: tranlator.firstName + " " + tranlator.lastName,
                     tranlatorNameHindi: tranlator.firstNameLng + " " + tranlator.lastNameLng,
+                    amount: tranlator.amount, // ✅ this is important
+
                 }));
                 setReporter(reporterData)
                 setTranlator(tranlatorData)
@@ -1382,8 +1402,23 @@ export default function AddNewPost() {
         }
     };
 
-
-
+    const handleReporterAmountChange = (value: number | string,  repId: number | string) => {
+        const selectedReporter = reporter.find((r) => r.reporterID === value);
+        if (selectedReporter) {
+          form.setFieldsValue({
+            [`contributionAmount-${repId}`]: selectedReporter.amount  || 0,
+          });
+        }
+      };      
+      const handleTranslatorAmountChange = (value: number | string) => {
+        const selectedTranslator = tranlator.find(t => t.tranlatorID === value);
+        if (selectedTranslator) {
+          form.setFieldsValue({
+            translatorAmount: selectedTranslator.amount || 0,
+          });
+        }
+      };
+    
     const modulesTitle = {
         toolbar: [
             [{ font: [] }],
@@ -2533,28 +2568,7 @@ export default function AddNewPost() {
                                         <MdDeleteForever size={15} />
                                     </button>
                                 )}
-                                {/* <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} >
-
-                                    <Select placeholder="Choose..."
-                                        allowClear
-                                        showSearch
-                                        optionFilterProp="children"
-                                        filterOption={(input: string, option: any) =>
-                                            option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                                        }
-                                    >
-                                        {reporter?.map((report) => (
-                                            <Select.Option key={report.reporterID} value={report.reporterID}>
-
-
-                                                <span className='text-sm'>{report.reporterNameHindi}</span>
-                                                <span className='text-xs ml-1 font-semibold'>({report.reporterName})</span>
-
-                                            </Select.Option>
-                                        ))}
-                                    </Select>
-                                </Form.Item> */}
-
+                               
                                 <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true, message: 'Reporter is required' }]} className='mb-4' >
                                     <Select
                                         placeholder="Choose..."
@@ -2569,6 +2583,8 @@ export default function AddNewPost() {
                                             return normalizedLabel.includes(normalizedInput);
                                         }
                                         }
+                                        onChange={(value) => handleReporterAmountChange(value, rep.id)}
+
                                     >
                                         {reporter?.map((report) => (
                                             <Select.Option
@@ -2595,6 +2611,7 @@ export default function AddNewPost() {
                                                 e.target.value = "0"; // Prevents negative values
                                             }
                                         }}
+                                        
                                     />
                                 </Form.Item>
 
@@ -2626,7 +2643,10 @@ export default function AddNewPost() {
 
                                     return normalizedLabel.includes(normalizedInput);
                                 }
-                                }>
+                                }
+                                onChange={handleTranslatorAmountChange}
+
+                                >
                                 {tranlator?.map((translator) => (
                                     <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
                                     >

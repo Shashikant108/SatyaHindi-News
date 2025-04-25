@@ -51,6 +51,18 @@ interface Article {
   scheduleDate: string
 
 }
+interface ReporterType {
+  reporterID: number;
+  reporterName: string;
+  reporterNameHindi: string;
+  amount: number;
+};
+interface TranslatorType {
+  tranlatorID: number;
+  tranlatorName: string;
+  tranlatorNameHindi: string;
+  amount: number;
+};
 
 export default function EditPost() {
 
@@ -84,8 +96,10 @@ export default function EditPost() {
   const [menuItems, setMenuItems] = useState<any | null>(null);
   const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
   const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
-  const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
-  const [tranlator, setTranlator] = useState<{ tranlatorID: number; tranlatorName: string; tranlatorNameHindi: string; }[]>([]);
+  // const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
+  const [reporter, setReporter] = useState<ReporterType[]>([]);
+
+  const [tranlator, setTranlator] = useState<TranslatorType[]>([]);
   const [secondaryCategory, setSecondaryCategory] = useState([]);
   const [reporters, setReporters] = useState([{ id: Date.now(), reporter: "", contributionAmount: "" }]);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
@@ -1425,11 +1439,14 @@ export default function EditPost() {
           reporterID: reporter?.ID,
           reporterName: reporter.firstName + " " + reporter.lastName,
           reporterNameHindi: reporter.firstNameLng + " " + reporter.lastNameLng,
+          amount: reporter.amount || 0, // ✅ this is important
         }));
         const tranlatorData = response.payload.map((tranlator: any) => ({
           tranlatorID: tranlator?.ID,
           tranlatorName: tranlator.firstName + " " + tranlator.lastName,
           tranlatorNameHindi: tranlator.firstNameLng + " " + tranlator.lastNameLng,
+          amount: tranlator.amount || 0, // ✅ Add this
+
         }));
         setReporter(reporterData)
         setTranlator(tranlatorData)
@@ -1441,6 +1458,24 @@ export default function EditPost() {
     }
   };
 
+  const handleReporterAmountChange = (value: number | string, repId: number | string, idx: number) => {
+    const selectedReporter = reporter.find((r) => r.reporterID === value);
+    if (selectedReporter) {
+      form.setFieldsValue({
+        [`contributionAmount-${repId}-${idx}`]: selectedReporter.amount || 0,
+      });
+    }
+  };
+
+
+  const handleTranslatorAmountChange = (value: number | string) => {
+    const selectedTranslator = tranlator.find(t => t.tranlatorID === value);
+    if (selectedTranslator) {
+      form.setFieldsValue({
+        translatorAmount: selectedTranslator.amount || 0,
+      });
+    }
+  };
 
 
 
@@ -2094,7 +2129,7 @@ export default function EditPost() {
                           <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1 cursor-pointer"
 
                             onClick={(e) => e.stopPropagation()}>
-                            <GiSave  className="text-xl"/>
+                            <GiSave className="text-xl" />
                           </div>
                         </Dropdown>
                       </Form.Item>
@@ -2706,11 +2741,11 @@ export default function EditPost() {
                           {/* <Tooltip title="Save"> */}
 
                           <Form.Item shouldUpdate={false} className='mb-0 '>
-                            <Dropdown overlay={addHandler} trigger={["hover"]}> 
+                            <Dropdown overlay={addHandler} trigger={["hover"]}>
                               <div className=" text-green-600 hover:bg-gray-200 rounded-md p-2 px-4 mx-1  cursor-pointer    "
 
                                 onClick={(e) => e.stopPropagation()}>
-                                <GiSave  className="text-xl" />
+                                <GiSave className="text-xl" />
                               </div>
                             </Dropdown>
                           </Form.Item>
@@ -2971,11 +3006,12 @@ export default function EditPost() {
                     filterOption={(input: string, option: any) => {
                       // option?.label?.toLowerCase().includes(input.toLowerCase())
                       const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
-                      const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); // Remove spaces from label
-
+                      const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); 
                       return normalizedLabel.includes(normalizedInput);
 
                     }}
+                    onChange={(value) => handleReporterAmountChange(value, rep.id, idx)}
+
                   >
                     {reporter?.map((report) => (
                       <Select.Option key={report.reporterID} value={report.reporterID} label={`${report.reporterNameHindi} (${report.reporterName})`} // Set label here
@@ -3028,7 +3064,10 @@ export default function EditPost() {
 
                   return normalizedLabel.includes(normalizedInput);
                 }
-                }>
+                }
+                onChange={handleTranslatorAmountChange}
+
+              >
                 {tranlator?.map((translator) => (
                   <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
                   >

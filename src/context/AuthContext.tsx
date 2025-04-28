@@ -67,9 +67,9 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const [state, dispatch] = useReducer(userReducer, initialState);
   const login = (userInfo: UserInfo, authToken: string, rememberMe: boolean = false) => {
 
-    // const expirationTime = new Date().getTime() + (rememberMe ? 365 : 1) * 24 * 60 * 60 * 1000; // 365 days or 1 day 
+    const expirationTime = new Date().getTime() + (rememberMe ? 365 : 1) * 24 * 60 * 60 * 1000; // 365 days or 1 day 
 
-    const expirationTime = new Date().getTime() + (rememberMe ? 20 : 15) * 1000; // 15s or 20s based on rememberMe
+    // const expirationTime = new Date().getTime() + (rememberMe ? 20 : 15) * 1000; // 15s or 20s based on rememberMe
 
     dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
 

@@ -236,6 +236,7 @@ const Index: React.FC = () => {
       const summaryWorksheet = workbook.addWorksheet("Summary Report");
 
       // Set summary worksheet columns
+
       summaryWorksheet.columns = [
         {
           header: "ID",
@@ -408,14 +409,6 @@ const Index: React.FC = () => {
           cheque: item["Cheque/transaction ID"] || "",
           paymentdate: item["Payment Date"] || "",
         });
-
-        // Accumulate totals
-        // totalStoryCount += Number(item["Story Count"]) || 0;
-        // totalAmount += Number(item.Amount) || 0;
-        // totalTDS += Number(item.TDS) || 0;
-        // totalPayable += Number(item["Payable Amount"]) || 0;
-        // totalPaid += Number(item["Paid Amount"]) || 0;
-
         const centerAlignedCols = [
           "storyCount",
           "unitName",
@@ -440,8 +433,37 @@ const Index: React.FC = () => {
           cell.alignment = { horizontal: "center" };
           cell.alignment = { horizontal: "center" };
         });
+
+
+
+
       });
 
+
+      const startRow = 2;
+      // const endRow = summaryWorksheet.rowCount; 
+      const endRow = 1000; 
+      
+      for (let rowNumber = startRow; rowNumber <= endRow; rowNumber++) {
+        const cell = summaryWorksheet.getCell(`U${rowNumber}`);
+        // cell.value = cell.value ?? ''; // Create the cell if it doesn't exist
+        cell.value = '';
+
+        cell.dataValidation = {
+          type: 'list',
+          allowBlank: true,
+          formulae: ['"Online Payment, Cheque, Online Transfer, Demand Draft, Other"'],
+          showInputMessage: true, 
+          promptTitle: 'Select Payment Mode',
+          prompt: 'Choose from Online, Cash, Cheque, UPI',
+          showErrorMessage: true,
+          errorStyle: 'warning',
+          errorTitle: 'Invalid Choice',
+          error: 'Please select a value from the dropdown',
+        };
+        
+      }
+      
       // Add grand total row
       const grandTotalRow = summaryWorksheet.addRow([
         "GRAND TOTAL",

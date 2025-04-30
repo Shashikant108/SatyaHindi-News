@@ -433,19 +433,13 @@ const Index: React.FC = () => {
           cell.alignment = { horizontal: "center" };
           cell.alignment = { horizontal: "center" };
         });
-
-
-
-
       });
 
 
-      const startRow = 2;
-      // const endRow = summaryWorksheet.rowCount; 
-      const endRow = 1000; 
-      
-      for (let rowNumber = startRow; rowNumber <= endRow; rowNumber++) {
-        const cell = summaryWorksheet.getCell(`U${rowNumber}`);
+      const endRow = summaryWorksheet.rowCount; 
+      let pgCnt = 5;
+      for (let rowNumber = 2; rowNumber <= endRow; rowNumber++) {
+        const cell = summaryWorksheet.getCell(`U${pgCnt}`);
         // cell.value = cell.value ?? ''; // Create the cell if it doesn't exist
         cell.value = '';
 
@@ -462,10 +456,12 @@ const Index: React.FC = () => {
           error: 'Please select a value from the dropdown',
         };
         
+        pgCnt++;
       }
       
+      const grandTotalRowIndex = endRow + 1;
       // Add grand total row
-      const grandTotalRow = summaryWorksheet.addRow([
+      const grandTotalRow = summaryWorksheet.insertRow(grandTotalRowIndex,[
         "GRAND TOTAL",
         "",
         "",

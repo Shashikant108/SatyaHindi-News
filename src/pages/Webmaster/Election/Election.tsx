@@ -155,10 +155,7 @@ export default function Election() {
   };
 
 
-  // const handleDrawerClose = () => {
-  //   setIsDrawerOpen(false);
-  //   fetchElections()
-  // };
+  
 
   useEffect(() => {
     if (search) {
@@ -289,55 +286,6 @@ export default function Election() {
         );
       },
     },
-
-    // {
-    //   title: "Status",
-    //   dataIndex: "status",
-    //   key: "status",
-    //   width: 100,
-    //   align: "center",
-    //   render: (_, record) => (
-
-    //     <Select
-    //       value={record.status}
-    //       className="w-32"
-    //       onChange={(value) => handleStatusChange(record.ID, Number(value))}
-    //       onDropdownVisibleChange={(open) => {
-    //         if (open) {
-    //           fetchStatus(); // ✅ Jab dropdown open hoga, tabhi call hoga
-    //         }
-    //       }}
-    //     >
-
-    //       {status.map((status) => {
-    //         let color = "";
-    //         switch (status.statusName.toLowerCase()) {
-    //           case "live":
-    //             color = "green";
-    //             break;
-    //           case "offline":
-    //             color = "red";
-    //             break;
-    //           case "preview":
-    //             color = "orange";
-    //             break;
-    //           default:
-    //             color = "gray";
-    //         }
-
-    //         return (
-    //           <Select.Option
-    //             key={status.statusID}
-    //             value={status.statusID}
-    //             style={{ color }}
-    //           >
-    //             {status.statusName}
-    //           </Select.Option>
-    //         );
-    //       })}
-    //     </Select>
-    //   ),
-    // },
 
     {
       title: "Status",

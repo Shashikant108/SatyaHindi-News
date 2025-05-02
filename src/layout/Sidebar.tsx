@@ -508,8 +508,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
   useEffect(() => {
-    const storedSelectedKey = localStorage.getItem("selectedMenuKey");
-    const storedOpenKeys = localStorage.getItem("openMenuKeys");
+    const storedSelectedKey = sessionStorage.getItem("selectedMenuKey");
+    const storedOpenKeys = sessionStorage.getItem("openMenuKeys");
+    // const storedSelectedKey = localStorage.getItem("selectedMenuKey");
+    // const storedOpenKeys = localStorage.getItem("openMenuKeys");
 
     if (storedSelectedKey) setSelectedKeys([storedSelectedKey]); // ✅ Selected item restore
     if (storedOpenKeys) setOpenKeys(JSON.parse(storedOpenKeys)); // ✅ Parent expansion restore
@@ -518,8 +520,11 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
     setSelectedKeys([key]);  // ✅ Clicked menu item ko select karo
     setOpenKeys(keyPath.slice(1)); // ✅ Sirf parent ko open rakho
 
-    localStorage.setItem("selectedMenuKey", key); // 🛠 Selected key save karo
-    localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); // 🛠 Opened parents save karo
+    // localStorage.setItem("selectedMenuKey", key); // 🛠 Selected key save karo
+    // localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); // 🛠 Opened parents save karo
+    sessionStorage.setItem("selectedMenuKey", key); 
+    sessionStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); 
+ 
   };
 
   useEffect(() => {

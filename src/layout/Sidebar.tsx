@@ -607,7 +607,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
           onClick={handleMenuClick}  
           onOpenChange={(keys) => {
             setOpenKeys(keys);
-            localStorage.setItem("openMenuKeys", JSON.stringify(keys));
+            sessionStorage.setItem("openMenuKeys", JSON.stringify(keys));
           }}
         />
 

@@ -72,7 +72,7 @@ export default function Welcome() {
         return letters;
     };
 
-    const hindiLetters = generateHindiLetters(50);
+    const hindiLetters = generateHindiLetters(30);
     const text = "Welcome to Satya Hindi";
     const letters = text.split('');
 

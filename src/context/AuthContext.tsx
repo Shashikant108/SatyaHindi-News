@@ -76,7 +76,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
     localStorage.setItem(CMS_USERINFO, JSON.stringify(userInfo));
     localStorage.setItem(CMS_TOKEN, authToken);
     localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
-  }; 
+  };
 
 
   const logout = async () => {
@@ -102,8 +102,10 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
       localStorage.removeItem(CMS_TOKEN);
       localStorage.removeItem(CMS_TOKEN_EXPIRATION);
       localStorage.removeItem("Module");
-      localStorage.removeItem("selectedMenuKey");
-      localStorage.removeItem("openMenuKeys");
+      // localStorage.removeItem("selectedMenuKey");
+      // localStorage.removeItem("openMenuKeys");
+      sessionStorage.removeItem("selectedMenuKey");
+      sessionStorage.removeItem("openMenuKeys");
       // window.location.reload();
       window.location.href = "/account/login"; // Redirect to login page
     }
@@ -128,7 +130,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
           },
         },
       });
-      
+
       const data = await response.json();
       const unauthorizedCodes = ["UNAUTHORIZED", "FORBIDDEN"];
       if (unauthorizedCodes.includes(data.messageCode)) {

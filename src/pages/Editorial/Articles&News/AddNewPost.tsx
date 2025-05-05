@@ -44,19 +44,19 @@ interface Article {
 
 }
 
-interface ReporterType  {
+interface ReporterType {
     reporterID: number;
     reporterName: string;
     reporterNameHindi: string;
     amount: number;
-  };
+};
 
-  interface TranslatorType {
+interface TranslatorType {
     tranlatorID: number;
     tranlatorName: string;
     tranlatorNameHindi: string;
     amount: number;
-  };
+};
 export default function AddNewPost() {
 
     const iconsMap: any = {
@@ -90,7 +90,7 @@ export default function AddNewPost() {
     const [reporter, setReporter] = useState<ReporterType[]>([]);
 
     const [tranlator, setTranlator] = useState<TranslatorType[]>([]);
-    
+
     const [secondaryCategory, setSecondaryCategory] = useState([]);
     const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
     const [leadVideoURL, setLeadVideoURL] = useState("");
@@ -501,23 +501,38 @@ export default function AddNewPost() {
     const isYouTube = (url: string) =>
         url.includes("youtube.com") || url.includes("youtu.be");
 
-    // Function to convert YouTube  URLs to embeddable formats
+    const isVimeo = (url: string) =>
+        url.includes("vimeo.com");
+    const isDailymotion = (url: string) =>
+        url.includes("dailymotion.com") || url.includes("dai.ly");
+
+
     const getEmbedUrl = (url: string) => {
         if (isYouTube(url)) {
             const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
             return `https://www.youtube.com/embed/${videoId}`;
         }
-
-        return url;
+        if (isVimeo(url)) {
+            const videoId = url.split("/").pop();
+            return `https://player.vimeo.com/video/${videoId}`;
+        }
+        if (isDailymotion(url)) {
+            const videoId = url.split("/").pop()?.split("_")[0];
+            return `https://www.dailymotion.com/embed/video/${videoId}`;
+        }
+        return "";
     };
 
-
+    const isSupportedVideo = (url: string) =>
+        isYouTube(url) || isVimeo(url) || isDailymotion(url);
 
 
     const [videoDetails, setVideoDetails] = useState({
         mediaTitle: "",
         mediaName: "",
+        html: ""
     });
+
 
     useEffect(() => {
         const fetchVideoDetails = async () => {
@@ -542,6 +557,7 @@ export default function AddNewPost() {
                     setVideoDetails({
                         mediaTitle: response.payload.title,
                         mediaName: response.payload.provider_name,
+                        html: response.payload.html
                     });
                 }
             } catch (error) {
@@ -1402,23 +1418,23 @@ export default function AddNewPost() {
         }
     };
 
-    const handleReporterAmountChange = (value: number | string,  repId: number | string) => {
+    const handleReporterAmountChange = (value: number | string, repId: number | string) => {
         const selectedReporter = reporter.find((r) => r.reporterID === value);
         if (selectedReporter) {
-          form.setFieldsValue({
-            [`contributionAmount-${repId}`]: selectedReporter.amount  || 0,
-          });
+            form.setFieldsValue({
+                [`contributionAmount-${repId}`]: selectedReporter.amount || 0,
+            });
         }
-      };      
-      const handleTranslatorAmountChange = (value: number | string) => {
+    };
+    const handleTranslatorAmountChange = (value: number | string) => {
         const selectedTranslator = tranlator.find(t => t.tranlatorID === value);
         if (selectedTranslator) {
-          form.setFieldsValue({
-            translatorAmount: selectedTranslator.amount || 0,
-          });
+            form.setFieldsValue({
+                translatorAmount: selectedTranslator.amount || 0,
+            });
         }
-      };
-    
+    };
+
     const modulesTitle = {
         toolbar: [
             [{ font: [] }],
@@ -1653,20 +1669,18 @@ export default function AddNewPost() {
 
 
                             <div className="mt-4">
-                                {isYouTube(leadVideoURL) ? (
+                                {isSupportedVideo(leadVideoURL) ? (
                                     <iframe
                                         src={getEmbedUrl(leadVideoURL)}
                                         title={videoDetails.mediaTitle || "Video Preview"}
-                                        className="w-full min-h-96  rounded-lg shadow-lg"
+                                        className="w-full min-h-96 rounded-lg shadow-lg"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowFullScreen
                                     />
                                 ) : (
-                                    <video
-                                        src={leadVideoURL}
-                                        controls
-                                        className="w-full min-h-96 rounded-lg shadow-lg"
-                                    />
+                                    <div className="text-red-500 font-medium -mt-4 ">
+                                        Invalid or unsupported video URL. Please enter only youtube, vimeo, dailymotion video url
+                                    </div>
                                 )}
                                 {/* ✅ Show Title & Provider Name */}
                                 {/* {videoDetails.mediaTitle && (
@@ -2568,7 +2582,7 @@ export default function AddNewPost() {
                                         <MdDeleteForever size={15} />
                                     </button>
                                 )}
-                               
+
                                 <Form.Item label="Reporter/Source" name={`reporter-${rep.id}`} rules={[{ required: true, message: 'Reporter is required' }]} className='mb-4' >
                                     <Select
                                         placeholder="Choose..."
@@ -2611,7 +2625,7 @@ export default function AddNewPost() {
                                                 e.target.value = "0"; // Prevents negative values
                                             }
                                         }}
-                                        
+
                                     />
                                 </Form.Item>
 
@@ -2646,7 +2660,7 @@ export default function AddNewPost() {
                                 }
                                 onChange={handleTranslatorAmountChange}
 
-                                >
+                            >
                                 {tranlator?.map((translator) => (
                                     <Select.Option key={translator.tranlatorID} value={translator.tranlatorID} label={`${translator.tranlatorNameHindi} (${translator.tranlatorName})`} // Set label here
                                     >

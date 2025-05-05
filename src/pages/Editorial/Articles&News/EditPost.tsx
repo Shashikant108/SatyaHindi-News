@@ -420,21 +420,39 @@ export default function EditPost() {
 
   const isYouTube = (url: string) =>
     url.includes("youtube.com") || url.includes("youtu.be");
+
+  const isVimeo = (url: string) =>
+    url.includes("vimeo.com");
+  const isDailymotion = (url: string) =>
+    url.includes("dailymotion.com") || url.includes("dai.ly");
+
+
   const getEmbedUrl = (url: string) => {
     if (isYouTube(url)) {
       const videoId = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
       return `https://www.youtube.com/embed/${videoId}`;
     }
-    return url;
+    if (isVimeo(url)) {
+      const videoId = url.split("/").pop();
+      return `https://player.vimeo.com/video/${videoId}`;
+    }
+    if (isDailymotion(url)) {
+      const videoId = url.split("/").pop()?.split("_")[0];
+      return `https://www.dailymotion.com/embed/video/${videoId}`;
+    }
+    return "";
   };
 
-
+  const isSupportedVideo = (url: string) =>
+    isYouTube(url) || isVimeo(url) || isDailymotion(url);
 
 
   const [videoDetails, setVideoDetails] = useState({
     mediaTitle: "",
     mediaName: "",
+    html: ""
   });
+
 
   useEffect(() => {
     const fetchVideoDetails = async () => {
@@ -459,6 +477,7 @@ export default function EditPost() {
           setVideoDetails({
             mediaTitle: response.payload.title,
             mediaName: response.payload.provider_name,
+            html: response.payload.html
           });
         }
       } catch (error) {
@@ -1080,7 +1099,8 @@ export default function EditPost() {
       if (values.leadVideoURL) {
         requestData.media.heroVideo = {
           heroVideoSrc: values.leadVideoURL,
-          heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`,
+          // heroVideoHTML: `<iframe width="560" height="315" src="${values.leadVideoURL}" frameborder="0" allowfullscreen></iframe>`,
+          heroVideoHTML: videoDetails.html,
           mediaTitle: videoDetails.mediaTitle,
           mediaName: videoDetails.mediaName,
         }
@@ -2026,7 +2046,7 @@ export default function EditPost() {
             {selectedStoryType === 3 && (
               <Form.Item label="Lead Video URL" name="leadVideoURL" rules={[{ required: true }]}>
                 <Input
-                  placeholder="Enter video URL (YouTube, Vimeo, etc.)"
+                  placeholder="Enter video URL (YouTube, Vimeo and Dailymotion )"
                   value={leadVideoURL}
                   onChange={(e) => {
                     setLeadVideoURL(e.target.value);
@@ -2039,8 +2059,8 @@ export default function EditPost() {
 
             {selectedStoryType === 3 && leadVideoURL && (
 
-              <div className="mt-4">
-                {isYouTube(leadVideoURL) ? (
+              <div className="my-4">
+                {/* {(isYouTube(leadVideoURL) || isVimeo(leadVideoURL)) ? (
                   <iframe
                     src={getEmbedUrl(leadVideoURL)}
                     title={videoDetails.mediaTitle || "Video Preview"}
@@ -2055,13 +2075,20 @@ export default function EditPost() {
                     className="w-full min-h-96 rounded-lg shadow-lg"
                   />
                 )}
-                {/* ✅ Show Title & Provider Name */}
-                {/* {videoDetails.mediaTitle && (
-        <div className="mt-2">
-          <p className="font-bold">{videoDetails.mediaTitle}</p>
-          <p className="text-gray-600">Source: {videoDetails.mediaName}</p>
-        </div>
-      )} */}
+                 */}
+                {isSupportedVideo(leadVideoURL) ? (
+                  <iframe
+                    src={getEmbedUrl(leadVideoURL)}
+                    title={videoDetails.mediaTitle || "Video Preview"}
+                    className="w-full min-h-96 rounded-lg shadow-lg"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="text-red-500 font-medium -mt-4  ">
+                    Invalid or unsupported video URL. Please enter only youtube, vimeo, dailymotion video url                  </div>
+                )}
+
               </div>
             )}
 
@@ -3006,7 +3033,7 @@ export default function EditPost() {
                     filterOption={(input: string, option: any) => {
                       // option?.label?.toLowerCase().includes(input.toLowerCase())
                       const normalizedInput = input.toLowerCase().replace(/\s+/g, ""); // Remove spaces from input
-                      const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, ""); 
+                      const normalizedLabel = option?.label?.toLowerCase().replace(/\s+/g, "");
                       return normalizedLabel.includes(normalizedInput);
 
                     }}

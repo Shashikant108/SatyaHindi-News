@@ -2272,7 +2272,7 @@ export default function EditPost() {
 
                             {field.value && (
                               <div className="mt-4 w-full h-96   ">
-                                {isYouTube(field.value) ? (
+                                {/* {isYouTube(field.value) ? (
                                   <iframe
                                     src={getEmbedUrl(field.value)}
                                     title="Video Preview"
@@ -2286,7 +2286,20 @@ export default function EditPost() {
                                     controls
                                     className="w-full min-h-96   rounded-lg shadow-lg"
                                   />
+                                )} */}
+                                {isSupportedVideo(field.value) ? (
+                                  <iframe
+                                    src={getEmbedUrl(field.value)}
+                                    title={videoDetails.mediaTitle || "Video Preview"}
+                                    className="w-full min-h-96 rounded-lg shadow-lg"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                  />
+                                ) : (
+                                  <div className="text-red-500 font-medium -mt-4  ">
+                                    Invalid or unsupported video URL. Please enter only youtube, vimeo, dailymotion video url                  </div>
                                 )}
+
                               </div>
                             )}
                           </>

@@ -1,4 +1,4 @@
-import React, {  } from "react";
+import React, { } from "react";
 import "./App.css";
 import { RouterProvider } from "react-router-dom";
 import router from "./router";
@@ -12,9 +12,9 @@ const App: React.FC = () => {
   return (
     <div>
       <NuqsAdapter>
-        <UserContextProvider>
-          <RouterProvider router={router} />
-        </UserContextProvider>
+          <UserContextProvider>
+            <RouterProvider router={router} />
+          </UserContextProvider>
       </NuqsAdapter>
     </div>
   );

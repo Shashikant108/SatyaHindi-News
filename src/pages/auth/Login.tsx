@@ -1,6 +1,5 @@
 
 
-
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useUserContext } from "../../context/AuthContext";
@@ -81,11 +80,8 @@ const Login = () => {
       setPasswordError("Password is required");
       isValid = false;
     }
-
     if (!isValid) return;
-
     setLoading(true);
-
     try {
       const result = await featuredFetch<ApiResult<any>>({
         input: "auth/login",
@@ -95,26 +91,26 @@ const Login = () => {
             source: "web-admin",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ username, password }),
+          body: JSON.stringify({ username, password, keepmeLoggedIn: rememberMe }),
         },
       });
 
-      // if (!result) throw new Error("No response received");
 
-      if (result) {
-        if (result.status === 1 && result.payload.token) {
-          login(result.payload.userDetails, result.payload.token, rememberMe);  // Pass rememberMe to login
-          message.open({
-            type: "success",
-            content: result.message,
-            duration: 3, // Increase duration to 5 seconds                 
-          });
-          navigate("/");
 
-        }
-        else {
-          message.error(result.message || "Login failed");
-        }
+      if (result.status === 1 && result.payload.token) {
+        login(result.payload.userDetails, result.payload.token, result.payload.expiresIn);
+
+        message.open({
+          type: "success",
+          content: result.message,
+          duration: 3, // Increase duration to 5 seconds                 
+        });
+        navigate("/");
+
+      }
+      else {
+        message.error(result.message || "Login failed");
+
       }
     }
     catch (error: any) {
@@ -169,6 +165,7 @@ const Login = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
+
                   <button
                     type="button"
                     className="absolute right-4 top-11 text-gray-600"
@@ -230,8 +227,8 @@ const Login = () => {
                     // rel="noopener noreferrer"
                     className="text-red-500 hover:underline font-semibold"
                   >
-                    Powered by <span className="font-bold">Page Engine</span> 
-                    </a>
+                    Powered by <span className="font-bold">Page Engine</span>
+                  </a>
                 </p>
               </div>
             </div>

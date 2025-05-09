@@ -7,7 +7,7 @@ import type { ColumnsType } from "antd/es/table";
 import { SiNginxproxymanager } from "react-icons/si";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { createQueryString, slugify, usePermissions } from "../../utils/helpers";
+import { createQueryString,  usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
 
@@ -86,7 +86,7 @@ export default function CategoryManageSeo() {
         },
       });
 
-      const EnglishTitleslug = slugify(category?.EnglishName);
+      // const EnglishTitleslug = slugify(category?.EnglishName);
 
       // console.log(EnglishTitleslug, "slug")
 
@@ -102,12 +102,12 @@ export default function CategoryManageSeo() {
         });
 
       }
-      form.setFieldsValue({
-        url: EnglishTitleslug,
-        metaTitle: null,
-        keywords: [],
-        metaDescription: null,
-      });
+      // form.setFieldsValue({
+      //   url: EnglishTitleslug,
+      //   metaTitle: null,
+      //   keywords: [],
+      //   metaDescription: null,
+      // });
     } catch (error: any) {
       // error
       //   ?.split(",")
@@ -138,7 +138,7 @@ export default function CategoryManageSeo() {
           url: values.url,
           title: values.metaTitle,
           description: values.metaDescription,
-          keywords: values.keywords ,
+          keywords: values.keywords,
         }
       };
 

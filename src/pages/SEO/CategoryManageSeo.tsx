@@ -7,7 +7,7 @@ import type { ColumnsType } from "antd/es/table";
 import { SiNginxproxymanager } from "react-icons/si";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { createQueryString,  usePermissions } from "../../utils/helpers";
+import { createQueryString,  slugify,  usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
 
@@ -86,15 +86,14 @@ export default function CategoryManageSeo() {
         },
       });
 
-      // const EnglishTitleslug = slugify(category?.EnglishName);
+      const EnglishTitleslug = slugify(category?.EnglishName);
 
-      // console.log(EnglishTitleslug, "slug")
 
       if (response?.status === 1 && response?.payload) {
         const seoData = response.payload;
 
         form.setFieldsValue({
-          url: seoData?.url,
+          url: seoData?.url ? seoData?.url : EnglishTitleslug,
           metaTitle: seoData.title || null,
           keywords: seoData.keywords || null,
           metaDescription: seoData.description || null

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Space, DatePicker, message } from "antd";
-import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { Table, Input, Space, DatePicker, message, Card } from "antd";
+import { DownloadOutlined, SearchOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 // import * as XLSX from "xlsx";
@@ -12,6 +12,7 @@ import { createQueryString } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { usePermissions } from "../../utils/helpers";
+import { FiEye } from "react-icons/fi";
 
 interface Article {
   ID: number;
@@ -33,6 +34,7 @@ interface Article {
 
 const Articlereport: React.FC = () => {
   const { checkPermission } = usePermissions();
+  const [totaldata, setTotalData] = useState<any>({})
   const [data, setData] = useState<Article[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [searchText, setSearchText] = useQueryState(
@@ -120,8 +122,12 @@ const Articlereport: React.FC = () => {
   }, [page, pageSize, searchText, dateRange]);
 
   const fetchArticles = async () => {
-
         setData([])
+        setTotalData({
+          totalItems: 0,
+          totalStories: 0,
+          totalViews: 0
+        })
         const formattedStartDate = dateRange[0]
           ? dateRange[0].format("DD-MM-YYYY")
           : undefined;
@@ -174,6 +180,7 @@ const Articlereport: React.FC = () => {
       }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
+        setTotalData(response.payload.summary)
       } else {
         message.error(response?.message);
       }
@@ -514,6 +521,51 @@ const Articlereport: React.FC = () => {
                 </Space>
               </div>
             </div>
+
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6'>
+            <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #dc3ecc',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Articles Count</h3>
+                </div>
+                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalItems}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}  
+              </Space>
+            </Card>
+          </div>
+
+
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #6767e4',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Views</h3>
+                </div>
+                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalViews}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+              </Space>
+            </Card>
+          </div>
+
+
+
+        </div>
 
             <Table
               columns={columns}

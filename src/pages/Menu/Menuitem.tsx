@@ -687,7 +687,7 @@ useEffect(()=>{
                           {item.type === "static-page" && (
                             <>
                               <Select
-                                placeholder="Choose Static-Content"
+                                placeholder="Choose Static-Page"
                                 allowClear
                                 showSearch
                                 className="!w-full max-w-[20rem]"

@@ -100,7 +100,7 @@ const StaticPagesBoard = () => {
     }
     
       catch (error:any) {
-       message.error("Error adding page:", error);
+      //  message.error("Error adding page:", error);
        error.map((e:any)=>{
          message.error(e.trim())
        })

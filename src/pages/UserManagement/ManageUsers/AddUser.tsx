@@ -202,55 +202,55 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
     setIsDrawerVisible(false);
   };
 
-  const handleUpload = async (info: any) => {
-    // const { file } = info;
-    // const formData = new FormData();
-    // formData.append("imageFile", file);
+    const handleUpload = async (info: any) => {
+      // const { file } = info;
+      // const formData = new FormData();
+      // formData.append("imageFile", file);
 
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
+      try {
+        const token = localStorage.getItem("CMS_TOKEN");
+        const { file } = info;
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("imageType", "profile");
 
-      const response = await featuredFetch<ApiResult<any>>({
-          input: `media/upload/image`, 
-          init: {
-              method: "POST",
-              headers: {
-                  Authorization: `Bearer ${token}`, 
-                  source: "web-admin",
-              },
-              body: formData, 
-          },
-      });
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setImage(uploadedImageUrl);
-        setFileList([
-          {
-            uid: "-1",
-            name: file.name,
-            status: "done",
-            url: uploadedImageUrl,
-            crossOrigin: "anonymous",
-          },
-        ]);
-        form.setFieldsValue({ userImage: uploadedImageUrl });
+        const response = await featuredFetch<ApiResult<any>>({
+            input: `media/upload/image`, 
+            init: {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`, 
+                    source: "web-admin",
+                },
+                body: formData, 
+            },
+        });
+        if (response.status === 1 && response.payload?.filePath) {
+          const uploadedImageUrl = response.payload.filePath;
+          setImage(uploadedImageUrl);
+          setFileList([
+            {
+              uid: "-1",
+              name: file.name,
+              status: "done",
+              url: uploadedImageUrl,
+              crossOrigin: "anonymous",
+            },
+          ]);
+          form.setFieldsValue({ userImage: uploadedImageUrl });
 
-        message.success("Image uploaded successfully.");
-      } else {
-        message.error(response.message || "Failed to upload image.");
+          message.success("Image uploaded successfully.");
+        } else {
+          message.error(response.message || "Failed to upload image.");
+        }
+      } 
+      catch (error: any) {
+        error
+          ?.split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err,3));
       }
-    } 
-    catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,3));
-    }
-  };
+    };
 
   return (
     <Form onFinish={onFinish} form={form} layout="vertical">

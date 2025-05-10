@@ -52,7 +52,8 @@ const ForgotPassword = () => {
       if (result.status === 1) {
         message.success(
           "Password reset instructions sent to your email");
-        setEmail(""); // Clear the email input
+        setEmail("");
+         // Clear the email input
         //  navigate("/login"); // Redirect to the login page after success
       } else {
         message.error(result.message || "Failed to send password reset instructions");

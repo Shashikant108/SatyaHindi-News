@@ -101,7 +101,7 @@ const Index = () => {
         setTotalRecords(response.payload.paginationInfo.total);
       }
     } catch (error:any) {
-      message.error("Error fetching Editorial members:", error);
+      message.error(error);
     }
     setLoading(false);
   };
@@ -137,7 +137,7 @@ const Index = () => {
         message.error("Failed to delete user:", response?.payload?.message);
       }
     } catch (error:any) {
-      message.error("Error deleting user:", error);
+      message.error(error);
     }
   };
 

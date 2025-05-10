@@ -326,7 +326,8 @@ const Index: React.FC = () => {
   ];
 
   if (hasPermission) {
-    columns.push({
+    columns.push(
+      {
       title: "Action",
       key: "action",
       width: 100,
@@ -374,7 +375,8 @@ const Index: React.FC = () => {
           // </Tooltip>
         );
       },
-    });
+    }
+  );
   }
 
   // const menu = (

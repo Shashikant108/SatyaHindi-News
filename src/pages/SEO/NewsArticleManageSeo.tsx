@@ -876,9 +876,11 @@ export default function ManageSeo() {
 
                                 {/* Save Button */}
                                 <Form.Item>
+                                    <div className="flex justify-end">
                                     <button className="btn" onClick={handleSaveSEO}>
                                         Save
                                     </button>
+                                    </div>
                                 </Form.Item>
 
                             </Form>

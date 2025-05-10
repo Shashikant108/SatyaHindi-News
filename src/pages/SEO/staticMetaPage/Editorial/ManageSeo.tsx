@@ -97,7 +97,7 @@ const ManageSeo: React.FC<AddUserProps> = ({
 
   return (
     <div className="mx-auto">
-      <div className={`py-1 rounded-md text-red-600`}>Manage SEO</div>
+      <div className="text-red-600 mb-5 font-semibold">Manage SEO</div>
       <Form form={form} layout="vertical" onFinish={onFinish}>
         <Row gutter={16}>
           <Col span={24}>
@@ -153,7 +153,7 @@ const ManageSeo: React.FC<AddUserProps> = ({
         </Form.Item>
 
         <Form.Item className="flex justify-end">
-          <button type="submit" className="btn mt-10">
+          <button type="submit" className="btn mt-0">
             Save
           </button>
         </Form.Item>

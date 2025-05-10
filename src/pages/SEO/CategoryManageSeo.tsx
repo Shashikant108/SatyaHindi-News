@@ -94,6 +94,7 @@ export default function CategoryManageSeo() {
         const seoData = response.payload;
 
         form.setFieldsValue({
+          
           url: seoData?.url,
           metaTitle: seoData.title || null,
           keywords: seoData.keywords || null,
@@ -451,7 +452,7 @@ export default function CategoryManageSeo() {
             maskClosable={false}    // outside click drawer close off
           >
             <div
-              className={`py-2 rounded-md text-red-600`} >
+              className="text-red-600 mb-5 font-semibold" >
               Manage SEO
             </div>
 
@@ -502,9 +503,11 @@ export default function CategoryManageSeo() {
 
               {/* Save Button */}
               <Form.Item>
+                <div className="justify-end flex">
                 <button className="btn" type="button" onClick={handleSaveSEO} >
                   Save
                 </button>
+                </div>
               </Form.Item>
             </Form>
 

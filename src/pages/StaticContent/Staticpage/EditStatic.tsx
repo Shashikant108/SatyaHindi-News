@@ -84,7 +84,7 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
       }
     }
      catch (error:any) {
-      message.error("Error adding page:", error);
+      // message.error("Error adding page:", error);
       error.map((e:any)=>{
         message.error(e.trim())
       })

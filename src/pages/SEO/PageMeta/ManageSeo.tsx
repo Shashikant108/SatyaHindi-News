@@ -97,7 +97,7 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
   return (
     <div className="mx-auto">
          <div
-              className={`py-2 rounded-md text-red-600`} >
+              className="text-red-600 mb-5 font-semibold">
               Manage SEO
             </div>
       <Form
@@ -162,7 +162,7 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
         </Form.Item>
 
         <Form.Item className="flex justify-end">
-          <button type="submit" className='btn mt-10'>
+          <button type="submit" className='btn mt-0'>
             Save
           </button>
         </Form.Item>

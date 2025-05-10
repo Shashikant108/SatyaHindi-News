@@ -168,7 +168,7 @@ export default function MenuPage() {
         console.error("Failed to fetch parentcategories.");
       }
     } catch (error) {
-      console.error("Error fetching parentcategories:", error);
+      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -215,8 +215,8 @@ export default function MenuPage() {
       }
     } 
     catch (error) {
-      console.error("Error updating menu status:", error);
-      message.error("Failed to update menu status.",2);
+     
+      message.error(error);
 
       // Revert local state on error
       setData((prev) =>

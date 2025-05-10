@@ -98,7 +98,7 @@ const Index = () => {
         setTotalRecords(response.payload.paginationInfo.total);
       }
     } catch (error:any) {
-      message.error("Error fetching Editorial members:", error);
+      message.error(error);
     }
     setLoading(false);
   };

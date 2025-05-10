@@ -32,6 +32,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const [items, setItems] = useState<any>([]);
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
+  const [constent, setConstant] = useState<any>([]);
   const [menutype, setMenutype] = useState<any[]>([]);
 
   // Icon picker
@@ -61,6 +62,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
     fetchcategory();
     fetchpage();
     fetchmenu();
+    fetchContent();
   }, []);
 
   const fetchmenu = async () => {
@@ -160,6 +162,39 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
     }
   };
 
+  const fetchContent = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any> | null>({
+        input: `/menu/list/static-page-link`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1) {
+        const Listpage = response.payload.map((cont: any) => ({
+          ID: cont.ID,
+          pageTitle: cont.pageTitle,
+          pageSlug: cont.pageSlug,
+          pageTitleLng: cont.pageTitleLng
+        }));
+        setConstant(Listpage);
+      } else {
+        message.error("Failed to fetch menu details or invalid status", 2);
+      }
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
+    }
+  };
+
   const fetchDetails = async () => {
     if (!record?.ID) {
       // message.error("No menu ID available");
@@ -184,6 +219,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           metaTitle: data.text || "",
         });
 
+
         if (data.items && Array.isArray(data.items)) {
           const formattedItems = data.items.map((item: any) => ({
             id: item.ID?.toString() || "",
@@ -191,13 +227,17 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
               item.type === "categories"
                 ? "categories"
                 : item.type === "page"
-                ? "page"
-                : item.type === "link"
-                ? "link"
-                : "",
+                  ? "page"
+                : item.type === "static-page"
+                ? "static-page"
+                  : item.type === "link"
+                    ? "link"
+                    : "",
             value: item.text || "",
             selectedValue: item.textLng ? item.textLng : item.path,
-            target: item.isTragetBlank === true ? "New Window" : "Same Window",
+            // target: item.isTragetBlank === "Same Window" ? "Same Window" : "New Window",
+            // target: item.isTragetBlank === true ? "New Window" : "Same Window",
+            target: item.isTargetBlank ? "New Window" : "Same Window",
             showSubCategory: item.showSubCategory === 1,
             icon: item.icon || null,
           }));
@@ -247,7 +287,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
 
   // Update the icon picker handlers
-  const handleSelectIcon = (svgString: string, ) => { //iconName: string
+  const handleSelectIcon = (svgString: string,) => { //iconName: string
     if (currentEditingIndex !== null) {
       const newItems = [...items];
       // Store both the SVG string and icon name if needed
@@ -299,10 +339,29 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
             (cat) => cat.name === item.value
           );
           menuTypeId = matchedCategory ? matchedCategory.ID : null;
-        } else if (item.type === "link") {
+        }
+         else if (item.type === "link") {
           menuText = item.value;
           menuPath = item.selectedValue;
         }
+
+        // else if (item.type === "static-page") {
+        //   menuText = item.value;
+        //   menuTextLng = item.selectedValue ? String(item.selectedValue) : "";
+        //   menuPath = item.selectedValue;
+        // }
+
+        else if (item.type === "static-page") {
+          const matchedStaticPage = constent.find(
+            (page: any) => page.pageTitle === item.value
+          );
+          menuText = item.value;
+          menuTextLng = item.selectedValue 
+            ? String(item.selectedValue) 
+            : matchedStaticPage?.pageTitleLng || "";
+          menuPath = matchedStaticPage?.pageSlug || "";
+        }
+        
 
         const formattedItem: any = {
           ID: 0,
@@ -313,7 +372,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
           menuPath: menuPath,
           isTragetBlank: item.target === "New Window" ? 1 : 0,
           priority: index + 1,
-          menuIcon:  item.icon || null,
+          menuIcon: item.icon || null,
         };
 
         // Add showSubCategory only if item type is "categories"
@@ -450,8 +509,18 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                     newItems[index].value = category.name;
                                     newItems[index].selectedValue =
                                       category.nameLng;
-                                  } else {
-                                    newItems[index].selectedValue = "";
+                                  }
+                                  //  else {
+                                  //   newItems[index].selectedValue = "";
+                                  // }
+                                  else {
+                                    // When cleared
+                                    newItems[index] = {
+                                      ...newItems[index],
+                                      value: "",
+                                      selectedValue: "",
+                                      pageSlug: ""
+                                    };
                                   }
 
                                   setItems(newItems);
@@ -520,8 +589,18 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                                     newItems[index].value = category.name;
                                     newItems[index].selectedValue =
                                       category.nameLng;
-                                  } else {
-                                    newItems[index].selectedValue = "";
+                                  } 
+                                  // else {
+                                  //   newItems[index].selectedValue = "";
+                                  // }
+                                  else {
+                                    // When cleared
+                                    newItems[index] = {
+                                      ...newItems[index],
+                                      value: "",
+                                      selectedValue: "",
+                                      pageSlug: ""
+                                    };
                                   }
 
                                   setItems(newItems);
@@ -595,6 +674,79 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
                               />
                             </>
                           )}
+                          {item.type === "static-page" && (
+                            <>
+                              <Select
+                                placeholder="Choose Static-Content"
+                                allowClear
+                                showSearch
+                                className="!w-full max-w-[20rem]"
+                                optionFilterProp="label"
+                                value={item.value || undefined}
+                                onChange={(value) => {
+                                  const contentItem = constent.find(
+                                    (cont: any) => cont.pageTitle === value
+                                  );
+                                  const newItems = [...items];
+
+                                  if (contentItem) {
+                                    newItems[index].value = contentItem.pageTitle;
+                                    newItems[index].selectedValue = contentItem.pageTitleLng;
+                                  }
+                                  //  else {
+                                  //   newItems[index].selectedValue = "";
+                                  // }
+                                  else {
+                                    // When cleared
+                                    newItems[index] = {
+                                      ...newItems[index],
+                                      value: "",
+                                      selectedValue: "",
+                                      pageSlug: ""
+                                    };
+                                  }
+
+                                  setItems(newItems);
+                                }}
+                                filterOption={(input, option) => {
+                                  const label = (option?.label as string)?.toLowerCase();
+                                  const value = (option?.value as string)?.toLowerCase();
+                                  const searchInput = input.toLowerCase();
+
+                                  return (
+                                    label.includes(searchInput) ||
+                                    value.includes(searchInput)
+                                  );
+                                }}
+                              >
+                                {constent.map((cont: any) => (
+                                  <Option
+                                    key={cont.pageTitle} 
+                                    value={cont.pageTitle}
+                                    label={cont.pageTitle}
+                                  >
+                                  <div className="flex flex-col leading-tight min-h-[32px]">
+                                      <span>{cont.pageTitleLng}</span>
+                                      <span className="text-gray-400 text-[12px]">
+                                        {cont.pageTitle}
+                                      </span>
+                                    </div>
+                                  </Option>
+                                ))}
+                              </Select>
+
+                              <Input
+                                className="!w-full max-w-[20rem]"
+                                value={item.selectedValue}
+                                onChange={(e) => {
+                                  const newItems = [...items];
+                                  newItems[index].selectedValue = e.target.value;
+                                  setItems(newItems);
+                                }}
+                                placeholder="Enter manually"
+                              />
+                            </>
+                          )}
 
                           {/* Target Selection */}
                           <Select
@@ -612,9 +764,8 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 
                           {/* Add & Delete Buttons */}
                           <div
-                            className={`flex gap-3 ${
-                              item.type === "categories" ? "ml-3" : "ml-10"
-                            }`}
+                            className={`flex gap-3 ${item.type === "categories" ? "ml-3" : "ml-10"
+                              }`}
                           >
                             {item.type === "categories" && (
                               <Checkbox

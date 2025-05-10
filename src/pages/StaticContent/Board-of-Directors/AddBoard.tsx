@@ -110,7 +110,7 @@ const defaultImage ='/images/fallback-user.png'
       }
     }
      catch (error:any) {
-      message.error("Error adding page:", error);
+      // message.error( error);
       error.map((e:any)=>{
         message.error(e.trim())
       })

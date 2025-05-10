@@ -21,12 +21,14 @@ interface AddRoleProps {
   fetchMenu: () => void;
   setIsDrawerOpen: (open: boolean) => void;
   record: { ID?: number } | null;
+  isDrawerOpen: any;
 }
 
 const MenuItemComponent: React.FC<AddRoleProps> = ({
   record,
   setIsDrawerOpen,
   fetchMenu,
+  isDrawerOpen,
 }) => {
   const [form] = Form.useForm();
   const [items, setItems] = useState<any>([]);
@@ -52,6 +54,14 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
     setIsPickerOpen(false);
     setCurrentEditingIndex(null);
   };
+
+useEffect(()=>{
+  if(isDrawerOpen){
+    fetchDetails();
+    fetchmenu();
+  }
+},[isDrawerOpen])
+
 
   useEffect(() => {
     fetchDetails();

@@ -214,7 +214,7 @@ export default function MenuPage() {
         );
       }
     } 
-    catch (error) {
+    catch (error:any) {
      
       message.error(error);
 
@@ -648,6 +648,7 @@ export default function MenuPage() {
                   record={selectedRecord}
                   setIsDrawerOpen={setIsDrawerOpen}
                   fetchMenu={fetchMenu}
+                  isDrawerOpen={isDrawerOpen}
                 />
               )}
             </div>

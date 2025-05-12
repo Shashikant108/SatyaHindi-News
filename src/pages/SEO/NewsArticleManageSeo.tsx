@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, } from "antd";
+import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form,  } from "antd";
 import { SearchOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
@@ -399,7 +399,7 @@ export default function ManageSeo() {
                 });
 
 
-            } 
+            }
         } catch (error: any) {
             // error
             //   ?.split(",")
@@ -427,6 +427,7 @@ export default function ManageSeo() {
 
 
     const handleSaveSEO = async () => {
+
         try {
             const values = await form.validateFields();
             const token = localStorage.getItem("CMS_TOKEN");
@@ -444,7 +445,7 @@ export default function ManageSeo() {
             //     ? values.tags.map((tag: any) => tag.label) // ✅ Extract labels as strings
             //     : [];
 
-            const processedTags = values.tags.map((tag: any) => {
+            const processedTags = values.tags?.map((tag: any) => {
                 // If it's a new tag (created from input), tag will be a string (like "sanny deol")
                 if (typeof tag === "string") {
                     return tag; // Use directly
@@ -500,10 +501,19 @@ export default function ManageSeo() {
                 );
             }
         } catch (error: any) {
+
             error
                 .map((e: string) => e.trim())
-                .forEach((err: string) => message.error(err));
-            console.error('Error:', error);
+                .forEach((err: any) => {
+                    console.log("Showing error:", err);
+                    message.open({
+                        content: err,
+                        type: "error", // "success" | "error" | "info" | "warning"
+                        // duration: 4,
+                       
+                    });
+
+                });
         }
     };
 
@@ -539,22 +549,22 @@ export default function ManageSeo() {
 
                 return (
                     <div className="flex items-center gap-3">
-                    <img
-                      src={record.picture}
-                      alt="News image"
-                      className="w-40  rounded-md object-cover"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
-                      }}
-                    />
-                    <div>
-                        <div className="font-semibold text-gray-600">{record.titleLng}</div>
-                        <div className="text-gray-600">{record.title}</div>
-                        {/* ✅ Sirf agar `details` me kuch value ho tab dikhayega */}
+                        <img
+                            src={record.picture}
+                            alt="News image"
+                            className="w-40  rounded-md object-cover"
+                            loading="lazy"
+                            onError={(e) => {
+                                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
+                            }}
+                        />
+                        <div>
+                            <div className="font-semibold text-gray-600">{record.titleLng}</div>
+                            <div className="text-gray-600">{record.title}</div>
+                            {/* ✅ Sirf agar `details` me kuch value ho tab dikhayega */}
 
-                        {details && <div className="text-gray-900 mt-2">{details}</div>}
-                    </div>
+                            {details && <div className="text-gray-900 mt-2">{details}</div>}
+                        </div>
                     </div>
                 );
             },
@@ -814,7 +824,7 @@ export default function ManageSeo() {
                                         placeholder="Enter keywords and type Comma to make tag"
                                         showSearch
                                         onInputKeyDown={(e) => {
-                                            if (e.key === "Enter" ) {
+                                            if (e.key === "Enter") {
                                                 // ✅ Block Enter only if input is empty
                                                 e.preventDefault();
                                                 e.stopPropagation();
@@ -824,7 +834,7 @@ export default function ManageSeo() {
                                 </Form.Item>
 
                                 <Form.Item label="Tags (Only English)" name="tags">
-                                    
+
                                     <Select
                                         mode="tags"
                                         showSearch
@@ -861,7 +871,7 @@ export default function ManageSeo() {
                                         filterOption={false}
                                         tokenSeparators={[',']}
                                         onInputKeyDown={(e) => {
-                                            if (e.key === "Enter" ) {
+                                            if (e.key === "Enter") {
                                                 // ✅ Block Enter only if input is empty
                                                 e.preventDefault();
                                                 e.stopPropagation();

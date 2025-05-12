@@ -359,7 +359,7 @@ export default function CorrectionLog() {
                 message.error("No valid category selected for SEO update");
                 return;
             }
-            const processedTags = values.tags.map((tag: any) => {
+            const processedTags = values.tags?.map((tag: any) => {
                 // If it's a new tag (created from input), tag will be a string (like "sanny deol")
                 if (typeof tag === "string") {
                     return tag; // Use directly

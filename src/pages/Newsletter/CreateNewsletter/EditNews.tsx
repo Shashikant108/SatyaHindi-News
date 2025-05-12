@@ -231,7 +231,7 @@ const onFinish = async (values: any) => {
           </div>
   
           {/* Form Actions */}
-          <div className="flex justify-end gap-4 mt-6">
+          <div className="flex justify-start gap-4 mt-6">
             {/* <button
               type="button"
               onClick={onClose}

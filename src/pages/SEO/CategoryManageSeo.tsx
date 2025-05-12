@@ -501,7 +501,7 @@ export default function CategoryManageSeo() {
 
               {/* Save Button */}
               <Form.Item>
-                <div className="justify-end flex">
+                <div className="justify-start flex">
                 <button className="btn" type="button" onClick={handleSaveSEO} >
                   Save
                 </button>

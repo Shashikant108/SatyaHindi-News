@@ -99,7 +99,7 @@ const AddStatic: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
           <ReactQuill theme="snow" placeholder="Enter page description..." className="h-[375px]" />
         </Form.Item>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-10">Save</button>
         </div>
       </Form>

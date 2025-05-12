@@ -217,7 +217,7 @@ const ManageSeo: React.FC = () => {
         </TabPane>
       </Tabs>
 
-      <div className="flex justify-end mt-4">
+      <div className="flex justify-start mt-4">
         <button
           className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md h-10"
           onClick={handleSubmit}

@@ -137,7 +137,7 @@ const AddContent: React.FC<AddUserProps> = ({ fetchPages, setOpen, open }) => {
         </Form.Item>
 
         <Form.Item>
-          <div className="flex justify-end">
+          <div className="flex justify-start">
             <button  className="btn">
               Save
             </button>

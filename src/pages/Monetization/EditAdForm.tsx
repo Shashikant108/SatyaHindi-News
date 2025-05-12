@@ -310,7 +310,7 @@ export default function EditAdForm({
       </div>
 
       <Form.Item>
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-10">Update</button>
         </div>
       </Form.Item>

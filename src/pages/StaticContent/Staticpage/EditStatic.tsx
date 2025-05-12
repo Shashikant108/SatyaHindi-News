@@ -132,7 +132,7 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
           <ReactQuill theme="snow" placeholder="Enter page description..." className="h-[375px]" />
         </Form.Item>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-10">Update</button>
         </div>
       </Form>

@@ -272,7 +272,7 @@ const defaultImage ='/images/fallback-user.png'
         
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-2">Save</button>
         </div>
       </Form>

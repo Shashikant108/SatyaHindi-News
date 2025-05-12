@@ -307,7 +307,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
           
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-0">Update</button>
         </div>
       </Form>

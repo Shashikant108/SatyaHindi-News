@@ -183,7 +183,7 @@ const EditChampaign: React.FC<AddStaticProps> = ({
           </Col>
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-10">
             Save
           </button>

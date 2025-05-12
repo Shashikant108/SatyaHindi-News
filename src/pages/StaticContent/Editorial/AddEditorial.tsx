@@ -270,7 +270,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
           </Col>
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-0">Save</button>
         </div>
       </Form>

@@ -154,7 +154,7 @@ const ManageSeo: React.FC<AddUserProps> = ({
           />
         </Form.Item>
 
-        <Form.Item className="flex justify-end">
+        <Form.Item className="flex justify-start">
           <button type="submit" className="btn mt-0">
             Save
           </button>

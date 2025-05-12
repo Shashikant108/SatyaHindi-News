@@ -386,7 +386,7 @@ const EditRole: React.FC<AddRoleProps> = ({ onSubmit, editData, setOpen, fetchRo
                   }}
                 />
 
-        <div className="flex justify-end gap-2 mt-4">
+        <div className="flex justify-start gap-2 mt-4">
           <button
             type="submit"
             className="h-10 bg-red-700 text-white hover:bg-red-800 focus:bg-red-800 py-2 px-4 rounded-md font-semibold"

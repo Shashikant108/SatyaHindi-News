@@ -328,7 +328,7 @@ export default function CorrectionLog() {
 
                 form.setFieldsValue({
                     url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
-                    metaTitle: seoData.title || null,
+                    metaTitle: seoData.metaTitle || null,
                     keywords: seoData.metaKeyword || null, // ✅ Convert array to string
                     metaDescription: seoData.metaDesc || null,
                     standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined, // ✅ Ensures 0 or 1 is set

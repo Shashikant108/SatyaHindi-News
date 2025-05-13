@@ -146,15 +146,15 @@ const UserReport: React.FC = () => {
           name: user.fullName || "",
           fullName: user.fullNameLng || "",
           storyCount: 0,
-          views: user.views,
-          imageCount: user.imageCount,
+          views: (user.views).toLocaleString('en-IN'),
+          imageCount: user.imageCount.toLocaleString('en-IN'),
           userImage:
             user.profileImage ||
             "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
           userName: user.userName || "",
-          newsCount: user.newsCount,
-          documents: user.docxCount,
-          videoCount: user.videoCount,
+          newsCount: user.newsCount.toLocaleString('en-IN'),
+          documents: user.docxCount.toLocaleString('en-IN'),
+          videoCount: user.videoCount.toLocaleString('en-IN'),
         }));
 
         setDataa(userList);
@@ -462,7 +462,7 @@ const UserReport: React.FC = () => {
                   <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Users</h3>
                 </div>
-                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalItems}</p>
+                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalItems || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}  
               </Space>
             </Card>
@@ -484,7 +484,7 @@ const UserReport: React.FC = () => {
                 {/* <Title >
                   {filterdata.leadsCount || 0}
                 </Title> */}
-                <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalNewsCount}</p>
+                <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalNewsCount || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total News Count till date</p> */}
               </Space>
             </Card>
@@ -503,7 +503,7 @@ const UserReport: React.FC = () => {
                   <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Views</h3>
                 </div>
-                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalViews}</p>
+                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
               </Space>
             </Card>
@@ -522,7 +522,7 @@ const UserReport: React.FC = () => {
                   <CiImageOn className='mr-2 text-[30px] text-[#30b537]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Images</h3>
                 </div>
-                <p style={{ color: '#30b537', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalImageCount}</p>
+                <p style={{ color: '#30b537', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalImageCount || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
               </Space>
             </Card>
@@ -541,7 +541,7 @@ const UserReport: React.FC = () => {
                   <CiVideoOn className='mr-2 text-[30px] text-[#a43a92]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Videos</h3>
                 </div>
-                <p style={{ color: '#a43a92', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalVideoCount}</p>
+                <p style={{ color: '#a43a92', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalVideoCount || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
               </Space>
             </Card>
@@ -560,7 +560,7 @@ const UserReport: React.FC = () => {
                   <IoDocumentsOutline className='mr-2 text-[30px] text-[#33130f]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Documents</h3>
                 </div>
-                <p style={{ color: '#33130f', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalDocxCount}</p>
+                <p style={{ color: '#33130f', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalDocxCount || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
               </Space>
             </Card>

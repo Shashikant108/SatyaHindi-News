@@ -386,7 +386,7 @@ const ContributorReport: React.FC = () => {
       width: "440px",
       render: (_text, record) => (
         <div className="flex gap-3 items-center">
-             <UserImageWithFallback src={record.userImage} alt={'user'}  />
+             <UserImageWithFallback src={record.userImage} alt={'Contributor'}  />
           {/* <img
             src={record.userImage}
             alt="User Avatar"

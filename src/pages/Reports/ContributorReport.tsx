@@ -12,6 +12,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { FiEye } from "react-icons/fi";
 import { GiNewspaper } from "react-icons/gi";
+import { UserImageWithFallback } from "../../components/ImageWithFallback";
 
 interface ContributorData {
   key: string;
@@ -385,12 +386,13 @@ const ContributorReport: React.FC = () => {
       width: "440px",
       render: (_text, record) => (
         <div className="flex gap-3 items-center">
-          <img
+             <UserImageWithFallback src={record.userImage} alt={'user'}  />
+          {/* <img
             src={record.userImage}
             alt="User Avatar"
             className="w-10 h-10 rounded-md object-cover"
           // crossOrigin='anonymous'
-          />
+          /> */}
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">{record.fullName}</span>
             <span className="text-gray-500">{record.name}</span>

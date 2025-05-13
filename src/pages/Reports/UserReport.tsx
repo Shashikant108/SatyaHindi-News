@@ -17,6 +17,7 @@ import { FiEye } from "react-icons/fi";
 import { GiNewspaper } from "react-icons/gi";
 import { CiImageOn, CiVideoOn } from "react-icons/ci";
 import { IoDocumentsOutline } from "react-icons/io5";
+import { UserImageWithFallback } from "../../components/ImageWithFallback";
 
 interface ContributorData {
   key: string;
@@ -334,7 +335,8 @@ const UserReport: React.FC = () => {
       render: (text, record) => (
         <div className="flex items-center gap-4">
           {/* <p><StarOutlined /></p> */}
-          <img
+          <UserImageWithFallback src={record.userImage} alt={'user'}  />
+          {/* <img
             src={
               record.userImage
               // "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
@@ -342,7 +344,7 @@ const UserReport: React.FC = () => {
             alt="User Avatar"
             className="w-9 h-9 rounded-md object-cover"
             // crossOrigin="anonymous"
-          />
+          /> */}
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">
               {record.fullName}

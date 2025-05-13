@@ -176,7 +176,7 @@ const Articlereport: React.FC = () => {
           picture: article.postImg ?? "",
           currentAccessName: article.access?.accessorName ?? "N/A",
           currentAccessID: article.access?.currAccessedBy ?? 0,
-          views: article.views ?? 0,
+          views: (article.views ?? 0).toLocaleString('en-IN'),
       }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -536,7 +536,7 @@ const Articlereport: React.FC = () => {
                   <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Articles Count</h3>
                 </div>
-                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalItems}</p>
+                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalItems || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}  
               </Space>
             </Card>
@@ -557,7 +557,7 @@ const Articlereport: React.FC = () => {
                   <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Views</h3>
                 </div>
-                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalViews}</p>
+                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
               </Space>
             </Card>

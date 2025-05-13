@@ -136,8 +136,8 @@ const CategoryReport: React.FC = () => {
           userId: cat.ID,
           name: cat.name || "",
           nameLng: cat.nameLng || "",
-          storyCount: cat.storyCount,
-          views: cat.views,
+          storyCount: cat.storyCount.toLocaleString('en-IN'),
+          views: cat.views.toLocaleString('en-IN'),
         }));
 
         setDataa(userList);
@@ -499,7 +499,7 @@ const CategoryReport: React.FC = () => {
                   <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Categories</h3>
                 </div>
-                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalItems}</p>
+                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalItems || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}  
               </Space>
             </Card>
@@ -521,7 +521,7 @@ const CategoryReport: React.FC = () => {
                 {/* <Title >
                   {filterdata.leadsCount || 0}
                 </Title> */}
-                <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalStories}</p>
+                <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalStories || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total News Count till date</p> */}
               </Space>
             </Card>
@@ -540,7 +540,7 @@ const CategoryReport: React.FC = () => {
                   <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
                   <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Views</h3>
                 </div>
-                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalViews}</p>
+                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
                 {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
               </Space>
             </Card>

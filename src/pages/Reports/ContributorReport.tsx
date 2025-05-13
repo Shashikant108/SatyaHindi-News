@@ -49,8 +49,8 @@ const ContributorReport: React.FC = () => {
     "dateTo",
     parseAsString.withDefault(today)
   );
- const { checkPermission } = usePermissions();
-  const [dateRange, setDateRange] = useState< [dayjs.Dayjs | null, dayjs.Dayjs | null]
+  const { checkPermission } = usePermissions();
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]
   >([dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]);
 
   // Handle DatePicker change and update query state
@@ -84,7 +84,7 @@ const ContributorReport: React.FC = () => {
   };
   useEffect(() => {
     fetchUsers();
-  }, [page, pageSize, searchText,dateRange]);
+  }, [page, pageSize, searchText, dateRange]);
 
   const fetchUsers = async () => {
     setDataa([])
@@ -110,7 +110,7 @@ const ContributorReport: React.FC = () => {
     });
 
     try {
-      const response = await featuredFetch<ApiResult<{paginationInfo: any; }> | null>({
+      const response = await featuredFetch<ApiResult<{ paginationInfo: any; }> | null>({
         // input: `writer/list?${query}`,
         input: `/reports/contributor?${query}`,
         init: {
@@ -122,22 +122,22 @@ const ContributorReport: React.FC = () => {
           },
         },
       });
-      if (response && response.status === 1) {
 
+      if (response && response.status === 1) {
         const userList: any = response.payload.data.map((user: any) => ({
-          key: user.ID || '',  
-          userId: user.ID,  
+          key: user.ID || '',
+          userId: user.ID,
           name: user.WriterName || "",
-          fullName: user.WriterNameLng || "" ,
-          storyCount: user.StoryCount || 0,
-          views: user.views || 0,
+          fullName: user.WriterNameLng || "",
+          storyCount: (user.StoryCount || 0).toLocaleString('en-IN'),
+          views: (user.views || 0),
           userImage:
-            user.userImage||
+            user.userImage ||
             "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png",
         }));
 
         setTotalData(response.payload.summary)
-      
+
         setDataa(userList);
         const total = response.payload.paginationInfo?.total;
         if (total !== undefined) {
@@ -146,229 +146,229 @@ const ContributorReport: React.FC = () => {
           message.error("Error: `paginationInfo.total` is missing in API response");
         }
       } else {
-         message.error(response.message);
+        message.error(response.message);
       }
-      
+
     } catch (error: any) {
       message.error(error);
     }
   };
 
 
-//   const handleDownload = async () => {
-//     const formattedStartDate = dateRange[0]
-//         ? dateRange[0].format("DD-MM-YYYY")
-//         : undefined;
+  //   const handleDownload = async () => {
+  //     const formattedStartDate = dateRange[0]
+  //         ? dateRange[0].format("DD-MM-YYYY")
+  //         : undefined;
 
-//     const formattedEndDate = dateRange[1]
-//         ? dateRange[1].format("DD-MM-YYYY")
-//         : undefined;
-//     try {
-//         const queryParams = createQueryString({
-//             page: page,
-//             recPerPage: pageSize,
-//             q: searchText,
-//             startDate: formattedStartDate,
-//             endDate: formattedEndDate
-//         });
-//         const response: any = await featuredFetch({
-//             input: `/reports/contributor/download?${queryParams}`,
-//             init: {
-//                 method: "GET",
-//                 headers: {
-//                     source: "web-admin",
-//                     "Content-Type": "application/json",
-//                 },
-//             },
-//         });
+  //     const formattedEndDate = dateRange[1]
+  //         ? dateRange[1].format("DD-MM-YYYY")
+  //         : undefined;
+  //     try {
+  //         const queryParams = createQueryString({
+  //             page: page,
+  //             recPerPage: pageSize,
+  //             q: searchText,
+  //             startDate: formattedStartDate,
+  //             endDate: formattedEndDate
+  //         });
+  //         const response: any = await featuredFetch({
+  //             input: `/reports/contributor/download?${queryParams}`,
+  //             init: {
+  //                 method: "GET",
+  //                 headers: {
+  //                     source: "web-admin",
+  //                     "Content-Type": "application/json",
+  //                 },
+  //             },
+  //         });
 
-//         console.log("response",response)
-//         if (response.status === 1) {
-//             const data = response.payload || [];
-//             const workbook = new ExcelJS.Workbook();
-//             const worksheet = workbook.addWorksheet("Contributor Report");
+  //         console.log("response",response)
+  //         if (response.status === 1) {
+  //             const data = response.payload || [];
+  //             const workbook = new ExcelJS.Workbook();
+  //             const worksheet = workbook.addWorksheet("Contributor Report");
 
-//             // Define columns
-//             worksheet.columns = [
-//                 {
-//                     header: "S.No",
-//                     key: "sNo",
-//                     width: 5,
-//                     alignment: { horizontal: "center" },
-//                 },
-//                 { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 20 },
-//                 { header: "Contributor Name", key: "WriterName", width: 20 },
-//                 { header: "Profile", key: "userImage", width: 30 },
-//                 {
-//                     header: "Story Count",
-//                     key: "StoryCount",
-//                     width: 12,
-//                     alignment: { horizontal: "center" },
-//                 },
-//                 {
-//                     header: "Views",
-//                     key: "views",
-//                     width: 9,
-//                     alignment: { horizontal: "center" },
-//                 },
-//             ];
+  //             // Define columns
+  //             worksheet.columns = [
+  //                 {
+  //                     header: "S.No",
+  //                     key: "sNo",
+  //                     width: 5,
+  //                     alignment: { horizontal: "center" },
+  //                 },
+  //                 { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 20 },
+  //                 { header: "Contributor Name", key: "WriterName", width: 20 },
+  //                 { header: "Profile", key: "userImage", width: 30 },
+  //                 {
+  //                     header: "Story Count",
+  //                     key: "StoryCount",
+  //                     width: 12,
+  //                     alignment: { horizontal: "center" },
+  //                 },
+  //                 {
+  //                     header: "Views",
+  //                     key: "views",
+  //                     width: 9,
+  //                     alignment: { horizontal: "center" },
+  //                 },
+  //             ];
 
-//             // Apply bold style ONLY to the header row (first row)
-//             const headerRow = worksheet.getRow(1);
-//             headerRow.eachCell((cell) => {
-//                 cell.font = { bold: true };
-//             });
+  //             // Apply bold style ONLY to the header row (first row)
+  //             const headerRow = worksheet.getRow(1);
+  //             headerRow.eachCell((cell) => {
+  //                 cell.font = { bold: true };
+  //             });
 
 
-//             // Add data rows and apply center alignment to specific columns
-//             data.forEach((item: any, index: number) => {
-//                 const row = worksheet.addRow({
-//                     sNo: index + 1,
-//                     name: item.WriterName || "",
-//                     nameLng: item.WriterNameLng || "",
-//                     profileImage: item.userImage || 0,
-//                     newsCount: item.StoryCount || 0,
-//                     views: item.views || 0,
-//                 });
+  //             // Add data rows and apply center alignment to specific columns
+  //             data.forEach((item: any, index: number) => {
+  //                 const row = worksheet.addRow({
+  //                     sNo: index + 1,
+  //                     name: item.WriterName || "",
+  //                     nameLng: item.WriterNameLng || "",
+  //                     profileImage: item.userImage || 0,
+  //                     newsCount: item.StoryCount || 0,
+  //                     views: item.views || 0,
+  //                 });
 
-//                 // Center-align specific columns (S.No, Story Count, Views)
-//                 const centerAlignedCols = ["sNo", "StoryCount", "views"];
-//                 centerAlignedCols.forEach((col) => {
-//                     const cell = row.getCell(col);
-//                     cell.alignment = { horizontal: "center" };
-//                 });
-//             });
+  //                 // Center-align specific columns (S.No, Story Count, Views)
+  //                 const centerAlignedCols = ["sNo", "StoryCount", "views"];
+  //                 centerAlignedCols.forEach((col) => {
+  //                     const cell = row.getCell(col);
+  //                     cell.alignment = { horizontal: "center" };
+  //                 });
+  //             });
 
-//             // Write to buffer
-//             const buffer = await workbook.xlsx.writeBuffer();
+  //             // Write to buffer
+  //             const buffer = await workbook.xlsx.writeBuffer();
 
-//             // Create blob and trigger download
-//             const blob = new Blob([buffer], {
-//                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-//             });
-//             const url = window.URL.createObjectURL(blob);
-//             const link = document.createElement("a");
-//             link.href = url;
-//             link.setAttribute("download", "Contributor_report.xlsx");
-//             document.body.appendChild(link);
-//             link.click();
-//             document.body.removeChild(link);
+  //             // Create blob and trigger download
+  //             const blob = new Blob([buffer], {
+  //                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  //             });
+  //             const url = window.URL.createObjectURL(blob);
+  //             const link = document.createElement("a");
+  //             link.href = url;
+  //             link.setAttribute("download", "Contributor_report.xlsx");
+  //             document.body.appendChild(link);
+  //             link.click();
+  //             document.body.removeChild(link);
 
-//             message.success("Report downloaded successfully.");
-//         } else {
-//             message.warning("No data available to download.");
-//         }
-//     } catch (error: any) {
-//         message.error(error);
-//     }
-// };
+  //             message.success("Report downloaded successfully.");
+  //         } else {
+  //             message.warning("No data available to download.");
+  //         }
+  //     } catch (error: any) {
+  //         message.error(error);
+  //     }
+  // };
 
-const handleDownload = async () => {
-  const formattedStartDate = dateRange[0]
+  const handleDownload = async () => {
+    const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
       : undefined;
 
-  const formattedEndDate = dateRange[1]
+    const formattedEndDate = dateRange[1]
       ? dateRange[1].format("DD-MM-YYYY")
       : undefined;
 
-  try {
+    try {
       const queryParams = createQueryString({
-          page: page,
-          recPerPage: pageSize,
-          q: searchText,
-          startDate: formattedStartDate,
-          endDate: formattedEndDate,
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate,
       });
 
       const response: any = await featuredFetch({
-          input: `/reports/contributor/download?${queryParams}`,
-          init: {
-              method: "GET",
-              headers: {
-                  source: "web-admin",
-                  "Content-Type": "application/json",
-              },
+        input: `/reports/contributor/download?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
           },
+        },
       });
 
       console.log("response", response);
       if (response.status === 1) {
-          const data = response.payload?.data || [];
+        const data = response.payload?.data || [];
 
-          const ExcelJS = await import("exceljs"); // Import if needed dynamically
-          const workbook = new ExcelJS.Workbook();
-          const worksheet = workbook.addWorksheet("Contributor Report");
+        const ExcelJS = await import("exceljs"); // Import if needed dynamically
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet("Contributor Report");
 
-          // Define columns
-          worksheet.columns = [
-              { header: "S.No", key: "sNo", width: 6 },
-              { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 25 },
-              { header: "Contributor Name", key: "WriterName", width: 25 },
-              { header: "Profile", key: "userImage", width: 50 },
-              { header: "Story Count", key: "StoryCount", width: 15 },
-              { header: "Views", key: "views", width: 10 },
-          ];
+        // Define columns
+        worksheet.columns = [
+          { header: "S.No", key: "sNo", width: 6 },
+          { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 25 },
+          { header: "Contributor Name", key: "WriterName", width: 25 },
+          { header: "Profile", key: "userImage", width: 50 },
+          { header: "Story Count", key: "StoryCount", width: 15 },
+          { header: "Views", key: "views", width: 10 },
+        ];
 
-          // Make header bold
-          const headerRow = worksheet.getRow(1);
-          headerRow.eachCell((cell) => {
-              cell.font = { bold: true };
+        // Make header bold
+        const headerRow = worksheet.getRow(1);
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true };
+        });
+
+        // Add data rows
+        data.forEach((item: any, index: number) => {
+          const row = worksheet.addRow({
+            sNo: index + 1,
+            WriterNameLng: item.WriterNameLng || "",
+            WriterName: item.WriterName || "",
+            userImage: item.userImage || "",
+            StoryCount: item.StoryCount || 0,
+            views: (item.views || 0),
           });
 
-          // Add data rows
-          data.forEach((item: any, index: number) => {
-              const row = worksheet.addRow({
-                  sNo: index + 1,
-                  WriterNameLng: item.WriterNameLng || "",
-                  WriterName: item.WriterName || "",
-                  userImage: item.userImage || "",
-                  StoryCount: item.StoryCount || 0,
-                  views: item.views || 0,
-              });
-
-              // Center-align S.No (1), Story Count (5), Views (6)
-              [row.getCell(1), row.getCell(5), row.getCell(6)].forEach((cell) => {
-                  cell.alignment = { horizontal: "center" };
-              });
+          // Center-align S.No (1), Story Count (5), Views (6)
+          [row.getCell(1), row.getCell(5), row.getCell(6)].forEach((cell) => {
+            cell.alignment = { horizontal: "center" };
           });
+        });
 
-          // Optional: Auto-resize columns based on content
-          worksheet.columns.forEach((column:any) => {
-              let maxLength = 10;
-              column.eachCell({ includeEmpty: true }, (cell:any) => {
-                  const cellLength = cell.value ? cell.value.toString().length : 0;
-                  if (cellLength > maxLength) {
-                      maxLength = cellLength;
-                  }
-              });
-              column.width = maxLength + 2;
+        // Optional: Auto-resize columns based on content
+        worksheet.columns.forEach((column: any) => {
+          let maxLength = 10;
+          column.eachCell({ includeEmpty: true }, (cell: any) => {
+            const cellLength = cell.value ? cell.value.toString().length : 0;
+            if (cellLength > maxLength) {
+              maxLength = cellLength;
+            }
           });
+          column.width = maxLength + 2;
+        });
 
-          // Write to buffer
-          const buffer = await workbook.xlsx.writeBuffer();
+        // Write to buffer
+        const buffer = await workbook.xlsx.writeBuffer();
 
-          // Trigger file download
-          const blob = new Blob([buffer], {
-              type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          });
-          const url = window.URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.setAttribute("download", "Contributor_Report.xlsx");
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
+        // Trigger file download
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", "Contributor_Report.xlsx");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-          message.success("Report downloaded successfully.");
+        message.success("Report downloaded successfully.");
       } else {
-          message.warning("No data available to download.");
+        message.warning("No data available to download.");
       }
-  } catch (error: any) {
+    } catch (error: any) {
       console.error(error);
       message.error("Failed to download report.");
-  }
-};
+    }
+  };
 
 
   const columns: ColumnsType<ContributorData> = [
@@ -389,13 +389,13 @@ const handleDownload = async () => {
             src={record.userImage}
             alt="User Avatar"
             className="w-10 h-10 rounded-md object-cover"
-            // crossOrigin='anonymous'
+          // crossOrigin='anonymous'
           />
           <div className="flex flex-col">
-          <span className="text-gray-500 font-semibold">{record.fullName}</span>
-          <span className="text-gray-500">{record.name}</span>
-            
-           
+            <span className="text-gray-500 font-semibold">{record.fullName}</span>
+            <span className="text-gray-500">{record.name}</span>
+
+
           </div>
         </div>
       ),
@@ -409,7 +409,10 @@ const handleDownload = async () => {
       title: "Views",
       dataIndex: "views",
       align: "center",
-    },
+      render: (views: number | string) => (
+        <div>{(Number(views) || 0).toLocaleString('en-IN')}</div>
+      )
+    }
   ];
   return (
     <div>
@@ -481,69 +484,69 @@ const handleDownload = async () => {
             </div>
 
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6'>
-            <div className='flex h-full flex-col'>
-            <Card
-              className='flex h-full flex-col justify-start'
-              style={{
-                borderLeft: '6px solid #dc3ecc',
-                borderRadius: '8px',
-              }}
-            >
-              <Space direction='vertical' size='small' className='h-full'>
-                <div className='flex items-start'>
-                  <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
-                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Contributors</h3>
-                </div>
-                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalItems}</p>
-                {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}  
-              </Space>
-            </Card>
-          </div>
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #dc3ecc',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Contributors</h3>
+                    </div>
+                    <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata?.totalItems || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}
+                  </Space>
+                </Card>
+              </div>
 
-          <div className='flex h-full flex-col'>
-            <Card
-              className='flex h-full flex-col justify-start'
-              style={{
-                borderLeft: '6px solid #ffc918',
-                borderRadius: '8px',
-              }}
-            >
-              <Space direction='vertical' size='small' className='h-full'>
-                <div className='flex items-start'>
-                  <GiNewspaper className='mr-2 text-[30px] text-[#ffc918]' />
-                  <h1 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> News Count</h1>
-                </div>
-                {/* <Title >
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #ffc918',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <GiNewspaper className='mr-2 text-[30px] text-[#ffc918]' />
+                      <h1 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> News Count</h1>
+                    </div>
+                    {/* <Title >
                   {filterdata.leadsCount || 0}
                 </Title> */}
-                <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalStories}</p>
-                {/* <p className='m-0 text-balance text-gray-500'>Total News Count till date</p> */}
-              </Space>
-            </Card>
-          </div>
+                    <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalStories || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total News Count till date</p> */}
+                  </Space>
+                </Card>
+              </div>
 
-          <div className='flex h-full flex-col'>
-            <Card
-              className='flex h-full flex-col justify-start'
-              style={{
-                borderLeft: '6px solid #6767e4',
-                borderRadius: '8px',
-              }}
-            >
-              <Space direction='vertical' size='small' className='h-full'>
-                <div className='flex items-start'>
-                  <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
-                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Views</h3>
-                </div>
-                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{totaldata.totalViews}</p>
-                {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
-              </Space>
-            </Card>
-          </div>
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #6767e4',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Views</h3>
+                    </div>
+                    <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+                  </Space>
+                </Card>
+              </div>
 
 
 
-        </div>
+            </div>
 
             <Table
               columns={columns}

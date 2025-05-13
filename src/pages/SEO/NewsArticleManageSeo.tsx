@@ -392,7 +392,7 @@ export default function ManageSeo() {
 
                 form.setFieldsValue({
                     url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
-                    metaTitle: seoData.title || null,
+                    metaTitle: seoData.metaTitle || null,
                     keywords: seoData.metaKeyword || null, // ✅ Convert array to string
                     metaDescription: seoData.metaDesc || null,
                     standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined,

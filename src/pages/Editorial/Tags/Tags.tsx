@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Table, Button, Input, Dropdown, Menu, Modal, Form, Popconfirm, Spin, message } from "antd";
+import { Table, Button, Input, Dropdown, Menu, Modal, Form, Popconfirm, Spin, message, DatePicker } from "antd";
 import { SearchOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
@@ -8,8 +8,9 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import Permissiondenied from "../../notFound/Permissiondenied";
 
-import { useQueryState } from "nuqs";
+import { parseAsString, useQueryState } from "nuqs";
 import { IoPricetagsOutline } from "react-icons/io5";
+import dayjs from "dayjs";
 // import React from "react";
 
 // Type definition for Tag
@@ -25,6 +26,16 @@ export default function Tags() {
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+    const firstDayOfMonth = dayjs().startOf("month").format("YYYY-MM-DD");
+    const today = dayjs().format("YYYY-MM-DD");
+    const [dateFrom, setDateFrom] = useQueryState(
+    "dateFrom",
+    parseAsString.withDefault(firstDayOfMonth)
+  );
+  const [dateTo, setDateTo] = useQueryState(
+    "dateTo",
+    parseAsString.withDefault(today)
+  );
 
 
   const [data, setData] = useState<Tag[]>([]);
@@ -44,6 +55,24 @@ export default function Tags() {
     setPage(1)
   };
 
+    // Initialize dateRange properly
+    const [dateRange, setDateRange] = useState<
+      [dayjs.Dayjs | null, dayjs.Dayjs | null]
+    >([dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]);
+  
+    // Handle DatePicker change and update query state
+    const handleDateChange = (dates: any) => {
+      if (dates && dates[0] && dates[1]) {
+        setDateRange([dates[0], dates[1]]);
+        setDateFrom(dates[0].format("YYYY-MM-DD"));
+        setDateTo(dates[1].format("YYYY-MM-DD"));
+      } else {
+        setDateRange([null, null]);
+        setDateFrom("");
+        setDateTo("");
+      }
+    };
+
 
   const handleClear = () => {
     setQuery("");
@@ -59,11 +88,21 @@ export default function Tags() {
         message.error("Authentication failed. Please log in again.");
         return;
       }
+            // Format dates in DD-MM-YYYY format for API
+      const formattedStartDate = dateRange[0]
+        ? dateRange[0].format("DD-MM-YYYY")
+        : undefined;
+
+      const formattedEndDate = dateRange[1]
+        ? dateRange[1].format("DD-MM-YYYY")
+        : undefined;
 
       const query = createQueryString({
         page,
         recPerPage: pageSize,
         q: search,
+        startDate: formattedStartDate, 
+        endDate: formattedEndDate,
       });
 
       setLoading(true);
@@ -114,7 +153,7 @@ export default function Tags() {
       setQuery(search || ""); // ✅ Sync input field with URL when search changes
     }
     fetchTags();
-  }, [page, pageSize, search]);
+  }, [page, pageSize, search,dateRange]);
 
 
 
@@ -327,11 +366,11 @@ export default function Tags() {
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><IoPricetagsOutline/>Tags</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             {/* Search Bar */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex gap-4 items-center mb-4">
 
               <Input
                 placeholder="Search here"
-                className="w-full lg:w-1/4 rounded-md"
+                className="w-full lg:w-1/4 rounded-md mb-3"
                 prefix={<SearchOutlined />}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -339,6 +378,28 @@ export default function Tags() {
                 onClear={handleClear}
                 allowClear
               />
+
+                                <div>
+                    <DatePicker.RangePicker
+                      className="hover:border-red-600 w-60 mb-3"
+                      value={
+                        dateRange[0] && dateRange[1]
+                          ? [dateRange[0], dateRange[1]]
+                          : null
+                      }
+                      format="DD/MM/YYYY"
+                      onChange={handleDateChange}
+                      allowClear
+                      disabledDate={(current) => {
+                        // Sirf future dates disable hongi, past and current dates allow honge
+                        return current > dayjs().endOf("day");
+                      }}
+                      defaultPickerValue={[
+                        dayjs().subtract(1, "month"),
+                        dayjs(),
+                      ]}
+                    />
+                  </div>
             </div>
 
             {/* Table */}

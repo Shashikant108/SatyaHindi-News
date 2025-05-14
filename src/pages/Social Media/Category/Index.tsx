@@ -392,7 +392,7 @@ export default function Index() {
         <>
             {checkPermission("category-social-media", "aView") ? (
                 <div className="bg-gray-100">
-                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><MdOutlineCategory /> Categories Tag</h1>
+                    <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><MdOutlineCategory /> Categories</h1>
                     <div className="bg-white p-5 rounded-md shadow-md">
                         <div className="flex justify-between items-center mb-4">
 

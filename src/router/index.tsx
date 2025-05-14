@@ -55,7 +55,7 @@ import UserReport from "../pages/Reports/UserReport.tsx";
 import SocialCategory from "../pages/Social Media/Category/Index.tsx"
 import SocialNewsArtical from "../pages/Social Media/NewsArticla/Index.tsx"
 import SocialPage from "../pages/Social Media/Page/Index.tsx"
-import SocialStaticPage from "../pages/Social Media/staticPage/Index.tsx"
+import SocialStaticPage from "../pages/Social Media/StaticContent/Index.tsx"
 const isAuthenticated = () => {
     return !!localStorage.getItem("CMS_TOKEN"); // Check if token exists
 };

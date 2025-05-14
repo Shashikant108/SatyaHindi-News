@@ -169,7 +169,7 @@ const Board = () => {
 
   return (
     <div>
-      <h1 className="text-lg font-bold mb-4">Board of Directors Tag</h1>
+      <h1 className="text-lg font-bold mb-4">Board of Directors</h1>
 
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         <div className="flex justify-between items-center mb-6">

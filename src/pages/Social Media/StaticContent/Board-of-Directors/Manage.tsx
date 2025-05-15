@@ -1,13 +1,17 @@
-import React, { useEffect } from "react";
-import { Form, Input, Col, Row, message, Button, Upload } from "antd";
-// import ReactQuill from 'react-quill';
-import "react-quill/dist/quill.snow.css";
 
+import React, { useEffect, useState } from "react";
+import { Form, Input, Col, Row, message, Button, Upload } from "antd";
+import "react-quill/dist/quill.snow.css";
 import {
   DeleteOutlined,
+  PictureOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
 import featuredFetch from "../../../../utils/featured-fetch";
+import { ApiResult } from "../../../../utils/api-common";
+import { createQueryString } from "../../../../utils/helpers";
+
+
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
@@ -23,21 +27,118 @@ const Manage: React.FC<AddUserProps> = ({
   editdata,
 }) => {
   const [form] = Form.useForm();
+  const [ogimage, setOgImage] = useState<string>("");
+  const [twitterimage, setTwitterImage] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  console.log(loading)
+  const [ogid, setOgId] = useState<any>("");
+  const [twitterid, setTwitterId] = useState<any>("");
+  // OG Tags Image Upload
+  const handleUploadOG = async (info: any) => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+      const { file } = info;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("imageType", "profile");
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `media/upload/image`,
+        init: {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: formData,
+        },
+      });
+      if (response.status === 1 && response.payload?.filePath) {
+        const uploadedImageUrl = response.payload.filePath;
+        setOgImage(uploadedImageUrl);
+        form.setFieldsValue({ ogimage: uploadedImageUrl });
+
+        message.success(response.message);
+      } else {
+        message.error(response.message);
+      }
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 3));
+    }
+  };
+
+  // Twitter Image Upload
+  const handleUploadTwitter = async (info: any) => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+      const { file } = info;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("imageType", "profile");
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `media/upload/image`,
+        init: {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: formData,
+        },
+      });
+      if (response.status === 1 && response.payload?.filePath) {
+        const uploadedImageUrl = response.payload.filePath;
+        setTwitterImage(uploadedImageUrl);
+        form.setFieldsValue({ twitterimage: uploadedImageUrl });
+
+        message.success(response.message);
+      } else {
+        message.error(response.message );
+      }
+    } catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 3));
+    }
+  };
 
   useEffect(() => {
     if (open) {
       form.resetFields();
       pagesdetails();
+      setTwitterImage('');
+      setOgImage('');
     }
   }, [open]);
 
   useEffect(() => {
-    pagesdetails();
+    if (editdata && editdata.key) {
+      pagesdetails();
+    }
   }, [editdata.key]);
 
-  const pagesdetails = async () => {
-    const response = await featuredFetch<{}>({
-      input: `page/${editdata.key}/seo`,
+const pagesdetails = async () => {
+  const ogquery = createQueryString({
+    ID: editdata.key,
+    type: 'bod',
+    typeSlug: 1
+  });
+
+  const twitterquery = createQueryString({
+    ID: editdata.key,
+    type: 'bod',
+    typeSlug: 2
+  });
+
+  try {
+    // Fetch OG Tags data
+    const ogResponse = await featuredFetch<ApiResult<any>>({
+      input: `social-meida/details-list?${ogquery}`,
       init: {
         method: "GET",
         headers: {
@@ -48,56 +149,161 @@ const Manage: React.FC<AddUserProps> = ({
       },
     });
 
-    if (response?.status === 1) {
-      const record = response.payload[0];
-      // const metaKeyword = record.metaKeyword?.join(', ') || '';
-      const metaKeyword = record.metaKeyword || [];
+    // Handle OG Tags data
+    if (ogResponse?.status === 1 && ogResponse.payload && ogResponse.payload.list && ogResponse.payload.list.length > 0) {
+      const ogRecord = ogResponse.payload.list[0];
+      setOgId(ogRecord.uniqueId);
+      
+      // Set OG Tags data
       form.setFieldsValue({
-        seoMetaTitle: record.metaTitle,
-        seoKeywords: metaKeyword,
-        // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
-        description: record.metaDesc,
-        pageUrl: record.slug,
-        pageID: record.pageID,
+        pageUrl: editdata.name || "", 
+        site: ogResponse.payload.global?.find((item:any) => item.key_name === "og-sitename")?.key_value ,
+        type: ogResponse.payload.global?.find((item:any) => item.key_name === "og-type")?.key_value ,
+        ogtitle: ogRecord.title || "",
+        ogdescription: ogRecord.description || "",
+        width: ogRecord.width || "",
+        height: ogRecord.height || "",
+      });
+      
+      if (ogRecord.image) {
+        setOgImage(ogRecord.image);
+      }
+    } else {
+      // Set default values if no OG data
+      form.setFieldsValue({
+        pageUrl: editdata.name || "",
+        site: "Satya Hindi",
+        type: "website"
       });
     }
-  };
+
+    // Fetch Twitter Tags data
+    const twResponse = await featuredFetch<ApiResult<any>>({
+      input: `social-meida/details-list?${twitterquery}`,
+      init: {
+        method: "GET",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+        },
+      },
+    });
+
+    // Handle Twitter Tags data
+    if (twResponse?.status === 1 && twResponse.payload && twResponse.payload.list && twResponse.payload.list.length > 0) {
+      const twitterRecord = twResponse.payload.list[0];
+      setTwitterId(twitterRecord.uniqueId);
+      
+      form.setFieldsValue({
+        card: twResponse.payload.global?.find((item:any) => item.key_name === "twitter-card")?.key_value || "summary_large_image",
+        Site: twResponse.payload.global?.find((item:any) => item.key_name === "twitter-site")?.key_value || "@SatyaHindi",
+        title: twitterRecord.title || "",
+        description: twitterRecord.description || "",
+      });
+      
+      if (twitterRecord.image) {
+        setTwitterImage(twitterRecord.image);
+      }
+    } else {
+      // Set default values if no Twitter data
+      form.setFieldsValue({
+        card: "summary_large_image",
+        Site: "@SatyaHindi"
+      });
+    }
+  } catch (error) {
+    message.error(error instanceof Error ? error.message : String(error));
+  }
+};
 
   const onFinish = async (values: any) => {
     try {
+      setLoading(true);
       const token = localStorage.getItem("CMS_TOKEN");
-      const payload = {
-        metaTitle: values.seoMetaTitle,
-        // metaKeyword: values.seoKeywords.split(',').map((keyword: string) => keyword.trim()),
-        metaKeyword: values.seoKeywords,
-        metaDesc: values.description,
+      
+      // Create payload for OG Tags
+      const ogPayload = {
+        title: values.ogtitle,
+        description: values.ogdescription,
+        image: ogimage || '/images/Default.png',
+        width: Number(values.width),
+        height: Number(values.height),
+        typeSlug: 1,
+        type: 'bod',
+        objectId: editdata.key
+      };
+      
+      // Create payload for Twitter Card
+      const twitterPayload = {
+        title: values.title,
+        description: values.description,
+        image: twitterimage || 'null',
+        typeSlug: 2,
+        type: 'bod',
+        objectId: editdata.key
       };
 
-      const response = await featuredFetch({
-        input: `/page/${editdata.key}/manage/seo`,
-        init: {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-            source: "web-admin",
+      // Make both API calls in parallel
+      const [ogResponse, twitterResponse] = await Promise.all([
+        // OG Tags API call
+        featuredFetch({
+          input: `/social-meida/manage?ID=${ogid}`,
+          init: {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+              source: "web-admin",
+            },
+            body: JSON.stringify(ogPayload),
           },
-          body: JSON.stringify(payload),
-        },
-      });
+        }),
+        
+        // Twitter Card API call
+        featuredFetch({
+          input: `/social-meida/manage?ID=${twitterid}`,
+          init: {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+              source: "web-admin",
+            },
+            body: JSON.stringify(twitterPayload),
+          },
+        })
+      ]);
 
-      if (response.status === 1) {
-        message.success("SEO details saved successfully");
+      // Check if both API calls were successful
+      if (ogResponse.status === 1 && twitterResponse.status === 1) {
+        message.success("Social media details saved successfully");
         fetchPages();
         setOpen(false);
+        setTwitterImage('');
+        setOgImage('')
       } else {
-        message.error(response.message || "Failed to save SEO details.", 2);
+        // Handle partial success or failures
+        if (ogResponse.status !== 1) {
+          message.error(ogResponse.message);
+        }
+        
+        if (twitterResponse.status !== 1) {
+          message.error(twitterResponse.message );
+        }
       }
     } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
+      if (typeof error === 'string') {
+        error
+          ?.split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err));
+      }
+       else {
+        message.error(error);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -130,8 +336,7 @@ const Manage: React.FC<AddUserProps> = ({
           <Col span={12}>
             <Form.Item
               label="Title"
-              name="title"
-              // rules={[{ required: true, message: 'Please enter the meta title' }]}
+              name="ogtitle"
             >
               <Input placeholder="Enter Title" />
             </Form.Item>
@@ -140,8 +345,7 @@ const Manage: React.FC<AddUserProps> = ({
           <Col span={12}>
             <Form.Item
               label="Description"
-              name="description"
-              // rules={[{ required: true, message: 'Please enter the meta title' }]}
+              name="ogdescription"
             >
               <Input placeholder="Enter Description" />
             </Form.Item>
@@ -149,15 +353,7 @@ const Manage: React.FC<AddUserProps> = ({
         </Row>
 
         <div className="grid grid-cols-2 gap-4">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "16px",
-              marginBottom: "20px",
-            }}
-          >
-            {/* Image Preview Div */}
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mb-6">
             <div
               style={{
                 height: "101px",
@@ -172,50 +368,40 @@ const Manage: React.FC<AddUserProps> = ({
                 position: "relative",
               }}
             >
-              {/* {image ? ( */}
-              <>
-                <img
-                  src={
-                    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"
-                  }
-                  alt="uploaded"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    borderRadius: "4px",
-                  }}
-                  // crossOrigin=""
-                  crossOrigin="anonymous"
-                />
-                {/* Delete button with inline function */}
-                <Button
-                  shape="circle"
-                  icon={<DeleteOutlined />}
-                  size="small"
-                  //   onClick={() => setImage("")} // Inline function to remove image
-                  style={{
-                    position: "absolute",
-                    top: "5px",
-                    right: "5px",
-                    backgroundColor: "rgba(0, 0, 0, 0.5)",
-                    color: "white",
-                    border: "none",
-                  }}
-                />
-              </>
-              {/* ) : (
-              <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
-            )} */}
+              {ogimage ? (
+                <>
+                  <img
+                    src={ogimage}
+                    alt="uploaded"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      borderRadius: "4px",
+                    }}
+                  />
+                  <Button
+                    shape="circle"
+                    icon={<DeleteOutlined />}
+                    size="small"
+                    onClick={() => setOgImage("")}
+                    style={{
+                      position: "absolute",
+                      top: "5px",
+                      right: "5px",
+                      backgroundColor: "rgba(0, 0, 0, 0.5)",
+                      color: "white",
+                      border: "none",
+                    }}
+                  />
+                </>
+              ) : (
+                <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
+              )}
             </div>
 
-            {/* Upload Button */}
             <div>
-              <Upload
-                //   customRequest={handleUpload}
-                showUploadList={false}
-                accept="image/png, image/jpeg, image/gif"
-              >
+              <Upload customRequest={handleUploadOG} showUploadList={false} accept="image/png, image/jpeg, image/gif">
                 <Button
                   icon={<UploadOutlined />}
                   style={{
@@ -228,9 +414,7 @@ const Manage: React.FC<AddUserProps> = ({
                   Upload File
                 </Button>
               </Upload>
-              <p style={{ marginTop: "8px", color: "black" }}>
-                JPG, GIF, or PNG. Max size of 800K
-              </p>
+              <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
             </div>
           </div>
 
@@ -258,7 +442,7 @@ const Manage: React.FC<AddUserProps> = ({
             <Form.Item
               label="Card"
               name="card"
-              // rules={[{ required: true, message: 'Please enter the meta title' }]}
+              initialValue="summary_large_image"
             >
               <Input placeholder="Card" disabled />
             </Form.Item>
@@ -268,7 +452,7 @@ const Manage: React.FC<AddUserProps> = ({
             <Form.Item
               label="Site"
               name="Site"
-              // rules={[{ required: true, message: 'Please enter the meta title' }]}
+              initialValue="@SatyaHindi"
             >
               <Input placeholder="Site" disabled />
             </Form.Item>
@@ -280,7 +464,6 @@ const Manage: React.FC<AddUserProps> = ({
             <Form.Item
               label="Title"
               name="title"
-              // rules={[{ required: true, message: 'Please enter the meta title' }]}
             >
               <Input placeholder="Enter Title" />
             </Form.Item>
@@ -290,7 +473,6 @@ const Manage: React.FC<AddUserProps> = ({
             <Form.Item
               label="Description"
               name="description"
-              // rules={[{ required: true, message: 'Please enter the meta title' }]}
             >
               <Input placeholder="Enter Description" />
             </Form.Item>
@@ -298,15 +480,7 @@ const Manage: React.FC<AddUserProps> = ({
         </Row>
 
         <div className="grid grid-cols-2 gap-4">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "16px",
-              marginBottom: "20px",
-            }}
-          >
-            {/* Image Preview Div */}
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mb-6">
             <div
               style={{
                 height: "101px",
@@ -321,50 +495,40 @@ const Manage: React.FC<AddUserProps> = ({
                 position: "relative",
               }}
             >
-              {/* {image ? ( */}
-              <>
-                <img
-                  src={
-                    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"
-                  }
-                  alt="uploaded"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    borderRadius: "4px",
-                  }}
-                  // crossOrigin=""
-                  crossOrigin="anonymous"
-                />
-                {/* Delete button with inline function */}
-                <Button
-                  shape="circle"
-                  icon={<DeleteOutlined />}
-                  size="small"
-                  //   onClick={() => setImage("")} // Inline function to remove image
-                  style={{
-                    position: "absolute",
-                    top: "5px",
-                    right: "5px",
-                    backgroundColor: "rgba(0, 0, 0, 0.5)",
-                    color: "white",
-                    border: "none",
-                  }}
-                />
-              </>
-              {/* ) : (
-              <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
-            )} */}
+              {twitterimage ? (
+                <>
+                  <img
+                    src={twitterimage}
+                    alt="uploaded"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      borderRadius: "4px",
+                    }}
+                  />
+                  <Button
+                    shape="circle"
+                    icon={<DeleteOutlined />}
+                    size="small"
+                    onClick={() => setTwitterImage("")}
+                    style={{
+                      position: "absolute",
+                      top: "5px",
+                      right: "5px",
+                      backgroundColor: "rgba(0, 0, 0, 0.5)",
+                      color: "white",
+                      border: "none",
+                    }}
+                  />
+                </>
+              ) : (
+                <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
+              )}
             </div>
 
-            {/* Upload Button */}
             <div>
-              <Upload
-                //   customRequest={handleUpload}
-                showUploadList={false}
-                accept="image/png, image/jpeg, image/gif"
-              >
+              <Upload customRequest={handleUploadTwitter} showUploadList={false} accept="image/png, image/jpeg, image/gif">
                 <Button
                   icon={<UploadOutlined />}
                   style={{
@@ -377,9 +541,7 @@ const Manage: React.FC<AddUserProps> = ({
                   Upload File
                 </Button>
               </Upload>
-              <p style={{ marginTop: "8px", color: "black" }}>
-                JPG, GIF, or PNG. Max size of 800K
-              </p>
+              <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
             </div>
           </div>
         </div>

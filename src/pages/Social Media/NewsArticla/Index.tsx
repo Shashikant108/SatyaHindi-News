@@ -161,6 +161,7 @@ export default function Index() {
       pagesdetails();
       setTwitterImage('');
       setOgImage('');
+      fetchGloble();
     }
   }, [seoDrawerVisible]);
 
@@ -169,6 +170,41 @@ export default function Index() {
       pagesdetails();
     }
   }, [editingArticle]);
+
+  const fetchGloble = async () => {
+  try {
+    const response = await featuredFetch<ApiResult<any[]>>({
+      input: `/global/details-list`,
+      init: {
+        method: "GET",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+        },
+      },
+    });
+
+    console.log('response', response);
+
+    if (response && response.status === 1) {
+      const payload = response.payload; // This is an array
+
+      form.setFieldsValue({
+        site: payload.find((item: any) => item.key_name === "og-sitename")?.key_value || "",
+        type: payload.find((item: any) => item.key_name === "og-type")?.key_value || "",
+        card: payload.find((item: any) => item.key_name === "twitter-card")?.key_value || "summary_large_image",
+        Site: payload.find((item: any) => item.key_name === "twitter-site")?.key_value || "@SatyaHindi",
+      });
+    } else {
+      message.error(response.message);
+    }
+  } catch (error: any) {
+    // The error handling logic you had was trying to split error as a string,
+    // but usually error is an object, so let's simplify
+    message.error(error.message || "Error fetching data");
+  }
+};
 
 const pagesdetails = async () => {
   const ogquery = createQueryString({
@@ -198,15 +234,12 @@ const pagesdetails = async () => {
     });
 
     // Handle OG Tags data
-    if (ogResponse?.status === 1 && ogResponse.payload && ogResponse.payload.list && ogResponse.payload.list.length > 0) {
-      const ogRecord = ogResponse.payload.list[0];
+    if (ogResponse?.status === 1) {
+      const ogRecord = ogResponse.payload[0];
       setOgId(ogRecord.uniqueId);
       
       // Set OG Tags data
       form.setFieldsValue({
-        pageUrl: editingArticle.title || "", 
-        site: ogResponse.payload.global?.find((item:any) => item.key_name === "og-sitename")?.key_value ,
-        type: ogResponse.payload.global?.find((item:any) => item.key_name === "og-type")?.key_value ,
         ogtitle: ogRecord.title || "",
         ogdescription: ogRecord.description || "",
         width: ogRecord.width || "",
@@ -216,13 +249,6 @@ const pagesdetails = async () => {
       if (ogRecord.image) {
         setOgImage(ogRecord.image);
       }
-    } else {
-      // Set default values if no OG data
-      form.setFieldsValue({
-        pageUrl: editingArticle.name || "",
-        site: "Satya Hindi",
-        type: "website"
-      });
     }
 
     // Fetch Twitter Tags data
@@ -239,13 +265,11 @@ const pagesdetails = async () => {
     });
 
     // Handle Twitter Tags data
-    if (twResponse?.status === 1 && twResponse.payload && twResponse.payload.list && twResponse.payload.list.length > 0) {
-      const twitterRecord = twResponse.payload.list[0];
+    if (twResponse?.status === 1) {
+      const twitterRecord = twResponse.payload[0];
       setTwitterId(twitterRecord.uniqueId);
       
       form.setFieldsValue({
-        card: twResponse.payload.global?.find((item:any) => item.key_name === "twitter-card")?.key_value || "summary_large_image",
-        Site: twResponse.payload.global?.find((item:any) => item.key_name === "twitter-site")?.key_value || "@SatyaHindi",
         title: twitterRecord.title || "",
         description: twitterRecord.description || "",
       });
@@ -253,50 +277,79 @@ const pagesdetails = async () => {
       if (twitterRecord.image) {
         setTwitterImage(twitterRecord.image);
       }
-    } else {
-      // Set default values if no Twitter data
-      form.setFieldsValue({
-        card: "summary_large_image",
-        Site: "@SatyaHindi"
-      });
-    }
+    } 
+    // else {
+    //   // Set default values if no Twitter data
+    //   form.setFieldsValue({
+    //     card: "summary_large_image",
+    //     Site: "@SatyaHindi"
+    //   });
+    // }
   } catch (error) {
     // message.error(error instanceof Error ? error.message : String(error));
   }
 };
 
+const generateSlug = (text: string): string => {
+  if (!text) return '';
+     const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL; 
+    return portalUrl+ '/' + text
+    .toLowerCase()
+    .replace(/[^\w\s/-]/g, '') // Allow `/` to stay, remove other special chars
+    .replace(/\s+/g, '-')      // Replace spaces with hyphens
+    .replace(/-+/g, '-')       // Replace multiple hyphens with single hyphen
+    .replace(/\/+/g, '/')      // Ensure only one slash if multiple
+    .trim();                   // Trim leading/trailing spaces
+};
+useEffect(() => {
+  if (seoDrawerVisible && editingArticle) {
+    console.log(editingArticle)
+    // const pageNameToUse = editingArticle.title || "";
+    const pageNameToUse = `${editingArticle.categoryName || ''}/${editingArticle.title || ''}`.trim();
+    const generatedSlug = generateSlug(pageNameToUse);
+
+    form.setFieldsValue({
+      pageUrl: generatedSlug,
+    });
+  }
+}, [seoDrawerVisible, editingArticle]);
+
   const onFinish = async (values: any) => {
     try {
       setLoading(true);
       const token = localStorage.getItem("CMS_TOKEN");
-      
+
       // Create payload for OG Tags
       const ogPayload = {
-        title: values.ogtitle,
-        description: values.ogdescription,
-        image: ogimage || '/images/Default.png',
-        width: Number(values.width),
-        height: Number(values.height),
+        title: values.ogtitle || "",
+        description: values.ogdescription || "",
+        image: ogimage || '',
+        width: values.width ? Number(values.width) : 0,
+        height: values.height ? Number(values.height) : 0,
         typeSlug: 1,
         type: 'news-article',
         objectId: editingArticle.ID
       };
-      
+
       // Create payload for Twitter Card
       const twitterPayload = {
-        title: values.title,
-        description: values.description,
-        image: twitterimage || 'null',
+        title: values.title || "",
+        description: values.description || "",
+        image: twitterimage || '',
         typeSlug: 2,
         type: 'news-article',
         objectId: editingArticle.ID
       };
 
+      // Determine API endpoints based on whether IDs exist
+      const ogEndpoint = `/social-meida/manage${ogid ? `?ID=${ogid}` : ''}`;
+      const twitterEndpoint = `/social-meida/manage${twitterid ? `?ID=${twitterid}` : ''}`;
+
       // Make both API calls in parallel
       const [ogResponse, twitterResponse] = await Promise.all([
         // OG Tags API call
         featuredFetch({
-          input: `/social-meida/manage?ID=${ogid}`,
+          input: ogEndpoint,
           init: {
             method: "POST",
             headers: {
@@ -307,10 +360,10 @@ const pagesdetails = async () => {
             body: JSON.stringify(ogPayload),
           },
         }),
-        
+
         // Twitter Card API call
         featuredFetch({
-          input: `/social-meida/manage?ID=${twitterid}`,
+          input: twitterEndpoint,
           init: {
             method: "POST",
             headers: {
@@ -329,15 +382,17 @@ const pagesdetails = async () => {
         fetchArticles();
         setSeoDrawerVisible(false);
         setTwitterImage('');
-        setOgImage('')
+        setOgImage('');
+        setOgId('');
+        setTwitterId('');
       } else {
         // Handle partial success or failures
         if (ogResponse.status !== 1) {
-          message.error(ogResponse.message);
+          message.error(ogResponse.message || "Failed to save OG tags");
         }
-        
+
         if (twitterResponse.status !== 1) {
-          message.error(twitterResponse.message );
+          message.error(twitterResponse.message || "Failed to save Twitter card");
         }
       }
     } catch (error: any) {
@@ -347,13 +402,103 @@ const pagesdetails = async () => {
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       }
-       else {
-        message.error(error);
+      else {
+        message.error(error.message || "An error occurred while saving");
       }
     } finally {
       setLoading(false);
     }
   };
+
+  // const onFinish = async (values: any) => {
+  //   try {
+  //     setLoading(true);
+  //     const token = localStorage.getItem("CMS_TOKEN");
+      
+  //     // Create payload for OG Tags
+  //     const ogPayload = {
+  //       title: values.ogtitle,
+  //       description: values.ogdescription,
+  //       image: ogimage || '',
+  //       width: Number(values.width),
+  //       height: Number(values.height),
+        // typeSlug: 1,
+        // type: 'news-article',
+        // objectId: editingArticle.ID
+  //     };
+      
+  //     // Create payload for Twitter Card
+  //     const twitterPayload = {
+  //       title: values.title,
+  //       description: values.description,
+  //       image: twitterimage || '',
+  //       typeSlug: 2,
+  //       type: 'news-article',
+  //       objectId: editingArticle.ID
+  //     };
+
+  //     // Make both API calls in parallel
+  //     const [ogResponse, twitterResponse] = await Promise.all([
+  //       // OG Tags API call
+  //       featuredFetch({
+  //         input: `/social-meida/manage?ID=${ogid}`,
+  //         init: {
+  //           method: "POST",
+  //           headers: {
+  //             Authorization: `Bearer ${token}`,
+  //             "Content-Type": "application/json",
+  //             source: "web-admin",
+  //           },
+  //           body: JSON.stringify(ogPayload),
+  //         },
+  //       }),
+        
+  //       // Twitter Card API call
+  //       featuredFetch({
+  //         input: `/social-meida/manage?ID=${twitterid}`,
+  //         init: {
+  //           method: "POST",
+  //           headers: {
+  //             Authorization: `Bearer ${token}`,
+  //             "Content-Type": "application/json",
+  //             source: "web-admin",
+  //           },
+  //           body: JSON.stringify(twitterPayload),
+  //         },
+  //       })
+  //     ]);
+
+  //     // Check if both API calls were successful
+  //     if (ogResponse.status === 1 && twitterResponse.status === 1) {
+  //       message.success("Social media details saved successfully");
+  //       fetchArticles();
+  //       setSeoDrawerVisible(false);
+  //       setTwitterImage('');
+  //       setOgImage('')
+  //     } else {
+  //       // Handle partial success or failures
+  //       if (ogResponse.status !== 1) {
+  //         message.error(ogResponse.message);
+  //       }
+        
+  //       if (twitterResponse.status !== 1) {
+  //         message.error(twitterResponse.message );
+  //       }
+  //     }
+  //   } catch (error: any) {
+  //     if (typeof error === 'string') {
+  //       error
+  //         ?.split(",")
+  //         .map((e: string) => e.trim())
+  //         .forEach((err: string) => message.error(err));
+  //     }
+  //      else {
+  //       message.error(error);
+  //     }
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
 
     const handleSearch = () => {
@@ -1073,6 +1218,7 @@ const pagesdetails = async () => {
             <Form.Item
               label="Title"
               name="ogtitle"
+               rules={[{ required: true, message: 'Please enter the title' }]}
             >
               <Input placeholder="Enter Title" />
             </Form.Item>
@@ -1082,6 +1228,7 @@ const pagesdetails = async () => {
             <Form.Item
               label="Description"
               name="ogdescription"
+               rules={[{ required: true, message: 'Please enter the description' }]}
             >
               <Input placeholder="Enter Description" />
             </Form.Item>
@@ -1200,6 +1347,7 @@ const pagesdetails = async () => {
             <Form.Item
               label="Title"
               name="title"
+               rules={[{ required: true, message: 'Please enter the title' }]}
             >
               <Input placeholder="Enter Title" />
             </Form.Item>
@@ -1209,6 +1357,7 @@ const pagesdetails = async () => {
             <Form.Item
               label="Description"
               name="description"
+               rules={[{ required: true, message: 'Please enter the description' }]}
             >
               <Input placeholder="Enter Description" />
             </Form.Item>

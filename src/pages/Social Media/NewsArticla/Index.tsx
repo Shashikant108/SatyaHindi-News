@@ -261,7 +261,7 @@ const pagesdetails = async () => {
       });
     }
   } catch (error) {
-    message.error(error instanceof Error ? error.message : String(error));
+    // message.error(error instanceof Error ? error.message : String(error));
   }
 };
 

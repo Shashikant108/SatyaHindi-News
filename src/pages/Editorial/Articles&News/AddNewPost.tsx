@@ -1796,6 +1796,7 @@ export default function AddNewPost() {
                                                             theme="snow"
                                                             placeholder="Enter paragraph"
                                                             value={field.value || ""} // Ensure empty string if undefined
+
                                                             onChange={(val) =>
                                                                 setSelectedFields((prevFields) =>
                                                                     prevFields.map((f) =>

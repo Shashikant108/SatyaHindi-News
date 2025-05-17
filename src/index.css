@@ -323,7 +323,6 @@ div[contenteditable] ul {
   min-height: 150px;
   padding: 8px;
   border: 1px solid #ccc;
-  border-radius: 4px;
   outline: none;
   font-family: Arial, sans-serif; /* Default font */
   font-size: 16px;

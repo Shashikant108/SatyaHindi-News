@@ -57,6 +57,7 @@ interface Article {
   scheduleDate: string
   picture: string
   url: string
+  readTime: any
 
 }
 interface ReporterType {
@@ -137,16 +138,11 @@ export default function EditPost() {
   const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
-
-
-
-
-  // const [selectedRelatedNews, setSelectedRelatedNews] = useState<Record<string, any>[]>([]);
   const [selectedArticlesMap, setSelectedArticlesMap] = useState<{ [fieldId: string]: Article[] }>({});
-
-
   const [writers, setWriters] = useState([]); // API fetched options
   const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
+
+
   const [searchText, setSearchText] = useState(""); // Track input text
   const [mediaList, setMediaList] = useState<string[]>([]);
   const [totalImages, setTotalImages] = useState(0); // Total 
@@ -335,7 +331,7 @@ export default function EditPost() {
     }
   };
 
-   const fetchStatusDropdown = async () => {
+  const fetchStatusDropdown = async () => {
     try {
       setLoading(true);
       const response = await featuredFetch<ApiResult<any>>({
@@ -360,7 +356,7 @@ export default function EditPost() {
 
 
         setStatus(fetchedStatusData)
-      } 
+      }
     } catch (error) {
       console.error("Error fetching parentcategories:", error);
     } finally {
@@ -502,7 +498,8 @@ export default function EditPost() {
   const addField = (key: string, label: string, parentId?: string) => {
     const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
     const newField = {
-      id: newFieldId, key, label, menu: [...menuItems], value: key === "paragraph" ? "" : undefined, // ✅ add empty value for paragraph
+      id: newFieldId, key, label, menu: [...menuItems],
+      // value: key === "paragraph" ? "" : undefined, // ✅ add empty value for paragraph
     };
 
     setSelectedFields((prevFields) => {
@@ -1198,7 +1195,6 @@ export default function EditPost() {
         }
 
 
-
         else if (key.startsWith("relpost-")) {
           const fieldId = key.split("relpost-")[1]; // extract the field's unique ID
           const titleValue = values[key] || "सम्बंधित खबरें";
@@ -1212,14 +1208,12 @@ export default function EditPost() {
               title: article.title,
               url: article.url, // Update if you have actual URL
               image: article.picture || "", // Add fallback if image is missing
+              readTime: article.readTime || ""
             })),
           });
         }
 
       });
-
-
-
 
       // Prepare the request data based on the form values
       let requestData: any = {
@@ -1275,10 +1269,7 @@ export default function EditPost() {
         requestData.newsBody = newsBody; // ✅ Only add if it's not empty
       }
 
-      console.log("Selected Videos Map:", selectedVideosMap);
-      console.log("Final newsBody:", newsBody);
-
-
+   
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/${selectedStoryID}/update`,
         init: {
@@ -1500,8 +1491,10 @@ export default function EditPost() {
           scheduleDate: Article.timestamps.publishedOn,
           picture: Article.postImg,
           url: Article.url,
+          readTime: Article.readTime,
 
         }));
+
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
 
@@ -1513,6 +1506,10 @@ export default function EditPost() {
     }
 
   };
+
+
+
+  
 
   const fetchCategoryList = async () => {
     try {
@@ -2916,26 +2913,6 @@ export default function EditPost() {
                               <div className="min-h-[30px] border border-gray-300 rounded-md px-2 py-1 flex flex-wrap gap-1 bg-white">
 
 
-                                {/* {(selectedVideosMap[field.id] || []).map((videoTitle, index) => (
-                                  <div
-                                    key={index}
-                                    className="bg-gray-100 px-2 py-1 rounded-full text-xs flex items-center gap-1"
-                                  >
-                                    <span>{videoTitle}</span>
-                                    <div
-                                      onClick={() => {
-                                        setSelectedVideosMap((prev) => ({
-                                          ...prev,
-                                          [field.id]: prev[field.id].filter((_, i) => i !== index),
-                                        }));
-                                      }}
-                                      className="hover:text-red-500 cursor-pointer"
-                                    >
-                                      <span className="text-lg font-bold text-red-800">&times;</span>
-                                    </div>
-                                  </div>
-                                ))} */}
-
                                 {(selectedVideosMap[field.id] || []).map((video, index) => (
                                   <div
                                     key={index}
@@ -3080,7 +3057,7 @@ export default function EditPost() {
                                   value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
 
                                   onChange={(newStatus) => {
-                                    setStatusList(newStatus || "", );
+                                    setStatusList(newStatus || "",);
                                     setPage(1); // 👈 Reset to page 1
 
                                   }}

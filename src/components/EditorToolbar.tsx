@@ -4,14 +4,17 @@
 import React, { useState } from "react";
 import { AiOutlineOrderedList, AiOutlineUnorderedList } from "react-icons/ai";
 import { FaStrikethrough } from "react-icons/fa";
+import { FaImage } from "react-icons/fa6";
 import { ImClearFormatting } from "react-icons/im";
 import { MdFormatColorText } from "react-icons/md";
 import { PiTextItalicFill } from "react-icons/pi";
-import { TbBackground} from "react-icons/tb";
+import { TbBackground } from "react-icons/tb";
 
 type ToolbarProps = {
   execCommand: (command: string, value?: string) => void;
 };
+
+
 
 function ColorPickerIcon({
   title,
@@ -19,23 +22,51 @@ function ColorPickerIcon({
   Icon,
 }: {
   title: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onChange: (color: string) => void;
   Icon: React.ComponentType<{ size?: number }>;
 }) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const savedSelection = React.useRef<Range | null>(null);
+  
+
+  const saveSelection = () => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      savedSelection.current = sel.getRangeAt(0);
+    }
+  };
+
+  const restoreSelection = () => {
+    const sel = window.getSelection();
+    if (sel && savedSelection.current) {
+      sel.removeAllRanges();
+      sel.addRange(savedSelection.current);
+    }
+  };
+
+  const handleColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    restoreSelection(); // restore user selection
+    onChange(e.target.value); // apply the color
+  };
 
   return (
-    <div title={title} onClick={() => inputRef.current?.click()} className="cursor-pointer">
+    <div
+      title={title}
+      onMouseDown={saveSelection} // save selection before losing focus
+      onClick={() => inputRef.current?.click()}
+      className="cursor-pointer"
+    >
       <input
         type="color"
         ref={inputRef}
-        onChange={onChange}
+        onChange={handleColorChange}
         className="absolute w-0 h-0 opacity-0"
       />
       <Icon size={16} />
     </div>
   );
 }
+
 
 export default function Toolbar({ execCommand }: ToolbarProps) {
   const [font, setFont] = useState("");
@@ -54,7 +85,7 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
   };
 
   return (
-    <div className="flex flex-wrap gap-3 p-2 border rounded mb-2 items-center bg-white">
+    <div className="flex flex-wrap gap-3 p-2 border  border-[#ccc]  items-center bg-white">
       <select value={header} onChange={onHeaderChange} className="border px-2 py-1 rounded">
         <option value="">Normal</option>
         {[1, 2, 3, 4, 5, 6].map((h) => (
@@ -72,33 +103,42 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
         ))}
       </select>
 
-      <button onClick={() => execCommand("bold")} title="Bold">B</button>
-      <button onClick={() => execCommand("italic")} title="Italic">
+      <button onClick={(e) => { e.preventDefault(); execCommand("bold"); }} title="Bold">B</button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("italic"); }} title="Italic">
         <PiTextItalicFill size={16} />
       </button>
-      <button onClick={() => execCommand("underline")} title="Underline">
+      <button onClick={(e) => { e.preventDefault(); execCommand("underline"); }} title="Underline">
         U
       </button>
-      <button onClick={() => execCommand("strikeThrough")} title="Strikethrough">
+      <button onClick={(e) => { e.preventDefault(); execCommand("strikeThrough"); }} title="Strikethrough">
         <FaStrikethrough size={16} />
       </button>
 
-      <button onClick={() => execCommand("insertOrderedList")} title="Ordered List">
+      <button onClick={(e) => { e.preventDefault(); execCommand("insertOrderedList"); }} title="Ordered List">
         <AiOutlineOrderedList size={16} />
       </button>
-      <button onClick={() => execCommand("insertUnorderedList")} title="Unordered List">
+      <button onClick={(e) => { e.preventDefault(); execCommand("insertUnorderedList"); }} title="Unordered List">
         <AiOutlineUnorderedList size={16} />
       </button>
 
-      <ColorPickerIcon title="Text Color" Icon={MdFormatColorText} onChange={(e) => execCommand("foreColor", e.target.value)} />
-      <ColorPickerIcon title="Background Color" Icon={TbBackground} onChange={(e) => execCommand("hiliteColor", e.target.value)} />
+      <ColorPickerIcon
+        title="Text Color"
+        Icon={MdFormatColorText}
+        onChange={(color) => execCommand("foreColor", color)}
+      />
+      <ColorPickerIcon
+        title="Background Color"
+        Icon={TbBackground}
+        onChange={(color) => execCommand("hiliteColor", color)}
+      />
 
-      <button onClick={() => execCommand("justifyLeft")} title="Align Left">⬅️</button>
-      <button onClick={() => execCommand("justifyCenter")} title="Align Center">↔️</button>
-      <button onClick={() => execCommand("justifyRight")} title="Align Right">➡️</button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyLeft"); }} title="Align Left">⬅️</button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyCenter"); }} title="Align Center">↔️</button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyRight"); }} title="Align Right">➡️</button>
 
       <button
-        onClick={() => {
+        onClick={(e) => {
+          e.preventDefault();
           const url = prompt("Enter link URL");
           if (url) execCommand("createLink", url);
         }}
@@ -108,17 +148,23 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
       </button>
 
       <button
-        onClick={() => {
+        onClick={(e) => {
+          e.preventDefault();
           const url = prompt("Enter image URL");
           if (url) execCommand("insertImage", url);
         }}
         title="Insert Image"
       >
-        🖼️
+        <FaImage />
+
       </button>
 
-      <button onClick={() => execCommand("removeFormat")} title="Clear Formatting"><ImClearFormatting  />
-</button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("removeFormat"); }} title="Clear Formatting">
+        <ImClearFormatting />
+      </button>
     </div>
   );
 }
+
+
+

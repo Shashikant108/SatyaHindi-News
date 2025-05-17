@@ -36,7 +36,7 @@ export default function CustomEditor({ value, onChange }: CustomEditorProps) {
         ref={editorRef}
         contentEditable
         suppressContentEditableWarning
-        className="border p-2 rounded min-h-[150px] contenteditable-editor"
+        className="border p-2  min-h-[150px] contenteditable-editor"
         onInput={(e) => onChange(e.currentTarget.innerHTML)}
       />
     </div>

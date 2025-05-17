@@ -107,7 +107,6 @@ export default function EditPost() {
   const [menuItems, setMenuItems] = useState<any | null>(null);
   const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
   const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
-  // const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
   const [reporter, setReporter] = useState<ReporterType[]>([]);
 
   const [tranlator, setTranlator] = useState<TranslatorType[]>([]);
@@ -130,14 +129,14 @@ export default function EditPost() {
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
   const [author, setAuthor] = useState("");
+  const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [category, setCategory] = useState("");
+  const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [statusList, setStatusList] = useState("");
+  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
-  const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+  
   const [selectedArticlesMap, setSelectedArticlesMap] = useState<{ [fieldId: string]: Article[] }>({});
   const [writers, setWriters] = useState([]); // API fetched options
   const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
@@ -1700,7 +1699,6 @@ export default function EditPost() {
   useEffect(() => {
     form.setFieldsValue({ imageUrl });
   }, [imageUrl]);
-
 
 
   useEffect(() => {

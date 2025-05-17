@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Tooltip, Pagination } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Tooltip, Pagination, Space, DatePicker } from 'antd';
 import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -24,6 +24,7 @@ import ErrorBoundary from "../../../components/ErrorBoundary";
 import { RiTwitterXFill, RiVideoChatLine } from 'react-icons/ri';
 import { GiRadioTower, GiSave } from 'react-icons/gi';
 import CustomEditor from '../../../components/CustomEditor';
+import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
 
 
 // }
@@ -71,7 +72,6 @@ export default function AddNewPost() {
         PiSoundcloudLogo,
         AiOutlineLink,
         FaFacebookF,
-        // AiOutlineTwitter,
         RiTwitterXFill,
         AiOutlineInstagram,
         ImMagicWand,
@@ -120,12 +120,10 @@ export default function AddNewPost() {
     const [writers, setWriters] = useState([]); // API fetched options
     const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
     const [searchText, setSearchText] = useState(""); // Track input text
-    // const [imageList, setMediaList] = useState<string[]>([]);
     const [mediaList, setMediaList] = useState<string[]>([]);
 
     const [totalImages, setTotalImages] = useState(0); // Total 
     const [imgPerPage, setImgPerPage] = useState(51);
-    // const [currentPage, setCurrentPage] = useState(1);
     const [imagepage, setImgPage] = useState(1);
 
     const [selectedStoryType, setSelectedStoryType] = useState(null);
@@ -158,6 +156,15 @@ export default function AddNewPost() {
     const [search, setSearch] = useState<Record<string, string>>({});
     const [data, setData] = useState<Record<string, Article[]>>({});
     const [totalRecords, setTotalRecords] = useState<Record<string, number>>({});
+
+    const [category, setCategory] = useState<Record<string, string>>({});
+    const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+    const [author, setAuthor] = useState<Record<string, string>>({});
+    const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+    const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
+    const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+
+
 
 
     const handleImageSearch = () => {
@@ -206,6 +213,139 @@ export default function AddNewPost() {
             }
         }
     }, [debouncedUrl]);
+
+
+
+    const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
+    const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
+
+
+    const handleStoriesDateChange = (fieldId: string, dates: any) => {
+        if (dates) {
+            setStartDate((prev) => ({
+                ...prev,
+                [fieldId]: dayjs(dates[0]).format("DD-MM-YYYY"),
+            }));
+            setEndDate((prev) => ({
+                ...prev,
+                [fieldId]: dayjs(dates[1]).format("DD-MM-YYYY"),
+            }));
+        } else {
+            setStartDate((prev) => ({ ...prev, [fieldId]: "" }));
+            setEndDate((prev) => ({ ...prev, [fieldId]: "" }));
+        }
+        setPage((prev) => ({ ...prev, [fieldId]: 1 }));
+
+        fetchArticles(
+            fieldId,
+            1,
+            pageSize[fieldId] || 10,
+            search[fieldId] || "",
+            category[fieldId] || "",
+            author[fieldId] || "",
+            statusList[fieldId] || "",
+            dayjs(dates?.[0]).format("DD-MM-YYYY") || "",
+            dayjs(dates?.[1]).format("DD-MM-YYYY") || ""
+        );
+    };
+
+
+
+    const fetchWriterStoriesDropdown = async () => {
+        try {
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `writer/list/basic`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+
+            if (response && response.status === 1 && response.payload) {
+                const fetchedwriterData = response.payload.map((writer: any) => ({
+                    // ID: writer.ID,
+                    ID: String(writer.ID),
+                    name: writer.firstName + " " + writer.lastName,
+                    nameLng: writer.firstNameLng + " " + writer.lastNameLng ? writer.firstNameLng + " " + writer.lastNameLng : writer.firstName + " " + writer.lastName
+                }));
+
+
+                setWriterDropdown(fetchedwriterData)
+            }
+        } catch (error: any) {
+            console.error(error);
+        }
+    };
+
+    const fetchCategoryDropdown = async () => {
+        try {
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `category/list/basic`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+
+            if (response && response.status === 1 && response.payload) {
+                const fetchedParentData = response.payload.map((category: any) => ({
+                    // ID: category.ID,
+                    ID: String(category.ID),
+                    name: category.name,
+                    nameLng: category.nameLng ? category.nameLng : category.name
+                }));
+
+
+                setCategories(fetchedParentData)
+            }
+        } catch (error: any) {
+            console.error(error);
+        }
+    };
+
+
+    const fetchStatusDropdown = async () => {
+        try {
+            setLoading(true);
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/list/status`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+
+            if (response && response.status === 1 && response.payload) {
+                const fetchedStatusData = response.payload.map((status: any) => ({
+                    // value: status.value,
+                    value: String(status.value), // 👈 string conversion if needed
+                    label: status.label,
+                }));
+
+
+                setStatus(fetchedStatusData)
+            }
+        } catch (error) {
+            console.error("Error fetching parentcategories:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const fetchtwitter = async (url: any, id: any) => {
         if (!url || url.length < 10) return;
@@ -271,11 +411,6 @@ export default function AddNewPost() {
     }, [selectedFields.map((f) => f.embedHtml).join("")]);
 
 
-
-
-
-
-
     const fetchmedia = async (type: "image" | "video") => {
         try {
             setMediaList([]);
@@ -318,81 +453,18 @@ export default function AddNewPost() {
     };
 
 
-    // const fetchArticles = async (fieldId: string) => {
-    //     console.log("Fetching articles for", fieldId); // 👈 log here to trace it
-
-    //     try {
-    //         setData((prev: any) => ({ ...prev, [fieldId]: [] }));
-    //         settableLoading((prev) => ({ ...prev, [fieldId]: true }));
-
-    //         const query = createQueryString({
-
-    //             page: page[fieldId] || 1,
-    //             recPerPage: pageSize[fieldId] || 10,
-    //             q: search[fieldId] || "",
-
-    //             // author,
-    //             // status: statusList,
-    //             // categoryId: category,
-    //             // startDate,
-    //             // endDate
-    //         });
-
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: `article/list?${query}`,
-    //             init: {
-    //                 method: "GET",
-    //                 headers: {
-    //                     source: "web-admin",
-    //                     "Content-Type": "application/json",
-    //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-    //                 },
-    //             },
-    //         });
-
-    //         if (response && response.status === 1 && response.payload) {
-    //             const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-
-    //                 id: Article?.ID,
-    //                 title: Article.title,
-    //                 titleLng: Article.titleLng,
-    //                 lastModifiedOn: Article.timestamps.lastModifiedOn,
-    //                 categoryNameLng: Article.category.nameLng,
-    //                 categoryName: Article.category.name,
-    //                 writerName: Article.author.writerNames,
-    //                 storyType: Article.storyType,
-    //                 status: Article.status,
-    //                 publishedDate: Article.timestamps.publishedOn,
-    //                 draftedDate: Article.timestamps.lastModifiedOn,
-    //                 scheduleDate: Article.timestamps.publishedOn,
-    //                 picture: Article.postImg,
-    //                 url: Article.url,
-    //                 readTime: Article.readTime,
-
-    //             }));
-
-
-    //             setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
-    //             setTotalRecords((prev: any) => ({ ...prev, [fieldId]: response.payload.paginationInfo?.total || 0 }));
-
-
-    //         } else {
-    //             message.error(response?.message)
-    //         }
-    //     } catch (error: any) {
-    //         // message.error(error)
-    //     } finally {
-    //         settableLoading((prev) => ({ ...prev, [fieldId]: false }));
-    //     }
-
-    // };
 
 
     const fetchArticles = async (
         fieldId: string,
         currentPage?: number,
         currentPageSize?: number,
-        currentSearch?: string
+        currentSearch?: string,
+        currentCategory?: string,
+        currentAuthor?: string,
+        currentStatus?: string,
+        currentStartDate?: string,
+        currentEndDate?: string
     ) => {
         try {
             setData((prev) => ({ ...prev, [fieldId]: [] }));
@@ -402,6 +474,12 @@ export default function AddNewPost() {
                 page: currentPage || page[fieldId] || 1,
                 recPerPage: currentPageSize || pageSize[fieldId] || 10,
                 q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
+                categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
+                author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "", // ✅ optional
+                status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "", // ✅ Add this
+                startDate: currentStartDate || startDate[fieldId] || "",
+                endDate: currentEndDate || endDate[fieldId] || "",
+
             });
 
             const response = await featuredFetch<ApiResult<any>>({
@@ -433,7 +511,6 @@ export default function AddNewPost() {
                     picture: Article.postImg,
                     url: Article.url,
                     readTime: Article.readTime,
-
                 }));
 
                 setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
@@ -445,7 +522,7 @@ export default function AddNewPost() {
                 message.error(response?.message);
             }
         } catch (error) {
-            // message.error(error);
+            console.error(error);
         } finally {
             settableLoading((prev) => ({ ...prev, [fieldId]: false }));
         }
@@ -1453,6 +1530,9 @@ export default function AddNewPost() {
         fetchStoryType()
         fetchCategoryList()
         fetchReporterAndTranslator()
+        fetchCategoryDropdown()
+        fetchWriterStoriesDropdown()
+        fetchStatusDropdown()
 
     }, [])
 
@@ -1476,7 +1556,8 @@ export default function AddNewPost() {
 
         // Fetch articles only for newly added fields
         newlyAddedFieldIds.forEach((fieldId) => {
-            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "");
+            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], statusList[fieldId], startDate[fieldId] || "",
+                endDate[fieldId] || "");
         });
 
         // Update the ref to current fields for next comparison
@@ -1743,64 +1824,6 @@ export default function AddNewPost() {
                                                     </ErrorBoundary>
                                                 )}
 
-
-                                                {/* {field.key === "image" && (
-                                                    <>
-
-                                                        <div className="flex items-center gap-2">
-                                                            <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
-                                                                className="w-full">
-                                                                <Input
-                                                                    placeholder="Image URL"
-                                                                    readOnly
-                                                                    value={field.value || ""}
-                                                                    onChange={(e) =>
-                                                                        setSelectedFields((prevFields) =>
-                                                                            prevFields.map((f) =>
-                                                                                f.id === field.id ? { ...f, value: e.target.value } : f
-                                                                            )
-                                                                        )
-                                                                    }
-                                                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                                />
-
-                                                            </Form.Item>
-
-
-                                                            <button
-                                                                className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                                                onClick={() => {
-                                                                    setOpen(true);
-                                                                    setActiveBrowse(true);
-                                                                    setActiveFieldId(field.id)
-                                                                }}
-                                                            >
-                                                                Browse
-                                                            </button>
-                                                        </div>
-
-
-                                                        <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
-                                                            <Input
-                                                                placeholder="Caption of image"
-                                                                value={field.caption || ""}
-
-                                                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                                                            />
-                                                        </Form.Item>
-
-
-                                                        {field.value && (
-                                                            <div className="mt-4" key={`img-preview-${field.id}`}>
-                                                                <img
-                                                                    src={field.value}
-                                                                    alt="Selected Preview"
-                                                                    className="w-full rounded-lg shadow-lg "
-                                                                />
-                                                            </div>
-                                                        )}
-                                                    </>
-                                                )} */}
                                                 {field.key === "image" && (
                                                     <>
 
@@ -1823,7 +1846,7 @@ export default function AddNewPost() {
                                                             </Form.Item>
                                                             <button
                                                                 className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                                                // onClick={() => { setOpen(true); setActiveBrowse(true); setActiveFieldId(field.id) }}
+
                                                                 onClick={() => {
                                                                     setOpen(true);
                                                                     setActiveBrowse(true);
@@ -1882,21 +1905,7 @@ export default function AddNewPost() {
 
                                                         {field.value && (
                                                             <div className="mt-4">
-                                                                {/* {isYouTube(field.value) ? (
-                                                                    <iframe
-                                                                        src={getEmbedUrl(field.value)}
-                                                                        title="Video Preview"
-                                                                        className="w-full min-h-96  rounded-lg shadow-lg"
-                                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                                        allowFullScreen
-                                                                    />
-                                                                ) : (
-                                                                    <video
-                                                                        src={field.value}
-                                                                        controls
-                                                                        className="w-full min-h-96  rounded-lg shadow-lg"
-                                                                    />
-                                                                )} */}
+
                                                                 {isSupportedVideo(field.value) ? (
                                                                     <iframe
                                                                         src={getEmbedUrl(field.value)}
@@ -2371,26 +2380,6 @@ export default function AddNewPost() {
 
                                                             <div className='flex justify-between'>
 
-                                                                {/* <Input
-                                                                    placeholder="Search here"
-                                                                    className="w-full lg:w-1/4 rounded-md mb-2"
-                                                                    prefix={<SearchOutlined />}
-                                                                    value={search[field.id] || ""}
-                                                                    onChange={(e) => {
-                                                                        const value = e.target.value;
-                                                                        setSearch((prev) => ({ ...prev, [field.id]: value }));
-                                                                        setPage((prev) => ({ ...prev, [field.id]: 1 }));
-
-                                                                        // If input was cleared
-                                                                        if (value === "") {
-                                                                            fetchArticles(field.id); // Trigger fetch on clear
-                                                                        }
-                                                                    }}
-                                                                    onPressEnter={() => fetchArticles(field.id)} // Trigger fetch only on Enter
-                                                                    allowClear
-                                                                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                                                                /> */}
-
 
                                                                 <Input
                                                                     placeholder="Search here"
@@ -2404,38 +2393,39 @@ export default function AddNewPost() {
 
                                                                         if (value === "") {
                                                                             // Fetch all results if cleared
-                                                                            fetchArticles(field.id, 1, pageSize[field.id] || 10, "");
+                                                                            fetchArticles(field.id, 1, pageSize[field.id] || 10, "", category[field.id], author[field.id] || "", statusList[field.id], startDate[field.id] || "",
+                                                                                endDate[field.id] || ""
+                                                                            );
                                                                         }
                                                                     }}
                                                                     onPressEnter={() => {
-                                                                        fetchArticles(field.id, 1, pageSize[field.id] || 10, search[field.id] || "");
+                                                                        fetchArticles(field.id, 1, pageSize[field.id] || 10, search[field.id] || "", category[field.id], author[field.id] || "", statusList[field.id], startDate[field.id] || "",
+                                                                            endDate[field.id] || ""
+                                                                        );
                                                                     }}
                                                                     allowClear
                                                                     onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
                                                                 />
 
-
-
-
-
-                                                                {/* <Space className="">
+                                                                <Space className="">
                                                                     <DatePicker.RangePicker
                                                                         format="DD-MM-YYYY"
-                                                                        onChange={handleStoriesDateChange}
+                                                                        onChange={(dates) => handleStoriesDateChange(field.id, dates)}
                                                                         value={
-                                                                            startDate && endDate
-                                                                                ? [dayjs(startDate, "DD-MM-YYYY"), dayjs(endDate, "DD-MM-YYYY")]
+                                                                            startDate[field.id] && endDate[field.id]
+                                                                                ? [dayjs(startDate[field.id], "DD-MM-YYYY"), dayjs(endDate[field.id], "DD-MM-YYYY")]
                                                                                 : null
                                                                         }
                                                                         allowClear
                                                                     />
-                                                                </Space> */}
+
+                                                                </Space>
 
                                                             </div>
 
                                                             {/* filter */}
 
-                                                            {/* <Space
+                                                            <Space
                                                                 className='grid grid-cols-3 gap-4 my-4'
                                                             >
 
@@ -2443,39 +2433,62 @@ export default function AddNewPost() {
                                                                     placeholder="All Categories"
                                                                     allowClear
                                                                     className="w-full"
-                                                                    value={category || undefined}
+                                                                    value={category[field.id] || undefined}
+
 
                                                                     onChange={(newCategory) => {
-                                                                        setCategory(newCategory || "");
-                                                                        setPage(1); // 👈 Reset to page 1
+                                                                        setCategory((prev) => ({ ...prev, [field.id]: newCategory || "" }));
+                                                                        setPage((prev) => ({ ...prev, [field.id]: 1 }));
+
+                                                                        fetchArticles(
+                                                                            field.id,
+                                                                            1,
+                                                                            pageSize[field.id] || 10,
+                                                                            search[field.id] || "",
+                                                                            newCategory || "",
+                                                                            author[field.id] || "",
+                                                                            statusList[field.id],
+                                                                            startDate[field.id] || "",
+                                                                            endDate[field.id] || ""
+
+                                                                        );
                                                                     }}
+
                                                                     showSearch
                                                                     optionFilterProp="children"
                                                                     filterOption={(input: string, option: any) =>
                                                                         option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                                                                     }
                                                                 >
-                                                                    {categories.map((category) => (
-                                                                        <Select.Option key={category.ID} value={category.ID}>
-                                                                            {category.name}
+                                                                    {categories.map((cat) => (
+                                                                        <Select.Option key={cat.ID} value={cat.ID}>
+                                                                            {cat.name}
                                                                         </Select.Option>
                                                                     ))}
                                                                 </Select>
-
 
 
                                                                 <Select
                                                                     placeholder="Choose Author"
                                                                     allowClear
                                                                     className="w-full"
-                                                                    value={writerDropdown.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
+                                                                    value={author[field.id] || undefined}
+                                                                    onChange={(newAuthor: string) => {
+                                                                        setAuthor((prev) => ({ ...prev, [field.id]: newAuthor || "" }));
+                                                                        setPage((prev) => ({ ...prev, [field.id]: 1 }));
 
-                                                                    onChange={(newAuthor: any) => {
-                                                                        setAuthor(newAuthor || "");
-                                                                        setPage(1); // 👈 Reset to page 1
-
+                                                                        fetchArticles(
+                                                                            field.id,
+                                                                            1,
+                                                                            pageSize[field.id] || 10,
+                                                                            search[field.id] || "",
+                                                                            category[field.id] || "",
+                                                                            newAuthor || "",
+                                                                            statusList[field.id],
+                                                                            startDate[field.id] || "",
+                                                                            endDate[field.id] || ""
+                                                                        );
                                                                     }}
-
                                                                     showSearch
                                                                     optionFilterProp="children"
                                                                     filterOption={(input: string, option: any) =>
@@ -2489,20 +2502,32 @@ export default function AddNewPost() {
                                                                     ))}
                                                                 </Select>
 
+
+
                                                                 <Select
                                                                     placeholder="All Status"
                                                                     className="w-full"
                                                                     allowClear
-                                                                    value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
-
+                                                                    value={statusList[field.id] || undefined}
                                                                     onChange={(newStatus) => {
-                                                                        setStatusList(newStatus || "",);
-                                                                        setPage(1); // 👈 Reset to page 1
+                                                                        setStatusList((prev) => ({ ...prev, [field.id]: newStatus || "" }));
+                                                                        setPage((prev) => ({ ...prev, [field.id]: 1 }));
 
+                                                                        fetchArticles(
+                                                                            field.id,
+                                                                            1,
+                                                                            pageSize[field.id] || 10,
+                                                                            search[field.id] || "",
+                                                                            category[field.id] || "",
+                                                                            author[field.id] || "",
+                                                                            newStatus || "",
+                                                                            startDate[field.id] || "",
+                                                                            endDate[field.id] || ""
+                                                                        );
                                                                     }}
                                                                     showSearch
                                                                     optionFilterProp="children"
-                                                                    filterOption={(input: string, option: any) =>
+                                                                    filterOption={(input: any, option: any) =>
                                                                         option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                                                                     }
                                                                 >
@@ -2513,7 +2538,8 @@ export default function AddNewPost() {
                                                                     ))}
                                                                 </Select>
 
-                                                            </Space> */}
+
+                                                            </Space>
 
 
 
@@ -2529,20 +2555,6 @@ export default function AddNewPost() {
 
                                                                 rowKey="id"
 
-                                                                // pagination={{
-                                                                //     current: page[field.id] || 1,
-                                                                //     pageSize: pageSize[field.id] || 10,
-                                                                //     total: totalRecords[field.id] || 0,
-                                                                //     showSizeChanger: true,
-                                                                //     pageSizeOptions: ["10", "20", "50", "100"],
-                                                                //     showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                                                                //     onChange: (newPage, newSize) => {
-                                                                //         setData((prev: any) => ({ ...prev, [field.id]: [] }));
-                                                                //         setPage((prev) => ({ ...prev, [field.id]: newPage }));
-                                                                //         setPageSize((prev) => ({ ...prev, [field.id]: newSize }));
-                                                                //         fetchArticles(field.id);
-                                                                //     },
-                                                                // }}
 
                                                                 pagination={{
                                                                     current: page[field.id] || 1,
@@ -2551,11 +2563,27 @@ export default function AddNewPost() {
                                                                     showSizeChanger: true,
                                                                     pageSizeOptions: ["10", "20", "50", "100"],
                                                                     showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+
                                                                     onChange: (newPage, newSize) => {
+                                                                        console.log("Pagination change:", { newPage, newSize, authorId: author[field.id] });
+
                                                                         setPage((prev) => ({ ...prev, [field.id]: newPage }));
                                                                         setPageSize((prev) => ({ ...prev, [field.id]: newSize }));
-                                                                        fetchArticles(field.id, newPage, newSize, search[field.id] || "");
-                                                                    },
+                                                                        fetchArticles(
+                                                                            field.id,
+                                                                            newPage,
+                                                                            newSize,
+                                                                            search[field.id] || "",
+                                                                            category[field.id] || "",
+                                                                            author[field.id] || "",
+                                                                            statusList[field.id],
+                                                                            startDate[field.id] || "",
+                                                                            endDate[field.id] || ""
+                                                                        );
+                                                                    }
+
+
                                                                 }}
 
                                                                 rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

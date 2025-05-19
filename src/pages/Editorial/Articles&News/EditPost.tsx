@@ -119,24 +119,11 @@ export default function EditPost() {
   const [selectedStoryType, setSelectedStoryType] = useState(null);
 
 
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [totalRecords, setTotalRecords] = useState<number>(0);
-  const [data, setData] = useState<Article[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  // const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+  const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
-  const [author, setAuthor] = useState("");
-  const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  const [category, setCategory] = useState("");
-  const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  const [statusList, setStatusList] = useState("");
-  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  
+
   const [selectedArticlesMap, setSelectedArticlesMap] = useState<{ [fieldId: string]: Article[] }>({});
   const [writers, setWriters] = useState([]); // API fetched options
   const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
@@ -172,6 +159,20 @@ export default function EditPost() {
   const [activeFileVideoNewsId, setActiveFileVideoNewsId] = useState<any>(null);
 
 
+  const [tableloading, settableLoading] = useState<Record<string, boolean>>({});
+  const [page, setPage] = useState<Record<string, number>>({});
+  const [pageSize, setPageSize] = useState<Record<string, number>>({});
+  const [search, setSearch] = useState<Record<string, string>>({});
+  const [data, setData] = useState<Record<string, Article[]>>({});
+  const [totalRecords, setTotalRecords] = useState<Record<string, number>>({});
+  const [category, setCategory] = useState<Record<string, string>>({});
+  const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+  const [author, setAuthor] = useState<Record<string, string>>({});
+  const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+  const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
+  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+  const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
+  const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
 
 
 
@@ -188,16 +189,6 @@ export default function EditPost() {
   }, [selectedStoryID]);
 
 
-  const [query, setQuery] = useState("");
-  const handleSearch = () => {
-    setSearch(query);
-    setPage(1)
-
-  };
-  const handleClear = () => {
-    setQuery("");
-    setSearch("");
-  };
 
 
 
@@ -268,6 +259,134 @@ export default function EditPost() {
 
 
 
+
+  const fetchArticles = async (
+    fieldId: string,
+    currentPage?: number,
+    currentPageSize?: number,
+    currentSearch?: string,
+    currentCategory?: string,
+    currentAuthor?: string,
+    currentStatus?: string,
+    currentStartDate?: string,
+    currentEndDate?: string
+  ) => {
+    try {
+      setData((prev) => ({ ...prev, [fieldId]: [] }));
+      settableLoading((prev) => ({ ...prev, [fieldId]: true }));
+
+      const query = createQueryString({
+        page: currentPage || page[fieldId] || 1,
+        recPerPage: currentPageSize || pageSize[fieldId] || 10,
+        q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
+        categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
+        author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "", // ✅ optional
+        status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "", // ✅ Add this
+        startDate: currentStartDate || startDate[fieldId] || "",
+        endDate: currentEndDate || endDate[fieldId] || "",
+
+      });
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
+          id: Article?.ID,
+          title: Article.title,
+          titleLng: Article.titleLng,
+          lastModifiedOn: Article.timestamps.lastModifiedOn,
+          categoryNameLng: Article.category.nameLng,
+          categoryName: Article.category.name,
+          writerName: Article.author.writerNames,
+          storyType: Article.storyType,
+          status: Article.status,
+          publishedDate: Article.timestamps.publishedOn,
+          draftedDate: Article.timestamps.lastModifiedOn,
+          scheduleDate: Article.timestamps.publishedOn,
+          picture: Article.postImg,
+          url: Article.url,
+          readTime: Article.readTime,
+        }));
+
+        setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
+        setTotalRecords((prev) => ({
+          ...prev,
+          [fieldId]: response.payload.paginationInfo?.total || 0,
+        }));
+      } else {
+        message.error(response?.message);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      settableLoading((prev) => ({ ...prev, [fieldId]: false }));
+    }
+  };
+
+  const prevSelectedFieldsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    const prevFieldIds = prevSelectedFieldsRef.current;
+    const currentFieldIds = selectedFields
+      .filter(f => f.key === "related-news")
+      .map(f => f.id);
+
+    // Find newly added fields by comparing current with previous
+    const newlyAddedFieldIds = currentFieldIds.filter(id => !prevFieldIds.includes(id));
+
+    // Fetch articles only for newly added fields
+    newlyAddedFieldIds.forEach((fieldId) => {
+      fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], statusList[fieldId], startDate[fieldId] || "",
+        endDate[fieldId] || "");
+    });
+
+    // Update the ref to current fields for next comparison
+    prevSelectedFieldsRef.current = currentFieldIds;
+
+  }, [selectedFields]);
+
+
+  const handleStoriesDateChange = (fieldId: string, dates: any) => {
+    if (dates) {
+      setStartDate((prev) => ({
+        ...prev,
+        [fieldId]: dayjs(dates[0]).format("DD-MM-YYYY"),
+      }));
+      setEndDate((prev) => ({
+        ...prev,
+        [fieldId]: dayjs(dates[1]).format("DD-MM-YYYY"),
+      }));
+    } else {
+      setStartDate((prev) => ({ ...prev, [fieldId]: "" }));
+      setEndDate((prev) => ({ ...prev, [fieldId]: "" }));
+    }
+    setPage((prev) => ({ ...prev, [fieldId]: 1 }));
+
+    fetchArticles(
+      fieldId,
+      1,
+      pageSize[fieldId] || 10,
+      search[fieldId] || "",
+      category[fieldId] || "",
+      author[fieldId] || "",
+      statusList[fieldId] || "",
+      dayjs(dates?.[0]).format("DD-MM-YYYY") || "",
+      dayjs(dates?.[1]).format("DD-MM-YYYY") || ""
+    );
+  };
+
+
+
   const fetchWriterStoriesDropdown = async () => {
     try {
       const response = await featuredFetch<ApiResult<any>>({
@@ -330,6 +449,7 @@ export default function EditPost() {
     }
   };
 
+
   const fetchStatusDropdown = async () => {
     try {
       setLoading(true);
@@ -363,17 +483,8 @@ export default function EditPost() {
     }
   };
 
-  const handleStoriesDateChange = (dates: any) => {
-    if (dates) {
-      setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
-      setEndDate(dayjs(dates[1]).format("DD-MM-YYYY"));
-    } else {
-      setStartDate("");
-      setEndDate("");
-    }
-    setPage(1); // 👈 Reset to first page on date filter change
 
-  };
+
 
   const fetchtwitter = async (url: any, id: any) => {
     if (!url || url.length < 10) return;
@@ -1268,7 +1379,7 @@ export default function EditPost() {
         requestData.newsBody = newsBody; // ✅ Only add if it's not empty
       }
 
-   
+
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/${selectedStoryID}/update`,
         init: {
@@ -1325,7 +1436,7 @@ export default function EditPost() {
     if (value && moment.isMoment(value)) {
 
       setPublishTime(value);
-      setAutoUpdate(false); // Stop auto updating when user selects a time
+      setAutoUpdate(false); 
     }
   };
 
@@ -1350,13 +1461,14 @@ export default function EditPost() {
             source: "web-admin",
           },
           body: JSON.stringify({
-            datetime: publishTime.unix(), // Convert to Unix timestamp
+            datetime: publishTime.unix(), 
           }),
         },
       });
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item?.id !== selectedStoryID));
+        // setData((prevData) => prevData.filter((item) => item?.id !== selectedStoryID));
+
         setIsPublished(true);
 
 
@@ -1387,7 +1499,7 @@ export default function EditPost() {
 
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item?.id !== selectedStoryID));
+        // setData((prevData) => prevData.filter((item) => item?.id !== selectedStoryID));
         setIsPublished(false)
         message.success(response.message || "Article Unpublish successfully.");
       }
@@ -1444,71 +1556,10 @@ export default function EditPost() {
 
 
 
-  const fetchArticles = async () => {
-    try {
-      setData([]);
-
-      const query = createQueryString({
-
-        page,
-        recPerPage: pageSize,
-        q: search,
-        author,
-        status: statusList,
-        categoryId: category,
-        startDate,
-        endDate
-      });
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `article/list?${query}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-
-      if (response && response.status === 1 && response.payload) {
-        const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-
-          id: Article?.ID,
-          title: Article.title,
-          titleLng: Article.titleLng,
-          lastModifiedOn: Article.timestamps.lastModifiedOn,
-          categoryNameLng: Article.category.nameLng,
-          categoryName: Article.category.name,
-          writerName: Article.author.writerNames,
-          storyType: Article.storyType,
-          status: Article.status,
-          publishedDate: Article.timestamps.publishedOn,
-          draftedDate: Article.timestamps.lastModifiedOn,
-          scheduleDate: Article.timestamps.publishedOn,
-          picture: Article.postImg,
-          url: Article.url,
-          readTime: Article.readTime,
-
-        }));
-
-        setData(fetchedData);
-        setTotalRecords(response.payload.paginationInfo?.total || 0);
-
-      } else {
-        message.error(response?.message)
-      }
-    } catch (error: any) {
-      // message.error(error)
-    }
-
-  };
 
 
 
-  
+
 
   const fetchCategoryList = async () => {
     try {
@@ -1689,7 +1740,6 @@ export default function EditPost() {
     fetchStoryType()
     fetchCategoryList()
     fetchReporterAndTranslator()
-    fetchArticles()
     fetchCategoryDropdown()
     fetchWriterStoriesDropdown()
     fetchStatusDropdown()
@@ -1701,10 +1751,7 @@ export default function EditPost() {
   }, [imageUrl]);
 
 
-  useEffect(() => {
-    fetchArticles();
-  }, [page, pageSize, search, category, author, statusList, startDate, endDate]);
-
+ 
 
   useEffect(() => {
     if (browseUrl && activeFieldId) {
@@ -1937,15 +1984,7 @@ export default function EditPost() {
       if (response?.status === 1) {
         message.success(response.message || "SEO data updated successfully!");
 
-        // ✅ Update state only if response has payload with metaData
-        if (response.payload && 'metaData' in response.payload) {
-          setData((prevCategories) =>
-            prevCategories.map((cat) =>
-              cat.id === selectedStoryID ? { ...cat, ...response.payload.metaData } : cat
-            )
-          );
-        }
-
+       
         setSeoDrawerVisible(false); // ✅ Close Drawer
       } else {
         message.error(
@@ -2964,30 +3003,45 @@ export default function EditPost() {
 
                               <div className='flex justify-between'>
 
+
                                 <Input
                                   placeholder="Search here"
-                                  className="w-full lg:w-52 rounded-md "
+                                  className="w-full lg:w-1/4 rounded-md mb-2"
                                   prefix={<SearchOutlined />}
-                                  value={query}
-                                  onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                                  onPressEnter={handleSearch}
-                                  onClear={handleClear}
+                                  value={search[field.id] || ""}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    setSearch((prev) => ({ ...prev, [field.id]: value }));
+                                    setPage((prev) => ({ ...prev, [field.id]: 1 }));
+
+                                    if (value === "") {
+                                      // Fetch all results if cleared
+                                      fetchArticles(field.id, 1, pageSize[field.id] || 10, "", category[field.id], author[field.id] || "", statusList[field.id], startDate[field.id] || "",
+                                        endDate[field.id] || ""
+                                      );
+                                    }
+                                  }}
+                                  onPressEnter={() => {
+                                    fetchArticles(field.id, 1, pageSize[field.id] || 10, search[field.id] || "", category[field.id], author[field.id] || "", statusList[field.id], startDate[field.id] || "",
+                                      endDate[field.id] || ""
+                                    );
+                                  }}
                                   allowClear
                                   onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
                                 />
 
-
                                 <Space className="">
                                   <DatePicker.RangePicker
                                     format="DD-MM-YYYY"
-                                    onChange={handleStoriesDateChange}
+                                    onChange={(dates) => handleStoriesDateChange(field.id, dates)}
                                     value={
-                                      startDate && endDate
-                                        ? [dayjs(startDate, "DD-MM-YYYY"), dayjs(endDate, "DD-MM-YYYY")]
+                                      startDate[field.id] && endDate[field.id]
+                                        ? [dayjs(startDate[field.id], "DD-MM-YYYY"), dayjs(endDate[field.id], "DD-MM-YYYY")]
                                         : null
                                     }
                                     allowClear
                                   />
+
                                 </Space>
 
                               </div>
@@ -3002,39 +3056,62 @@ export default function EditPost() {
                                   placeholder="All Categories"
                                   allowClear
                                   className="w-full"
-                                  value={category || undefined}
+                                  value={category[field.id] || undefined}
+
 
                                   onChange={(newCategory) => {
-                                    setCategory(newCategory || "");
-                                    setPage(1); // 👈 Reset to page 1
+                                    setCategory((prev) => ({ ...prev, [field.id]: newCategory || "" }));
+                                    setPage((prev) => ({ ...prev, [field.id]: 1 }));
+
+                                    fetchArticles(
+                                      field.id,
+                                      1,
+                                      pageSize[field.id] || 10,
+                                      search[field.id] || "",
+                                      newCategory || "",
+                                      author[field.id] || "",
+                                      statusList[field.id],
+                                      startDate[field.id] || "",
+                                      endDate[field.id] || ""
+
+                                    );
                                   }}
+
                                   showSearch
                                   optionFilterProp="children"
                                   filterOption={(input: string, option: any) =>
                                     option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                                   }
                                 >
-                                  {categories.map((category) => (
-                                    <Select.Option key={category.ID} value={category.ID}>
-                                      {category.name}
+                                  {categories.map((cat) => (
+                                    <Select.Option key={cat.ID} value={cat.ID}>
+                                      {cat.name}
                                     </Select.Option>
                                   ))}
                                 </Select>
-
 
 
                                 <Select
                                   placeholder="Choose Author"
                                   allowClear
                                   className="w-full"
-                                  value={writerDropdown.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
+                                  value={author[field.id] || undefined}
+                                  onChange={(newAuthor: string) => {
+                                    setAuthor((prev) => ({ ...prev, [field.id]: newAuthor || "" }));
+                                    setPage((prev) => ({ ...prev, [field.id]: 1 }));
 
-                                  onChange={(newAuthor: any) => {
-                                    setAuthor(newAuthor || "");
-                                    setPage(1); // 👈 Reset to page 1
-
+                                    fetchArticles(
+                                      field.id,
+                                      1,
+                                      pageSize[field.id] || 10,
+                                      search[field.id] || "",
+                                      category[field.id] || "",
+                                      newAuthor || "",
+                                      statusList[field.id],
+                                      startDate[field.id] || "",
+                                      endDate[field.id] || ""
+                                    );
                                   }}
-
                                   showSearch
                                   optionFilterProp="children"
                                   filterOption={(input: string, option: any) =>
@@ -3048,20 +3125,32 @@ export default function EditPost() {
                                   ))}
                                 </Select>
 
+
+
                                 <Select
                                   placeholder="All Status"
                                   className="w-full"
                                   allowClear
-                                  value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
-
+                                  value={statusList[field.id] || undefined}
                                   onChange={(newStatus) => {
-                                    setStatusList(newStatus || "",);
-                                    setPage(1); // 👈 Reset to page 1
+                                    setStatusList((prev) => ({ ...prev, [field.id]: newStatus || "" }));
+                                    setPage((prev) => ({ ...prev, [field.id]: 1 }));
 
+                                    fetchArticles(
+                                      field.id,
+                                      1,
+                                      pageSize[field.id] || 10,
+                                      search[field.id] || "",
+                                      category[field.id] || "",
+                                      author[field.id] || "",
+                                      newStatus || "",
+                                      startDate[field.id] || "",
+                                      endDate[field.id] || ""
+                                    );
                                   }}
                                   showSearch
                                   optionFilterProp="children"
-                                  filterOption={(input: string, option: any) =>
+                                  filterOption={(input: any, option: any) =>
                                     option?.children?.toString().toLowerCase().includes(input.toLowerCase())
                                   }
                                 >
@@ -3072,6 +3161,7 @@ export default function EditPost() {
                                   ))}
                                 </Select>
 
+
                               </Space>
 
 
@@ -3079,22 +3169,43 @@ export default function EditPost() {
                               <Table
                                 className="border rounded-md"
                                 columns={getColumns(field.id)} // ✅ This fixes your issue
-                                dataSource={data}
+                                dataSource={data[field.id] || []}
+                                loading={{
+                                  spinning: tableloading[field.id] || false,
+                                  indicator: <Spin indicator={redLoaderIcon} />,
+                                }}
 
-                                rowKey="ID"
+                                rowKey="id"
+
+
                                 pagination={{
-                                  current: page,
-                                  pageSize: pageSize,
-                                  total: totalRecords,
+                                  current: page[field.id] || 1,
+                                  pageSize: pageSize[field.id] || 10,
+                                  total: totalRecords[field.id] || 0,
                                   showSizeChanger: true,
                                   pageSizeOptions: ["10", "20", "50", "100"],
                                   showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
 
+
                                   onChange: (newPage, newSize) => {
-                                    setData([]);
-                                    setPage(newPage);
-                                    setPageSize(newSize);
-                                  },
+                                    console.log("Pagination change:", { newPage, newSize, authorId: author[field.id] });
+
+                                    setPage((prev) => ({ ...prev, [field.id]: newPage }));
+                                    setPageSize((prev) => ({ ...prev, [field.id]: newSize }));
+                                    fetchArticles(
+                                      field.id,
+                                      newPage,
+                                      newSize,
+                                      search[field.id] || "",
+                                      category[field.id] || "",
+                                      author[field.id] || "",
+                                      statusList[field.id],
+                                      startDate[field.id] || "",
+                                      endDate[field.id] || ""
+                                    );
+                                  }
+
+
                                 }}
 
                                 rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

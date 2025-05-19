@@ -110,7 +110,6 @@ export default function AddNewPost() {
     const [open, setOpen] = useState(false);
 
 
-    const [tableloading, settableLoading] = useState<Record<string, boolean>>({});
 
     const [loading, setLoading] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
@@ -151,18 +150,20 @@ export default function AddNewPost() {
 
 
 
+    const [tableloading, settableLoading] = useState<Record<string, boolean>>({});
     const [page, setPage] = useState<Record<string, number>>({});
     const [pageSize, setPageSize] = useState<Record<string, number>>({});
     const [search, setSearch] = useState<Record<string, string>>({});
     const [data, setData] = useState<Record<string, Article[]>>({});
     const [totalRecords, setTotalRecords] = useState<Record<string, number>>({});
-
     const [category, setCategory] = useState<Record<string, string>>({});
     const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [author, setAuthor] = useState<Record<string, string>>({});
     const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
     const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+    const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
+    const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
 
 
 
@@ -216,8 +217,100 @@ export default function AddNewPost() {
 
 
 
-    const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
-    const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
+    const fetchArticles = async (
+        fieldId: string,
+        currentPage?: number,
+        currentPageSize?: number,
+        currentSearch?: string,
+        currentCategory?: string,
+        currentAuthor?: string,
+        currentStatus?: string,
+        currentStartDate?: string,
+        currentEndDate?: string
+    ) => {
+        try {
+            setData((prev) => ({ ...prev, [fieldId]: [] }));
+            settableLoading((prev) => ({ ...prev, [fieldId]: true }));
+
+            const query = createQueryString({
+                page: currentPage || page[fieldId] || 1,
+                recPerPage: currentPageSize || pageSize[fieldId] || 10,
+                q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
+                categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
+                author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "", // ✅ optional
+                status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "", // ✅ Add this
+                startDate: currentStartDate || startDate[fieldId] || "",
+                endDate: currentEndDate || endDate[fieldId] || "",
+
+            });
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `article/list?${query}`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response && response.status === 1 && response.payload) {
+                const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
+                    id: Article?.ID,
+                    title: Article.title,
+                    titleLng: Article.titleLng,
+                    lastModifiedOn: Article.timestamps.lastModifiedOn,
+                    categoryNameLng: Article.category.nameLng,
+                    categoryName: Article.category.name,
+                    writerName: Article.author.writerNames,
+                    storyType: Article.storyType,
+                    status: Article.status,
+                    publishedDate: Article.timestamps.publishedOn,
+                    draftedDate: Article.timestamps.lastModifiedOn,
+                    scheduleDate: Article.timestamps.publishedOn,
+                    picture: Article.postImg,
+                    url: Article.url,
+                    readTime: Article.readTime,
+                }));
+
+                setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
+                setTotalRecords((prev) => ({
+                    ...prev,
+                    [fieldId]: response.payload.paginationInfo?.total || 0,
+                }));
+            } else {
+                message.error(response?.message);
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            settableLoading((prev) => ({ ...prev, [fieldId]: false }));
+        }
+    };
+
+      const prevSelectedFieldsRef = useRef<string[]>([]);
+
+    useEffect(() => {
+        const prevFieldIds = prevSelectedFieldsRef.current;
+        const currentFieldIds = selectedFields
+            .filter(f => f.key === "related-news")
+            .map(f => f.id);
+
+        // Find newly added fields by comparing current with previous
+        const newlyAddedFieldIds = currentFieldIds.filter(id => !prevFieldIds.includes(id));
+
+        // Fetch articles only for newly added fields
+        newlyAddedFieldIds.forEach((fieldId) => {
+            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], statusList[fieldId], startDate[fieldId] || "",
+                endDate[fieldId] || "");
+        });
+
+        // Update the ref to current fields for next comparison
+        prevSelectedFieldsRef.current = currentFieldIds;
+
+    }, [selectedFields]);
 
 
     const handleStoriesDateChange = (fieldId: string, dates: any) => {
@@ -347,6 +440,10 @@ export default function AddNewPost() {
         }
     };
 
+
+
+
+
     const fetchtwitter = async (url: any, id: any) => {
         if (!url || url.length < 10) return;
 
@@ -455,78 +552,6 @@ export default function AddNewPost() {
 
 
 
-    const fetchArticles = async (
-        fieldId: string,
-        currentPage?: number,
-        currentPageSize?: number,
-        currentSearch?: string,
-        currentCategory?: string,
-        currentAuthor?: string,
-        currentStatus?: string,
-        currentStartDate?: string,
-        currentEndDate?: string
-    ) => {
-        try {
-            setData((prev) => ({ ...prev, [fieldId]: [] }));
-            settableLoading((prev) => ({ ...prev, [fieldId]: true }));
-
-            const query = createQueryString({
-                page: currentPage || page[fieldId] || 1,
-                recPerPage: currentPageSize || pageSize[fieldId] || 10,
-                q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
-                categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
-                author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "", // ✅ optional
-                status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "", // ✅ Add this
-                startDate: currentStartDate || startDate[fieldId] || "",
-                endDate: currentEndDate || endDate[fieldId] || "",
-
-            });
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `article/list?${query}`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-            if (response && response.status === 1 && response.payload) {
-                const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-                    id: Article?.ID,
-                    title: Article.title,
-                    titleLng: Article.titleLng,
-                    lastModifiedOn: Article.timestamps.lastModifiedOn,
-                    categoryNameLng: Article.category.nameLng,
-                    categoryName: Article.category.name,
-                    writerName: Article.author.writerNames,
-                    storyType: Article.storyType,
-                    status: Article.status,
-                    publishedDate: Article.timestamps.publishedOn,
-                    draftedDate: Article.timestamps.lastModifiedOn,
-                    scheduleDate: Article.timestamps.publishedOn,
-                    picture: Article.postImg,
-                    url: Article.url,
-                    readTime: Article.readTime,
-                }));
-
-                setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
-                setTotalRecords((prev) => ({
-                    ...prev,
-                    [fieldId]: response.payload.paginationInfo?.total || 0,
-                }));
-            } else {
-                message.error(response?.message);
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
-            settableLoading((prev) => ({ ...prev, [fieldId]: false }));
-        }
-    };
 
     const handleSecondaryCategoryChange = (checkedValues: any) => {
         setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
@@ -1543,28 +1568,7 @@ export default function AddNewPost() {
 
 
 
-    const prevSelectedFieldsRef = useRef<string[]>([]);
-
-    useEffect(() => {
-        const prevFieldIds = prevSelectedFieldsRef.current;
-        const currentFieldIds = selectedFields
-            .filter(f => f.key === "related-news")
-            .map(f => f.id);
-
-        // Find newly added fields by comparing current with previous
-        const newlyAddedFieldIds = currentFieldIds.filter(id => !prevFieldIds.includes(id));
-
-        // Fetch articles only for newly added fields
-        newlyAddedFieldIds.forEach((fieldId) => {
-            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], statusList[fieldId], startDate[fieldId] || "",
-                endDate[fieldId] || "");
-        });
-
-        // Update the ref to current fields for next comparison
-        prevSelectedFieldsRef.current = currentFieldIds;
-
-    }, [selectedFields]);
-
+  
 
 
 
@@ -2546,7 +2550,6 @@ export default function AddNewPost() {
                                                             <Table
                                                                 className="border rounded-md"
                                                                 columns={getColumns(field.id)} // ✅ This fixes your issue
-                                                                // dataSource={data}
                                                                 dataSource={data[field.id] || []}
                                                                 loading={{
                                                                     spinning: tableloading[field.id] || false,

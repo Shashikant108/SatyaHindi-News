@@ -10,6 +10,7 @@ import { ApiResult } from "../../utils/api-common";
 import { createQueryString,    usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
+import { MdOutlineCategory } from "react-icons/md";
 
 interface Category {
   ID: number;
@@ -390,7 +391,7 @@ export default function CategoryManageSeo() {
     <>
       {checkPermission("categories-meta-tag", "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4">Categories Meta Tag</h1>
+          <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><MdOutlineCategory />Categories Meta Tag</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
 

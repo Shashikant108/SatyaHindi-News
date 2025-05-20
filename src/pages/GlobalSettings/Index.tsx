@@ -85,6 +85,8 @@ const Index = () => {
           },
         },
       });
+
+      console.log('response',response)
       if (response?.status === 1) {
         const fetchedData = response.payload.data.map((item: any) => ({
           key: String(item.ID),

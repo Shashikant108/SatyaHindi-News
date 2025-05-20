@@ -55,7 +55,8 @@ interface Article {
   publishedDate: string
   draftedDate: string
   scheduleDate: string
-  picture: string
+  picture?: string
+  image?: string;
   url: string
   readTime: any
 
@@ -173,7 +174,8 @@ export default function EditPost() {
   const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
   const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
   const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
-
+  const [description, setDescription] = useState("");
+  const [synopsis, setSynopsis] = useState("");
 
 
   const [searchParams] = useSearchParams();
@@ -417,6 +419,8 @@ export default function EditPost() {
       console.error(error);
     }
   };
+
+
 
   const fetchCategoryDropdown = async () => {
     try {
@@ -1313,11 +1317,11 @@ export default function EditPost() {
           newsBody.push({
             key: "related-news",
             title: titleValue,
-            val: selectedArticles.map((article) => ({
+            val: selectedArticles.map((article:any) => ({
               id: article.id,
+              image: article.picture ||article.image || "", // Add fallback if image is missing
               title: article.title,
               url: article.url, // Update if you have actual URL
-              image: article.picture || "", // Add fallback if image is missing
               readTime: article.readTime || ""
             })),
           });
@@ -1436,7 +1440,7 @@ export default function EditPost() {
     if (value && moment.isMoment(value)) {
 
       setPublishTime(value);
-      setAutoUpdate(false); 
+      setAutoUpdate(false);
     }
   };
 
@@ -1461,7 +1465,7 @@ export default function EditPost() {
             source: "web-admin",
           },
           body: JSON.stringify({
-            datetime: publishTime.unix(), 
+            datetime: publishTime.unix(),
           }),
         },
       });
@@ -1751,7 +1755,7 @@ export default function EditPost() {
   }, [imageUrl]);
 
 
- 
+
 
   useEffect(() => {
     if (browseUrl && activeFieldId) {
@@ -1789,20 +1793,7 @@ export default function EditPost() {
       ["clean"], // Clear formatting
     ],
   };
-  const modulesDescription = {
-    toolbar: [
-      [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
-      [{ list: "ordered" }, { list: "bullet" }],
-      ["bold", "italic", "underline", "strike"],
-      [{ color: [] }, { background: [] }],
-      [{ align: [] }],
-      ["link", "image"],
-      ["clean"],
-    ],
-    clipboard: {
-      matchVisual: false, // avoid extra junk tags on paste
-    },
-  };
+
 
 
 
@@ -1984,7 +1975,7 @@ export default function EditPost() {
       if (response?.status === 1) {
         message.success(response.message || "SEO data updated successfully!");
 
-       
+
         setSeoDrawerVisible(false); // ✅ Close Drawer
       } else {
         message.error(
@@ -2022,6 +2013,7 @@ export default function EditPost() {
       };
     });
   };
+
 
 
 
@@ -2267,13 +2259,22 @@ export default function EditPost() {
             >
               <Input placeholder="Enter title in English..." />
             </Form.Item>
-            <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
-              <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+            <Form.Item
+              label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
+
+              <CustomEditor
+                value={description}
+                onChange={(val) => setDescription(val)}
+              />
             </Form.Item>
 
             {/* Synopsis */}
             <Form.Item label="Synopsis" name="synopsis" className='mb-12' rules={[{ required: true }]}   >
-              <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
+
+              <CustomEditor
+                value={synopsis}
+                onChange={(val) => setSynopsis(val)}
+              />
             </Form.Item>
 
             {/* Writers */}

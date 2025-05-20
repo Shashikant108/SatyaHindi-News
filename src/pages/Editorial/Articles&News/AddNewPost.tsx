@@ -44,9 +44,9 @@ interface Article {
     draftedDate: string
     scheduleDate: string
     picture: string
+    image: string
     url: string
     readTime: any
-
 }
 
 interface ReporterType {
@@ -164,7 +164,8 @@ export default function AddNewPost() {
     const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
     const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
     const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
-
+    const [description, setDescription] = useState("");
+    const [synopsis, setSynopsis] = useState("");
 
 
 
@@ -290,7 +291,7 @@ export default function AddNewPost() {
         }
     };
 
-      const prevSelectedFieldsRef = useRef<string[]>([]);
+    const prevSelectedFieldsRef = useRef<string[]>([]);
 
     useEffect(() => {
         const prevFieldIds = prevSelectedFieldsRef.current;
@@ -1121,11 +1122,11 @@ export default function AddNewPost() {
                     newsBody.push({
                         key: "related-news",
                         title: titleValue,
-                        val: selectedArticles.map((article) => ({
+                        val: selectedArticles.map((article:any) => ({
                             id: article.id,
                             title: article.title,
                             url: article.url, // Update if you have actual URL
-                            image: article.picture || "", // Add fallback if image is missing
+                            image: article.picture ||article.image || "", // Add fallback if image is missing
                             readTime: article.readTime || ""
                         })),
                     });
@@ -1536,17 +1537,7 @@ export default function AddNewPost() {
             ["clean"], // Clear formatting
         ],
     };
-    const modulesDescription = {
-        toolbar: [
-            [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
-            [{ list: "ordered" }, { list: "bullet" }],
-            ["bold", "italic", "underline", "strike"],
-            [{ color: [] }, { background: [] }],
-            [{ align: [] }],
-            ["link", "image"],
-            ["clean"], // Clear formatting
-        ],
-    };
+   
 
 
 
@@ -1568,7 +1559,7 @@ export default function AddNewPost() {
 
 
 
-  
+
 
 
 
@@ -1631,13 +1622,18 @@ export default function AddNewPost() {
                         </Form.Item>
                         <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}
                         >
-                            <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+                            <CustomEditor
+                                value={description}
+                                onChange={(val) => setDescription(val)}
+                            />
                         </Form.Item>
 
                         {/* Synopsis */}
                         <Form.Item label="Synopsis" name="synopsis" rules={[{ required: true }]} className='my-10'  >
-                            <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
-                        </Form.Item>
+                            <CustomEditor
+                                value={synopsis}
+                                onChange={(val) => setSynopsis(val)}
+                            />                        </Form.Item>
 
                         {/* Writers */}
                         <Form.Item label="Writers" name="writers"

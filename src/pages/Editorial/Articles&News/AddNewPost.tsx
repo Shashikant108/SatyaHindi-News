@@ -1748,7 +1748,8 @@ export default function AddNewPost() {
                             <CustomEditor
                                 value={synopsis}
                                 onChange={(val) => setSynopsis(val)}
-                            />                        </Form.Item>
+                            />
+                        </Form.Item>
 
                         {/* Writers */}
                         <Form.Item label="Writers" name="writers"

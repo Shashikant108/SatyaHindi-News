@@ -295,17 +295,7 @@ export default function EditPost() {
       settableLoading((prev) => ({ ...prev, [fieldId]: true }));
 
 
-      // const query = createQueryString({
-      //   page: currentPage || page[fieldId] || 1,
-      //   recPerPage: currentPageSize || pageSize[fieldId] || 10,
-      //   q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
-      //   categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
-      //   author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "", // ✅ optional
-      //   status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "", // ✅ Add this
-      //   startDate: currentStartDate || startDate[fieldId] || "",
-      //   endDate: currentEndDate || endDate[fieldId] || "",
-      //   ...(storyType !== undefined ? { storyType: storyType } : {}),
-      // });
+      
 
       const query = createQueryString({
         page: currentPage || page[fieldId] || 1,

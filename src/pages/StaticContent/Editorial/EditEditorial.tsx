@@ -49,6 +49,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
           designation: data.designation,
           shortExperience: data.shortExperience,
           image: data.media,
+          slug: data.slug,
           priority: data.priority
         });
 
@@ -125,6 +126,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
         shortExperience: values.shortExperience,
         media: image || defaultImage, 
         body: values.pagecontent, 
+        slug: values.slug,
         priority: values.priority || null,
       };
 
@@ -216,6 +218,18 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
            </Form.Item>
           </Col>
         </Row>
+
+                        <Row gutter={16}>
+                        <Col span={24}>
+                            <Form.Item
+                              name="slug"
+                              label="Slug "
+                              rules={[{ required: true, message: "Please enter page name in English" }]}
+                            >
+                              <Input placeholder="Enter here" />
+                            </Form.Item>
+                          </Col>
+                          </Row>
 
         <Row gutter={16}>
         <Col span={12}>

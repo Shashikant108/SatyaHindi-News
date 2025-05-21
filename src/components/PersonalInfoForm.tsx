@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Form, Input, Upload, message } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import type { UploadFile, UploadProps } from "antd/es/upload/interface";
+import { Link } from "react-router-dom";
 
 const getBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -75,7 +76,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ isEditing }) => {
                     beforeUpload={beforeUpload}
                     onChange={handleImageChange}
                     fileList={fileList}
-                >   
+                >
                     {fileList.length >= 1 ? null : (
                         <div>
                             <PlusOutlined />
@@ -92,6 +93,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ isEditing }) => {
                 )}
             </Form.Item>
 
+            <div>
+                <Link to="/account/forgot-password" className="text-sm font-medium text-red-500 hover:underline">
+                    Forgot password?
+                </Link>
+            </div>
 
             <Form.Item>
                 <button className="btn" onClick={(e) => e.preventDefault()}>Save</button>

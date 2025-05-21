@@ -4,11 +4,9 @@
 import React, { useState } from "react";
 import { AiOutlineOrderedList, AiOutlineUnorderedList } from "react-icons/ai";
 import { FaStrikethrough } from "react-icons/fa";
-import { FaImage } from "react-icons/fa6";
 import { ImClearFormatting } from "react-icons/im";
-import { MdFormatColorText } from "react-icons/md";
+import { MdOutlineFormatAlignCenter, MdOutlineFormatAlignLeft, MdOutlineFormatAlignRight } from "react-icons/md";
 import { PiTextItalicFill } from "react-icons/pi";
-import { TbBackground } from "react-icons/tb";
 
 type ToolbarProps = {
   execCommand: (command: string, value?: string) => void;
@@ -16,67 +14,67 @@ type ToolbarProps = {
 
 
 
-function ColorPickerIcon({
-  title,
-  onChange,
-  Icon,
-}: {
-  title: string;
-  onChange: (color: string) => void;
-  Icon: React.ComponentType<{ size?: number }>;
-}) {
-  const inputRef = React.useRef<HTMLInputElement | null>(null);
-  const savedSelection = React.useRef<Range | null>(null);
-  
+// function ColorPickerIcon({
+//   title,
+//   onChange,
+//   Icon,
+// }: {
+//   title: string;
+//   onChange: (color: string) => void;
+//   Icon: React.ComponentType<{ size?: number }>;
+// }) {
+//   const inputRef = React.useRef<HTMLInputElement | null>(null);
+//   const savedSelection = React.useRef<Range | null>(null);
 
-  const saveSelection = () => {
-    const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0) {
-      savedSelection.current = sel.getRangeAt(0);
-    }
-  };
 
-  const restoreSelection = () => {
-    const sel = window.getSelection();
-    if (sel && savedSelection.current) {
-      sel.removeAllRanges();
-      sel.addRange(savedSelection.current);
-    }
-  };
+//   const saveSelection = () => {
+//     const sel = window.getSelection();
+//     if (sel && sel.rangeCount > 0) {
+//       savedSelection.current = sel.getRangeAt(0);
+//     }
+//   };
 
-  const handleColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    restoreSelection(); // restore user selection
-    onChange(e.target.value); // apply the color
-  };
+//   const restoreSelection = () => {
+//     const sel = window.getSelection();
+//     if (sel && savedSelection.current) {
+//       sel.removeAllRanges();
+//       sel.addRange(savedSelection.current);
+//     }
+//   };
 
-  return (
-    <div
-      title={title}
-      onMouseDown={saveSelection} // save selection before losing focus
-      onClick={() => inputRef.current?.click()}
-      className="cursor-pointer"
-    >
-      <input
-        type="color"
-        ref={inputRef}
-        onChange={handleColorChange}
-        className="absolute w-0 h-0 opacity-0"
-      />
-      <Icon size={16} />
-    </div>
-  );
-}
+//   const handleColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+//     restoreSelection(); // restore user selection
+//     onChange(e.target.value); // apply the color
+//   };
+
+//   return (
+//     <div
+//       title={title}
+//       onMouseDown={saveSelection} // save selection before losing focus
+//       onClick={() => inputRef.current?.click()}
+//       className="cursor-pointer"
+//     >
+//       <input
+//         type="color"
+//         ref={inputRef}
+//         onChange={handleColorChange}
+//         className="absolute w-0 h-0 opacity-0"
+//       />
+//       <Icon size={16} />
+//     </div>
+//   );
+// }
 
 
 export default function Toolbar({ execCommand }: ToolbarProps) {
-  const [font, setFont] = useState("");
+  // const [font, setFont] = useState("");
   const [header, setHeader] = useState("");
 
-  const onFontChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
-    setFont(val);
-    execCommand("fontName", val);
-  };
+  // const onFontChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   const val = e.target.value;
+  //   setFont(val);
+  //   execCommand("fontName", val);
+  // };
 
   const onHeaderChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
@@ -95,13 +93,13 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
         ))}
       </select>
 
-      <select value={font} onChange={onFontChange} className="border px-2 py-1 rounded">
+      {/* <select value={font} onChange={onFontChange} className="border px-2 py-1 rounded">
         {["", "Arial", "Courier New", "Georgia", "Tahoma", "Times New Roman", "Verdana"].map((f) => (
           <option key={f} value={f}>
             {f || "Default Font"}
           </option>
         ))}
-      </select>
+      </select> */}
 
       <button onClick={(e) => { e.preventDefault(); execCommand("bold"); }} title="Bold">B</button>
       <button onClick={(e) => { e.preventDefault(); execCommand("italic"); }} title="Italic">
@@ -121,7 +119,7 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
         <AiOutlineUnorderedList size={16} />
       </button>
 
-      <ColorPickerIcon
+      {/* <ColorPickerIcon
         title="Text Color"
         Icon={MdFormatColorText}
         onChange={(color) => execCommand("foreColor", color)}
@@ -130,11 +128,14 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
         title="Background Color"
         Icon={TbBackground}
         onChange={(color) => execCommand("hiliteColor", color)}
-      />
+      /> */}
 
-      <button onClick={(e) => { e.preventDefault(); execCommand("justifyLeft"); }} title="Align Left">⬅️</button>
-      <button onClick={(e) => { e.preventDefault(); execCommand("justifyCenter"); }} title="Align Center">↔️</button>
-      <button onClick={(e) => { e.preventDefault(); execCommand("justifyRight"); }} title="Align Right">➡️</button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyLeft"); }} title="Align Left"><MdOutlineFormatAlignLeft  size={16}/>
+      </button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyCenter"); }} title="Align Center"><MdOutlineFormatAlignCenter size={16}/>
+      </button>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyRight"); }} title="Align Right"><MdOutlineFormatAlignRight size={16}/>
+      </button>
 
       <button
         onClick={(e) => {
@@ -146,7 +147,7 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
       >
         🔗
       </button>
-
+      {/* 
       <button
         onClick={(e) => {
           e.preventDefault();
@@ -157,7 +158,7 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
       >
         <FaImage />
 
-      </button>
+      </button> */}
 
       <button onClick={(e) => { e.preventDefault(); execCommand("removeFormat"); }} title="Clear Formatting">
         <ImClearFormatting />

@@ -171,8 +171,8 @@ export default function EditPost() {
   const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [author, setAuthor] = useState<Record<string, string>>({});
   const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
-  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+  // const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
+  // const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
   const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
   const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
   const [description, setDescription] = useState("");
@@ -267,7 +267,7 @@ export default function EditPost() {
     setSearch(prev => ({ ...prev, [fieldId]: "" }));
     setCategory(prev => ({ ...prev, [fieldId]: "" }));
     setAuthor(prev => ({ ...prev, [fieldId]: "" }));
-    setStatusList(prev => ({ ...prev, [fieldId]: "" }));
+    // setStatusList(prev => ({ ...prev, [fieldId]: "" }));
     setStartDate(prev => ({ ...prev, [fieldId]: "" }));
     setEndDate(prev => ({ ...prev, [fieldId]: "" }));
     setPage(prev => ({ ...prev, [fieldId]: 1 }));
@@ -283,7 +283,6 @@ export default function EditPost() {
     currentSearch?: string,
     currentCategory?: string,
     currentAuthor?: string,
-    currentStatus?: string,
     currentStartDate?: string,
     currentEndDate?: string,
     storyType?: any
@@ -303,7 +302,7 @@ export default function EditPost() {
         q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
         categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
         author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "",
-        status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "",
+        status: "publish",
         ...(currentStartDate ? { startDate: currentStartDate } : {}),
         ...(currentEndDate ? { endDate: currentEndDate } : {}),
         ...(storyType !== undefined ? { storyType } : {}),
@@ -359,6 +358,10 @@ export default function EditPost() {
     }
   };
 
+
+
+
+
   const prevSelectedFieldsRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -373,7 +376,7 @@ export default function EditPost() {
 
     // Fetch articles only for newly added fields
     newlyAddedFieldIds.forEach((fieldId) => {
-      fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], statusList[fieldId], startDate[fieldId] || "",
+      fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], startDate[fieldId] || "",
         endDate[fieldId] || "", drawerType === "video-news" ? 3 : undefined
       );
     });
@@ -404,7 +407,6 @@ export default function EditPost() {
         search[fieldId] || "",
         category[fieldId] || "",
         author[fieldId] || "",
-        statusList[fieldId] || "",
         start,
         end,
         drawerType === "video-news" ? 3 : undefined
@@ -422,7 +424,6 @@ export default function EditPost() {
         search[fieldId] || "",
         category[fieldId] || "",
         author[fieldId] || "",
-        statusList[fieldId] || "",
         "", // startDate empty
         "", // endDate empty
         drawerType === "video-news" ? 3 : undefined
@@ -431,29 +432,7 @@ export default function EditPost() {
   };
 
 
-  const makeIframeResponsive = (html: any) => {
-    try {
-      const parsed = JSON.parse(html);
 
-      return parsed
-        .replace(/<iframe([^>]*)>/gi, (_: any, attrs: any) => {
-          let newAttrs = attrs
-            .replace(/width="[^"]*"/gi, '')
-            .replace(/height="[^"]*"/gi, '');
-
-          if (/style="/i.test(newAttrs)) {
-            newAttrs = newAttrs.replace(/style="([^"]*)"/i, 'style="$1;width:100%;height:100%;"');
-          } else {
-            newAttrs += ' style="width:100%;height:100%;"';
-          }
-
-          return `<iframe${newAttrs}>`;
-        });
-    } catch (e) {
-      console.error("Invalid heroVideoHTML", e);
-      return '';
-    }
-  };
 
 
   const fetchWriterStoriesDropdown = async () => {
@@ -521,38 +500,38 @@ export default function EditPost() {
   };
 
 
-  const fetchStatusDropdown = async () => {
-    try {
-      setLoading(true);
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `article/list/status`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
+  // const fetchStatusDropdown = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `article/list/status`,
+  //       init: {
+  //         method: "GET",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //         },
+  //       },
+  //     });
 
 
-      if (response && response.status === 1 && response.payload) {
-        const fetchedStatusData = response.payload.map((status: any) => ({
-          // value: status.value,
-          value: String(status.value), // 👈 string conversion if needed
-          label: status.label,
-        }));
+  //     if (response && response.status === 1 && response.payload) {
+  //       const fetchedStatusData = response.payload.map((status: any) => ({
+  //         // value: status.value,
+  //         value: String(status.value), // 👈 string conversion if needed
+  //         label: status.label,
+  //       }));
 
 
-        setStatus(fetchedStatusData)
-      }
-    } catch (error) {
-      console.error("Error fetching parentcategories:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  //       setStatus(fetchedStatusData)
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching parentcategories:", error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
 
 
@@ -1075,20 +1054,52 @@ export default function EditPost() {
         setSelectedSecondaryCategories(selectedCategoryIds);
 
 
+        // const Fields = newsBody.map((item: any, index: any) => ({
+        //   id: `field-${index}`,
+        //   key: item.key,
+        //   value: item.val,
+        //   label: item.key,
+        //   image: item.image || "", // Image handle karna
+        //   caption: item.caption || "", // Caption handle karna
+        //   title: item.source?.title || "", // Source title handle karna
+        //   subTitle: item.source?.subTitle || "", // Source subtitle handle karna
+        //   relPostTitle: item.title || "", // Source title handle karna
+        //   relPostItem: item.items || "", // Source title handle karna
+        //   videonewsTitle: item.title,
+        //   videoNewsItem: item.items
+        // }));
+
+
         const Fields = newsBody.map((item: any, index: any) => ({
           id: `field-${index}`,
           key: item.key,
           value: item.val,
           label: item.key,
-          image: item.image || "", // Image handle karna
-          caption: item.caption || "", // Caption handle karna
-          title: item.source?.title || "", // Source title handle karna
-          subTitle: item.source?.subTitle || "", // Source subtitle handle karna
-          relPostTitle: item.title || "", // Source title handle karna
-          relPostItem: item.items || "", // Source title handle karna
+          image: item.image || "",
+          caption: item.caption || "",
+          title: item.source?.title || "",
+          subTitle: item.source?.subTitle || "",
+          relPostTitle: item.title || "",
+          relPostItem: Array.isArray(item.items)
+            ? item.items.map((article: any) => ({
+              ...article,
+              titleLng: article.title, // ✅ Map "title" from API to "titleLng"
+              storyType: storyTypeReverseMap[article.storyType] || "", // ✅ Convert number to string
+
+
+            }))
+            : "",
           videonewsTitle: item.title,
-          videoNewsItem: item.items
+          videoNewsItem: Array.isArray(item.items)
+            ? item.items.map((video: any) => ({
+              ...video,
+              titleLng: video.title, // ✅ Same here for video-news
+              storyType: storyTypeReverseMap[video.storyType] || "", // ✅ Convert number to string
+
+            }))
+            : "",
         }));
+
 
         setSelectedFields(Fields || []);
 
@@ -1127,6 +1138,26 @@ export default function EditPost() {
   };
 
 
+  const storyTypeMap: Record<string, number> = {
+    Regular: 1,
+    Breaking: 2,
+    Video: 3,
+    Photo: 4,
+    Ticker: 5,
+    Analysis: 6,
+    Article: 7
+    // aur bhi types ho to yahan add karo
+  };
+
+  const storyTypeReverseMap: Record<number, string> = {
+    1: "Regular",
+    2: "Breaking",
+    3: "Video",
+    4: "Photo",
+    5: "Ticker",
+    6: "Analysis",
+    7: "Article"
+  };
 
 
   const handleMenuClick = async ({ key }: { key: string }) => {
@@ -1234,7 +1265,6 @@ export default function EditPost() {
         );
         return;
       }
-
 
 
       let editorIds = values.writers
@@ -1377,13 +1407,13 @@ export default function EditPost() {
                 url: video.url,
                 video: video.video,
                 image: video.picture || video.image || "",
-                heroVideoHTML: video.heroVideoHTML || ""
+                heroVideoHTML: video.heroVideoHTML || "",
+                storyType: storyTypeMap[video.storyType] || 0
               }))
 
             });
           }
         }
-
 
         else if (key.startsWith("relpost-")) {
           const fieldId = key.split("relpost-")[1]; // extract the field's unique ID
@@ -1396,9 +1426,10 @@ export default function EditPost() {
             items: selectedArticles.map((article: any) => ({
               id: article.id,
               image: article.picture || article.image || "", // Add fallback if image is missing
-              title: article.title,
+              title: article.titleLng,
               url: article.url, // Update if you have actual URL
-              readTime: article.readTime || ""
+              readTime: article.readTime || "",
+              storyType: storyTypeMap[article.storyType] || 0
             })),
           });
         }
@@ -1820,7 +1851,7 @@ export default function EditPost() {
     fetchReporterAndTranslator()
     fetchCategoryDropdown()
     fetchWriterStoriesDropdown()
-    fetchStatusDropdown()
+    // fetchStatusDropdown()
   }, [])
 
 
@@ -3049,7 +3080,6 @@ export default function EditPost() {
                                     search[field.id] || "",
                                     category[field.id] || "",
                                     author[field.id] || "",
-                                    statusList[field.id],
                                     startDate[field.id] || "",
                                     endDate[field.id] || "",
                                     3
@@ -3069,7 +3099,7 @@ export default function EditPost() {
                                 {(selectedVideosMap[field.id] || []).map((video, index) => (
                                   <div
                                     key={index}
-                                    className="bg-gray-100 px-2 py-1 rounded-full text-xs flex items-center gap-1"
+                                    className="bg-gray-100 px-2 py-1 rounded text-xs flex justify-center items-center gap-1"
                                   >
                                     <span>{video.title}</span>
                                     <div
@@ -3127,11 +3157,9 @@ export default function EditPost() {
                                     search[field.id] || "",
                                     category[field.id] || "",
                                     author[field.id] || "",
-                                    statusList[field.id],
                                     startDate[field.id] || "",
                                     endDate[field.id] || "",
                                     drawerType === "video-news" ? 3 : undefined
-
                                   );
                                 }}
                               >
@@ -3141,18 +3169,18 @@ export default function EditPost() {
 
                             </div>
 
-                            <Form.Item key={`rel-news-tags-${field.id}`} name={`rel-news-tags-${field.id}`}>
+                            <Form.Item key={`title-${field.id}`} name={`title-${field.id}`}>
                               <div className="min-h-[30px] border border-gray-300 rounded-md px-2 py-1 flex flex-wrap gap-1 bg-white">
                                 {(selectedArticlesMap[field.id] || []).map((article, index) => (
 
 
                                   <div
                                     key={index}
-                                    className="bg-gray-100 px-2 py-1 rounded-full text-xs flex items-center gap-1"
+                                    className="bg-gray-100 px-2 py-1 rounded text-xs flex items-center gap-1"
                                   >
 
 
-                                    <span>{article.title}</span>
+                                    <span>{article.titleLng}</span>
                                     <div
                                       onClick={() => {
                                         setSelectedArticlesMap((prev) => ({
@@ -3162,7 +3190,7 @@ export default function EditPost() {
                                       }}
                                       className="hover:text-red-500 cursor-pointer"
                                     >
-                                      <span className="text-lg font-bold text-red-800">&times;</span>
+                                      <span className="text-lg  font-bold text-red-800">&times;</span>
                                     </div>
                                   </div>
                                 ))}
@@ -3178,12 +3206,6 @@ export default function EditPost() {
                         title={drawerType === "video-news" ? "Select Video News" : "Select Related News"}
                         placement="right"
                         width="65%"
-                        // onClose={() => {
-                        //   if (activeDrawerFieldId) {
-                        //     resetFilters(activeDrawerFieldId);
-                        //   }
-                        //   setDrawerVisible(false);
-                        // }}
 
                         onClose={() => {
                           if (activeDrawerFieldId) {
@@ -3244,7 +3266,6 @@ export default function EditPost() {
                                       "",
                                       category[activeDrawerFieldId],
                                       author[activeDrawerFieldId] || "",
-                                      statusList[activeDrawerFieldId],
                                       startDate[activeDrawerFieldId] || "",
                                       endDate[activeDrawerFieldId] || "",
                                       drawerType === "video-news" ? 3 : undefined // 👈 Filter for video news
@@ -3259,7 +3280,6 @@ export default function EditPost() {
                                     search[activeDrawerFieldId] || "",
                                     category[activeDrawerFieldId],
                                     author[activeDrawerFieldId] || "",
-                                    statusList[activeDrawerFieldId],
                                     startDate[activeDrawerFieldId] || "",
                                     endDate[activeDrawerFieldId] || "",
                                     drawerType === "video-news" ? 3 : undefined
@@ -3300,7 +3320,6 @@ export default function EditPost() {
                                     search[activeDrawerFieldId] || "",
                                     newCategory || "",
                                     author[activeDrawerFieldId] || "",
-                                    statusList[activeDrawerFieldId],
                                     startDate[activeDrawerFieldId] || "",
                                     endDate[activeDrawerFieldId] || "",
                                     drawerType === "video-news" ? 3 : undefined
@@ -3333,7 +3352,6 @@ export default function EditPost() {
                                     search[activeDrawerFieldId] || "",
                                     category[activeDrawerFieldId] || "",
                                     newAuthor || "",
-                                    statusList[activeDrawerFieldId],
                                     startDate[activeDrawerFieldId] || "",
                                     endDate[activeDrawerFieldId] || "",
                                     drawerType === "video-news" ? 3 : undefined
@@ -3351,7 +3369,7 @@ export default function EditPost() {
                                 ))}
                               </Select>
 
-                              <Select
+                              {/* <Select
                                 placeholder="All Status"
                                 allowClear
                                 className="w-full"
@@ -3378,7 +3396,7 @@ export default function EditPost() {
                                     {status.label}
                                   </Select.Option>
                                 ))}
-                              </Select>
+                              </Select> */}
                             </Space>
 
 
@@ -3412,6 +3430,7 @@ export default function EditPost() {
                                             video: articles.video,
                                             image: articles.picture,
                                             heroVideoHTML: articles.heroVideoHTML,
+                                            storyType: articles.storyType
                                           };
 
                                           setSelectedVideosMap((prev) => {
@@ -3434,15 +3453,20 @@ export default function EditPost() {
                                         }}
                                       />
 
-                                      {/* Video container with proper aspect ratio */}
-                                      <div className="relative w-full pt-[56%] rounded overflow-hidden bg-black">
-                                        <div
-                                          className="absolute top-0 left-0 w-full h-full object-cover"
-                                          dangerouslySetInnerHTML={{
-                                            __html: makeIframeResponsive(articles.heroVideoHTML),
-                                          }}
-                                        />
-                                      </div>
+
+                                      {articles.video ? (
+                                        <div className="relative w-full pt-[56%] rounded overflow-hidden bg-black">
+                                          <iframe
+                                            src={getEmbedUrl(articles.video)}
+                                            title="Video player"
+                                            frameBorder="0"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                            allowFullScreen
+                                            className="absolute top-0 left-0 w-full h-full"
+                                          />
+                                        </div>
+                                      ) : null}
+
 
 
                                       {/* Title with tooltip on hover */}
@@ -3479,7 +3503,6 @@ export default function EditPost() {
                                         search[activeDrawerFieldId] || "",
                                         category[activeDrawerFieldId] || "",
                                         author[activeDrawerFieldId] || "",
-                                        statusList[activeDrawerFieldId],
                                         startDate[activeDrawerFieldId] || "",
                                         endDate[activeDrawerFieldId] || "",
                                         drawerType === "video-news" ? 3 : undefined
@@ -3514,7 +3537,6 @@ export default function EditPost() {
                                       search[activeDrawerFieldId] || "",
                                       category[activeDrawerFieldId] || "",
                                       author[activeDrawerFieldId] || "",
-                                      statusList[activeDrawerFieldId],
                                       startDate[activeDrawerFieldId] || "",
                                       endDate[activeDrawerFieldId] || "",
                                       // storyType[activeDrawerFieldId]

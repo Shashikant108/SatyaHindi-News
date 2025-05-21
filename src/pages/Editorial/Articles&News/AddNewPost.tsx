@@ -162,8 +162,8 @@ export default function AddNewPost() {
     const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [author, setAuthor] = useState<Record<string, string>>({});
     const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-    const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
-    const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+    // const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
+    // const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
     const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
     const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
     const [description, setDescription] = useState("");
@@ -228,7 +228,7 @@ export default function AddNewPost() {
         setSearch(prev => ({ ...prev, [fieldId]: "" }));
         setCategory(prev => ({ ...prev, [fieldId]: "" }));
         setAuthor(prev => ({ ...prev, [fieldId]: "" }));
-        setStatusList(prev => ({ ...prev, [fieldId]: "" }));
+        // setStatusList(prev => ({ ...prev, [fieldId]: "" }));
         setStartDate(prev => ({ ...prev, [fieldId]: "" }));
         setEndDate(prev => ({ ...prev, [fieldId]: "" }));
         setPage(prev => ({ ...prev, [fieldId]: 1 }));
@@ -244,7 +244,6 @@ export default function AddNewPost() {
         currentSearch?: string,
         currentCategory?: string,
         currentAuthor?: string,
-        currentStatus?: string,
         currentStartDate?: string,
         currentEndDate?: string,
         storyType?: any
@@ -263,7 +262,7 @@ export default function AddNewPost() {
                 q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
                 categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
                 author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "",
-                status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "",
+                status: "publish",
                 ...(currentStartDate ? { startDate: currentStartDate } : {}),
                 ...(currentEndDate ? { endDate: currentEndDate } : {}),
                 ...(storyType !== undefined ? { storyType } : {}),
@@ -327,13 +326,12 @@ export default function AddNewPost() {
             .filter(f => f.key === "related-news")
             .map(f => f.id);
 
-
         // Find newly added fields by comparing current with previous
         const newlyAddedFieldIds = currentFieldIds.filter(id => !prevFieldIds.includes(id));
 
         // Fetch articles only for newly added fields
         newlyAddedFieldIds.forEach((fieldId) => {
-            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], statusList[fieldId], startDate[fieldId] || "",
+            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId],  startDate[fieldId] || "",
                 endDate[fieldId] || "", drawerType === "video-news" ? 3 : undefined
             );
         });
@@ -364,7 +362,6 @@ export default function AddNewPost() {
                 search[fieldId] || "",
                 category[fieldId] || "",
                 author[fieldId] || "",
-                statusList[fieldId] || "",
                 start,
                 end,
                 drawerType === "video-news" ? 3 : undefined
@@ -382,7 +379,6 @@ export default function AddNewPost() {
                 search[fieldId] || "",
                 category[fieldId] || "",
                 author[fieldId] || "",
-                statusList[fieldId] || "",
                 "", // startDate empty
                 "", // endDate empty
                 drawerType === "video-news" ? 3 : undefined
@@ -391,29 +387,7 @@ export default function AddNewPost() {
     };
 
 
-    const makeIframeResponsive = (html: any) => {
-        try {
-            const parsed = JSON.parse(html);
 
-            return parsed
-                .replace(/<iframe([^>]*)>/gi, (_: any, attrs: any) => {
-                    let newAttrs = attrs
-                        .replace(/width="[^"]*"/gi, '')
-                        .replace(/height="[^"]*"/gi, '');
-
-                    if (/style="/i.test(newAttrs)) {
-                        newAttrs = newAttrs.replace(/style="([^"]*)"/i, 'style="$1;width:100%;height:100%;"');
-                    } else {
-                        newAttrs += ' style="width:100%;height:100%;"';
-                    }
-
-                    return `<iframe${newAttrs}>`;
-                });
-        } catch (e) {
-            console.error("Invalid heroVideoHTML", e);
-            return '';
-        }
-    };
 
 
 
@@ -480,38 +454,38 @@ export default function AddNewPost() {
     };
 
 
-    const fetchStatusDropdown = async () => {
-        try {
-            setLoading(true);
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `article/list/status`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
+    // const fetchStatusDropdown = async () => {
+    //     try {
+    //         setLoading(true);
+    //         const response = await featuredFetch<ApiResult<any>>({
+    //             input: `article/list/status`,
+    //             init: {
+    //                 method: "GET",
+    //                 headers: {
+    //                     source: "web-admin",
+    //                     "Content-Type": "application/json",
+    //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+    //                 },
+    //             },
+    //         });
 
 
-            if (response && response.status === 1 && response.payload) {
-                const fetchedStatusData = response.payload.map((status: any) => ({
-                    // value: status.value,
-                    value: String(status.value), // 👈 string conversion if needed
-                    label: status.label,
-                }));
+    //         if (response && response.status === 1 && response.payload) {
+    //             const fetchedStatusData = response.payload.map((status: any) => ({
+    //                 // value: status.value,
+    //                 value: String(status.value), // 👈 string conversion if needed
+    //                 label: status.label,
+    //             }));
 
 
-                setStatus(fetchedStatusData)
-            }
-        } catch (error) {
-            console.error("Error fetching parentcategories:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    //             setStatus(fetchedStatusData)
+    //         }
+    //     } catch (error) {
+    //         console.error("Error fetching parentcategories:", error);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
 
 
 
@@ -1000,6 +974,20 @@ export default function AddNewPost() {
         )
     }, [imagepage, imageSearch]);
 
+
+
+
+    const storyTypeMap: Record<string, number> = {
+        Regular: 1,
+        Breaking: 2,
+        Video: 3,
+        Photo: 4,
+        Ticker: 5,
+        Analysis: 6,
+        Article: 7
+        // aur bhi types ho to yahan add karo
+    };
+
     const handleSave = async (key: string) => {
         try {
 
@@ -1183,7 +1171,9 @@ export default function AddNewPost() {
                                 url: video.url,
                                 video: video.video,
                                 image: video.picture || video.image || "",
-                                heroVideoHTML: video.heroVideoHTML || ""
+                                heroVideoHTML: video.heroVideoHTML || "",
+                                storyType: storyTypeMap[video.storyType] || 0
+
                             }))
 
                         });
@@ -1202,9 +1192,11 @@ export default function AddNewPost() {
                         items: selectedArticles.map((article: any) => ({
                             id: article.id,
                             image: article.picture || article.image || "", // Add fallback if image is missing
-                            title: article.title,
+                            title: article.titleLng,
                             url: article.url, // Update if you have actual URL
-                            readTime: article.readTime || ""
+                            readTime: article.readTime || "",
+                            storyType: storyTypeMap[article.storyType] || 0
+
                         })),
                     });
                 }
@@ -1667,7 +1659,7 @@ export default function AddNewPost() {
         fetchReporterAndTranslator()
         fetchCategoryDropdown()
         fetchWriterStoriesDropdown()
-        fetchStatusDropdown()
+        // fetchStatusDropdown()
 
     }, [])
 
@@ -2446,7 +2438,6 @@ export default function AddNewPost() {
                                                                         search[field.id] || "",
                                                                         category[field.id] || "",
                                                                         author[field.id] || "",
-                                                                        statusList[field.id],
                                                                         startDate[field.id] || "",
                                                                         endDate[field.id] || "",
                                                                         3
@@ -2524,7 +2515,6 @@ export default function AddNewPost() {
                                                                         search[field.id] || "",
                                                                         category[field.id] || "",
                                                                         author[field.id] || "",
-                                                                        statusList[field.id],
                                                                         startDate[field.id] || "",
                                                                         endDate[field.id] || "",
                                                                         drawerType === "video-news" ? 3 : undefined
@@ -2549,7 +2539,7 @@ export default function AddNewPost() {
                                                                     >
 
 
-                                                                        <span>{article.title}</span>
+                                                                        <span>{article.titleLng}</span>
                                                                         <div
                                                                             onClick={() => {
                                                                                 setSelectedArticlesMap((prev) => ({
@@ -2644,7 +2634,6 @@ export default function AddNewPost() {
                                                                             "",
                                                                             category[activeDrawerFieldId],
                                                                             author[activeDrawerFieldId] || "",
-                                                                            statusList[activeDrawerFieldId],
                                                                             startDate[activeDrawerFieldId] || "",
                                                                             endDate[activeDrawerFieldId] || "",
                                                                             drawerType === "video-news" ? 3 : undefined // 👈 Filter for video news
@@ -2659,7 +2648,6 @@ export default function AddNewPost() {
                                                                         search[activeDrawerFieldId] || "",
                                                                         category[activeDrawerFieldId],
                                                                         author[activeDrawerFieldId] || "",
-                                                                        statusList[activeDrawerFieldId],
                                                                         startDate[activeDrawerFieldId] || "",
                                                                         endDate[activeDrawerFieldId] || "",
                                                                         drawerType === "video-news" ? 3 : undefined
@@ -2700,7 +2688,6 @@ export default function AddNewPost() {
                                                                         search[activeDrawerFieldId] || "",
                                                                         newCategory || "",
                                                                         author[activeDrawerFieldId] || "",
-                                                                        statusList[activeDrawerFieldId],
                                                                         startDate[activeDrawerFieldId] || "",
                                                                         endDate[activeDrawerFieldId] || "",
                                                                         drawerType === "video-news" ? 3 : undefined
@@ -2733,7 +2720,6 @@ export default function AddNewPost() {
                                                                         search[activeDrawerFieldId] || "",
                                                                         category[activeDrawerFieldId] || "",
                                                                         newAuthor || "",
-                                                                        statusList[activeDrawerFieldId],
                                                                         startDate[activeDrawerFieldId] || "",
                                                                         endDate[activeDrawerFieldId] || "",
                                                                         drawerType === "video-news" ? 3 : undefined
@@ -2751,7 +2737,7 @@ export default function AddNewPost() {
                                                                 ))}
                                                             </Select>
 
-                                                            <Select
+                                                            {/* <Select
                                                                 placeholder="All Status"
                                                                 allowClear
                                                                 className="w-full"
@@ -2778,7 +2764,7 @@ export default function AddNewPost() {
                                                                         {status.label}
                                                                     </Select.Option>
                                                                 ))}
-                                                            </Select>
+                                                            </Select> */}
                                                         </Space>
 
 
@@ -2812,6 +2798,8 @@ export default function AddNewPost() {
                                                                                         video: articles.video,
                                                                                         image: articles.picture,
                                                                                         heroVideoHTML: articles.heroVideoHTML,
+                                                                                        storyType: articles.storyType
+
                                                                                     };
 
                                                                                     setSelectedVideosMap((prev) => {
@@ -2835,15 +2823,18 @@ export default function AddNewPost() {
                                                                             />
 
                                                                             {/* Video container with proper aspect ratio */}
-                                                                            <div className="relative w-full pt-[56%] rounded overflow-hidden bg-black">
-                                                                                <div
-                                                                                    className="absolute top-0 left-0 w-full h-full object-cover"
-                                                                                    dangerouslySetInnerHTML={{
-                                                                                        __html: makeIframeResponsive(articles.heroVideoHTML),
-                                                                                    }}
-                                                                                />
-                                                                            </div>
-
+                                                                            {articles.video ? (
+                                                                                <div className="relative w-full pt-[56%] rounded overflow-hidden bg-black">
+                                                                                    <iframe
+                                                                                        src={getEmbedUrl(articles.video)}
+                                                                                        title="Video player"
+                                                                                        frameBorder="0"
+                                                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                                                        allowFullScreen
+                                                                                        className="absolute top-0 left-0 w-full h-full"
+                                                                                    />
+                                                                                </div>
+                                                                            ) : null}
 
                                                                             {/* Title with tooltip on hover */}
                                                                             <div
@@ -2879,7 +2870,6 @@ export default function AddNewPost() {
                                                                                 search[activeDrawerFieldId] || "",
                                                                                 category[activeDrawerFieldId] || "",
                                                                                 author[activeDrawerFieldId] || "",
-                                                                                statusList[activeDrawerFieldId],
                                                                                 startDate[activeDrawerFieldId] || "",
                                                                                 endDate[activeDrawerFieldId] || "",
                                                                                 drawerType === "video-news" ? 3 : undefined
@@ -2914,7 +2904,6 @@ export default function AddNewPost() {
                                                                             search[activeDrawerFieldId] || "",
                                                                             category[activeDrawerFieldId] || "",
                                                                             author[activeDrawerFieldId] || "",
-                                                                            statusList[activeDrawerFieldId],
                                                                             startDate[activeDrawerFieldId] || "",
                                                                             endDate[activeDrawerFieldId] || "",
                                                                             // storyType[activeDrawerFieldId]

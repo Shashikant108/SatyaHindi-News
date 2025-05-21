@@ -125,7 +125,7 @@ export default function ArticlesAndNews() {
           },
         },
       });
- 
+
 
       if (response && response.status === 1 && response.payload) {
         const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
@@ -319,7 +319,7 @@ export default function ArticlesAndNews() {
 
 
         setWriters(fetchedwriterData)
-      } 
+      }
     } catch (error: any) {
       console.error(error);
     } finally {
@@ -352,7 +352,7 @@ export default function ArticlesAndNews() {
 
 
         setStatus(fetchedStatusData)
-      } 
+      }
     } catch (error) {
       console.error("Error fetching parentcategories:", error);
     } finally {
@@ -496,7 +496,7 @@ export default function ArticlesAndNews() {
       key: "action",
       width: "8%",
       align: "center",
-      render: (_, record) => {
+      render: (_, record:any) => {
 
         const canEdit = checkPermission("news-and-articles", "aEdit");
         const canDelete = checkPermission("news-and-articles", "aDelete");
@@ -518,7 +518,7 @@ export default function ArticlesAndNews() {
               </Link>
             </Menu.Item>
 
-            {canDelete && (
+            {/* {canDelete && (
 
               <Popconfirm
                 title="Are you sure you want to delete this category?"
@@ -538,7 +538,33 @@ export default function ArticlesAndNews() {
                 </button>
               </Popconfirm>
 
+            )} */}
+
+            {canDelete && (
+              (record.status === "Published" || (accessedArticles[record.ID] && userID !== record.currentAccessID)) ? (
+                <button
+                  className="w-full flex gap-2 text-gray-400 cursor-not-allowed border-gray-400 pl-3 p-1 rounded-[4px] mt-1"
+                  disabled
+                >
+                  <DeleteOutlined /> Delete
+                </button>
+              ) : (
+                <Popconfirm
+                  title="Are you sure you want to delete this category?"
+                  onConfirm={() => handleDelete(record)}
+                  okText="Yes"
+                  cancelText="No"
+                  okButtonProps={{ danger: true }}
+                >
+                  <button
+                    className="w-full flex gap-2 text-[#dc2626] hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1"
+                  >
+                    <DeleteOutlined /> Delete
+                  </button>
+                </Popconfirm>
+              )
             )}
+
           </Menu>
         );
 
@@ -555,7 +581,7 @@ export default function ArticlesAndNews() {
     }
   ]
 
-  
+
 
   return (
     <>

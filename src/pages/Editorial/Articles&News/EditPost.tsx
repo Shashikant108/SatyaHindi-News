@@ -157,7 +157,7 @@ export default function EditPost() {
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
-  const [fileType, setFileType] = useState<"image" >("image");
+  const [fileType, setFileType] = useState<"image">("image");
   const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
 
 
@@ -295,7 +295,7 @@ export default function EditPost() {
       settableLoading((prev) => ({ ...prev, [fieldId]: true }));
 
 
-      
+
 
       const query = createQueryString({
         page: currentPage || page[fieldId] || 1,
@@ -431,7 +431,7 @@ export default function EditPost() {
   };
 
 
- const makeIframeResponsive = (html: any) => {
+  const makeIframeResponsive = (html: any) => {
     try {
       const parsed = JSON.parse(html);
 
@@ -624,7 +624,7 @@ export default function EditPost() {
 
 
 
-  const fetchmedia = async (type: "image" ) => {
+  const fetchmedia = async (type: "image") => {
     try {
       setMediaList([]);
       setTotalImages(0);
@@ -1485,7 +1485,7 @@ export default function EditPost() {
   };
 
 
- 
+
 
   const [publishTime, setPublishTime] = useState<Moment>(moment());
   const [autoUpdate, setAutoUpdate] = useState(true);
@@ -1810,7 +1810,7 @@ export default function EditPost() {
   useEffect(() => {
     if (fileType === "image") {
       fetchmedia("image")
-    } 
+    }
   }, [imagepage, imageSearch]);
 
   useEffect(() => {
@@ -2499,7 +2499,7 @@ export default function EditPost() {
                                   <button
                                     key={sub.key}
                                     className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
-                                    onClick={(e) => {e.preventDefault(), addField(sub.key, sub.label)}}
+                                    onClick={(e) => { e.preventDefault(), addField(sub.key, sub.label) }}
                                     onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
 
                                   >
@@ -2588,7 +2588,7 @@ export default function EditPost() {
                               </Form.Item>
                               <button
                                 className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                
+
                                 onClick={(e) => {
                                   e.preventDefault()
                                   setOpen(true);
@@ -3178,12 +3178,48 @@ export default function EditPost() {
                         title={drawerType === "video-news" ? "Select Video News" : "Select Related News"}
                         placement="right"
                         width="65%"
+                        // onClose={() => {
+                        //   if (activeDrawerFieldId) {
+                        //     resetFilters(activeDrawerFieldId);
+                        //   }
+                        //   setDrawerVisible(false);
+                        // }}
+
                         onClose={() => {
                           if (activeDrawerFieldId) {
                             resetFilters(activeDrawerFieldId);
+
+                            // Clear cached articles data for this field
+                            setData(prev => {
+                              const newData = { ...prev };
+                              delete newData[activeDrawerFieldId];
+                              return newData;
+                            });
+
+                            // Optional: Clear loading, page, pageSize if you want
+                            settableLoading(prev => {
+                              const newLoading = { ...prev };
+                              delete newLoading[activeDrawerFieldId];
+                              return newLoading;
+                            });
+
+                            setPage(prev => {
+                              const newPage = { ...prev };
+                              delete newPage[activeDrawerFieldId];
+                              return newPage;
+                            });
+
+                            setPageSize(prev => {
+                              const newPageSize = { ...prev };
+                              delete newPageSize[activeDrawerFieldId];
+                              return newPageSize;
+                            });
                           }
                           setDrawerVisible(false);
+                          setActiveDrawerFieldId(null);
+                          setDrawerType(null);
                         }}
+
 
                         open={drawerVisible}
                         maskClosable={false}
@@ -3193,7 +3229,7 @@ export default function EditPost() {
                           <>
                             <div className="flex justify-between items-center mb-4">
                               <Input
-                                className='w-[32%]' 
+                                className='w-[32%]'
                                 placeholder="Search here"
                                 value={search[activeDrawerFieldId] || ""}
                                 onChange={(e) => {
@@ -3542,7 +3578,7 @@ export default function EditPost() {
                                         <button
                                           key={sub.key}
                                           className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
-                                          onClick={(e) => {e.preventDefault(); addField(sub.key, sub.label, field.id)}}
+                                          onClick={(e) => { e.preventDefault(); addField(sub.key, sub.label, field.id) }}
                                         >
                                           {SubIconComponent && <SubIconComponent className="text-gray-600" />}
                                           <span>{sub.label}</span>
@@ -3580,7 +3616,7 @@ export default function EditPost() {
                           <Tooltip title="Delete ">
                             <button
                               className="text-red-500 hover:bg-gray-200 rounded-md p-2 px-4 mx-1"
-                              onClick={(e) =>{e.preventDefault(); removeField(field.id)}}
+                              onClick={(e) => { e.preventDefault(); removeField(field.id) }}
                             >
                               <MdOutlineDeleteForever className="text-xl" />
                             </button>
@@ -3787,7 +3823,7 @@ export default function EditPost() {
               <div key={rep.id} >
 
                 {reporters.length > 1 && (
-                  <button className='flex w-full  pr-2 justify-end  hover:text-red-500  p-1 rounded-full   ' onClick={(e) =>{e.preventDefault(); removeReporter(rep.id)}}>
+                  <button className='flex w-full  pr-2 justify-end  hover:text-red-500  p-1 rounded-full   ' onClick={(e) => { e.preventDefault(); removeReporter(rep.id) }}>
                     <MdDeleteForever size={15} />
                   </button>
                 )}

@@ -1169,21 +1169,26 @@ export default function AddNewPost() {
                 else if (key.startsWith("videoNews-")) {
                     const fieldId = key.replace("videoNews-", "");
                     const selectedVideos = selectedVideosMap[fieldId] || [];
+                    const titleValue = values[key] || "वीडियो न्यूज़";
+
 
                     if (selectedVideos.length > 0) {
+                        console.log(selectedVideos, "selectedVideos")
                         newsBody.push({
                             key: "video-news",
-                            title: "वीडियो न्यूज़",
-                            val: selectedVideos.map((video) => ({
+                            title: titleValue,
+                            items: selectedVideos.map((video: any) => ({
                                 id: video.id,
                                 title: video.title,
                                 url: video.url,
+                                video: video.video,
+                                image: video.picture || video.image || "",
+                                heroVideoHTML: video.heroVideoHTML || ""
+                            }))
 
-                            })),
                         });
                     }
                 }
-
 
 
                 else if (key.startsWith("relpost-")) {
@@ -1194,16 +1199,15 @@ export default function AddNewPost() {
                     newsBody.push({
                         key: "related-news",
                         title: titleValue,
-                        val: selectedArticles.map((article: any) => ({
+                        items: selectedArticles.map((article: any) => ({
                             id: article.id,
+                            image: article.picture || article.image || "", // Add fallback if image is missing
                             title: article.title,
                             url: article.url, // Update if you have actual URL
-                            image: article.picture || article.image || "", // Add fallback if image is missing
                             readTime: article.readTime || ""
                         })),
                     });
                 }
-
 
 
 
@@ -2574,12 +2578,48 @@ export default function AddNewPost() {
                                                 title={drawerType === "video-news" ? "Select Video News" : "Select Related News"}
                                                 placement="right"
                                                 width="65%"
+                                                // onClose={() => {
+                                                //     if (activeDrawerFieldId) {
+                                                //         resetFilters(activeDrawerFieldId);
+                                                //     }
+                                                //     setDrawerVisible(false);
+                                                // }}
+
                                                 onClose={() => {
                                                     if (activeDrawerFieldId) {
                                                         resetFilters(activeDrawerFieldId);
+
+                                                        // Clear cached articles data for this field
+                                                        setData(prev => {
+                                                            const newData = { ...prev };
+                                                            delete newData[activeDrawerFieldId];
+                                                            return newData;
+                                                        });
+
+                                                        // Optional: Clear loading, page, pageSize if you want
+                                                        settableLoading(prev => {
+                                                            const newLoading = { ...prev };
+                                                            delete newLoading[activeDrawerFieldId];
+                                                            return newLoading;
+                                                        });
+
+                                                        setPage(prev => {
+                                                            const newPage = { ...prev };
+                                                            delete newPage[activeDrawerFieldId];
+                                                            return newPage;
+                                                        });
+
+                                                        setPageSize(prev => {
+                                                            const newPageSize = { ...prev };
+                                                            delete newPageSize[activeDrawerFieldId];
+                                                            return newPageSize;
+                                                        });
                                                     }
                                                     setDrawerVisible(false);
+                                                    setActiveDrawerFieldId(null);
+                                                    setDrawerType(null);
                                                 }}
+
 
                                                 open={drawerVisible}
                                                 maskClosable={false}

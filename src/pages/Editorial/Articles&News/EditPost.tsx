@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, DatePicker, Popconfirm, } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, DatePicker, Popconfirm, Space, } from 'antd';
 // Import and configure moment for Ant Design
 import 'antd/es/date-picker/style';
 import { ConfigProvider } from 'antd';
@@ -12,6 +12,11 @@ const MomentDatePicker = DatePicker.generatePicker<Moment>(momentGenerateConfig)
 import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+
+import CustomEditor from '../../../components/CustomEditor';
+
+
+
 import { IoIosArrowDown, IoMdEye } from 'react-icons/io';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
@@ -31,11 +36,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import moment, { Moment } from "moment";
-import { RiTwitterXFill } from 'react-icons/ri';
-import { GiSave } from "react-icons/gi";
+import { RiTwitterXFill, RiVideoChatLine } from 'react-icons/ri';
+import { GiRadioTower, GiSave } from "react-icons/gi";
+import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
 
 interface Article {
-  ID: string;
+  id: string;
   title: string;
   titleLng: string;
   category: string;
@@ -49,6 +55,12 @@ interface Article {
   publishedDate: string
   draftedDate: string
   scheduleDate: string
+  picture?: string
+  image?: string;
+  url: string
+  readTime: any
+  video: any
+  heroVideoHTML: any
 
 }
 interface ReporterType {
@@ -85,6 +97,8 @@ export default function EditPost() {
     MdOutlineNewspaper,
     MdOutlineCategory,
     AiOutlineBarChart,
+    RiVideoChatLine,
+    GiRadioTower
   };
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [browseUrl, setBrowseUrl] = useState<string | null>(null);
@@ -96,7 +110,6 @@ export default function EditPost() {
   const [menuItems, setMenuItems] = useState<any | null>(null);
   const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
   const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
-  // const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
   const [reporter, setReporter] = useState<ReporterType[]>([]);
 
   const [tranlator, setTranlator] = useState<TranslatorType[]>([]);
@@ -107,21 +120,20 @@ export default function EditPost() {
   const [openSubmenus, setOpenSubmenus] = useState<Record<string, string | null>>({});
   const [open, setOpen] = useState(false);
   const [selectedStoryType, setSelectedStoryType] = useState(null);
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [totalRecords, setTotalRecords] = useState<number>(0);
-  const [data, setData] = useState<Article[]>([]);
+
+
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
 
-  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+  const [selectedArticlesMap, setSelectedArticlesMap] = useState<{ [fieldId: string]: Article[] }>({});
   const [writers, setWriters] = useState([]); // API fetched options
   const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
+
+
   const [searchText, setSearchText] = useState(""); // Track input text
-  const [imageList, setImageList] = useState<string[]>([]);
+  const [mediaList, setMediaList] = useState<string[]>([]);
   const [totalImages, setTotalImages] = useState(0); // Total 
   const [imgPerPage, setImgPerPage] = useState(51);
   const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
@@ -133,18 +145,38 @@ export default function EditPost() {
   const [activeBlockQuote, setActiveBlockQuote] = useState(false);
   const [activeBlockQuoteFieldId, setActiveBlockQuoteFieldId] = useState(null);
 
+
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
   const [isPublished, setIsPublished] = useState<boolean>(false);
   const [leadVideoURL, setLeadVideoURL] = useState("");
   // const [currentPage, setCurrentPage] = useState(1);
   const [imagepage, setImgPage] = useState(1);
 
-  const recPerPage = 16;
   const [imagequery, setImageQuery] = useState("");
   const [imageSearch, setImageSearch] = useState("");
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
+  const [fileType, setFileType] = useState<"image" | "video">("image");
+  const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
+
+
+  const [tableloading, settableLoading] = useState<Record<string, boolean>>({});
+  const [page, setPage] = useState<Record<string, number>>({});
+  const [pageSize, setPageSize] = useState<Record<string, number>>({});
+  const [search, setSearch] = useState<Record<string, string>>({});
+  const [data, setData] = useState<Record<string, Article[]>>({});
+  const [totalRecords, setTotalRecords] = useState<Record<string, number>>({});
+  const [category, setCategory] = useState<Record<string, string>>({});
+  const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+  const [author, setAuthor] = useState<Record<string, string>>({});
+  const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
+  const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
+  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+  const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
+  const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
+  const [description, setDescription] = useState("");
+  const [synopsis, setSynopsis] = useState("");
 
 
   const [searchParams] = useSearchParams();
@@ -160,23 +192,6 @@ export default function EditPost() {
   }, [selectedStoryID]);
 
 
-  const handleRowSelection = (id: string) => {
-    setSelectedRowIds((prevSelected) =>
-      prevSelected.includes(id)
-        ? prevSelected.filter((selectedId) => selectedId !== id) // ❌ Remove if already selected
-        : [...prevSelected, id] // ✅ Add if not selected
-    );
-  };
-
-
-  const [query, setQuery] = useState("");
-  const handleSearch = () => {
-    setSearch(query);
-  };
-  const handleClear = () => {
-    setQuery("");
-    setSearch("");
-  };
 
 
 
@@ -188,7 +203,6 @@ export default function EditPost() {
     setImageQuery("");
     setImageSearch("");
   };
-
 
 
 
@@ -242,6 +256,252 @@ export default function EditPost() {
   //     }
   //   });
   // }, [selectedFields]);
+
+
+
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [activeDrawerFieldId, setActiveDrawerFieldId] = useState<string | null>(null);
+  const [drawerType, setDrawerType] = useState<"related-news" | "video-news" | null>(null);
+
+
+
+  const fetchArticles = async (
+    fieldId: string,
+    currentPage?: number,
+    currentPageSize?: number,
+    currentSearch?: string,
+    currentCategory?: string,
+    currentAuthor?: string,
+    currentStatus?: string,
+    currentStartDate?: string,
+    currentEndDate?: string,
+    storyType?: any
+
+
+  ) => {
+    try {
+      setData((prev) => ({ ...prev, [fieldId]: [] }));
+      settableLoading((prev) => ({ ...prev, [fieldId]: true }));
+
+
+      console.log(storyType, "3")
+      const query = createQueryString({
+        page: currentPage || page[fieldId] || 1,
+        recPerPage: currentPageSize || pageSize[fieldId] || 10,
+        q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
+        categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
+        author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "", // ✅ optional
+        status: currentStatus !== undefined ? currentStatus : statusList[fieldId] || "", // ✅ Add this
+        startDate: currentStartDate || startDate[fieldId] || "",
+        endDate: currentEndDate || endDate[fieldId] || "",
+        ...(storyType !== undefined ? { storyType: storyType } : {}),
+      });
+
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
+          id: Article?.ID,
+          title: Article.title,
+          titleLng: Article.titleLng,
+          lastModifiedOn: Article.timestamps.lastModifiedOn,
+          categoryNameLng: Article.category.nameLng,
+          categoryName: Article.category.name,
+          writerName: Article.author.writerNames,
+          storyType: Article.storyType,
+          status: Article.status,
+          publishedDate: Article.timestamps.publishedOn,
+          draftedDate: Article.timestamps.lastModifiedOn,
+          scheduleDate: Article.timestamps.publishedOn,
+          picture: Article.postImg,
+          url: Article.url,
+          readTime: Article.readTime,
+          video: Article.video,
+          heroVideoHTML: Article.heroVideoHTML,
+        }));
+
+
+        setData((prev) => ({ ...prev, [fieldId]: fetchedData }));
+        setTotalRecords((prev) => ({
+          ...prev,
+          [fieldId]: response.payload.paginationInfo?.total || 0,
+        }));
+      } else {
+        message.error(response?.message);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      settableLoading((prev) => ({ ...prev, [fieldId]: false }));
+    }
+  };
+
+  const prevSelectedFieldsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    const prevFieldIds = prevSelectedFieldsRef.current;
+    const currentFieldIds = selectedFields
+      .filter(f => f.key === "related-news")
+      .map(f => f.id);
+
+
+    // Find newly added fields by comparing current with previous
+    const newlyAddedFieldIds = currentFieldIds.filter(id => !prevFieldIds.includes(id));
+
+    // Fetch articles only for newly added fields
+    newlyAddedFieldIds.forEach((fieldId) => {
+      fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], statusList[fieldId], startDate[fieldId] || "",
+        endDate[fieldId] || "", drawerType === "video-news" ? 3 : undefined
+      );
+    });
+
+    // Update the ref to current fields for next comparison
+    prevSelectedFieldsRef.current = currentFieldIds;
+
+  }, [selectedFields]);
+
+
+  const handleStoriesDateChange = (fieldId: string, dates: any, drawerType: any) => {
+    if (dates) {
+      setStartDate((prev) => ({
+        ...prev,
+        [fieldId]: dayjs(dates[0]).format("DD-MM-YYYY"),
+      }));
+      setEndDate((prev) => ({
+        ...prev,
+        [fieldId]: dayjs(dates[1]).format("DD-MM-YYYY"),
+      }));
+    } else {
+      setStartDate((prev) => ({ ...prev, [fieldId]: "" }));
+      setEndDate((prev) => ({ ...prev, [fieldId]: "" }));
+    }
+    setPage((prev) => ({ ...prev, [fieldId]: 1 }));
+
+    fetchArticles(
+      fieldId,
+      1,
+      pageSize[fieldId] || 10,
+      search[fieldId] || "",
+      category[fieldId] || "",
+      author[fieldId] || "",
+      statusList[fieldId] || "",
+      dayjs(dates?.[0]).format("DD-MM-YYYY") || "",
+      dayjs(dates?.[1]).format("DD-MM-YYYY") || "",
+      drawerType === "video-news" ? 3 : undefined
+
+
+    );
+  };
+
+
+
+  const fetchWriterStoriesDropdown = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `writer/list/basic`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedwriterData = response.payload.map((writer: any) => ({
+          // ID: writer.ID,
+          ID: String(writer.ID),
+          name: writer.firstName + " " + writer.lastName,
+          nameLng: writer.firstNameLng + " " + writer.lastNameLng ? writer.firstNameLng + " " + writer.lastNameLng : writer.firstName + " " + writer.lastName
+        }));
+
+
+        setWriterDropdown(fetchedwriterData)
+      }
+    } catch (error: any) {
+      console.error(error);
+    }
+  };
+
+
+
+  const fetchCategoryDropdown = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `category/list/basic`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedParentData = response.payload.map((category: any) => ({
+          // ID: category.ID,
+          ID: String(category.ID),
+          name: category.name,
+          nameLng: category.nameLng ? category.nameLng : category.name
+        }));
+
+
+        setCategories(fetchedParentData)
+      }
+    } catch (error: any) {
+      console.error(error);
+    }
+  };
+
+
+  const fetchStatusDropdown = async () => {
+    try {
+      setLoading(true);
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `article/list/status`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+
+      if (response && response.status === 1 && response.payload) {
+        const fetchedStatusData = response.payload.map((status: any) => ({
+          // value: status.value,
+          value: String(status.value), // 👈 string conversion if needed
+          label: status.label,
+        }));
+
+
+        setStatus(fetchedStatusData)
+      }
+    } catch (error) {
+      console.error("Error fetching parentcategories:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
 
@@ -311,20 +571,20 @@ export default function EditPost() {
   }, [selectedFields.map((f) => f.embedHtml).join("")]);
 
 
-  const fetchImages = async () => {
+
+
+  const fetchmedia = async (type: "image" | "video") => {
     try {
-      setImageList([])
-      setTotalImages(0)
+      setMediaList([]);
+      setTotalImages(0);
       setLoading(true);
 
       const query = createQueryString({
         page: imagepage,
         recPerPage: imgPerPage,
         q: imageSearch,
-        fileType: "image"
-
+        fileType: type,
       });
-
 
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -340,18 +600,22 @@ export default function EditPost() {
       });
 
       if (response?.status === 1 && response?.payload?.data) {
-        setImageList(response.payload.data); // ✅ Store full media object (not just title)
+        setMediaList(response.payload.data);
+
         setTotalImages(response.payload.paginationInfo?.total || 0);
 
+
       } else {
-        message.error(response?.message || "Failed to load images");
+        message.error(response?.message || "Failed to load media");
       }
-    } catch (err: any) {
-      // message.error(err);
+    } catch (err) {
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
+
+
 
 
   const handleSecondaryCategoryChange = (checkedValues: any) => {
@@ -360,13 +624,14 @@ export default function EditPost() {
   };
 
 
-
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
-
 
   const addField = (key: string, label: string, parentId?: string) => {
     const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
-    const newField = { id: newFieldId, key, label, menu: [...menuItems] };
+    const newField = {
+      id: newFieldId, key, label, menu: [...menuItems],
+      // value: key === "paragraph" ? "" : undefined, // ✅ add empty value for paragraph
+    };
 
     setSelectedFields((prevFields) => {
       if (parentId) {
@@ -554,7 +819,7 @@ export default function EditPost() {
       try {
         await uploadImage(selectedFile); // ✅ Upload image
         message.success("Image uploaded successfully!");
-        fetchImages()
+        fetchmedia("image")
       } catch (error: any) {
         message.error(error.message || "Image upload failed.");
       } finally {
@@ -623,6 +888,10 @@ export default function EditPost() {
       setSelectedFields(updatedFields);
 
       const formValues: any = {};
+      const initialSelectedVideosMap: Record<string, any[]> = {}; // ✅ for video-news
+      const initialSelectedRelatedArticlesMap: Record<string, any[]> = {}; // ✅ Add this
+
+
       updatedFields.forEach((item: any) => {
         const key = `${item.key}-${item.id}`;
         formValues[key] = item.value;
@@ -637,18 +906,31 @@ export default function EditPost() {
           if (item.image) formValues[`blockQuoteimage-${item.id}`] = item.image;
 
         }
-        if (item.key === "relpost") {
-          if (item.relPostTitle) formValues[`relpost-${item.id}`] = item.relPostTitle;
-          // if (item.value) setSelectedRowIds(item.value)
 
-          if (item.value) {
-            const selectedIds = item.value.split(",").map((id: string) => id.trim());
-            setSelectedRowIds(selectedIds);
+        if (item.key === "video-news") {
+          // ✅ Pre-fill video map by field ID
+          if (item.videonewsTitle) formValues[`videoNews-${item.id}`] = item.videonewsTitle;
+          if (Array.isArray(item.videoNewsItem)) {
+            initialSelectedVideosMap[item.id] = item.videoNewsItem;
           }
         }
+
+        if (item.key === "related-news" && Array.isArray(item.relPostItem)) {
+          if (item.relPostTitle) formValues[`relpost-${item.id}`] = item.relPostTitle;
+          console.log(item.relPostItem, "relPostItem")
+          initialSelectedRelatedArticlesMap[item.id] = item.relPostItem;
+        }
+
+
+
       });
 
       form.setFieldsValue(formValues);
+      setSelectedVideosMap(initialSelectedVideosMap); // ✅ Set video-news prefilled videos
+      setSelectedArticlesMap(initialSelectedRelatedArticlesMap); // ✅ for related-news
+
+
+
     }
 
     if (!selectedFields?.length) return;
@@ -753,7 +1035,9 @@ export default function EditPost() {
           title: item.source?.title || "", // Source title handle karna
           subTitle: item.source?.subTitle || "", // Source subtitle handle karna
           relPostTitle: item.title || "", // Source title handle karna
-
+          relPostItem: item.items || "", // Source title handle karna
+          videonewsTitle: item.title,
+          videoNewsItem: item.items
         }));
 
         setSelectedFields(Fields || []);
@@ -806,7 +1090,6 @@ export default function EditPost() {
       if (key === "save") {
         await form.validateFields();
         await handleSave();
-        await fetchArticleDetails()
       }
       if (key === "save_exit") {
         const isSuccess = await handleSave();
@@ -1025,36 +1308,53 @@ export default function EditPost() {
             html: mostReadNewsHtml,
           });
         }
+
+
+        else if (key.startsWith("videoNews-")) {
+          const fieldId = key.replace("videoNews-", "");
+          const selectedVideos = selectedVideosMap[fieldId] || [];
+          const titleValue = values[key] || "वीडियो न्यूज़";
+
+
+          if (selectedVideos.length > 0) {
+
+            console.log(selectedVideos, "selectedVideos")
+            newsBody.push({
+              key: "video-news",
+              title: titleValue,
+              items: selectedVideos.map((video: any) => ({
+                id: video.id,
+                title: video.title,
+                url: video.url,
+                video: video.video,
+                image: video.picture || video.image || "",
+                heroVideoHTML: video.heroVideoHTML || ""
+              }))
+
+            });
+          }
+        }
+
+
         else if (key.startsWith("relpost-")) {
-          let titleValue = values[key] || "सम्बंधित खबरें";
-          let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
+          const fieldId = key.split("relpost-")[1]; // extract the field's unique ID
+          const titleValue = values[key] || "सम्बंधित खबरें";
+          const selectedArticles = selectedArticlesMap[fieldId] || [];
+
           newsBody.push({
-            key: "relpost",
-            html: htmlContent,
+            key: "related-news",
             title: titleValue,
-            val: selectedRowIds.join(","),
+            items: selectedArticles.map((article: any) => ({
+              id: article.id,
+              image: article.picture || article.image || "", // Add fallback if image is missing
+              title: article.titleLng,
+              url: article.url, // Update if you have actual URL
+              readTime: article.readTime || ""
+            })),
           });
         }
+
       });
-
-
-      // let storiesKeys = Object.keys(values).filter((key) => key.startsWith("relpost-"));
-
-      // if (storiesKeys.length) {
-      //   storiesKeys.forEach((key) => {
-      //     let titleValue = values[key] ? values[key] : "सम्बंधित खबरें";
-      //     let htmlContent = titleValue ? `<p>${titleValue}</p>` : "";
-
-      //     newsBody.push({
-      //       key: "relpost",
-      //       html: htmlContent, // Store HTML content
-      //       title: titleValue, // Store plain title text
-      //       val: selectedRowIds.join(","), // ✅ Convert to "1, 2, 3"
-      //     });
-      //   });
-      // }
-
-
 
       // Prepare the request data based on the form values
       let requestData: any = {
@@ -1110,6 +1410,7 @@ export default function EditPost() {
         requestData.newsBody = newsBody; // ✅ Only add if it's not empty
       }
 
+
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/${selectedStoryID}/update`,
         init: {
@@ -1124,6 +1425,7 @@ export default function EditPost() {
       });
       if (response?.status === 1) {
         message.success(response.message);
+        fetchArticleDetails()
         return true;
       } else {
         message.error(response?.message);
@@ -1165,7 +1467,7 @@ export default function EditPost() {
     if (value && moment.isMoment(value)) {
 
       setPublishTime(value);
-      setAutoUpdate(false); // Stop auto updating when user selects a time
+      setAutoUpdate(false);
     }
   };
 
@@ -1190,13 +1492,14 @@ export default function EditPost() {
             source: "web-admin",
           },
           body: JSON.stringify({
-            datetime: publishTime.unix(), // Convert to Unix timestamp
+            datetime: publishTime.unix(),
           }),
         },
       });
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item?.ID !== selectedStoryID));
+        // setData((prevData) => prevData.filter((item) => item?.id !== selectedStoryID));
+
         setIsPublished(true);
 
 
@@ -1227,7 +1530,7 @@ export default function EditPost() {
 
 
       if (response && response.status === 1) {
-        setData((prevData) => prevData.filter((item) => item?.ID !== selectedStoryID));
+        // setData((prevData) => prevData.filter((item) => item?.id !== selectedStoryID));
         setIsPublished(false)
         message.success(response.message || "Article Unpublish successfully.");
       }
@@ -1283,61 +1586,11 @@ export default function EditPost() {
 
 
 
-  const fetchArticles = async () => {
-    try {
-      setLoading(true);
-      setData([]);
-
-      const query = createQueryString({
-        page,
-        recPerPage: pageSize,
-        q: search,
-      });
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `article/list?${query}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
 
 
-      if (response && response.status === 1 && response.payload) {
-        const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-
-          ID: Article?.ID,
-          title: Article.title,
-          titleLng: Article.titleLng,
-          lastModifiedOn: Article.timestamps.lastModifiedOn,
-          categoryNameLng: Article.category.nameLng,
-          categoryName: Article.category.name,
-          writerName: Article.author.writerNames,
-          storyType: Article.storyType,
-          status: Article.status,
-          publishedDate: Article.timestamps.publishedOn,
-          draftedDate: Article.timestamps.lastModifiedOn,
-          scheduleDate: Article.timestamps.publishedOn
 
 
-        }));
-        setData(fetchedData);
-        setTotalRecords(response.payload.paginationInfo?.total || 0);
 
-      } else {
-        message.error(response?.message)
-      }
-    } catch (error: any) {
-      // message.error(error)
-    } finally {
-      setLoading(false);
-    }
-
-  };
 
   const fetchCategoryList = async () => {
     try {
@@ -1506,19 +1759,22 @@ export default function EditPost() {
 
 
   useEffect(() => {
-    if (open) {
-      fetchImages();
-    }
-  }, [open, imagepage, imageSearch]);
+    if (fileType === "image") {
+      fetchmedia("image")
+    } else (
+      fetchmedia("video")
+    )
+  }, [imagepage, imageSearch]);
 
   useEffect(() => {
     fetchBlockOption()
     fetchStoryType()
     fetchCategoryList()
     fetchReporterAndTranslator()
-    fetchArticles()
+    fetchCategoryDropdown()
+    fetchWriterStoriesDropdown()
+    fetchStatusDropdown()
   }, [])
-
 
 
   useEffect(() => {
@@ -1526,10 +1782,6 @@ export default function EditPost() {
   }, [imageUrl]);
 
 
-
-  useEffect(() => {
-    fetchArticles();
-  }, [page, pageSize, search]);
 
 
   useEffect(() => {
@@ -1542,6 +1794,8 @@ export default function EditPost() {
       );
     }
   }, [browseUrl]);
+
+
 
   useEffect(() => {
     if (blockQuoteUrl && activeBlockQuoteFieldId) {
@@ -1566,17 +1820,7 @@ export default function EditPost() {
       ["clean"], // Clear formatting
     ],
   };
-  const modulesDescription = {
-    toolbar: [
-      [{ header: [1, 2, 3, 4, 5, 6, false] }, { font: [] }],
-      [{ list: "ordered" }, { list: "bullet" }],
-      ["bold", "italic", "underline", "strike"],
-      [{ color: [] }, { background: [] }],
-      [{ align: [] }],
-      ["link", "image"],
-      ["clean"],
-    ],
-  };
+
 
 
 
@@ -1758,14 +2002,6 @@ export default function EditPost() {
       if (response?.status === 1) {
         message.success(response.message || "SEO data updated successfully!");
 
-        // ✅ Update state only if response has payload with metaData
-        if (response.payload && 'metaData' in response.payload) {
-          setData((prevCategories) =>
-            prevCategories.map((cat) =>
-              cat.ID === selectedStoryID ? { ...cat, ...response.payload.metaData } : cat
-            )
-          );
-        }
 
         setSeoDrawerVisible(false); // ✅ Close Drawer
       } else {
@@ -1779,22 +2015,62 @@ export default function EditPost() {
         .forEach((err: string) => message.error(err));
     }
   };
-  const columns: ColumnsType<Article> = [
+
+
+
+
+
+
+  const handleRowSelection = (fieldId: string, article: Article) => {
+    setSelectedArticlesMap(prev => {
+      const currentSelected = prev[fieldId] || [];
+
+      const exists = currentSelected.find(a => a.id === article.id);
+
+      let updated;
+      if (exists) {
+        updated = currentSelected.filter(a => a.id !== article.id);
+      } else {
+        updated = [...currentSelected, article];
+      }
+
+      return {
+        ...prev,
+        [fieldId]: updated
+      };
+    });
+  };
+
+
+
+
+
+
+  const getColumns = (fieldId: string): ColumnsType<Article> => [
+
     {
       title: "#",
-      dataIndex: "ID",
-      key: "ID",
+      dataIndex: "id",
+      key: "id",
       width: "7%",
-      render: (_: any, record: Article) => (
+      render: (_: any, record: Article) => {
+        const selectedList = selectedArticlesMap[fieldId];
+        const recordId = Number(record.id);
 
-        <Checkbox
-          checked={selectedRowIds.includes(record?.ID.toString())} // Ensure it's string
-          onChange={() => handleRowSelection(record?.ID.toString())} // Convert to string for consistency
-        />
-      ),
-    },
+        const isChecked = selectedList?.some((a) => {
+          const selectedId = Number(a.id); // normalize ID
+          return selectedId === recordId;
+        });
 
-
+        return (
+          <Checkbox
+            checked={isChecked}
+            onChange={() => handleRowSelection(fieldId, record)}
+          />
+        );
+      }
+    }
+    ,
     {
       title: "Title",
       dataIndex: "title",
@@ -1802,15 +2078,15 @@ export default function EditPost() {
       width: "60%",
       render: (_, record) => {
         const details = [
-          record?.ID,
+          record?.id,
           record.lastModifiedOn,
           record.categoryNameLng,
           record.categoryName,
           record.storyType,
           record.writerName,
         ]
-          .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-          .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+          .filter(Boolean)
+          .join(" | ");
 
         return (
           <div>
@@ -1821,7 +2097,13 @@ export default function EditPost() {
         );
       },
     },
-    { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "20%", align: "center" },
+    {
+      title: "Last Modified On",
+      dataIndex: "lastModifiedOn",
+      key: "lastModifiedOn",
+      width: "20%",
+      align: "center",
+    },
   ];
 
   return (
@@ -2004,13 +2286,22 @@ export default function EditPost() {
             >
               <Input placeholder="Enter title in English..." />
             </Form.Item>
-            <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
-              <ReactQuill modules={modulesDescription} theme="snow" className='h-24 mb-10' placeholder="Enter description" />
+            <Form.Item
+              label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
+
+              <CustomEditor
+                value={description}
+                onChange={(val) => setDescription(val)}
+              />
             </Form.Item>
 
             {/* Synopsis */}
             <Form.Item label="Synopsis" name="synopsis" className='mb-12' rules={[{ required: true }]}   >
-              <ReactQuill className="h-24 mb-3" theme="snow" placeholder="Enter synopsis" />
+
+              <CustomEditor
+                value={synopsis}
+                onChange={(val) => setSynopsis(val)}
+              />
             </Form.Item>
 
             {/* Writers */}
@@ -2060,22 +2351,7 @@ export default function EditPost() {
             {selectedStoryType === 3 && leadVideoURL && (
 
               <div className="my-4">
-                {/* {(isYouTube(leadVideoURL) || isVimeo(leadVideoURL)) ? (
-                  <iframe
-                    src={getEmbedUrl(leadVideoURL)}
-                    title={videoDetails.mediaTitle || "Video Preview"}
-                    className="w-full min-h-96  rounded-lg shadow-lg"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : (
-                  <video
-                    src={leadVideoURL}
-                    controls
-                    className="w-full min-h-96 rounded-lg shadow-lg"
-                  />
-                )}
-                 */}
+
                 {isSupportedVideo(leadVideoURL) ? (
                   <iframe
                     src={getEmbedUrl(leadVideoURL)}
@@ -2181,23 +2457,22 @@ export default function EditPost() {
                           </h2>
                         </div>
 
-                        {field.key === "paragraph" && (
-                          <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}>
-                            <ReactQuill
-                              className="mb-3 h-28"
-                              theme="snow"
-                              placeholder="Enter paragraph"
-                              modules={modulesDescription}
-                              value={field.value || ""} // Ensure empty string if undefined
-                              onChange={(val) =>
-                                setSelectedFields((prevFields) =>
-                                  prevFields.map((f) =>
-                                    f.id === field.id ? { ...f, value: val } : f
+                        {field.key === "paragraph" && field.value !== undefined && (
+                          <ErrorBoundary>
+                            <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}
+                            >
+                              <CustomEditor
+                                value={field.value || ""}
+                                onChange={(val) =>
+                                  setSelectedFields((prevFields) =>
+                                    prevFields.map((f) =>
+                                      f.id === field.id ? { ...f, value: val } : f
+                                    )
                                   )
-                                )
-                              }
-                            />
-                          </Form.Item>
+                                }
+                              />
+                            </Form.Item>
+                          </ErrorBoundary>
                         )}
 
 
@@ -2223,7 +2498,15 @@ export default function EditPost() {
                               </Form.Item>
                               <button
                                 className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
-                                onClick={() => { setOpen(true); setActiveBrowse(true); setActiveFieldId(field.id) }}
+                                // onClick={() => { setOpen(true); setActiveBrowse(true); setActiveFieldId(field.id) }}
+                                onClick={() => {
+                                  setOpen(true);
+                                  setActiveBrowse(true);
+                                  setActiveFieldId(field.id);
+                                  setFileType("image"); // 👈
+                                  fetchmedia("image");  // 👈
+                                }}
+
                               >
                                 Browse
                               </button>
@@ -2640,78 +2923,439 @@ export default function EditPost() {
                           </Form.Item>
                         )}
 
-                        {field.key === "relpost" && (
+
+                        {field.key === "video-news" && (
                           <>
 
-                            <div className='mb-2'>
+                            <div className="flex items-center gap-2">
+                              <Form.Item key={`videoNews-${field.id}`} name={`videoNews-${field.id}`}
+                                className="w-full">
+                                <Input
+                                  defaultValue="वीडियो न्यूज़"
+                                  value={field.videonewsTitle || ""}
+                                  onChange={(e) =>
+                                    setSelectedFields((prevFields) =>
+                                      prevFields.map((f) =>
+                                        f.id === field.id ? { ...f, videonewsTitle: e.target.value } : f
+                                      )
+                                    )
+                                  }
+                                  onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                                />
+                              </Form.Item>
 
-                              <Form.Item key={`relpost-${field.id}`} name={`relpost-${field.id}`}>
+                              <button
+                                className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                onClick={() => {
+                                  setDrawerType("video-news");
+                                  setDrawerVisible(true);
+                                  setActiveDrawerFieldId(field.id);
+                                  fetchArticles(
+                                    field.id,
+                                    1,
+                                    pageSize[field.id] || 10,
+                                    search[field.id] || "",
+                                    category[field.id] || "",
+                                    author[field.id] || "",
+                                    statusList[field.id],
+                                    startDate[field.id] || "",
+                                    endDate[field.id] || "",
+                                    3
+                                  );
+                                }}
+                              >
+                                Browse
+                              </button>
+
+                            </div>
 
 
+
+
+                            <Form.Item key={`title-${field.id}`} name={`title-${field.id}`}>
+                              <div className="min-h-[30px] border border-gray-300 rounded-md px-2 py-1 flex flex-wrap gap-1 bg-white">
+                                {(selectedVideosMap[field.id] || []).map((video, index) => (
+                                  <div
+                                    key={index}
+                                    className="bg-gray-100 px-2 py-1 rounded-full text-xs flex items-center gap-1"
+                                  >
+                                    <span>{video.title}</span>
+                                    <div
+                                      onClick={() => {
+                                        setSelectedVideosMap((prev) => ({
+                                          ...prev,
+                                          [field.id]: prev[field.id].filter((_, i) => i !== index),
+                                        }));
+                                      }}
+                                      className="hover:text-red-500 cursor-pointer"
+                                    >
+                                      <span className="text-lg font-bold text-red-800">&times;</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </Form.Item>
+
+
+                          </>
+                        )}
+
+
+                        {field.key === "related-news" && (
+                          <>
+                            <div className='flex items-center gap-2'>
+                              <Form.Item key={`relpost-${field.id}`} name={`relpost-${field.id}`} className='w-full'>
                                 <Input
                                   type="text"
-                                  placeholder="Enter title"
                                   value={field.relPostTitle}
                                   defaultValue="सम्बंधित खबरें"
                                   onChange={(e) =>
                                     setSelectedFields((prevFields) =>
                                       prevFields.map((f) =>
-                                        f.id === field.id ? { ...f, value: e.target.value } : f
+                                        f.id === field.id ? { ...f, relPostTitle: e.target.value } : f
                                       )
                                     )
                                   }
-                                  className="border p-2 rounded w-full mt-2"
+                                  className="border  rounded w-full "
                                   onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                 />
                               </Form.Item>
+
+                              <button
+                                className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                onClick={() => {
+                                  setDrawerType("related-news");
+                                  setDrawerVisible(true);
+                                  setActiveDrawerFieldId(field.id);
+                                  fetchArticles(
+                                    field.id,
+                                    1,
+                                    pageSize[field.id] || 10,
+                                    search[field.id] || "",
+                                    category[field.id] || "",
+                                    author[field.id] || "",
+                                    statusList[field.id],
+                                    startDate[field.id] || "",
+                                    endDate[field.id] || "",
+                                    drawerType === "video-news" ? 3 : undefined
+
+                                  );
+                                }}
+                              >
+                                Browse
+                              </button>
+
+
                             </div>
 
-                            <div className='flex flex-col  border p-4 rounded-md mb-4'>
-                              <Input
-                                placeholder="Search here"
-                                className="w-full lg:w-1/4 rounded-md mb-2"
-                                prefix={<SearchOutlined />}
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
-                                onPressEnter={handleSearch}
-                                onClear={handleClear}
-                                allowClear
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
-                              />
+                            <Form.Item key={`rel-news-tags-${field.id}`} name={`rel-news-tags-${field.id}`}>
+                              <div className="min-h-[30px] border border-gray-300 rounded-md px-2 py-1 flex flex-wrap gap-1 bg-white">
+                                {(selectedArticlesMap[field.id] || []).map((article, index) => (
 
 
-                              <Table
-                                className="border rounded-md"
-                                columns={columns}
-                                dataSource={data}
-                                loading={{
-                                  spinning: loading,
-                                  indicator: <Spin indicator={redLoaderIcon} />,
-                                }}
+                                  <div
+                                    key={index}
+                                    className="bg-gray-100 px-2 py-1 rounded-full text-xs flex items-center gap-1"
+                                  >
 
-                                rowKey="ID"
-                                pagination={{
-                                  current: page,
-                                  pageSize: pageSize,
-                                  total: totalRecords,
-                                  showSizeChanger: true,
-                                  pageSizeOptions: ["10", "20", "50", "100"],
-                                  showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
 
-                                  onChange: (newPage, newSize) => {
-                                    setData([]);
-                                    setPage(newPage);
-                                    setPageSize(newSize);
-                                  },
-                                }}
+                                    <span>{article.title}</span>
+                                    <div
+                                      onClick={() => {
+                                        setSelectedArticlesMap((prev) => ({
+                                          ...prev,
+                                          [field.id]: prev[field.id].filter((_, i) => i !== index),
+                                        }));
+                                      }}
+                                      className="hover:text-red-500 cursor-pointer"
+                                    >
+                                      <span className="text-lg font-bold text-red-800">&times;</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </Form.Item>
 
-                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                                bordered={false}
-                              />
-                            </div>
+
+
+
                           </>
                         )}
                       </div>
+
+                      <Drawer
+                        title={drawerType === "video-news" ? "Select Video News" : "Select Related News"}
+                        placement="right"
+                        closable
+                        width={800}
+                        onClose={() => setDrawerVisible(false)}
+                        open={drawerVisible}
+                        destroyOnClose
+
+                        mask={false}
+
+                      >
+                        {activeDrawerFieldId && (
+                          <>
+                            <div className="flex justify-between items-center mb-4">
+                              <Input
+                                placeholder="Search here"
+                                value={search[activeDrawerFieldId] || ""}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setSearch((prev) => ({ ...prev, [activeDrawerFieldId]: value }));
+                                  setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
+                                  if (value === "") {
+                                    fetchArticles(
+                                      activeDrawerFieldId,
+                                      1,
+                                      pageSize[activeDrawerFieldId] || 10,
+                                      "",
+                                      category[activeDrawerFieldId],
+                                      author[activeDrawerFieldId] || "",
+                                      statusList[activeDrawerFieldId],
+                                      startDate[activeDrawerFieldId] || "",
+                                      endDate[activeDrawerFieldId] || "",
+                                      drawerType === "video-news" ? 3 : undefined // 👈 Filter for video news
+                                    );
+                                  }
+                                }}
+                                onPressEnter={() => {
+                                  fetchArticles(
+                                    activeDrawerFieldId,
+                                    1,
+                                    pageSize[activeDrawerFieldId] || 10,
+                                    search[activeDrawerFieldId] || "",
+                                    category[activeDrawerFieldId],
+                                    author[activeDrawerFieldId] || "",
+                                    statusList[activeDrawerFieldId],
+                                    startDate[activeDrawerFieldId] || "",
+                                    endDate[activeDrawerFieldId] || "",
+                                    drawerType === "video-news" ? 3 : undefined
+                                  );
+                                }}
+                                allowClear
+                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                              />
+                              <DatePicker.RangePicker
+                                format="DD-MM-YYYY"
+                                onChange={(dates) => handleStoriesDateChange(activeDrawerFieldId, dates, drawerType)}
+                                value={
+                                  startDate[activeDrawerFieldId] && endDate[activeDrawerFieldId]
+                                    ? [
+                                      dayjs(startDate[activeDrawerFieldId], "DD-MM-YYYY"),
+                                      dayjs(endDate[activeDrawerFieldId], "DD-MM-YYYY"),
+                                    ]
+                                    : null
+                                }
+                                allowClear
+                              />
+                            </div>
+
+                            {/* Filters */}
+                            <Space className="grid grid-cols-3 gap-4 mb-4">
+                              <Select
+                                placeholder="All Categories"
+                                allowClear
+                                className="w-full"
+                                value={category[activeDrawerFieldId] || undefined}
+                                onChange={(newCategory) => {
+                                  setCategory((prev) => ({ ...prev, [activeDrawerFieldId]: newCategory || "" }));
+                                  setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
+                                  fetchArticles(
+                                    activeDrawerFieldId,
+                                    1,
+                                    pageSize[activeDrawerFieldId] || 10,
+                                    search[activeDrawerFieldId] || "",
+                                    newCategory || "",
+                                    author[activeDrawerFieldId] || "",
+                                    statusList[activeDrawerFieldId],
+                                    startDate[activeDrawerFieldId] || "",
+                                    endDate[activeDrawerFieldId] || "",
+                                    drawerType === "video-news" ? 3 : undefined
+                                  );
+                                }}
+                                showSearch
+                                filterOption={(input: any, option: any) =>
+                                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                                }
+                              >
+                                {categories.map((cat) => (
+                                  <Select.Option key={cat.ID} value={cat.ID}>
+                                    {cat.name}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+
+                              <Select
+                                placeholder="Choose Author"
+                                allowClear
+                                className="w-full"
+                                value={author[activeDrawerFieldId] || undefined}
+                                onChange={(newAuthor) => {
+                                  setAuthor((prev) => ({ ...prev, [activeDrawerFieldId]: newAuthor || "" }));
+                                  setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
+                                  fetchArticles(
+                                    activeDrawerFieldId,
+                                    1,
+                                    pageSize[activeDrawerFieldId] || 10,
+                                    search[activeDrawerFieldId] || "",
+                                    category[activeDrawerFieldId] || "",
+                                    newAuthor || "",
+                                    statusList[activeDrawerFieldId],
+                                    startDate[activeDrawerFieldId] || "",
+                                    endDate[activeDrawerFieldId] || "",
+                                    drawerType === "video-news" ? 3 : undefined
+                                  );
+                                }}
+                                showSearch
+                                filterOption={(input: any, option: any) =>
+                                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
+                                }
+                              >
+                                {writerDropdown.map((writer) => (
+                                  <Select.Option key={writer.ID} value={writer.ID}>
+                                    {writer.name}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+
+                              <Select
+                                placeholder="All Status"
+                                allowClear
+                                className="w-full"
+                                value={statusList[activeDrawerFieldId] || undefined}
+                                onChange={(newStatus) => {
+                                  setStatusList((prev) => ({ ...prev, [activeDrawerFieldId]: newStatus || "" }));
+                                  setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
+                                  fetchArticles(
+                                    activeDrawerFieldId,
+                                    1,
+                                    pageSize[activeDrawerFieldId] || 10,
+                                    search[activeDrawerFieldId] || "",
+                                    category[activeDrawerFieldId] || "",
+                                    author[activeDrawerFieldId] || "",
+                                    newStatus || "",
+                                    startDate[activeDrawerFieldId] || "",
+                                    endDate[activeDrawerFieldId] || "",
+                                    drawerType === "video-news" ? 3 : undefined
+                                  );
+                                }}
+                              >
+                                {status.map((status) => (
+                                  <Select.Option key={status.value} value={status.value}>
+                                    {status.label}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+                            </Space>
+
+
+
+                            {drawerType === "video-news" ? (
+                              <div className="grid grid-cols-3 gap-4">
+                                {(data[activeDrawerFieldId] || []).map((articles) => (
+                                  <div key={articles.id} className="relative rounded p-2 bg-white border shadow-sm">
+                                    <input
+                                      type="checkbox"
+                                      className="absolute top-3 left-3 z-10 w-4 h-4 cursor-pointer"
+                                      checked={
+                                        (selectedVideosMap[activeDrawerFieldId] || []).some(
+                                          (video) => video.id === articles.id.toString()
+                                        )
+                                      }
+                                      onChange={(e) => {
+                                        e.stopPropagation();
+                                        const checked = e.target.checked;
+
+                                        const videoObj = {
+                                          id: articles.id.toString(),
+                                          title: articles.titleLng,
+                                          url: articles.url,
+                                          video: articles.video,
+                                          image: articles.picture,
+                                          heroVideoHTML: articles.heroVideoHTML
+
+                                        };
+
+                                        setSelectedVideosMap((prev) => {
+                                          const currentList = prev[activeDrawerFieldId] || [];
+                                          const alreadySelected = currentList.some((video) => video.id === videoObj.id);
+
+                                          const updatedList = checked
+                                            ? alreadySelected
+                                              ? currentList
+                                              : [...currentList, videoObj]
+                                            : currentList.filter((video) => video.id !== videoObj.id);
+
+                                          return {
+                                            ...prev,
+                                            [activeDrawerFieldId]: updatedList,
+                                          };
+                                        });
+                                      }}
+                                    />
+
+                                    {/* Wrap video in aspect ratio container */}
+                                    {/* <div className="video-wrapper aspect-w-16 aspect-h-9 rounded overflow-hidden">
+                                      <div
+                                        dangerouslySetInnerHTML={{ __html: JSON.parse(articles.heroVideoHTML) }}
+                                        className="w-full h-full"
+                                      />
+                                    </div> */}
+
+                                    <div className="mt-2 text-sm text-gray-800 font-semibold">
+                                      {articles.titleLng}
+                                    </div>
+                                    <div className="text-xs text-gray-600 mt-1 flex justify-between">
+                                      <span>{articles.categoryNameLng}</span>
+                                      <span>{articles.publishedDate}</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+
+                            ) : (
+                              <Table
+                                className="border rounded-md"
+                                columns={getColumns(activeDrawerFieldId)}
+                                dataSource={data[activeDrawerFieldId] || []}
+                                loading={{
+                                  spinning: tableloading[field.id] || false,
+                                  indicator: <Spin indicator={redLoaderIcon} />,
+                                }}
+                                rowKey="id"
+                                pagination={{
+                                  current: page[activeDrawerFieldId] || 1,
+                                  pageSize: pageSize[activeDrawerFieldId] || 10,
+                                  total: totalRecords[activeDrawerFieldId] || 0,
+                                  showSizeChanger: true,
+                                  onChange: (newPage, newSize) => {
+                                    setPage((prev) => ({ ...prev, [activeDrawerFieldId]: newPage }));
+                                    setPageSize((prev) => ({ ...prev, [activeDrawerFieldId]: newSize }));
+                                    fetchArticles(
+                                      activeDrawerFieldId,
+                                      newPage,
+                                      newSize,
+                                      search[activeDrawerFieldId] || "",
+                                      category[activeDrawerFieldId] || "",
+                                      author[activeDrawerFieldId] || "",
+                                      statusList[activeDrawerFieldId],
+                                      startDate[activeDrawerFieldId] || "",
+                                      endDate[activeDrawerFieldId] || "",
+                                      // storyType[activeDrawerFieldId]
+                                      // drawerType === "video-news" ? 3 : undefined
+
+                                    );
+                                  },
+                                }}
+                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
+                              />
+                            )}
+
+                          </>
+                        )}
+                      </Drawer>
 
 
 
@@ -2852,29 +3496,6 @@ export default function EditPost() {
 
               {!isPublished ?
                 <Form.Item label="Publish Time" name="publishTime" className='w-full'>
-
-                  {/* <DatePicker
-                  className='w-full'
-                    showTime
-                    format="DD MMM YYYY, h:mm A"
-                    onChange={handleDateChange}
-                    value={publishTime}
-                    allowClear
-                    disabledDate={(current) => current && current < moment().startOf('day')} // Past dates disable
-                    disabledTime={(current) => {
-                      if (!current) return {};
-                      const now = dayjs();
-                      if (current.isSame(now, "day")) {
-                        return {
-                          disabledHours: () => [...Array(now.hour()).keys()],
-                          disabledMinutes: (hour) =>
-                            hour === now.hour() ? [...Array(now.minute()).keys()] : [],
-                        };
-                      }
-                      return {};
-                    }}
-
-                  /> */}
                   <ConfigProvider>
                     <MomentDatePicker
                       className="w-full"
@@ -2909,13 +3530,6 @@ export default function EditPost() {
                 <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
 
                   Published on
-                  {/* <span>
-                    {
-                      moment(existingArticleDetails.timestamps.publishedOn).unix() > Math.floor(new Date().getTime() / 1000)
-                        ? "Scheduled for"
-                        : "Published on"}
-                  </span> */}
-
 
                   <span className='font-medium '>
                     {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
@@ -3152,7 +3766,7 @@ export default function EditPost() {
             </Form.Item>
 
             {/* Drawer Component */}
-            <Drawer width="50%" placement="right"
+            <Drawer width="55%" placement="right"
               onClose={() => {
                 setOpen(false);
                 handleImageClear();
@@ -3160,37 +3774,42 @@ export default function EditPost() {
               open={open}
               maskClosable={false}>
 
-              <div
-                className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
+              {fileType === "image" ? (
+
+                <div
+                  className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
                             border-dashed transition duration-200`}
-                onDragEnter={handleDragEnter}
-                onDragLeave={handleDragLeave}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleDrop}
-              >
-                <div className="flex flex-col items-center justify-center">
-                  <InboxOutlined className="text-4xl text-red-500" />
-                  <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                  onDragEnter={handleDragEnter}
+                  onDragLeave={handleDragLeave}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDrop}
+                >
+                  <div className="flex flex-col items-center justify-center">
+                    <InboxOutlined className="text-4xl text-red-500" />
+                    <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+                  </div>
+                  <div className="mt-4 flex justify-center">
+                    <label
+                      htmlFor="fileInput"
+                      className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                    >
+
+
+                      {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
+                      {isUploading ? "Uploading..." : "Upload Image"}
+
+
+                    </label>
+                    <input id="fileInput" ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                  </div>
                 </div>
-                <div className="mt-4 flex justify-center">
-                  <label
-                    htmlFor="fileInput"
-                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                  >
-
-
-                    {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                    {isUploading ? "Uploading..." : "Upload Image"}
-
-
-                  </label>
-                  <input id="fileInput" ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-                </div>
-              </div>
+              ) : (
+                null
+              )}
 
 
 
-              <div className='mt-20'>
+              <div className={fileType === "image" ? "mt-20" : ""}>
                 <Input
                   placeholder="Search here"
                   className="w-1/3  rounded-md"
@@ -3202,53 +3821,59 @@ export default function EditPost() {
                   allowClear
                 />
 
-                <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[140px] md:auto-rows-[150px] lg:auto-rows-[140px]">
-                  {imageList.length > 0 ? (
-                    imageList.map((image: any, index: number) => (
+                <div className="mt-5 grid grid-cols-3 gap-3">
+                  {mediaList.length > 0 ? (
+                    mediaList.map((media: any, index: number) => (
                       <div
                         key={index}
-                        className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
+                        className="relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer"
                         onClick={() => {
-                          if (activeBrowse) {
-                            setBrowseUrl(image.filePath);
-                            setActiveBrowse(false)
+                          if (fileType === "image") {
+                            if (activeBrowse) {
+                              setBrowseUrl(media.filePath);
+                              setActiveBrowse(false);
+                            } else if (activeBlockQuote) {
+                              setBlockQuoteUrl(media.filePath);
+                            } else {
+                              setImageUrl(media.filePath);
+                            }
+                            setOpen(false);
                           }
-                          else if (activeBlockQuote) {
-                            setBlockQuoteUrl(image.filePath)
-                          }
-                          else {
-                            setImageUrl(image.filePath)
-                          }
-                          setOpen(false); // ✅ Close the Drawer
                         }}
                       >
-                        <img
-                          src={image.filePath}
-                          alt={image.title || `Uploaded-${index}`}
-                          className="w-full  object-cover"
-                        />
+
+
+                        {fileType === "image" && (
+                          <img
+                            src={media.filePath}
+                            alt={media.title || `Uploaded-${index}`}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+
+
                       </div>
                     ))
                   ) : (
-                    <p className="text-gray-500 col-span-3 text-center">No images found</p>
+                    <p className="text-gray-500 col-span-3 text-center">No {fileType}s found</p>
                   )}
                 </div>
 
+
                 {/* Pagination */}
-                {totalImages > recPerPage && (
-                  <div className="mt-5 flex justify-center">
-                    <Pagination
-                      current={imagepage}
-                      pageSize={imgPerPage}
-                      total={totalImages}
-                      onChange={(page: number, size: number) => {
-                        setImgPage(page)
-                        setImgPerPage(size);
-                      }}
-                      showSizeChanger={false}
-                    />
-                  </div>
-                )}
+                <div className="mt-5 flex justify-center">
+                  <Pagination
+                    current={imagepage}
+                    pageSize={imgPerPage}
+                    total={totalImages}
+                    onChange={(page: number, size: number) => {
+                      setImgPage(page)
+                      setImgPerPage(size);
+                    }}
+                    showSizeChanger={false}
+                  />
+                </div>
+
               </div>
             </Drawer>
 
@@ -3262,7 +3887,6 @@ export default function EditPost() {
     </div>
   );
 }
-
 
 
 

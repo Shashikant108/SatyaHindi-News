@@ -628,14 +628,14 @@ export default function ArticlesAndNews() {
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 
           <div className="bg-white p-5 rounded-md shadow-md ">
-           
+
 
 
             <div className="flex items-center mb-4">
 
               <Input
                 placeholder="Search here"
-                className="w-full lg:w-2/5 rounded-md"
+                className="w-full lg:w-[36.7%] rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -644,37 +644,6 @@ export default function ArticlesAndNews() {
                 allowClear
               />
 
-              <Select
-                placeholder="Choose StoryTypes"
-                allowClear
-                className=" lg:w-1/5 ml-2"
-                showSearch
-                value={storyTypeFilter === "" ? undefined : storyTypeFilter}
-                onChange={(newStoryType) => {
-                  setStoryTypeFilter(newStoryType ?? "");
-                  setPage(1);
-                }}
-                filterOption={(input, option: any) => {
-                  const children = option.children;
-                  const text = React.Children.toArray(children)
-                    .map(child => {
-                      if (typeof child === "string" || typeof child === "number") return child.toString();
-                      if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
-                      return "";
-                    })
-                    .join(" ")
-                    .toLowerCase();
-
-                  return text.includes(input.toLowerCase());
-                }}
-              >
-                {storyType?.map((strtype) => (
-                  <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
-                    {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
-                    <span className="">{strtype.storyTypeName}</span>
-                  </Select.Option>
-                ))}
-              </Select>
 
               {checkPermission("news-and-articles", "aAdd") && (
                 <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto">
@@ -683,17 +652,16 @@ export default function ArticlesAndNews() {
                   </button>
                 </Link>
               )}
-
             </div>
 
             {/* Filters */}
-            <div className="flex justify-between items-center flex-wrap mb-4">
+            <div className="flex justify-between items-center  mb-4">
               <Space>
 
                 <Select
-                  placeholder="All Categories"
+                  placeholder="Choose Category"
                   allowClear
-                  className="w-48"
+                  className="w-44"
                   value={category || undefined} // set selected value
 
                   onChange={(newCategory) => {
@@ -714,12 +682,10 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
 
-
-
                 <Select
                   placeholder="Choose Author"
                   allowClear
-                  className="w-48"
+                  className="w-44"
                   value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
 
                   onChange={(newAuthor: any) => {
@@ -742,9 +708,43 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
 
+
                 <Select
-                  placeholder="All Status"
-                  className="w-48"
+                  placeholder="Choose Story Types"
+                  allowClear
+                  className="w-44"
+                  showSearch
+                  value={storyTypeFilter === "" ? undefined : storyTypeFilter}
+                  onChange={(newStoryType) => {
+                    setStoryTypeFilter(newStoryType ?? "");
+                    setPage(1);
+                  }}
+                  filterOption={(input, option: any) => {
+                    const children = option.children;
+                    const text = React.Children.toArray(children)
+                      .map(child => {
+                        if (typeof child === "string" || typeof child === "number") return child.toString();
+                        if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                        return "";
+                      })
+                      .join(" ")
+                      .toLowerCase();
+
+                    return text.includes(input.toLowerCase());
+                  }}
+                >
+                  {storyType?.map((strtype) => (
+                    <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
+                      {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
+                      <span className="">{strtype.storyTypeName}</span>
+                    </Select.Option>
+                  ))}
+                </Select>
+
+
+                <Select
+                  placeholder="Choose Status"
+                  className="w-44"
                   allowClear
                   value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
 
@@ -767,7 +767,7 @@ export default function ArticlesAndNews() {
                 </Select>
               </Space>
 
-              <Space className="">
+              <Space className="ml-2">
                 <DatePicker.RangePicker
                   format="DD-MM-YYYY"
                   onChange={handleDateChange}

@@ -66,7 +66,7 @@ const Articlereport: React.FC = () => {
 
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
-  const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
+  // const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
   const [storyTypeFilter, setStoryTypeFilter] = useQueryState("storyTypeFilter", {
     history: "push",
     defaultValue: "", // default empty string like category
@@ -74,8 +74,6 @@ const Articlereport: React.FC = () => {
   const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
   const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
-
 
   // Define missing variables that were referenced in fetchArticles
   const [search, setSearch] = useState("");
@@ -134,9 +132,9 @@ const Articlereport: React.FC = () => {
     fetchArticles();
     fetchCategoryDropdown()
     fetchWriterDropdown()
-    fetchStatusDropdown()
+    // fetchStatusDropdown()
     fetchStoryType()
-  }, [page, pageSize, searchText, dateRange, author, category, statusList, storyTypeFilter]);
+  }, [page, pageSize, searchText, dateRange, author, category,  storyTypeFilter]);
 
   const fetchArticles = async () => {
     setData([])
@@ -160,12 +158,9 @@ const Articlereport: React.FC = () => {
       startDate: formattedStartDate,
       endDate: formattedEndDate,
       author,
-      status: statusList,
+      // status: statusList,
       categoryId: category,
       storyType: storyTypeFilter
-
-
-
     });
     try {
       setLoading(true);
@@ -287,38 +282,6 @@ const Articlereport: React.FC = () => {
     }
   };
 
-  const fetchStatusDropdown = async () => {
-    try {
-      setLoading(true);
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `article/list/status`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-
-      if (response && response.status === 1 && response.payload) {
-        const fetchedStatusData = response.payload.map((status: any) => ({
-          // value: status.value,
-          value: String(status.value), // 👈 string conversion if needed
-          label: status.label,
-        }));
-
-
-        setStatus(fetchedStatusData)
-      }
-    } catch (error) {
-      console.error("Error fetching parentcategories:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
   const fetchStoryType = async () => {
     try {
       const response = await featuredFetch<ApiResult<any>>({
@@ -651,37 +614,7 @@ const Articlereport: React.FC = () => {
                       allowClear
                     />
                   </Space>
-                  <Select
-                    placeholder="Choose StoryTypes"
-                    allowClear
-                    className="  "
-                    showSearch
-                    value={storyTypeFilter === "" ? undefined : storyTypeFilter}
-                    onChange={(newStoryType) => {
-                      setStoryTypeFilter(newStoryType ?? "");
-                      setPage(1);
-                    }}
-                    filterOption={(input, option: any) => {
-                      const children = option.children;
-                      const text = React.Children.toArray(children)
-                        .map(child => {
-                          if (typeof child === "string" || typeof child === "number") return child.toString();
-                          if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
-                          return "";
-                        })
-                        .join(" ")
-                        .toLowerCase();
 
-                      return text.includes(input.toLowerCase());
-                    }}
-                  >
-                    {storyType?.map((strtype) => (
-                      <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
-                        {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
-                        <span className="">{strtype.storyTypeName}</span>
-                      </Select.Option>
-                    ))}
-                  </Select>
 
                 </div>
                 <Space>
@@ -748,29 +681,39 @@ const Articlereport: React.FC = () => {
                   ))}
                 </Select>
 
-                <Select
-                  placeholder="All Status"
-                  className="w-48"
-                  allowClear
-                  value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
+                                  <Select
+                    placeholder="Choose Story Types"
+                    allowClear
+                    className="w-48"
+                    showSearch
+                    value={storyTypeFilter === "" ? undefined : storyTypeFilter}
+                    onChange={(newStoryType) => {
+                      setStoryTypeFilter(newStoryType ?? "");
+                      setPage(1);
+                    }}
+                    filterOption={(input, option: any) => {
+                      const children = option.children;
+                      const text = React.Children.toArray(children)
+                        .map(child => {
+                          if (typeof child === "string" || typeof child === "number") return child.toString();
+                          if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                          return "";
+                        })
+                        .join(" ")
+                        .toLowerCase();
 
-                  onChange={(newStatus) => {
-                    setStatusList(newStatus || null, { shallow: true });
-                    setPage(1); // 👈 Reset to page 1
+                      return text.includes(input.toLowerCase());
+                    }}
+                  >
+                    {storyType?.map((strtype) => (
+                      <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
+                        {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
+                        <span className="">{strtype.storyTypeName}</span>
+                      </Select.Option>
+                    ))}
+                  </Select>
 
-                  }}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input: string, option: any) =>
-                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                  }
-                >
-                  {status.map((status) => (
-                    <Select.Option key={status.value} value={status.value}>
-                      {status.label}
-                    </Select.Option>
-                  ))}
-                </Select>
+
               </Space>
 
               <Space>

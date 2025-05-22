@@ -73,9 +73,15 @@ const EditChampaign: React.FC<AddStaticProps> = ({
       } else {
         message.error("Failed to fetch campaign details or invalid status");
       }
-    } catch (error:any) {
-      message.error("Error fetching campaign details:", error);
-    }
+    } catch (error:any)
+      {
+         if (typeof error === "string") {
+           error
+             .split(",")
+             .map((e: string) => e.trim())
+             .forEach((err: string) => message.error(err));
+         }
+       }
   };
   
 
@@ -111,7 +117,8 @@ const EditChampaign: React.FC<AddStaticProps> = ({
         message.error(response.message);
       }
     } 
-     catch (error: any) {
+     catch (error: any)
+      {
          if (typeof error === "string") {
            error
              .split(",")

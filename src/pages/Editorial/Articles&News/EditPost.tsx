@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Table, Tooltip, Pagination, DatePicker, Popconfirm, Space, } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Tooltip, Pagination, DatePicker, Popconfirm, } from 'antd';
 // Import and configure moment for Ant Design
 import 'antd/es/date-picker/style';
 import { ConfigProvider } from 'antd';
@@ -7,6 +7,7 @@ import momentGenerateConfig from 'rc-picker/lib/generate/moment';
 
 // Create a DatePicker that uses moment instead of dayjs
 const MomentDatePicker = DatePicker.generatePicker<Moment>(momentGenerateConfig);
+import NewsSelectionDrawer from '../../../components/NewsAndArticle/NewsSelectionDrawer';
 
 
 import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
@@ -63,6 +64,7 @@ interface Article {
   heroVideoHTML: any
 
 }
+
 interface ReporterType {
   reporterID: number;
   reporterName: string;
@@ -123,7 +125,7 @@ export default function EditPost() {
 
 
   const [loading, setLoading] = useState<boolean>(false);
-  const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
+  // const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
 
@@ -161,7 +163,6 @@ export default function EditPost() {
   const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
 
 
-  const [tableloading, settableLoading] = useState<Record<string, boolean>>({});
   const [page, setPage] = useState<Record<string, number>>({});
   const [pageSize, setPageSize] = useState<Record<string, number>>({});
   const [search, setSearch] = useState<Record<string, string>>({});
@@ -277,7 +278,6 @@ export default function EditPost() {
   };
 
 
-
   const fetchArticles = async (
     fieldId: string,
     currentPage?: number,
@@ -293,9 +293,6 @@ export default function EditPost() {
   ) => {
     try {
       setData((prev) => ({ ...prev, [fieldId]: [] }));
-      settableLoading((prev) => ({ ...prev, [fieldId]: true }));
-
-
 
 
       const query = createQueryString({
@@ -355,8 +352,6 @@ export default function EditPost() {
       }
     } catch (error) {
       console.error(error);
-    } finally {
-      settableLoading((prev) => ({ ...prev, [fieldId]: false }));
     }
   };
 
@@ -658,12 +653,38 @@ export default function EditPost() {
 
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
 
+  // const addField = (key: string, label: string, parentId?: string) => {
+  //   const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
+  //   const newField = {
+  //     id: newFieldId, key, label, menu: [...menuItems],
+  //   };
+
+  //   setSelectedFields((prevFields) => {
+  //     if (parentId) {
+  //       const parentIndex = prevFields.findIndex((field) => field.id === parentId);
+  //       if (parentIndex !== -1) {
+  //         return [
+  //           ...prevFields.slice(0, parentIndex + 1), // ✅ Parent tak ka data
+  //           newField, // ✅ Parent ke just niche insert karo
+  //           ...prevFields.slice(parentIndex + 1), // ✅ Baaki fields maintain rakho
+  //         ];
+  //       }
+  //     }
+
+  //     return [newField, ...prevFields];
+  //   });
+
+  //   // ✅ Yahi ID submenu ke liye use karo
+  //   setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
+  // };
+
+
+
   const addField = (key: string, label: string, parentId?: string) => {
+
+
     const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
-    const newField = {
-      id: newFieldId, key, label, menu: [...menuItems],
-      // value: key === "paragraph" ? "" : undefined, // ✅ add empty value for paragraph
-    };
+    const newField = { id: newFieldId, key, label, menu: [...menuItems] };
 
     setSelectedFields((prevFields) => {
       if (parentId) {
@@ -683,7 +704,6 @@ export default function EditPost() {
     // ✅ Yahi ID submenu ke liye use karo
     setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
   };
-
   const removeField = (id: string) => {
     setSelectedFields((prevFields) => prevFields.filter((field) => field.id !== id));
 
@@ -2202,7 +2222,7 @@ export default function EditPost() {
 
 
 
-     {
+    {
       title: "Status",
       dataIndex: "status",
       key: "status",
@@ -2586,7 +2606,9 @@ export default function EditPost() {
                           </h2>
                         </div>
 
-                        {field.key === "paragraph" && field.value !== undefined && (
+
+                        {field.key === "paragraph" && (
+
                           <ErrorBoundary>
                             <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}
                             >
@@ -2603,6 +2625,7 @@ export default function EditPost() {
                             </Form.Item>
                           </ErrorBoundary>
                         )}
+
 
 
                         {field.key === "image" && (
@@ -3210,366 +3233,6 @@ export default function EditPost() {
                         )}
                       </div>
 
-                      <Drawer
-                        title={drawerType === "video-news" ? "Select Video News" : "Select Related News"}
-                        placement="right"
-                        width="65%"
-
-                        onClose={() => {
-                          if (activeDrawerFieldId) {
-                            resetFilters(activeDrawerFieldId);
-
-                            // Clear cached articles data for this field
-                            setData(prev => {
-                              const newData = { ...prev };
-                              delete newData[activeDrawerFieldId];
-                              return newData;
-                            });
-
-                            // Optional: Clear loading, page, pageSize if you want
-                            settableLoading(prev => {
-                              const newLoading = { ...prev };
-                              delete newLoading[activeDrawerFieldId];
-                              return newLoading;
-                            });
-
-                            setPage(prev => {
-                              const newPage = { ...prev };
-                              delete newPage[activeDrawerFieldId];
-                              return newPage;
-                            });
-
-                            setPageSize(prev => {
-                              const newPageSize = { ...prev };
-                              delete newPageSize[activeDrawerFieldId];
-                              return newPageSize;
-                            });
-                          }
-                          setDrawerVisible(false);
-                          setActiveDrawerFieldId(null);
-                          setDrawerType(null);
-                        }}
-
-
-                        open={drawerVisible}
-                        maskClosable={false}
-                        mask={false}
-                      >
-                        {activeDrawerFieldId && (
-                          <>
-                            <div className="flex justify-between items-center mb-4">
-                              <Input
-                                className='w-[32%]'
-                                placeholder="Search here"
-                                value={search[activeDrawerFieldId] || ""}
-                                onChange={(e) => {
-                                  const value = e.target.value;
-                                  setSearch((prev) => ({ ...prev, [activeDrawerFieldId]: value }));
-                                  setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
-                                  if (value === "") {
-                                    fetchArticles(
-                                      activeDrawerFieldId,
-                                      1,
-                                      pageSize[activeDrawerFieldId] || 10,
-                                      "",
-                                      category[activeDrawerFieldId],
-                                      author[activeDrawerFieldId] || "",
-                                      startDate[activeDrawerFieldId] || "",
-                                      endDate[activeDrawerFieldId] || "",
-                                      drawerType === "video-news" ? 3 : storyTypeFilter[activeDrawerFieldId] // 👈 Filter for video news
-                                    );
-                                  }
-                                }}
-                                onPressEnter={() => {
-                                  fetchArticles(
-                                    activeDrawerFieldId,
-                                    1,
-                                    pageSize[activeDrawerFieldId] || 10,
-                                    search[activeDrawerFieldId] || "",
-                                    category[activeDrawerFieldId],
-                                    author[activeDrawerFieldId] || "",
-                                    startDate[activeDrawerFieldId] || "",
-                                    endDate[activeDrawerFieldId] || "",
-                                    drawerType === "video-news" ? 3 : storyTypeFilter[activeDrawerFieldId]
-                                  );
-                                }}
-                                allowClear
-                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                              />
-                              <DatePicker.RangePicker
-                                format="DD-MM-YYYY"
-                                onChange={(dates) => handleStoriesDateChange(activeDrawerFieldId, dates, drawerType)}
-                                value={
-                                  startDate[activeDrawerFieldId] && endDate[activeDrawerFieldId]
-                                    ? [
-                                      dayjs(startDate[activeDrawerFieldId], "DD-MM-YYYY"),
-                                      dayjs(endDate[activeDrawerFieldId], "DD-MM-YYYY"),
-                                    ]
-                                    : null
-                                }
-                                allowClear
-                              />
-                            </div>
-
-                            {/* Filters */}
-                            <Space className="grid grid-cols-3 gap-4 mb-4">
-                              <Select
-                                placeholder="All Categories"
-                                allowClear
-                                className="w-full"
-                                value={category[activeDrawerFieldId] || undefined}
-                                onChange={(newCategory) => {
-                                  setCategory((prev) => ({ ...prev, [activeDrawerFieldId]: newCategory || "" }));
-                                  setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
-                                  fetchArticles(
-                                    activeDrawerFieldId,
-                                    1,
-                                    pageSize[activeDrawerFieldId] || 10,
-                                    search[activeDrawerFieldId] || "",
-                                    newCategory || "",
-                                    author[activeDrawerFieldId] || "",
-                                    startDate[activeDrawerFieldId] || "",
-                                    endDate[activeDrawerFieldId] || "",
-                                    drawerType === "video-news" ? 3 : storyTypeFilter[activeDrawerFieldId]
-                                  );
-                                }}
-                                showSearch
-                                filterOption={(input: any, option: any) =>
-                                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                                }
-                              >
-                                {categories.map((cat) => (
-                                  <Select.Option key={cat.ID} value={cat.ID}>
-                                    {cat.name}
-                                  </Select.Option>
-                                ))}
-                              </Select>
-
-                              <Select
-                                placeholder="Choose Author"
-                                allowClear
-                                className="w-full"
-                                value={author[activeDrawerFieldId] || undefined}
-                                onChange={(newAuthor) => {
-                                  setAuthor((prev) => ({ ...prev, [activeDrawerFieldId]: newAuthor || "" }));
-                                  setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
-                                  fetchArticles(
-                                    activeDrawerFieldId,
-                                    1,
-                                    pageSize[activeDrawerFieldId] || 10,
-                                    search[activeDrawerFieldId] || "",
-                                    category[activeDrawerFieldId] || "",
-                                    newAuthor || "",
-                                    startDate[activeDrawerFieldId] || "",
-                                    endDate[activeDrawerFieldId] || "",
-                                    drawerType === "video-news" ? 3 : storyTypeFilter[activeDrawerFieldId]
-                                  );
-                                }}
-                                showSearch
-                                filterOption={(input: any, option: any) =>
-                                  option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                                }
-                              >
-                                {writerDropdown.map((writer) => (
-                                  <Select.Option key={writer.ID} value={writer.ID}>
-                                    {writer.name}
-                                  </Select.Option>
-                                ))}
-                              </Select>
-
-
-                              {drawerType !== "video-news" && (
-                                <Select
-                                  placeholder="Choose Story Types"
-                                  allowClear
-                                  className="w-full"
-                                  value={storyTypeFilter[activeDrawerFieldId] || undefined}
-                                  onChange={(newStoryType) => {
-                                    setStoryTypeFilter((prev) => ({ ...prev, [activeDrawerFieldId]: newStoryType || "" }));
-                                    setPage((prev) => ({ ...prev, [activeDrawerFieldId]: 1 }));
-                                    fetchArticles(
-                                      activeDrawerFieldId,
-                                      1,
-                                      pageSize[activeDrawerFieldId] || 10,
-                                      search[activeDrawerFieldId] || "",
-                                      category[activeDrawerFieldId] || "",
-                                      author[activeDrawerFieldId] || "",
-                                      startDate[activeDrawerFieldId] || "",
-                                      endDate[activeDrawerFieldId] || "",
-                                      newStoryType  
-                                    );
-                                  }}
-                                  showSearch
-                                  filterOption={(input: any, option: any) =>
-                                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                                  }
-                                >
-                                  {storyType?.map((strtype) => (
-                                    <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
-                                      <span className="text-sm">{strtype.storyTypeNameHindi}</span>
-                                      <span className="text-xs ml-1 font-semibold">({strtype.storyTypeName})</span>
-                                    </Select.Option>
-                                  ))}
-                                </Select>
-                             ) }
-
-                            </Space>
-
-
-
-                            {drawerType === "video-news" ? (
-                              <>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                                  {(data[activeDrawerFieldId] || []).map((articles) => (
-                                    <div
-                                      title={articles.titleLng}
-                                      key={articles.id}
-                                      className="relative rounded p-2 bg-white border shadow-sm flex flex-col"
-                                    >
-                                      {/* Checkbox */}
-                                      <input
-                                        type="checkbox"
-                                        className="absolute top-3 left-3 z-10 w-4 h-4 cursor-pointer"
-                                        checked={
-                                          (selectedVideosMap[activeDrawerFieldId] || []).some(
-                                            (video) => video.id === articles.id.toString()
-                                          )
-                                        }
-                                        onChange={(e) => {
-                                          e.stopPropagation();
-                                          const checked = e.target.checked;
-
-                                          const videoObj = {
-                                            id: articles.id.toString(),
-                                            title: articles.titleLng,
-                                            url: articles.url,
-                                            video: articles.video,
-                                            image: articles.picture,
-                                            heroVideoHTML: articles.heroVideoHTML,
-                                            storyType: articles.storyType
-                                          };
-
-                                          setSelectedVideosMap((prev) => {
-                                            const currentList = prev[activeDrawerFieldId] || [];
-                                            const alreadySelected = currentList.some(
-                                              (video) => video.id === videoObj.id
-                                            );
-
-                                            const updatedList = checked
-                                              ? alreadySelected
-                                                ? currentList
-                                                : [...currentList, videoObj]
-                                              : currentList.filter((video) => video.id !== videoObj.id);
-
-                                            return {
-                                              ...prev,
-                                              [activeDrawerFieldId]: updatedList,
-                                            };
-                                          });
-                                        }}
-                                      />
-
-
-                                      {articles.video ? (
-                                        <div className="relative w-full pt-[56%] rounded overflow-hidden bg-black">
-                                          <iframe
-                                            src={getEmbedUrl(articles.video)}
-                                            title="Video player"
-                                            frameBorder="0"
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                            allowFullScreen
-                                            className="absolute top-0 left-0 w-full h-full"
-                                          />
-                                        </div>
-                                      ) : null}
-
-
-
-                                      {/* Title with tooltip on hover */}
-                                      <div
-                                        className="mt-2 text-sm text-gray-800 font-semibold truncate"
-                                        title={articles.titleLng}
-                                      >
-                                        {articles.titleLng}
-                                      </div>
-
-                                      {/* Meta info */}
-                                      <div className="text-xs text-gray-600 mt-1 flex justify-between">
-                                        <span>{articles.categoryNameLng}</span>
-                                        <span>{articles.publishedDate}</span>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-
-                                <div className='mt-10 flex justify-center items-center'>
-                                  <Pagination
-                                    className=""
-                                    current={page[activeDrawerFieldId] || 1}
-                                    pageSize={pageSize[activeDrawerFieldId] || 10}
-                                    total={totalRecords[activeDrawerFieldId] || 0}
-                                    showSizeChanger
-                                    onChange={(newPage, newSize) => {
-                                      setPage((prev) => ({ ...prev, [activeDrawerFieldId]: newPage }));
-                                      setPageSize((prev) => ({ ...prev, [activeDrawerFieldId]: newSize }));
-                                      fetchArticles(
-                                        activeDrawerFieldId,
-                                        newPage,
-                                        newSize,
-                                        search[activeDrawerFieldId] || "",
-                                        category[activeDrawerFieldId] || "",
-                                        author[activeDrawerFieldId] || "",
-                                        startDate[activeDrawerFieldId] || "",
-                                        endDate[activeDrawerFieldId] || "",
-                                        drawerType === "video-news" ? 3 : storyTypeFilter[activeDrawerFieldId]
-                                      );
-                                    }}
-                                  />
-                                </div>
-
-                              </>
-                            ) : (
-                              <Table
-                                className="border rounded-md"
-                                columns={getColumns(activeDrawerFieldId)}
-                                dataSource={data[activeDrawerFieldId] || []}
-                                loading={{
-                                  spinning: tableloading[field.id] || false,
-                                  indicator: <Spin indicator={redLoaderIcon} />,
-                                }}
-                                rowKey="id"
-                                pagination={{
-                                  current: page[activeDrawerFieldId] || 1,
-                                  pageSize: pageSize[activeDrawerFieldId] || 10,
-                                  total: totalRecords[activeDrawerFieldId] || 0,
-                                  showSizeChanger: true,
-                                  onChange: (newPage, newSize) => {
-                                    setPage((prev) => ({ ...prev, [activeDrawerFieldId]: newPage }));
-                                    setPageSize((prev) => ({ ...prev, [activeDrawerFieldId]: newSize }));
-                                    fetchArticles(
-                                      activeDrawerFieldId,
-                                      newPage,
-                                      newSize,
-                                      search[activeDrawerFieldId] || "",
-                                      category[activeDrawerFieldId] || "",
-                                      author[activeDrawerFieldId] || "",
-                                      startDate[activeDrawerFieldId] || "",
-                                      endDate[activeDrawerFieldId] || "",
-                                      storyTypeFilter[activeDrawerFieldId]
-                                      // drawerType === "video-news" ? 3 : undefined
-
-                                    );
-                                  },
-                                }}
-                                rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}
-                              />
-                            )}
-
-                          </>
-                        )}
-                      </Drawer>
-
-
 
                       {/* ✅ Independent Menu for Each Field */}
                       <div className="mt-12 bg-white  shadow-lg   rounded-lg border flex z-10 animate-fadeIn relative w-fit text-center mx-auto">
@@ -3671,6 +3334,48 @@ export default function EditPost() {
             </div>
 
           </div>
+
+
+
+
+
+
+          <NewsSelectionDrawer
+            drawerType={drawerType}
+            drawerVisible={drawerVisible}
+            activeDrawerFieldId={activeDrawerFieldId}
+            search={search}
+            page={page}
+            pageSize={pageSize}
+            category={category}
+            author={author}
+            startDate={startDate}
+            endDate={endDate}
+            storyTypeFilter={storyTypeFilter}
+            data={data}
+            totalRecords={totalRecords}
+            selectedVideosMap={selectedVideosMap}
+            categories={categories}
+            writerDropdown={writerDropdown}
+            storyType={storyType}
+            resetFilters={resetFilters}
+            setData={setData}
+            setPage={setPage}
+            setPageSize={setPageSize}
+            setDrawerVisible={setDrawerVisible}
+            setActiveDrawerFieldId={setActiveDrawerFieldId}
+            setDrawerType={setDrawerType}
+            setSearch={setSearch}
+            setCategory={setCategory}
+            setAuthor={setAuthor}
+            setStoryTypeFilter={setStoryTypeFilter}
+            setSelectedVideosMap={setSelectedVideosMap}
+            fetchArticles={fetchArticles}
+            handleStoriesDateChange={handleStoriesDateChange}
+            getColumns={getColumns}
+            getEmbedUrl={getEmbedUrl}
+          />
+
 
           <div className="w-[25%] h-screen   overflow-y-auto  pr-4 sticky top-0  "  >
             <div className='w-full flex flex-col justify-center items-center  place-self-center '>

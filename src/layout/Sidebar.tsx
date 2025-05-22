@@ -353,7 +353,7 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 import { GiNewspaper, GiVote } from "react-icons/gi";
-import { RiAdvertisementLine, RiArticleFill, RiContactsBookLine, RiPagesLine, RiUserSearchLine, RiUserSettingsLine } from "react-icons/ri";
+import { RiAdvertisementLine, RiArticleFill, RiChatSettingsLine, RiContactsBookLine, RiPagesLine, RiUserSearchLine, RiUserSettingsLine } from "react-icons/ri";
 import { LiaSitemapSolid } from "react-icons/lia";
 import { MdArticle, MdOutlineWebhook, MdInsights, MdOutlineCategory, MdOutlinePages, MdManageHistory, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineSubscriptions, MdOutlineManageHistory, MdSubscriptions, MdSendTimeExtension, MdCampaign, MdPayment, MdOutlineSupportAgent, MdReportProblem } from "react-icons/md";
 import { HiOutlineUsers } from "react-icons/hi";
@@ -405,6 +405,7 @@ const iconMap: Record<string, JSX.Element> = {
   MdManageHistory: <MdManageHistory />,
   GrScheduleNew: <GrScheduleNew />,
   BiBookContent: <BiBookContent />,
+  RiChatSettingsLine:<RiChatSettingsLine/>,
   GiVote: <GiVote />,
   MdOutlineVideoLibrary: <MdOutlineVideoLibrary />,
   FaRegImages: <FaRegImages />,

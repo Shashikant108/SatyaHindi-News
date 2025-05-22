@@ -5,7 +5,7 @@ import featuredFetch from "../../../../utils/featured-fetch";
 import { ApiResult } from "../../../../utils/api-common";
 import { MdAddChart, MdOutlinePlaylistAddCheckCircle, MdOutlinePlaylistAddCircle } from "react-icons/md";
 
-import Ads from "./Ads";
+import Ads from "./Ad";
 import Page from "../../../Page/Page";
 
 interface BlockRow {

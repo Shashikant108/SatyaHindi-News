@@ -2608,7 +2608,6 @@ export default function EditPost() {
 
 
                         {field.key === "paragraph" && (
-
                           <ErrorBoundary>
                             <Form.Item key={`paragraph-${field.id}`} name={`paragraph-${field.id}`}
                             >

@@ -683,7 +683,6 @@ export default function ArticlesAndNews() {
                   </button>
                 </Link>
               )}
-
             </div>
 
             {/* Filters */}

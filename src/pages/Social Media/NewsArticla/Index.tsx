@@ -1,5 +1,5 @@
 
-import React,{ useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Upload, Row, Col, } from "antd";
 import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -43,7 +43,6 @@ export default function Index() {
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
-  const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
   const [storyTypeFilter, setStoryTypeFilter] = useQueryState("storyTypeFilter", {
     history: "push",
     defaultValue: "", // default empty string like category
@@ -56,7 +55,6 @@ export default function Index() {
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
   const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
   const [editingArticle, setEditingArticles] = useState<any>();
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
@@ -190,7 +188,6 @@ export default function Index() {
         },
       });
 
-      console.log('response', response);
 
       if (response && response.status === 1) {
         const payload = response.payload; // This is an array
@@ -452,9 +449,8 @@ export default function Index() {
     fetchArticles();
     fetchCategoryDropdown()
     fetchWriterDropdown()
-    fetchStatusDropdown()
     fetchStoryType()
-  }, [page, pageSize, search, author, category, statusList, startDate, endDate, storyTypeFilter]);
+  }, [page, pageSize, search, author, category, startDate, endDate, storyTypeFilter]);
 
   const fetchArticles = async () => {
     try {
@@ -467,7 +463,7 @@ export default function Index() {
         q: search,
         // orderBy,
         author,
-        status: statusList,
+        status: "publish",
         categoryId: category,
         startDate,
         endDate,
@@ -621,37 +617,7 @@ export default function Index() {
     }
   };
 
-  const fetchStatusDropdown = async () => {
-    try {
-      setLoading(true);
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `article/list/status`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
 
-
-      if (response && response.status === 1 && response.payload) {
-        const fetchedStatusData = response.payload.map((status: any) => ({
-          value: String(status.value),
-          label: status.label,
-        }));
-        setStatus(fetchedStatusData)
-      } else {
-        console.error("Failed to fetch parentcategories.");
-      }
-    } catch (error) {
-      console.error("Error fetching parentcategories:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
 
   // const fetchTags = async (searchText: string) => {
@@ -905,7 +871,7 @@ export default function Index() {
 
               <Input
                 placeholder="Search here"
-                className="w-full lg:w-2/5 rounded-md"
+                className="w-full lg:w-[36.7%] rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -914,51 +880,18 @@ export default function Index() {
                 allowClear
               />
 
-              <Select
-                placeholder="Choose StoryTypes"
-                allowClear
-                className=" lg:w-1/5 ml-2"
-                showSearch
-                value={storyTypeFilter === "" ? undefined : storyTypeFilter}
-                onChange={(newStoryType) => {
-                  setStoryTypeFilter(newStoryType ?? "");
-                  setPage(1);
-                }}
-                filterOption={(input, option: any) => {
-                  const children = option.children;
-                  const text = React.Children.toArray(children)
-                    .map(child => {
-                      if (typeof child === "string" || typeof child === "number") return child.toString();
-                      if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
-                      return "";
-                    })
-                    .join(" ")
-                    .toLowerCase();
-
-                  return text.includes(input.toLowerCase());
-                }}
-              >
-                {storyType?.map((strtype) => (
-                  <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
-                    {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
-                    <span className="">{strtype.storyTypeName}</span>
-                  </Select.Option>
-                ))}
-              </Select>
-
-             
 
             </div>
 
 
             {/* Filters */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center  mb-4">
               <Space>
 
                 <Select
-                  placeholder="All Categories"
+                  placeholder="Choose Category"
                   allowClear
-                  className="w-48"
+                  className="w-44"
                   value={category || undefined} // set selected value
 
                   onChange={(newCategory) => {
@@ -982,7 +915,7 @@ export default function Index() {
                 <Select
                   placeholder="Choose Author"
                   allowClear
-                  className="w-48"
+                  className="w-44"
                   value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
 
                   onChange={(newAuthor: any) => {
@@ -1005,31 +938,44 @@ export default function Index() {
                   ))}
                 </Select>
 
+
                 <Select
-                  placeholder="All Status"
-                  className="w-48"
+                  placeholder="Choose Story Types"
                   allowClear
-                  value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
-
-                  onChange={(newStatus) => {
-                    setStatusList(newStatus || null, { shallow: true });
-                    setPage(1); // 👈 Reset to page 1
-
-                  }}
+                  className="w-44"
                   showSearch
-                  optionFilterProp="children"
-                  filterOption={(input: string, option: any) =>
-                    option?.children?.toString().toLowerCase().includes(input.toLowerCase())
-                  }
+                  value={storyTypeFilter === "" ? undefined : storyTypeFilter}
+                  onChange={(newStoryType) => {
+                    setStoryTypeFilter(newStoryType ?? "");
+                    setPage(1);
+                  }}
+                  filterOption={(input, option: any) => {
+                    const children = option.children;
+                    const text = React.Children.toArray(children)
+                      .map(child => {
+                        if (typeof child === "string" || typeof child === "number") return child.toString();
+                        if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                        return "";
+                      })
+                      .join(" ")
+                      .toLowerCase();
+
+                    return text.includes(input.toLowerCase());
+                  }}
                 >
-                  {status.map((status) => (
-                    <Select.Option key={status.value} value={status.value}>
-                      {status.label}
+                  {storyType?.map((strtype) => (
+                    <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
+                      {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
+                      <span className="">{strtype.storyTypeName}</span>
                     </Select.Option>
                   ))}
                 </Select>
+
+
+
               </Space>
-              <Space>
+
+              <Space className="ml-2">
                 <DatePicker.RangePicker
                   format="DD-MM-YYYY"
                   onChange={handleDateChange}

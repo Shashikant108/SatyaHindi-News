@@ -2741,7 +2741,7 @@ export default function AddNewPost() {
 
                                                             {drawerType !== "video-news" && (
                                                                 <Select
-                                                                    placeholder="Choose StoryTypes"
+                                                                    placeholder="Choose Story Types"
                                                                     allowClear
                                                                     className="w-full"
                                                                     value={storyTypeFilter[activeDrawerFieldId] || undefined}

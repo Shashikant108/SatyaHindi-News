@@ -43,7 +43,7 @@ const ForgotPassword = () => {
             source: "web-admin",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ username:email }),
         },
       });
 

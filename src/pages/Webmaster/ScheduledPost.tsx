@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React,{ useEffect, useState } from "react";
 import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, Modal, } from "antd";
 import { SearchOutlined, EllipsisOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -46,7 +46,11 @@ export default function ScheduledPost() {
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
     const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-
+    const [storyTypeFilter, setStoryTypeFilter] = useQueryState("storyTypeFilter", {
+        history: "push",
+        defaultValue: "", // default empty string like category
+    });
+    const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
     const [totalRecords, setTotalRecords] = useState<number>(0);
     const [startDate, setStartDate] = useQueryState(
         "startDate",
@@ -77,7 +81,8 @@ export default function ScheduledPost() {
         fetchArticles();
         fetchCategoryDropdown()
         fetchWriterDropdown()
-    }, [page, pageSize, search, author, category, startDate, endDate]);
+        fetchStoryType()
+    }, [page, pageSize, search, author, category, startDate, endDate,storyTypeFilter]);
 
     const handleDateChange = (dates: any) => {
         if (dates) {
@@ -285,6 +290,37 @@ export default function ScheduledPost() {
     }
 
 
+
+    const fetchStoryType = async () => {
+        try {
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `master-data/list/story-type`,
+                init: {
+                    method: "GET",
+                    headers: {
+                        source: "web-admin",
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                    },
+                },
+            });
+
+            if (response && response.status === 1 && response.payload) {
+                const StoryTypeData = response.payload.data.map((storyType: any) => {
+                    const parsed = JSON.parse(storyType.description);
+                    return {
+                        storyTypeID: Number(parsed.code), // ✅ send this in filter
+                        storyTypeName: storyType.name,
+                        storyTypeNameHindi: storyType.nameLng,
+                    };
+                });
+
+                setStoryType(StoryTypeData);
+            }
+        } catch (error: any) {
+            // message.error(error);
+        }
+    };
     const fetchCategoryDropdown = async () => {
         try {
             setLoading(true);
@@ -553,10 +589,8 @@ export default function ScheduledPost() {
                         {/* Filters */}
                         <div className="flex justify-between items-center mb-4">
                             <Space>
-
-
                                 <Select
-                                    placeholder="All Categories"
+                                    placeholder="Choose Category"
                                     allowClear
                                     className="w-48"
                                     value={category || undefined} // set selected value
@@ -602,12 +636,39 @@ export default function ScheduledPost() {
                                         </Select.Option>
                                     ))}
                                 </Select>
-                                <Select value="scheduled" disabled className="w-48"
+
+                                <Select
+                                    placeholder="Choose Story Type"
+                                    allowClear
+                                    className="w-44"
+                                    showSearch
+                                    value={storyTypeFilter === "" ? undefined : storyTypeFilter}
+                                    onChange={(newStoryType) => {
+                                        setStoryTypeFilter(newStoryType ?? "");
+                                        setPage(1);
+                                    }}
+                                    filterOption={(input, option: any) => {
+                                        const children = option.children;
+                                        const text = React.Children.toArray(children)
+                                            .map(child => {
+                                                if (typeof child === "string" || typeof child === "number") return child.toString();
+                                                if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                                                return "";
+                                            })
+                                            .join(" ")
+                                            .toLowerCase();
+
+                                        return text.includes(input.toLowerCase());
+                                    }}
                                 >
-                                    <Select.Option key="scheduled" value="scheduled" >
-                                        Scheduled
-                                    </Select.Option>
+                                    {storyType?.map((strtype) => (
+                                        <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
+                                            {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
+                                            <span className="">{strtype.storyTypeName}</span>
+                                        </Select.Option>
+                                    ))}
                                 </Select>
+
                             </Space>
                             <Space>
                                 <DatePicker.RangePicker

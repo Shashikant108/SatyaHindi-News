@@ -710,7 +710,7 @@ export default function ArticlesAndNews() {
 
 
                 <Select
-                  placeholder="Choose Story Types"
+                  placeholder="Choose Story Type"
                   allowClear
                   className="w-44"
                   showSearch

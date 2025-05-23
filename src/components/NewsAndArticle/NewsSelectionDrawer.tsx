@@ -1,5 +1,5 @@
 import React from 'react';
-import { Drawer, Input, Select, Space, DatePicker, Pagination, Table } from 'antd';
+import { Drawer, Input, Select, Space, DatePicker, Pagination, Table, } from 'antd';
 import dayjs from 'dayjs';
 
 interface NewsSelectionDrawerProps {
@@ -20,7 +20,7 @@ interface NewsSelectionDrawerProps {
   categories: any[];
   writerDropdown: any[];
   storyType: any[];
-  
+
   resetFilters: (fieldId: string) => void;
   setData: React.Dispatch<React.SetStateAction<Record<string, any[]>>>;
   setPage: React.Dispatch<React.SetStateAction<Record<string, number>>>;
@@ -33,7 +33,7 @@ interface NewsSelectionDrawerProps {
   setAuthor: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   setStoryTypeFilter: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   setSelectedVideosMap: React.Dispatch<React.SetStateAction<Record<string, any[]>>>;
-  
+
   fetchArticles: (
     fieldId: string,
     page: number,
@@ -85,40 +85,75 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
   getColumns,
   getEmbedUrl,
 }) => {
+
+
+  const handleCloseDrawer = (e: any) => {
+    e.preventDefault();
+
+    if (activeDrawerFieldId) {
+      resetFilters(activeDrawerFieldId);
+
+      setData(prev => {
+        const newData = { ...prev };
+        delete newData[activeDrawerFieldId];
+        return newData;
+      });
+
+      setPage(prev => {
+        const newPage = { ...prev };
+        delete newPage[activeDrawerFieldId];
+        return newPage;
+      });
+
+      setPageSize(prev => {
+        const newPageSize = { ...prev };
+        delete newPageSize[activeDrawerFieldId];
+        return newPageSize;
+      });
+    }
+    setDrawerVisible(false);
+    setActiveDrawerFieldId(null);
+    setDrawerType(null);
+  };
+
   return (
     <Drawer
       title={drawerType === "video-news" ? "Select Video News" : "Select Related News"}
       placement="right"
       width="65%"
-      onClose={() => {
-        if (activeDrawerFieldId) {
-          resetFilters(activeDrawerFieldId);
+      // onClose={() => {
+      //   if (activeDrawerFieldId) {
+      //     resetFilters(activeDrawerFieldId);
 
-          // Clear cached articles data for this field
-          setData(prev => {
-            const newData = { ...prev };
-            delete newData[activeDrawerFieldId];
-            return newData;
-          });
+      //     // Clear cached articles data for this field
+      //     setData(prev => {
+      //       const newData = { ...prev };
+      //       delete newData[activeDrawerFieldId];
+      //       return newData;
+      //     });
 
-          setPage(prev => {
-            const newPage = { ...prev };
-            delete newPage[activeDrawerFieldId];
-            return newPage;
-          });
+      //     setPage(prev => {
+      //       const newPage = { ...prev };
+      //       delete newPage[activeDrawerFieldId];
+      //       return newPage;
+      //     });
 
-          setPageSize(prev => {
-            const newPageSize = { ...prev };
-            delete newPageSize[activeDrawerFieldId];
-            return newPageSize;
-          });
-        }
-        setDrawerVisible(false);
-        setActiveDrawerFieldId(null);
-        setDrawerType(null);
-      }}
+      //     setPageSize(prev => {
+      //       const newPageSize = { ...prev };
+      //       delete newPageSize[activeDrawerFieldId];
+      //       return newPageSize;
+      //     });
+      //   }
+      //   setDrawerVisible(false);
+      //   setActiveDrawerFieldId(null);
+      //   setDrawerType(null);
+      // }}
+
+      onClose={handleCloseDrawer}
+
       open={drawerVisible}
       maskClosable={false}
+    // closable={false}
     >
       {activeDrawerFieldId && (
         <>
@@ -167,9 +202,9 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
               value={
                 startDate[activeDrawerFieldId] && endDate[activeDrawerFieldId]
                   ? [
-                      dayjs(startDate[activeDrawerFieldId], "DD-MM-YYYY"),
-                      dayjs(endDate[activeDrawerFieldId], "DD-MM-YYYY"),
-                    ]
+                    dayjs(startDate[activeDrawerFieldId], "DD-MM-YYYY"),
+                    dayjs(endDate[activeDrawerFieldId], "DD-MM-YYYY"),
+                  ]
                   : null
               }
               allowClear
@@ -179,7 +214,7 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
           {/* Filters */}
           <Space className="grid grid-cols-3 gap-4 mb-4">
             <Select
-              placeholder="All Categories"
+              placeholder="Choose Category"
               allowClear
               className="w-full"
               value={category[activeDrawerFieldId] || undefined}
@@ -244,7 +279,7 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
 
             {drawerType !== "video-news" && (
               <Select
-                placeholder="Choose Story Types"
+                placeholder="Choose Story Type"
                 allowClear
                 className="w-full"
                 value={storyTypeFilter[activeDrawerFieldId] || undefined}
@@ -414,6 +449,14 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
           )}
         </>
       )}
+
+      <button
+        className='btn mt-3'
+        onClick={(e) => handleCloseDrawer(e)}
+      >
+        Save
+      </button>
+
     </Drawer>
   );
 };

@@ -940,7 +940,7 @@ export default function Index() {
 
 
                 <Select
-                  placeholder="Choose Story Types"
+                  placeholder="Choose Story Type"
                   allowClear
                   className="w-44"
                   showSearch

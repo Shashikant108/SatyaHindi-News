@@ -3335,11 +3335,6 @@ export default function EditPost() {
 
           </div>
 
-
-
-
-
-
           <NewsSelectionDrawer
             drawerType={drawerType}
             drawerVisible={drawerVisible}

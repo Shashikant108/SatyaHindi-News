@@ -739,9 +739,9 @@ export default function ManageSeo() {
                                     ))}
                                 </Select>
 
-
+ 
                                 <Select
-                                    placeholder="Choose Story Types"
+                                    placeholder="Choose Story Type"
                                     allowClear
                                     className="w-44"
                                     showSearch

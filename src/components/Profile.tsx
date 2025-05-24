@@ -9,7 +9,7 @@ import {
   PictureOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
-import { IoKeyOutline, IoChevronDown, IoChevronUp } from "react-icons/io5";
+import { IoKeyOutline, } from "react-icons/io5";
 import { useUserContext } from "../context/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
 import featuredFetch from "../utils/featured-fetch";
@@ -30,7 +30,6 @@ interface UserInfo {
 const Profile = () => {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [dropdownVisible, setDropdownVisible] = useState(false);
-  const [profileDropdownExpanded, setProfileDropdownExpanded] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [image, setImage] = useState<string>("");
@@ -40,6 +39,7 @@ const Profile = () => {
   const [form] = Form.useForm();
   const [isChangePassword, setIsChangePassword] = useState(false);
   const [step, setStep] = useState<"initial" | "otp" | "reset">("initial");
+  const [otpAccessToken, setOtpAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
     const userInfo = localStorage.getItem("CMS_USERINFO");
@@ -189,7 +189,7 @@ const Profile = () => {
 
   const handleSendOTP = async () => {
     try {
-      const result = await featuredFetch({
+      const response = await featuredFetch({
         input: "/auth/reset-otp/send",
         init: {
           method: "POST",
@@ -202,14 +202,15 @@ const Profile = () => {
             username: user?.username,
           }),
         },
-      }) as { status: number; message?: string };
+      })
 
-      if (result?.status === 1) {
-        message.success(result?.message || "OTP sent to your email");
+      if (response && response.status === 1 && response.payload) {
+        setOtpAccessToken(response.payload.accessToken)
+        message.success(response?.message || "OTP sent to your email");
         setDirection("right");
         setStep("otp");
       } else {
-        message.error(result?.message || "Failed to change password");
+        message.error(response?.message || "Failed to change password");
       }
     } catch (error: any) {
       message.error(error || "Failed to send OTP");
@@ -218,13 +219,35 @@ const Profile = () => {
 
 
   const handleVerifyOTP = async () => {
+    setDirection("right");
+    setStep("reset");
     try {
-      // Simulate OTP verification
-      // await featuredFetch({...});
 
+      const otpValue = form.getFieldValue("otp"); // 👈 Get OTP from form
 
-      setDirection("right");
-      setStep("reset");
+      if (!otpValue || otpValue.length !== 6) {
+        return message.error("Please enter a valid 6-digit OTP");
+      }
+      const response = await featuredFetch({
+        input: "/auth/reset-password/otp/verify",
+        init: {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            source: "web-admin",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify({
+            username: user?.username,
+            accessToken: otpAccessToken,
+            otp: otpValue,
+          }),
+        },
+      })
+      if (response && response.status === 1) {
+        setDirection("right");
+        setStep("reset");
+      }
     } catch (error: any) {
       message.error(error || "Please enter a valid OTP");
     }
@@ -236,7 +259,6 @@ const Profile = () => {
 
 
   const handleChangePassword = async (values: any) => {
-
     try {
       const result = await featuredFetch({
         input: "auth/reset-password",
@@ -252,7 +274,7 @@ const Profile = () => {
             confirmPassword: values.confirmPassword,
           }),
         },
-      }) as { status: number; message?: string };
+      })
 
 
       if (result?.status === 1) {
@@ -294,7 +316,7 @@ const Profile = () => {
     };
 
     return (
-      <div className="flex gap-10 justify-center">
+      <div className="flex gap-4  ">
         {otp.map((digit, index) => (
           <Input
             key={index}
@@ -303,7 +325,7 @@ const Profile = () => {
             value={digit}
             onChange={(e) => handleChange(e.target.value, index)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className="w-24 text-center text-xl"
+            className="w-12 h-12 text-center text-xl"
           />
         ))}
       </div>
@@ -313,63 +335,66 @@ const Profile = () => {
 
   const profileContent = (
     <div className="w-52 bg-white shadow-lg rounded-lg p-2 mt-2">
-      <div
+      {/* <div
         className="flex items-center justify-between gap-2 p-2 rounded-lg bg-gray-200 border border-gray-500 mb-1 cursor-pointer"
-        onClick={() => setProfileDropdownExpanded(prev => !prev)}
       >
         <div className="w-full">
-          <p className="text-gray-800 text-lg leading-3 font-semibold">
+          <p className="text-gray-800 text-md whitespace-nowrap leading-3 font-semibold">
             {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "User"}
           </p>
-          <p className="mt-1 text-xs text-gray-800">{user?.username}</p>
+          <p className=" text-xs text-gray-800">{user?.username}</p>
         </div>
-        <div className="text-lg text-gray-600 transition-transform duration-300">
-          {profileDropdownExpanded ? <IoChevronUp /> : <IoChevronDown />}
-        </div>
-      </div>
+       
+      </div> */}
 
       <AnimatePresence>
-        {profileDropdownExpanded && (
-          <motion.div
-            key="dropdown"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="overflow-hidden"
-          >
-            <div
-              className="flex items-center gap-4 p-2 rounded-lg bg-gray-100 hover:bg-gray-200 cursor-pointer"
-              onClick={() => {
-                setModalVisible(true);
-                setDropdownVisible(false);
-              }}
-            >
-              <div className="w-7 h-7 border border-red-600 bg-white flex items-center justify-center rounded-full">
-                {imageAfter ? (
-                  <img src={imageAfter} alt="User" className="w-full h-full object-cover rounded-full" />
-                ) : (
-                  <UserOutlined className="text-black" />
-                )}
-              </div>
-              <div className="leading-5">
-                <p className="text-gray-800 text-sm leading-3 font-semibold m-0 capitalize">My Profile</p>
-              </div>
-            </div>
-            <div onClick={() => {
+        <motion.div
+          key="dropdown"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="overflow-hidden"
+        >
+          <div
+            className="flex items-center gap-4 p-2 rounded-lg bg-gray-100 hover:bg-gray-200 cursor-pointer"
+            onClick={() => {
               setModalVisible(true);
-              setIsChangePassword(true);
-              setStep("initial");
               setDropdownVisible(false);
             }}
-              className="flex items-center gap-4 p-2 rounded-lg font-semibold bg-gray-100 hover:bg-gray-200 cursor-pointer mt-1">
-              <div className="w-7 h-7 border border-gray-600 flex items-center justify-center rounded-full">
-                <IoKeyOutline />
-              </div>
-              Change Password
+          >
+            <div className="w-7 h-7 border border-red-600 bg-white flex items-center justify-center rounded-full">
+              {imageAfter ? (
+                <img src={imageAfter} alt="User" className="w-full h-full object-cover rounded-full" />
+              ) : (
+                <UserOutlined className="text-black" />
+              )}
             </div>
-          </motion.div>
-        )}
+            <div className="leading-5">
+              {/* <p className="text-gray-800 text-sm leading-3 font-semibold m-0 capitalize">My Profile</p> */}
+              <div className="w-full">
+                <p className="text-gray-800 text-md whitespace-nowrap leading-3 font-semibold">
+                  {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "User"}
+                </p>
+                <p className=" text-xs text-gray-800">{user?.username}</p>
+              </div>
+
+            </div>
+          </div>
+          <div onClick={() => {
+            setModalVisible(true);
+            setIsChangePassword(true);
+            setStep("initial");
+            setDropdownVisible(false);
+          }}
+            className="flex items-center gap-4 p-2 rounded-lg font-semibold bg-gray-100 hover:bg-gray-200 cursor-pointer mt-1">
+            <div className="w-7 h-7 border border-gray-600 flex items-center justify-center rounded-full">
+              <IoKeyOutline />
+            </div>
+            Change Password
+          </div>
+        </motion.div>
+
       </AnimatePresence>
 
       <Button
@@ -393,7 +418,6 @@ const Profile = () => {
           open={dropdownVisible}
           onOpenChange={(flag) => {
             setDropdownVisible(flag);
-            if (!flag) setTimeout(() => setProfileDropdownExpanded(false), 100);
           }}
           placement="bottomRight"
         >
@@ -409,13 +433,12 @@ const Profile = () => {
 
       <Modal
         open={modalVisible}
-        onCancel={(flag: any) => {
+        onCancel={() => {
           setModalVisible(false);
           setIsEditing(false);
           setIsChangePassword(false);
           setStep("initial");
-          setDropdownVisible(flag);
-          if (!flag) setTimeout(() => setProfileDropdownExpanded(false), 100);
+          setDropdownVisible(true);
 
         }}
         footer={null}
@@ -459,7 +482,7 @@ const Profile = () => {
 
             <div className="max-h-[60vh] overflow-y-auto px-6">
               <Form form={form} layout="vertical">
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-2 gap-5">
                   <Form.Item
                     label="Name (English)"
                     name="firstNameEn"
@@ -473,7 +496,7 @@ const Profile = () => {
                   </Form.Item>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-5">
                   <Form.Item
                     label="Name (Hindi)"
                     name="firstNameHi"
@@ -553,7 +576,25 @@ const Profile = () => {
         ) : (
 
 
-          <div className="p-6 h-44 overflow-hidden relative">
+          <div className=" h-80 overflow-hidden relative">
+
+            <div className="flex items-center gap-4 border-b border-gray-200 pb-4 mb-4">
+              <div className="w-16 h-16 mt-3 bg-white flex items-center justify-center rounded-full cursor-pointer border-2 border-red-700">
+                {imageAfter ? (
+                  <img src={imageAfter} alt="User" className="w-full h-full object-cover rounded-full" />
+                ) : (
+                  <UserOutlined className="text-black text-3xl " />
+                )}
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold text-gray-800 capitalize">
+                  {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "User"}
+                </h2>
+                <p className="text-sm text-gray-500">{user?.username}</p>
+              </div>
+
+            </div>
+
             <AnimatePresence custom={direction} initial={false}>
               <motion.div
                 key={step}
@@ -563,19 +604,19 @@ const Profile = () => {
                 animate="center"
                 exit="exit"
                 transition={transition}
-                className="absolute left-0 w-full px-6"
+                className="absolute left-0 w-full px-5"
               >
                 {step === "initial" && (
                   <>
-                    <div className="text-center mt-5">
-                      <p className="text-lg font-medium">
-                        Click the button below to receive an OTP in your email.
+                    <div className="pt-4 ">
+                      <p className="text-md font-medium text-gray-600">
+                        To change the password of your account, you need to verify that you own this account. Please click on below given button to proceed further.
                       </p>
                       <button
-                        className="mt-4 bg-red-600 hover:bg-red-700 text-white p-2 rounded-md font-semibold"
+                        className="mt-8 bg-red-600 hover:bg-red-700 text-white p-2 rounded-md font-semibold"
                         onClick={handleSendOTP}
                       >
-                        Send OTP
+                        Send Me Instruction
                       </button>
                     </div>
                   </>
@@ -584,7 +625,7 @@ const Profile = () => {
                 {step === "otp" && (
                   <div>
                     <Form form={form} layout="vertical">
-                      <Form.Item label="Enter OTP" required>
+                      <Form.Item label="Instruction have been sent to your registered email address. Please check the inbox to proceed further." className="pt-4" >
                         <OTPInput
                           onChange={(otpValue: any) =>
                             form.setFieldsValue({ otp: otpValue })
@@ -593,7 +634,7 @@ const Profile = () => {
                       </Form.Item>
 
                       <div className="flex justify-between mt-4">
-                        <button
+                        {/* <button
                           type="button"
                           className="text-gray-600 font-semibold border-gray-400 hover:border-gray-500 hover:text-gray-800 border px-2 rounded-md"
                           onClick={() => {
@@ -602,7 +643,7 @@ const Profile = () => {
                           }}
                         >
                           Back
-                        </button>
+                        </button> */}
                         <button
                           className="bg-red-600 hover:bg-red-700 p-2 rounded-md text-white font-semibold"
                           onClick={handleVerifyOTP}
@@ -621,11 +662,11 @@ const Profile = () => {
                       onFinish={handleChangePassword}
                     >
 
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="">
 
                         <Form.Item
                           name="newPassword"
-                          label="New Password"
+                          label="Enter New Password"
                           rules={[
                             { required: true, message: "Please enter a new password" },
                           ]}
@@ -634,7 +675,7 @@ const Profile = () => {
                         </Form.Item>
                         <Form.Item
                           name="confirmPassword"
-                          label="Confirm Password"
+                          label="Re-enter New Password"
                           dependencies={["newPassword"]}
                           rules={[
                             {
@@ -655,13 +696,15 @@ const Profile = () => {
                         >
                           <Input.Password />
                         </Form.Item>
-                      </div>
-                      <div className="flex justify-between">
 
-                        <button className="btn" >
-                          Change Password
-                        </button>
+                        <div className="flex justify-between">
+
+                          <button className="btn" >
+                            Update Password
+                          </button>
+                        </div>
                       </div>
+
                     </Form>
                   </div>
                 )}

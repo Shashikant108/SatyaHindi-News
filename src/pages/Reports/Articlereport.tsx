@@ -528,7 +528,7 @@ const Articlereport: React.FC = () => {
               <Space>
 
                 <Select
-                  placeholder="All Categories"
+                  placeholder="Choose Category"
                   allowClear
                   className="w-48"
                   value={category || undefined} // set selected value
@@ -580,7 +580,7 @@ const Articlereport: React.FC = () => {
                 </Select>
 
                                   <Select
-                    placeholder="Choose Story Types"
+                    placeholder="Choose Story Type"
                     allowClear
                     className="w-48"
                     showSearch

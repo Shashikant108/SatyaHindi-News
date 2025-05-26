@@ -538,7 +538,7 @@ const ContributorReport: React.FC = () => {
                   <Space direction='vertical' size='small' className='h-full'>
                     <div className='flex items-start'>
                       <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
-                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Views</h3>
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}>Total Views</h3>
                     </div>
                     <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
                     {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}

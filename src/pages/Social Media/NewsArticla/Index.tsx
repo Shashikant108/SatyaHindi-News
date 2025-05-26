@@ -1153,7 +1153,7 @@ export default function Index() {
                 <div className="h-[1.6px] bg-red-700"></div>
 
                 <div className="text-red-600 mb-2 font-semibold mt-4">
-                  Manage Twitter Card
+                  Manage X Card
                 </div>
 
                 <Row gutter={16}>

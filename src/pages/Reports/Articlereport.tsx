@@ -652,7 +652,7 @@ const Articlereport: React.FC = () => {
                       <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Articles Count</h3>
                     </div>
                     <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalItems || 0).toLocaleString('en-IN')}</p>
-                    <p className='m-0 text-balance text-gray-500'>Total Count till date</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Count till date</p> */}
                   </Space>
                 </Card>
               </div>
@@ -668,10 +668,10 @@ const Articlereport: React.FC = () => {
                   <Space direction='vertical' size='small' className='h-full'>
                     <div className='flex items-start'>
                       <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
-                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Views</h3>
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}>Total Views</h3>
                     </div>
                     <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
-                    <p className='m-0 text-balance text-gray-500'>Total Views till date</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
                   </Space>
                 </Card>
               </div>
@@ -687,10 +687,10 @@ const Articlereport: React.FC = () => {
                   <Space direction='vertical' size='small' className='h-full'>
                     <div className='flex items-start'>
                       <MdOutlinePublishedWithChanges className='mr-2 text-[30px] text-[#289d62]' />
-                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Articles Published</h3>
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}>Published Articles Views</h3>
                     </div>
                     <p style={{ color: '#289d62', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalpublished || 0).toLocaleString('en-IN')}</p>
-                    <p className='m-0 text-balance text-gray-500'>Total Published till date</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Published till date</p> */}
                   </Space>
                 </Card>
               </div>

@@ -42,6 +42,7 @@ import Grievances from '../pages/Help&Support/Grievances/Index.tsx';
 import GlobalSetting from '../pages/GlobalSettings/Index.tsx';
 import React from "react";
 import AdManagement from "../pages/Monetization/AdManagement"
+import ManageAds from "../pages/Monetization/ManageAds/ManageAds.tsx"
 import AdChampaign from "../pages/AdChampaign/Index.tsx";
 import Images from "../pages/Media/Images";
 import Video from "../pages/Media/Video";
@@ -52,9 +53,10 @@ import Articlereport from "../pages/Reports/Articlereport.tsx";
 import CategoryReport from "../pages/Reports/CategoryReport.tsx";
 import ContributorReport from "../pages/Reports/ContributorReport.tsx";
 import UserReport from "../pages/Reports/UserReport.tsx";
-
-
-
+import SocialCategory from "../pages/Social Media/Category/Index.tsx"
+import SocialNewsArtical from "../pages/Social Media/NewsArticla/Index.tsx"
+import SocialPage from "../pages/Social Media/Page/Index.tsx"
+import SocialStaticPage from "../pages/Social Media/StaticContent/Index.tsx"
 const isAuthenticated = () => {
     return !!localStorage.getItem("CMS_TOKEN"); // Check if token exists
 };
@@ -238,6 +240,11 @@ const router = createBrowserRouter([
                 path: "monetization/member",
                 element: <Member />
             },
+
+            {
+                path: "monetization/manage-ad",
+                element: <ManageAds />
+            },
             {
                 path: "settings/logs/user-access",
                 element: <UserAccess />
@@ -277,6 +284,25 @@ const router = createBrowserRouter([
             {
                 path: "/reports/user-report",
                 element: <UserReport />
+            },
+
+            // Social Media module
+
+            {
+                path: '/social-media/category',
+                element: <SocialCategory/>
+            },
+            {
+                path: '/social-media/news-article',
+                element: <SocialNewsArtical/>
+            },
+              {
+                path: '/social-media/page',
+                element: <SocialPage/>
+            },
+              {
+                path: '/social-media/static-page',
+                element: <SocialStaticPage/>
             },
 
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**

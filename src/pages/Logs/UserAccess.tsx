@@ -63,6 +63,8 @@ export default function UserAccess() {
 
     const handleSearch = () => {
         setSearch(query);
+        // setPageSize(50)
+        setPage(1)
     };
 
 
@@ -105,7 +107,6 @@ export default function UserAccess() {
 
 
             if (response?.status === 1 && response.payload?.data?.length > 0) {
-                console.log(response, "responese")
 
                 const formattedData: UserAccess[] = response.payload.data.map((log: any, index: number) => ({
                     ID: log.userId,
@@ -164,7 +165,6 @@ export default function UserAccess() {
             });
 
             if (response?.status === 1 && response.payload.data?.length > 0) {
-                console.log(response, "Response");
 
                 const formattedData: Entry[] = response.payload.data.map((log: any, index: number) => ({
                     serial: index + 1, // Table ke liye S.No.
@@ -333,7 +333,7 @@ export default function UserAccess() {
                                 className="w-full lg:w-1/4 rounded-md"
                                 prefix={<SearchOutlined />}
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                onChange={(e) => setQuery(e.target.value)}
                                 onPressEnter={handleSearch}
                                 onClear={handleClear}
                                 allowClear
@@ -347,26 +347,7 @@ export default function UserAccess() {
                             dataSource={data}
                             loading={{ spinning: loading, indicator: <Spin indicator={redLoaderIcon} /> }}
                             rowKey="ID"
-                            // pagination={{
-                            //     current: page,
-                            //     pageSize: pageSize,
-                            //     total: totalRecords,
-                            //     showSizeChanger: true,
-                            //     pageSizeOptions: ["10", "20", "50", "100"],
-                            //     showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-                            //     onChange: (newPage, newSize) => {
-                            //         console.log("🔄 Pagination Change Triggered:", { newPage, newSize });
-
-                            //         setPage(newPage);
-                            //         setPageSize(newSize);
-
-                            //         setTimeout(() => {
-                            //             console.log("📌 Updated State => Page:", page, "PageSize:", pageSize);
-                            //         }, 50);
-
-                            //         setTriggerFetch((prev) => prev + 1); // ✅ Ensure API call happens
-                            //     },
-                            // }}
+                            
 
                             pagination={{
                                 current: page,

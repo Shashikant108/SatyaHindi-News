@@ -420,17 +420,25 @@ export default function Subscribers() {
                                     marginBottom: "16px",
                                 }}
                             >
-                                <Space>
-                                    <Input
-                                        placeholder="Search here"
-                                        prefix={<SearchOutlined />}
-                                        className="w-[250px] hover:border-red-600 font-semibold"
-                                        value={inputSearchText}
-                                        onChange={(e) => setInputSearchText(e.target.value)}
-                                        onKeyPress={handleKeyPress}
-                                        onPressEnter={handleSearch}
-                                    />
-                                </Space>
+                                  <Space>
+                  <Input
+                    placeholder="Search here"
+                    prefix={<SearchOutlined />}
+                    className="w-[302px]"
+                    value={inputSearchText}
+                    // onChange={(e) => setInputSearchText(e.target.value)}
+                    onChange={(e) => {
+                      setInputSearchText(e.target.value);
+                      if (e.target.value === "") {
+                        setSearchText("");
+                        setPage(1);
+                      }
+                    }}
+                    onKeyPress={handleKeyPress}
+                    onPressEnter={handleSearch}
+                    allowClear
+                  />
+                </Space>
 
                                 {/* <div>
                                     <Space>

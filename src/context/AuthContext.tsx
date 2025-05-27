@@ -1,127 +1,8 @@
 
 
-
-// import { createContext, useContext, ReactNode, useReducer, useEffect } from 'react';
-// import { CMS_TOKEN, CMS_USERINFO, CMS_TOKEN_EXPIRATION } from '../utils/constants';
-// import { UserInfo } from '../utils/api-common';
-
-// type UserAction =
-//   | { type: 'LOGIN'; userInfo: UserInfo; authToken: string; tokenExpiration: number }
-//   | { type: 'LOGOUT' };
-
-// type UserState = {
-//   user: UserInfo | null;
-//   token: string | null;
-//   tokenExpiration: number | null;
-//   isLogin: boolean;
-// };
-
-// const initialState: UserState = {
-//   user: JSON.parse(localStorage.getItem(CMS_USERINFO) || 'null'),
-//   token: localStorage.getItem(CMS_TOKEN),
-//   tokenExpiration: parseInt(localStorage.getItem(CMS_TOKEN_EXPIRATION) || '0', 10),
-//   isLogin: !!(localStorage.getItem(CMS_USERINFO) && localStorage.getItem(CMS_TOKEN)),
-// };
-
-// const userReducer = (state: UserState, action: UserAction): UserState => {
-//   switch (action.type) {
-//     case 'LOGIN':
-//       return {
-//         ...state,
-//         user: action.userInfo,
-//         token: action.authToken,
-//         tokenExpiration: action.tokenExpiration,
-//         isLogin: true,
-//       };
-//     case 'LOGOUT':
-//       return {
-//         ...state,
-//         user: null,
-//         token: null,
-//         tokenExpiration: null,
-//         isLogin: false,
-//       };
-//     default:
-//       return state;
-//   }
-// };
-
-// type UserContextProps = {
-//   login: (userInfo: UserInfo, authToken: string) => void;
-//   logout: () => void;
-//   state: UserState;
-// };
-
-// const UserContext = createContext<UserContextProps | undefined>(undefined);
-
-// type UserContextProviderProps = {
-//   children: ReactNode;
-// };
-
-// const UserContextProvider = ({ children }: UserContextProviderProps) => {
-//   const [state, dispatch] = useReducer(userReducer, initialState);
-//   const login = (userInfo: UserInfo, authToken: string, rememberMe: boolean ) => {
-//     const expirationTime = new Date().getTime() + (rememberMe ? 30 : 1) * 24 * 60 * 60 * 1000; // 30 days or 1 day
-//     // const expirationTime = new Date().getTime() + 1 * 60 * 1000; // **Set token to expire in 1 minute**
-//     console.log("rememberMe:", rememberMe);
-
-//     console.log("expirationTime", expirationTime)
-
-//     dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
-
-//     localStorage.setItem(CMS_USERINFO, JSON.stringify(userInfo));
-//     localStorage.setItem(CMS_TOKEN, authToken);
-//     localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
-//   };
-
-//   const logout = () => {
-//     dispatch({ type: 'LOGOUT' });
-//     localStorage.removeItem(CMS_USERINFO);
-//     localStorage.removeItem(CMS_TOKEN);
-//     localStorage.removeItem(CMS_TOKEN_EXPIRATION);
-//     window.location.href = '/account/login'; // Redirect to login page
-//   };
-
-//   // Check token expiration every 10 seconds to ensure logout
-//   useEffect(() => {
-//     const checkTokenExpiration = () => {
-//       const currentTime = new Date().getTime();
-//       if (state.token && state.tokenExpiration && currentTime > state.tokenExpiration) {
-//         logout(); // Token expired, log the user out
-//       }
-//     };
-
-//     // Run check on mount
-//     checkTokenExpiration();
-
-//     // Run check every 10 seconds
-//     const interval = setInterval(checkTokenExpiration, 10000);
-
-//     return () => clearInterval(interval);
-//   }, [state.token, state.tokenExpiration]);
-
-//   const contextValue: UserContextProps = {
-//     state,
-//     login: (userInfo: UserInfo, authToken: string) => login(userInfo, authToken, false),
-//     logout,
-//   };
-
-//   return <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>;
-// };
-// export const useUserContext = (): UserContextProps => {
-//   const context = useContext(UserContext);
-//   if (!context) {
-//     throw new Error('useUserContext must be used within a UserContextProvider');
-//   }
-//   return context;
-// };
-
-// export default UserContextProvider;
-
-
 import { createContext, useContext, ReactNode, useReducer, useEffect } from 'react';
 import { CMS_TOKEN, CMS_USERINFO, CMS_TOKEN_EXPIRATION } from '../utils/constants';
-import { UserInfo } from '../utils/api-common';
+import { ApiResult, UserInfo } from '../utils/api-common';
 import featuredFetch from '../utils/featured-fetch';
 import { message } from 'antd';
 
@@ -154,6 +35,7 @@ const userReducer = (state: UserState, action: UserAction): UserState => {
         tokenExpiration: action.tokenExpiration,
         isLogin: true,
       };
+
     case 'LOGOUT':
       return {
         ...state,
@@ -168,8 +50,10 @@ const userReducer = (state: UserState, action: UserAction): UserState => {
 };
 
 type UserContextProps = {
-  login: (userInfo: UserInfo, authToken: string, rememberMe: boolean) => void;
+  login: (userInfo: UserInfo, authToken: string, expiresIn: number) => void;
   logout: () => void;
+  changeLoginStatus: (token: string) => Promise<any>; // <- Add this line
+
   state: UserState;
 };
 
@@ -181,24 +65,21 @@ type UserContextProviderProps = {
 
 const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const [state, dispatch] = useReducer(userReducer, initialState);
-  const login = (userInfo: UserInfo, authToken: string, rememberMe: boolean = false) => {
+  const login = (userInfo: UserInfo, authToken: string, expiresIn: number) => {
 
-    const expirationTime = new Date().getTime() + (rememberMe ? 365 : 1) * 24 * 60 * 60 * 1000; // 365 days or 1 day 
-
-    // const expirationTime = new Date().getTime() + (rememberMe ? 15 : 20) * 1000; // 15s or 20s based on rememberMe
-
-    dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expirationTime });
+    const expiresInMs = expiresIn * 1000; // convert to milliseconds
+    dispatch({ type: 'LOGIN', userInfo, authToken, tokenExpiration: expiresInMs });
 
     localStorage.setItem(CMS_USERINFO, JSON.stringify(userInfo));
     localStorage.setItem(CMS_TOKEN, authToken);
-    localStorage.setItem(CMS_TOKEN_EXPIRATION, expirationTime.toString());
+    localStorage.setItem(CMS_TOKEN_EXPIRATION, expiresInMs.toString());
   };
 
-  
+
   const logout = async () => {
     try {
       if (state.token) {
-        await featuredFetch({
+        const result = await featuredFetch<ApiResult<any>>({
           input: "auth/logout",
           init: {
             method: "POST",
@@ -209,49 +90,74 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
             },
           },
         });
+
+        if (result.status === 1) {
+
+          dispatch({ type: "LOGOUT" });
+          localStorage.clear()
+          sessionStorage.clear()
+          window.location.href = "/account/login";
+        } else {
+          message.warning(result.message || "Logout failed on server");
+        }
       }
     } catch (error: any) {
-      message.error(error);
-    } finally {
-      dispatch({ type: "LOGOUT" });
-      localStorage.removeItem(CMS_USERINFO);
-      localStorage.removeItem(CMS_TOKEN);
-      localStorage.removeItem(CMS_TOKEN_EXPIRATION);
-      localStorage.removeItem("Module");
-      localStorage.removeItem("selectedMenuKey");
-      localStorage.removeItem("openMenuKeys");
-      // window.location.reload();
-      window.location.href = "/account/login"; // Redirect to login page
+      message.error(error?.message || "Logout error occurred");
+    }
+  };
+
+  const changeLoginStatus = async (token: string) => {
+    if (!token) {
+      message.error("User not authenticated");
+      return;
+    }
+
+    try {
+      const response = await featuredFetch({
+        input: "/auth/login/change-status",
+        init: {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            source: "web-admin",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      });
+
+      const data = await response.json();
+      const unauthorizedCodes = ["UNAUTHORIZED", "FORBIDDEN"];
+      if (unauthorizedCodes.includes(data.messageCode)) {
+        console.log("changestatus")
+        await logout();
+      }
+
+      return response;
+    } catch (error: any) {
+      throw error;
     }
   };
 
 
-
-  // Check token expiration every 10 seconds to ensure logout
   useEffect(() => {
     const checkTokenExpiration = () => {
       const currentTime = new Date().getTime();
-
-
-      if (  state.token && state.tokenExpiration && currentTime > state.tokenExpiration) {
+      if (state.token && state.tokenExpiration && currentTime > state.tokenExpiration) {
         logout(); // Token expired, log the user out
       }
-
     };
-
-    // Run check on mount
     checkTokenExpiration();
-
-    // Run check every 10 seconds
     const interval = setInterval(checkTokenExpiration, 10000);
-
     return () => clearInterval(interval);
   }, [state.token, state.tokenExpiration]);
+
 
   const contextValue: UserContextProps = {
     state,
     login,
     logout,
+    changeLoginStatus, // <- Add this line
+
   };
   return <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>;
 };
@@ -265,3 +171,4 @@ export const useUserContext = (): UserContextProps => {
 };
 
 export default UserContextProvider;
+

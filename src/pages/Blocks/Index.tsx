@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {  usePermissions } from "../../utils/helpers";
+import { usePermissions } from "../../utils/helpers";
 
 // import Permissiondenied from "../notFound/Permissiondenied";
 import {
@@ -12,6 +12,7 @@ import {
   Button,
   Menu,
   Dropdown,
+  Form,
 } from "antd";
 import {
   SearchOutlined,
@@ -60,6 +61,7 @@ const Index: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
 
+  const [form] = Form.useForm();
 
 
   // Initialize inputSearchText with searchText value
@@ -72,6 +74,12 @@ const Index: React.FC = () => {
     setSearchText(inputSearchText);
     setPage(1);
   };
+  // const handleSearch = () => {
+  //   // Reset to page 1 when searching
+  //   setPage(1).then(() => {
+  //     setSearchText(inputSearchText);
+  //   });
+  // };
 
   // Handle Enter key press for search
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -112,15 +120,15 @@ const Index: React.FC = () => {
       if (response && response.status === 1) {
         const formattedData = response.payload.data.map((block: any) => ({
           key: block.uniqueId,
-          blockNameHindi: block.blockName,
-          blockNameEnglish: block.blockNameLng,
+          blockNameHindi: block.blockNameLng,
+          blockNameEnglish: block.blockName,
           lastModified: block.lastUpdated,
           // lastModified: new Date(block.updatedOn * 1000).toLocaleDateString(),
           // lastModified: formatDate(block.updatedOn || block.createdOn),
           // lastModified: block.updatedOn 
           // ? new Date(block.updatedOn * 1000).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })
           // : new Date(block.createdOn * 1000).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
-        
+
           status: block.status,
           codeText: block.codeText,
           contentCount: block.contentCount,
@@ -133,7 +141,7 @@ const Index: React.FC = () => {
           uniqueId: block.uniqueId,
           visibility: block.visibility,
           // updatedOn: block.updatedOn,
-         
+
           categories: block.categories,
           storyType: block.storyType,
         }));
@@ -143,12 +151,12 @@ const Index: React.FC = () => {
       } else {
         message.error(response.response);
       }
-    } 
-   catch (error: any) {
+    }
+    catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
     finally {
       setLoading(false);
@@ -173,6 +181,11 @@ const Index: React.FC = () => {
     setOpen(true);
   };
 
+  const handleDrawerClose = () => {
+    setOpen(false)
+    form.resetFields(); // ✅ Drawer close hone pe form reset
+  };
+
   const handleDelete = async (blockId: number) => {
     try {
       const response = await featuredFetch<ApiResult<{ message: string }>>({
@@ -190,10 +203,10 @@ const Index: React.FC = () => {
       if (response?.status === 1) {
         fetchBlocks();
       } else {
-        console.error("Failed to delete user:", response?.payload?.message);
+        message.error("Failed to delete user:", response?.payload?.message);
       }
-    } catch (error) {
-      console.error("Error deleting user:", error);
+    } catch (error:any) {
+      message.error("Error deleting user:", error);
     }
   };
 
@@ -222,15 +235,12 @@ const Index: React.FC = () => {
           }),
         },
       });
-
-      console.log("API Response:", response);
-
       if (response?.status === 1) {
         message.success("Block status updated successfully.");
         fetchBlocks();
       } else {
         message.error(
-          response?.payload?.message || "Failed to update user status.",2);
+          response?.payload?.message || "Failed to update user status.", 2);
         // Revert local state on failure
         setData((prev) =>
           prev.map((user) =>
@@ -239,7 +249,7 @@ const Index: React.FC = () => {
         );
       }
     }
-     catch (error) {
+    catch (error) {
       message.error("Failed to update block status.");
       // Revert local state on error
       setData((prev) =>
@@ -250,11 +260,11 @@ const Index: React.FC = () => {
     }
   };
 
-    // Action Permission 
-    const canEdit = checkPermission("blocks ", "aEdit");
-    const canDelete = checkPermission(
-      "blocks ", "aDelete");
-    const hasPermission = canEdit || canDelete;
+  // Action Permission 
+  const canEdit = checkPermission("blocks ", "aEdit");
+  const canDelete = checkPermission(
+    "blocks ", "aDelete");
+  const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<any> = [
     {
@@ -301,9 +311,8 @@ const Index: React.FC = () => {
       key: "status",
       render: (value: number, record: any) => (
         <Popconfirm
-          title={`Are you sure you want to ${
-            value === 1 ? "deactivate" : "activate"
-          } this user?`}
+          title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
+            } this user?`}
           okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
@@ -314,16 +323,16 @@ const Index: React.FC = () => {
       ),
     },
 
-   
+
   ];
 
-  if(hasPermission){
+  if (hasPermission) {
     columns.push(
       {
         title: "Action",
         key: "action",
         render: (_: any, record: BlockData) => {
-         
+
           const menu = (
             <Menu>
               {canEdit && (
@@ -349,7 +358,7 @@ const Index: React.FC = () => {
               )}
             </Menu>
           );
-  
+
           return (
             <Dropdown overlay={menu} trigger={["click"]}>
               <Button type="text">
@@ -366,7 +375,7 @@ const Index: React.FC = () => {
     <div>
       {checkPermission("blocks ", "aView") ? (
         <>
-          <h1 className="text-lg font-bold mb-4 flex"><SiCodeblocks className="mr-1 mt-[7px] text-[13px]"/>Blocks</h1>
+          <h1 className="text-lg font-bold mb-4 flex"><SiCodeblocks className="mr-1 mt-[7px] text-[13px]" />Blocks</h1>
 
           <div className="p-5 bg-white rounded-lg shadow-sm">
             <div className="flex space-x-3 justify-between mb-4">
@@ -388,14 +397,14 @@ const Index: React.FC = () => {
                 allowClear
               />
               {checkPermission(
-"blocks ", "aAdd") && (
-                <button
-                  className="btn"
-                  onClick={() => handleDrawerOpen("AddBlock")}
-                >
-                  <PlusOutlined /> Add
-                </button>
-              )}
+                "blocks ", "aAdd") && (
+                  <button
+                    className="btn"
+                    onClick={() => handleDrawerOpen("AddBlock")}
+                  >
+                    <PlusOutlined /> Add
+                  </button>
+                )}
             </div>
 
             <Table
@@ -424,17 +433,20 @@ const Index: React.FC = () => {
 
             <Drawer
               width="80%"
-              onClose={() => setOpen(false)}
+              onClose={handleDrawerClose}
               open={open}
               maskClosable={false}
             >
               {drawerContent === "AddBlock" ? (
-                <AddBlock setOpen={setOpen} Index={fetchBlocks} open={open}/>
+                <AddBlock setOpen={setOpen} Index={fetchBlocks} open={open} form={form}
+                />
               ) : (
                 <EditBlock
                   Editdata={selectedBlock}
                   Index={fetchBlocks}
                   setOpen={setOpen}
+                  open={open}
+                  form={form}
                 />
               )}
             </Drawer>

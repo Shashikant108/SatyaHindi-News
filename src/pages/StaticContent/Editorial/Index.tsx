@@ -15,6 +15,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import React from "react";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { ApiResult } from "../../../utils/api-common";
+import { ImageWithFallback} from "../../../components/ImageWithFallback";
 
 
 interface BoardMember {
@@ -100,7 +101,7 @@ const Index = () => {
         setTotalRecords(response.payload.paginationInfo.total);
       }
     } catch (error:any) {
-      message.error("Error fetching Editorial members:", error);
+      message.error(error);
     }
     setLoading(false);
   };
@@ -136,7 +137,7 @@ const Index = () => {
         message.error("Failed to delete user:", response?.payload?.message);
       }
     } catch (error:any) {
-      message.error("Error deleting user:", error);
+      message.error(error);
     }
   };
 
@@ -155,14 +156,17 @@ const Index = () => {
       width: "60%",
       render: (_text: string, record: BoardMember) => (
         <div className="flex items-center gap-4">
-          <img
+          {/* <img
             src={record.media || "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png"}
             alt="Board Member"
             className="w-9 h-9 rounded-md object-cover"
-          />
+          /> */}
+          {/* <UserImageWithFallback src={record.media} alt={'Editorial'}  /> */}
+          <ImageWithFallback src={record.media} alt={'Editorial'} className="w-20 h-20 object-cover rounded-md" />
           <div>
             <div className="text-gray-500 font-semibold">{record.nameLng}</div>
             <div className="text-gray-500 text-sm">{record.name}</div>
+            <div className="text-blue-600 text-xs">{record.designation}</div>
           </div>
         </div>
       ),

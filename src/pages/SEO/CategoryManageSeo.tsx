@@ -7,9 +7,10 @@ import type { ColumnsType } from "antd/es/table";
 import { SiNginxproxymanager } from "react-icons/si";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
-import { createQueryString, usePermissions } from "../../utils/helpers";
+import { createQueryString,    usePermissions } from "../../utils/helpers";
 import { useQueryState } from "nuqs";
 import Permissiondenied from "../notFound/Permissiondenied";
+import { MdOutlineCategory } from "react-icons/md";
 
 interface Category {
   ID: number;
@@ -44,11 +45,13 @@ export default function CategoryManageSeo() {
   // State for input fields
   const [form] = Form.useForm(); // Ant Design form hook
   const { checkPermission } = usePermissions();
-
-
   const [query, setQuery] = useState("");
+
+
   const handleSearch = () => {
     setSearch(query);
+    setPage(1)
+
   };
 
   const handleClear = () => {
@@ -60,7 +63,8 @@ export default function CategoryManageSeo() {
     setTimeout(() => {
       setEditingCategory(null);
       form.resetFields();
-    }, 300); // Small delay to prevent UI flicker
+      form.setFieldsValue({ keywords: [] })
+    }, 300);
   };
 
 
@@ -83,24 +87,27 @@ export default function CategoryManageSeo() {
         },
       });
 
+      // const EnglishTitleslug = slugify(category?.EnglishName);
+
 
       if (response?.status === 1 && response?.payload) {
         const seoData = response.payload;
 
         form.setFieldsValue({
-          url: seoData.url !== null ? seoData.url : null,
+          url: seoData?.url ,
           metaTitle: seoData.title || null,
           keywords: seoData.keywords || null,
           metaDescription: seoData.description || null
 
         });
-      } else {
-        form.setFieldsValue({
-          url: "",
-          metaTitle: "",
-          keywords: "",
-        });
+
       }
+      // form.setFieldsValue({
+      //   url: EnglishTitleslug,
+      //   metaTitle: null,
+      //   keywords: [],
+      //   metaDescription: null,
+      // });
     } catch (error: any) {
       // error
       //   ?.split(",")
@@ -125,7 +132,7 @@ export default function CategoryManageSeo() {
         return;
       }
 
-      // ✅ Prepare request data
+
       const requestData = {
         metaData: {
           url: values.url,
@@ -360,40 +367,6 @@ export default function CategoryManageSeo() {
       ),
     },
 
-    // {
-    //   title: "Action",
-    //   key: "action",
-    //   width: 80,
-    //   render: (_, record) => {
-
-
-    //     const canEdit = checkPermission(" ctegories-meta-tag", "aEdit");
-
-
-    //     const menu = (
-
-
-    //       <Menu>
-
-    //         {canEdit && (
-    //           <>
-    //             <Menu.Item key="seo" icon={<SiNginxproxymanager />} onClick={() => handleSEO(record)}>
-    //               Manage SEO
-    //             </Menu.Item>
-    //           </>
-    //         )}
-
-
-    //       </Menu>
-    //     );
-
-    //     return (
-    //       <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
-    //         <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
-    //       </Dropdown>
-    //     );
-    //   },
-    // },
 
     {
       title: "Action",
@@ -414,11 +387,11 @@ export default function CategoryManageSeo() {
 
 
   return (
-    
+
     <>
       {checkPermission("categories-meta-tag", "aView") ? (
         <div className="bg-gray-100">
-          <h1 className="text-lg font-bold mb-4">Categories Meta Tag</h1>
+          <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><MdOutlineCategory />Categories Meta Tag</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             <div className="flex justify-between items-center mb-4">
 
@@ -427,7 +400,7 @@ export default function CategoryManageSeo() {
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
-                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onChange={(e) => setQuery(e.target.value)}
                 onPressEnter={handleSearch}
                 onClear={handleClear}
                 allowClear
@@ -446,7 +419,6 @@ export default function CategoryManageSeo() {
               }}
 
               rowKey="ID" // ✅ Yahan `ID` specify karein taaki unique key ka issue solve ho
-
 
               pagination={{
                 current: page,
@@ -479,7 +451,7 @@ export default function CategoryManageSeo() {
             maskClosable={false}    // outside click drawer close off
           >
             <div
-              className={`py-2 rounded-md text-red-600`} >
+              className="text-red-600 mb-5 font-semibold" >
               Manage SEO
             </div>
 
@@ -496,8 +468,8 @@ export default function CategoryManageSeo() {
 
               {/* Page URL */}
 
-              <Form.Item label="Page URL" name="url">
-                <Input placeholder="this-is-a-sample-news-article" />
+              <Form.Item label="Page URL" name="url" >
+                <Input placeholder="" disabled />
               </Form.Item>
 
               {/* Meta Title */}
@@ -511,20 +483,30 @@ export default function CategoryManageSeo() {
 
               </Form.Item>
 
-             
               <Form.Item label="Keywords" name="keywords">
                 <Select
                   mode="tags"
-                  placeholder="Enter keywords and press Space or Enter"
-                  tokenSeparators={[' ', ',']} // Space and comma will create tags
+                  tokenSeparators={[","]}
+                  placeholder="Enter keywords and type Comma to make tag"
+                  showSearch
+
+                  onInputKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }
+                  }}
                 />
               </Form.Item>
 
+
               {/* Save Button */}
               <Form.Item>
+                <div className="justify-start flex">
                 <button className="btn" type="button" onClick={handleSaveSEO} >
                   Save
                 </button>
+                </div>
               </Form.Item>
             </Form>
 

@@ -37,8 +37,10 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   const filteredStories = storyData
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingLeft, setLoadingLight] = useState<boolean>(false);
+  const [loadingRight, setLoadingRight] = useState<boolean>(false);
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
-  console.log(loading)
+  console.log(loading,setOpenPageBlocks)
 
   const [imageList, setImageList] = useState<string[]>([]);
   const [totalImages, setTotalImages] = useState(0);
@@ -53,10 +55,10 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const fetchPageStoryDetails = async () => {
     try {
-
-      setLoading(true);
+      setLoadingLight(true); // Left table
+      setLoadingRight(true); // Right table
       const response = await featuredFetch<ApiResult<{ data: any[] }>>({
-        input: `/story/page-story-details?pageId=${pageId}&blockId=${block.blockId}`,
+        input: `/story/page-story-details?locationId=${block.locationId}`,
         init: {
           method: "GET",
           headers: {
@@ -71,7 +73,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         setSelectedStories(response.payload.data);
         setEditInfo(response.payload.data);
 
-        setLoading(false);
 
       } else {
         console.error("Blocks is not an array");
@@ -80,6 +81,9 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
     } catch (error) {
       console.error("Error fetching active blocks:", error);
+    } finally {
+      setLoadingLight(false);
+      setLoadingRight(false);
     }
   };
 
@@ -93,22 +97,24 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
     }
   }, [openDrawer]);
 
-  const fetchActiveStory = async (searchKey = "") => {
+  const fetchActiveStory = async (searchKey = searchTerm, page = currentStoryPage) => {
     try {
-
-      setLoading(true);
+      setLoadingLight(true);
+      setStory([]);
       const token = localStorage.getItem("CMS_TOKEN");
       if (!token) {
         message.error("Authentication failed. Please log in again.");
         return;
       }
+
       const query = createQueryString({
-        page: currentStoryPage,
+        page: page, // Use the passed page parameter
         recPerPage: pageStorySize,
         searchKeyword: searchKey,
         status: "publish",
-        blockId: blockData.blockId
+        locationId:block.locationId
       });
+
       const response = await featuredFetch<ApiResult<any>>({
         input: `/block/block-block-story?${query}`,
         init: {
@@ -121,81 +127,31 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         },
       });
 
+
       if (response?.status === 1) {
         setStory(response.payload.data);
         setTotal(response.payload.paginationInfo.total);
-
-        setLoading(false);
       } else {
         message.error(response?.message);
       }
     } catch (error) {
       message.error("Error fetching stories");
+    } finally {
+      setLoadingLight(false);
     }
   };
 
   useEffect(() => {
-    fetchActiveStory();
-    if (openDrawer || searchTerm || currentStoryPage || pageStorySize) {
-
+    if (openDrawer) {
       fetchActiveStory();
     }
-  }, [searchTerm, currentStoryPage, pageStorySize, openDrawer]);
+  }, [currentStoryPage, pageStorySize, openDrawer]);
 
+  const handleSearch = () => {
+    setCurrentStoryPage(1);
+    fetchActiveStory(searchTerm, 1);
+  };
 
-  // const handleSelectStory = (story: any, checked: boolean) => {
-  //   if (checked) {
-  //     if (selectedStories.length >= block.contentCount) {
-  //       message.error(`You can select only ${block.contentCount} stories.`)
-  //       return;
-  //     }
-  //     if (!selectedStories.some((s: any) => s.ID === story.ID)) {
-  //       setSelectedStories((prev) => [
-  //         ...prev,
-  //         { ...story, priority: prev.length + 1 },
-  //       ]);
-  //     }
-  //   } else {
-  //     setSelectedStories((prev) => {
-  //       const filteredStories = prev.filter((item: any) => item.ID !== story.ID);
-  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 }));
-  //     });
-  //   }
-  // };
-
-  // const handleDragEnd = (result: any) => {
-  //   if (!result.destination) return;
-  //   const { source, destination } = result;
-
-  //   if (source.droppableId === "storyList" && destination.droppableId === "selectedStories") {
-  //     if (selectedStories.length >= block.contentCount) {
-  //       message.error(`You can select only ${block.contentCount} stories.`);
-  //       return;
-  //     }
-
-  //     const storyToAdd: any = filteredStories[source.index];
-  //     if (storyToAdd && !selectedStories.some((s: any) => s.ID === storyToAdd.ID)) {
-  //       setSelectedStories((prev) => [
-  //         ...prev,
-  //         { ...storyToAdd, priority: prev.length + 1 },
-  //       ]);
-  //     }
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "selectedStories") {
-  //     const reorderedList = Array.from(selectedStories);
-  //     const [movedItem] = reorderedList.splice(source.index, 1);
-  //     reorderedList.splice(destination.index, 0, movedItem);
-  //     setSelectedStories(reorderedList.map((s, index) => ({ ...s, priority: index + 1 })));
-  //   }
-
-  //   if (source.droppableId === "selectedStories" && destination.droppableId === "storyList") {
-  //     setSelectedStories((prev) => {
-  //       const filteredStories = prev.filter((s: any) => s.ID !== selectedStories[source.index].ID);
-  //       return filteredStories.map((s, index) => ({ ...s, priority: index + 1 })); // Update priorities
-  //     });
-  //   }
-  // };
 
   const handleSave = async () => {
     try {
@@ -217,12 +173,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
           })),
         },
       ];
-
-
       const finalData = { locations: groupedStories };
-
       const isEditMode = Array.isArray(editInfo) && editInfo.length > 0;
-      console.log("isEditMode", isEditMode)
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: isEditMode ? `/block/block-story-update?pageId=${pageId}` : `/block/block-story?pageId=${pageId}`,
         init: {
@@ -239,10 +191,8 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
       if (response.status == 1) {
         message.success(response.message);
         setOpenDrawer(false);
-        setOpenPageBlocks(false)
         setSelectedStories([]);
         fetchManageStory();
-        // window.location.reload();
       }
     } catch (error) {
       console.error("Validation Error:", error);
@@ -251,13 +201,6 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
 
-  // const handleEditTitle = (id: number, newTitle: string) => {
-  //   setSelectedStories((prev) =>
-  //     prev.map((story) =>
-  //       story.ID === id ? { ...story, titleLng: newTitle } : story
-  //     )
-  //   );
-  // };
 
 
 
@@ -462,12 +405,12 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
 
 
-  const fetchImages = async (page = 1) => {
+  const fetchImages = async () => {
     try {
       setLoading(true);
 
       const query = createQueryString({
-        page,
+      page:  currentPage,
         recPerPage: imgPerPage,
         // q: search,
         q: imageSearch,
@@ -504,7 +447,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   useEffect(() => {
     if (open) {
-      fetchImages(currentPage);
+      fetchImages();
     }
 
   }, [open, currentPage, imageSearch]);
@@ -512,6 +455,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
 
   const handleImageSearch = () => {
     setImageSearch(imagequery);
+    setCurrentPage(1)
   };
   const handleImageClear = () => {
     setImageQuery("");
@@ -519,6 +463,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
   };
   return (
     <>
+
       <Input
         placeholder="Search story..."
         allowClear
@@ -528,10 +473,11 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
         onChange={(e) => setSearchTerm(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
-            fetchActiveStory(searchTerm);
+            handleSearch();
           }
         }}
       />
+
 
       <DragDropContext onDragEnd={handleDragEnd}>
         <div className="flex flex-col md:flex-row gap-6">
@@ -554,7 +500,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                     </tr>
                   </thead>
 
-                  {loading ? (
+                  {loadingLeft ? (
                     <tr>
                       <td colSpan={2} className="p-4 text-center">
                         <Spin indicator={redLoaderIcon} />
@@ -677,7 +623,7 @@ const Story: FC<PageStoryProps> = ({ blockData, setOpenDrawer, pageId, openDrawe
                   </thead>
 
 
-                  {loading ? (
+                  {loadingRight ? (
                     <tr>
                       <td colSpan={2} className="p-4 text-center">
                         <Spin indicator={redLoaderIcon} />

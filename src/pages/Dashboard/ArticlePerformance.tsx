@@ -82,6 +82,7 @@ export default function ArticlePerformance() {
   const { checkPermission } = usePermissions();
   const [articleData, setArticleData] = useState<TableDataItem[]>([]);
   const [totalRecords, setTotalRecords] = useState<number>(0);
+  console.log('totalRecords',totalRecords)
   const [loading, setLoading] = useState({
     articles: false,
     categories: false,
@@ -266,7 +267,7 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
       startDate: formattedStartDate,
       endDate: formattedEndDate,
       page: page,
-      pageSize: pageSize
+      recPerPage: pageSize
     });
   
     setLoading(prev => ({...prev, articles: true}));
@@ -284,8 +285,8 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
           },
         },
       });
- 
       if (response && response.status === 1) {
+       
         const mappedData = response.payload.data.map((item:any, index:any) => ({
           key: item.ID ? item.ID.toString() : null,  
           serialNumber: (page - 1) * pageSize + index + 1,
@@ -294,9 +295,9 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
           views: item.totalViews,  
         }));
         setArticleData(mappedData);
-        setTotalRecords(response.payload.totalRecords || 0);
+        setTotalRecords(response.payload.paginationInfo.total || 0);
       } else {
-        message.error(response?.message || "Failed to fetch articles");
+        // message.error(response?.message || "Failed to fetch articles");
         setArticleData([]);
         setTotalRecords(0);
       }
@@ -367,7 +368,7 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
           message.info("No category data found for the selected period");
         }
       } else {
-        message.error(response?.message || "Failed to fetch category data");
+        // message.error(response?.message || "Failed to fetch category data");
       }
     } catch (error: any) {
       message.error(error.message || "An error occurred while fetching categories");
@@ -436,7 +437,7 @@ const [categoryDateTo, setCategoryDateTo] = useQueryState("categoryDateTo");
           message.info("No writer data found for the selected period");
         }
       } else {
-        message.error(response?.message || "Failed to fetch writer data");
+        // message.error(response?.message || "Failed to fetch writer data");
       }
     } catch (error: any) {
       message.error(error.message || "An error occurred while fetching writers");

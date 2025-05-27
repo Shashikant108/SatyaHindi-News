@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Input, Form, Row, Col, Button, Upload, message } from "antd";
+import { Input, Form, Row, Col, Button, Upload, message, Select } from "antd";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { DeleteOutlined, PictureOutlined, UploadOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import { ImageWithFallback } from "../../../components/ImageWithFallback";
 // import React from "react";
 
 interface EditBoardProps{
@@ -18,6 +19,8 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
   console.log(fileList)
   const [image, setImage] = useState<string>("");
   const [form] = Form.useForm();
+
+  const count = [0,1,2,3,4,5,6,7,8,9,10]
 
   useEffect(()=>{
     fetchDetails();
@@ -46,6 +49,8 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
           designation: data.designation,
           shortExperience: data.shortExperience,
           image: data.media,
+          slug: data.slug,
+          priority: data.priority
         });
 
         setImage(data.media || "");
@@ -53,9 +58,13 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
       } else {
         message.error("Failed to fetch static pages");
       }
-    } catch (error:any) {
-      message.error("Error fetching static pages:", error);
     }
+     catch (error: any) {
+          error
+            ?.split(",")
+            .map((e: string) => e.trim())
+            .forEach((err: string) => message.error(err));
+        }
   };
 
 
@@ -106,7 +115,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
        }
   };
 
-  const defaultImage = "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+  const defaultImage = '/images/fallback-user.png';
   const onFinish = async (values: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -117,6 +126,8 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
         shortExperience: values.shortExperience,
         media: image || defaultImage, 
         body: values.pagecontent, 
+        slug: values.slug,
+        priority: values.priority || null,
       };
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -144,7 +155,6 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
     }
     catch (error: any) {
       error
-        ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
     }
@@ -192,13 +202,38 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
               <Input placeholder="Enter here" />
             </Form.Item>
           </Col>
-          {/* <Col span={12}>
-            <Form.Item name="shortExperience" label="Short Experience">
-              <Input placeholder="Enter here" />
-            </Form.Item>
-          </Col> */}
-          <Col span={12}>
-            <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mt-0">
+
+          <Col span={12}>   <Form.Item
+                    label="Priority"
+                    name="priority"
+                    className="font-semibold"
+                  >
+                    <Select placeholder="Select priority">
+                      {count.map((count) => (
+                        <Select.Option key={count} value={count}>
+                          {count}
+                        </Select.Option>
+                      ))}
+                    </Select>
+           </Form.Item>
+          </Col>
+        </Row>
+
+                        <Row gutter={16}>
+                        <Col span={24}>
+                            <Form.Item
+                              name="slug"
+                              label="Slug "
+                              rules={[{ required: true, message: "Please enter page name in English" }]}
+                            >
+                              <Input placeholder="Enter here" />
+                            </Form.Item>
+                          </Col>
+                          </Row>
+
+        <Row gutter={16}>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mb-6">
               <div
                 style={{
                   height: "101px",
@@ -215,7 +250,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
               >
                 {image ? (
                   <>
-                    <img
+                    {/* <img
                       src={image}
                       alt="uploaded"
                       style={{
@@ -224,7 +259,8 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
                         objectFit: "cover",
                         borderRadius: "4px",
                       }}
-                    />
+                    /> */}
+                    <ImageWithFallback src={image} alt={'user'} className="w-full object-cover rounded-sm" />
                     <Button
                       shape="circle"
                       icon={<DeleteOutlined />}
@@ -263,6 +299,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
               </div>
             </div>
           </Col>
+       
         </Row>
 
         <Row gutter={16}>
@@ -284,7 +321,7 @@ const EditEditorial: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchDat
           
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-0">Update</button>
         </div>
       </Form>

@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+
+
+import React, { useEffect, useRef, useState } from "react";
 import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, } from "antd";
 import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -30,8 +32,8 @@ interface Article {
   draftedDate: string
   scheduleDate: string
   picture?: string;
-  currentAccessName: string
-  currentAccessID: Number
+  // currentAccessName: string
+  // currentAccessID: Number
 
 
 
@@ -42,12 +44,17 @@ export default function ArticlesAndNews() {
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
+  const [data, setData] = useState<Article[]>([]);
 
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
   const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
+  const [storyTypeFilter, setStoryTypeFilter] = useQueryState("storyTypeFilter", {
+    history: "push",
+    defaultValue: "", // default empty string like category
+  });
+  const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
 
-  const [data, setData] = useState<Article[]>([]);
 
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
@@ -75,6 +82,8 @@ export default function ArticlesAndNews() {
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearch(query);
+    setPage(1)
+
   };
   const handleClear = () => {
     setQuery("");
@@ -99,7 +108,6 @@ export default function ArticlesAndNews() {
       setLoading(true);
       setData([]);
 
-
       const query = createQueryString({
         page,
         recPerPage: pageSize,
@@ -108,7 +116,8 @@ export default function ArticlesAndNews() {
         status: statusList,
         categoryId: category,
         startDate,
-        endDate
+        endDate,
+        storyType: storyTypeFilter
       });
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -140,8 +149,8 @@ export default function ArticlesAndNews() {
           draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn,
           picture: Article.postImg,
-          currentAccessName: Article.access.accessorName,
-          currentAccessID: Article.access.currAccessedBy
+          // currentAccessName: Article.access.accessorName,
+          // currentAccessID: Article.access.currAccessedBy
         }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -169,9 +178,10 @@ export default function ArticlesAndNews() {
     fetchCategoryDropdown()
     fetchWriterDropdown()
     fetchStatusDropdown()
+    fetchStoryType()
 
 
-  }, [page, pageSize, search, author, category, statusList, startDate, endDate]);
+  }, [page, pageSize, search, author, category, statusList, startDate, endDate, storyTypeFilter]);
 
 
   const fetchCurrentlyAccessed = async () => {
@@ -225,6 +235,8 @@ export default function ArticlesAndNews() {
       setStartDate(null);
       setEndDate(null);
     }
+    setPage(1); // 👈 Reset to first page on date filter change
+
   };
 
   const handleDelete = async (articleId: any) => {
@@ -280,8 +292,6 @@ export default function ArticlesAndNews() {
 
 
         setCategories(fetchedParentData)
-      } else {
-        console.error("Failed to fetch parentcategories.");
       }
     } catch (error: any) {
       console.error(error);
@@ -316,8 +326,6 @@ export default function ArticlesAndNews() {
 
 
         setWriters(fetchedwriterData)
-      } else {
-        console.error("Failed to fetch parentcategories.");
       }
     } catch (error: any) {
       console.error(error);
@@ -351,13 +359,41 @@ export default function ArticlesAndNews() {
 
 
         setStatus(fetchedStatusData)
-      } else {
-        console.error("Failed to fetch parentcategories.");
       }
     } catch (error) {
       console.error("Error fetching parentcategories:", error);
     } finally {
       setLoading(false);
+    }
+  };
+  const fetchStoryType = async () => {
+    try {
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `master-data/list/story-type`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      if (response && response.status === 1 && response.payload) {
+        const StoryTypeData = response.payload.data.map((storyType: any) => {
+          const parsed = JSON.parse(storyType.description);
+          return {
+            storyTypeID: Number(parsed.code), // ✅ send this in filter
+            storyTypeName: storyType.name,
+            storyTypeNameHindi: storyType.nameLng,
+          };
+        });
+
+        setStoryType(StoryTypeData);
+      }
+    } catch (error: any) {
+      // message.error(error);
     }
   };
 
@@ -439,7 +475,7 @@ export default function ArticlesAndNews() {
           <div className="flex items-center gap-3">
             <img
               src={record.picture}
-              alt="User Avatar"
+              alt="News image"
               className="w-40  rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
@@ -497,7 +533,7 @@ export default function ArticlesAndNews() {
       key: "action",
       width: "8%",
       align: "center",
-      render: (_, record) => {
+      render: (_, record: any) => {
 
         const canEdit = checkPermission("news-and-articles", "aEdit");
         const canDelete = checkPermission("news-and-articles", "aDelete");
@@ -519,7 +555,7 @@ export default function ArticlesAndNews() {
               </Link>
             </Menu.Item>
 
-            {canDelete && (
+            {/* {canDelete && (
 
               <Popconfirm
                 title="Are you sure you want to delete this category?"
@@ -539,7 +575,33 @@ export default function ArticlesAndNews() {
                 </button>
               </Popconfirm>
 
+            )} */}
+
+            {canDelete && (
+              (record.status === "Published" || (accessedArticles[record.ID] && userID !== record.currentAccessID)) ? (
+                <button
+                  className="w-full flex gap-2 text-gray-400 cursor-not-allowed border-gray-400 pl-3 p-1 rounded-[4px] mt-1"
+                  disabled
+                >
+                  <DeleteOutlined /> Delete
+                </button>
+              ) : (
+                <Popconfirm
+                  title="Are you sure you want to delete this category?"
+                  onConfirm={() => handleDelete(record)}
+                  okText="Yes"
+                  cancelText="No"
+                  okButtonProps={{ danger: true }}
+                >
+                  <button
+                    className="w-full flex gap-2 text-[#dc2626] hover:border-[#dc2626] hover:border pl-3 p-1 rounded-[4px] mt-1"
+                  >
+                    <DeleteOutlined /> Delete
+                  </button>
+                </Popconfirm>
+              )
             )}
+
           </Menu>
         );
 
@@ -557,6 +619,7 @@ export default function ArticlesAndNews() {
   ]
 
 
+
   return (
     <>
 
@@ -565,43 +628,46 @@ export default function ArticlesAndNews() {
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 
           <div className="bg-white p-5 rounded-md shadow-md ">
-            {/* Search and Add Button */}
-            <div className="flex justify-between items-center mb-4" >
+
+
+
+            <div className="flex items-center mb-4">
 
               <Input
                 placeholder="Search here"
-                className="w-full lg:w-1/4 rounded-md"
+                className="w-full lg:w-[36.7%] rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
-                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onChange={(e) => setQuery(e.target.value)}
                 onPressEnter={handleSearch}
                 onClear={handleClear}
                 allowClear
               />
 
-              {checkPermission("news-and-articles", "aAdd") && (
 
-                <Link to={"/editorial/articles-news/add-new-post"}>
-                  <button className="btn ">
+              {checkPermission("news-and-articles", "aAdd") && (
+                <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto">
+                  <button className="btn text-right">
                     <PlusOutlined /> Add
                   </button>
                 </Link>
               )}
-
             </div>
 
             {/* Filters */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center  mb-4">
               <Space>
 
                 <Select
-                  placeholder="All Categories"
+                  placeholder="Choose Category"
                   allowClear
-                  className="w-48"
+                  className="w-44"
                   value={category || undefined} // set selected value
 
                   onChange={(newCategory) => {
                     setCategory(newCategory || "", { shallow: true });
+                    setPage(1); // 👈 Reset to page 1
+
                   }}
                   showSearch
                   optionFilterProp="children"
@@ -616,16 +682,16 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
 
-
-
                 <Select
                   placeholder="Choose Author"
                   allowClear
-                  className="w-48"
+                  className="w-44"
                   value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
 
                   onChange={(newAuthor: any) => {
                     setAuthor(newAuthor || "", { shallow: true });
+                    setPage(1); // 👈 Reset to page 1
+
                   }}
 
                   showSearch
@@ -642,14 +708,50 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
 
+
                 <Select
-                  placeholder="All Status"
-                  className="w-48"
+                  placeholder="Choose Story Type"
+                  allowClear
+                  className="w-44"
+                  showSearch
+                  value={storyTypeFilter === "" ? undefined : storyTypeFilter}
+                  onChange={(newStoryType) => {
+                    setStoryTypeFilter(newStoryType ?? "");
+                    setPage(1);
+                  }}
+                  filterOption={(input, option: any) => {
+                    const children = option.children;
+                    const text = React.Children.toArray(children)
+                      .map(child => {
+                        if (typeof child === "string" || typeof child === "number") return child.toString();
+                        if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                        return "";
+                      })
+                      .join(" ")
+                      .toLowerCase();
+
+                    return text.includes(input.toLowerCase());
+                  }}
+                >
+                  {storyType?.map((strtype) => (
+                    <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
+                      {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
+                      <span className="">{strtype.storyTypeName}</span>
+                    </Select.Option>
+                  ))}
+                </Select>
+
+
+                <Select
+                  placeholder="Choose Status"
+                  className="w-44"
                   allowClear
                   value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
 
                   onChange={(newStatus) => {
                     setStatusList(newStatus || null, { shallow: true });
+                    setPage(1); // 👈 Reset to page 1
+
                   }}
                   showSearch
                   optionFilterProp="children"
@@ -664,7 +766,8 @@ export default function ArticlesAndNews() {
                   ))}
                 </Select>
               </Space>
-              <Space>
+
+              <Space className="ml-2">
                 <DatePicker.RangePicker
                   format="DD-MM-YYYY"
                   onChange={handleDateChange}

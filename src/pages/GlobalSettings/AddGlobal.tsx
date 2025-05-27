@@ -49,7 +49,6 @@ const AddGlobal: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
       }
     } catch (error:any) {
       error.map((e:any)=>{
-        console.log(e)
         message.error(e.trim())
       })
     }
@@ -89,7 +88,7 @@ const AddGlobal: React.FC<AddStaticProps> = ({ setOpen, fetchStatic, open }) => 
         </Row>
 
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-10">Save</button>
         </div>
       </Form>

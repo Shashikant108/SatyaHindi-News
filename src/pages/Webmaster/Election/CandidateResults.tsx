@@ -39,7 +39,8 @@ export default function CandidateResults(candidateData: any) {
   const [imgPerPage, setImgPerPage] = useState(51);
   const [imagequery, setImageQuery] = useState("");
   const [imageSearch, setImageSearch] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [imagepage, setImgPage] = useState(1);
+
   const recPerPage = 16;
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
@@ -51,6 +52,8 @@ export default function CandidateResults(candidateData: any) {
   const [searchCandidate, setSearchCandidate] = useState(""); // ✅ No URL update
   const handleSearch = () => {
     setSearchCandidate(query);
+    setPageCandidate(1)
+    // setPageSizeCandidate(50)
   };
 
 
@@ -78,6 +81,7 @@ export default function CandidateResults(candidateData: any) {
 
   const handleImageSearch = () => {
     setImageSearch(imagequery);
+    setImgPage(1)
   };
   const handleImageClear = () => {
     setImageQuery("");
@@ -142,14 +146,14 @@ export default function CandidateResults(candidateData: any) {
 
 
 
-  const fetchImages = async (page = 1) => {
+  const fetchImages = async () => {
     try {
       setImageList([])
       setTotalImages(0)
       setLoading(true);
 
       const query = createQueryString({
-        page,
+        page:imagepage,
         recPerPage: imgPerPage,
         q: imageSearch,
         fileType: "image"
@@ -184,10 +188,10 @@ export default function CandidateResults(candidateData: any) {
 
   useEffect(() => {
     if (open) {
-      fetchImages(currentPage);
+      fetchImages();
     }
 
-  }, [open, currentPage, imageSearch]);
+  }, [open, imagepage, imageSearch]);
 
   const handleRemove = () => {
     setImageUrl(null)
@@ -648,7 +652,7 @@ const uploadImage = async (file: File) => {
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             value={query}
-            onChange={(e) => setQuery(e.target.value.toLowerCase())}
+            onChange={(e) => setQuery(e.target.value)}
             onPressEnter={handleSearch}
             onClear={handleClear}
             allowClear
@@ -779,8 +783,13 @@ const uploadImage = async (file: File) => {
 
         </div>
 
-        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
-
+        <Drawer width="50%" placement="right" 
+            onClose={() => {
+              setOpen(false);
+              handleImageClear();
+            }}
+             open={open} 
+             maskClosable={false}>
           <div
             className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
             onDragEnter={handleDragEnter}
@@ -849,11 +858,11 @@ const uploadImage = async (file: File) => {
             {totalImages > recPerPage && (
               <div className="mt-5 flex justify-center">
                 <Pagination
-                  current={currentPage}
+                  current={imagepage}
                   pageSize={imgPerPage}
                   total={totalImages}
                   onChange={(page: number, size: number) => {
-                    setCurrentPage(page)
+                    setImgPage(page)
                     setImgPerPage(size);
                   }}
                   showSizeChanger={false}

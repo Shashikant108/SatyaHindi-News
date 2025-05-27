@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Input, Form, Row, Col, Button, Upload, message } from "antd";
+import { Input, Form, Row, Col, Button, Upload, message, Select } from "antd";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { DeleteOutlined, PictureOutlined, UploadOutlined } from "@ant-design/icons";
@@ -24,6 +24,9 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
       form.resetFields();
     }
   },[form, open])
+
+
+  const count = [0,1,2,3,4,5,6,7,8,9,10]
 
   const handleUpload = async (info: any) => {
     try {
@@ -66,14 +69,12 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
     } 
    catch (error: any) {
         error
-          ?.split(",")
           .map((e: string) => e.trim())
           .forEach((err: string) => message.error(err));
       }
   };
 
-  const defaultImage =
-  "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+const defaultImage ='/images/fallback-user.png'
   
   const onFinish = async (values: any) => {
     try {
@@ -85,6 +86,7 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
         shortExperience: values.shortExperience,
         media: image || defaultImage, 
         body: values.pagecontent, 
+        priority: values.priority || null,
       };
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -111,7 +113,7 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
       }
     }
      catch (error:any) {
-      message.error("Error adding page:", error);
+      // message.error( error);
       error.map((e:any)=>{
         message.error(e.trim())
       })
@@ -168,6 +170,21 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
         </Row>
 
         <Row gutter={16}>
+
+        <Col span={12}>   <Form.Item
+                    label="Priority"
+                    name="priority"
+                    className="font-semibold"
+                  >
+                    <Select placeholder="Select priority">
+                      {count.map((count) => (
+                        <Select.Option key={count} value={count}>
+                          {count}
+                        </Select.Option>
+                      ))}
+                    </Select>
+           </Form.Item></Col>
+
         <Col span={12}>
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mt-0">
               <div
@@ -255,7 +272,7 @@ const AddBoard: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
         
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-2">Save</button>
         </div>
       </Form>

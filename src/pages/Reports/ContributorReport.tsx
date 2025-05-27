@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Space, DatePicker, message } from "antd";
-import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { Table, Input, Space, DatePicker, message, Card } from "antd";
+import { DownloadOutlined, SearchOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-// import * as XLSX from "xlsx";
-import ExcelJS from "exceljs";
+// import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { RiUserSearchLine } from "react-icons/ri";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { FiEye } from "react-icons/fi";
+import { GiNewspaper } from "react-icons/gi";
+import { UserImageWithFallback } from "../../components/ImageWithFallback";
 
 interface ContributorData {
   key: string;
@@ -24,6 +26,7 @@ interface ContributorData {
 }
 
 const ContributorReport: React.FC = () => {
+  const [totaldata, setTotalData] = useState<any>({})
   const [dataa, setDataa] = useState<ContributorData[]>();
   const [searchText, setSearchText] = useQueryState(
     "search",
@@ -47,8 +50,8 @@ const ContributorReport: React.FC = () => {
     "dateTo",
     parseAsString.withDefault(today)
   );
- const { checkPermission } = usePermissions();
-  const [dateRange, setDateRange] = useState< [dayjs.Dayjs | null, dayjs.Dayjs | null]
+  const { checkPermission } = usePermissions();
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]
   >([dateFrom ? dayjs(dateFrom) : null, dateTo ? dayjs(dateTo) : null]);
 
   // Handle DatePicker change and update query state
@@ -82,9 +85,15 @@ const ContributorReport: React.FC = () => {
   };
   useEffect(() => {
     fetchUsers();
-  }, [page, pageSize, searchText,dateRange]);
+  }, [page, pageSize, searchText, dateRange]);
+
   const fetchUsers = async () => {
     setDataa([])
+    setTotalData({
+      totalItems: 0,
+      totalStories: 0,
+      totalViews: 0
+    })
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
       : undefined;
@@ -102,8 +111,9 @@ const ContributorReport: React.FC = () => {
     });
 
     try {
-      const response = await featuredFetch<ApiResult<{paginationInfo: any; }> | null>({
-        input: `writer/list?${query}`,
+      const response = await featuredFetch<ApiResult<{ paginationInfo: any; }> | null>({
+        // input: `writer/list?${query}`,
+        input: `/reports/contributor?${query}`,
         init: {
           method: "GET",
           headers: {
@@ -116,17 +126,19 @@ const ContributorReport: React.FC = () => {
 
       if (response && response.status === 1) {
         const userList: any = response.payload.data.map((user: any) => ({
-          key: user.ID || '',  
-          userId: user.ID,  
-          name: `${user.personalDetails.firstName || ""} ${user.personalDetails.lastName || ""}`.trim(),
-          fullName: `${user.personalDetails.firstNameLng || ""} ${user.personalDetails.lastNameLng || ""}`.trim(),
-          storyCount: user.profileDetails?.storyCount || 0,
-          views: user.views || 0,
+          key: user.ID || '',
+          userId: user.ID,
+          name: user.WriterName || "",
+          fullName: user.WriterNameLng || "",
+          storyCount: (user.StoryCount || 0).toLocaleString('en-IN'),
+          views: (user.views || 0),
           userImage:
-            user.personalDetails.picture ||
+            user.userImage ||
             "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png",
         }));
-      
+
+        setTotalData(response.payload.summary)
+
         setDataa(userList);
         const total = response.payload.paginationInfo?.total;
         if (total !== undefined) {
@@ -135,206 +147,230 @@ const ContributorReport: React.FC = () => {
           message.error("Error: `paginationInfo.total` is missing in API response");
         }
       } else {
-         message.error(response.message);
+        message.error(response.message);
       }
-      
+
     } catch (error: any) {
       message.error(error);
     }
   };
 
-  // const handleDownload = async () => {
-  //   const formattedStartDate = dateRange[0]
-  //   ? dateRange[0].format("DD-MM-YYYY")
-  //   : undefined;
 
-  // const formattedEndDate = dateRange[1]
-  //   ? dateRange[1].format("DD-MM-YYYY")
-  //   : undefined;
-  //   try {
-  //     const queryParams = createQueryString({
-  //       page: page,
-  //       recPerPage: pageSize,
-  //       q: searchText,
-  //       startDate: formattedStartDate,
-  //       endDate: formattedEndDate
-  //     });
-  //     const response: any = await featuredFetch({
-  //       input: `/reports/users/download?${queryParams}`,
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //         },
-  //       },
-  //     });
-  //     if(response.status===1){
-  //     const data = response.payload || [];  
-  //     const headerMapping: Record<string, string> = {
-  //       sNo: "S.No",
-  //       nameLng: "Contributor Name (Hindi)",
-  //       name: "Contributor Name",
-        
-  //       profileImage: "Profile",
-  //       newsCount: "Story Count",
-  //       views: "Views",
-  //     };
-  //     // Convert data and add S.No field
-  //     const formattedData = data.map(
-  //       (item: Record<string, any>, index: number) => {
-  //         return {
-  //           [headerMapping.sNo]: index + 1,
-  //           [headerMapping.name]: item.fullName || "",
-  //           [headerMapping.nameLng]: item.fullNameLng || "",
-  //           [headerMapping.profileImage]: item.profileImage || 0,
-  //           [headerMapping.newsCount]: item.newsCount || 0,
-  //           [headerMapping.views]: item.views || 0, 
-  //         };
-  //       }
-  //     );
-  //     // Create worksheet with formatted data
-  //     const worksheet = XLSX.utils.json_to_sheet(formattedData, {
-  //       header: Object.values(headerMapping),
-  //     });
-  //     // Create workbook and append sheet
-  //     const workbook = XLSX.utils.book_new();
-  //     XLSX.utils.book_append_sheet(workbook, worksheet, "Contributor Report");
+  //   const handleDownload = async () => {
+  //     const formattedStartDate = dateRange[0]
+  //         ? dateRange[0].format("DD-MM-YYYY")
+  //         : undefined;
 
-  //     // Convert to Excel buffer
-  //     const excelBuffer = XLSX.write(workbook, {
-  //       bookType: "xlsx",
-  //       type: "array",
-  //     });
+  //     const formattedEndDate = dateRange[1]
+  //         ? dateRange[1].format("DD-MM-YYYY")
+  //         : undefined;
+  //     try {
+  //         const queryParams = createQueryString({
+  //             page: page,
+  //             recPerPage: pageSize,
+  //             q: searchText,
+  //             startDate: formattedStartDate,
+  //             endDate: formattedEndDate
+  //         });
+  //         const response: any = await featuredFetch({
+  //             input: `/reports/contributor/download?${queryParams}`,
+  //             init: {
+  //                 method: "GET",
+  //                 headers: {
+  //                     source: "web-admin",
+  //                     "Content-Type": "application/json",
+  //                 },
+  //             },
+  //         });
 
-  //     // Create blob and trigger download
-  //     const blob = new Blob([excelBuffer], {
-  //       type: "application/octet-stream",
-  //     });
+  //         console.log("response",response)
+  //         if (response.status === 1) {
+  //             const data = response.payload || [];
+  //             const workbook = new ExcelJS.Workbook();
+  //             const worksheet = workbook.addWorksheet("Contributor Report");
 
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.setAttribute("download", "Contributor_report.xlsx");
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
+  //             // Define columns
+  //             worksheet.columns = [
+  //                 {
+  //                     header: "S.No",
+  //                     key: "sNo",
+  //                     width: 5,
+  //                     alignment: { horizontal: "center" },
+  //                 },
+  //                 { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 20 },
+  //                 { header: "Contributor Name", key: "WriterName", width: 20 },
+  //                 { header: "Profile", key: "userImage", width: 30 },
+  //                 {
+  //                     header: "Story Count",
+  //                     key: "StoryCount",
+  //                     width: 12,
+  //                     alignment: { horizontal: "center" },
+  //                 },
+  //                 {
+  //                     header: "Views",
+  //                     key: "views",
+  //                     width: 9,
+  //                     alignment: { horizontal: "center" },
+  //                 },
+  //             ];
 
-  //     message.success("Report downloaded successfully.");
-  //   }
-  //   else{
-  //      message.warning("No data available to download.");
-  //   }
-  //   } catch (error:any) {
-  //      message.error(error);
-  //     // message.error("Failed to download the report. Please try again.");
-  //   }
+  //             // Apply bold style ONLY to the header row (first row)
+  //             const headerRow = worksheet.getRow(1);
+  //             headerRow.eachCell((cell) => {
+  //                 cell.font = { bold: true };
+  //             });
+
+
+  //             // Add data rows and apply center alignment to specific columns
+  //             data.forEach((item: any, index: number) => {
+  //                 const row = worksheet.addRow({
+  //                     sNo: index + 1,
+  //                     name: item.WriterName || "",
+  //                     nameLng: item.WriterNameLng || "",
+  //                     profileImage: item.userImage || 0,
+  //                     newsCount: item.StoryCount || 0,
+  //                     views: item.views || 0,
+  //                 });
+
+  //                 // Center-align specific columns (S.No, Story Count, Views)
+  //                 const centerAlignedCols = ["sNo", "StoryCount", "views"];
+  //                 centerAlignedCols.forEach((col) => {
+  //                     const cell = row.getCell(col);
+  //                     cell.alignment = { horizontal: "center" };
+  //                 });
+  //             });
+
+  //             // Write to buffer
+  //             const buffer = await workbook.xlsx.writeBuffer();
+
+  //             // Create blob and trigger download
+  //             const blob = new Blob([buffer], {
+  //                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  //             });
+  //             const url = window.URL.createObjectURL(blob);
+  //             const link = document.createElement("a");
+  //             link.href = url;
+  //             link.setAttribute("download", "Contributor_report.xlsx");
+  //             document.body.appendChild(link);
+  //             link.click();
+  //             document.body.removeChild(link);
+
+  //             message.success("Report downloaded successfully.");
+  //         } else {
+  //             message.warning("No data available to download.");
+  //         }
+  //     } catch (error: any) {
+  //         message.error(error);
+  //     }
   // };
 
   const handleDownload = async () => {
     const formattedStartDate = dateRange[0]
-        ? dateRange[0].format("DD-MM-YYYY")
-        : undefined;
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
 
     const formattedEndDate = dateRange[1]
-        ? dateRange[1].format("DD-MM-YYYY")
-        : undefined;
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
+
     try {
-        const queryParams = createQueryString({
-            page: page,
-            recPerPage: pageSize,
-            q: searchText,
-            startDate: formattedStartDate,
-            endDate: formattedEndDate
+      const queryParams = createQueryString({
+        page: page,
+        recPerPage: pageSize,
+        q: searchText,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate,
+      });
+
+      const response: any = await featuredFetch({
+        input: `/reports/contributor/download?${queryParams}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+          },
+        },
+      });
+
+      console.log("response", response);
+      if (response.status === 1) {
+        const data = response.payload?.data || [];
+
+        const ExcelJS = await import("exceljs"); // Import if needed dynamically
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet("Contributor Report");
+
+        // Define columns
+        worksheet.columns = [
+          { header: "S.No", key: "sNo", width: 6 },
+          { header: "Contributor Name (Hindi)", key: "WriterNameLng", width: 25 },
+          { header: "Contributor Name", key: "WriterName", width: 25 },
+          { header: "Profile", key: "userImage", width: 50 },
+          { header: "Story Count", key: "StoryCount", width: 15 },
+          { header: "Views", key: "views", width: 10 },
+        ];
+
+        // Make header bold
+        const headerRow = worksheet.getRow(1);
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true };
         });
-        const response: any = await featuredFetch({
-            input: `/reports/users/download?${queryParams}`,
-            init: {
-                method: "GET",
-                headers: {
-                    source: "web-admin",
-                    "Content-Type": "application/json",
-                },
-            },
+
+        // Add data rows
+        data.forEach((item: any, index: number) => {
+          const row = worksheet.addRow({
+            sNo: index + 1,
+            WriterNameLng: item.WriterNameLng || "",
+            WriterName: item.WriterName || "",
+            userImage: item.userImage || "",
+            StoryCount: item.StoryCount || 0,
+            views: (item.views || 0),
+          });
+
+          // Center-align S.No (1), Story Count (5), Views (6)
+          [row.getCell(1), row.getCell(5), row.getCell(6)].forEach((cell) => {
+            cell.alignment = { horizontal: "center" };
+          });
         });
-        if (response.status === 1) {
-            const data = response.payload || [];
-            const workbook = new ExcelJS.Workbook();
-            const worksheet = workbook.addWorksheet("Contributor Report");
 
-            // Define columns
-            worksheet.columns = [
-                {
-                    header: "S.No",
-                    key: "sNo",
-                    width: 5,
-                    alignment: { horizontal: "center" },
-                },
-                { header: "Contributor Name (Hindi)", key: "nameLng", width: 20 },
-                { header: "Contributor Name", key: "name", width: 20 },
-                { header: "Profile", key: "profileImage", width: 30 },
-                {
-                    header: "Story Count",
-                    key: "newsCount",
-                    width: 12,
-                    alignment: { horizontal: "center" },
-                },
-                {
-                    header: "Views",
-                    key: "views",
-                    width: 9,
-                    alignment: { horizontal: "center" },
-                },
-            ];
+        // Optional: Auto-resize columns based on content
+        worksheet.columns.forEach((column: any) => {
+          let maxLength = 10;
+          column.eachCell({ includeEmpty: true }, (cell: any) => {
+            const cellLength = cell.value ? cell.value.toString().length : 0;
+            if (cellLength > maxLength) {
+              maxLength = cellLength;
+            }
+          });
+          column.width = maxLength + 2;
+        });
 
-            // Apply bold style ONLY to the header row (first row)
-            const headerRow = worksheet.getRow(1);
-            headerRow.eachCell((cell) => {
-                cell.font = { bold: true };
-            });
+        // Write to buffer
+        const buffer = await workbook.xlsx.writeBuffer();
 
-            // Add data rows and apply center alignment to specific columns
-            data.forEach((item: any, index: number) => {
-                const row = worksheet.addRow({
-                    sNo: index + 1,
-                    name: item.fullName || "",
-                    nameLng: item.fullNameLng || "",
-                    profileImage: item.profileImage || 0,
-                    newsCount: item.newsCount || 0,
-                    views: item.views || 0,
-                });
+        // Trigger file download
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", "Contributor_Report.xlsx");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-                // Center-align specific columns (S.No, Story Count, Views)
-                const centerAlignedCols = ["sNo", "newsCount", "views"];
-                centerAlignedCols.forEach((col) => {
-                    const cell = row.getCell(col);
-                    cell.alignment = { horizontal: "center" };
-                });
-            });
-
-            // Write to buffer
-            const buffer = await workbook.xlsx.writeBuffer();
-
-            // Create blob and trigger download
-            const blob = new Blob([buffer], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            });
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.setAttribute("download", "Contributor_report.xlsx");
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            message.success("Report downloaded successfully.");
-        } else {
-            message.warning("No data available to download.");
-        }
+        message.success("Report downloaded successfully.");
+      } else {
+        message.warning("No data available to download.");
+      }
     } catch (error: any) {
-        message.error(error);
+      console.error(error);
+      message.error("Failed to download report.");
     }
-};
+  };
+
 
   const columns: ColumnsType<ContributorData> = [
     {
@@ -350,17 +386,18 @@ const ContributorReport: React.FC = () => {
       width: "440px",
       render: (_text, record) => (
         <div className="flex gap-3 items-center">
-          <img
+             <UserImageWithFallback src={record.userImage} alt={'Contributor'}  />
+          {/* <img   
             src={record.userImage}
             alt="User Avatar"
             className="w-10 h-10 rounded-md object-cover"
-            // crossOrigin='anonymous'
-          />
+          // crossOrigin='anonymous'
+          /> */}
           <div className="flex flex-col">
-          <span className="text-gray-500 font-semibold">{record.fullName}</span>
-          <span className="text-gray-500">{record.name}</span>
-            
-           
+            <span className="text-gray-500 font-semibold">{record.fullName}</span>
+            <span className="text-gray-500">{record.name}</span>
+
+
           </div>
         </div>
       ),
@@ -374,7 +411,10 @@ const ContributorReport: React.FC = () => {
       title: "Views",
       dataIndex: "views",
       align: "center",
-    },
+      render: (views: number | string) => (
+        <div>{(Number(views) || 0).toLocaleString('en-IN')}</div>
+      )
+    }
   ];
   return (
     <div>
@@ -384,6 +424,7 @@ const ContributorReport: React.FC = () => {
             <RiUserSearchLine className="mr-1 mt-[6px] text-[16px]" />
             Contributor Report
           </h1>
+
           <div className="bg-white p-5 rounded-md shadow-md">
             <div>
               <div
@@ -442,6 +483,71 @@ const ContributorReport: React.FC = () => {
                   </button>
                 </Space>
               </div>
+            </div>
+
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6'>
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #dc3ecc',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Contributors</h3>
+                    </div>
+                    <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata?.totalItems || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}
+                  </Space>
+                </Card>
+              </div>
+
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #ffc918',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <GiNewspaper className='mr-2 text-[30px] text-[#ffc918]' />
+                      <h1 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> News Count</h1>
+                    </div>
+                    {/* <Title >
+                  {filterdata.leadsCount || 0}
+                </Title> */}
+                    <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalStories || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total News Count till date</p> */}
+                  </Space>
+                </Card>
+              </div>
+
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #6767e4',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}>Total Views</h3>
+                    </div>
+                    <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+                  </Space>
+                </Card>
+              </div>
+
+
+
             </div>
 
             <Table

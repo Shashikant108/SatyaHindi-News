@@ -13,9 +13,12 @@ import { useQueryState } from "nuqs";
 import { IoIosClose } from "react-icons/io";
 import { debounce } from "lodash";
 import { TfiWrite } from "react-icons/tfi";
+import { UserImageWithFallback } from "../../../components/ImageWithFallback";
+import React from "react";
 
 
 interface Writer {
+    key: any
     ID: Number;
     EnglishName: string;
     HindiName: string;
@@ -23,7 +26,7 @@ interface Writer {
     firstNameLng: string;
     lastName: string;
     lastNameLng: string;
-    mobileNo :number;
+    mobileNo: number;
     newsItems: Number;
     status: "Active" | "Inactive";
     hindiName?: string;
@@ -62,7 +65,8 @@ export default function Writer() {
     const [imgPerPage, setImgPerPage] = useState(51);
     const [imagequery, setImageQuery] = useState("");
     const [imageSearch, setImageSearch] = useState("");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [imagepage, setImgPage] = useState(1);
+
     const recPerPage = 16; // Fixed images per page
     const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
@@ -78,6 +82,8 @@ export default function Writer() {
     const [query, setQuery] = useState("");
     const handleSearch = () => {
         setSearch(query);
+        // setPageSize(50)
+        setPage(1)
     };
 
 
@@ -89,6 +95,8 @@ export default function Writer() {
 
     const handleImageSearch = () => {
         setImageSearch(imagequery);
+        setImgPage(1)
+
     };
     const handleImageClear = () => {
         setImageQuery("");
@@ -155,7 +163,7 @@ export default function Writer() {
                     ID: writer.ID.toString(),
                     EnglishName: `${writer.personalDetails.firstName} ${writer.personalDetails.lastName}`,
                     HindiName: `${writer.personalDetails.firstNameLng} ${writer.personalDetails.lastNameLng}`,
-                    picture: writer.personalDetails.picture || "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png",
+                    picture: writer.personalDetails.picture,
                     description: writer.profileDetails.about,
                     newsItems: writer.profileDetails.newsItems,
                     status: writer.profileDetails.status,
@@ -167,9 +175,7 @@ export default function Writer() {
                 const total = response.payload.paginationInfo?.total;
                 if (total !== undefined) {
                     setTotalRecords(total);
-                } else {
-                    console.error("Error: `paginationInfo.total` is missing in API response");
-                }
+                } 
             } else {
                 message.error(response?.message)
             }
@@ -194,14 +200,14 @@ export default function Writer() {
     };
 
 
-    const fetchImages = async (page = 1) => {
+    const fetchImages = async () => {
         try {
             setImageList([])
             setTotalImages(0)
             setLoading(true);
 
             const query = createQueryString({
-                page,
+                page: imagepage,
                 recPerPage: imgPerPage,
                 q: imageSearch,
                 fileType: "image"
@@ -237,10 +243,10 @@ export default function Writer() {
 
     useEffect(() => {
         if (open) {
-            fetchImages(currentPage);
+            fetchImages();
         }
 
-    }, [open, currentPage, imageSearch]);
+    }, [open, imagepage, imageSearch]);
 
     const handleDragEnter = (e: React.DragEvent) => {
         e.preventDefault();
@@ -408,7 +414,7 @@ export default function Writer() {
                     firstNameLng: "",
                     lastNameLng: "",
                     email: "",
-                    mobileNo:"",
+                    mobileNo: "",
                     picture: "",
                 },
                 profileDetails: { about: "" },
@@ -513,7 +519,6 @@ export default function Writer() {
 
             // 🛑 Agar saveSuccess false hai to next step pe mat jao
             if (!saveSuccess) {
-                console.warn("❌ Save failed! Staying on the current step.");
                 return;
             }
 
@@ -521,7 +526,7 @@ export default function Writer() {
             setSavedSteps((prev) => new Set([...prev, currentStep]));
             setCurrentStep((prev) => prev + 1);
         } catch (error) {
-            console.error("Validation failed:", error);
+            // console.error("Validation failed:", error);
         }
     };
 
@@ -545,7 +550,6 @@ export default function Writer() {
 
             if (editInfo?.ID) {
                 if (isFirstStep) {
-                    console.warn("❌ First step ke baad direct PUT nahi chalega!");
                     return false;
                 }
 
@@ -649,7 +653,6 @@ export default function Writer() {
                 ?.split(",")
                 .map((e: string) => e.trim())
                 .forEach((err: string) => message.error(err));
-            console.error('Error:', error);
         }
     };
 
@@ -678,7 +681,6 @@ export default function Writer() {
                 message.error("Please complete the current step before moving.");
             }
         } catch (error) {
-            console.error("Validation failed:", error);
             message.error("Please complete the information before moving.");
         }
     };
@@ -711,7 +713,6 @@ export default function Writer() {
                 ?.split(",")
                 .map((e: string) => e.trim())
                 .forEach((err: string) => message.error(err));
-            console.error('Error:', error);
         }
         fetchWriters()
     };
@@ -835,17 +836,7 @@ export default function Writer() {
 
                 return (
                     <div className="flex items-center gap-3">
-                        <img
-                            key={imageUrl} // Force re-rendering in React
-                            src={record.picture}
-                            alt="User Avatar"
-                            className="w-10 h-10 rounded-md object-cover"
-                            loading="lazy"
-                            onError={(e) => {
-                                console.error("Image failed to load:", imageUrl);
-                                e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png"; // Fallback image
-                            }}
-                        />
+                        <UserImageWithFallback src={record.picture || ''} alt={"writer Avatar"} />
                         <div>
                             <div className=" font-semibold text-gray-600">{record.HindiName}</div>
                             <div className="  text-gray-600">{record.EnglishName}</div>
@@ -945,7 +936,7 @@ export default function Writer() {
                                 className="w-full lg:w-1/4 rounded-md"
                                 prefix={<SearchOutlined />}
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                                onChange={(e) => setQuery(e.target.value)}
                                 onPressEnter={handleSearch}
                                 onClear={handleClear}
                                 allowClear
@@ -1206,8 +1197,8 @@ export default function Writer() {
 
                                             <Form.Item label="Unit" name="unit" >
                                                 <Select>
-                                                    <Select.Option value={0}>0</Select.Option>
-                                                    <Select.Option value={1}>1</Select.Option>
+                                                    <Select.Option value={1}>Per Article</Select.Option>
+                                                    <Select.Option value={2}>Per Month</Select.Option>
                                                 </Select>
                                             </Form.Item>
 
@@ -1320,8 +1311,13 @@ export default function Writer() {
                             </div>
                         </div >
 
-                        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
-
+                        <Drawer width="50%" placement="right"
+                            onClose={() => {
+                                setOpen(false);
+                                handleImageClear();
+                            }}
+                            open={open}
+                            maskClosable={false}>
                             <div
                                 className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
                                 onDragEnter={handleDragEnter}
@@ -1391,11 +1387,11 @@ export default function Writer() {
                                 {totalImages > recPerPage && (
                                     <div className="mt-5 flex justify-center">
                                         <Pagination
-                                            current={currentPage}
+                                            current={imagepage}
                                             pageSize={imgPerPage}
                                             total={totalImages}
                                             onChange={(page: number, size: number) => {
-                                                setCurrentPage(page)
+                                                setImgPage(page)
                                                 setImgPerPage(size);
                                             }}
                                             showSizeChanger={false}

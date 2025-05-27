@@ -10,6 +10,7 @@ import {
   Drawer,
   message,
   Button,
+  Tooltip,
 } from "antd";
 import {
   DeleteOutlined,
@@ -105,8 +106,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
 
     fetchRoles();
   }, []);
-  const defaultImage =
-    "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+  const defaultImage ='/images/fallback-user.png'
 
   const onFinish = async (values: FormValues) => {
     const {
@@ -191,62 +191,66 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
   };
 
   const showDrawer = () => {
+    if (!selectedRoleIds || selectedRoleIds.length === 0) {
+      setSelectedRoleIds([]); 
+    }
     setIsDrawerVisible(true);
+
   };
 
   const closeDrawer = () => {
     setIsDrawerVisible(false);
   };
 
-  const handleUpload = async (info: any) => {
-    // const { file } = info;
-    // const formData = new FormData();
-    // formData.append("imageFile", file);
+    const handleUpload = async (info: any) => {
+      // const { file } = info;
+      // const formData = new FormData();
+      // formData.append("imageFile", file);
 
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
+      try {
+        const token = localStorage.getItem("CMS_TOKEN");
+        const { file } = info;
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("imageType", "profile");
 
-      const response = await featuredFetch<ApiResult<any>>({
-          input: `media/upload/image`, 
-          init: {
-              method: "POST",
-              headers: {
-                  Authorization: `Bearer ${token}`, 
-                  source: "web-admin",
-              },
-              body: formData, 
-          },
-      });
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setImage(uploadedImageUrl);
-        setFileList([
-          {
-            uid: "-1",
-            name: file.name,
-            status: "done",
-            url: uploadedImageUrl,
-            crossOrigin: "anonymous",
-          },
-        ]);
-        form.setFieldsValue({ userImage: uploadedImageUrl });
+        const response = await featuredFetch<ApiResult<any>>({
+            input: `media/upload/image`, 
+            init: {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`, 
+                    source: "web-admin",
+                },
+                body: formData, 
+            },
+        });
+        if (response.status === 1 && response.payload?.filePath) {
+          const uploadedImageUrl = response.payload.filePath;
+          setImage(uploadedImageUrl);
+          setFileList([
+            {
+              uid: "-1",
+              name: file.name,
+              status: "done",
+              url: uploadedImageUrl,
+              crossOrigin: "anonymous",
+            },
+          ]);
+          form.setFieldsValue({ userImage: uploadedImageUrl });
 
-        message.success("Image uploaded successfully.");
-      } else {
-        message.error(response.message || "Failed to upload image.");
+          message.success("Image uploaded successfully.");
+        } else {
+          message.error(response.message || "Failed to upload image.");
+        }
+      } 
+      catch (error: any) {
+        error
+          ?.split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err,3));
       }
-    } 
-    catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,3));
-    }
-  };
+    };
 
   return (
     <Form onFinish={onFinish} form={form} layout="vertical">
@@ -485,7 +489,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
       </Row>
 
       <Row gutter={16}>
-        <Col span={12}>
+        {/* <Col span={12}>
           <Form.Item
             name="role"
             label="Role"
@@ -507,21 +511,81 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
               ))}
             </Select>
           </Form.Item>
+        </Col> */}
+
+        <Col span={12}>
+          <Form.Item
+            name="role"
+            label="Role"
+            className="font-semibold text-grey-500"
+            rules={[
+              { required: true, message: "Please select at least one role!" },
+            ]}
+          >
+            <Select
+              placeholder="Select Roles"
+              mode="multiple"
+              allowClear
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) => {
+                if (!option || !option.children) return false;
+                return (
+                  String(option.children).toLowerCase().includes(input.toLowerCase()) ||
+                  String(option.value).toLowerCase().includes(input.toLowerCase())
+                );
+              }}
+              onChange={(value: number[]) => setSelectedRoleIds(value)}
+            >
+              {rolesList.map((role) => (
+                <Select.Option key={role.roleId} value={role.roleId}>
+                  {role.roleFullName}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
         </Col>
 
         <Col span={12}>
-          <button
+          {/* <button
             onClick={showDrawer}
             type="button"
+            // style={{
+            //   marginTop: "30px",
+            //   color: "blueviolet",
+            //   backgroundColor: "#F3EDFF",
+            // }}
             style={{
               marginTop: "30px",
               color: "blueviolet",
               backgroundColor: "#F3EDFF",
+              cursor: selectedRoleIds.length === 0 ? 'not-allowed' : 'pointer',
+              opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
             }}
             className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+            disabled={selectedRoleIds.length === 0}
           >
             <KeyOutlined /> Permission
-          </button>
+          </button> */}
+          <Tooltip
+  title={selectedRoleIds.length === 0 ? "Please select at least one role" : ""}
+>
+  <button
+    onClick={showDrawer}
+    type="button"
+    style={{
+      marginTop: "30px",
+      color: "blueviolet",
+      backgroundColor: "#F3EDFF",
+      cursor: selectedRoleIds.length === 0 ? 'not-allowed' : 'pointer',
+      opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
+    }}
+    className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+    disabled={selectedRoleIds.length === 0}
+  >
+    <KeyOutlined /> Permission
+  </button>
+</Tooltip>
         </Col>
       </Row>
 
@@ -538,7 +602,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
         </Col>
       </Row>
 
-      <div className="flex justify-end gap-2 mt-4">
+      <div className="flex justify-start gap-2 mt-4">
         <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">
           Save
         </button>

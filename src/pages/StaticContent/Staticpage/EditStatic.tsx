@@ -43,6 +43,7 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
           titleNameHindi: data.titleLng,
           titleNameEnglish: data.title,
           pagecontent: data.body,
+          slug:data.slug
         });
 
       } else {
@@ -58,6 +59,7 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
       title: values.titleNameEnglish,
       titleLng: values.titleNameHindi,
       body: values.pagecontent,
+      slug:values.slug
     };
 
     try {
@@ -84,10 +86,13 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
       }
     }
      catch (error:any) {
-      message.error("Error adding page:", error);
-      error.map((e:any)=>{
-        message.error(e.trim())
-      })
+      message.error(error);
+      if(Array.isArray(error)){
+        error.map((e:any)=>{
+          message.error(e.trim())
+        })
+      }
+      
     }
   };
 
@@ -124,6 +129,18 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
           </Col>
         </Row>
 
+        <Row gutter={16}>
+        <Col span={24}>
+            <Form.Item
+              name="slug"
+              label="Slug "
+              rules={[{ required: true, message: "Please enter page name in English" }]}
+            >
+              <Input placeholder="Enter here" />
+            </Form.Item>
+          </Col>
+          </Row>
+
         <Form.Item
           name="pagecontent"
           label="Content"
@@ -132,7 +149,7 @@ const EditStatic: React.FC<EditStaticProps> = ({ setOpen, fetchStatic, open, edi
           <ReactQuill theme="snow" placeholder="Enter page description..." className="h-[375px]" />
         </Form.Item>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-10">Update</button>
         </div>
       </Form>

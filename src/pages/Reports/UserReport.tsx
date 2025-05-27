@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Space, DatePicker, message } from "antd";
-import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { Table, Input, Space, DatePicker, message, Card } from "antd";
+import { DownloadOutlined, SearchOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 // import * as XLSX from "xlsx";
@@ -13,6 +13,11 @@ import { HiOutlineUsers } from "react-icons/hi";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { FiEye } from "react-icons/fi";
+import { GiNewspaper } from "react-icons/gi";
+import { CiImageOn, CiVideoOn } from "react-icons/ci";
+import { IoDocumentsOutline } from "react-icons/io5";
+import { UserImageWithFallback } from "../../components/ImageWithFallback";
 
 interface ContributorData {
   key: string;
@@ -25,6 +30,7 @@ interface ContributorData {
 }
 
 const UserReport: React.FC = () => {
+  const [totaldata, setTotalData] = useState<any>({})
   const [dataa, setDataa] = useState<ContributorData[]>([]);
   const [totalRecords, setTotalRecords] = useState();
   const [searchText, setSearchText] = useQueryState(
@@ -94,6 +100,14 @@ const UserReport: React.FC = () => {
 
   const fetchUsers = async () => {
     setDataa([]);
+    setTotalData({
+      totalItems: 0,
+      totalNewsCount: 0,
+      totalImageCount: 0,
+      totalVideoCount: 0,
+      totalDocxCount: 0,
+      totalViews: 0
+    })
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
       : undefined;
@@ -112,6 +126,7 @@ const UserReport: React.FC = () => {
 
     try {
       const response = await featuredFetch<ApiResult<{
+      
         paginationInfo: any;
       }> | null>({
         input: `/reports/users?${query}`,
@@ -132,18 +147,19 @@ const UserReport: React.FC = () => {
           name: user.fullName || "",
           fullName: user.fullNameLng || "",
           storyCount: 0,
-          views: user.views,
-          imageCount: user.imageCount,
+          views: (user.views).toLocaleString('en-IN'),
+          imageCount: user.imageCount.toLocaleString('en-IN'),
           userImage:
             user.profileImage ||
             "https://img.freepik.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3383.jpg?semt=ais_hybrid",
           userName: user.userName || "",
-          newsCount: user.newsCount,
-          documents: user.docxCount,
-          videoCount: user.videoCount,
+          newsCount: user.newsCount.toLocaleString('en-IN'),
+          documents: user.docxCount.toLocaleString('en-IN'),
+          videoCount: user.videoCount.toLocaleString('en-IN'),
         }));
 
         setDataa(userList);
+        setTotalData(response.payload.summary)
         const total = response.payload.paginationInfo?.total;
         if (total !== undefined) {
           setTotalRecords(total);
@@ -319,7 +335,8 @@ const UserReport: React.FC = () => {
       render: (text, record) => (
         <div className="flex items-center gap-4">
           {/* <p><StarOutlined /></p> */}
-          <img
+          <UserImageWithFallback src={record.userImage} alt={'user'}  />
+          {/* <img
             src={
               record.userImage
               // "https://static.vecteezy.com/system/resources/thumbnails/000/439/863/small/Basic_Ui__28186_29.jpg"
@@ -327,7 +344,7 @@ const UserReport: React.FC = () => {
             alt="User Avatar"
             className="w-9 h-9 rounded-md object-cover"
             // crossOrigin="anonymous"
-          />
+          /> */}
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">
               {record.fullName}
@@ -432,6 +449,125 @@ const UserReport: React.FC = () => {
                 </Space>
               </div>
             </div>
+
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6 mb-6'>
+            <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #dc3ecc',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Users</h3>
+                </div>
+                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalItems || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}  
+              </Space>
+            </Card>
+          </div>
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #ffc918',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <GiNewspaper className='mr-2 text-[30px] text-[#ffc918]' />
+                  <h1 className="mt-1 whitespace-nowrap"style={{fontSize: '16px', fontWeight: 'bold'}}> News Count</h1>
+                </div>
+                {/* <Title >
+                  {filterdata.leadsCount || 0}
+                </Title> */}
+                <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalNewsCount || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total News Count till date</p> */}
+              </Space>
+            </Card>
+          </div>
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #6767e4',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Views</h3>
+                </div>
+                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+              </Space>
+            </Card>
+          </div>
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #30b537',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <CiImageOn className='mr-2 text-[30px] text-[#30b537]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Images</h3>
+                </div>
+                <p style={{ color: '#30b537', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalImageCount || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+              </Space>
+            </Card>
+          </div>
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #a43a92',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <CiVideoOn className='mr-2 text-[30px] text-[#a43a92]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Videos</h3>
+                </div>
+                <p style={{ color: '#a43a92', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalVideoCount || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+              </Space>
+            </Card>
+          </div>
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #33130f',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <IoDocumentsOutline className='mr-2 text-[30px] text-[#33130f]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Documents</h3>
+                </div>
+                <p style={{ color: '#33130f', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalDocxCount || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+              </Space>
+            </Card>
+          </div>
+        </div>
 
             <Table
               columns={columns}

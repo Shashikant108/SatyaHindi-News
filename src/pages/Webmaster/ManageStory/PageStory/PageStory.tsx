@@ -19,14 +19,14 @@ interface PageBlockProps {
   record: any | null;
   setOpenPageBlocks: any
   fetchManageStory: any
+  openPageBlocks:any
 }
-const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageStory }) => {
-
+const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageStory,openPageBlocks }) => {
+console.log(openPageBlocks)
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
-  console.log(pageId)
-  console.log(setOpenPageBlocks)
+  
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
   const [openDrawer, setOpenDrawer] = useState(false);
@@ -72,12 +72,13 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
       form.setFieldsValue({
         pageNameHindi: record.nameLng || "",
         pageNameEnglish: record.name || "",
-        blocks: formattedBlocks, 
+        blocks: formattedBlocks,
       });
 
       setPageId(record.pageId);
     }
   }, [record, form]);
+
 
   useEffect(() => {
     if (editInfo?.payload) {
@@ -87,39 +88,49 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
       let currentRow: any = null;
 
       blocks.forEach((block: any, index: any) => {
+        let titleCount = 0;
+
         if (block.desktopWidth === "full") {
+          titleCount = 1;
           formattedValues.rows.push({
-            id: `row-${block.id || index}`,
+            id: `row-${Date.now()}-${index}`,
             layout: [block],
-            isExpanded: true,
+            isExpanded: false,
+            titleCount,
+            titles: [block.title || ""],
           });
           currentRow = null;
         } else if (block.desktopWidth === "half") {
           if (!currentRow || currentRow.totalSpan >= 12) {
             currentRow = {
-              id: `row-${block.id || index}`,
+              id: `row-${Date.now()}-${index}`,
               layout: [],
               totalSpan: 0,
-              isExpanded: true,
+              isExpanded: false,
+              titleCount: 2,
+              titles: [],
             };
             formattedValues.rows.push(currentRow);
           }
           currentRow.layout.push(block);
           currentRow.totalSpan += 6;
+          currentRow.titles.push(block.title || "");
         } else if (["quarter", "3-quarter"].includes(block.desktopWidth)) {
           let blockSpan = block.desktopWidth === "quarter" ? 4 : 8;
           if (!currentRow || currentRow.totalSpan + blockSpan > 12) {
             currentRow = {
-              id: `row-${block.id || index}`,
+              id: `row-${Date.now()}-${index}`,
               layout: [],
               totalSpan: 0,
-              isExpanded: true,
+              isExpanded: false,
+              titleCount: 2,
+              titles: [],
             };
             formattedValues.rows.push(currentRow);
           }
-
           currentRow.layout.push(block);
           currentRow.totalSpan += blockSpan;
+          currentRow.titles.push(block.title || "");
 
           if (currentRow.totalSpan === 12) {
             currentRow = null;
@@ -127,11 +138,14 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
         }
       });
 
-      form.setFieldsValue(formattedValues);
+      form.setFieldsValue({ rows: formattedValues.rows });
       setRows(formattedValues.rows);
       setPageId(editInfo.payload.pageId);
     }
-  }, [editInfo, form]);
+  }, [editInfo]);
+
+
+
 
   const fetchPageBlocksDetails = async () => {
     try {
@@ -246,7 +260,7 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
   const handleStoryOpen = (record: any) => {
     setSelectedRecord(record.selectedBlock);
     setOpenDrawer(true);
-};
+  };
   return (
     <>
       <Form layout="vertical" form={form}>
@@ -261,23 +275,9 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
               <Input placeholder="Testing Page English" disabled />
             </Form.Item>
           </Col>
-          {/* <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
-            <Col></Col>
-            <Col>
-              <Dropdown overlay={
-                <Menu>
-                  <Menu.Item key="save" onClick={handleSave}>Save This Page
-                  </Menu.Item>
-                  <Menu.Item key="view">View This Page</Menu.Item>
-                </Menu>
-              } trigger={["click"]}>
-                <button type="button" className="btn">Action <DownOutlined /></button>
-              </Dropdown>
-            </Col>
-          </Row> */}
         </Row>
-
-        {rows.map((row, rowIndex) => (
+        {rows.map((row: any, rowIndex) => (
+          
           <div
             style={{
               marginBottom: "24px",
@@ -295,43 +295,76 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
                 paddingBottom: "16px",
               }}
             >
-              <Row align="middle" style={{ width: "100%" }}>
-                <Col flex="auto" style={{ marginRight: "16px" }}>
-                  <Input
-                    placeholder="Enter title of the row (Optional)"
-                    bordered={false}
-                    style={{
-                      paddingLeft: 0,
-                      borderRadius: 0,
-                      borderBottom: "1.5px solid #ff4d4f",
-                      width: '50%',
-                      display: 'inline-block',
-                    }}
-                    readOnly={true}
-                  />
-                </Col>
-                <Col>
-                  <Space>
-                    <Button
-                      type="text"
-                      icon={<DeleteOutlined />}
-                      onClick={() => {
-                        removeRow(row.id);
-                      }}
-                    />
-                    <Button
-                      type="text"
-                      icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
-                      onClick={() => toggleRow(row.id)}
 
-                    />
-                  </Space>
+              <Col className="flex justify-center">
+                <Space>
+                  <Button
+                    type="text"
+                    icon={<DeleteOutlined />}
+                    onClick={() => removeRow(row.id)}
+                  />
+                  <Button
+                    type="text"
+                    icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
+                    onClick={() => toggleRow(row.id)}
+                  />
+                </Space>
+              </Col>
+
+              <Row align="middle" style={{ width: "100%" }}>
+
+
+                <Col flex="auto" style={{ marginRight: "16px", display: "flex", gap: "16px" }}>
+
+                  {(row.titles || []).map((title: any, index: any) => {
+                    let width = "50%";
+
+                    if (row.titleCount === 1 && row.layout[0]?.desktopWidth === "full") {
+                      width = "50%";
+                    } else if (row.titleCount === 2) {
+                      const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
+                      if (layoutWidths.includes("half")) {
+                        width = "50%";
+                      } 
+                      // else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
+                      //   width = index === 0 ? "70%" : "30%";
+                      // }
+
+                      else if (
+                        (layoutWidths.includes("quarter") && layoutWidths.includes("3-quarter")) ||
+                        (layoutWidths[0] === "quarter" && layoutWidths[1] === "3-quarter") ||
+                        (layoutWidths[0] === "3-quarter" && layoutWidths[1] === "quarter")
+                      ) {
+                        width = row.layout[index]?.desktopWidth === "3-quarter" ? "70%" : "30%";
+                      }
+                    }
+
+                    return (
+                      <Input
+                        key={index}
+                        placeholder={`Enter title ${row.titleCount > 1 ? index + 1 : ""} (Optional)`}
+                        bordered={false}
+                        style={{
+                          paddingLeft: 0,
+                          borderRadius: 0,
+                          borderBottom: "1.5px solid #ff4d4f",
+                          width: width,
+                          display: "inline-block",
+                        }}
+                        readOnly={true}
+                        value={title || ""}
+                      />
+                    );
+                  })}
                 </Col>
+
+
               </Row>
             </div>
+
             {row.isExpanded && (
               <Row gutter={16}>
-                {row.layout.map((col: any, colIndex) => {
+                {row.layout.map((col: any, colIndex: any) => {
                   const fields: any = [
                     { label: "Title", name: "title", type: "input", disabled: true },
                     { label: "Block", name: "blockId", type: "select", options: blockOptions, disabled: true },
@@ -382,13 +415,7 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
                         <div className="flex justify-center items-center mt-4 space-x-4">
                           {col.displayLogic === 0 ? (
                             <Tooltip title="Click to Manually Add Story" placement="top">
-                              {/* <button
-                                className="flex items-center gap-2 text-red-600 hover:text-red-700 cursor-pointer font-medium transition-all duration-200"
-                                onClick={() => handleStoryOpen(row)}
-                              >
-                                <MdOutlinePlaylistAddCircle size={28} />
-                                <span>Manual Story Add</span>
-                              </button> */}
+
                               <button
                                 className="flex items-center gap-2 text-red-600 hover:text-red-700 cursor-pointer font-medium transition-all duration-200"
                                 onClick={() => handleStoryOpen({ ...row, selectedBlock: col })}  // Pass specific block
@@ -415,8 +442,13 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
             )}
 
 
+
+
+
           </div>
+
         ))}
+
         <Row justify="center" style={{ marginTop: "16px", marginBottom: "16px" }}>
           {/* <Dropdown overlay={getDropdownMenu(rows.length)} trigger={["click"]}>
           <Button type="text" icon={<PlusOutlined />}>Add Row</Button>
@@ -436,3 +468,21 @@ const PageStory: FC<PageBlockProps> = ({ record, setOpenPageBlocks, fetchManageS
 
 
 export default PageStory;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

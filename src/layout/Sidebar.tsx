@@ -353,7 +353,7 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 import { GiNewspaper, GiVote } from "react-icons/gi";
-import { RiAdvertisementLine, RiArticleFill, RiContactsBookLine, RiPagesLine, RiUserSearchLine, RiUserSettingsLine } from "react-icons/ri";
+import { RiAdvertisementLine, RiArticleFill, RiChatSettingsLine, RiContactsBookLine, RiPagesLine, RiUserSearchLine, RiUserSettingsLine } from "react-icons/ri";
 import { LiaSitemapSolid } from "react-icons/lia";
 import { MdArticle, MdOutlineWebhook, MdInsights, MdOutlineCategory, MdOutlinePages, MdManageHistory, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineSubscriptions, MdOutlineManageHistory, MdSubscriptions, MdSendTimeExtension, MdCampaign, MdPayment, MdOutlineSupportAgent, MdReportProblem } from "react-icons/md";
 import { HiOutlineUsers } from "react-icons/hi";
@@ -405,6 +405,7 @@ const iconMap: Record<string, JSX.Element> = {
   MdManageHistory: <MdManageHistory />,
   GrScheduleNew: <GrScheduleNew />,
   BiBookContent: <BiBookContent />,
+  RiChatSettingsLine:<RiChatSettingsLine/>,
   GiVote: <GiVote />,
   MdOutlineVideoLibrary: <MdOutlineVideoLibrary />,
   FaRegImages: <FaRegImages />,
@@ -452,7 +453,7 @@ const transformMenuItems = (modules: any[]): any[] => {
         type: "group",
         children: module.children?.map((child: any) => ({
           key: child.moduleId,
-         
+
           label: (
             < Tooltip title={child.moduleName} >
               {child.modulePath && child.modulePath.trim() === "/settings/global-settings" ? (
@@ -508,8 +509,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
   useEffect(() => {
-    const storedSelectedKey = localStorage.getItem("selectedMenuKey");
-    const storedOpenKeys = localStorage.getItem("openMenuKeys");
+    const storedSelectedKey = sessionStorage.getItem("selectedMenuKey");
+    const storedOpenKeys = sessionStorage.getItem("openMenuKeys");
+    // const storedSelectedKey = localStorage.getItem("selectedMenuKey");
+    // const storedOpenKeys = localStorage.getItem("openMenuKeys");
 
     if (storedSelectedKey) setSelectedKeys([storedSelectedKey]); // ✅ Selected item restore
     if (storedOpenKeys) setOpenKeys(JSON.parse(storedOpenKeys)); // ✅ Parent expansion restore
@@ -518,8 +521,11 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
     setSelectedKeys([key]);  // ✅ Clicked menu item ko select karo
     setOpenKeys(keyPath.slice(1)); // ✅ Sirf parent ko open rakho
 
-    localStorage.setItem("selectedMenuKey", key); // 🛠 Selected key save karo
-    localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); // 🛠 Opened parents save karo
+    // localStorage.setItem("selectedMenuKey", key); // 🛠 Selected key save karo
+    // localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); // 🛠 Opened parents save karo
+    sessionStorage.setItem("selectedMenuKey", key); 
+    sessionStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); 
+ 
   };
 
   useEffect(() => {
@@ -530,7 +536,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         const userInfo = localStorage.getItem("CMS_USERINFO");
 
         if (!userInfo) {
-          console.error("User info not found in localStorage");
           return;
         }
         const userId = JSON.parse(userInfo).ID;
@@ -551,7 +556,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         localStorage.setItem("Module", JSON.stringify(response?.payload));
 
         if (response?.status !== 1 || !response.payload) {
-          console.warn("Invalid response format", response);
           return;
         }
 
@@ -559,38 +563,52 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         const transformedItems = transformMenuItems(response.payload);
         setMenuItems(transformedItems);
       } catch (error) {
-        console.error("Failed to fetch sidebar modules:", error);
+        // console.error("Failed to fetch sidebar modules:", error);
       } finally {
         setLoading(false);
       }
     };
 
-
     fetchSidebarModules();
   }, []);
 
+
+
+
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    handleResize(); // initial check
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   return (
-    <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={220}>
+    <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={isMobile ? "" : '17%'}
+>
       <Link to="/">
         <div className="flex items-center justify-center w-full bg-white">
-          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2" /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
+          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2 " /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
         </div>
       </Link>
       {loading ? (
         <div className="flex justify-center items-center h-full">
           <Spin indicator={redLoaderIcon} />
         </div>
-      ) : (
+      ) : (       
         <Menu
           mode="inline"
           className="menu-scrollable h-full px-2 custom-menu"
           items={menuItems}
-          selectedKeys={selectedKeys}  // ✅ Selected item maintain karega
-          openKeys={openKeys}  // ✅ Parent expanded maintain karega
-          onClick={handleMenuClick}  // 🛠 Selection & Expansion save karega
+          selectedKeys={selectedKeys} 
+          openKeys={openKeys}  
+          onClick={handleMenuClick}  
           onOpenChange={(keys) => {
             setOpenKeys(keys);
-            localStorage.setItem("openMenuKeys", JSON.stringify(keys));
+            sessionStorage.setItem("openMenuKeys", JSON.stringify(keys));
           }}
         />
 

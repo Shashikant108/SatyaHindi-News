@@ -195,7 +195,7 @@ interface pages {
           </TabPane> */}
         {/* </Tabs> */}
 
-        <div className="flex justify-end mt-4">
+        <div className="flex justify-start mt-4">
           <button className="btn" type="submit">
             Update
           </button>

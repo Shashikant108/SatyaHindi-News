@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Input, Form, Row, Col, Button, Upload, message } from "antd";
+import { Input, Form, Row, Col, Button, Upload, message, Select } from "antd";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { DeleteOutlined, PictureOutlined, UploadOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import React from "react";
 // import React from "react";
 interface AddBoardProps{
   setOpen: (open: boolean) => void;
@@ -17,6 +18,8 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
   console.log(fileList)
   const [image, setImage] = useState<string>("");
   const [form] = Form.useForm();
+
+  const count = [0,1,2,3,4,5,6,7,8,9,10]
 
   useEffect(()=>{
     if(open){
@@ -72,7 +75,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
   };
 
   const defaultImage =
-  "https://upload.wikimedia.org/wikipedia/commons/9/99/Sample_User_Icon.png";
+'/images/fallback-user.png'
   const onFinish = async (values: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
@@ -83,7 +86,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
         shortExperience: values.shortExperience,
         media: image || defaultImage, 
         body: values.pagecontent, 
-
+        priority: values.priority || null,
       };
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -111,7 +114,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
     } 
     catch (error: any) {
       error
-        ?.split(",")
+        // ?.split(",")
         .map((e: string) => e.trim())
         .forEach((err: string) => message.error(err));
     }
@@ -159,8 +162,26 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
               <Input placeholder="Enter here" />
             </Form.Item>
           </Col>
-          <Col span={12}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mt-0">
+
+          <Col span={12}>   <Form.Item
+                    label="Priority"
+                    name="priority"
+                    className="font-semibold"
+                  >
+                    <Select placeholder="Select priority">
+                      {count.map((count) => (
+                        <Select.Option key={count} value={count}>
+                          {count}
+                        </Select.Option>
+                      ))}
+                    </Select>
+           </Form.Item>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+        <Col span={12}>
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }} className="mb-6">
               <div
                 style={{
                   height: "101px",
@@ -225,6 +246,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
               </div>
             </div>
           </Col>
+       
         </Row>
 
         <Row gutter={16}>
@@ -248,7 +270,7 @@ const AddEditorial: React.FC<AddBoardProps> = ({open, setOpen, fetchData}) => {
           </Col>
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-0">Save</button>
         </div>
       </Form>

@@ -8,7 +8,8 @@ import dayjs from "dayjs";
 import featuredFetch from "../../../utils/featured-fetch";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { createQueryString } from "../../../utils/helpers";
-import * as XLSX from "xlsx";
+// import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import { SlPeople } from "react-icons/sl";
 
 const { Option } = Select;
@@ -251,76 +252,208 @@ const Member: React.FC = () => {
       handleSearch();
     }
   };
-
   const handleDownload = async () => {
-    try {
-      // Format dates in DD-MM-YYYY format for API
-      const formattedStartDate = dateRange[0]
-        ? dateRange[0].format("DD-MM-YYYY")
-        : undefined;
+  try {
+    // Format dates in DD-MM-YYYY format for API
+    const formattedStartDate = dateRange[0]
+      ? dateRange[0].format("DD-MM-YYYY")
+      : undefined;
 
-      const formattedEndDate = dateRange[1]
-        ? dateRange[1].format("DD-MM-YYYY")
-        : undefined;
+    const formattedEndDate = dateRange[1]
+      ? dateRange[1].format("DD-MM-YYYY")
+      : undefined;
 
-      const query = createQueryString({
-        page: page,
-        recPerPage: pageSize,
-        searchKey: searchText,
-        nationality: filterResidence,
-        place: filterPlace,
-        status: filterStatus,
-        startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
-        endDate: formattedEndDate, // Changed from unix timestamp to DD-MM-YYYY
-      });
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      searchKey: searchText,
+      nationality: filterResidence,
+      place: filterPlace,
+      status: filterStatus,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+    });
 
-      const response: any = await featuredFetch({
-        input: `members/download/list?${query}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
+    const response: any = await featuredFetch({
+      input: `members/download/list?${query}`,
+      init: {
+        method: "GET",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
         },
-      });
-if(response.status===1){
-      const data = response.payload || [];
-      if (data.length === 0) {
-        message.warning("No data available to download.");
-        return;
-      }
+      },
+    });
 
-      const worksheet = XLSX.utils.json_to_sheet(data);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Member Report");
+    if (response.status === 1 && response.payload?.length > 0) {
+      const data = response.payload;
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Member Report");
 
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
-      });
-      const blob = new Blob([excelBuffer], {
-        type: "application/octet-stream",
+      // Define columns
+      worksheet.columns = [
+        { header: "S.No", key: "sNo", width: 5, alignment: { horizontal: "center" } },
+        { header: "Member Name", key: "name", width: 20 },
+        { header: "Mobile", key: "mobile", width: 15 },
+        { header: "Email", key: "email", width: 30 },
+        { header: "Place", key: "place", width: 20 },
+        { header: "City", key: "city", width: 20 },
+        { header: "PinCode", key: "pinCode", width: 10 },
+        { header: "Address", key: "address", width: 30 },
+        { header: "Amount", key: "amount", width: 15 },
+        { header: "SGST", key: "sgst", width: 10 },
+        { header: "SGST Amount", key: "sgstAmt", width: 15 },
+        { header: "CGST", key: "cgst", width: 10 },
+        { header: "CGST Amount", key: "cgstAmt", width: 15 },
+        { header: "IGST", key: "igst", width: 10 },
+        { header: "IGST Amount", key: "igstAmt", width: 15 },
+        { header: "Taxable Amount", key: "taxableAmt", width: 15 },
+        { header: "Created On", key: "createdOn", width: 20 },
+        { header: "PG Name", key: "pgName", width: 20 },
+        { header: "PG OrderId", key: "pgOrderId", width: 20 },
+        { header: "Transaction Id", key: "transactionId", width: 20 },
+        { header: "Transaction Date", key: "transactedOn", width: 20 },
+        { header: "InvoiceNo", key: "invoiceNo", width: 20 },
+        { header: "Invoice Sent Date", key: "invoiceSentOn", width: 20 },
+        { header: "Certificate Sent Date", key: "certificateSentOn", width: 20 },
+        { header: "Email Failed", key: "isEmailFailed", width: 15 },
+      ];
+
+      // Style header row
+      const headerRow = worksheet.getRow(1);
+      headerRow.eachCell((cell) => {
+        cell.font = { bold: true };
       });
 
+      // Add data rows
+      data.forEach((item: any, index: number) => {
+        const row = worksheet.addRow({
+          sNo: index + 1,
+          name: item.fullName || "-",
+          mobile: item.mobile || "-",
+          email: item.email || "-",
+          place: item.place || "-",
+          city: item.city || "-",
+          pinCode: item.pinCode || "-",
+          address: item.address || "-",
+          amount: item.amount || 0,
+          sgst: item.sgst || 0,
+          sgstAmt: item.sgstAmt || 0,
+          cgst: item.cgst || 0,
+          cgstAmt: item.cgstAmt || 0,
+          igst: item.igst || 0,
+          igstAmt: item.igstAmt || 0,
+          taxableAmt: item.taxableAmt || 0,
+          createdOn: item.createdOn ? new Date(item.createdOn).toLocaleString() : "-",
+          pgName: item.pgName || "-",
+          pgOrderId: item.pgOrderId || "-",
+          transactionId: item.transactionId || "-",
+          transactedOn: item.transactedOn ? new Date(item.transactedOn).toLocaleString() : "-",
+          invoiceNo: item.invoiceNo || "-",
+          invoiceSentOn: item.invoiceSentOn ? new Date(item.invoiceSentOn).toLocaleString() : "-",
+          certificateSentOn: item.certificateSentOn ? new Date(item.certificateSentOn).toLocaleString() : "-",
+          isEmailFailed: item.isEmailFailed ? "Yes" : "No",
+        });
+
+        // Center-align numeric and ID columns
+        const centerCols = ["sNo", "amount", "sgst", "sgstAmt", "cgst", "cgstAmt", "igst", "igstAmt", "taxableAmt"];
+        centerCols.forEach(col => {
+          const cell = row.getCell(col);
+          cell.alignment = { horizontal: "center" };
+        });
+      });
+
+      // Generate and download the file
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "Member_report.xlsx");
+      link.setAttribute("download", "Member_Report.xlsx");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      message.success("Report downloaded successfully.");
-    }
-    else{
+      window.URL.revokeObjectURL(url);
+    } else {
       message.warning("No data available to download");
     }
-    } catch (error) {
-      message.warning("No data available to download");
-      // message.error("Failed to download the report. Please try again.");
-    }
-  };
+  } catch (error) {
+    message.error("Failed to download the report. Please try again.");
+  }
+};
+
+//   const handleDownload = async () => {
+//     try {
+//       // Format dates in DD-MM-YYYY format for API
+//       const formattedStartDate = dateRange[0]
+//         ? dateRange[0].format("DD-MM-YYYY")
+//         : undefined;
+
+//       const formattedEndDate = dateRange[1]
+//         ? dateRange[1].format("DD-MM-YYYY")
+//         : undefined;
+
+//       const query = createQueryString({
+//         page: page,
+//         recPerPage: pageSize,
+//         searchKey: searchText,
+//         nationality: filterResidence,
+//         place: filterPlace,
+//         status: filterStatus,
+//         startDate: formattedStartDate, // Changed from unix timestamp to DD-MM-YYYY
+//         endDate: formattedEndDate, // Changed from unix timestamp to DD-MM-YYYY
+//       });
+
+//       const response: any = await featuredFetch({
+//         input: `members/download/list?${query}`,
+//         init: {
+//           method: "GET",
+//           headers: {
+//             source: "web-admin",
+//             "Content-Type": "application/json",
+//             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+//           },
+//         },
+//       });
+// if(response.status===1){
+//       const data = response.payload || [];
+//       if (data.length === 0) {
+//         message.warning("No data available to download.");
+//         return;
+//       }
+
+//       const worksheet = XLSX.utils.json_to_sheet(data);
+//       const workbook = XLSX.utils.book_new();
+//       XLSX.utils.book_append_sheet(workbook, worksheet, "Member Report");
+
+//       const excelBuffer = XLSX.write(workbook, {
+//         bookType: "xlsx",
+//         type: "array",
+//       });
+//       const blob = new Blob([excelBuffer], {
+//         type: "application/octet-stream",
+//       });
+
+//       const url = window.URL.createObjectURL(blob);
+//       const link = document.createElement("a");
+//       link.href = url;
+//       link.setAttribute("download", "Member_report.xlsx");
+//       document.body.appendChild(link);
+//       link.click();
+//       document.body.removeChild(link);
+//       message.success("Report downloaded successfully.");
+//     }
+//     else{
+//       message.warning("No data available to download");
+//     }
+//     } catch (error) {
+//       message.warning("No data available to download");
+//       // message.error("Failed to download the report. Please try again.");
+//     }
+//   };
 
   // Clear all filters
   const clearFilters = () => {
@@ -573,232 +706,3 @@ if(response.status===1){
 };
 
 export default Member;
-
-// import React from "react";
-// import { Table, Select, DatePicker, Input, Tag, Space, Button } from "antd";
-// import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
-// import type { ColumnsType } from "antd/es/table";
-// import { usePermissions } from "../../../utils/helpers";
-// import Permissiondenied from "../../notFound/Permissiondenied";
-
-// // const { RangePicker } = DatePicker;
-// const { Option } = Select;
-
-// const getPlanDetails = (amount: any) => {
-//     if (amount.includes("₹500")) return { name: "Satya Anuyayi", color: "green" };
-//     if (amount.includes("₹1000")) return { name: "Satya Sahyogi", color: "blue" };
-//     if (amount.includes("₹2000")) return { name: "Satya Sahyogi", color: "darkred" };
-//     if (amount.includes("₹5000")) return { name: "Vishisht Mitra", color: "orange" };
-//     if (amount.includes("₹25000")) return { name: "Ati Vishisht Mitra", color: "red" };
-//     return { name: "Unknown", color: "gray" };
-// };
-
-// // Sample data
-// interface Member {
-//     key: number;
-//     name: string;
-//     mobile: string;
-//     email: string;
-//     place: string;
-//     invoice: string;
-//     amount: string;
-//     certificateDate: string;
-//     invoiceDate: string;
-//     paidDate: string;
-// }
-
-// const members: Member[] = [
-//     {
-//         key: 1,
-//         name: "Sameer",
-//         mobile: "9507638217",
-//         email: "syed.sh@bytesbrick.com",
-//         place: "Bihar",
-//         invoice: "MSI/24-25/0001",
-//         amount: "₹500.00",
-//         certificateDate: "01 Jan, 1970 05:30AM",
-//         invoiceDate: "01 Jan, 1970 05:30AM",
-//         paidDate: "03 Aug, 2024 05:31PM",
-//     },
-//     {
-//         key: 2,
-//         name: "Harjeet Singh Randhawa",
-//         mobile: "0017172446",
-//         email: "Swtl1992@gmail.com",
-//         place: "USA",
-//         invoice: "MSI/21-22/0023",
-//         amount: "₹25000.00",
-//         certificateDate: "12 Dec, 2021 08:55PM",
-//         invoiceDate: "12 Dec, 2021 08:55PM",
-//         paidDate: "12 Dec, 2021 08:50PM",
-//     },
-//     {
-//         key: 3,
-//         name: "Jagrut Bhatt",
-//         mobile: "9427202721",
-//         email: "realtechsynergy@gmail.com",
-//         place: "Gujarat",
-//         invoice: "MSI/21-22/1060",
-//         amount: "₹1000.00",
-//         certificateDate: "12 Dec, 2021 02:45PM",
-//         invoiceDate: "12 Dec, 2021 02:45PM",
-//         paidDate: "12 Dec, 2021 02:40PM",
-//     },
-// ];
-
-// const columns: ColumnsType<Member> = [
-//     {
-//         title: "#",
-//         dataIndex: "key",
-//         key: "key",
-//         width: "7%",
-//     },
-//     {
-//         // title: "name",
-//         title: (
-//             <div>
-//                 <span className="font-bold">Name</span>
-//                 <br />
-//                 <small>Mobile | Email | Place</small>
-//             </div>
-//         ),
-//         dataIndex: "name",
-//         key: "name",
-//         render: (text, record) => (
-//             <div>
-//                 <strong>{text}</strong>
-//                 <br />
-//                 <small>{record.mobile} | {record.email} | {record.place}</small>
-//                 <br />
-//                 <Tag color="red">In the mailing list</Tag>
-//             </div>
-//         ),
-//     },
-//     {
-//         // title: "Invoice #",
-//         title: (
-//             <div>
-//                 <span className="font-bold">Invoice #</span>
-//                 <br />
-//                 <small>Amount Breakup</small>
-//             </div>
-//         ),
-//         dataIndex: "invoice",
-//         key: "invoice",
-//         render: (text, record) => (
-//             <>
-//                 <strong>{text}</strong>
-//                 <br />
-//                 {record.amount}
-//             </>
-//         ),
-//     },
-
-//     {
-//         // title: "Plan",
-//         title: (
-//             <div>
-//                 <span className="font-bold">Plan</span>
-//             </div>
-//         ),
-//         key: "plan",
-//         render: (_, record) => {
-//             const { name, color } = getPlanDetails(record.amount);
-//             return <Tag color={color}>{name}</Tag>;
-//         },
-//     },
-//     {
-//         // title: "Important Dates",
-//         title: (
-//             <div>
-//                 <span className="font-bold">Important Dates</span>
-//             </div>
-//         ),
-//         key: "dates",
-//         render: (_, record) => (
-//             <div className="p-0 rounded-sm w-72">
-//                 <p><strong>Certificate:</strong> {record.certificateDate}</p>
-//                 <p><strong>Invoice:</strong> {record.invoiceDate}</p>
-//                 <p><strong>Paid:</strong> {record.paidDate}</p>
-//             </div>
-//         )
-//     },
-// ];
-
-// const Member: React.FC = () => {
-//     const { checkPermission } = usePermissions();
-//     return (
-//         <>
-//          {checkPermission(1000118, "aView") ? (
-//         <div className="bg-gray-100">
-//             <h1 className="text-lg font-bold mb-4">Membership List</h1>
-//         <div className=" bg-white p-5 rounded-md shadow-md">
-//             <div className="mb-4">
-//             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-//                 <Space>
-//                     <Input
-//                         placeholder="Search here"
-//                         prefix={<SearchOutlined />}
-//                         className="w-[250px]  hover:border-red-600 font-semibold"
-//                     //   onChange={(e) => handleSearch(e.target.value)}
-//                     />
-//                 </Space>
-
-//                 <div>
-//                     <Space>
-//                         <button className='btn'>
-//                             <DownloadOutlined />  Download
-//                         </button>
-//                     </Space>
-//                 </div>
-
-//             </div>
-//             <div className="flex justify-between">
-//             <div className="flex gap-5 mb-4">
-//                 <Select placeholder="All" style={{ width: 150 }}>
-//                     <Option value="all">All</Option>
-//                     <Option value="all">Indian</Option>
-//                     <Option value="all">NRI</Option>
-//                 </Select>
-//                 <Select placeholder="Choose Place" style={{ width: 150}}>
-//                     <Option value="bihar">Bihar</Option>
-//                     <Option value="gujarat">Gujarat</Option>
-//                     <Option value="usa">USA</Option>
-//                 </Select>
-//                 <Select placeholder="All Status" style={{ width: 150}}>
-//                     <Option value="active">All Status</Option>
-//                     <Option value="inactive">Paid</Option>
-//                     <Option value="inactive">Unpaid</Option>
-//                     <Option value="inactive">Trashed</Option>
-//                 </Select>
-//                 </div>
-//                 <div className="flex">
-//                     <div>
-//                    <DatePicker.RangePicker
-//                               className=" hover:border-red-600 w-60 mb-3"
-//                             //   value={dateRange}
-//                               format="DD/MM/YYYY"
-//                               // onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs])}
-//                             //   onChange={handleDateChange}
-//                             />
-//                             </div>
-//                 <Button className="">Clear</Button>
-//                 </div>
-//                 </div>
-//             </div>
-
-//             {/* Table */}
-//             <Table columns={columns} dataSource={members} pagination={{ pageSize: 5 }} className="border rounded-md " />
-//         </div>
-//         </div>
-//           ) :  (
-//                 // <p>You do not have permission to view this page.</p>
-//                 <div className="h-full flex justify-center items-center">
-//                 <Permissiondenied/>
-//                 </div>
-//               )}
-//               </>
-//     );
-// };
-
-// export default Member;

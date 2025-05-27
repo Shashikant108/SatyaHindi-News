@@ -10,14 +10,35 @@ import "./MainLayout.css";
 import Profile from "../components/Profile";
 import Sidebar from "./Sidebar";
 import { Footer } from "antd/es/layout/layout";
-import { changeLoginStatus } from "../utils/helpers";
+import { RxCross2 } from "react-icons/rx";
 
+import { useUserContext } from "../context/AuthContext";
 const { Header, Content } = Layout;
 
 const MainLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+
+
+
+
+  const { state, changeLoginStatus } = useUserContext();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!state.token) return;
+    const interval = setInterval(async () => {
+      try {
+        await changeLoginStatus(state.token!);
+      } catch (error) {
+        // console.error("Error updating login status:", error);
+      }
+    }, 10000);
+
+
+    return () => clearInterval(interval);
+  }, [state.token, location.pathname]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -32,53 +53,33 @@ const MainLayout = () => {
     };
   }, []);
 
-  const token = localStorage.getItem("CMS_TOKEN");
-  const location = useLocation(); // ✅ Now this will work fine
-
-  useEffect(() => {
-    if (!token) return;
-
-    const interval = setInterval(async () => {
-      try {
-        await changeLoginStatus(token);
-      } catch (error) {
-        console.error("Error updating login status:", error);
-      }
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [token, location.pathname]);
-
-
   return (
     <Layout className="w-full  ">
-      {isMobile ? (
-        <Drawer
-        placement="left"
-        closable={false}
-        onClose={() => setDrawerVisible(false)}
-        open={drawerVisible}
-        width={300}
-        bodyStyle={{ padding: 0, overflow: "hidden" }} // Drawer pe scroll remove
-      >
-        <div style={{ display: "flex", justifyContent: "flex-end", padding: "10px" }}>
-          <Button
-            type="text"
-            onClick={() => setDrawerVisible(false)}
-            icon={<MenuFoldOutlined />}
-          />
-        </div>
-      
-        {/* Sidebar ka scroll enable */}
-        <div style={{ height: "calc(100vh - 50px)", overflowY: "auto" }}>
-          <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
-        </div>
-      </Drawer>
-      
+      {
+        isMobile ? (
+          <Drawer
+            placement="left"
+            closable={false}
+            open={drawerVisible}
+            width="70%"
+            bodyStyle={{ padding: 0, overflow: "hidden" }}
+            maskClosable={false}
 
-      ) : (
-        <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
-      )}
+          >
+
+            <button onClick={() => setDrawerVisible(false)} className="  "
+            >
+              <RxCross2 />
+            </button>
+            <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+
+          </Drawer>
+
+
+
+        ) : (
+          <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+        )}
 
       <Layout className="bg-gray-100 flex flex-col h-screen">
         <Header className="p-0 bg-white sticky top-0 z-10">
@@ -95,10 +96,14 @@ const MainLayout = () => {
                   }
                 }}
               />
+
+
               <Link to="/" className="hover:text-red-500" onClick={() => {
-                localStorage.removeItem("selectedMenuKey");
-                localStorage.removeItem("openMenuKeys");
-                // window.location.href = '/';
+                // localStorage.removeItem("selectedMenuKey");
+                // localStorage.removeItem("openMenuKeys");
+                sessionStorage.removeItem("selectedMenuKey");
+                sessionStorage.removeItem("openMenuKeys");
+                window.location.href = '/';
               }} >
                 <FaHome size={20} />
               </Link>

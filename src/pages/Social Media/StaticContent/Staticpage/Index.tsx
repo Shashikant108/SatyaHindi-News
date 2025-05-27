@@ -1,0 +1,212 @@
+import { useState, useEffect } from "react";
+import { Table, Input, Drawer, message } from "antd";
+import {
+  SearchOutlined,
+} from "@ant-design/icons";
+import type { ColumnsType } from "antd/es/table";
+import React from "react";
+
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { createQueryString } from "../../../../utils/helpers";
+import featuredFetch from "../../../../utils/featured-fetch";
+import { SiNginxproxymanager } from "react-icons/si";
+import ManageSeo from "./ManageSeo";
+
+
+// Define the interface for static page data
+interface StaticPage {
+  key: string;
+  id: number;
+  name: string;
+  title: string;
+  scheduledFor?: string;
+  sentOn?: string;
+}
+
+const StaticPagesBoard = () => {
+  const [data, setData] = useState<StaticPage[]>([]);
+  const [open, setOpen] = useState(false);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [pageSize, setPageSize] = useQueryState("pageSize",parseAsInteger.withDefault(50));
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  const [searchText, setSearchText] = useQueryState("search", parseAsString.withDefault("") );
+  const [inputSearchText, setInputSearchText] = useState("");
+      const [editdata, setEditData] = useState<any>(null);
+
+  // Initialize inputSearchText with searchText value
+  useEffect(() => {
+    setInputSearchText(searchText);
+  }, [searchText]);
+
+  // Handle search
+  const handleSearch = () => {
+    setSearchText(inputSearchText);
+    setPage(1);
+  };
+
+  // Handle Enter key press for search
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  useEffect(() => {
+    fetchStatic();
+  }, [searchText, page, pageSize]);
+
+  // Fetch static pages from API
+  const fetchStatic = async () => {
+    const query = createQueryString({
+      page: page,
+      recPerPage: pageSize,
+      q: searchText,
+    });
+    try {
+      const response = await featuredFetch({
+        input: `static/pages/list?${query}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+      if (response?.status === 1) {
+        const fetchedData: StaticPage[] = response.payload.data.map(
+          (item: any) => ({
+            key: String(item.ID),
+            id: item.ID,
+            name: item.titleLng || item.title,
+            title: item.title,
+            scheduledFor: item.scheduledFor ?? "",
+            sentOn: item.sentOn ?? "",
+          })
+        );
+
+        setData(fetchedData);
+        setTotalRecords(
+          response.payload.paginationInfo?.total || fetchedData.length
+        );
+      } else {
+        message.error(response.message);
+      }
+    }
+    
+      catch (error:any) {
+      //  message.error("Error adding page:", error);
+       error.map((e:any)=>{
+         message.error(e.trim())
+       })
+     }
+  };
+
+  const handleDrawerOpen = (content: "ManageSeo", record?: any) => {
+    console.log(content)
+    setEditData(record || null);
+    setOpen(true);
+  };
+
+  const columns: ColumnsType<StaticPage> = [
+    {
+      title: "S. No",
+      dataIndex: "serial",
+      key: "serial",
+      width: "8%",
+      render: (_: any, __: StaticPage, index: number) =>
+        (page - 1) * pageSize + index + 1,
+    },
+    {
+      title: "Title",
+      dataIndex: "name",
+      key: "name",
+      width: "60%",
+      render: (text: string, record: StaticPage) => (
+        <div>
+           <div  className="text-gray-500 font-semibold">{record.title}</div>
+          <div className="text-gray-500 text-sm">{text}</div>
+         
+        </div>
+      ),
+    },
+    {
+      title: "Action",
+      key: "action",
+      width: "10%",
+      align: "center",
+      render: (_, record) => (
+        <div className="flex justify-center">
+          <SiNginxproxymanager
+            size={20}
+            className="text-gray-600 hover:text-red-500 cursor-pointer"
+            onClick={() => handleDrawerOpen("ManageSeo", record)}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div>
+      <h1 className="text-lg font-bold mb-4">Static Pages</h1>
+
+      <div className="bg-gray-100 p-5 rounded-md shadow-md">
+        <div className="flex justify-between items-center mb-6">
+          <Input
+            placeholder="Search here"
+            prefix={<SearchOutlined />}
+            className="w-[302px]"
+            value={inputSearchText}
+            onChange={(e) => {
+              setInputSearchText(e.target.value);
+              if (!e.target.value) {
+                setSearchText("");
+                setPage(1);
+              }
+            }}
+            onKeyPress={handleKeyPress}
+            allowClear
+          />
+        </div>
+
+        <Table
+          columns={columns}
+          dataSource={data}
+          className="border rounded-md "
+          // className="px-4"
+          pagination={{
+            current: page,
+            pageSize: pageSize,
+            total: totalRecords,
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50", "100"],
+            showTotal: (total, range) =>
+              `Showing ${range[0]}-${range[1]} of ${total} records`,
+
+            onChange: (newPage, newSize) => {
+              setPage(newPage);
+              setPageSize(newSize);
+            },
+          }}
+          rowClassName={(_, index) =>
+            index % 2 !== 0 ? "bg-gray-100" : "bg-white"
+          }
+          bordered={false}
+        />
+      </div>
+
+      <Drawer width="52%" onClose={() => setOpen(false)} open={open}>
+            <ManageSeo
+              editdata={editdata}
+              setOpen={setOpen}
+              open={open}
+              fetchPages={fetchStatic}
+            />
+          </Drawer>
+    </div>
+  );
+};
+
+export default StaticPagesBoard;

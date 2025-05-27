@@ -40,7 +40,9 @@ export default function PartyResults(partyData: any) {
   const [imgPerPage, setImgPerPage] = useState(51);
   const [imagequery, setImageQuery] = useState("");
   const [imageSearch, setImageSearch] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  // const [currentPage, setCurrentPage] = useState(1);
+  const [imagepage, setImgPage] = useState(1);
+
   const recPerPage = 16;
   const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
@@ -50,6 +52,8 @@ export default function PartyResults(partyData: any) {
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearchParty(query);
+    // setPageSizeParty(50)
+    setPageParty(1)
   };
 
 
@@ -61,8 +65,7 @@ export default function PartyResults(partyData: any) {
 
   const fetchPartyList = async () => {
     setLoading(true);
-    setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
-
+    setData([]); 
     try {
       const query = createQueryString({
         pageParty, recPerPage: pageSizeParty, q: searchParty, electionId: localStorage.getItem('electionID'),
@@ -320,19 +323,20 @@ export default function PartyResults(partyData: any) {
 
   const handleImageSearch = () => {
     setImageSearch(imagequery);
+    setImgPage(1)
   };
   const handleImageClear = () => {
     setImageQuery("");
     setImageSearch("");
   };
-  const fetchImages = async (page = 1) => {
+  const fetchImages = async () => {
     try {
       setImageList([])
       setTotalImages(0)
       setLoading(true);
 
       const query = createQueryString({
-        page,
+        page:imagepage,
         recPerPage: imgPerPage,
         q: imageSearch,
         fileType: "image"
@@ -367,10 +371,10 @@ export default function PartyResults(partyData: any) {
 
   useEffect(() => {
     if (open) {
-      fetchImages(currentPage);
+      fetchImages();
     }
 
-  }, [open, currentPage, imageSearch]);
+  }, [open, imagepage, imageSearch]);
 
   const handleRemove = () => {
     setImageUrl(null)
@@ -630,21 +634,13 @@ const uploadImage = async (file: File) => {
       <div className="bg-gray-100 p-5 rounded-md shadow-md">
         {/* Search Input & Buttons */}
         <div className="flex justify-between items-center mb-4">
-          {/* <Input
-            placeholder="Search here"
-            className="w-full lg:w-1/4 rounded-md"
-            prefix={<SearchOutlined />}
-            value={search}
-            onChange={(e) => setSearchParty(e.target.value)}
-            allowClear
-          /> */}
 
           <Input
             placeholder="Search here"
             className="w-full lg:w-1/4 rounded-md"
             prefix={<SearchOutlined />}
             value={query}
-            onChange={(e) => setQuery(e.target.value.toLowerCase())}
+            onChange={(e) => setQuery(e.target.value)}
             onPressEnter={handleSearch}
             onClear={handleClear}
             allowClear
@@ -802,9 +798,13 @@ const uploadImage = async (file: File) => {
 
         </div>
 
-
-        <Drawer width="50%" placement="right" onClose={() => setOpen(false)} open={open} maskClosable={false}>
-
+        <Drawer width="50%" placement="right" 
+            onClose={() => {
+              setOpen(false);
+              handleImageClear();
+            }}
+             open={open} 
+             maskClosable={false}>  
           <div
             className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
             onDragEnter={handleDragEnter}
@@ -873,11 +873,11 @@ const uploadImage = async (file: File) => {
             {totalImages > recPerPage && (
               <div className="mt-5 flex justify-center">
                 <Pagination
-                  current={currentPage}
+                  current={imagepage}
                   pageSize={imgPerPage}
                   total={totalImages}
                   onChange={(page: number, size: number) => {
-                    setCurrentPage(page)
+                    setImgPage(page)
                     setImgPerPage(size);
                   }}
                   showSizeChanger={false}

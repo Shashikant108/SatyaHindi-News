@@ -71,11 +71,17 @@ const EditChampaign: React.FC<AddStaticProps> = ({
         // Update state with valid type
         setSelectedRate(rateType);
       } else {
-        console.error("Failed to fetch campaign details or invalid status");
+        message.error("Failed to fetch campaign details or invalid status");
       }
-    } catch (error) {
-      console.error("Error fetching campaign details:", error);
-    }
+    } catch (error:any)
+      {
+         if (typeof error === "string") {
+           error
+             .split(",")
+             .map((e: string) => e.trim())
+             .forEach((err: string) => message.error(err));
+         }
+       }
   };
   
 
@@ -111,14 +117,14 @@ const EditChampaign: React.FC<AddStaticProps> = ({
         message.error(response.message);
       }
     } 
-     catch (error: any) {
+     catch (error: any)
+      {
          if (typeof error === "string") {
            error
              .split(",")
              .map((e: string) => e.trim())
              .forEach((err: string) => message.error(err));
          }
-         console.log(error);
        }
   };
 
@@ -184,7 +190,7 @@ const EditChampaign: React.FC<AddStaticProps> = ({
           </Col>
         </Row>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <button type="submit" className="btn mt-10">
             Save
           </button>

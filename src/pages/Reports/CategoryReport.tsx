@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Table, Input, Space, DatePicker, message } from "antd";
-import { DownloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { Table, Input, Space, DatePicker, message, Card } from "antd";
+import { DownloadOutlined, SearchOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 // import * as XLSX from "xlsx";
@@ -13,6 +13,8 @@ import Permissiondenied from "../notFound/Permissiondenied";
 import { BiCategory } from "react-icons/bi";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
+import { FiEye } from "react-icons/fi";
+import { GiNewspaper } from "react-icons/gi";
 
 interface ContributorData {
   key: string;
@@ -23,6 +25,7 @@ interface ContributorData {
 }
 
 const CategoryReport: React.FC = () => {
+  const [totaldata, setTotalData] = useState<any>({})
   const [dataa, setDataa] = useState<ContributorData[]>([]);
   const [totalRecords, setTotalRecords] = useState();
   const [searchText, setSearchText] = useQueryState(
@@ -93,6 +96,11 @@ const CategoryReport: React.FC = () => {
   const fetchcategories = async () => {
     // Format dates in DD-MM-YYYY format for API
     setDataa([]);
+    setTotalData({
+      totalItems: 0,
+      totalStories: 0,
+      totalViews: 0
+    })
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
       : undefined;
@@ -128,11 +136,12 @@ const CategoryReport: React.FC = () => {
           userId: cat.ID,
           name: cat.name || "",
           nameLng: cat.nameLng || "",
-          storyCount: cat.storyCount,
-          views: cat.views,
+          storyCount: cat.storyCount.toLocaleString('en-IN'),
+          views: cat.views.toLocaleString('en-IN'),
         }));
 
         setDataa(userList);
+        setTotalData(response.payload.summary)
         const total = response.payload.paginationInfo?.total;
         if (total !== undefined) {
           setTotalRecords(total);
@@ -475,6 +484,71 @@ const CategoryReport: React.FC = () => {
                 </Space>
               </div>
             </div>
+
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6'>
+            <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #dc3ecc',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <TeamOutlined className='mr-2 text-[30px] text-[#dc3ecc]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}> Categories</h3>
+                </div>
+                <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalItems || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}  
+              </Space>
+            </Card>
+          </div>
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #ffc918',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <GiNewspaper className='mr-2 text-[30px] text-[#ffc918]' />
+                  <h1 className="mt-1"style={{fontSize: '16px', fontWeight: 'bold'}}> News Count</h1>
+                </div>
+                {/* <Title >
+                  {filterdata.leadsCount || 0}
+                </Title> */}
+                <p style={{ color: '#ffc918', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalStories || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total News Count till date</p> */}
+              </Space>
+            </Card>
+          </div>
+
+          <div className='flex h-full flex-col'>
+            <Card
+              className='flex h-full flex-col justify-start'
+              style={{
+                borderLeft: '6px solid #6767e4',
+                borderRadius: '8px',
+              }}
+            >
+              <Space direction='vertical' size='small' className='h-full'>
+                <div className='flex items-start'>
+                  <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
+                  <h3 className="mt-1" style={{fontSize: '16px', fontWeight: 'bold'}}>Total Views</h3>
+                </div>
+                <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
+                {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
+              </Space>
+            </Card>
+          </div>
+
+
+
+        </div>
 
             <Table
               columns={columns}

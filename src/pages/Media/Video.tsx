@@ -51,6 +51,8 @@ export default function Video() {
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearch(query);
+    // setPageSize(50)
+    setPage(1)
   };
 
 
@@ -517,7 +519,7 @@ export default function Video() {
                 <div className="mt-4 flex justify-center">
                   <label
                     htmlFor="fileInput"
-                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center" 
                   >
                     {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
                     {isUploading ? "Uploading..." : "Upload Video"}
@@ -536,7 +538,7 @@ export default function Video() {
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
-                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onChange={(e) => setQuery(e.target.value)}
                 onPressEnter={handleSearch}
                 onClear={handleClear}
                 allowClear
@@ -563,7 +565,7 @@ export default function Video() {
                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
                 onChange: (newPage, newSize) => {
-                  setData([]); // ✅ Pehle data clear kar do taaki extra rows flash na ho
+                  setData([]); 
 
                   setPage(newPage);
                   setPageSize(newSize);

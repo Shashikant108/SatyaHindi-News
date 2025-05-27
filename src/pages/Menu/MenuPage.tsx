@@ -168,7 +168,7 @@ export default function MenuPage() {
         console.error("Failed to fetch parentcategories.");
       }
     } catch (error) {
-      console.error("Error fetching parentcategories:", error);
+      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -214,9 +214,9 @@ export default function MenuPage() {
         );
       }
     } 
-    catch (error) {
-      console.error("Error updating menu status:", error);
-      message.error("Failed to update menu status.",2);
+    catch (error:any) {
+     
+      message.error(error);
 
       // Revert local state on error
       setData((prev) =>
@@ -633,7 +633,7 @@ export default function MenuPage() {
                       </Col>
                     </Row>
 
-                    <div className="flex justify-end gap-2 mt-4">
+                    <div className="flex justify-start gap-2 mt-4">
                       <button
                         className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md"
                         onClick={handleSave}
@@ -648,6 +648,7 @@ export default function MenuPage() {
                   record={selectedRecord}
                   setIsDrawerOpen={setIsDrawerOpen}
                   fetchMenu={fetchMenu}
+                  isDrawerOpen={isDrawerOpen}
                 />
               )}
             </div>

@@ -239,7 +239,7 @@ export default function AddAdForm({ form, setDrawerOpen, fetchAdvertiment }: For
             </div>
 
             <Form.Item>
-                    <div className="flex justify-end">
+                    <div className="flex justify-start">
           <button type="submit" className="btn mt-10">Save</button>
         </div>
             </Form.Item>

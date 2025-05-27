@@ -46,8 +46,10 @@ export default function Election() {
   const [query, setQuery] = useState("");
   const handleSearch = () => {
     setSearch(query);
+    // setPageSize(50)
+    setPage(1)
   };
-
+ 
 
   const handleClear = () => {
     setQuery("");
@@ -153,10 +155,7 @@ export default function Election() {
   };
 
 
-  // const handleDrawerClose = () => {
-  //   setIsDrawerOpen(false);
-  //   fetchElections()
-  // };
+  
 
   useEffect(() => {
     if (search) {
@@ -229,9 +228,7 @@ export default function Election() {
     }
   };
 
-  // useEffect(() => {
-  //   fetchStatus();
-  // }, []);
+  
 
 
   const handleStatusChange = async (electionID: number, newStatus: number) => {
@@ -257,6 +254,8 @@ export default function Election() {
     }
   };
 
+
+  
   const columns: ColumnsType<Election> = [
     {
       title: "S. No",
@@ -272,10 +271,9 @@ export default function Election() {
       key: "title",
       width: 200,
       render: (_, record) => {
-        // ✅ Sirf available values ko filter karke join karein
         const details = [record.StateName, record.StateNameLng, record.ElectionType]
-          .filter(Boolean) // ❌ Null/undefined/empty string hata dega
-          .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+          .filter(Boolean) 
+          .join(" | "); 
 
         return (
           <div>
@@ -288,55 +286,6 @@ export default function Election() {
         );
       },
     },
-
-    // {
-    //   title: "Status",
-    //   dataIndex: "status",
-    //   key: "status",
-    //   width: 100,
-    //   align: "center",
-    //   render: (_, record) => (
-
-    //     <Select
-    //       value={record.status}
-    //       className="w-32"
-    //       onChange={(value) => handleStatusChange(record.ID, Number(value))}
-    //       onDropdownVisibleChange={(open) => {
-    //         if (open) {
-    //           fetchStatus(); // ✅ Jab dropdown open hoga, tabhi call hoga
-    //         }
-    //       }}
-    //     >
-
-    //       {status.map((status) => {
-    //         let color = "";
-    //         switch (status.statusName.toLowerCase()) {
-    //           case "live":
-    //             color = "green";
-    //             break;
-    //           case "offline":
-    //             color = "red";
-    //             break;
-    //           case "preview":
-    //             color = "orange";
-    //             break;
-    //           default:
-    //             color = "gray";
-    //         }
-
-    //         return (
-    //           <Select.Option
-    //             key={status.statusID}
-    //             value={status.statusID}
-    //             style={{ color }}
-    //           >
-    //             {status.statusName}
-    //           </Select.Option>
-    //         );
-    //       })}
-    //     </Select>
-    //   ),
-    // },
 
     {
       title: "Status",
@@ -355,7 +304,7 @@ export default function Election() {
             }}
             onDropdownVisibleChange={(open) => {
               if (open) {
-                fetchStatus(); // ✅ Jab dropdown open hoga, tabhi call hoga
+                fetchStatus(); 
               }
             }}
 
@@ -468,7 +417,7 @@ export default function Election() {
                 className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
-                onChange={(e) => setQuery(e.target.value.toLowerCase())}
+                onChange={(e) => setQuery(e.target.value)}
                 onPressEnter={handleSearch}
                 onClear={handleClear}
                 allowClear

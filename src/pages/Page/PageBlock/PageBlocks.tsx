@@ -26,6 +26,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   const [pageId, setPageId] = useState(null);
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
+  console.log(openPageBlocks)
 
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
@@ -181,7 +182,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   const handleSave = async () => {
     try {
       const formValues = form.getFieldsValue(true);
-      const formattedBlocks = formValues.rows.flatMap((row: any,rowIndex: number) =>
+      let globalPriority = 1;
+      const formattedBlocks = formValues.rows.flatMap((row: any) =>
         row.layout.map((block: any) => ({
           locationId: block.locationId || null,
           blockId: block.blockId || null,
@@ -196,16 +198,15 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           desktopWidth: block.desktopWidth || "full",
           mobileWidth: block.mobileWidth || "full",
           appWidth: block.appWidth || "full",
-          priority: rowIndex + 1,
+          priority: globalPriority++,
         }))
       );
+
 
       const finalData = {
         pageId: pageId,
         blocks: formattedBlocks.filter((block: any) => block.blockId),
       };
-
-
       const isEditMode = editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0;
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: isEditMode ? `/block/page-block-update` : `/block/page-block`,
@@ -285,7 +286,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         setTempOptions(
           response.payload.data.map((temp: any) => ({
             value: temp.ID,
-            label: `${temp.nameLng} (${temp.name})`, 
+            label: `${temp.nameLng} (${temp.name})`,
           }))
         );
 
@@ -351,14 +352,14 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   // };
 
   const handleDragEnd = (result: any) => {
-  if (!result.destination) return;
-  let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
-  const [movedItem] = currentRows.splice(result.source.index, 1);
-  let movedRowData = { ...movedItem, isExpanded: false };
-  currentRows.splice(result.destination.index, 0, movedRowData);
-  form.setFieldsValue({ rows: currentRows });
-  setRows(currentRows);
-};
+    if (!result.destination) return;
+    let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+    const [movedItem] = currentRows.splice(result.source.index, 1);
+    let movedRowData = { ...movedItem, isExpanded: false };
+    currentRows.splice(result.destination.index, 0, movedRowData);
+    form.setFieldsValue({ rows: currentRows });
+    setRows(currentRows);
+  };
 
   const getDropdownMenu = (index: number) => (
     <Menu onClick={({ key }) => addRow(key as string, index)}>
@@ -447,6 +448,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           </Col>
         </Row>
       </Row>
+
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="rows">
           {(provided) => (
@@ -455,7 +457,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
               ref={provided.innerRef}
               style={{ overflow: "visible" }}
             >
-              {rows.map((row:any, rowIndex) => (
+              {rows.map((row: any, rowIndex) => (
                 <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
                   {(provided) => (
                     <div
@@ -510,8 +512,16 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                 const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
                                 if (layoutWidths.includes("half")) {
                                   width = "50%";
-                                } else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
-                                  width = index === 0 ? "70%" : "30%";
+                                }
+                                // else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
+                                //   width = index === 0 ? "70%" : "30%";
+                                // }
+                                else if (
+                                  (layoutWidths.includes("quarter") && layoutWidths.includes("3-quarter")) ||
+                                  (layoutWidths[0] === "quarter" && layoutWidths[1] === "3-quarter") ||
+                                  (layoutWidths[0] === "3-quarter" && layoutWidths[1] === "quarter")
+                                ) {
+                                  width = row.layout[index]?.desktopWidth === "3-quarter" ? "70%" : "30%";
                                 }
                               }
 
@@ -636,7 +646,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                 label: "",
                                 name: "locationId",
                                 type: "input",
-                                hidden: true, 
+                                hidden: true,
                               }
                             ];
 
@@ -695,7 +705,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
                                           >
                                             {field.type === "input" ? (
-                                              <Input placeholder={field.placeholder} disabled={field.disabled}  hidden={field.hidden}/>
+                                              <Input placeholder={field.placeholder} disabled={field.disabled} hidden={field.hidden} />
                                             ) : (
                                               <Select
                                                 options={field.options}

@@ -1,6 +1,6 @@
 
 import { useState, useEffect, FC } from "react";
-import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message } from "antd";
+import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message, Popconfirm, Modal } from "antd";
 import { PlusOutlined, DeleteOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -273,63 +273,96 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       // message.error("Please fill all required fields!");
     }
   };
-  
 
 
-  const handleSave = async () => {
+
+  const handleDeleteBlock = async (locationId: number) => {
     try {
-      const formValues = form.getFieldsValue(true);
-      let globalPriority = 1;
-      const formattedBlocks = formValues.rows.flatMap((row: any) =>
-        row.layout.map((block: any) => ({
-          locationId: block.locationId || null,
-          blockId: block.blockId || null,
-          templateId: block.templateId || null,
-          contentCount: block.contentCount ?? 0,
-          displayLogic: block.displayLogic ?? 0,
-          isPaged: block.isPaged ?? 0,
-          redirect_url: block.redirect_url || "",
-          title: block.title || "",
-          linkText: block.linkText || "",
-          targetWindow: block.targetWindow || "self",
-          desktopWidth: block.desktopWidth || "full",
-          mobileWidth: block.mobileWidth || "full",
-          appWidth: block.appWidth || "full",
-          priority: globalPriority++,
-        }))
-      );
-
-
-      const finalData = {
+      const bodyData = {
         pageId: pageId,
-        blocks: formattedBlocks.filter((block: any) => block.blockId),
+        locationId: locationId,
       };
-      const isEditMode = editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0;
+  
       const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: isEditMode ? `/block/page-block-update` : `/block/page-block`,
+        input: `/block/page-block-delete`,
         init: {
-          method: isEditMode ? "PUT" : "POST",
+          method: "DELETE",
           headers: {
             source: "web-admin",
             "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
-          body: JSON.stringify(finalData),
+          body: JSON.stringify(bodyData),
         },
       });
-
+  
       if (response) {
-        setOpenPageBlocks(false);
-        form.resetFields();
         message.success(response.message);
-        setEditInfo({})
-        fetchPages();
+        fetchPages(); // Refresh or reload after deletion
       }
     } catch (error) {
-      console.error("Validation Error:", error);
-      message.error("Please fill all required fields!");
+      console.error("Delete Block Error:", error);
+      message.error("Failed to delete block.");
     }
   };
+  
+  
+
+
+  // const handleSave = async () => {
+  //   try {
+  //     const formValues = form.getFieldsValue(true);
+  //     let globalPriority = 1;
+  //     const formattedBlocks = formValues.rows.flatMap((row: any) =>
+  //       row.layout.map((block: any) => ({
+  //         locationId: block.locationId || null,
+  //         blockId: block.blockId || null,
+  //         templateId: block.templateId || null,
+  //         contentCount: block.contentCount ?? 0,
+  //         displayLogic: block.displayLogic ?? 0,
+  //         isPaged: block.isPaged ?? 0,
+  //         redirect_url: block.redirect_url || "",
+  //         title: block.title || "",
+  //         linkText: block.linkText || "",
+  //         targetWindow: block.targetWindow || "self",
+  //         desktopWidth: block.desktopWidth || "full",
+  //         mobileWidth: block.mobileWidth || "full",
+  //         appWidth: block.appWidth || "full",
+  //         priority: globalPriority++,
+  //       }))
+  //     );
+
+
+  //     const finalData = {
+  //       pageId: pageId,
+  //       blocks: formattedBlocks.filter((block: any) => block.blockId),
+  //     };
+  //     const isEditMode = editInfo.payload && Array.isArray(editInfo.payload.blocks) && editInfo.payload.blocks.length > 0;
+  //     const response = await featuredFetch<ApiResult<{ message: string }>>({
+  //       input: isEditMode ? `/block/page-block-update` : `/block/page-block`,
+  //       init: {
+  //         method: isEditMode ? "PUT" : "POST",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //         },
+  //         body: JSON.stringify(finalData),
+  //       },
+  //     });
+
+  //     if (response) {
+  //       setOpenPageBlocks(false);
+  //       form.resetFields();
+  //       message.success(response.message);
+  //       setEditInfo({})
+  //       fetchPages();
+  //     }
+  //   } catch (error) {
+  //     console.error("Validation Error:", error);
+  //     message.error("Please fill all required fields!");
+  //   }
+  // };
 
 
 
@@ -432,26 +465,108 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     setRows(updatedRows);
   };
 
-  const removeRow = (rowId: string) => {
-    setRows((prevRows) => {
-      const updatedRows = prevRows.filter((row) => row.id !== rowId);
-      form.setFieldsValue({ rows: updatedRows }); // Form ko bhi update karo
-      return updatedRows;
-    });
-  };
-
-  // const handleDragEnd = (result: any) => {
-  //   if (!result.destination) return;
-  //   let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
-  //   const [movedItem] = currentRows.splice(result.source.index, 1);
-  //   let movedRowData = { ...movedItem, isExpanded: false };
-  //   currentRows.splice(result.destination.index, 0, movedRowData);
-  //   form.setFieldsValue({ rows: currentRows });
-  //   setRows(currentRows);
+  // const removeRow = (rowId: string) => {
+  //   setRows((prevRows) => {
+  //     const updatedRows = prevRows.filter((row) => row.id !== rowId);
+  //     form.setFieldsValue({ rows: updatedRows }); // Form ko bhi update karo
+  //     return updatedRows;
+  //   });
+    
   // };
 
+
+
+
+
+const removeRow = async (rowId: string) => {
+  const currentRows = form.getFieldValue("rows") || [];
+  const targetRow = currentRows.find((row: any) => row.id === rowId);
+  const locationId = targetRow?.layout?.[0]?.locationId;
+
+  // Case 1: No locationId — directly remove row
+  if (!locationId) {
+    const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
+    setRows(updatedRows);
+    form.setFieldsValue({ rows: updatedRows });
+    return;
+  }
+
+  // Case 2: locationId exists — try to delete block
+  const bodyData = {
+    pageId: pageId,
+    locationId: locationId,
+  };
+
+  try {
+    const response = await featuredFetch<ApiResult<{ success: boolean; message: string }>>({
+      input: `/block/page-block-delete`,
+      init: {
+        method: "DELETE",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+        },
+        body: JSON.stringify(bodyData),
+      },
+    });
+
+    if (response?.payload?.success) {
+      message.success(response.message);
+      const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
+      setRows(updatedRows);
+      form.setFieldsValue({ rows: updatedRows });
+      fetchPages();
+    } else {
+      // Check if the block failed due to mapping
+      Modal.confirm({
+        title: "This block is mapped with a story.",
+        content: response?.payload?.message || "Remove mapping from story and delete block?",
+        okText: "Remove Mapping & Delete",
+        cancelText: "Cancel",
+        okButtonProps: { danger: true },
+        async onOk() {
+          try {
+            // Call map-story-delete API
+            const retry =   await featuredFetch({
+              input: `/block/map-story-delete`,
+              init: {
+                method: "DELETE",
+                headers: {
+                  source: "web-admin",
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                },
+                body: JSON.stringify(bodyData),
+              },
+            });
+
+            if (retry?.payload?.success) {
+              message.success("Block and mapping deleted successfully.");
+              const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
+              setRows(updatedRows);
+              form.setFieldsValue({ rows: updatedRows });
+              fetchPages();
+            } else {
+              message.error(retry?.payload?.message || "Failed to delete block.");
+            }
+          } catch (error) {
+            console.error("Mapping deletion failed:", error);
+            message.error("Failed to remove story mapping.");
+          }
+        },
+      });
+    }
+  } catch (error) {
+    console.error("Delete Block Error:", error);
+    message.error("Failed to delete block.");
+  }
+};
+
+  
+  
+
   const handleDragEnd = (result: any) => {
-    console.log("result",result)
     if (!result.destination) return;
     let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
     const [movedItem] = currentRows.splice(result.source.index, 1);
@@ -459,6 +574,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     currentRows.splice(result.destination.index, 0, movedRowData);
     form.setFieldsValue({ rows: currentRows });
     setRows(currentRows);
+      handlePriority(); 
   };
 
   const getDropdownMenu = (index: number) => (
@@ -534,7 +650,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           </Form.Item>
         </Col>
         <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
-          <Col></Col>
+          {/* <Col></Col>
           <Col>
             <Dropdown overlay={
               <Menu>
@@ -545,7 +661,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
             } trigger={["click"]}>
               <button type="button" className="btn">Action <DownOutlined /></button>
             </Dropdown>
-          </Col>
+          </Col> */}
         </Row>
       </Row>
 
@@ -585,11 +701,24 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                       >
                         <Col className="flex justify-center">
                           <Space>
-                            <Button
+                            {/* <Button
                               type="text"
                               icon={<DeleteOutlined />}
                               onClick={() => removeRow(row.id)}
-                            />
+                            /> */}
+                 
+
+<Popconfirm
+  title="Are you sure you want to delete this row?"
+  onConfirm={() => removeRow(row.id)}
+  okText="Yes"
+  cancelText="No"
+  okButtonProps={{ danger: true }}
+>
+  <Button type="text" icon={<DeleteOutlined />} />
+</Popconfirm>
+
+
                             <Button
                               type="text"
                               icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
@@ -828,9 +957,9 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                 </div>
                                    {/* Save Button */}
                                       <div className="flex justify-end mt-4">
-                                        <Button type="primary" className="btn"    onClick={() => handleSaveSingleBlock(rowIndex, colIndex)}>
+                                        <button className="btn"    onClick={() => handleSaveSingleBlock(rowIndex, colIndex)}>
                                           Save
-                                        </Button>
+                                        </button>
                                       </div>
                               </Col>
                             );

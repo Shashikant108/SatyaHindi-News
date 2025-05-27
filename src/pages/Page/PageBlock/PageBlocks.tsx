@@ -176,7 +176,104 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     }
   }, [editInfo]);
 
+  
+  const handlePriority = async () => {
+    try {
+      const formValues = form.getFieldsValue(true);
+      let globalPriority = 1;
+      const formattedBlocks = formValues.rows.flatMap((row: any) =>
+        row.layout.map((block: any) => ({
+          locationId: block.locationId || null,
+          priority: globalPriority++,
+        }))
+      );
+      const finalData = {
+        pageId: pageId,
+        blocks: formattedBlocks,
+      };
 
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input:`/block/page-block-priorities`,
+        init: {
+          method:"PUT",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify(finalData),
+        },
+      });
+
+      if (response) {
+        // setOpenPageBlocks(false);
+        // form.resetFields();
+        message.success(response.message);
+        setEditInfo({})
+        fetchPages();
+      }
+    } catch (error) {
+      console.error("Validation Error:", error);
+      message.error("Please fill all required fields!");
+    }
+  };
+
+
+  const handleSaveSingleBlock = async (rowIndex: number, colIndex: number) => {
+    try {
+      const allValues = form.getFieldsValue(true);
+  
+      const block = allValues?.rows?.[rowIndex]?.layout?.[colIndex];
+      if (!block) {
+        return message.error("Invalid block data");
+      }
+  
+      const formattedBlock = {
+        locationId: block.locationId || null,
+        blockId: block.blockId || null,
+        templateId: block.templateId || null,
+        contentCount: block.contentCount ?? 0,
+        displayLogic: block.displayLogic ?? 0,
+        isPaged: block.isPaged ?? 0,
+        redirect_url: block.redirect_url || "",
+        title: block.title || "",
+        linkText: block.linkText || "",
+        targetWindow: block.targetWindow || "self",
+        desktopWidth: block.desktopWidth || "full",
+        mobileWidth: block.mobileWidth || "full",
+        appWidth: block.appWidth || "full",
+      };
+  
+      const finalData = {
+        pageId: pageId,
+        blocks: [formattedBlock],       };
+  
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input:`/block/page-block-update` ,
+        init: {
+          method:"PUT" ,
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify(finalData),
+        },
+      });
+  
+      if (response) {
+        message.success(response.message);
+        setEditInfo({});
+        fetchPages();
+        // Call handlePriority to update all block priorities
+        await handlePriority();
+      }
+    } catch (error:any) {
+      message.error(error);
+      // message.error("Please fill all required fields!");
+    }
+  };
+  
 
 
   const handleSave = async () => {
@@ -233,6 +330,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       message.error("Please fill all required fields!");
     }
   };
+
+
 
   const fetchActiveBlocks = async () => {
     try {
@@ -352,6 +451,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   // };
 
   const handleDragEnd = (result: any) => {
+    console.log("result",result)
     if (!result.destination) return;
     let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
     const [movedItem] = currentRows.splice(result.source.index, 1);
@@ -719,12 +819,19 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                                               />
                                             )}
                                           </Form.Item>
+                                          
 
                                         </Col>
                                       ))}
                                     </Row>
                                   ))}
                                 </div>
+                                   {/* Save Button */}
+                                      <div className="flex justify-end mt-4">
+                                        <Button type="primary" className="btn"    onClick={() => handleSaveSingleBlock(rowIndex, colIndex)}>
+                                          Save
+                                        </Button>
+                                      </div>
                               </Col>
                             );
                           })}

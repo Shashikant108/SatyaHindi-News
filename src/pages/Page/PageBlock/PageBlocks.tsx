@@ -1,7 +1,7 @@
 
 import { useState, useEffect, FC } from "react";
 import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message, Popconfirm, Modal } from "antd";
-import { PlusOutlined, DeleteOutlined, DownOutlined, MinusOutlined } from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined,  MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
@@ -20,7 +20,7 @@ interface PageBlockProps {
   openPageBlocks: any
 }
 const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlocks, fetchPages }) => {
-  console.log(openPageBlocks)
+  console.log(openPageBlocks,setOpenPageBlocks)
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
@@ -176,16 +176,19 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     }
   }, [editInfo]);
 
-  
+
   const handlePriority = async () => {
     try {
       const formValues = form.getFieldsValue(true);
       let globalPriority = 1;
+      // Flatten and filter out invalid blocks
       const formattedBlocks = formValues.rows.flatMap((row: any) =>
-        row.layout.map((block: any) => ({
-          locationId: block.locationId || null,
-          priority: globalPriority++,
-        }))
+        row.layout
+          .filter((block: any) => block.locationId !== null && block.locationId !== undefined)
+          .map((block: any) => ({
+            locationId: block.locationId,
+            priority: globalPriority++,
+          }))
       );
       const finalData = {
         pageId: pageId,
@@ -193,9 +196,9 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       };
 
       const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input:`/block/page-block-priorities`,
+        input: `/block/page-block-priorities`,
         init: {
-          method:"PUT",
+          method: "PUT",
           headers: {
             source: "web-admin",
             "Content-Type": "application/json",
@@ -211,6 +214,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         message.success(response.message);
         setEditInfo({})
         fetchPages();
+        fetchPageBlocksDetails()
       }
     } catch (error) {
       console.error("Validation Error:", error);
@@ -218,17 +222,16 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     }
   };
 
-
-  const handleSaveSingleBlock = async (rowIndex: number, colIndex: number) => {
+  const handleSaveSingleBlock = async (rowIndex: number) => {
     try {
       const allValues = form.getFieldsValue(true);
-  
-      const block = allValues?.rows?.[rowIndex]?.layout?.[colIndex];
-      if (!block) {
-        return message.error("Invalid block data");
+      const row = allValues?.rows?.[rowIndex];
+
+      if (!row || !row.layout || !Array.isArray(row.layout)) {
+        return message.error("Invalid row data");
       }
-  
-      const formattedBlock = {
+
+      const formattedBlocks = row.layout.map((block: any) => ({
         locationId: block.locationId || null,
         blockId: block.blockId || null,
         templateId: block.templateId || null,
@@ -238,20 +241,21 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
         redirect_url: block.redirect_url || "",
         title: block.title || "",
         linkText: block.linkText || "",
-        targetWindow: block.targetWindow || "self",
+        targetWindow: block.targetWindow || "_self",
         desktopWidth: block.desktopWidth || "full",
         mobileWidth: block.mobileWidth || "full",
         appWidth: block.appWidth || "full",
-      };
-  
+      }));
+
       const finalData = {
         pageId: pageId,
-        blocks: [formattedBlock],       };
-  
+        blocks: formattedBlocks,
+      };
+
       const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input:`/block/page-block-update` ,
+        input: `/block/page-block-update`,
         init: {
-          method:"PUT" ,
+          method: "PUT",
           headers: {
             source: "web-admin",
             "Content-Type": "application/json",
@@ -260,53 +264,18 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           body: JSON.stringify(finalData),
         },
       });
-  
+
       if (response) {
         message.success(response.message);
         setEditInfo({});
         fetchPages();
-        // Call handlePriority to update all block priorities
-        await handlePriority();
+        fetchPageBlocksDetails()
+        handlePriority();
       }
-    } catch (error:any) {
-      message.error(error);
-      // message.error("Please fill all required fields!");
+    } catch (error: any) {
+      message.error(error?.message || "Something went wrong");
     }
   };
-
-
-
-  const handleDeleteBlock = async (locationId: number) => {
-    try {
-      const bodyData = {
-        pageId: pageId,
-        locationId: locationId,
-      };
-  
-      const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: `/block/page-block-delete`,
-        init: {
-          method: "DELETE",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-          body: JSON.stringify(bodyData),
-        },
-      });
-  
-      if (response) {
-        message.success(response.message);
-        fetchPages(); // Refresh or reload after deletion
-      }
-    } catch (error) {
-      console.error("Delete Block Error:", error);
-      message.error("Failed to delete block.");
-    }
-  };
-  
-  
 
 
   // const handleSave = async () => {
@@ -363,7 +332,6 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   //     message.error("Please fill all required fields!");
   //   }
   // };
-
 
 
   const fetchActiveBlocks = async () => {
@@ -471,101 +439,98 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   //     form.setFieldsValue({ rows: updatedRows }); // Form ko bhi update karo
   //     return updatedRows;
   //   });
-    
+
   // };
 
-
-
-
-
-const removeRow = async (rowId: string) => {
-  const currentRows = form.getFieldValue("rows") || [];
-  const targetRow = currentRows.find((row: any) => row.id === rowId);
-  const locationId = targetRow?.layout?.[0]?.locationId;
-
-  // Case 1: No locationId — directly remove row
-  if (!locationId) {
-    const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
-    setRows(updatedRows);
-    form.setFieldsValue({ rows: updatedRows });
-    return;
-  }
-
-  // Case 2: locationId exists — try to delete block
-  const bodyData = {
-    pageId: pageId,
-    locationId: locationId,
-  };
-
-  try {
-    const response = await featuredFetch<ApiResult<{ success: boolean; message: string }>>({
-      input: `/block/page-block-delete`,
-      init: {
-        method: "DELETE",
-        headers: {
-          source: "web-admin",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-        },
-        body: JSON.stringify(bodyData),
-      },
-    });
-
-    if (response?.payload?.success) {
-      message.success(response.message);
+  const removeRow = async (rowId: string) => {
+    const currentRows = form.getFieldValue("rows") || [];
+    const targetRow = currentRows.find((row: any) => row.id === rowId);
+    const layoutList = targetRow?.layout;
+  
+    // CASE 1: Direct delete if new row (no saved locationId)
+    const isUnsaved = !layoutList || layoutList.every((item: any) => !item.locationId);
+  
+    if (isUnsaved) {
       const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
       setRows(updatedRows);
       form.setFieldsValue({ rows: updatedRows });
-      fetchPages();
-    } else {
-      // Check if the block failed due to mapping
-      Modal.confirm({
-        title: "This block is mapped with a story.",
-        content: response?.payload?.message || "Remove mapping from story and delete block?",
-        okText: "Remove Mapping & Delete",
-        cancelText: "Cancel",
-        okButtonProps: { danger: true },
-        async onOk() {
-          try {
-            // Call map-story-delete API
-            const retry =   await featuredFetch({
-              input: `/block/map-story-delete`,
-              init: {
-                method: "DELETE",
-                headers: {
-                  source: "web-admin",
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                },
-                body: JSON.stringify(bodyData),
-              },
-            });
-
-            if (retry?.payload?.success) {
-              message.success("Block and mapping deleted successfully.");
-              const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
-              setRows(updatedRows);
-              form.setFieldsValue({ rows: updatedRows });
-              fetchPages();
-            } else {
-              message.error(retry?.payload?.message || "Failed to delete block.");
-            }
-          } catch (error) {
-            console.error("Mapping deletion failed:", error);
-            message.error("Failed to remove story mapping.");
-          }
+      return;
+    }
+  
+    // CASE 2: Saved row — prepare API delete
+    const bodyData = layoutList.map((item: any) => ({
+      pageId: pageId,
+      locationId: item.locationId,
+    }));
+  
+    try {
+      const response = await featuredFetch<ApiResult<{ success: boolean; message: string }>>({
+        input: `/block/page-block-delete`,
+        init: {
+          method: "DELETE",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify(bodyData),
         },
       });
+  
+      const results = response?.payload?.results || [];
+      const allSuccess = results.length > 0 && results.every((r) => r.success);
+  
+      if (allSuccess) {
+        message.success(response.message);
+        const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
+        setRows(updatedRows);
+        form.setFieldsValue({ rows: updatedRows });
+        fetchPages();
+      } else {
+        // CASE 3: Story mapped — ask for confirmation
+        Modal.confirm({
+          title: "This block is mapped with a story.",
+          content: response?.payload?.message || "Remove mapping from story and delete block?",
+          okText: "Remove Mapping & Delete",
+          cancelText: "Cancel",
+          okButtonProps: { danger: true },
+          async onOk() {
+            try {
+              const retry = await featuredFetch({
+                input: `/block/map-story-delete`,
+                init: {
+                  method: "DELETE",
+                  headers: {
+                    source: "web-admin",
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+                  },
+                  body: JSON.stringify(bodyData),
+                },
+              });
+  
+              if (retry?.payload?.success) {
+                message.success("Block and mapping deleted successfully.");
+                const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
+                setRows(updatedRows);
+                form.setFieldsValue({ rows: updatedRows });
+                fetchPages();
+              } else {
+                message.error(retry?.payload?.message || "Failed to delete block.");
+              }
+            } catch (error) {
+              console.error("Mapping deletion failed:", error);
+              message.error("Failed to remove story mapping.");
+            }
+          },
+        });
+      }
+    } catch (error) {
+      console.error("Delete Block Error:", error);
+      message.error("Failed to delete block.");
     }
-  } catch (error) {
-    console.error("Delete Block Error:", error);
-    message.error("Failed to delete block.");
-  }
-};
-
+  };
   
-  
-
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
     let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
@@ -574,7 +539,7 @@ const removeRow = async (rowId: string) => {
     currentRows.splice(result.destination.index, 0, movedRowData);
     form.setFieldsValue({ rows: currentRows });
     setRows(currentRows);
-      handlePriority(); 
+    handlePriority();
   };
 
   const getDropdownMenu = (index: number) => (
@@ -706,17 +671,17 @@ const removeRow = async (rowId: string) => {
                               icon={<DeleteOutlined />}
                               onClick={() => removeRow(row.id)}
                             /> */}
-                 
 
-<Popconfirm
-  title="Are you sure you want to delete this row?"
-  onConfirm={() => removeRow(row.id)}
-  okText="Yes"
-  cancelText="No"
-  okButtonProps={{ danger: true }}
->
-  <Button type="text" icon={<DeleteOutlined />} />
-</Popconfirm>
+
+                            <Popconfirm
+                              title="Are you sure you want to delete this row?"
+                              onConfirm={() => removeRow(row.id)}
+                              okText="Yes"
+                              cancelText="No"
+                              okButtonProps={{ danger: true }}
+                            >
+                              <Button type="text" icon={<DeleteOutlined />} />
+                            </Popconfirm>
 
 
                             <Button
@@ -777,199 +742,207 @@ const removeRow = async (rowId: string) => {
                         </Row>
                       </div>
                       {row.isExpanded && (
+                        <>
 
-                        <Row gutter={16}>
-                          {row.layout.map((col: any, colIndex: any) => {
-                            let fields: any = [
-                              { label: "Title", name: "title", type: "input" },
-                              {
-                                label: "Block",
-                                name: "blockId",
-                                type: "select",
-                                options: blockOptions,
-                                showSearch: true,
-                              },
-                              {
-                                label: "Template",
-                                name: "templateId",
-                                type: "select",
-                                options: tempOptions,
-                                showSearch: true,
-                              },
-                              {
-                                label: "Content Count",
-                                name: "contentCount",
-                                type: "select",
-                                options: [...Array(100)].map((_, i) => ({ value: i + 1, label: String(i + 1) })),
-                                showSearch: true,
-                                filterOption: (input: string, option?: any) =>
-                                  option?.value.toString().includes(input)
-                              },
-                              { label: "Link Text", name: "linkText", type: "input" },
-                              { label: "Redirect URL", name: "redirect_url", type: "input" },
-                              {
-                                label: "Target Window",
-                                name: "targetWindow",
-                                type: "select",
-                                options: [
-                                  { value: "_self", label: "Self" },
-                                  { value: "_blank", label: "New" },
-                                ],
-                              },
-                              {
-                                label: "Desktop Width",
-                                name: "desktopWidth",
-                                type: "select",
-                                options: [
-                                  { value: "quarter", label: "Quarter" },
-                                  { value: "half", label: "Half" },
-                                  { value: "3-quarter", label: "3-Quarter" },
-                                  { value: "full", label: "Full" },
-                                ],
-                                initialValue:
-                                  col.desktopWidth === "full" || col === 12
-                                    ? "full"
-                                    : col.desktopWidth === "half" || col === 6
-                                      ? "half"
-                                      : col.desktopWidth === "quarter" || col === 4
-                                        ? "quarter"
-                                        : "3-quarter",
-                                disabled: true,
-                              },
-                              {
-                                label: "Mobile Width",
-                                name: "mobileWidth",
-                                type: "input",
-                                disabled: true,
-                                placeholder: "Full",
-                              },
-                              {
-                                label: "App Width",
-                                name: "appWidth",
-                                type: "input",
-                                disabled: true,
-                                placeholder: "Full",
-                              },
-                              {
-                                label: "Display Logic",
-                                name: "displayLogic",
-                                type: "select",
-                                options: [
-                                  { value: 1, label: "Automatic" },
-                                  { value: 0, label: "Manual" },
-                                ],
-                              },
-                              {
-                                label: "Is Paged",
-                                name: "isPaged",
-                                type: "select",
-                                options: [
-                                  { value: 1, label: "Yes" },
-                                  { value: 0, label: "No" },
-                                ],
-                              },
+                          <Row gutter={16}>
+                            {row.layout.map((col: any, colIndex: any) => {
+                              let fields: any = [
+                                { label: "Title", name: "title", type: "input" },
+                                {
+                                  label: "Block",
+                                  name: "blockId",
+                                  type: "select",
+                                  options: blockOptions,
+                                  showSearch: true,
+                                },
+                                {
+                                  label: "Template",
+                                  name: "templateId",
+                                  type: "select",
+                                  options: tempOptions,
+                                  showSearch: true,
+                                },
+                                {
+                                  label: "Content Count",
+                                  name: "contentCount",
+                                  type: "select",
+                                  options: [...Array(100)].map((_, i) => ({ value: i + 1, label: String(i + 1) })),
+                                  showSearch: true,
+                                  filterOption: (input: string, option?: any) =>
+                                    option?.value.toString().includes(input)
+                                },
+                                { label: "Link Text", name: "linkText", type: "input" },
+                                { label: "Redirect URL", name: "redirect_url", type: "input" },
+                                {
+                                  label: "Target Window",
+                                  name: "targetWindow",
+                                  type: "select",
+                                  options: [
+                                    { value: "_self", label: "Self" },
+                                    { value: "_blank", label: "New" },
+                                  ],
+                                },
+                                {
+                                  label: "Desktop Width",
+                                  name: "desktopWidth",
+                                  type: "select",
+                                  options: [
+                                    { value: "quarter", label: "Quarter" },
+                                    { value: "half", label: "Half" },
+                                    { value: "3-quarter", label: "3-Quarter" },
+                                    { value: "full", label: "Full" },
+                                  ],
+                                  initialValue:
+                                    col.desktopWidth === "full" || col === 12
+                                      ? "full"
+                                      : col.desktopWidth === "half" || col === 6
+                                        ? "half"
+                                        : col.desktopWidth === "quarter" || col === 4
+                                          ? "quarter"
+                                          : "3-quarter",
+                                  disabled: true,
+                                },
+                                {
+                                  label: "Mobile Width",
+                                  name: "mobileWidth",
+                                  type: "input",
+                                  disabled: true,
+                                  placeholder: "Full",
+                                },
+                                {
+                                  label: "App Width",
+                                  name: "appWidth",
+                                  type: "input",
+                                  disabled: true,
+                                  placeholder: "Full",
+                                },
+                                {
+                                  label: "Display Logic",
+                                  name: "displayLogic",
+                                  type: "select",
+                                  options: [
+                                    { value: 1, label: "Automatic" },
+                                    { value: 0, label: "Manual" },
+                                  ],
+                                },
+                                {
+                                  label: "Is Paged",
+                                  name: "isPaged",
+                                  type: "select",
+                                  options: [
+                                    { value: 1, label: "Yes" },
+                                    { value: 0, label: "No" },
+                                  ],
+                                },
 
 
 
-                              {
-                                label: "",
-                                name: "locationId",
-                                type: "input",
-                                hidden: true,
+                                {
+                                  label: "",
+                                  name: "locationId",
+                                  type: "input",
+                                  hidden: true,
+                                }
+                              ];
+
+                              let fieldsPerRow = 2;
+                              if (col.desktopWidth === "full" || col === 12) {
+                                fieldsPerRow = 3;
+                              } else if (col.desktopWidth === "quarter" || col.desktopWidth === "3-quarter") {
+                                fieldsPerRow = 2;
                               }
-                            ];
 
-                            let fieldsPerRow = 2;
-                            if (col.desktopWidth === "full" || col === 12) {
-                              fieldsPerRow = 3;
-                            } else if (col.desktopWidth === "quarter" || col.desktopWidth === "3-quarter") {
-                              fieldsPerRow = 2;
-                            }
+                              let groupedFields = [];
+                              for (let i = 0; i < fields.length; i += fieldsPerRow) {
+                                groupedFields.push(fields.slice(i, i + fieldsPerRow));
+                              }
 
-                            let groupedFields = [];
-                            for (let i = 0; i < fields.length; i += fieldsPerRow) {
-                              groupedFields.push(fields.slice(i, i + fieldsPerRow));
-                            }
+                              let spanValue;
+                              if (col.desktopWidth === "full") {
+                                spanValue = 24;
+                              } else if (col.desktopWidth === "half") {
+                                spanValue = 12;
+                              } else if (col.desktopWidth === "quarter") {
+                                spanValue = 8;
+                              } else if (col.desktopWidth === "3-quarter") {
+                                spanValue = 16;
+                              } else {
+                                spanValue = col * 2;
+                              }
 
-                            let spanValue;
-                            if (col.desktopWidth === "full") {
-                              spanValue = 24;
-                            } else if (col.desktopWidth === "half") {
-                              spanValue = 12;
-                            } else if (col.desktopWidth === "quarter") {
-                              spanValue = 8;
-                            } else if (col.desktopWidth === "3-quarter") {
-                              spanValue = 16;
-                            } else {
-                              spanValue = col * 2;
-                            }
-
-                            return (
-                              <Col key={colIndex} span={spanValue}>
-                                <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
-                                  {groupedFields.map((fieldGroup, groupIndex) => (
-                                    <Row key={groupIndex} gutter={16}>
-                                      {fieldGroup.map((field: any, fieldIndex: any) => (
-                                        <Col span={24 / fieldsPerRow} key={fieldIndex}>
+                              return (
+                                <Col key={colIndex} span={spanValue}>
+                                  <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
+                                    {groupedFields.map((fieldGroup, groupIndex) => (
+                                      <Row key={groupIndex} gutter={16}>
+                                        {fieldGroup.map((field: any, fieldIndex: any) => (
+                                          <Col span={24 / fieldsPerRow} key={fieldIndex}>
 
 
 
-                                          <Form.Item
-                                            label={field.label}
-                                            name={["rows", rowIndex, "layout", colIndex, field.name]}
-                                            initialValue={
-                                              editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] ||
-                                              field.initialValue ||
-                                              ""
-                                            }
-                                            rules={[
-                                              {
-                                                required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name),
-                                                message: `${field.label} is required`
-                                              },
-                                              ...(field.name === "contentCount"
-                                                ? ([{ type: "number", min: 1, message: "Content Count must be at least 1" }] as Rule[])
-                                                : []),
-                                            ]}
+                                            <Form.Item
+                                              label={field.label}
+                                              name={["rows", rowIndex, "layout", colIndex, field.name]}
+                                              initialValue={
+                                                editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] ||
+                                                field.initialValue ||
+                                                ""
+                                              }
+                                              rules={[
+                                                {
+                                                  required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name),
+                                                  message: `${field.label} is required`
+                                                },
+                                                ...(field.name === "contentCount"
+                                                  ? ([{ type: "number", min: 1, message: "Content Count must be at least 1" }] as Rule[])
+                                                  : []),
+                                              ]}
 
-                                          >
-                                            {field.type === "input" ? (
-                                              <Input placeholder={field.placeholder} disabled={field.disabled} hidden={field.hidden} />
-                                            ) : (
-                                              <Select
-                                                options={field.options}
-                                                disabled={field.disabled}
-                                                showSearch={field.showSearch || false}
-                                                filterOption={(input: any, option: any) =>
-                                                  option?.label?.toLowerCase().includes(input.toLowerCase())
-                                                }
+                                            >
+                                              {field.type === "input" ? (
+                                                <Input placeholder={field.placeholder} disabled={field.disabled} hidden={field.hidden} />
+                                              ) : (
+                                                <Select
+                                                  options={field.options}
+                                                  disabled={field.disabled}
+                                                  showSearch={field.showSearch || false}
+                                                  filterOption={(input: any, option: any) =>
+                                                    option?.label?.toLowerCase().includes(input.toLowerCase())
+                                                  }
 
 
-                                              />
-                                            )}
-                                          </Form.Item>
-                                          
+                                                />
+                                              )}
+                                            </Form.Item>
 
-                                        </Col>
-                                      ))}
-                                    </Row>
-                                  ))}
-                                </div>
-                                   {/* Save Button */}
-                                      <div className="flex justify-end mt-4">
+
+                                          </Col>
+                                        ))}
+                                      </Row>
+                                    ))}
+                                  </div>
+                                  {/* Save Button */}
+                                  {/* <div className="flex justify-end mt-4">
                                         <button className="btn"    onClick={() => handleSaveSingleBlock(rowIndex, colIndex)}>
                                           Save
                                         </button>
-                                      </div>
-                              </Col>
-                            );
-                          })}
-                        </Row>
+                                      </div> */}
+                                </Col>
+                              );
+                            })}
 
 
+                          </Row>
+            
+
+                          {/* Row Save Button (outside the column loop) */}
+                          <div className="flex justify-end mt-4">
+                            <button className="btn" onClick={() => handleSaveSingleBlock(rowIndex)}>
+                              Save
+                            </button>
+                          </div>
+                        </>
                       )}
-
-
                     </div>
                   )}
                 </Draggable>

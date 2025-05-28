@@ -448,7 +448,7 @@ const Articlereport: React.FC = () => {
               // key=picture // Force re-rendering in React
               src={record.picture}
               alt="User Avatar"
-              className="w-20  rounded-md object-cover"
+             className="w-40   rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
                 // console.error("Image failed to load:", imageUrl);

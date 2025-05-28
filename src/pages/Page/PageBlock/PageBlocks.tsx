@@ -277,6 +277,49 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     }
   };
 
+  
+
+
+  const handlePublishBlock = async (rowIndex: number) => {
+    try {
+      const allValues = form.getFieldsValue(true);
+      const row = allValues?.rows?.[rowIndex];
+  
+      if (!row || !row.layout || !Array.isArray(row.layout)) {
+        return message.error("Invalid row data");
+      }
+  
+      const publishData = row.layout.map((block: any) => ({
+        pageId: Number(pageId), // Ensure it's a number if needed
+        locationId: block.locationId,
+        status: 1,
+      }));
+  
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/block/page-block/published-section`,
+        init: {
+          method: "PUT",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify(publishData), // directly pass array
+        },
+      });
+  
+      if (response) {
+        message.success(response.message);
+        setEditInfo({});
+        fetchPages();
+        fetchPageBlocksDetails();
+      }
+    } catch (error: any) {
+      message.error(error?.message || "Something went wrong");
+    }
+  };
+  
+
 
   // const handleSave = async () => {
   //   try {
@@ -601,6 +644,10 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     </Menu>
   );
 
+
+
+
+
   return (
     <Form layout="vertical" form={form}>
       <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
@@ -641,13 +688,21 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
               {rows.map((row: any, rowIndex) => (
                 <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
                   {(provided) => (
+
                     <div
                       ref={provided.innerRef}
                       {...provided.draggableProps}
                       {...provided.dragHandleProps}
                       style={{
                         marginBottom: "24px",
-                        border: "1px dashed #ff4d4f",
+                        // border: "1px dashed #ff4d4f",
+                        border: `1px dashed ${
+                          row.layout.some(
+                            (col: any) => col.status === 0 || col.status === undefined || col.status === null
+                          )
+                            ? "#ff4d4f" // Red border if status is 0 or missing
+                            : "#52c41a" // Green border if all are active
+                        }`,
                         padding: "5px 20px 20px 20px",
                         borderRadius: "4px",
                         background: "#e5eefc",
@@ -936,11 +991,21 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
             
 
                           {/* Row Save Button (outside the column loop) */}
-                          <div className="flex justify-end mt-4">
+                          <div className="flex justify-end mt-4 space-x-2">
                             <button className="btn" onClick={() => handleSaveSingleBlock(rowIndex)}>
                               Save
                             </button>
+                            {row.layout.some((col: any) => col.status === 0) && (
+    <button
+      className="btn"
+      onClick={() => handlePublishBlock(rowIndex)}
+    >
+      Publish
+    </button>
+  )}
                           </div>
+
+                          
                         </>
                       )}
                     </div>

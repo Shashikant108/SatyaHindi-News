@@ -21,6 +21,7 @@ import {
   EllipsisOutlined,
   // TagOutlined,
   BlockOutlined,
+  DownOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import AddPage from "./AddContant";
@@ -408,6 +409,23 @@ const Page: React.FC = () => {
     },
   ];
 
+  const handleMenuClick = ({ key }) => {
+    if (key === "view") {
+      // Handle "View This Page"
+      console.log("View This Page clicked");
+    } else if (key === "preview") {
+      // Handle "Preview This Page"
+      console.log("Preview This Page clicked");
+    }
+  };
+  
+  const menu = (
+    <Menu onClick={handleMenuClick}>
+      <Menu.Item key="view">View This Page</Menu.Item>
+      <Menu.Item key="preview">Preview This Page</Menu.Item>
+    </Menu>
+  );
+
   return (
     <>
       {checkPermission("pages", "aView") ? (
@@ -495,7 +513,7 @@ const Page: React.FC = () => {
             )}
           </Drawer>
 
-          <Drawer
+          <Drawer className="relative"
             width="84%"
             onClose={() => setOpenPageBlocks(false)}
             open={openPageBlocks}
@@ -507,6 +525,14 @@ const Page: React.FC = () => {
               openPageBlocks={openPageBlocks}
               fetchPages={fetchPages}
             />
+
+<div className="absolute top-4 right-4 z-50">
+      <Dropdown overlay={menu} trigger={["click"]}>
+        <button className="btn flex items-center gap-1">
+          Action <DownOutlined />
+        </button>
+      </Dropdown>
+    </div>
           </Drawer>
         </div>
       ) : (

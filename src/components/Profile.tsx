@@ -34,12 +34,14 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [image, setImage] = useState<string>("");
   const [imageAfter, setImageAfter] = useState<string>("");
+
   const { logout } = useUserContext();
 
   const [form] = Form.useForm();
   const [isChangePassword, setIsChangePassword] = useState(false);
   const [step, setStep] = useState<"initial" | "otp" | "reset">("initial");
-  const [otpAccessToken, setOtpAccessToken] = useState<string | null>(null);
+  const [otpAccessToken, setOtpAccessToken] = useState<any | null>(null);
+  const [detailData, setDetailData] = useState<any | null>(null);
 
   useEffect(() => {
     const userInfo = localStorage.getItem("CMS_USERINFO");
@@ -65,7 +67,7 @@ const Profile = () => {
 
       if (response && response.status === 1 && response.payload.length > 0) {
         const data = response.payload[0];
-
+        setDetailData(data)
         form.setFieldsValue({
           firstNameEn: data.firstName,
           lastNameEn: data.lastName,
@@ -205,8 +207,8 @@ const Profile = () => {
       })
 
       if (response && response.status === 1 && response.payload) {
-        setOtpAccessToken(response.payload.accessToken)
-        message.success(response?.message || "OTP sent to your email");
+        setOtpAccessToken(response.payload)
+        // message.success(response?.message || "OTP sent to your email");
         setDirection("right");
         setStep("otp");
       } else {
@@ -219,15 +221,13 @@ const Profile = () => {
 
 
   const handleVerifyOTP = async () => {
-    setDirection("right");
-    setStep("reset");
     try {
-
-      const otpValue = form.getFieldValue("otp"); // 👈 Get OTP from form
+      const otpValue = form.getFieldValue("otp");
 
       if (!otpValue || otpValue.length !== 6) {
         return message.error("Please enter a valid 6-digit OTP");
       }
+
       const response = await featuredFetch({
         input: "/auth/reset-password/otp/verify",
         init: {
@@ -239,11 +239,12 @@ const Profile = () => {
           },
           body: JSON.stringify({
             username: user?.username,
-            accessToken: otpAccessToken,
+            accessToken: otpAccessToken?.accessToken,
             otp: otpValue,
           }),
         },
       })
+
       if (response && response.status === 1) {
         setDirection("right");
         setStep("reset");
@@ -256,12 +257,10 @@ const Profile = () => {
 
 
 
-
-
   const handleChangePassword = async (values: any) => {
     try {
       const result = await featuredFetch({
-        input: "auth/reset-password",
+        input: "auth/change-password",
         init: {
           method: "POST",
           headers: {
@@ -270,6 +269,7 @@ const Profile = () => {
             Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
           },
           body: JSON.stringify({
+            username: user?.username,
             newPassword: values.newPassword,
             confirmPassword: values.confirmPassword,
           }),
@@ -374,7 +374,9 @@ const Profile = () => {
               {/* <p className="text-gray-800 text-sm leading-3 font-semibold m-0 capitalize">My Profile</p> */}
               <div className="w-full">
                 <p className="text-gray-800 text-md whitespace-nowrap leading-3 font-semibold">
-                  {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "User"}
+                  {/* {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "User"} */}
+                  {detailData ? `${detailData.firstName} ${detailData.lastName}` : "User"}
+
                 </p>
                 <p className=" text-xs text-gray-800">{user?.username}</p>
               </div>
@@ -462,7 +464,7 @@ const Profile = () => {
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-gray-800 capitalize">
-                  {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "User"}
+                  {detailData ? `${detailData.firstName} ${detailData.lastName}` : "User"}
                 </h2>
                 <p className="text-sm text-gray-500">{user?.username}</p>
               </div>
@@ -631,6 +633,10 @@ const Profile = () => {
                             form.setFieldsValue({ otp: otpValue })
                           }
                         />
+
+                        <div className="mt-2">
+                          Please type this OTP: <span className="font-semibold ">{otpAccessToken?.otp}</span>
+                        </div>
                       </Form.Item>
 
                       <div className="flex justify-between mt-4">
@@ -713,7 +719,6 @@ const Profile = () => {
           </div>
         )}
       </Modal>
-
     </>
   );
 };

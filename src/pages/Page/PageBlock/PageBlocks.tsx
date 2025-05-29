@@ -229,63 +229,125 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     }
   };
 
-  const handleSaveSingleBlock = async (rowIndex: number) => {
-    try {
-      const allValues = form.getFieldsValue(true);
-      const row = allValues?.rows?.[rowIndex];
+  // const handleSaveSingleBlock = async (rowIndex: number) => {
+  //   try {
+  //     const allValues = form.getFieldsValue(true);
+  //     const row = allValues?.rows?.[rowIndex];
 
-      if (!row || !row.layout || !Array.isArray(row.layout)) {
-        return message.error("Invalid row data");
-      }
+  //     if (!row || !row.layout || !Array.isArray(row.layout)) {
+  //       return message.error("Invalid row data");
+  //     }
 
-      const formattedBlocks = row.layout.map((block: any) => ({
-        locationId: block.locationId || null,
-        blockId: block.blockId || null,
-        templateId: block.templateId || null,
-        contentCount: block.contentCount ?? 0,
-        displayLogic: block.displayLogic ?? 0,
-        isPaged: block.isPaged ?? 0,
-        redirect_url: block.redirect_url || "",
-        title: block.title || "",
-        linkText: block.linkText || "",
-        targetWindow: block.targetWindow || "_self",
-        desktopWidth: block.desktopWidth || "full",
-        mobileWidth: block.mobileWidth || "full",
-        appWidth: block.appWidth || "full",
-      }));
+  //     const formattedBlocks = row.layout.map((block: any) => ({
+  //       locationId: block.locationId || null,
+  //       blockId: block.blockId || null,
+  //       templateId: block.templateId || null,
+  //       contentCount: block.contentCount ?? 0,
+  //       displayLogic: block.displayLogic ?? 0,
+  //       isPaged: block.isPaged ?? 0,
+  //       redirect_url: block.redirect_url || "",
+  //       title: block.title || "",
+  //       linkText: block.linkText || "",
+  //       targetWindow: block.targetWindow || "_self",
+  //       desktopWidth: block.desktopWidth || "full",
+  //       mobileWidth: block.mobileWidth || "full",
+  //       appWidth: block.appWidth || "full",
+  //     }));
 
-      const finalData = {
-        pageId: pageId,
-        blocks: formattedBlocks,
-      };
+  //     const finalData = {
+  //       pageId: pageId,
+  //       blocks: formattedBlocks,
+  //     };
 
-      const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: `/block/page-block-update`,
-        init: {
-          method: "PUT",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-          body: JSON.stringify(finalData),
+  //     const response = await featuredFetch<ApiResult<{ message: string }>>({
+  //       input: `/block/page-block-update`,
+  //       init: {
+  //         method: "PUT",
+  //         headers: {
+  //           source: "web-admin",
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+  //         },
+  //         body: JSON.stringify(finalData),
+  //       },
+  //     });
+
+  //     if (response) {
+  //       message.success(response.message);
+  //       setEditInfo({});
+  //       fetchPages();
+  //       fetchPageBlocksDetails()
+  //       handlePriority();
+  //     }
+  //   } catch (error: any) {
+  //     message.error(error?.message || "Something went wrong");
+  //   }
+  // };
+
+
+  const handleSaveSingleBlock = async (rowIndex: any) => {
+  try {
+    const allValues = form.getFieldsValue(true);
+
+    let globalPriority = 1;
+
+    // Step 1: Flatten all blocks with global priority
+    const allBlocksWithPriority = allValues.rows.flatMap((row: any, rIndex: number) =>
+      row.layout
+        .filter((block: any) => block.locationId !== null && block.locationId !== undefined)
+        .map((block: any) => {
+          return {
+            rowIndex: rIndex, // Track which row it came from
+            locationId: block.locationId || null,
+            blockId: block.blockId || null,
+            templateId: block.templateId || null,
+            contentCount: block.contentCount ?? 0,
+            displayLogic: block.displayLogic ?? 0,
+            isPaged: block.isPaged ?? 0,
+            redirect_url: block.redirect_url || "",
+            title: block.title || "",
+            linkText: block.linkText || "",
+            targetWindow: block.targetWindow || "_self",
+            desktopWidth: block.desktopWidth || "full",
+            mobileWidth: block.mobileWidth || "full",
+            appWidth: block.appWidth || "full",
+            priority: globalPriority++,
+          };
+        })
+    );
+
+      // Step 2: Filter only blocks for this row and remove `rowIndex`
+      const formattedBlocks = allBlocksWithPriority
+      .filter((block:any) => block.rowIndex === rowIndex)
+      .map(({ rowIndex, ...blockWithoutRowIndex }:any) => blockWithoutRowIndex); // remove rowIndex
+
+    const finalData = {
+      pageId: pageId,
+      blocks: formattedBlocks,
+    };
+    const response = await featuredFetch<ApiResult<{ message: string }>>({
+      input: `/block/page-block-update`,
+      init: {
+        method: "PUT",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
         },
-      });
+        body: JSON.stringify(finalData),
+      },
+    });
 
-      if (response) {
-        message.success(response.message);
-        setEditInfo({});
-        fetchPages();
-        fetchPageBlocksDetails()
-        handlePriority();
-      }
-    } catch (error: any) {
-      message.error(error?.message || "Something went wrong");
+    if (response) {
+      message.success(response.message);
+      setEditInfo({});
+      fetchPages();
+      fetchPageBlocksDetails();
     }
-  };
-
-
-
+  } catch (error: any) {
+    message.error(error?.message || "Something went wrong");
+  }
+};
 
   const handlePublishBlock = async (rowIndex: number) => {
     try {
@@ -528,7 +590,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       });
 
       const results = response?.payload?.results || [];
-      const allSuccess = results.length > 0 && results.every((r) => r.success);
+      const allSuccess = results.length > 0 && results.every((r:any) => r.success);
 
       if (allSuccess) {
         message.success(response.message);

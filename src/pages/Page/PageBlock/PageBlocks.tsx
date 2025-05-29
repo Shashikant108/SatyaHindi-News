@@ -1,11 +1,15 @@
 
 import { useState, useEffect, FC } from "react";
-import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message, Popconfirm, Modal } from "antd";
-import { PlusOutlined, DeleteOutlined,  MinusOutlined } from "@ant-design/icons";
+import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message, Popconfirm, Modal, Tooltip, Drawer } from "antd";
+import { PlusOutlined, DeleteOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import { Rule } from "antd/es/form";
+import { MdOutlinePlaylistAddCheckCircle, MdOutlinePlaylistAddCircle } from "react-icons/md";
+import Page from "../Page";
+
+import StoryMap from "./StoryMap/StoryMap";
 interface BlockRow {
   isExpanded: any;
   id: string;
@@ -20,13 +24,16 @@ interface PageBlockProps {
   openPageBlocks: any
 }
 const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlocks, fetchPages }) => {
-  console.log(openPageBlocks,setOpenPageBlocks)
+  console.log(openPageBlocks, setOpenPageBlocks)
   const [form] = Form.useForm();
   const [editInfo, setEditInfo] = useState<{ [key: string]: any }>({});
   const [pageId, setPageId] = useState(null);
   const [blockOptions, setBlockOptions] = useState([{ value: 100, label: "No Block Required" }]);
   const [tempOptions, setTempOptions] = useState([]);
   console.log(openPageBlocks)
+
+  const [openDrawer, setOpenDrawer] = useState(false);
+  const [selectedRecord, setSelectedRecord] = useState<Page | null>(null);
 
   const rowLayouts: { [key: string]: number[] } = {
     "12": [12],
@@ -277,24 +284,24 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     }
   };
 
-  
+
 
 
   const handlePublishBlock = async (rowIndex: number) => {
     try {
       const allValues = form.getFieldsValue(true);
       const row = allValues?.rows?.[rowIndex];
-  
+
       if (!row || !row.layout || !Array.isArray(row.layout)) {
         return message.error("Invalid row data");
       }
-  
+
       const publishData = row.layout.map((block: any) => ({
         pageId: Number(pageId), // Ensure it's a number if needed
         locationId: block.locationId,
         status: 1,
       }));
-  
+
       const response = await featuredFetch<ApiResult<{ message: string }>>({
         input: `/block/page-block/published-section`,
         init: {
@@ -307,7 +314,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           body: JSON.stringify(publishData), // directly pass array
         },
       });
-  
+
       if (response) {
         message.success(response.message);
         setEditInfo({});
@@ -318,7 +325,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       message.error(error?.message || "Something went wrong");
     }
   };
-  
+
 
 
   // const handleSave = async () => {
@@ -489,23 +496,23 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     const currentRows = form.getFieldValue("rows") || [];
     const targetRow = currentRows.find((row: any) => row.id === rowId);
     const layoutList = targetRow?.layout;
-  
+
     // CASE 1: Direct delete if new row (no saved locationId)
     const isUnsaved = !layoutList || layoutList.every((item: any) => !item.locationId);
-  
+
     if (isUnsaved) {
       const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
       setRows(updatedRows);
       form.setFieldsValue({ rows: updatedRows });
       return;
     }
-  
+
     // CASE 2: Saved row — prepare API delete
     const bodyData = layoutList.map((item: any) => ({
       pageId: pageId,
       locationId: item.locationId,
     }));
-  
+
     try {
       const response = await featuredFetch<ApiResult<{ success: boolean; message: string }>>({
         input: `/block/page-block-delete`,
@@ -519,10 +526,10 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           body: JSON.stringify(bodyData),
         },
       });
-  
+
       const results = response?.payload?.results || [];
       const allSuccess = results.length > 0 && results.every((r) => r.success);
-  
+
       if (allSuccess) {
         message.success(response.message);
         const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
@@ -551,7 +558,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                   body: JSON.stringify(bodyData),
                 },
               });
-  
+
               if (retry?.payload?.success) {
                 message.success("Block and mapping deleted successfully.");
                 const updatedRows = currentRows.filter((row: any) => row.id !== rowId);
@@ -573,7 +580,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
       message.error("Failed to delete block.");
     }
   };
-  
+
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
     let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
@@ -646,23 +653,28 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
 
 
 
+  const handleStoryOpen = (record: any) => {
+    setSelectedRecord(record.selectedBlock);
+    setOpenDrawer(true);
+  };
 
 
   return (
-    <Form layout="vertical" form={form}>
-      <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
-        <Col flex="1">
-          <Form.Item label="Page Name (In Hindi)" name="pageNameHindi">
-            <Input placeholder="Testing Page Hindi" disabled />
-          </Form.Item>
-        </Col>
-        <Col flex="1">
-          <Form.Item label="Page Name (In English)" name="pageNameEnglish">
-            <Input placeholder="Testing Page English" disabled />
-          </Form.Item>
-        </Col>
-        <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
-          {/* <Col></Col>
+    <>
+      <Form layout="vertical" form={form}>
+        <Row gutter={16} align="bottom" style={{ marginBottom: "5px" }}>
+          <Col flex="1">
+            <Form.Item label="Page Name (In Hindi)" name="pageNameHindi">
+              <Input placeholder="Testing Page Hindi" disabled />
+            </Form.Item>
+          </Col>
+          <Col flex="1">
+            <Form.Item label="Page Name (In English)" name="pageNameEnglish">
+              <Input placeholder="Testing Page English" disabled />
+            </Form.Item>
+          </Col>
+          <Row justify="space-between" align="middle" style={{ marginBottom: "24px" }}>
+            {/* <Col></Col>
           <Col>
             <Dropdown overlay={
               <Menu>
@@ -674,356 +686,385 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
               <button type="button" className="btn">Action <DownOutlined /></button>
             </Dropdown>
           </Col> */}
+          </Row>
         </Row>
-      </Row>
 
-      <DragDropContext onDragEnd={handleDragEnd}>
-        <Droppable droppableId="rows">
-          {(provided) => (
-            <div
-              {...provided.droppableProps}
-              ref={provided.innerRef}
-              style={{ overflow: "visible" }}
-            >
-              {rows.map((row: any, rowIndex) => (
-                <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
-                  {(provided) => (
-
-                    <div
-                      ref={provided.innerRef}
-                      {...provided.draggableProps}
-                      {...provided.dragHandleProps}
-                      style={{
-                        marginBottom: "24px",
-                        // border: "1px dashed #ff4d4f",
-                        border: `1px dashed ${
-                          row.layout.some(
-                            (col: any) => col.status === 0 || col.status === undefined || col.status === null
-                          )
-                            ? "#ff4d4f" // Red border if status is 0 or missing
-                            : "#52c41a" // Green border if all are active
-                        }`,
-                        padding: "5px 20px 20px 20px",
-                        borderRadius: "4px",
-                        background: "#e5eefc",
-                        ...provided.draggableProps.style,
-                      }}
-                    >
-
-
-
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId="rows">
+            {(provided) => (
+              <div
+                {...provided.droppableProps}
+                ref={provided.innerRef}
+                style={{ overflow: "visible" }}
+              >
+                {rows.map((row: any, rowIndex) => (
+                  <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
+                    {(provided) => (
 
                       <div
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        {...provided.dragHandleProps}
                         style={{
-                          marginBottom: "16px",
-                          paddingBottom: "16px",
+                          marginBottom: "24px",
+                          // border: "1px dashed #ff4d4f",
+                          border: `1px dashed ${row.layout.some(
+                            (col: any) => col.status === 0 || col.status === undefined || col.status === null
+                          )
+                              ? "#ff4d4f" // Red border if status is 0 or missing
+                              : "#52c41a" // Green border if all are active
+                            }`,
+                          padding: "5px 20px 20px 20px",
+                          borderRadius: "4px",
+                          background: "#e5eefc",
+                          ...provided.draggableProps.style,
                         }}
                       >
-                        <Col className="flex justify-center">
-                          <Space>
-                            {/* <Button
+
+
+
+
+                        <div
+                          style={{
+                            marginBottom: "16px",
+                            paddingBottom: "16px",
+                          }}
+                        >
+                          <Col className="flex justify-center">
+                            <Space>
+                              {/* <Button
                               type="text"
                               icon={<DeleteOutlined />}
                               onClick={() => removeRow(row.id)}
                             /> */}
 
 
-                            <Popconfirm
-                              title="Are you sure you want to delete this row?"
-                              onConfirm={() => removeRow(row.id)}
-                              okText="Yes"
-                              cancelText="No"
-                              okButtonProps={{ danger: true }}
-                            >
-                              <Button type="text" icon={<DeleteOutlined />} />
-                            </Popconfirm>
+                              <Popconfirm
+                                title="Are you sure you want to delete this row?"
+                                onConfirm={() => removeRow(row.id)}
+                                okText="Yes"
+                                cancelText="No"
+                                okButtonProps={{ danger: true }}
+                              >
+                                <Button type="text" icon={<DeleteOutlined />} />
+                              </Popconfirm>
 
 
-                            <Button
-                              type="text"
-                              icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
-                              onClick={() => toggleRow(row.id)}
-                            />
-                          </Space>
-                        </Col>
-
-                        <Row align="middle" style={{ width: "100%" }}>
-
-
-                          <Col flex="auto" style={{ marginRight: "16px", display: "flex", gap: "16px" }}>
-
-                            {(row.titles || []).map((title: any, index: any) => {
-                              let width = "50%";
-
-                              if (row.titleCount === 1 && row.layout[0]?.desktopWidth === "full") {
-                                width = "50%";
-                              } else if (row.titleCount === 2) {
-                                const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
-                                if (layoutWidths.includes("half")) {
-                                  width = "50%";
-                                }
-                                // else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
-                                //   width = index === 0 ? "70%" : "30%";
-                                // }
-                                else if (
-                                  (layoutWidths.includes("quarter") && layoutWidths.includes("3-quarter")) ||
-                                  (layoutWidths[0] === "quarter" && layoutWidths[1] === "3-quarter") ||
-                                  (layoutWidths[0] === "3-quarter" && layoutWidths[1] === "quarter")
-                                ) {
-                                  width = row.layout[index]?.desktopWidth === "3-quarter" ? "70%" : "30%";
-                                }
-                              }
-
-                              return (
-                                <Input
-                                  key={index}
-                                  placeholder={`Enter title ${row.titleCount > 1 ? index + 1 : ""} (Optional)`}
-                                  bordered={false}
-                                  style={{
-                                    paddingLeft: 0,
-                                    borderRadius: 0,
-                                    borderBottom: "1.5px solid #ff4d4f",
-                                    width: width,
-                                    display: "inline-block",
-                                  }}
-                                  readOnly={true}
-                                  value={title || ""}
-                                />
-                              );
-                            })}
+                              <Button
+                                type="text"
+                                icon={row.isExpanded ? <MinusOutlined /> : <PlusOutlined />}
+                                onClick={() => toggleRow(row.id)}
+                              />
+                            </Space>
                           </Col>
 
-
-                        </Row>
-                      </div>
-                      {row.isExpanded && (
-                        <>
-
-                          <Row gutter={16}>
-                            {row.layout.map((col: any, colIndex: any) => {
-                              let fields: any = [
-                                { label: "Title", name: "title", type: "input" },
-                                {
-                                  label: "Block",
-                                  name: "blockId",
-                                  type: "select",
-                                  options: blockOptions,
-                                  showSearch: true,
-                                },
-                                {
-                                  label: "Template",
-                                  name: "templateId",
-                                  type: "select",
-                                  options: tempOptions,
-                                  showSearch: true,
-                                },
-                                {
-                                  label: "Content Count",
-                                  name: "contentCount",
-                                  type: "select",
-                                  options: [...Array(100)].map((_, i) => ({ value: i + 1, label: String(i + 1) })),
-                                  showSearch: true,
-                                  filterOption: (input: string, option?: any) =>
-                                    option?.value.toString().includes(input)
-                                },
-                                { label: "Link Text", name: "linkText", type: "input" },
-                                { label: "Redirect URL", name: "redirect_url", type: "input" },
-                                {
-                                  label: "Target Window",
-                                  name: "targetWindow",
-                                  type: "select",
-                                  options: [
-                                    { value: "_self", label: "Self" },
-                                    { value: "_blank", label: "New" },
-                                  ],
-                                },
-                                {
-                                  label: "Desktop Width",
-                                  name: "desktopWidth",
-                                  type: "select",
-                                  options: [
-                                    { value: "quarter", label: "Quarter" },
-                                    { value: "half", label: "Half" },
-                                    { value: "3-quarter", label: "3-Quarter" },
-                                    { value: "full", label: "Full" },
-                                  ],
-                                  initialValue:
-                                    col.desktopWidth === "full" || col === 12
-                                      ? "full"
-                                      : col.desktopWidth === "half" || col === 6
-                                        ? "half"
-                                        : col.desktopWidth === "quarter" || col === 4
-                                          ? "quarter"
-                                          : "3-quarter",
-                                  disabled: true,
-                                },
-                                {
-                                  label: "Mobile Width",
-                                  name: "mobileWidth",
-                                  type: "input",
-                                  disabled: true,
-                                  placeholder: "Full",
-                                },
-                                {
-                                  label: "App Width",
-                                  name: "appWidth",
-                                  type: "input",
-                                  disabled: true,
-                                  placeholder: "Full",
-                                },
-                                {
-                                  label: "Display Logic",
-                                  name: "displayLogic",
-                                  type: "select",
-                                  options: [
-                                    { value: 1, label: "Automatic" },
-                                    { value: 0, label: "Manual" },
-                                  ],
-                                },
-                                {
-                                  label: "Is Paged",
-                                  name: "isPaged",
-                                  type: "select",
-                                  options: [
-                                    { value: 1, label: "Yes" },
-                                    { value: 0, label: "No" },
-                                  ],
-                                },
+                          <Row align="middle" style={{ width: "100%" }}>
 
 
+                            <Col flex="auto" style={{ marginRight: "16px", display: "flex", gap: "16px" }}>
 
-                                {
-                                  label: "",
-                                  name: "locationId",
-                                  type: "input",
-                                  hidden: true,
+                              {(row.titles || []).map((title: any, index: any) => {
+                                let width = "50%";
+
+                                if (row.titleCount === 1 && row.layout[0]?.desktopWidth === "full") {
+                                  width = "50%";
+                                } else if (row.titleCount === 2) {
+                                  const layoutWidths = row.layout.map((block: any) => block.desktopWidth);
+                                  if (layoutWidths.includes("half")) {
+                                    width = "50%";
+                                  }
+                                  // else if (layoutWidths.includes("3-quarter") || layoutWidths.includes("quarter")) {
+                                  //   width = index === 0 ? "70%" : "30%";
+                                  // }
+                                  else if (
+                                    (layoutWidths.includes("quarter") && layoutWidths.includes("3-quarter")) ||
+                                    (layoutWidths[0] === "quarter" && layoutWidths[1] === "3-quarter") ||
+                                    (layoutWidths[0] === "3-quarter" && layoutWidths[1] === "quarter")
+                                  ) {
+                                    width = row.layout[index]?.desktopWidth === "3-quarter" ? "70%" : "30%";
+                                  }
                                 }
-                              ];
 
-                              let fieldsPerRow = 2;
-                              if (col.desktopWidth === "full" || col === 12) {
-                                fieldsPerRow = 3;
-                              } else if (col.desktopWidth === "quarter" || col.desktopWidth === "3-quarter") {
-                                fieldsPerRow = 2;
-                              }
-
-                              let groupedFields = [];
-                              for (let i = 0; i < fields.length; i += fieldsPerRow) {
-                                groupedFields.push(fields.slice(i, i + fieldsPerRow));
-                              }
-
-                              let spanValue;
-                              if (col.desktopWidth === "full") {
-                                spanValue = 24;
-                              } else if (col.desktopWidth === "half") {
-                                spanValue = 12;
-                              } else if (col.desktopWidth === "quarter") {
-                                spanValue = 8;
-                              } else if (col.desktopWidth === "3-quarter") {
-                                spanValue = 16;
-                              } else {
-                                spanValue = col * 2;
-                              }
-
-                              return (
-                                <Col key={colIndex} span={spanValue}>
-                                  <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
-                                    {groupedFields.map((fieldGroup, groupIndex) => (
-                                      <Row key={groupIndex} gutter={16}>
-                                        {fieldGroup.map((field: any, fieldIndex: any) => (
-                                          <Col span={24 / fieldsPerRow} key={fieldIndex}>
+                                return (
+                                  <Input
+                                    key={index}
+                                    placeholder={`Enter title ${row.titleCount > 1 ? index + 1 : ""} (Optional)`}
+                                    bordered={false}
+                                    style={{
+                                      paddingLeft: 0,
+                                      borderRadius: 0,
+                                      borderBottom: "1.5px solid #ff4d4f",
+                                      width: width,
+                                      display: "inline-block",
+                                    }}
+                                    readOnly={true}
+                                    value={title || ""}
+                                  />
+                                );
+                              })}
+                            </Col>
 
 
+                          </Row>
+                        </div>
+                        {row.isExpanded && (
+                          <>
 
-                                            <Form.Item
-                                              label={field.label}
-                                              name={["rows", rowIndex, "layout", colIndex, field.name]}
-                                              initialValue={
-                                                editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] ||
-                                                field.initialValue ||
-                                                ""
-                                              }
-                                              rules={[
-                                                {
-                                                  required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name),
-                                                  message: `${field.label} is required`
-                                                },
-                                                ...(field.name === "contentCount"
-                                                  ? ([{ type: "number", min: 1, message: "Content Count must be at least 1" }] as Rule[])
-                                                  : []),
-                                              ]}
+                            <Row gutter={16}>
+                              {row.layout.map((col: any, colIndex: any) => {
+                                let fields: any = [
+                                  { label: "Title", name: "title", type: "input" },
+                                  {
+                                    label: "Block",
+                                    name: "blockId",
+                                    type: "select",
+                                    options: blockOptions,
+                                    showSearch: true,
+                                  },
+                                  {
+                                    label: "Template",
+                                    name: "templateId",
+                                    type: "select",
+                                    options: tempOptions,
+                                    showSearch: true,
+                                  },
+                                  {
+                                    label: "Content Count",
+                                    name: "contentCount",
+                                    type: "select",
+                                    options: [...Array(100)].map((_, i) => ({ value: i + 1, label: String(i + 1) })),
+                                    showSearch: true,
+                                    filterOption: (input: string, option?: any) =>
+                                      option?.value.toString().includes(input)
+                                  },
+                                  { label: "Link Text", name: "linkText", type: "input" },
+                                  { label: "Redirect URL", name: "redirect_url", type: "input" },
+                                  {
+                                    label: "Target Window",
+                                    name: "targetWindow",
+                                    type: "select",
+                                    options: [
+                                      { value: "_self", label: "Self" },
+                                      { value: "_blank", label: "New" },
+                                    ],
+                                  },
+                                  {
+                                    label: "Desktop Width",
+                                    name: "desktopWidth",
+                                    type: "select",
+                                    options: [
+                                      { value: "quarter", label: "Quarter" },
+                                      { value: "half", label: "Half" },
+                                      { value: "3-quarter", label: "3-Quarter" },
+                                      { value: "full", label: "Full" },
+                                    ],
+                                    initialValue:
+                                      col.desktopWidth === "full" || col === 12
+                                        ? "full"
+                                        : col.desktopWidth === "half" || col === 6
+                                          ? "half"
+                                          : col.desktopWidth === "quarter" || col === 4
+                                            ? "quarter"
+                                            : "3-quarter",
+                                    disabled: true,
+                                  },
+                                  {
+                                    label: "Mobile Width",
+                                    name: "mobileWidth",
+                                    type: "input",
+                                    disabled: true,
+                                    placeholder: "Full",
+                                  },
+                                  {
+                                    label: "App Width",
+                                    name: "appWidth",
+                                    type: "input",
+                                    disabled: true,
+                                    placeholder: "Full",
+                                  },
+                                  {
+                                    label: "Display Logic",
+                                    name: "displayLogic",
+                                    type: "select",
+                                    options: [
+                                      { value: 1, label: "Automatic" },
+                                      { value: 0, label: "Manual" },
+                                    ],
+                                  },
+                                  {
+                                    label: "Is Paged",
+                                    name: "isPaged",
+                                    type: "select",
+                                    options: [
+                                      { value: 1, label: "Yes" },
+                                      { value: 0, label: "No" },
+                                    ],
+                                  },
 
-                                            >
-                                              {field.type === "input" ? (
-                                                <Input placeholder={field.placeholder} disabled={field.disabled} hidden={field.hidden} />
-                                              ) : (
-                                                <Select
-                                                  options={field.options}
-                                                  disabled={field.disabled}
-                                                  showSearch={field.showSearch || false}
-                                                  filterOption={(input: any, option: any) =>
-                                                    option?.label?.toLowerCase().includes(input.toLowerCase())
-                                                  }
 
 
-                                                />
-                                              )}
-                                            </Form.Item>
+                                  {
+                                    label: "",
+                                    name: "locationId",
+                                    type: "input",
+                                    hidden: true,
+                                  }
+                                ];
+
+                                let fieldsPerRow = 2;
+                                if (col.desktopWidth === "full" || col === 12) {
+                                  fieldsPerRow = 3;
+                                } else if (col.desktopWidth === "quarter" || col.desktopWidth === "3-quarter") {
+                                  fieldsPerRow = 2;
+                                }
+
+                                let groupedFields = [];
+                                for (let i = 0; i < fields.length; i += fieldsPerRow) {
+                                  groupedFields.push(fields.slice(i, i + fieldsPerRow));
+                                }
+
+                                let spanValue;
+                                if (col.desktopWidth === "full") {
+                                  spanValue = 24;
+                                } else if (col.desktopWidth === "half") {
+                                  spanValue = 12;
+                                } else if (col.desktopWidth === "quarter") {
+                                  spanValue = 8;
+                                } else if (col.desktopWidth === "3-quarter") {
+                                  spanValue = 16;
+                                } else {
+                                  spanValue = col * 2;
+                                }
+
+                                return (
+                                  <Col key={colIndex} span={spanValue}>
+                                    <div className="border-dashed border-gray-300 rounded-md bg-[#fafafa] p-4">
+                                      {groupedFields.map((fieldGroup, groupIndex) => (
+                                        <Row key={groupIndex} gutter={16}>
+                                          {fieldGroup.map((field: any, fieldIndex: any) => (
+                                            <Col span={24 / fieldsPerRow} key={fieldIndex}>
 
 
-                                          </Col>
-                                        ))}
-                                      </Row>
-                                    ))}
-                                  </div>
-                                  {/* Save Button */}
-                                  {/* <div className="flex justify-end mt-4">
+
+                                              <Form.Item
+                                                label={field.label}
+                                                name={["rows", rowIndex, "layout", colIndex, field.name]}
+                                                initialValue={
+                                                  editInfo?.[rowIndex]?.layout?.[colIndex]?.[field.name] ||
+                                                  field.initialValue ||
+                                                  ""
+                                                }
+                                                rules={[
+                                                  {
+                                                    required: ["blockId", "templateId", "contentCount", "targetWindow", "displayLogic", "isPaged"].includes(field.name),
+                                                    message: `${field.label} is required`
+                                                  },
+                                                  ...(field.name === "contentCount"
+                                                    ? ([{ type: "number", min: 1, message: "Content Count must be at least 1" }] as Rule[])
+                                                    : []),
+                                                ]}
+
+                                              >
+                                                {field.type === "input" ? (
+                                                  <Input placeholder={field.placeholder} disabled={field.disabled} hidden={field.hidden} />
+                                                ) : (
+                                                  <Select
+                                                    options={field.options}
+                                                    disabled={field.disabled}
+                                                    showSearch={field.showSearch || false}
+                                                    filterOption={(input: any, option: any) =>
+                                                      option?.label?.toLowerCase().includes(input.toLowerCase())
+                                                    }
+
+
+                                                  />
+                                                )}
+                                              </Form.Item>
+
+
+                                            </Col>
+                                          ))}
+                                        </Row>
+                                      ))}
+                                      {row.layout.some((col: any) => col.status === 0) && (
+
+                                        <div className="flex justify-center items-center mt-4 space-x-4">
+                                          {col.displayLogic === 0 ? (
+                                            <Tooltip title="Click to Manually Add Story" placement="top">
+
+                                              <button
+                                                className="flex items-center gap-2 text-red-600 hover:text-red-700 cursor-pointer font-medium transition-all duration-200"
+                                                onClick={() => handleStoryOpen({ ...row, selectedBlock: col })}  // Pass specific block
+                                              >
+                                                <MdOutlinePlaylistAddCircle size={28} />
+                                                <span>Add stories manually</span>
+                                              </button>
+                                            </Tooltip>
+                                          ) : (
+                                            <Tooltip title="Automatic Mode Enabled. No Manual Changes Allowed" placement="top">
+                                              <div className="flex items-center gap-2 text-gray-500 cursor-not-allowed font-medium">
+                                                <MdOutlinePlaylistAddCheckCircle size={28} />
+                                                <span>Add stories automatically</span>
+                                              </div>
+                                            </Tooltip>
+                                          )}
+                                        </div>
+                                      )}
+                                    </div>
+                                    {/* Save Button */}
+                                    {/* <div className="flex justify-end mt-4">
                                         <button className="btn"    onClick={() => handleSaveSingleBlock(rowIndex, colIndex)}>
                                           Save
                                         </button>
                                       </div> */}
-                                </Col>
-                              );
-                            })}
+                                  </Col>
+                                );
+                              })}
 
 
-                          </Row>
-            
+                            </Row>
 
-                          {/* Row Save Button (outside the column loop) */}
-                          <div className="flex justify-end mt-4 space-x-2">
-                            <button className="btn" onClick={() => handleSaveSingleBlock(rowIndex)}>
-                              Save
-                            </button>
-                            {row.layout.some((col: any) => col.status === 0) && (
-    <button
-      className="btn"
-      onClick={() => handlePublishBlock(rowIndex)}
-    >
-      Publish
-    </button>
-  )}
-                          </div>
 
-                          
-                        </>
-                      )}
-                    </div>
-                  )}
-                </Draggable>
-              ))}
-              {provided.placeholder}
-            </div>
-          )}
-        </Droppable>
-      </DragDropContext>
+                            {/* Row Save Button (outside the column loop) */}
+                            <div className="flex justify-end mt-4 space-x-2">
+                              <button className="btn" onClick={() => handleSaveSingleBlock(rowIndex)}>
+                                Save
+                              </button>
+                              {row.layout.some((col: any) => col.status === 0) && (
+                                <button
+                                  className="btn"
+                                  onClick={() => handlePublishBlock(rowIndex)}
+                                >
+                                  Publish
+                                </button>
+                              )}
+                            </div>
 
-      <Row justify="center" style={{ marginTop: "16px", marginBottom: "16px" }}>
-        <Dropdown overlay={getDropdownMenu(rows.length)} trigger={["click"]}>
-          <Button type="text" icon={<PlusOutlined />}>Add Row</Button>
-        </Dropdown>
-      </Row>
-    </Form>
+
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
+
+        <Row justify="center" style={{ marginTop: "16px", marginBottom: "16px" }}>
+          <Dropdown overlay={getDropdownMenu(rows.length)} trigger={["click"]}>
+            <Button type="text" icon={<PlusOutlined />}>Add Row</Button>
+          </Dropdown>
+        </Row>
+      </Form>
+
+      <Drawer width="90%" onClose={() => setOpenDrawer(false)} open={openDrawer}>
+        <StoryMap blockData={selectedRecord} setOpenDrawer={setOpenDrawer} openDrawer={openDrawer} pageId={pageId} fetchManageStory={fetchPages} setOpenPageBlocks={setOpenPageBlocks} />
+      </Drawer>
+
+    </>
 
 
 

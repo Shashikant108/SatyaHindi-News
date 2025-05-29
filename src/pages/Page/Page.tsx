@@ -142,11 +142,11 @@ const Page: React.FC = () => {
         message.error(response.error);
       }
     }
-   catch (error: any) {
+    catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -178,12 +178,12 @@ const Page: React.FC = () => {
       } else {
         message.error("Failed to delete user:", response?.payload?.message);
       }
-    } 
-   catch (error: any) {
+    }
+    catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -227,7 +227,7 @@ const Page: React.FC = () => {
           )
         );
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error(error);
       setRoleslist((prev) =>
         prev.map((user) =>
@@ -265,11 +265,11 @@ const Page: React.FC = () => {
         message.error(response?.payload?.message);
       }
     }
-   catch (error: any) {
+    catch (error: any) {
       error
         ?.split(",")
         .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err,2));
+        .forEach((err: string) => message.error(err, 2));
     }
   };
 
@@ -331,9 +331,8 @@ const Page: React.FC = () => {
       key: "status",
       render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${
-            value === 1 ? "deactivate" : "activate"
-          } this user?`}
+          title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
+            } this user?`}
           okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
@@ -409,16 +408,17 @@ const Page: React.FC = () => {
     },
   ];
 
-  const handleMenuClick = ({ key }) => {
-    if (key === "view") {
-      // Handle "View This Page"
-      console.log("View This Page clicked");
-    } else if (key === "preview") {
-      // Handle "Preview This Page"
-      console.log("Preview This Page clicked");
+
+  const handleMenuClick = (e:any) => {
+    const baseURL = import.meta.env.VITE_BASE_PORTAL_URL; 
+  
+    if (e.key === "view") {
+      window.open(`${baseURL}/`, "_blank"); 
+    } else if (e.key === "preview") {
+      window.open(`${baseURL}?mode=preview`, "_blank"); 
     }
   };
-  
+
   const menu = (
     <Menu onClick={handleMenuClick}>
       <Menu.Item key="view">View This Page</Menu.Item>
@@ -491,8 +491,8 @@ const Page: React.FC = () => {
               drawerContent === "AddPage"
                 ? "Add Page"
                 : drawerContent === "ManageSeo"
-                ? "Manage SEO"
-                : "Edit Page"
+                  ? "Manage SEO"
+                  : "Edit Page"
             }
             width={720}
             onClose={() => setOpen(false)}
@@ -513,7 +513,7 @@ const Page: React.FC = () => {
             )}
           </Drawer>
 
-          <Drawer className="relative"
+          {/* <Drawer className="relative"
             width="84%"
             onClose={() => setOpenPageBlocks(false)}
             open={openPageBlocks}
@@ -533,6 +533,31 @@ const Page: React.FC = () => {
         </button>
       </Dropdown>
     </div>
+          </Drawer> */}
+
+
+// ✅ Drawer with dropdown
+          <Drawer
+            className="relative"
+            width="84%"
+            onClose={() => setOpenPageBlocks(false)}
+            open={openPageBlocks}
+            maskClosable={false}
+          >
+            <PageBlocks
+              record={selectedRecord}
+              setOpenPageBlocks={setOpenPageBlocks}
+              openPageBlocks={openPageBlocks}
+              fetchPages={fetchPages}
+            />
+
+            <div className="absolute top-4 right-4 z-50">
+              <Dropdown overlay={menu} trigger={["click"]}>
+                <button className="btn flex items-center gap-1">
+                  Action <DownOutlined />
+                </button>
+              </Dropdown>
+            </div>
           </Drawer>
         </div>
       ) : (

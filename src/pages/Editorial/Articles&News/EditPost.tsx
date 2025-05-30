@@ -2117,6 +2117,10 @@ export default function EditPost() {
 
 
 
+  // const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
+  // const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`;
 
 
 
@@ -2633,7 +2637,7 @@ export default function EditPost() {
 
                             <div className="flex items-center gap-2">
                               <Form.Item key={`image-${field.id}`} name={`image-${field.id}`}
-                                className="w-full">
+                                className="w-full mb-3">
                                 <Input
                                   placeholder="Image URL"
                                   disabled
@@ -2649,7 +2653,7 @@ export default function EditPost() {
                                 />
                               </Form.Item>
                               <button
-                                className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
+                                className="border px-2 py-1  hover:border-red-500 hover:text-red-700 rounded mb-3"
 
                                 onClick={(e) => {
                                   e.preventDefault()
@@ -2665,7 +2669,24 @@ export default function EditPost() {
                               </button>
                             </div>
 
-                            <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
+{/* 
+                            <Form.Item key={`imageTitle-${field.id}`} name={`imageTitle-${field.id}`} className=' mb-3 '>
+                              <Input
+                                placeholder="Title of image"
+                                value={field.imageTitle || ""}
+
+                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                              />
+                            </Form.Item>
+                            <Form.Item key={`altText-${field.id}`} name={`altText-${field.id}`} className=' mb-3 '>
+                              <Input
+                                placeholder="Alt Text of image"
+                                value={field.altText || ""}
+                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
+                              />
+                            </Form.Item> */}
+
+                            <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`} className=' mb-3 '>
                               <Input
                                 placeholder="Caption of image"
                                 value={field.caption || ""}
@@ -3467,6 +3488,35 @@ export default function EditPost() {
                     <IoMdEye />
                   </button>
                 </Form.Item>
+
+                {/* <Form.Item>
+                  <button
+                    className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsModalOpen(true);
+                    }}
+                  >
+                    Preview Story
+                    <IoMdEye />
+                  </button>
+                </Form.Item>
+
+                <Modal
+                  title="Preview Story"
+                  open={isModalOpen}
+                  onCancel={() => setIsModalOpen(false)}
+                  footer={null}
+                  width="80%"
+
+                  style={{ top: 20 }}
+                >
+                  <iframe
+                    src={previewUrl}
+                    width="100%"
+                    style={{ border: 'none' }}
+                  />
+                </Modal> */}
               </div>
             </div>
 
@@ -3758,14 +3808,18 @@ export default function EditPost() {
 
 
                         {fileType === "image" && (
-                          <img
-                            src={media.filePath}
-                            alt={media.title || `Uploaded-${index}`}
-                            className="w-full h-full object-cover"
-                          />
+
+                          <div>
+
+                            <img
+                              src={media.filePath}
+                              alt={media.altText || `Uploaded-${index}`}
+                              title={media.title || `Uploaded-${index}`} // Tooltip yahan set ho raha hai
+                              className="w-full h-full object-cover"
+                            />
+
+                          </div>
                         )}
-
-
                       </div>
                     ))
                   ) : (

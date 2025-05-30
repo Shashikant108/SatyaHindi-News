@@ -7,7 +7,7 @@ import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import Permissiondenied from "../notFound/Permissiondenied";
-import { MdArticle } from "react-icons/md";
+import { MdArticle, MdOutlinePublishedWithChanges } from "react-icons/md";
 import { createQueryString } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
@@ -313,108 +313,6 @@ const Articlereport: React.FC = () => {
     }
   };
 
-
-  // const handleDownload = async () => {
-  //   const formattedStartDate = dateRange[0]
-  //   ? dateRange[0].format("DD-MM-YYYY")
-  //   : undefined;
-
-  // const formattedEndDate = dateRange[1]
-  //   ? dateRange[1].format("DD-MM-YYYY")
-  //   : undefined;
-  //   try {
-  //     const queryParams = createQueryString({
-  //       page: page,
-  //       recPerPage: pageSize,
-  //       q: searchText,
-  //       startDate: formattedStartDate,
-  //       endDate: formattedEndDate
-  //     });
-
-  //     const response: any = await featuredFetch({
-  //       input: `reports/articles/download?${queryParams}`,
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //         },
-  //       },
-  //     });
-  //     if(response.status === 1){
-  //        message.success("Report downloaded successfully.");
-  //     const data = response.payload || [];  
-  //     const headerMapping: Record<string, string> = {
-  //       sNo: "S.No",
-  //       nameLng: "Title (Hindi)",
-  //       name: "Title",
-  //       profileImage: "Profile",
-  //       storyType: "Story Type",
-  //       isBreaking: "isBreaking",
-  //       author: "Author Name",
-  //       category: "Category Name",
-  //       views: "Views",
-  //       timestamps: "Last ModifiedOn"
-
-  //     };
-  //     // Convert data and add S.No field
-  //     const formattedData = data.map(
-  //       (item: Record<string, any>, index: number) => {
-  //         return {
-  //           [headerMapping.sNo]: index + 1,
-  //           [headerMapping.name]: item.title || "",
-  //           [headerMapping.nameLng]: item.titleLng || "",
-  //           [headerMapping.profileImage]: item.postImg || 0,
-  //           [headerMapping.storyType]: item.storyType || 0,
-  //           [headerMapping.isBreaking]: item.isBreaking || false,
-  //           [headerMapping.author]: item.author.writerNames || 0,
-  //           [headerMapping.category]: item.category.name || 0,
-  //           [headerMapping.views]: item.views || 0, 
-  //           [headerMapping.timestamps]: item.timestamps.lastModifiedOn || '', 
-  //         };
-  //       }
-  //     );
-  //     // Create worksheet with formatted data
-  //     const worksheet = XLSX.utils.json_to_sheet(formattedData, {
-  //       header: Object.values(headerMapping),
-  //     });
-  //     // Create workbook and append sheet
-  //     const workbook = XLSX.utils.book_new();
-  //     XLSX.utils.book_append_sheet(workbook, worksheet, "User Report");
-
-  //     // Convert to Excel buffer
-  //     const excelBuffer = XLSX.write(workbook, {
-  //       bookType: "xlsx",
-  //       type: "array",
-  //     });
-
-  //     // Create blob and trigger download
-  //     const blob = new Blob([excelBuffer], {
-  //       type: "application/octet-stream",
-  //     });
-
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.setAttribute("download", "Article_report.xlsx");
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //   }
-  //   else{
-  //      message.warning("No data available to download.");
-  //   }
-  //   }
-  // catch (error: any) {
-  //   message.error(error);
-  //   // message.error(error)
-  //   //   error
-  //   //     ?.split(",")
-  //   //     .map((e: string) => e.trim())
-  //   //     .forEach((err: string) => message.error(err));
-  //   }
-  // };
-
   const handleDownload = async () => {
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
@@ -550,7 +448,7 @@ const Articlereport: React.FC = () => {
               // key=picture // Force re-rendering in React
               src={record.picture}
               alt="User Avatar"
-              className="w-20  rounded-md object-cover"
+             className="w-40   rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
                 // console.error("Image failed to load:", imageUrl);
@@ -754,12 +652,10 @@ const Articlereport: React.FC = () => {
                       <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Articles Count</h3>
                     </div>
                     <p style={{ color: '#dc3ecc', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalItems || 0).toLocaleString('en-IN')}</p>
-                    {/* <p className='m-0 text-balance text-gray-500'>Total Contributor till date</p> */}
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Count till date</p> */}
                   </Space>
                 </Card>
               </div>
-
-
 
               <div className='flex h-full flex-col'>
                 <Card
@@ -772,7 +668,7 @@ const Articlereport: React.FC = () => {
                   <Space direction='vertical' size='small' className='h-full'>
                     <div className='flex items-start'>
                       <FiEye className='mr-2 text-[30px] text-[#6767e4]' />
-                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Views</h3>
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}>Total Views</h3>
                     </div>
                     <p style={{ color: '#6767e4', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalViews || 0).toLocaleString('en-IN')}</p>
                     {/* <p className='m-0 text-balance text-gray-500'>Total Views till date</p> */}
@@ -780,7 +676,24 @@ const Articlereport: React.FC = () => {
                 </Card>
               </div>
 
-
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #289d62',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <MdOutlinePublishedWithChanges className='mr-2 text-[30px] text-[#289d62]' />
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}>Published Articles Views</h3>
+                    </div>
+                    <p style={{ color: '#289d62', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalpublished || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Published till date</p> */}
+                  </Space>
+                </Card>
+              </div>
 
             </div>
 

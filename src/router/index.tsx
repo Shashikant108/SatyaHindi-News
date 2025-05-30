@@ -42,6 +42,7 @@ import Grievances from '../pages/Help&Support/Grievances/Index.tsx';
 import GlobalSetting from '../pages/GlobalSettings/Index.tsx';
 import React from "react";
 import AdManagement from "../pages/Monetization/AdManagement"
+import ManageAds from "../pages/Monetization/ManageAds/ManageAds.tsx"
 import AdChampaign from "../pages/AdChampaign/Index.tsx";
 import Images from "../pages/Media/Images";
 import Video from "../pages/Media/Video";
@@ -238,6 +239,11 @@ const router = createBrowserRouter([
             {
                 path: "monetization/member",
                 element: <Member />
+            },
+
+            {
+                path: "monetization/manage-ad",
+                element: <ManageAds />
             },
             {
                 path: "settings/logs/user-access",

@@ -311,6 +311,8 @@ export default function Video() {
       const token = localStorage.getItem("CMS_TOKEN");
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("fileType", "2");
+
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload/video`, // Updated API URL for videos
@@ -461,7 +463,7 @@ export default function Video() {
                 Download Video
               </a>
             </Menu.Item>
-            
+
             {/* <Menu.Item key="download" icon={<DownloadOutlined />} onClick={() => handleDownload(record.video)}>
               Download
             </Menu.Item> */}
@@ -519,7 +521,7 @@ export default function Video() {
                 <div className="mt-4 flex justify-center">
                   <label
                     htmlFor="fileInput"
-                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center" 
+                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
                   >
                     {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
                     {isUploading ? "Uploading..." : "Upload Video"}
@@ -565,7 +567,7 @@ export default function Video() {
                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
                 onChange: (newPage, newSize) => {
-                  setData([]); 
+                  setData([]);
 
                   setPage(newPage);
                   setPageSize(newSize);

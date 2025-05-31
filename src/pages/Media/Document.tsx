@@ -307,6 +307,8 @@ export default function Document() {
             const token = localStorage.getItem("CMS_TOKEN");
             const formData = new FormData();
             formData.append("file", file);
+            formData.append("fileType", "3");
+
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: `media/upload/document`,
@@ -451,7 +453,7 @@ export default function Document() {
                     </Menu>
                 )
 
-                
+
                 return (
                     <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
                         <Button type="text" icon={<EllipsisOutlined rotate={90} />} className="bg-gray-100 hover:bg-gray-200" />
@@ -537,11 +539,11 @@ export default function Document() {
                                     setPageSize(newSize);
                                     if (tableTopRef.current) {
                                         tableTopRef.current.scrollIntoView({ behavior: "smooth" });
-                                      }
-                                      else {
+                                    }
+                                    else {
                                         // Fallback
                                         window.scrollTo({ top: 0, behavior: "smooth" });
-                                      }
+                                    }
                                 },
                             }}
                             rowClassName={(_, index) => (index % 2 !== 0 ? "bg-gray-100" : "bg-white")}

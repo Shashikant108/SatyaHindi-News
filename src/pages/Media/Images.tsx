@@ -101,7 +101,7 @@ export default function Images() {
                     title: MediaData.title || "",
                     altText: MediaData.altText || null,
                     description: MediaData.description || "",
-                    status: MediaData.status
+                    status: MediaData.status,
                 });
 
             } else {
@@ -144,6 +144,8 @@ export default function Images() {
                 altText: values.altText || editingMedia.altText,
                 // status: 1
                 status: values.status === true ? 1 : 0,
+                fileType: 1
+
 
 
             }

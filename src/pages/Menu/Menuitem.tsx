@@ -32,11 +32,10 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [items, setItems] = useState<any>([]);
+  console.log('items',items)
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
-  console.log('paglist',paglist)
   const [constent, setConstant] = useState<any>([]);
-  console.log('constent',constent)
   const [menutype, setMenutype] = useState<any[]>([]);
 
   // Icon picker
@@ -233,6 +232,7 @@ useEffect(()=>{
 
 
         if (data.items && Array.isArray(data.items)) {
+       
           const formattedItems = data.items.map((item: any) => ({
             id: item.ID?.toString() || "",
             type:
@@ -253,6 +253,7 @@ useEffect(()=>{
             showSubCategory: item.showSubCategory === 1,
             icon: item.icon || null,
           }));
+             console.log('formattedItems',formattedItems)
           setItems(formattedItems);
         }
       } else {
@@ -268,7 +269,7 @@ useEffect(()=>{
 
   const handleAdd = (index?: number) => {
     const newItem = {
-      id: Date.now().toString(),
+      id: 0,
       type: "link",
       value: "",
       selectedValue: "",
@@ -295,8 +296,6 @@ useEffect(()=>{
     newItems.splice(result.destination.index, 0, movedItem);
     setItems(newItems);
   };
-
-
 
   // Update the icon picker handlers
   const handleSelectIcon = (svgString: string,) => { //iconName: string
@@ -371,7 +370,7 @@ useEffect(()=>{
         
 
         const formattedItem: any = {
-          ID: 0,
+           ID: item.id,
           menuType: menuTypeName,
           menuTypeId: menuTypeId,
           menuText: menuText,

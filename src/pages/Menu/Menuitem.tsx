@@ -34,7 +34,9 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
   const [items, setItems] = useState<any>([]);
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
+  console.log('paglist',paglist)
   const [constent, setConstant] = useState<any>([]);
+  console.log('constent',constent)
   const [menutype, setMenutype] = useState<any[]>([]);
 
   // Icon picker
@@ -152,7 +154,6 @@ useEffect(()=>{
           },
         },
       });
-
       if (response && response.status === 1) {
         const Listpage = response.payload.map((cat: any) => ({
           ID: cat.uniqueId,
@@ -185,7 +186,8 @@ useEffect(()=>{
           },
         },
       });
-
+  
+       console.log('static',response)
       if (response && response.status === 1) {
         const Listpage = response.payload.map((cont: any) => ({
           ID: cont.ID,
@@ -355,12 +357,6 @@ useEffect(()=>{
           menuPath = item.selectedValue;
         }
 
-        // else if (item.type === "static-page") {
-        //   menuText = item.value;
-        //   menuTextLng = item.selectedValue ? String(item.selectedValue) : "";
-        //   menuPath = item.selectedValue;
-        // }
-
         else if (item.type === "static-page") {
           const matchedStaticPage = constent.find(
             (page: any) => page.pageTitle === item.value
@@ -370,6 +366,7 @@ useEffect(()=>{
             ? String(item.selectedValue) 
             : matchedStaticPage?.pageTitleLng || "";
           menuPath = matchedStaticPage?.pageSlug || "";
+           menuTypeId = matchedStaticPage ? matchedStaticPage.ID : null;
         }
         
 
@@ -731,7 +728,7 @@ useEffect(()=>{
                               >
                                 {constent.map((cont: any) => (
                                   <Option
-                                    key={cont.pageTitle} 
+                                    key={cont.ID} 
                                     value={cont.pageTitle}
                                     label={cont.pageTitle}
                                   >

@@ -2,7 +2,7 @@
 
 
 import { DeleteOutlined, DownloadOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
+import { Button, Drawer, Dropdown, Form, Input, Menu, message, Modal, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
 import { useEffect, useRef, useState } from "react";
@@ -256,64 +256,72 @@ export default function Video() {
   }
 
 
-  const [isUploading, setIsUploading] = useState(false);
 
-  const handleDragEnter = (e: React.DragEvent) => {
+  const [videoFile, setVideoFile] = useState<File | any>(null);
+  const [uploadVideoModalVisible, setUploadVideoModalVisible] = useState(false);
+  const [videoUploadForm] = Form.useForm();
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
+
+
+  const handleVideoDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
   };
 
-  const handleDragLeave = (e: React.DragEvent) => {
+  const handleVideoDragLeave = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
   };
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleVideoDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    e.stopPropagation();
-
     const files = e.dataTransfer.files;
     if (files.length > 0) {
-      handleFiles(files);
+      handleVideoFileForPreview(files[0]);
     }
   };
 
-
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
-      handleFiles(files);
-      e.target.value = "";
-
-
-
+  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      handleVideoFileForPreview(e.target.files[0]);
+      e.target.value = ""; // Reset
     }
   };
+  const handleVideoFileForPreview = (file: File) => {
+    if (!file.type.startsWith('video/')) {
+      message.error("Only video files are allowed!");
+      return;
+    }
 
-  const handleFiles = async (files: FileList) => {
-    const selectedFile = files[0];
-    setIsUploading(true);
+    const url = URL.createObjectURL(file); // 👈 create blob preview
+    setVideoPreviewUrl(url);
+    setVideoFile(file);
+    setUploadVideoModalVisible(true);
+  };
 
+
+
+  const handleVideoUpload = async () => {
     try {
-      await uploadVideo(selectedFile);
-      message.success("Video uploaded successfully!");
-      fetchVideos();
-    } catch (error: any) {
-      message.error(error.message || "Video upload failed.");
-    } finally {
-      setIsUploading(false);
-    }
-  };
+      const values = await videoUploadForm.validateFields();
 
-  const uploadVideo = async (file: File) => {
-    try {
+      if (!videoFile) {
+        message.error("No video file selected!");
+        return;
+      }
+
+      setIsVideoUploading(true);
       const token = localStorage.getItem("CMS_TOKEN");
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", videoFile);
+      formData.append("mediaTitle", values.title);
+      formData.append("mediaTitleLng", values.titleLng);
+      formData.append("altText", values.altText || "");
+      formData.append("fileType", "2"); // fileType 2 for videos
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/video`, // Updated API URL for videos
+        input: `media/upload/video`,
         init: {
           method: "POST",
           headers: {
@@ -324,16 +332,32 @@ export default function Video() {
         },
       });
 
-      if (!response || response.status !== 1) {
-        throw new Error(response?.message || "File upload failed.");
+      if (response && response.status === 1) {
+        message.success(response.message || "Video uploaded successfully!");
+        setUploadVideoModalVisible(false);
+        fetchVideos(); // your list refresh method
+      } else {
+        message.error(response?.message || "Video upload failed.");
       }
     } catch (error: any) {
-      throw new Error(error.message || "Error while uploading.");
+      message.error(error || "Error uploading video");
+    } finally {
+      setIsVideoUploading(false);
+      setVideoFile(null);
+      videoUploadForm.resetFields();
     }
   };
 
+  const handleVideoModalClose = () => {
+    setUploadVideoModalVisible(false);
+    setVideoFile(null);
+    videoUploadForm.resetFields();
 
-
+    if (videoPreviewUrl) {
+      URL.revokeObjectURL(videoPreviewUrl); // 👈 cleanup blob
+      setVideoPreviewUrl(null);
+    }
+  };
 
 
   // const handleDownload = (videoUrl) => {
@@ -461,7 +485,7 @@ export default function Video() {
                 Download Video
               </a>
             </Menu.Item>
-            
+
             {/* <Menu.Item key="download" icon={<DownloadOutlined />} onClick={() => handleDownload(record.video)}>
               Download
             </Menu.Item> */}
@@ -504,31 +528,119 @@ export default function Video() {
           <div className="bg-white p-5 rounded-md shadow-md">
 
             {checkPermission("videos", "aAdd") && (
-              <div
-                className={`p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500
-            border-dashed transition duration-200`}
-                onDragEnter={handleDragEnter}
-                onDragLeave={handleDragLeave}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleDrop}
-              >
-                <div className="flex flex-col items-center justify-center">
-                  <InboxOutlined className="text-4xl text-red-500" />
-                  <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
+              
+              <>
+                <div
+                  className="p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500 border-dashed transition duration-200"
+                  onDragEnter={handleVideoDragEnter}
+                  onDragLeave={handleVideoDragLeave}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleVideoDrop}
+                >
+                  <div className="flex flex-col items-center justify-center">
+                    <InboxOutlined className="text-4xl text-red-500" />
+                    <p className="text-lg font-medium text-gray-700">
+                      Drag & drop video here or click to select
+                    </p>
+                  </div>
+                  <div className="mt-4 flex justify-center">
+                    <label
+                      htmlFor="videoFileInput"
+                      className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                    >
+                      <PlusOutlined className="mr-2" />
+                      Upload Video
+                    </label>
+                    <input
+                      id="videoFileInput"
+                      type="file"
+                      accept="video/*"
+                      className="hidden"
+                      onChange={handleVideoFileChange}
+                    />
+                  </div>
                 </div>
-                <div className="mt-4 flex justify-center">
-                  <label
-                    htmlFor="fileInput"
-                    className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center" 
-                  >
-                    {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                    {isUploading ? "Uploading..." : "Upload Video"}
-                  </label>
-                  <input id="fileInput" type="file" ref={fileInputRef}
-                    accept="video/*"
-                    className="hidden" onChange={handleFileChange} />
-                </div>
-              </div>
+                <Modal
+                  title="Upload Video"
+                  visible={uploadVideoModalVisible}
+                  onCancel={handleVideoModalClose}
+                  width={800}
+                  footer={null}
+                >
+                  <div className="flex gap-6">
+                    <div className="border rounded-md p-2">
+                      {videoPreviewUrl && (
+                        <video
+                          src={videoPreviewUrl}
+                          controls
+                          className="w-full h-48 object-cover rounded"
+                        />
+                      )}
+                      <div className="text-gray-700 font-medium mt-2">
+                        {videoFile?.name}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {(videoFile?.size / (1024 * 1024)).toFixed(2)} MB
+                      </div>
+
+                      <div className="mt-4">
+                        <label
+                          htmlFor="modalVideoInput"
+                          className="flex justify-center px-4 py-1 border border-gray-400 text-gray-800 rounded cursor-pointer hover:border-gray-700"
+                        >
+                          Change Video
+                        </label>
+                        <input
+                          id="modalVideoInput"
+                          type="file"
+                          accept="video/*"
+                          className="hidden"
+                          onChange={handleVideoFileChange}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="w-1/2">
+                      <Form form={videoUploadForm} layout="vertical">
+                        <Form.Item
+                          label="Title (English)"
+                          name="title"
+                          rules={[{ required: true, message: "Please enter title in English" }]}
+                        >
+                          <Input placeholder="Enter title in English" />
+                        </Form.Item>
+
+                        <Form.Item
+                          label="Title (Hindi)"
+                          name="titleLng"
+                          rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                        >
+                          <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                        </Form.Item>
+
+                        <Form.Item
+                          label="Alt Text"
+                          name="altText"
+                          rules={[{ required: true, message: "Please enter alt text" }]}
+                        >
+                          <Input placeholder="Enter alt text for video" />
+                        </Form.Item>
+                      </Form>
+
+                      <div className="flex gap-3">
+                        <button
+                          onClick={handleVideoUpload}
+                          className="btn"
+                          disabled={isVideoUploading}
+                        >
+                          {isVideoUploading ? <Spin indicator={whiteLoaderIcon} /> : 'Save'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </Modal>
+
+              </>
             )}
 
             {/* Search & Add Button */}
@@ -565,7 +677,7 @@ export default function Video() {
                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,  // ✅ Add this line
 
                 onChange: (newPage, newSize) => {
-                  setData([]); 
+                  setData([]);
 
                   setPage(newPage);
                   setPageSize(newSize);

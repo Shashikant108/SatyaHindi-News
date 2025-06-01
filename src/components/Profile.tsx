@@ -48,7 +48,12 @@ const Profile = () => {
     if (userInfo) {
       setUser(JSON.parse(userInfo));
     }
-    fetchProfileDetails();
+    const timer = setTimeout(() => {
+      fetchProfileDetails(); // ⏱️ Delayed by 5 seconds
+    }, 5000);
+
+    return () => clearTimeout(timer);
+
   }, []);
 
   const fetchProfileDetails = async () => {
@@ -136,6 +141,7 @@ const Profile = () => {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("imageType", "profile");
+      formData.append("fileType", "1");
 
       const response = await featuredFetch<ApiResult<any>>({
         input: `media/upload/image`,
@@ -420,6 +426,7 @@ const Profile = () => {
           open={dropdownVisible}
           onOpenChange={(flag) => {
             setDropdownVisible(flag);
+
           }}
           placement="bottomRight"
         >

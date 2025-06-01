@@ -175,7 +175,7 @@ export default function Writer() {
                 const total = response.payload.paginationInfo?.total;
                 if (total !== undefined) {
                     setTotalRecords(total);
-                } 
+                }
             } else {
                 message.error(response?.message)
             }
@@ -307,6 +307,8 @@ export default function Writer() {
             const formData = new FormData();
             formData.append("file", file);
             formData.append("imageType", "profile");
+            formData.append("fileType", "1");
+
 
 
             setIsUploading(true);

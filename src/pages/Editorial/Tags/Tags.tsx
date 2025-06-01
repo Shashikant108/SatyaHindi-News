@@ -434,7 +434,6 @@ export default function Tags() {
 
           </div>
 
-
           {/* Modal */}
           <Modal title="Edit Tag" open={isModalVisible} onCancel={handleModalClose} footer={null} maskClosable={false}>
             <Form form={form} layout="vertical">

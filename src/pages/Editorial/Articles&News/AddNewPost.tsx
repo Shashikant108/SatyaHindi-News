@@ -609,12 +609,15 @@ export default function AddNewPost() {
     // Function to detect if the URL is a SoundCloud link
     const isSoundCloud = (url: string) => url.includes("soundcloud.com");
 
+    const fieldRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+    const [newlyAddedFieldId, setNewlyAddedFieldId] = useState<string | null>(null);
 
     const addField = (key: string, label: string, parentId?: string) => {
 
 
         const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
         const newField = { id: newFieldId, key, label, menu: [...menuItems] };
+        setNewlyAddedFieldId(newFieldId); // 👈 set scroll target
 
         setSelectedFields((prevFields) => {
             if (parentId) {
@@ -635,6 +638,15 @@ export default function AddNewPost() {
         setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
     };
 
+    useEffect(() => {
+        if (newlyAddedFieldId && fieldRefs.current[newlyAddedFieldId]) {
+            fieldRefs.current[newlyAddedFieldId]?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+            setNewlyAddedFieldId(null); // reset after scroll
+        }
+    }, [selectedFields]); // run when new field is added
 
 
     const removeField = (id: string) => {
@@ -938,123 +950,123 @@ export default function AddNewPost() {
     //     }
     // };
 
-const [uploadModalVisible, setUploadModalVisible] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | any>(null);
-  const [filePreview, setFilePreview] = useState<string>("");
-  const [uploadForm] = Form.useForm();
-const handleDragEnter = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
+    const [uploadModalVisible, setUploadModalVisible] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | any>(null);
+    const [filePreview, setFilePreview] = useState<string>("");
+    const [uploadForm] = Form.useForm();
+    const handleDragEnter = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
 
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      handleFileForPreview(files[0]); // Modified to use new handler
-    }
-  };
-
-  // New unified handler for both drag-drop and file input
-  const handleFileForPreview = (file: File) => {
-    // Validate image type
-    if (!file.type.startsWith('image/')) {
-      message.error("Only image files are allowed!");
-      return;
-    }
-
-    setSelectedFile(file);
-    setFilePreview(URL.createObjectURL(file));
-    setUploadModalVisible(true); // Open modal
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      handleFileForPreview(e.target.files[0]);
-      e.target.value = ""; // Reset input
-    }
-  };
+    const handleDragLeave = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
 
 
-  const handleUpload = async () => {
-    try {
-      const values = await uploadForm.validateFields();
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileForPreview(files[0]); // Modified to use new handler
+        }
+    };
 
-      if (!selectedFile) {
-        message.error("No file selected!");
-        return;
-      }
-
-      setIsUploading(true);
-      const token = localStorage.getItem("CMS_TOKEN");
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("mediaTitle", values.title);
-      formData.append("mediaTitleLng", values.titleLng);
-      formData.append("altText", values.altText || "");
-      // formData.append("description", values.description || "");
-      formData.append("fileType", "1");
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-
-
-      if (response && response.status === 1) {
-        if (activeBrowse) {
-          setBrowseUrl(response.payload.filePath)
+    // New unified handler for both drag-drop and file input
+    const handleFileForPreview = (file: File) => {
+        // Validate image type
+        if (!file.type.startsWith('image/')) {
+            message.error("Only image files are allowed!");
+            return;
         }
 
-        else if (activeBlockQuote) {
-          setBlockQuoteUrl(response.payload.filePath)
+        setSelectedFile(file);
+        setFilePreview(URL.createObjectURL(file));
+        setUploadModalVisible(true); // Open modal
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            handleFileForPreview(e.target.files[0]);
+            e.target.value = ""; // Reset input
         }
-        else {
-          setImageUrl(response.payload.filePath);
-          form.setFieldValue("leadImage", response.payload.filePath)
+    };
+
+
+    const handleUpload = async () => {
+        try {
+            const values = await uploadForm.validateFields();
+
+            if (!selectedFile) {
+                message.error("No file selected!");
+                return;
+            }
+
+            setIsUploading(true);
+            const token = localStorage.getItem("CMS_TOKEN");
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+            formData.append("mediaTitle", values.title);
+            formData.append("mediaTitleLng", values.titleLng);
+            formData.append("altText", values.altText || "");
+            // formData.append("description", values.description || "");
+            formData.append("fileType", "1");
+
+            const response = await featuredFetch<ApiResult<any>>({
+                input: `media/upload/image`,
+                init: {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        source: "web-admin",
+                    },
+                    body: formData,
+                },
+            });
+
+
+            if (response && response.status === 1) {
+                if (activeBrowse) {
+                    setBrowseUrl(response.payload.filePath)
+                }
+
+                else if (activeBlockQuote) {
+                    setBlockQuoteUrl(response.payload.filePath)
+                }
+                else {
+                    setImageUrl(response.payload.filePath);
+                    form.setFieldValue("leadImage", response.payload.filePath)
+                }
+                message.success(response.message || "Image uploaded successfully!");
+                handleUploadModalClose()
+                setUploadModalVisible(false);
+                fetchmedia("image");
+            } else {
+                message.error(response?.message || "File upload failed.");
+            }
+        } catch (error: any) {
+            message.error(error || "Error uploading image");
+        } finally {
+            setIsUploading(false);
+            // Clean up old preview if any
+            if (filePreview) {
+                URL.revokeObjectURL(filePreview);
+            }
+
         }
-        message.success(response.message || "Image uploaded successfully!");
-        handleUploadModalClose()
+    };
+
+
+    const handleUploadModalClose = () => {
         setUploadModalVisible(false);
-        fetchmedia("image");
-      } else {
-        message.error(response?.message || "File upload failed.");
-      }
-    } catch (error: any) {
-      message.error(error || "Error uploading image");
-    } finally {
-      setIsUploading(false);
-      // Clean up old preview if any
-      if (filePreview) {
-        URL.revokeObjectURL(filePreview);
-      }
-
-    }
-  };
-
-
-  const handleUploadModalClose = () => {
-    setUploadModalVisible(false);
-    if (filePreview) {
-      URL.revokeObjectURL(filePreview);
-      setFilePreview("");
-    }
-    setSelectedFile(null);
-    uploadForm.resetFields();
-  };
+        if (filePreview) {
+            URL.revokeObjectURL(filePreview);
+            setFilePreview("");
+        }
+        setSelectedFile(null);
+        uploadForm.resetFields();
+    };
 
 
 
@@ -2025,8 +2037,9 @@ const handleDragEnter = (e: React.DragEvent) => {
                             <div className="mt-4 rounded-lg ">
                                 {selectedFields.map((field) => (
                                     <>
-                                        <div key={field.id} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
-                                            {/* Field Header */}
+                                        <div key={field.id} ref={(el) => { fieldRefs.current[field.id] = el }}
+                                            className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
+                                            {/* Field Header */}    
 
                                             <div className='relative w-full'>
 

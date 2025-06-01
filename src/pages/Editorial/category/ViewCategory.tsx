@@ -300,6 +300,8 @@ export default function ViewCategory() {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("imageType", "profile");
+      formData.append("fileType", "1");
+
 
       setIsUploading(true);
       const response = await featuredFetch<ApiResult<any>>({
@@ -536,7 +538,7 @@ export default function ViewCategory() {
         init: {
           method: "DELETE",
           headers: {
-            "Content-Type": "application/json", 
+            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
             source: "web-admin",
           },
@@ -889,13 +891,13 @@ export default function ViewCategory() {
 
 
 
-            <Drawer width="50%" placement="right" 
-            onClose={() => {
-              setOpen(false);
-              handleImageClear();
-            }}
-             open={open} 
-             maskClosable={false}>
+            <Drawer width="50%" placement="right"
+              onClose={() => {
+                setOpen(false);
+                handleImageClear();
+              }}
+              open={open}
+              maskClosable={false}>
 
               <div
                 className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}

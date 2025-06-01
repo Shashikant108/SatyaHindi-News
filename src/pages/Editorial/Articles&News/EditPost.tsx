@@ -678,13 +678,15 @@ export default function EditPost() {
   //   setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
   // };
 
-
+  const fieldRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [newlyAddedFieldId, setNewlyAddedFieldId] = useState<string | null>(null);
 
   const addField = (key: string, label: string, parentId?: string) => {
 
 
     const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
     const newField = { id: newFieldId, key, label, menu: [...menuItems] };
+    setNewlyAddedFieldId(newFieldId); // 👈 set scroll target
 
     setSelectedFields((prevFields) => {
       if (parentId) {
@@ -704,6 +706,16 @@ export default function EditPost() {
     // ✅ Yahi ID submenu ke liye use karo
     setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
   };
+
+  useEffect(() => {
+    if (newlyAddedFieldId && fieldRefs.current[newlyAddedFieldId]) {
+      fieldRefs.current[newlyAddedFieldId]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+      setNewlyAddedFieldId(null); // reset after scroll
+    }
+  }, [selectedFields]); // run when new field is added
   const removeField = (id: string) => {
     setSelectedFields((prevFields) => prevFields.filter((field) => field.id !== id));
 
@@ -830,7 +842,7 @@ export default function EditPost() {
   //   }
   // };
 
- 
+
   // const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1194,20 +1206,6 @@ export default function EditPost() {
         setSelectedSecondaryCategories(selectedCategoryIds);
 
 
-        // const Fields = newsBody.map((item: any, index: any) => ({
-        //   id: `field-${index}`,
-        //   key: item.key,
-        //   value: item.val,
-        //   label: item.key,
-        //   image: item.image || "", // Image handle karna
-        //   caption: item.caption || "", // Caption handle karna
-        //   title: item.source?.title || "", // Source title handle karna
-        //   subTitle: item.source?.subTitle || "", // Source subtitle handle karna
-        //   relPostTitle: item.title || "", // Source title handle karna
-        //   relPostItem: item.items || "", // Source title handle karna
-        //   videonewsTitle: item.title,
-        //   videoNewsItem: item.items
-        // }));
 
 
         const Fields = newsBody.map((item: any, index: any) => ({
@@ -2717,9 +2715,7 @@ export default function EditPost() {
               <div className="mt-4 rounded-lg ">
                 {selectedFields.map((field) => (
                   <>
-
-                    <div key={`container-${field.id}`} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
-
+                    <div key={`container-${field.id}`} ref={(el) => { fieldRefs.current[field.id] = el }} className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
 
                       <div className='relative w-full'>
                         <div className='flex justify-between items-center '>

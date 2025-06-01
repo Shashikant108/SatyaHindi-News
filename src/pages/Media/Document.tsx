@@ -1,5 +1,5 @@
 import { DeleteOutlined, DownloadOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Drawer, Dropdown, Form, Input, Menu, message, Popconfirm, Spin, Switch } from "antd";
+import { Button, Drawer, Dropdown, Form, Input, Menu, message, Modal, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
 import { useEffect, useRef, useState } from "react";
@@ -38,7 +38,6 @@ export default function Document() {
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
     const [isDrawerVisible, setIsDrawerVisible] = useState(false);
     const [editingMedia, setEditingMedia] = useState<MediaDocuments | null>(null);
-    const [isUploading, setIsUploading] = useState(false);
     const tableTopRef = useRef<HTMLDivElement | null>(null);
 
     const [form] = Form.useForm();
@@ -250,65 +249,76 @@ export default function Document() {
     }
 
 
-    const handleDragEnter = (e: React.DragEvent) => {
+    const [docFile, setDocFile] = useState<File | any>(null);
+    const [uploadDocModalVisible, setUploadDocModalVisible] = useState(false);
+    const [docUploadForm] = Form.useForm();
+    const [isDocUploading, setIsDocUploading] = useState(false);
+
+    const handleDocumentDragEnter = (e: React.DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
     };
 
-    const handleDragLeave = (e: React.DragEvent) => {
+    const handleDocumentDragLeave = (e: React.DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
     };
 
-    const handleDrop = (e: React.DragEvent) => {
+    const handleDocumentDrop = (e: React.DragEvent) => {
         e.preventDefault();
-        e.stopPropagation();
-
         const files = e.dataTransfer.files;
         if (files.length > 0) {
-            handleFiles(files);
+            handleDocumentFileForPreview(files[0]);
         }
     };
 
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (files && files.length > 0) {
-            handleFiles(files);
+    const handleDocumentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            handleDocumentFileForPreview(e.target.files[0]);
             e.target.value = "";
         }
     };
 
+    const handleDocumentFileForPreview = (file: File) => {
+        const validTypes = [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ];
 
-
-    const handleFiles = async (files: FileList) => {
-        const selectedFile = files[0];
-        setIsUploading(true);
-
-        try {
-            const response = await uploadDocument(selectedFile);
-            if (response?.status === 1) {  // ✅ Now response will be available
-                message.success("Document uploaded successfully!");
-                fetchDocuments();
-            } else {
-                message.error(response?.message || "File upload failed.");
-            }
-        } catch (error: any) {
-            message.error(error.message || "Document upload failed.");
-        } finally {
-            setIsUploading(false);
+        if (!validTypes.includes(file.type)) {
+            message.error("Only PDF, Word, or Excel files are allowed!");
+            return;
         }
+
+        setDocFile(file);
+        setUploadDocModalVisible(true);
     };
 
-    const uploadDocument = async (file: File) => {
+    const handleDocModalClose = () => {
+        setUploadDocModalVisible(false);
+        setDocFile(null);
+        docUploadForm.resetFields();
+    };
+
+    const handleDocumentUpload = async () => {
         try {
+            const values = await docUploadForm.validateFields();
+
+            if (!docFile) {
+                message.error("No document file selected!");
+                return;
+            }
+
+            setIsDocUploading(true);
             const token = localStorage.getItem("CMS_TOKEN");
             const formData = new FormData();
-            formData.append("file", file);
-            formData.append("fileType", "3");
-
+            formData.append("file", docFile);
+            formData.append("mediaTitle", values.title);
+            formData.append("mediaTitleLng", values.titleLng);
+            formData.append("altText", values.altText || "");
+            formData.append("fileType", "3"); // fileType 3 for document
 
             const response = await featuredFetch<ApiResult<any>>({
                 input: `media/upload/document`,
@@ -322,13 +332,19 @@ export default function Document() {
                 },
             });
 
-            if (!response || response.status !== 1) {
-                throw new Error(response?.message || "File upload failed.");
+            if (response && response.status === 1) {
+                message.success(response.message || "Document uploaded successfully!");
+                setUploadDocModalVisible(false);
+                fetchDocuments(); // your document refresh logic
+            } else {
+                message.error(response?.message || "Document upload failed.");
             }
-
-            return response; // ✅ Now returning response to handleFiles
         } catch (error: any) {
-            throw new Error(error.message || "File upload error.");
+            message.error(error || "Error uploading document");
+        } finally {
+            setIsDocUploading(false);
+            setDocFile(null);
+            docUploadForm.resetFields();
         }
     };
 
@@ -474,30 +490,110 @@ export default function Document() {
 
                         {checkPermission("documents", "aAdd") && (
 
-                            <div
-                                className={`p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500
-                        border-dashed transition duration-200`}
-                                onDragEnter={handleDragEnter}
-                                onDragLeave={handleDragLeave}
-                                onDragOver={(e) => e.preventDefault()}
-                                onDrop={handleDrop}
-                            >
+                            <>
+                                <div
+                                    className="p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500 border-dashed transition duration-200"
+                                    onDragEnter={handleDocumentDragEnter}
+                                    onDragLeave={handleDocumentDragLeave}
+                                    onDragOver={(e) => e.preventDefault()}
+                                    onDrop={handleDocumentDrop}
+                                >
+                                    <div className="flex flex-col items-center justify-center">
+                                        <InboxOutlined className="text-4xl text-red-500" />
+                                        <p className="text-lg font-medium text-gray-700">
+                                            Drag & drop document here or click to select
+                                        </p>
+                                    </div>
+                                    <div className="mt-4 flex justify-center">
+                                        <label
+                                            htmlFor="documentFileInput"
+                                            className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
+                                        >
+                                            <PlusOutlined className="mr-2" />
+                                            Upload Document
+                                        </label>
+                                        <input
+                                            id="documentFileInput"
+                                            type="file"
+                                            accept=".pdf,.doc,.docx,.xlsx"
+                                            className="hidden"
+                                            onChange={handleDocumentFileChange}
+                                        />
+                                    </div>
+                                </div>
 
-                                <div className="flex flex-col items-center justify-center">
-                                    <InboxOutlined className="text-4xl text-red-500" />
-                                    <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
-                                </div>
-                                <div className="mt-4 flex justify-center">
-                                    <label
-                                        htmlFor="fileInput"
-                                        className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                                    >
-                                        {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                                        {isUploading ? "Uploading..." : "Upload Document"}
-                                    </label>
-                                    <input id="fileInput" ref={fileInputRef} type="file" accept=".pdf,.doc,.docx,.xlsx" className="hidden" onChange={handleFileChange} />
-                                </div>
-                            </div>
+                                <Modal
+                                    title="Upload Document"
+                                    visible={uploadDocModalVisible}
+                                    onCancel={handleDocModalClose}
+                                    width={700}
+                                    footer={null}
+                                >
+                                    <div className="flex gap-6">
+                                        <div className="border rounded-md p-4 w-1/2">
+                                            <div className="text-gray-700 font-medium">{docFile?.name}</div>
+                                            <div className="text-sm text-gray-500">
+                                                {(docFile?.size / (1024 * 1024)).toFixed(2)} MB
+                                            </div>
+
+                                            <div className="mt-4">
+                                                <label
+                                                    htmlFor="modalDocInput"
+                                                    className="flex justify-center px-4 py-1 border border-gray-400 text-gray-800 rounded cursor-pointer hover:border-gray-700"
+                                                >
+                                                    Change Document
+                                                </label>
+                                                <input
+                                                    id="modalDocInput"
+                                                    type="file"
+                                                    accept=".pdf,.doc,.docx,.xlsx"
+                                                    className="hidden"
+                                                    onChange={handleDocumentFileChange}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="w-1/2">
+                                            <Form form={docUploadForm} layout="vertical">
+                                                <Form.Item
+                                                    label="Title (English)"
+                                                    name="title"
+                                                    rules={[{ required: true, message: "Please enter title in English" }]}
+                                                >
+                                                    <Input placeholder="Enter title in English" />
+                                                </Form.Item>
+
+                                                <Form.Item
+                                                    label="Title (Hindi)"
+                                                    name="titleLng"
+                                                    rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                                                >
+                                                    <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                                                </Form.Item>
+
+                                                <Form.Item
+                                                    label="Alt Text"
+                                                    name="altText"
+                                                    rules={[{ required: true, message: "Please enter alt text" }]}
+                                                >
+                                                    <Input placeholder="Enter alt text for document" />
+                                                </Form.Item>
+                                            </Form>
+
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={handleDocumentUpload}
+                                                    className="btn"
+                                                    disabled={isDocUploading}
+                                                >
+                                                    {isDocUploading ? <Spin indicator={whiteLoaderIcon} /> : 'Save'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </Modal>
+                            </>
+
                         )}
 
                         {/* Search & Add Button */}

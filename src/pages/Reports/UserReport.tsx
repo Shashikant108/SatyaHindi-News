@@ -160,6 +160,7 @@ const UserReport: React.FC = () => {
         setDataa(userList);
         setTotalData(response.payload.summary)
         const total = response.payload.paginationInfo?.total;
+         setTotalRecords(total);
         // if (total !== undefined) {
         //   setTotalRecords(total);
         // } else {

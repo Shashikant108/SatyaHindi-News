@@ -1,5 +1,5 @@
 
-import { useState, useEffect, FC, useMemo } from "react";
+import { useState, useEffect, FC } from "react";
 import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message, Popconfirm, Modal, Tooltip, Drawer } from "antd";
 import { PlusOutlined, DeleteOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
@@ -526,25 +526,56 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     ));
   };
 
-  const addRow = (layout: string, index: number) => {
-    const newRow: BlockRow = {
-      id: `row-${Date.now()}`,
-      title: "",
-      requireWrapping: false,
-      layout: rowLayouts[layout],
-      isExpanded: true,
-    };
-    const existingRows = form.getFieldValue("rows") || [];
+  // const addRow = (layout: string, index: number) => {
+  //   const newRow: BlockRow = {
+  //     id: `row-${Date.now()}`,
+  //     title: "",
+  //     requireWrapping: false,
+  //     layout: rowLayouts[layout],
+  //     isExpanded: true,
+  //   };
+  //   const existingRows = form.getFieldValue("rows") || [];
 
-    const updatedRows = [
-      ...existingRows.slice(0, index + 1),
-      newRow,
-      ...existingRows.slice(index + 1),
-    ];
+  //   const updatedRows = [
+  //     ...existingRows.slice(0, index + 1),
+  //     newRow,
+  //     ...existingRows.slice(index + 1),
+  //   ];
 
-    form.setFieldsValue({ rows: updatedRows });
-    setRows(updatedRows);
+  //   form.setFieldsValue({ rows: updatedRows });
+  //   setRows(updatedRows);
+  // };
+
+
+const addRow = (layout: string, index: number) => {
+  const existingRows = form.getFieldValue("rows") || [];
+  const hasUnsavedRow = existingRows.some((row: any) => {
+    return row.layout?.some((col: any) => !col.locationId || col.locationId <= 0);
+  });
+  if (hasUnsavedRow) {
+    message.warning("Please save the previous block before adding a new one.");
+    return;
+  }
+
+  // ✅ Proceed to add new row
+  const newRow: BlockRow = {
+    id: `row-${Date.now()}`,
+    title: "",
+    requireWrapping: false,
+    layout: rowLayouts[layout],
+    isExpanded: true,
   };
+0
+  const updatedRows = [
+    ...existingRows.slice(0, index + 1),
+    newRow,
+    ...existingRows.slice(index + 1),
+  ];
+
+  form.setFieldsValue({ rows: updatedRows });
+  setRows(updatedRows);
+};
+
 
   // const removeRow = (rowId: string) => {
   //   setRows((prevRows) => {
@@ -683,8 +714,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   
     handlePriority();
   };
-  
-  
+   
   const formValues = form.getFieldsValue(true);
   const allBlocksSaved = (formValues.rows || []).every((row: any) =>
     row.layout.every(
@@ -726,31 +756,7 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
           <span className="px-4 py-[1px] flex-1">8</span>
         </div>
       </Menu.Item>
-      {/* <Menu.Item key={"4-4-4"} className="!px-[2px] !py-[2px]">
-        <div className="flex text-center justify-center border text-xs border-dashed rounded-[5px] border-zinc-500">
-          <span className="px-[10px] py-[1px] flex-1 border-r border-dashed border-zinc-500">
-            4
-          </span>
-          <span className="px-[10px] py-[1px] flex-1 border-r border-dashed border-zinc-500">
-            4
-          </span>
-          <span className="px-[10px] py-[1px] flex-1">4</span>
-        </div>
-      </Menu.Item>
-      <Menu.Item key={"3-3-3-3"} className="!px-[2px] !py-[2px]">
-        <div className="flex text-center justify-center border text-xs border-dashed rounded-[5px] border-zinc-500">
-          <span className="px-[10px] py-[1px] flex-1 border-r border-dashed border-zinc-500">
-            3
-          </span>
-          <span className="px-[10px] py-[1px] flex-1 border-r border-dashed border-zinc-500">
-            3
-          </span>
-          <span className="px-[10px] py-[1px] flex-1 border-r border-dashed border-zinc-500">
-            3
-          </span>
-          <span className="px-[10px] py-[1px] flex-1">3</span>
-        </div>
-      </Menu.Item> */}
+     
     </Menu>
   );
 
@@ -801,14 +807,8 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                 style={{ overflow: "visible" }}
               >
                 {rows.map((row: any, rowIndex) => (
-
-
-
-
-
                   <Draggable key={row.id} draggableId={row.id} index={rowIndex} isDragDisabled={!allBlocksSaved} >
                     {(provided) => (
-
                       <div
                         ref={provided.innerRef}
                         {...provided.draggableProps}

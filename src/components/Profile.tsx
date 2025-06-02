@@ -119,7 +119,8 @@ const Profile = () => {
 
       if (response?.status === 1) {
         message.success(response.message || `Profile updated successfully!`);
-        fetchProfileDetails();
+        // fetchProfileDetails();
+        setModalVisible(false)
       } else {
         message.error(response?.message || `Failed to update profile`);
       }

@@ -85,7 +85,7 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
     <div className="flex flex-wrap gap-3 p-2 border  border-[#ccc]  items-center bg-white">
       <select value={header} onChange={onHeaderChange} className="border px-2 py-1 rounded">
         <option value="">Normal</option>
-        {[1, 2, 3, 4, 5, 6].map((h) => (
+        {[2, 3, 4, 5, 6].map((h) => (
           <option key={h} value={h}>
             Heading {h}
           </option>

@@ -38,6 +38,16 @@ export default function CustomEditor({ value, onChange }: CustomEditorProps) {
         suppressContentEditableWarning
         className="border p-2  min-h-[150px] contenteditable-editor"
         onInput={(e) => onChange(e.currentTarget.innerHTML)}
+        onClick={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.tagName === "A") {
+            e.preventDefault();
+            const href = target.getAttribute("href");
+            if (href) {
+              window.open(href, "_blank");
+            }
+          }
+        }}
       />
     </div>
   );

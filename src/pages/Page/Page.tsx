@@ -513,30 +513,6 @@ const Page: React.FC = () => {
             )}
           </Drawer>
 
-          {/* <Drawer className="relative"
-            width="84%"
-            onClose={() => setOpenPageBlocks(false)}
-            open={openPageBlocks}
-            maskClosable={false}
-          >
-            <PageBlocks
-              record={selectedRecord}
-              setOpenPageBlocks={setOpenPageBlocks}
-              openPageBlocks={openPageBlocks}
-              fetchPages={fetchPages}
-            />
-
-<div className="absolute top-4 right-4 z-50">
-      <Dropdown overlay={menu} trigger={["click"]}>
-        <button className="btn flex items-center gap-1">
-          Action <DownOutlined />
-        </button>
-      </Dropdown>
-    </div>
-          </Drawer> */}
-
-
-// ✅ Drawer with dropdown
           <Drawer
             className="relative"
             width="84%"

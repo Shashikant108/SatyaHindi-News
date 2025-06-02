@@ -1,5 +1,5 @@
 
-import { useState, useEffect, FC } from "react";
+import { useState, useEffect, FC, useMemo } from "react";
 import { Input, Select, Button, Row, Col, Space, Dropdown, Menu, Form, message, Popconfirm, Modal, Tooltip, Drawer } from "antd";
 import { PlusOutlined, DeleteOutlined, MinusOutlined } from "@ant-design/icons";
 import featuredFetch from "../../../utils/featured-fetch";
@@ -184,83 +184,26 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   }, [editInfo]);
 
 
-  const handlePriority = async () => {
-    try {
-      const formValues = form.getFieldsValue(true);
-      let globalPriority = 1;
-      // Flatten and filter out invalid blocks
-      const formattedBlocks = formValues.rows.flatMap((row: any) =>
-        row.layout
-          .filter((block: any) => block.locationId !== null && block.locationId !== undefined)
-          .map((block: any) => ({
-            locationId: block.locationId,
-            priority: globalPriority++,
-          }))
-      );
-      const finalData = {
-        pageId: pageId,
-        blocks: formattedBlocks,
-      };
-
-      const response = await featuredFetch<ApiResult<{ message: string }>>({
-        input: `/block/page-block-priorities`,
-        init: {
-          method: "PUT",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-          body: JSON.stringify(finalData),
-        },
-      });
-
-      if (response) {
-        // setOpenPageBlocks(false);
-        // form.resetFields();
-        message.success(response.message);
-        setEditInfo({})
-        fetchPages();
-        fetchPageBlocksDetails()
-      }
-    } catch (error) {
-      console.error("Validation Error:", error);
-      message.error("Please fill all required fields!");
-    }
-  };
-
-  // const handleSaveSingleBlock = async (rowIndex: number) => {
+  // const handlePriority = async () => {
   //   try {
-  //     const allValues = form.getFieldsValue(true);
-  //     const row = allValues?.rows?.[rowIndex];
-
-  //     if (!row || !row.layout || !Array.isArray(row.layout)) {
-  //       return message.error("Invalid row data");
-  //     }
-
-  //     const formattedBlocks = row.layout.map((block: any) => ({
-  //       locationId: block.locationId || null,
-  //       blockId: block.blockId || null,
-  //       templateId: block.templateId || null,
-  //       contentCount: block.contentCount ?? 0,
-  //       displayLogic: block.displayLogic ?? 0,
-  //       isPaged: block.isPaged ?? 0,
-  //       redirect_url: block.redirect_url || "",
-  //       title: block.title || "",
-  //       linkText: block.linkText || "",
-  //       targetWindow: block.targetWindow || "_self",
-  //       desktopWidth: block.desktopWidth || "full",
-  //       mobileWidth: block.mobileWidth || "full",
-  //       appWidth: block.appWidth || "full",
-  //     }));
-
+  //     const formValues = form.getFieldsValue(true);
+  //     let globalPriority = 1;
+  //     // Flatten and filter out invalid blocks
+  //     const formattedBlocks = formValues.rows.flatMap((row: any) =>
+  //       row.layout
+  //         .filter((block: any) => block.locationId !== null && block.locationId !== undefined)
+  //         .map((block: any) => ({
+  //           locationId: block.locationId,
+  //           priority: globalPriority++,
+  //         }))
+  //     );
   //     const finalData = {
   //       pageId: pageId,
   //       blocks: formattedBlocks,
   //     };
 
   //     const response = await featuredFetch<ApiResult<{ message: string }>>({
-  //       input: `/block/page-block-update`,
+  //       input: `/block/page-block-priorities`,
   //       init: {
   //         method: "PUT",
   //         headers: {
@@ -273,17 +216,75 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
   //     });
 
   //     if (response) {
+  //       // setOpenPageBlocks(false);
+  //       // form.resetFields();
   //       message.success(response.message);
-  //       setEditInfo({});
+  //       setEditInfo({})
   //       fetchPages();
   //       fetchPageBlocksDetails()
-  //       handlePriority();
   //     }
-  //   } catch (error: any) {
-  //     message.error(error?.message || "Something went wrong");
+  //   } catch (error) {
+  //     console.error("Validation Error:", error);
+  //     message.error("Please fill all required fields!");
   //   }
   // };
 
+  const handlePriority = async () => {
+    try {
+      const formValues = form.getFieldsValue(true);
+  
+      // ✅ Guard: Check if every block has a valid locationId
+      const allBlocksSaved = (formValues.rows || []).every((row: any) =>
+        row.layout.every(
+          (block: any) => !!block.locationId
+        )
+      );
+  
+      if (!allBlocksSaved) {
+        message.error("All block sections must be saved before you can change their order.");
+        return;
+      }
+  
+      // Prepare priority data
+      let globalPriority = 1;
+      const formattedBlocks = formValues.rows.flatMap((row: any) =>
+        row.layout.map((block: any) => ({
+          locationId: block.locationId,
+          priority: globalPriority++,
+        }))
+      );
+  
+      const finalData = {
+        pageId: pageId,
+        blocks: formattedBlocks,
+      };
+  
+      const response = await featuredFetch<ApiResult<{ message: string }>>({
+        input: `/block/page-block-priorities`,
+        init: {
+          method: "PUT",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify(finalData),
+        },
+      });
+  
+      if (response) {
+        message.success(response.message);
+        setEditInfo({});
+        fetchPages();
+        fetchPageBlocksDetails();
+      }
+    } catch (error) {
+      console.error("Validation Error:", error);
+      message.error("Please fill all required fields!");
+    }
+  };
+  
+  
 
   const handleSaveSingleBlock = async (rowIndex: any) => {
   try {
@@ -643,16 +644,56 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
     }
   };
 
+  // const handleDragEnd = (result: any) => {
+  //   if (!result.destination) return;
+  //   let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+  //   const [movedItem] = currentRows.splice(result.source.index, 1);
+  //   let movedRowData = { ...movedItem, isExpanded: false };
+  //   currentRows.splice(result.destination.index, 0, movedRowData);
+  //   form.setFieldsValue({ rows: currentRows });
+  //   setRows(currentRows);
+  //   handlePriority();
+  // };
+
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
-    let currentRows = JSON.parse(JSON.stringify(form.getFieldValue("rows") || rows));
+  
+    const formValues = form.getFieldsValue(true);
+  
+    const allBlocksSaved = (formValues.rows || []).every((row: any) =>
+      row.layout.every(
+        (block: any) => !!block.locationId 
+      )
+    );
+  
+    if (!allBlocksSaved) {
+      message.error("All block sections must be saved before you can change their order.");
+      return;
+    }
+  
+    const currentRows = JSON.parse(
+      JSON.stringify(form.getFieldValue("rows") || rows)
+    );
     const [movedItem] = currentRows.splice(result.source.index, 1);
-    let movedRowData = { ...movedItem, isExpanded: false };
+    const movedRowData = { ...movedItem, isExpanded: false };
     currentRows.splice(result.destination.index, 0, movedRowData);
+  
     form.setFieldsValue({ rows: currentRows });
     setRows(currentRows);
+  
     handlePriority();
   };
+  
+  
+  const formValues = form.getFieldsValue(true);
+  const allBlocksSaved = (formValues.rows || []).every((row: any) =>
+    row.layout.every(
+      (block: any) =>
+        block.locationId !== null && block.locationId !== undefined
+    )
+  );
+  
+
 
   const getDropdownMenu = (index: number) => (
     <Menu onClick={({ key }) => addRow(key as string, index)}>
@@ -760,7 +801,12 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                 style={{ overflow: "visible" }}
               >
                 {rows.map((row: any, rowIndex) => (
-                  <Draggable key={row.id} draggableId={row.id} index={rowIndex}>
+
+
+
+
+
+                  <Draggable key={row.id} draggableId={row.id} index={rowIndex} isDragDisabled={!allBlocksSaved} >
                     {(provided) => (
 
                       <div
@@ -776,15 +822,13 @@ const PageBlocks: FC<PageBlockProps> = ({ record, openPageBlocks, setOpenPageBlo
                               ? "#ff4d4f" // Red border if status is 0 or missing
                               : "#52c41a" // Green border if all are active
                             }`,
+
                           padding: "5px 20px 20px 20px",
                           borderRadius: "4px",
                           background: "#e5eefc",
                           ...provided.draggableProps.style,
                         }}
                       >
-
-
-
 
                         <div
                           style={{

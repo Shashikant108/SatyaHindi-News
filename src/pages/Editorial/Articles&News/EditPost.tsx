@@ -151,7 +151,6 @@ export default function EditPost() {
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
   const [isPublished, setIsPublished] = useState<boolean>(false);
   const [leadVideoURL, setLeadVideoURL] = useState("");
-  // const [currentPage, setCurrentPage] = useState(1);
   const [imagepage, setImgPage] = useState(1);
 
   const [imagequery, setImageQuery] = useState("");
@@ -161,7 +160,6 @@ export default function EditPost() {
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
   const [fileType, setFileType] = useState<"image">("image");
   const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
-
 
   const [page, setPage] = useState<Record<string, number>>({});
   const [pageSize, setPageSize] = useState<Record<string, number>>({});
@@ -195,9 +193,6 @@ export default function EditPost() {
   }, [selectedStoryID]);
 
 
-
-
-
   const handleImageSearch = () => {
     setImageSearch(imagequery);
     setImgPage(1)
@@ -206,7 +201,6 @@ export default function EditPost() {
     setImageQuery("");
     setImageSearch("");
   };
-
 
 
   // twitter   
@@ -228,8 +222,6 @@ export default function EditPost() {
 
   const [twitterUrl, setTwitterUrl] = useState<{ id: string; url: string } | null>(null);
   const debouncedUrl = useDebounce(twitterUrl, 800); // 800ms delay
-
-
 
 
   useEffect(() => {
@@ -378,15 +370,12 @@ export default function EditPost() {
       );
     });
 
-    // Update the ref to current fields for next comparison
     prevSelectedFieldsRef.current = currentFieldIds;
 
   }, [selectedFields]);
 
 
-
-
-
+ 
   const handleStoriesDateChange = (fieldId: string, dates: any, drawerType: any) => {
     if (dates) {
       const start = dayjs(dates[0]).format("DD-MM-YYYY");
@@ -822,124 +811,7 @@ export default function EditPost() {
   const [selectedFile, setSelectedFile] = useState<File | any>(null);
   const [filePreview, setFilePreview] = useState<string>("");
   const [uploadForm] = Form.useForm();
-  // const handleDragEnter = (e: React.DragEvent) => {
-  //   e.preventDefault();
-  //   e.stopPropagation();
-  // };
-
-  // const handleDragLeave = (e: React.DragEvent) => {
-  //   e.preventDefault();
-  //   e.stopPropagation();
-  // };
-
-  // const handleDrop = (e: React.DragEvent) => {
-  //   e.preventDefault();
-  //   e.stopPropagation();
-
-  //   const files = e.dataTransfer.files;
-  //   if (files.length > 0) {
-  //     handleFiles(files);
-  //   }
-  // };
-
-
-  // const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const files = e.target.files;
-  //   if (files && files.length > 0) {
-  //     handleFiles(files);
-  //     e.target.value = "";
-  //   }
-  // };
-
-  // const handleFiles = async (files: FileList) => {
-  //   const selectedFile = files[0];
-
-  //   const img = new Image();
-  //   const objectUrl = URL.createObjectURL(selectedFile);
-  //   img.src = objectUrl;
-
-  //   img.onload = async () => {
-  //     const width = img.width;
-  //     const height = img.height;
-  //     const aspectRatio = width / height;
-
-  //     if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
-  //       message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
-  //       URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
-  //       return;
-  //     }
-  //     if (activeBrowse) {
-  //       setBrowseUrl(objectUrl)
-
-  //     } else if (activeBlockQuote) {
-  //       setBlockQuoteUrl(objectUrl)
-  //     }
-
-  //     else {
-  //       setImageUrl(objectUrl); // ✅ Show temporary preview before upload
-  //     }
-  //     setIsUploading(true);
-
-  //     try {
-  //       await uploadImage(selectedFile);
-  //       message.success("Image uploaded successfully!");
-  //       fetchmedia("image")
-  //     } catch (error: any) {
-  //       message.error(error.message || "Image upload failed.");
-  //     } finally {
-  //       setIsUploading(false); // ✅ Hide "Uploading..." message
-  //       URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
-  //     }
-  //   };
-
-  //   img.onerror = () => {
-  //     alert("Invalid image file.");
-  //     URL.revokeObjectURL(objectUrl); // ✅ Cleanup
-  //   };
-  // };
-
-
-  // const uploadImage = async (file: File) => {
-  //   try {
-  //     const token = localStorage.getItem("CMS_TOKEN");
-  //     const formData = new FormData();
-  //     formData.append("file", file);
-
-  //     const response = await featuredFetch<ApiResult<any>>({
-  //       input: `media/upload/image`, // API URL
-  //       init: {
-  //         method: "POST",
-  //         headers: {
-  //           Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
-  //           source: "web-admin",
-  //         },
-  //         body: formData, // ✅ Pass FormData directly
-  //       },
-  //     });
-
-  //     if (response && response.status === 1) {
-
-  //       if (activeBrowse) {
-  //         setBrowseUrl(response.payload.filePath)
-  //       }
-
-  //       else if (activeBlockQuote) {
-  //         setBlockQuoteUrl(response.payload.filePath)
-  //       }
-  //       else {
-  //         setImageUrl(response.payload.filePath);
-  //         form.setFieldValue("leadImage", response.payload.filePath)
-  //       }
-
-  //     } else {
-  //       throw new Error(response?.message || "File upload failed.");
-  //     }
-  //   } catch (error: any) {
-  //     throw new Error(error.message || "Error while uploading.");
-  //   }
-  // };
+  
   const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1053,9 +925,6 @@ export default function EditPost() {
     setSelectedFile(null);
     uploadForm.resetFields();
   };
-
-
-
 
 
 
@@ -3853,33 +3722,7 @@ export default function EditPost() {
 
               {fileType === "image" ? (
 
-                // <div
-                //   className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
-                //             border-dashed transition duration-200`}
-                //   onDragEnter={handleDragEnter}
-                //   onDragLeave={handleDragLeave}
-                //   onDragOver={(e) => e.preventDefault()}
-                //   onDrop={handleDrop}
-                // > 
-                //   <div className="flex flex-col items-center justify-center">
-                //     <InboxOutlined className="text-4xl text-red-500" />
-                //     <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
-                //   </div>
-                //   <div className="mt-4 flex justify-center">
-                //     <label
-                //       htmlFor="fileInput"
-                //       className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                //     >
-
-
-                //       {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                //       {isUploading ? "Uploading..." : "Upload Image"}
-
-
-                //     </label>
-                //     <input id="fileInput" ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-                //   </div>
-                // </div>
+                
 
                 <>
                   <div

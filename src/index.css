@@ -244,7 +244,7 @@
 /* .custom-steps .ant-steps-item-icon {
   background-color: inherit !important;
   color: inherit !important;
-} */  
+} */
 
 .custom-steps .ant-steps-item-process .ant-steps-item-title {
   color: red !important;
@@ -316,7 +316,21 @@ div[contenteditable] ul {
 }
 
 
+.contenteditable-editor a {
+  color: #4d93e4;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
+.contenteditable-editor a:hover {
+  /* color: #1256c2;  */
+  color: red; 
+  /* or any other hover color */
+}
+
+.contenteditable-editor a {
+  @apply text-blue-600 underline;
+}
 
 /* Editor container styling */
 .contenteditable-editor {
@@ -324,46 +338,47 @@ div[contenteditable] ul {
   padding: 8px;
   border: 1px solid #ccc;
   outline: none;
-  font-family: Arial, sans-serif; /* Default font */
+  font-family: Arial, sans-serif;
+  /* Default font */
   font-size: 16px;
   line-height: 1.4;
 }
 
 /* Headings styling */
-.contenteditable-editor h1 {
-  font-size: 2.5em;
+/* .contenteditable-editor h1 {
+  font-size: 2em;
   font-weight: bold;
   margin: 0.67em 0;
-}
+} */
 
 .contenteditable-editor h2 {
-  font-size: 2em;
+  font-size: 1.3em;
   font-weight: bold;
   margin: 0.75em 0;
 }
 
 .contenteditable-editor h3 {
-  font-size: 1.75em;
+  font-size: 1.1em;
   font-weight: bold;
   margin: 0.83em 0;
 }
 
 .contenteditable-editor h4 {
-  font-size: 1.5em;
+  font-size: 1em;
   font-weight: bold;
-  margin: 1.12em 0;
+  margin: 1.33em 0;
 }
 
 .contenteditable-editor h5 {
-  font-size: 1.25em;
+  font-size: 0.73em;
   font-weight: bold;
-  margin: 1.5em 0;
+  margin: 1.67em 0;
 }
 
 .contenteditable-editor h6 {
-  font-size: 1em;
+  font-size: 0.57em;
   font-weight: bold;
-  margin: 1.67em 0;
+  margin: 2.33em 0;
 }
 
 /* Fonts explicitly specified (to see font changes) */
@@ -371,4 +386,3 @@ div[contenteditable] ul {
   /* Just to ensure font-family inline styles apply properly */
   font-style: normal;
 }
-

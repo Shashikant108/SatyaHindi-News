@@ -3261,7 +3261,6 @@ export default function AddNewPost() {
                                         </div>
                                     </div>
 
-
                                     <Modal
                                         title="Upload Image"
                                         visible={uploadModalVisible}

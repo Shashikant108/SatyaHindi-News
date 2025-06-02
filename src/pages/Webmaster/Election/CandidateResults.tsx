@@ -63,7 +63,7 @@ export default function CandidateResults(candidateData: any) {
   };
 
 
-  
+
 
 
   const closeDrawer = () => {
@@ -153,7 +153,7 @@ export default function CandidateResults(candidateData: any) {
       setLoading(true);
 
       const query = createQueryString({
-        page:imagepage,
+        page: imagepage,
         recPerPage: imgPerPage,
         q: imageSearch,
         fileType: "image"
@@ -236,55 +236,57 @@ export default function CandidateResults(candidateData: any) {
     img.src = objectUrl;
 
     img.onload = async () => {
-        try {
-            await uploadImage(selectedFile); // ✅ Upload image
-            fetchImages()
-        } catch (error: any) {
-            message.error(error.message || "Image upload failed.");
-        } finally {
-            URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
-        }
+      try {
+        await uploadImage(selectedFile); // ✅ Upload image
+        fetchImages()
+      } catch (error: any) {
+        message.error(error.message || "Image upload failed.");
+      } finally {
+        URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
+      }
     };
 
     img.onerror = () => {
-        URL.revokeObjectURL(objectUrl); // ✅ Cleanup
+      URL.revokeObjectURL(objectUrl); // ✅ Cleanup
     };
-};
+  };
 
-const uploadImage = async (file: File) => {
+  const uploadImage = async (file: File) => {
     try {
-        const token = localStorage.getItem("CMS_TOKEN");
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("imageType", "profile");
+      const token = localStorage.getItem("CMS_TOKEN");
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("imageType", "profile");
+      formData.append("fileType", "1");
 
 
-        setIsUploading(true);
-        const response = await featuredFetch<ApiResult<any>>({
-            input: `media/upload/image`, // API URL
-            init: {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`, 
-                    source: "web-admin",
-                },
-                body: formData, 
-            },
-        });
 
-        if (response && response.status === 1) {
-            setImageUrl(response.payload.filePath);
-            message.success(response?.message)
+      setIsUploading(true);
+      const response = await featuredFetch<ApiResult<any>>({
+        input: `media/upload/image`, // API URL
+        init: {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+          body: formData,
+        },
+      });
 
-        } else {
-            throw new Error(response?.message || "File upload failed.");
-        }
+      if (response && response.status === 1) {
+        setImageUrl(response.payload.filePath);
+        message.success(response?.message)
+
+      } else {
+        throw new Error(response?.message || "File upload failed.");
+      }
     } catch (error: any) {
-        message.error(error || "Error while uploading.");
+      message.error(error || "Error while uploading.");
     } finally {
-        setIsUploading(false);
+      setIsUploading(false);
     }
-};
+  };
 
 
 
@@ -783,13 +785,13 @@ const uploadImage = async (file: File) => {
 
         </div>
 
-        <Drawer width="50%" placement="right" 
-            onClose={() => {
-              setOpen(false);
-              handleImageClear();
-            }}
-             open={open} 
-             maskClosable={false}>
+        <Drawer width="50%" placement="right"
+          onClose={() => {
+            setOpen(false);
+            handleImageClear();
+          }}
+          open={open}
+          maskClosable={false}>
           <div
             className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
             onDragEnter={handleDragEnter}

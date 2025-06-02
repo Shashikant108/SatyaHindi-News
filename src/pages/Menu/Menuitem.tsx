@@ -32,6 +32,7 @@ const MenuItemComponent: React.FC<AddRoleProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [items, setItems] = useState<any>([]);
+  console.log('items',items)
   const [catlist, setCatList] = useState<Category[]>([]);
   const [paglist, setPagList] = useState<Category[]>([]);
   const [constent, setConstant] = useState<any>([]);
@@ -152,7 +153,6 @@ useEffect(()=>{
           },
         },
       });
-
       if (response && response.status === 1) {
         const Listpage = response.payload.map((cat: any) => ({
           ID: cat.uniqueId,
@@ -185,7 +185,8 @@ useEffect(()=>{
           },
         },
       });
-
+  
+       console.log('static',response)
       if (response && response.status === 1) {
         const Listpage = response.payload.map((cont: any) => ({
           ID: cont.ID,
@@ -231,6 +232,7 @@ useEffect(()=>{
 
 
         if (data.items && Array.isArray(data.items)) {
+       
           const formattedItems = data.items.map((item: any) => ({
             id: item.ID?.toString() || "",
             type:
@@ -251,6 +253,7 @@ useEffect(()=>{
             showSubCategory: item.showSubCategory === 1,
             icon: item.icon || null,
           }));
+             console.log('formattedItems',formattedItems)
           setItems(formattedItems);
         }
       } else {
@@ -266,7 +269,7 @@ useEffect(()=>{
 
   const handleAdd = (index?: number) => {
     const newItem = {
-      id: Date.now().toString(),
+      id: 0,
       type: "link",
       value: "",
       selectedValue: "",
@@ -293,8 +296,6 @@ useEffect(()=>{
     newItems.splice(result.destination.index, 0, movedItem);
     setItems(newItems);
   };
-
-
 
   // Update the icon picker handlers
   const handleSelectIcon = (svgString: string,) => { //iconName: string
@@ -355,12 +356,6 @@ useEffect(()=>{
           menuPath = item.selectedValue;
         }
 
-        // else if (item.type === "static-page") {
-        //   menuText = item.value;
-        //   menuTextLng = item.selectedValue ? String(item.selectedValue) : "";
-        //   menuPath = item.selectedValue;
-        // }
-
         else if (item.type === "static-page") {
           const matchedStaticPage = constent.find(
             (page: any) => page.pageTitle === item.value
@@ -370,11 +365,12 @@ useEffect(()=>{
             ? String(item.selectedValue) 
             : matchedStaticPage?.pageTitleLng || "";
           menuPath = matchedStaticPage?.pageSlug || "";
+           menuTypeId = matchedStaticPage ? matchedStaticPage.ID : null;
         }
         
 
         const formattedItem: any = {
-          ID: 0,
+           ID: item.id,
           menuType: menuTypeName,
           menuTypeId: menuTypeId,
           menuText: menuText,
@@ -731,7 +727,7 @@ useEffect(()=>{
                               >
                                 {constent.map((cont: any) => (
                                   <Option
-                                    key={cont.pageTitle} 
+                                    key={cont.ID} 
                                     value={cont.pageTitle}
                                     label={cont.pageTitle}
                                   >

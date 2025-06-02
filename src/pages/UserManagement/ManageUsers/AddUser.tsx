@@ -213,6 +213,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
         const formData = new FormData();
         formData.append("file", file);
         formData.append("imageType", "profile");
+         formData.append("fileType", "1");
 
         const response = await featuredFetch<ApiResult<any>>({
             input: `media/upload/image`, 

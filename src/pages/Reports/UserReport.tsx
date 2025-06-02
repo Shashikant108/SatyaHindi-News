@@ -157,17 +157,17 @@ const UserReport: React.FC = () => {
           documents: user.docxCount.toLocaleString('en-IN'),
           videoCount: user.videoCount.toLocaleString('en-IN'),
         }));
-
         setDataa(userList);
         setTotalData(response.payload.summary)
         const total = response.payload.paginationInfo?.total;
-        if (total !== undefined) {
-          setTotalRecords(total);
-        } else {
-          message.error(
-            "Error `paginationInfo.total` is missing in API response"
-          );
-        }
+         setTotalRecords(total);
+        // if (total !== undefined) {
+        //   setTotalRecords(total);
+        // } else {
+        //   message.error(
+        //     "Error `paginationInfo.total` is missing in API response"
+        //   );
+        // }
       } else {
         message.error(response.message);
       }

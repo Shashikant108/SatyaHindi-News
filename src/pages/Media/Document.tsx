@@ -1,4 +1,4 @@
-import { DeleteOutlined, DownloadOutlined, EditOutlined, EllipsisOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { DeleteOutlined, DownloadOutlined, EditOutlined, EllipsisOutlined, FileUnknownOutlined, InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Drawer, Dropdown, Form, Input, Menu, message, Modal, Popconfirm, Spin, Switch } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
 import { useQueryState } from "nuqs";
@@ -317,7 +317,7 @@ export default function Document() {
             formData.append("file", docFile);
             formData.append("mediaTitle", values.title);
             formData.append("mediaTitleLng", values.titleLng);
-            formData.append("altText", values.altText || "");
+            // formData.append("altText", values.altText || "");
             formData.append("fileType", "3"); // fileType 3 for document
 
             const response = await featuredFetch<ApiResult<any>>({
@@ -348,6 +348,46 @@ export default function Document() {
         }
     };
 
+
+    const getFileIcon = (fileType: string) => {
+        if (fileType === "application/pdf") {
+            return <BsFiletypePdf className="text-5xl text-red-500" />;
+        }
+        if (
+            fileType === "application/msword" ||
+            fileType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ) {
+            return <BsFiletypeDoc className="text-5xl text-blue-600" />;
+        }
+        if (fileType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+            return <BsFiletypeXlsx className="text-5xl text-green-600" />;
+        }
+
+        return <FileUnknownOutlined className="text-5xl text-gray-500" />;
+    };
+
+
+    
+    const [isHindiValid, setIsHindiValid] = useState(true);
+
+    // allowed charter
+    // Hindi consonants (क, ख, ग... ह)
+    // Hindi vowels (अ, आ, इ, ई... औ)
+    // Matras (ा, ि, ी... ौ)
+    // Special Hindi signs (ं, ः, ँ)
+    // Nukta (़), Chandrabindu
+    // Space ( )
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        const hindiRegex = /^[\u0900-\u097F\s]+$/;
+
+        if (value === "" || hindiRegex.test(value)) {
+            setIsHindiValid(true);
+        } else {
+            setIsHindiValid(false);
+            message.error("Please enter only Hindi characters.");
+        }
+    };
     const fileTypeMapping: any = {
         "application/pdf": { label: "PDF", icon: <BsFiletypePdf className="text-red-500 w-6 h-6" /> },
         "application/msword": { label: "DOC", icon: <BsFiletypeDoc className="text-blue-500 w-6 h-6" /> },
@@ -530,8 +570,31 @@ export default function Document() {
                                     footer={null}
                                 >
                                     <div className="flex gap-6">
-                                        <div className="border rounded-md p-4 w-1/2">
+                                        {/* <div className="border rounded-md p-4 w-1/2">
                                             <div className="text-gray-700 font-medium">{docFile?.name}</div>
+                                            <div className="text-sm text-gray-500">
+                                                {(docFile?.size / (1024 * 1024)).toFixed(2)} MB
+                                            </div>
+
+                                            <div className="mt-4">
+                                                <label
+                                                    htmlFor="modalDocInput"
+                                                    className="flex justify-center px-4 py-1 border border-gray-400 text-gray-800 rounded cursor-pointer hover:border-gray-700"
+                                                >
+                                                    Change Document
+                                                </label>
+                                                <input
+                                                    id="modalDocInput"
+                                                    type="file"
+                                                    accept=".pdf,.doc,.docx,.xlsx"
+                                                    className="hidden"
+                                                    onChange={handleDocumentFileChange}
+                                                />
+                                            </div>
+                                        </div> */}
+                                        <div className="border rounded-md p-4 w-1/2 flex flex-col items-center justify-center gap-3 text-center">
+                                            {getFileIcon(docFile?.type)}
+                                            <div className="text-gray-700 font-medium break-all">{docFile?.name}</div>
                                             <div className="text-sm text-gray-500">
                                                 {(docFile?.size / (1024 * 1024)).toFixed(2)} MB
                                             </div>
@@ -553,6 +616,7 @@ export default function Document() {
                                             </div>
                                         </div>
 
+
                                         <div className="w-1/2">
                                             <Form form={docUploadForm} layout="vertical">
                                                 <Form.Item
@@ -563,21 +627,27 @@ export default function Document() {
                                                     <Input placeholder="Enter title in English" />
                                                 </Form.Item>
 
+
                                                 <Form.Item
                                                     label="Title (Hindi)"
                                                     name="titleLng"
                                                     rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                                                    validateStatus={!isHindiValid ? "error" : ""}
+                                                    help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
                                                 >
-                                                    <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                                                    <Input
+                                                        placeholder="हिंदी में शीर्षक दर्ज करें"
+                                                        onChange={handleTitleChange}
+                                                    />
                                                 </Form.Item>
 
-                                                <Form.Item
+                                                {/* <Form.Item
                                                     label="Alt Text"
                                                     name="altText"
                                                     rules={[{ required: true, message: "Please enter alt text" }]}
                                                 >
                                                     <Input placeholder="Enter alt text for document" />
-                                                </Form.Item>
+                                                </Form.Item> */}
                                             </Form>
 
                                             <div className="flex gap-3">

@@ -317,20 +317,16 @@ div[contenteditable] ul {
 
 
 .contenteditable-editor a {
-  color: #4d93e4;
+  color: #dc2626;
   text-decoration: underline;
   cursor: pointer;
+  font-weight: bold;
 }
 
 .contenteditable-editor a:hover {
-  /* color: #1256c2;  */
-  color: red; 
-  /* or any other hover color */
+  color: #b91c1c;
 }
 
-.contenteditable-editor a {
-  @apply text-blue-600 underline;
-}
 
 /* Editor container styling */
 .contenteditable-editor {

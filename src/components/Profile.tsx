@@ -9,7 +9,7 @@ import {
   PictureOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
-import { IoKeyOutline, } from "react-icons/io5";
+// import { IoKeyOutline, } from "react-icons/io5";
 import { useUserContext } from "../context/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
 import featuredFetch from "../utils/featured-fetch";
@@ -26,6 +26,7 @@ interface UserInfo {
   userImage: string;
   username: any;
 }
+
 
 const Profile = () => {
   const [user, setUser] = useState<UserInfo | null>(null);
@@ -53,7 +54,6 @@ const Profile = () => {
     }, 5000);
 
     return () => clearTimeout(timer);
-
   }, []);
 
   const fetchProfileDetails = async () => {
@@ -119,8 +119,9 @@ const Profile = () => {
 
       if (response?.status === 1) {
         message.success(response.message || `Profile updated successfully!`);
-        // fetchProfileDetails();
         setModalVisible(false)
+        setIsEditing(false)
+        fetchProfileDetails();
       } else {
         message.error(response?.message || `Failed to update profile`);
       }
@@ -390,7 +391,7 @@ const Profile = () => {
 
             </div>
           </div>
-          <div onClick={() => {
+          {/* <div onClick={() => {
             setModalVisible(true);
             setIsChangePassword(true);
             setStep("initial");
@@ -401,7 +402,7 @@ const Profile = () => {
               <IoKeyOutline />
             </div>
             Change Password
-          </div>
+          </div> */}
         </motion.div>
 
       </AnimatePresence>
@@ -427,7 +428,6 @@ const Profile = () => {
           open={dropdownVisible}
           onOpenChange={(flag) => {
             setDropdownVisible(flag);
-
           }}
           placement="bottomRight"
         >

@@ -108,15 +108,58 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
         if (open) fetchImages();
     }, [open, imagePage, imageSearch]);
 
+    // const handleFileForPreview = (file: File) => {
+    //     if (!file.type.startsWith("image/")) {
+    //         message.error("Only image files are allowed!");
+    //         return;
+    //     }
+    //     setSelectedFile(file);
+    //     setFilePreview(URL.createObjectURL(file));
+    //     setUploadModalVisible(true);
+    // };
+
+
     const handleFileForPreview = (file: File) => {
         if (!file.type.startsWith("image/")) {
             message.error("Only image files are allowed!");
             return;
         }
-        setSelectedFile(file);
-        setFilePreview(URL.createObjectURL(file));
-        setUploadModalVisible(true);
+
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+            const width = img.width;
+            const height = img.height;
+            const aspectRatio = width / height;
+            if (imageType) {
+                if (width < 300 || height < 300 || Math.abs(aspectRatio - 1) > 0.01) {
+                    message.error("Image must be at least 300x300px and have an aspect ratio of 1:1.");
+                    URL.revokeObjectURL(objectUrl);
+                    return;
+                }
+            } else {
+                if ((width < 534 || height < 300) || (aspectRatio < 1.71 || aspectRatio > 1.79)) {
+                    message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
+                    URL.revokeObjectURL(objectUrl); // cleanup
+                    return;
+                }
+            }
+
+            // ✅ Valid image
+            setSelectedFile(file);
+            setFilePreview(objectUrl);
+            setUploadModalVisible(true);
+        };
+
+        img.onerror = () => {
+            message.error("Invalid image file.");
+            URL.revokeObjectURL(objectUrl);
+        };
+
+        img.src = objectUrl;
     };
+
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files.length > 0) {
@@ -181,6 +224,30 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
         setSelectedFile(null);
         uploadForm.resetFields();
     };
+
+
+
+    const [isHindiValid, setIsHindiValid] = useState(true);
+
+    // allowed charter
+    // Hindi consonants (क, ख, ग... ह)
+    // Hindi vowels (अ, आ, इ, ई... औ)
+    // Matras (ा, ि, ी... ौ)
+    // Special Hindi signs (ं, ः, ँ)
+    // Nukta (़), Chandrabindu
+    // Space ( )
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        const hindiRegex = /^[\u0900-\u097F\s]+$/;
+
+        if (value === "" || hindiRegex.test(value)) {
+            setIsHindiValid(true);
+        } else {
+            setIsHindiValid(false);
+            message.error("Please enter only Hindi characters.");
+        }
+    };
+
 
     return (
         <Drawer
@@ -273,12 +340,25 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
                             >
                                 <Input placeholder="Enter title in English" />
                             </Form.Item>
-                            <Form.Item
+                            {/* <Form.Item
                                 label="Title (Hindi)"
                                 name="titleLng"
                                 rules={[{ required: true, message: "Please enter title in Hindi" }]}
                             >
                                 <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                            </Form.Item> */}
+
+                            <Form.Item
+                                label="Title (Hindi)"
+                                name="titleLng"
+                                rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                                validateStatus={!isHindiValid ? "error" : ""}
+                                help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
+                            >
+                                <Input
+                                    placeholder="हिंदी में शीर्षक दर्ज करें"
+                                    onChange={handleTitleChange}
+                                />
                             </Form.Item>
                             <Form.Item
                                 label="Alt Text"

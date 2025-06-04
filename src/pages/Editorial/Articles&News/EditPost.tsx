@@ -18,7 +18,7 @@ import CustomEditor from '../../../components/CustomEditor';
 
 
 
-import { IoIosArrowDown, IoMdEye } from 'react-icons/io';
+import { IoIosArrowDown, IoMdEye, IoMdTime } from 'react-icons/io';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
@@ -31,7 +31,7 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
-import { createQueryString, slugify } from '../../../utils/helpers';
+import { createQueryString,  } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
@@ -158,6 +158,7 @@ export default function EditPost() {
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
+  console.log(selectedPrimaryCategoryEng)
   const [fileType, setFileType] = useState<"image">("image");
   const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
 
@@ -253,10 +254,21 @@ export default function EditPost() {
   // }, [selectedFields]);
 
 
+  const publishChecklist = [
+    { value: "title", label: " Are You Check English Title ?" },
+    { value: "titleLng", label: " Are You Check Hindi Title ?" },
+    // Add more items if needed
+  ];
+
+  const totalChecklistLength = publishChecklist.length;
+
+  const [publishChecks, setPublishChecks] = useState<string[]>([]);
+
 
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [activeDrawerFieldId, setActiveDrawerFieldId] = useState<string | null>(null);
   const [drawerType, setDrawerType] = useState<"related-news" | "video-news" | null>(null);
+
 
   const resetFilters = (fieldId: any) => {
     setSearch(prev => ({ ...prev, [fieldId]: "" }));
@@ -266,7 +278,7 @@ export default function EditPost() {
     setStartDate(prev => ({ ...prev, [fieldId]: "" }));
     setEndDate(prev => ({ ...prev, [fieldId]: "" }));
     setPage(prev => ({ ...prev, [fieldId]: 1 }));
-    setPageSize(prev => ({ ...prev, [fieldId]: 10 }));
+    setPageSize(prev => ({ ...prev, [fieldId]: 15 }));
   };
 
 
@@ -289,7 +301,7 @@ export default function EditPost() {
 
       const query = createQueryString({
         page: currentPage || page[fieldId] || 1,
-        recPerPage: currentPageSize || pageSize[fieldId] || 10,
+        recPerPage: currentPageSize || pageSize[fieldId] || 15,
         q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
         categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
         author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "",
@@ -349,8 +361,6 @@ export default function EditPost() {
 
 
 
-
-
   const prevSelectedFieldsRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -365,7 +375,7 @@ export default function EditPost() {
 
     // Fetch articles only for newly added fields
     newlyAddedFieldIds.forEach((fieldId) => {
-      fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], startDate[fieldId] || "",
+      fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 15, search[fieldId] || "", category[fieldId], author[fieldId], startDate[fieldId] || "",
         endDate[fieldId] || "", drawerType === "video-news" ? 3 : storyTypeFilter[fieldId]
       );
     });
@@ -375,7 +385,7 @@ export default function EditPost() {
   }, [selectedFields]);
 
 
- 
+
   const handleStoriesDateChange = (fieldId: string, dates: any, drawerType: any) => {
     if (dates) {
       const start = dayjs(dates[0]).format("DD-MM-YYYY");
@@ -389,7 +399,7 @@ export default function EditPost() {
       fetchArticles(
         fieldId,
         1,
-        pageSize[fieldId] || 10,
+        pageSize[fieldId] || 15,
         search[fieldId] || "",
         category[fieldId] || "",
         author[fieldId] || "",
@@ -406,7 +416,7 @@ export default function EditPost() {
       fetchArticles(
         fieldId,
         1,
-        pageSize[fieldId] || 10,
+        pageSize[fieldId] || 15,
         search[fieldId] || "",
         category[fieldId] || "",
         author[fieldId] || "",
@@ -624,8 +634,8 @@ export default function EditPost() {
       } else {
         message.error(response?.message || "Failed to load media");
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      // message.error(err);
     } finally {
       setLoading(false);
     }
@@ -640,32 +650,8 @@ export default function EditPost() {
   };
 
 
+
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
-
-  // const addField = (key: string, label: string, parentId?: string) => {
-  //   const newFieldId = uuidv4(); // ✅ Ek hi UUID generate karo
-  //   const newField = {
-  //     id: newFieldId, key, label, menu: [...menuItems],
-  //   };
-
-  //   setSelectedFields((prevFields) => {
-  //     if (parentId) {
-  //       const parentIndex = prevFields.findIndex((field) => field.id === parentId);
-  //       if (parentIndex !== -1) {
-  //         return [
-  //           ...prevFields.slice(0, parentIndex + 1), // ✅ Parent tak ka data
-  //           newField, // ✅ Parent ke just niche insert karo
-  //           ...prevFields.slice(parentIndex + 1), // ✅ Baaki fields maintain rakho
-  //         ];
-  //       }
-  //     }
-
-  //     return [newField, ...prevFields];
-  //   });
-
-  //   // ✅ Yahi ID submenu ke liye use karo
-  //   setOpenSubmenus((prev) => ({ ...prev, [newFieldId]: null }));
-  // };
 
   const fieldRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [newlyAddedFieldId, setNewlyAddedFieldId] = useState<string | null>(null);
@@ -811,7 +797,7 @@ export default function EditPost() {
   const [selectedFile, setSelectedFile] = useState<File | any>(null);
   const [filePreview, setFilePreview] = useState<string>("");
   const [uploadForm] = Form.useForm();
-  
+
   const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -832,16 +818,51 @@ export default function EditPost() {
   };
 
   // New unified handler for both drag-drop and file input
+  // const handleFileForPreview = (file: File) => {
+  //   // Validate image type
+  //   if (!file.type.startsWith('image/')) {
+  //     message.error("Only image files are allowed!");
+  //     return;
+  //   }
+
+  //   setSelectedFile(file);
+  //   setFilePreview(URL.createObjectURL(file));
+  //   setUploadModalVisible(true); // Open modal
+  // };
+
+
   const handleFileForPreview = (file: File) => {
-    // Validate image type
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith("image/")) {
       message.error("Only image files are allowed!");
       return;
     }
 
-    setSelectedFile(file);
-    setFilePreview(URL.createObjectURL(file));
-    setUploadModalVisible(true); // Open modal
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      const width = img.width;
+      const height = img.height;
+      const aspectRatio = width / height;
+
+      if ((width < 534 || height < 300) || (aspectRatio < 1.71 || aspectRatio > 1.79)) {
+        message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
+        URL.revokeObjectURL(objectUrl); // cleanup
+        return;
+      }
+
+      // ✅ Valid image
+      setSelectedFile(file);
+      setFilePreview(objectUrl);
+      setUploadModalVisible(true);
+    };
+
+    img.onerror = () => {
+      message.error("Invalid image file.");
+      URL.revokeObjectURL(objectUrl);
+    };
+
+    img.src = objectUrl;
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1528,32 +1549,26 @@ export default function EditPost() {
   const [autoUpdate, setAutoUpdate] = useState(true);
   const dateFormat = 'D MMM, YYYY HH:mm:ss A';
 
-
-  // Update time every second when autoUpdate is enabled
+  // Update every second if autoUpdate is true
   useEffect(() => {
-    // Using number type instead of NodeJS.Timeout
     let timer: number | undefined;
-
     if (autoUpdate) {
       timer = window.setInterval(() => {
         setPublishTime(moment());
       }, 1000);
     }
-
     return () => {
       if (timer !== undefined) {
-        window.clearInterval(timer);
+        clearInterval(timer);
       }
     };
   }, [autoUpdate]);
 
-
-  // Handle date change from picker
+  // Handle date selection
   const handleDateChange = (value: Moment | null) => {
     if (value && moment.isMoment(value)) {
-
       setPublishTime(value);
-      setAutoUpdate(false);
+      setAutoUpdate(false); // Stop live update on valid selection
     }
   };
 
@@ -1578,7 +1593,7 @@ export default function EditPost() {
             source: "web-admin",
           },
           body: JSON.stringify({
-            datetime: publishTime.unix(),
+            datetime: publishTime.unix(), // Convert to Unix timestamp
           }),
         },
       });
@@ -1861,6 +1876,7 @@ export default function EditPost() {
   }, [])
 
 
+
   useEffect(() => {
     form.setFieldsValue({ imageUrl });
   }, [imageUrl]);
@@ -1878,8 +1894,6 @@ export default function EditPost() {
       );
     }
   }, [browseUrl]);
-
-
 
   useEffect(() => {
     if (blockQuoteUrl && activeBlockQuoteFieldId) {
@@ -1909,8 +1923,8 @@ export default function EditPost() {
 
 
 
-  const EnglishTitleslug = slugify(existingArticleDetails?.title);
-  const primarycategory = slugify(selectedPrimaryCategoryEng);
+  // const EnglishTitleslug = slugify(existingArticleDetails?.title);
+  // const primarycategory = slugify(selectedPrimaryCategoryEng);
 
   const [tags, setTags] = useState([]); // API fetched options
   const [selectedTags, setSelectedTags] = useState([]); // User selected values
@@ -2102,12 +2116,93 @@ export default function EditPost() {
 
 
 
-  // const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
   // const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`;
+  const previewUrl = `https://www.satyahindi.com/india/cji-gavai-commendable-decision-i-will-not-take-any-government-post-after-retirement-145397.html?mode=preview`;
 
 
+  // Reverse time
+  const [apiTime, setApiTime] = useState<moment.Moment | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number>(0);
+  const [countdownVisible, setCountdownVisible] = useState(false);
+
+  // Dummy API time set on mount - 1 minute from now
+  useEffect(() => {
+    setApiTime(moment().add(1, "minutes"));
+  }, []);
+
+
+  // when api data are come the is apply
+
+  //   useEffect(() => {
+  //   const fetchPublishTime = async () => {
+  //     const response = await fetch("/api/article/123");
+  //     const data = await response.json();
+  //     const publishTime = data.publishTime;
+
+  //     if (publishTime) {
+  //       setApiTime(moment(publishTime)); // ← API time moment me convert karke set karo
+  //     }
+  //   };
+
+  //   fetchPublishTime();
+  // }, []);
+
+  useEffect(() => {
+    if (apiTime) {
+      const diff = apiTime.diff(moment(), "seconds");
+      if (diff > 0) {
+        setTimeLeft(diff);
+        setCountdownVisible(true);
+      }
+    }
+  }, [apiTime]);
+
+  useEffect(() => {
+    if (!countdownVisible || timeLeft <= 0) return;
+
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setCountdownVisible(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [countdownVisible]);
+
+  const formatTime = (seconds: number) => {
+    const hrs = String(Math.floor(seconds / 3600)).padStart(2, "0");
+    const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+    const secs = String(seconds % 60).padStart(2, "0");
+    return `${hrs}:${mins}:${secs}`;
+  };
+
+  const [isHindiValid, setIsHindiValid] = useState(true);
+  // allowed charter
+  // Hindi consonants (क, ख, ग... ह)
+  // Hindi vowels (अ, आ, इ, ई... औ)
+  // Matras (ा, ि, ी... ौ)
+  // Special Hindi signs (ं, ः, ँ)
+  // Nukta (़), Chandrabindu
+  // Space ( )
+  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const hindiRegex = /^[\u0900-\u097F\s]+$/;
+
+    if (value === "" || hindiRegex.test(value)) {
+      setIsHindiValid(true);
+    } else {
+      setIsHindiValid(false);
+      message.error("Please enter only Hindi characters.");
+    }
+  };
 
   const handleRowSelection = (fieldId: string, article: Article) => {
     setSelectedArticlesMap(prev => {
@@ -2128,8 +2223,6 @@ export default function EditPost() {
       };
     });
   };
-
-
 
 
 
@@ -2546,7 +2639,7 @@ export default function EditPost() {
                                 return (
                                   <button
                                     key={sub.key}
-                                    className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                    className="px-4 py-2 cursor-pointer hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                     onClick={(e) => { e.preventDefault(), addField(sub.key, sub.label) }}
                                     onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
 
@@ -3110,7 +3203,7 @@ export default function EditPost() {
                                   fetchArticles(
                                     field.id,
                                     1,
-                                    pageSize[field.id] || 10,
+                                    pageSize[field.id] || 15,
                                     search[field.id] || "",
                                     category[field.id] || "",
                                     author[field.id] || "",
@@ -3271,8 +3364,6 @@ export default function EditPost() {
                                 </div>
 
 
-
-
                                 {/* ✅ Independent Vertical Submenu */}
                                 {openSubmenus[field.id] === item.label && item.items && (
                                   <div className="absolute left-0 bottom-full mt-2 bg-white shadow-md rounded-lg w-40 border border-gray-200 animate-slideDown">
@@ -3281,7 +3372,7 @@ export default function EditPost() {
                                       return (
                                         <button
                                           key={sub.key}
-                                          className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                          className="px-4 py-2 cursor-pointer hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                           onClick={(e) => { e.preventDefault(); addField(sub.key, sub.label, field.id) }}
                                         >
                                           {SubIconComponent && <SubIconComponent className="text-gray-600" />}
@@ -3378,7 +3469,7 @@ export default function EditPost() {
           <div className="w-[25%] h-screen   overflow-y-auto  pr-4 sticky top-0  "  >
             <div className='w-full flex flex-col justify-center items-center  place-self-center '>
 
-              <div className='grid grid-cols-2 gap-4 w-full'>
+              <div className={`grid ${isPublished ? 'grid-cols-2' : 'grid-cols-1'} gap-4 w-full`}>
                 <div className=''>
                   <Form.Item shouldUpdate={false}>
                     <Dropdown overlay={addHandler} trigger={["hover"]}>
@@ -3389,9 +3480,8 @@ export default function EditPost() {
                       </div>
                     </Dropdown>
                   </Form.Item>
-
                 </div>
-                <div className=''>
+                {/* <div className=''>
                   <Form.Item>
 
                     <Popconfirm
@@ -3406,12 +3496,29 @@ export default function EditPost() {
                       </div>
                     </Popconfirm>
                   </Form.Item>
-                </div>
+                </div> */}
+                {isPublished && (
+                  <div className="">
+                    <Popconfirm
+                      title="Are you sure you want to Unpublish this story?"
+                      onConfirm={handleUnpublish}
+                      okText="Yes"
+                      cancelText="No"
+                      okButtonProps={{ danger: true }}
+                    >
+                      <div className="btn cursor-pointer">
+                        Unpublish
+                      </div>
+                    </Popconfirm>
+                  </div>
+                )}
+
               </div>
 
 
-              {!isPublished ?
+              {/* {!isPublished ?
                 <Form.Item label="Publish Time" name="publishTime" className='w-full'>
+
                   <ConfigProvider>
                     <MomentDatePicker
                       className="w-full"
@@ -3420,27 +3527,49 @@ export default function EditPost() {
                       onChange={handleDateChange}
                       value={publishTime}
                       allowClear={false}
+                      onOpenChange={(open) => {
+                        // When opening, pause live
+                        if (open && autoUpdate) {
+                          setAutoUpdate(false);
+                        }
+
+                        // When closing, if user didn’t change anything, resume auto
+                        if (!open && autoUpdate === false) {
+                          // Check if publishTime is still "now" (i.e., no change)
+                          const now = moment();
+                          const isStillNow = publishTime.isSame(now, 'second'); // can be 'minute' for softer match
+                          if (isStillNow) {
+                            setAutoUpdate(true);
+                          }
+                        }
+                      }}
                       disabledDate={(current) =>
                         current ? current.isBefore(moment().startOf('day')) : false
                       }
                       disabledTime={(current) => {
-                        if (!current || !current.isSame(moment(), 'day')) return {};
-
                         const now = moment();
-                        return {
-                          disabledHours: () => Array.from({ length: now.hour() }, (_, i) => i),
-                          disabledMinutes: (hour: number) =>
-                            hour === now.hour()
-                              ? Array.from({ length: now.minute() }, (_, i) => i)
-                              : [],
-                          disabledSeconds: (hour: number, minute: number) =>
-                            hour === now.hour() && minute === now.minute()
-                              ? Array.from({ length: now.second() }, (_, i) => i)
-                              : [],
-                        };
+                        if (current && current.isSame(now, 'day')) {
+                          return {
+                            disabledHours: () =>
+                              Array.from({ length: now.hour() }, (_, i) => i),
+                            disabledMinutes: (hour: number) =>
+                              hour === now.hour()
+                                ? Array.from({ length: now.minute() }, (_, i) => i)
+                                : [],
+                            disabledSeconds: (hour: number, minute: number) =>
+                              hour === now.hour() && minute === now.minute()
+                                ? Array.from({ length: now.second() }, (_, i) => i)
+                                : [],
+                          };
+                        }
+                        return {};
                       }}
                     />
+
+
                   </ConfigProvider>
+
+
                 </Form.Item>
                 :
                 <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
@@ -3453,11 +3582,23 @@ export default function EditPost() {
                   </span>
                 </div>
 
+              } */}
+              {isPublished &&
+
+                <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
+                  Published on
+                  <span className='font-medium '>
+                    {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
+                      : "-/-/-"}
+                  </span>
+                </div>
+
               }
+
 
               <div className='w-full'>
 
-                <Form.Item>
+                {/* <Form.Item>
                   <button
                     className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
                     onClick={(e) => {
@@ -3469,9 +3610,9 @@ export default function EditPost() {
                     Preview Story
                     <IoMdEye />
                   </button>
-                </Form.Item>
+                </Form.Item> */}
 
-                {/* <Form.Item>
+                <Form.Item>
                   <button
                     className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
                     onClick={(e) => {
@@ -3485,20 +3626,187 @@ export default function EditPost() {
                 </Form.Item>
 
                 <Modal
-                  title="Preview Story"
                   open={isModalOpen}
-                  onCancel={() => setIsModalOpen(false)}
                   footer={null}
-                  width="80%"
-
-                  style={{ top: 20 }}
+                  onCancel={() => setIsModalOpen(false)}
+                  // closable={false}
+                  width="90%"
+                  style={{ top: 15, height: "90vh", padding: 0 }}
+                  bodyStyle={{
+                    height: "calc(100vh - 75px)", // Total modal height minus some margin
+                    padding: 0, display: "flex", flexDirection: "column"
+                  }} // Important
                 >
-                  <iframe
-                    src={previewUrl}
-                    width="100%"
-                    style={{ border: 'none' }}
-                  />
-                </Modal> */}
+
+
+                  <div className="flex justify-between items-center border-b px-4 h-16 relative">
+                    <div className="text-xl font-semibold text-gray-600">
+                      Preview Story
+                    </div>
+
+                    {/* <div className="flex justify-center items-center gap-4 mr-10">
+                      <Form.Item label=" Select Publish Time" name="publishTime" className='w-full mb-0' >
+
+                        <ConfigProvider>
+                          <MomentDatePicker
+                            className="w-full"
+                            showTime={{ format: 'HH:mm:ss' }}
+                            format={dateFormat}
+                            onChange={handleDateChange}
+                            value={publishTime}
+                            allowClear={false}
+                            onOpenChange={(open) => {
+                              // When opening, pause live
+                              if (open && autoUpdate) {
+                                setAutoUpdate(false);
+                              }
+
+                              // When closing, if user didn’t change anything, resume auto
+                              if (!open && autoUpdate === false) {
+                                // Check if publishTime is still "now" (i.e., no change)
+                                const now = moment();
+                                const isStillNow = publishTime.isSame(now, 'second'); // can be 'minute' for softer match
+                                if (isStillNow) {
+                                  setAutoUpdate(true);
+                                }
+                              }
+                            }}
+                            disabledDate={(current) =>
+                              current ? current.isBefore(moment().startOf('day')) : false
+                            }
+                            disabledTime={(current) => {
+                              const now = moment();
+                              if (current && current.isSame(now, 'day')) {
+                                return {
+                                  disabledHours: () =>
+                                    Array.from({ length: now.hour() }, (_, i) => i),
+                                  disabledMinutes: (hour: number) =>
+                                    hour === now.hour()
+                                      ? Array.from({ length: now.minute() }, (_, i) => i)
+                                      : [],
+                                  disabledSeconds: (hour: number, minute: number) =>
+                                    hour === now.hour() && minute === now.minute()
+                                      ? Array.from({ length: now.second() }, (_, i) => i)
+                                      : [],
+                                };
+                              }
+                              return {};
+                            }}
+                          />
+
+
+                        </ConfigProvider>
+
+
+                      </Form.Item>
+
+                      <Popconfirm
+                        title="Are you sure you want to publish this story?"
+                        onConfirm={() => {
+                          if (publishChecks.length === totalChecklistLength) {
+                            handlePublish();
+                          } else {
+                            message.warning("Please complete all checklist items before publishing.");
+                          }
+                          setPublishChecks([])
+                        }}
+                        okText="Yes"
+                        cancelText="No"
+                        okButtonProps={{ danger: true }}
+                        description={
+                          <Checkbox.Group
+                            options={publishChecklist}
+                            value={publishChecks}
+                            onChange={(checkedValues) => setPublishChecks(checkedValues)}
+                            className="flex flex-col gap-1 " // 🟥 vertical layout + red check
+
+                          />
+                        }
+                      >
+                        <div className="btn cursor-pointer">Publish</div>
+                      </Popconfirm>
+
+
+                    </div> */}
+
+                    <div className="flex justify-center items-center gap-4 mr-10">
+                      {countdownVisible ? (
+                        // <div className="text-lg font-semibold text-red-600">
+                        //   Publishing available in: {formatTime(timeLeft)}
+                        // </div>
+
+                        <div className="flex items-center gap-2 bg-red-200 border border-red-500 text-red-700 px-4 py-2 rounded-xl shadow animate-pulse duration-[3000ms]">
+                          <IoMdTime className="text-xl text-red-700" />
+                          <span className="text-base font-semibold">
+                            Publishing available in:{" "}
+                            <span className="font-bold text-red-800">{formatTime(timeLeft)}</span>
+                          </span>
+                        </div>
+
+
+                      ) : (
+                        <>
+                          <Form.Item
+                            label="Select Publish Time"
+                            name="publishTime"
+                            className="w-full mb-0"
+                          >
+                            <ConfigProvider>
+                              <MomentDatePicker
+                                className="w-full"
+                                showTime={{ format: "HH:mm:ss" }}
+                                format={dateFormat}
+                                value={publishTime}
+                                onChange={handleDateChange}
+                                allowClear={false}
+
+                              />
+                            </ConfigProvider>
+                          </Form.Item>
+
+                          <Popconfirm
+                            title="Are you sure you want to publish this story?"
+                            onConfirm={() => {
+                              if (publishChecks.length === totalChecklistLength) {
+                                handlePublish();
+                              } else {
+                                message.warning("Please complete all checklist items before publishing.");
+                              }
+                              setPublishChecks([]);
+                            }}
+                            okText="Yes"
+                            cancelText="No"
+                            okButtonProps={{ danger: true }}
+                            description={
+                              <Checkbox.Group
+                                options={publishChecklist}
+                                value={publishChecks}
+                                onChange={(checkedValues) => setPublishChecks(checkedValues)}
+                                className="flex flex-col gap-1 accent-red-600"
+                              />
+                            }
+                          >
+                            <div className="btn cursor-pointer">Publish</div>
+                          </Popconfirm>
+                        </>
+                      )}
+                    </div>
+
+
+                  </div>
+
+
+                  {/* Iframe container */}
+                  <div style={{ flexGrow: 1 }}>
+                    <iframe
+                      src={previewUrl}
+                      width="100%"
+                      height="100%"
+                      style={{ border: "none", width: "100%", height: "100%" }}
+                    />
+                  </div>
+                </Modal>
+
               </div>
             </div>
 
@@ -3722,8 +4030,6 @@ export default function EditPost() {
 
               {fileType === "image" ? (
 
-                
-
                 <>
                   <div
                     className={`p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500 border-dashed transition duration-200`}
@@ -3756,13 +4062,12 @@ export default function EditPost() {
                     </div>
                   </div>
 
-
                   <Modal
                     title="Upload Image"
                     visible={uploadModalVisible}
                     onCancel={handleUploadModalClose}
                     width={800}
-                    footer={null} // Yeh line OK aur Cancel button hata degi
+                    footer={null}
 
                   >
                     <div className="flex gap-6">
@@ -3808,12 +4113,19 @@ export default function EditPost() {
                             <Input placeholder="Enter title in English" />
                           </Form.Item>
 
+
+
                           <Form.Item
                             label="Title (Hindi)"
                             name="titleLng"
                             rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                            validateStatus={!isHindiValid ? "error" : ""}
+                            help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
                           >
-                            <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                            <Input
+                              placeholder="हिंदी में शीर्षक दर्ज करें"
+                              onChange={handleTitleChange}
+                            />
                           </Form.Item>
 
                           <Form.Item
@@ -3933,8 +4245,8 @@ export default function EditPost() {
             </Form.Item>
           </div>
         </div>
-      </Form>
-    </div>
+      </Form >
+    </div >
   );
 }
 

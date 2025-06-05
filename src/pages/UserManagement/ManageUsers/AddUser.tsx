@@ -259,7 +259,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
 const handleImageSelect = (imageUrl: string) => {
   setImage(imageUrl);
   form.setFieldsValue({ userImage: imageUrl });
-  message.success("Image selected successfully!");
+  // message.success("Image selected successfully!");
 };
 
 const openImageSelector = () => {

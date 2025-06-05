@@ -371,7 +371,6 @@ const EditUser: React.FC<AddUserProps> = ({
   const handleImageSelect = (imageUrl: string) => {
     setImage(imageUrl);
     form.setFieldsValue({ userImage: imageUrl });
-    message.success("Image selected successfully!");
   };
 
   const openImageSelector = () => {    //  for upload new code

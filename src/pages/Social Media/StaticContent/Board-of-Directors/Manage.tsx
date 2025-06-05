@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { Form, Input, Col, Row, message, Button, Upload } from "antd";
+import { Form, Input, Col, Row, message, Button} from "antd";
 import "react-quill/dist/quill.snow.css";
 import {
   DeleteOutlined,
@@ -10,6 +10,7 @@ import {
 import featuredFetch from "../../../../utils/featured-fetch";
 import { ApiResult } from "../../../../utils/api-common";
 import { createQueryString } from "../../../../utils/helpers";
+import ImageSelectorDrawer from "../../../../components/ImageSelectorDrawer";
 
 
 
@@ -33,80 +34,34 @@ const Manage: React.FC<AddUserProps> = ({
   console.log(loading)
   const [ogid, setOgId] = useState<any>("");
   const [twitterid, setTwitterId] = useState<any>("");
-  // OG Tags Image Upload
-  const handleUploadOG = async (info: any) => {
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-      formData.append("fileType", "1");
+  const [imageSelectorOpen, setImageSelectorOpen] = useState(false);                   // for upload new code    
+  const [currentImageType, setCurrentImageType] = useState<'og' | 'twitter'>('og');
 
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setOgImage(uploadedImageUrl);
-        form.setFieldsValue({ ogimage: uploadedImageUrl });
-
-        message.success(response.message);
-      } else {
-        message.error(response.message);
-      }
-    } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err, 3));
+  // Handle image selection from ImageSelectorDrawer
+  const handleImageSelect = (imageUrl: string) => {
+    if (currentImageType === 'og') {
+      setOgImage(imageUrl);
+      form.setFieldsValue({ ogimage: imageUrl });
+    } else {
+      setTwitterImage(imageUrl);
+      form.setFieldsValue({ twitterimage: imageUrl });
     }
   };
 
-  // Twitter Image Upload
-  const handleUploadTwitter = async (info: any) => {
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-      formData.append("fileType", "1");
+  // Open image selector for OG image
+  const openOgImageSelector = () => {
+    setCurrentImageType('og');
+    setImageSelectorOpen(true);
+  };
 
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setTwitterImage(uploadedImageUrl);
-        form.setFieldsValue({ twitterimage: uploadedImageUrl });
+  // Open image selector for Twitter image
+  const openTwitterImageSelector = () => {
+    setCurrentImageType('twitter');
+    setImageSelectorOpen(true);
+  };
 
-        message.success(response.message);
-      } else {
-        message.error(response.message );
-      }
-    } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err, 3));
-    }
+  const closeImageSelector = () => {
+    setImageSelectorOpen(false);
   };
 
   useEffect(() => {
@@ -126,236 +81,236 @@ const Manage: React.FC<AddUserProps> = ({
   }, [editdata.key]);
 
   const fetchGloble = async () => {
-  try {
-    const response = await featuredFetch<ApiResult<any[]>>({
-      input: `/global/details-list`,
-      init: {
-        method: "GET",
-        headers: {
-          source: "web-admin",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+    try {
+      const response = await featuredFetch<ApiResult<any[]>>({
+        input: `/global/details-list`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
         },
-      },
-    });
-
-    if (response && response.status === 1) {
-      const payload = response.payload; // This is an array
-
-      form.setFieldsValue({
-        site: payload.find((item: any) => item.key_name === "og-sitename")?.key_value || "",
-        type: payload.find((item: any) => item.key_name === "og-type")?.key_value || "",
-        card: payload.find((item: any) => item.key_name === "twitter-card")?.key_value || "summary_large_image",
-        Site: payload.find((item: any) => item.key_name === "twitter-site")?.key_value || "@SatyaHindi",
       });
-    } else {
-      message.error(response.message);
+
+      if (response && response.status === 1) {
+        const payload = response.payload; // This is an array
+
+        form.setFieldsValue({
+          site: payload.find((item: any) => item.key_name === "og-sitename")?.key_value || "",
+          type: payload.find((item: any) => item.key_name === "og-type")?.key_value || "",
+          card: payload.find((item: any) => item.key_name === "twitter-card")?.key_value || "summary_large_image",
+          Site: payload.find((item: any) => item.key_name === "twitter-site")?.key_value || "@SatyaHindi",
+        });
+      } else {
+        message.error(response.message);
+      }
+    } catch (error: any) {
+      // The error handling logic you had was trying to split error as a string,
+      // but usually error is an object, so let's simplify
+      message.error(error.message || "Error fetching data");
     }
-  } catch (error: any) {
-    // The error handling logic you had was trying to split error as a string,
-    // but usually error is an object, so let's simplify
-    message.error(error.message || "Error fetching data");
-  }
-};
+  };
 
 
-const pagesdetails = async () => {
-  const ogquery = createQueryString({
-    ID: editdata.key,
-    type: 'bod',
-    typeSlug: 1
-  });
-
-  const twitterquery = createQueryString({
-    ID: editdata.key,
-    type: 'bod',
-    typeSlug: 2
-  });
-
-  try {
-    // Fetch OG Tags data
-    const ogResponse = await featuredFetch<ApiResult<any>>({
-      input: `social-meida/details-list?${ogquery}`,
-      init: {
-        method: "GET",
-        headers: {
-          source: "web-admin",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-        },
-      },
+  const pagesdetails = async () => {
+    const ogquery = createQueryString({
+      ID: editdata.key,
+      type: 'bod',
+      typeSlug: 1
     });
 
-    // Handle OG Tags data
-    if (ogResponse?.status === 1 ) {
-      const ogRecord = ogResponse.payload[0];
-      setOgId(ogRecord.uniqueId);
-       
-      // Set OG Tags data
-      form.setFieldsValue({
-        ogtitle: ogRecord.title || "",
-        ogdescription: ogRecord.description || "",
-        width: ogRecord.width || "",
-        height: ogRecord.height || "",
+    const twitterquery = createQueryString({
+      ID: editdata.key,
+      type: 'bod',
+      typeSlug: 2
+    });
+
+    try {
+      // Fetch OG Tags data
+      const ogResponse = await featuredFetch<ApiResult<any>>({
+        input: `social-meida/details-list?${ogquery}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
       });
-      
-      if (ogRecord.image) {
-        setOgImage(ogRecord.image);
+
+      // Handle OG Tags data
+      if (ogResponse?.status === 1) {
+        const ogRecord = ogResponse.payload[0];
+        setOgId(ogRecord.uniqueId);
+
+        // Set OG Tags data
+        form.setFieldsValue({
+          ogtitle: ogRecord.title || "",
+          ogdescription: ogRecord.description || "",
+          width: ogRecord.width || "",
+          height: ogRecord.height || "",
+        });
+
+        if (ogRecord.image) {
+          setOgImage(ogRecord.image);
+        }
+      }
+
+      // Fetch Twitter Tags data
+      const twResponse = await featuredFetch<ApiResult<any>>({
+        input: `social-meida/details-list?${twitterquery}`,
+        init: {
+          method: "GET",
+          headers: {
+            source: "web-admin",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+        },
+      });
+
+      // Handle Twitter Tags data
+      if (twResponse?.status === 1) {
+        const twitterRecord = twResponse.payload[0];
+        setTwitterId(twitterRecord.uniqueId);
+
+        form.setFieldsValue({
+          title: twitterRecord.title || "",
+          description: twitterRecord.description || "",
+        });
+
+        if (twitterRecord.image) {
+          setTwitterImage(twitterRecord.image);
+        }
       }
     }
-
-    // Fetch Twitter Tags data
-    const twResponse = await featuredFetch<ApiResult<any>>({
-      input: `social-meida/details-list?${twitterquery}`,
-      init: {
-        method: "GET",
-        headers: {
-          source: "web-admin",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-        },
-      },
-    });
-
-    // Handle Twitter Tags data
-    if (twResponse?.status === 1) {
-      const twitterRecord = twResponse.payload[0];
-      setTwitterId(twitterRecord.uniqueId);
-      
-      form.setFieldsValue({
-        title: twitterRecord.title || "",
-        description: twitterRecord.description || "",
-      });
-      
-      if (twitterRecord.image) {
-        setTwitterImage(twitterRecord.image);
-      }
-    } 
-  }
-   catch (error) {
-    // message.error(error instanceof Error ? error.message : String(error));
-  }
-};
+    catch (error) {
+      // message.error(error instanceof Error ? error.message : String(error));
+    }
+  };
 
   // for slug data 
 
-const generateSlug = (text: string): string => {
-  if (!text) return '';
-    const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL; 
-    return portalUrl+ '/' + text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, '') // Remove special characters
-    .replace(/\s+/g, '-')     // Replace spaces with hyphens
-    .replace(/-+/g, '-')      // Replace multiple hyphens with single hyphen
-    .trim();                  // Trim leading/trailing spaces
-};
-useEffect(() => {
-  if (open && editdata) {
-    const pageNameToUse = editdata.name || "";
-    const generatedSlug = generateSlug(pageNameToUse);
+  const generateSlug = (text: string): string => {
+    if (!text) return '';
+    const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
+    return portalUrl + '/' + text
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '') // Remove special characters
+      .replace(/\s+/g, '-')     // Replace spaces with hyphens
+      .replace(/-+/g, '-')      // Replace multiple hyphens with single hyphen
+      .trim();                  // Trim leading/trailing spaces
+  };
+  useEffect(() => {
+    if (open && editdata) {
+      const pageNameToUse = editdata.name || "";
+      const generatedSlug = generateSlug(pageNameToUse);
 
-    form.setFieldsValue({
-      pageUrl: generatedSlug,
-    });
-  }
-}, [open, editdata]);
+      form.setFieldsValue({
+        pageUrl: generatedSlug,
+      });
+    }
+  }, [open, editdata]);
 
 
-const onFinish = async (values: any) => {
-  try {
-    setLoading(true);
-    const token = localStorage.getItem("CMS_TOKEN"); 
-    
-    // Create payload for OG Tags
-    const ogPayload = {
-      title: values.ogtitle || "",
-      description: values.ogdescription || "",
-      image: ogimage || '',
-      width: values.width ? Number(values.width) : 0,
-      height: values.height ? Number(values.height) : 0,
+  const onFinish = async (values: any) => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      // Create payload for OG Tags
+      const ogPayload = {
+        title: values.ogtitle || "",
+        description: values.ogdescription || "",
+        image: ogimage || '',
+        width: values.width ? Number(values.width) : 0,
+        height: values.height ? Number(values.height) : 0,
         typeSlug: 1,
         type: 'bod',
         objectId: editdata.key
-    };
-    
-    // Create payload for Twitter Card
-    const twitterPayload = {
-      title: values.title || "",
-      description: values.description || "",
-      image: twitterimage || '',
+      };
+
+      // Create payload for Twitter Card
+      const twitterPayload = {
+        title: values.title || "",
+        description: values.description || "",
+        image: twitterimage || '',
         typeSlug: 2,
         type: 'bod',
         objectId: editdata.key
-    };
+      };
 
-    // Determine API endpoints based on whether IDs exist (THE KEY CHANGE)
-    const ogEndpoint = `/social-meida/manage${ogid ? `?ID=${ogid}` : ''}`;
-    const twitterEndpoint = `/social-meida/manage${twitterid ? `?ID=${twitterid}` : ''}`;
+      // Determine API endpoints based on whether IDs exist (THE KEY CHANGE)
+      const ogEndpoint = `/social-meida/manage${ogid ? `?ID=${ogid}` : ''}`;
+      const twitterEndpoint = `/social-meida/manage${twitterid ? `?ID=${twitterid}` : ''}`;
 
-    // Make both API calls in parallel
-    const [ogResponse, twitterResponse] = await Promise.all([
-      // OG Tags API call
-      featuredFetch({
-        input: ogEndpoint,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-            source: "web-admin",
+      // Make both API calls in parallel
+      const [ogResponse, twitterResponse] = await Promise.all([
+        // OG Tags API call
+        featuredFetch({
+          input: ogEndpoint,
+          init: {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+              source: "web-admin",
+            },
+            body: JSON.stringify(ogPayload),
           },
-          body: JSON.stringify(ogPayload),
-        },
-      }),
-      
-      // Twitter Card API call
-      featuredFetch({
-        input: twitterEndpoint,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-            source: "web-admin",
-          },
-          body: JSON.stringify(twitterPayload),
-        },
-      })
-    ]);
+        }),
 
-    // Check if both API calls were successful
-    if (ogResponse.status === 1 && twitterResponse.status === 1) {
-      message.success("Social media details saved successfully");
+        // Twitter Card API call
+        featuredFetch({
+          input: twitterEndpoint,
+          init: {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+              source: "web-admin",
+            },
+            body: JSON.stringify(twitterPayload),
+          },
+        })
+      ]);
+
+      // Check if both API calls were successful
+      if (ogResponse.status === 1 && twitterResponse.status === 1) {
+        message.success("Social media details saved successfully");
         fetchPages();
         setOpen(false);
-      setTwitterImage('');
-      setOgImage('');
-      setOgId('');  // Reset IDs after saving
-      setTwitterId('');
-    } else {
-      // Handle partial success or failures
-      if (ogResponse.status !== 1) {
-        message.error(ogResponse.message );
+        setTwitterImage('');
+        setOgImage('');
+        setOgId('');  // Reset IDs after saving
+        setTwitterId('');
+      } else {
+        // Handle partial success or failures
+        if (ogResponse.status !== 1) {
+          message.error(ogResponse.message);
+        }
+
+        if (twitterResponse.status !== 1) {
+          message.error(twitterResponse.message);
+        }
       }
-      
-      if (twitterResponse.status !== 1) {
-        message.error(twitterResponse.message );
+    } catch (error: any) {
+      if (typeof error === 'string') {
+        error
+          ?.split(",")
+          .map((e: string) => e.trim())
+          .forEach((err: string) => message.error(err));
       }
+      else {
+        message.error(error.message || "An error occurred while saving");
+      }
+    } finally {
+      setLoading(false);
     }
-  } catch (error: any) {
-    if (typeof error === 'string') {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
-    }
-    else {
-      message.error(error.message || "An error occurred while saving");
-    }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <div className="mx-auto">
@@ -387,7 +342,7 @@ const onFinish = async (values: any) => {
             <Form.Item
               label="Title"
               name="ogtitle"
-               rules={[{ required: true, message: 'Please enter the title' }]}
+              rules={[{ required: true, message: 'Please enter the title' }]}
             >
               <Input placeholder="Enter Title" />
             </Form.Item>
@@ -397,7 +352,7 @@ const onFinish = async (values: any) => {
             <Form.Item
               label="Description"
               name="ogdescription"
-               rules={[{ required: true, message: 'Please enter the description' }]}
+              rules={[{ required: true, message: 'Please enter the description' }]}
             >
               <Input placeholder="Enter Description" />
             </Form.Item>
@@ -436,7 +391,11 @@ const onFinish = async (values: any) => {
                     shape="circle"
                     icon={<DeleteOutlined />}
                     size="small"
-                    onClick={() => setOgImage("")}
+                    // onClick={() => setOgImage("")}
+                    onClick={() => {              // for upload new code
+                      setOgImage("");
+                      form.setFieldsValue({ ogimage: "" });
+                    }}
                     style={{
                       position: "absolute",
                       top: "5px",
@@ -453,19 +412,18 @@ const onFinish = async (values: any) => {
             </div>
 
             <div>
-              <Upload customRequest={handleUploadOG} showUploadList={false} accept="image/png, image/jpeg, image/gif">
-                <Button
-                  icon={<UploadOutlined />}
-                  style={{
-                    backgroundColor: "#F3EDFF",
-                    borderColor: "#722ed1",
-                    fontWeight: "bold",
-                    color: "blueviolet",
-                  }}
-                >
-                  Upload File
-                </Button>
-              </Upload>
+              <Button             // for upload new code
+                icon={<UploadOutlined />}
+                onClick={openOgImageSelector}
+                style={{
+                  backgroundColor: "#F3EDFF",
+                  borderColor: "#722ed1",
+                  fontWeight: "bold",
+                  color: "blueviolet",
+                }}
+              >
+                Upload File
+              </Button>
               <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
             </div>
           </div>
@@ -516,7 +474,7 @@ const onFinish = async (values: any) => {
             <Form.Item
               label="Title"
               name="title"
-               rules={[{ required: true, message: 'Please enter the title' }]}
+              rules={[{ required: true, message: 'Please enter the title' }]}
             >
               <Input placeholder="Enter Title" />
             </Form.Item>
@@ -526,7 +484,7 @@ const onFinish = async (values: any) => {
             <Form.Item
               label="Description"
               name="description"
-               rules={[{ required: true, message: 'Please enter the description' }]}
+              rules={[{ required: true, message: 'Please enter the description' }]}
             >
               <Input placeholder="Enter Description" />
             </Form.Item>
@@ -565,7 +523,11 @@ const onFinish = async (values: any) => {
                     shape="circle"
                     icon={<DeleteOutlined />}
                     size="small"
-                    onClick={() => setTwitterImage("")}
+                    // onClick={() => setTwitterImage("")}
+                    onClick={() => {                   // for upload new code
+                      setTwitterImage("");
+                      form.setFieldsValue({ twitterimage: "" });
+                    }}
                     style={{
                       position: "absolute",
                       top: "5px",
@@ -582,19 +544,18 @@ const onFinish = async (values: any) => {
             </div>
 
             <div>
-              <Upload customRequest={handleUploadTwitter} showUploadList={false} accept="image/png, image/jpeg, image/gif">
-                <Button
-                  icon={<UploadOutlined />}
-                  style={{
-                    backgroundColor: "#F3EDFF",
-                    borderColor: "#722ed1",
-                    fontWeight: "bold",
-                    color: "blueviolet",
-                  }}
-                >
-                  Upload File
-                </Button>
-              </Upload>
+              <Button                                  // for upload new code
+                icon={<UploadOutlined />}
+                onClick={openTwitterImageSelector}
+                style={{
+                  backgroundColor: "#F3EDFF",
+                  borderColor: "#722ed1",
+                  fontWeight: "bold",
+                  color: "blueviolet",
+                }}
+              >
+                Upload File
+              </Button>
               <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
             </div>
           </div>
@@ -606,6 +567,12 @@ const onFinish = async (values: any) => {
           </button>
         </Form.Item>
       </Form>
+      <ImageSelectorDrawer       //  for upload new code
+        open={imageSelectorOpen}
+        onClose={closeImageSelector}
+        onImageSelect={handleImageSelect}
+        imageType="profile"
+      />
     </div>
   );
 };

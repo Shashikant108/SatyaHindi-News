@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { Form, Input, Col, Row, message, Button, Upload } from "antd";
+import { Form, Input, Col, Row, message, Button } from "antd";
 import "react-quill/dist/quill.snow.css";
 import {
   DeleteOutlined,
@@ -10,6 +10,7 @@ import {
 import featuredFetch from "../../../../utils/featured-fetch";
 import { ApiResult } from "../../../../utils/api-common";
 import { createQueryString } from "../../../../utils/helpers";
+import ImageSelectorDrawer from "../../../../components/ImageSelectorDrawer";
 
 
 
@@ -33,81 +34,112 @@ const Manage: React.FC<AddUserProps> = ({
   console.log(loading)
   const [ogid, setOgId] = useState<any>("");
   const [twitterid, setTwitterId] = useState<any>("");
-  // OG Tags Image Upload
-  const handleUploadOG = async (info: any) => {
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-      formData.append("fileType", "1");
+  const [imageSelectorOpen, setImageSelectorOpen] = useState(false);                   // for upload new code    
+  const [currentImageType, setCurrentImageType] = useState<'og' | 'twitter'>('og');
 
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setOgImage(uploadedImageUrl);
-        form.setFieldsValue({ ogimage: uploadedImageUrl });
 
-        message.success(response.message);
-      } else {
-        message.error(response.message);
-      }
-    } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err, 3));
+    // Handle image selection from ImageSelectorDrawer
+  const handleImageSelect = (imageUrl: string) => {
+    if (currentImageType === 'og') {
+      setOgImage(imageUrl);
+      form.setFieldsValue({ ogimage: imageUrl });
+    } else {
+      setTwitterImage(imageUrl);
+      form.setFieldsValue({ twitterimage: imageUrl });
     }
   };
 
-  // Twitter Image Upload
-  const handleUploadTwitter = async (info: any) => {
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-      formData.append("fileType", "1");
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setTwitterImage(uploadedImageUrl);
-        form.setFieldsValue({ twitterimage: uploadedImageUrl });
-
-        message.success(response.message);
-      } else {
-        message.error(response.message );
-      }
-    } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err, 3));
-    }
+  // Open image selector for OG image
+  const openOgImageSelector = () => {
+    setCurrentImageType('og');
+    setImageSelectorOpen(true);
   };
+
+  // Open image selector for Twitter image
+  const openTwitterImageSelector = () => {
+    setCurrentImageType('twitter');
+    setImageSelectorOpen(true);
+  };
+
+  const closeImageSelector = () => {
+    setImageSelectorOpen(false);
+  };
+
+  // // OG Tags Image Upload
+  // const handleUploadOG = async (info: any) => {
+  //   try {
+  //     const token = localStorage.getItem("CMS_TOKEN");
+  //     const { file } = info;
+  //     const formData = new FormData();
+  //     formData.append("file", file);
+  //     formData.append("imageType", "profile");
+  //     formData.append("fileType", "1");
+
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `media/upload/image`,
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           Authorization: `Bearer ${token}`,
+  //           source: "web-admin",
+  //         },
+  //         body: formData,
+  //       },
+  //     });
+  //     if (response.status === 1 && response.payload?.filePath) {
+  //       const uploadedImageUrl = response.payload.filePath;
+  //       setOgImage(uploadedImageUrl);
+  //       form.setFieldsValue({ ogimage: uploadedImageUrl });
+
+  //       message.success(response.message);
+  //     } else {
+  //       message.error(response.message);
+  //     }
+  //   } catch (error: any) {
+  //     error
+  //       ?.split(",")
+  //       .map((e: string) => e.trim())
+  //       .forEach((err: string) => message.error(err, 3));
+  //   }
+  // };
+
+  // // Twitter Image Upload
+  // const handleUploadTwitter = async (info: any) => {
+  //   try {
+  //     const token = localStorage.getItem("CMS_TOKEN");
+  //     const { file } = info;
+  //     const formData = new FormData();
+  //     formData.append("file", file);
+  //     formData.append("imageType", "profile");
+  //     formData.append("fileType", "1");
+
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `media/upload/image`,
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           Authorization: `Bearer ${token}`,
+  //           source: "web-admin",
+  //         },
+  //         body: formData,
+  //       },
+  //     });
+  //     if (response.status === 1 && response.payload?.filePath) {
+  //       const uploadedImageUrl = response.payload.filePath;
+  //       setTwitterImage(uploadedImageUrl);
+  //       form.setFieldsValue({ twitterimage: uploadedImageUrl });
+
+  //       message.success(response.message);
+  //     } else {
+  //       message.error(response.message );
+  //     }
+  //   } catch (error: any) {
+  //     error
+  //       ?.split(",")
+  //       .map((e: string) => e.trim())
+  //       .forEach((err: string) => message.error(err, 3));
+  //   }
+  // };
 
   useEffect(() => {
     if (open) {
@@ -437,7 +469,11 @@ const onFinish = async (values: any) => {
                     shape="circle"
                     icon={<DeleteOutlined />}
                     size="small"
-                    onClick={() => setOgImage("")}
+                    // onClick={() => setOgImage("")}
+                                        onClick={() => {              // for upload new code
+                      setOgImage("");
+                      form.setFieldsValue({ ogimage: "" }); 
+                    }}
                     style={{
                       position: "absolute",
                       top: "5px",
@@ -454,7 +490,20 @@ const onFinish = async (values: any) => {
             </div>
 
             <div>
-              <Upload customRequest={handleUploadOG} showUploadList={false} accept="image/png, image/jpeg, image/gif">
+                            <Button             // for upload new code
+                icon={<UploadOutlined />}
+                onClick={openOgImageSelector}
+                style={{
+                  backgroundColor: "#F3EDFF",
+                  borderColor: "#722ed1",
+                  fontWeight: "bold",
+                  color: "blueviolet",
+                }}
+              >
+                Upload File
+              </Button>
+
+              {/* <Upload customRequest={handleUploadOG} showUploadList={false} accept="image/png, image/jpeg, image/gif">
                 <Button
                   icon={<UploadOutlined />}
                   style={{
@@ -466,7 +515,7 @@ const onFinish = async (values: any) => {
                 >
                   Upload File
                 </Button>
-              </Upload>
+              </Upload> */}
               <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
             </div>
           </div>
@@ -566,7 +615,11 @@ const onFinish = async (values: any) => {
                     shape="circle"
                     icon={<DeleteOutlined />}
                     size="small"
-                    onClick={() => setTwitterImage("")}
+                    // onClick={() => setTwitterImage("")}
+                                        onClick={() => {                   // for upload new code
+                      setTwitterImage("");
+                      form.setFieldsValue({ twitterimage: "" });
+                    }}
                     style={{
                       position: "absolute",
                       top: "5px",
@@ -583,19 +636,18 @@ const onFinish = async (values: any) => {
             </div>
 
             <div>
-              <Upload customRequest={handleUploadTwitter} showUploadList={false} accept="image/png, image/jpeg, image/gif">
-                <Button
-                  icon={<UploadOutlined />}
-                  style={{
-                    backgroundColor: "#F3EDFF",
-                    borderColor: "#722ed1",
-                    fontWeight: "bold",
-                    color: "blueviolet",
-                  }}
-                >
-                  Upload File
-                </Button>
-              </Upload>
+             <Button                                  // for upload new code
+                icon={<UploadOutlined />}
+                onClick={openTwitterImageSelector}
+                style={{
+                  backgroundColor: "#F3EDFF",
+                  borderColor: "#722ed1",
+                  fontWeight: "bold",
+                  color: "blueviolet",
+                }}
+              >
+                Upload File
+              </Button>
               <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
             </div>
           </div>
@@ -607,6 +659,13 @@ const onFinish = async (values: any) => {
           </button>
         </Form.Item>
       </Form>
+
+            <ImageSelectorDrawer       //  for upload new code
+        open={imageSelectorOpen}
+        onClose={closeImageSelector}
+        onImageSelect={handleImageSelect}
+        imageType="profile"
+      />
     </div>
   );
 };

@@ -3,7 +3,6 @@ import {
   Form,
   Input,
   Switch,
-  Upload,
   Row,
   Col,
   Select,
@@ -21,7 +20,8 @@ import {
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
-import { ImageWithFallback} from "../../../components/ImageWithFallback";
+import { ImageWithFallback } from "../../../components/ImageWithFallback";
+import ImageSelectorDrawer from "../../../components/ImageSelectorDrawer"    //  for upload new code
 
 interface AddUserProps {
   setOpen: (open: boolean) => void;
@@ -39,6 +39,8 @@ const EditUser: React.FC<AddUserProps> = ({
     { roleId: string; roleFullName: string }[]
   >([]);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
+  //  ...for Upload image..
+  const [imageSelectorOpen, setImageSelectorOpen] = useState(false);    //  for upload new code
 
   useEffect(() => {
     fetchDetails();
@@ -199,7 +201,7 @@ const EditUser: React.FC<AddUserProps> = ({
           },
         },
       });
-    
+
       if (
         response &&
         response.status === 1 &&
@@ -207,11 +209,11 @@ const EditUser: React.FC<AddUserProps> = ({
         response.payload.length > 0
       ) {
         const data = response.payload[0];
-        
+
         // Extract roleIds and roleNames from the roles array
         const roleIds = data.roles?.map((role: any) => role.roleId) || [];
         const roleNames = data.roles?.map((role: any) => role.roleName) || [];
-    
+
         form.setFieldsValue({
           firstName: data.firstName || "",
           lastName: data.lastName || "",
@@ -225,27 +227,27 @@ const EditUser: React.FC<AddUserProps> = ({
           roleIds: roleIds,
           role: roleIds,
         });
-    
+
         // Set the image preview
         setImage(data.userImage || "");
         setFileList(
           data.userImage
             ? [
-                {
-                  uid: "-1",
-                  name: "Uploaded Image",
-                  status: "done",
-                  url: data.userImage,
-                  crossOrigin: "anonymous",
-                },
-              ]
+              {
+                uid: "-1",
+                name: "Uploaded Image",
+                status: "done",
+                url: data.userImage,
+                crossOrigin: "anonymous",
+              },
+            ]
             : []
         );
         setSelectedRoleIds(roleIds);
       } else {
         message.error(response?.message || "Failed to fetch user details");
       }
-    } catch (error:any) {
+    } catch (error: any) {
       message.error("Error fetching user details:", error);
       message.error("An error occurred while fetching user details");
     }
@@ -365,86 +367,98 @@ const EditUser: React.FC<AddUserProps> = ({
     setIsDrawerVisible(false);
   };
 
-  const handleUpload = async (info: any) => {
-    // const { file } = info;
-    // const formData = new FormData();
-    // formData.append("imageFile", file);
-
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-       formData.append("fileType", "1");
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`, // ✅ Content-Type header HATA diya
-            source: "web-admin",
-          },
-          body: formData, // ✅ FormData pass kiya
-        },
-      });
-      // if (response.status === 1 && response.payload?.length > 0) {
-      //   const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-
-        setImage(uploadedImageUrl);
-        setFileList([
-          {
-            uid: "-1",
-            name: file.name,
-            status: "done",
-            url: uploadedImageUrl,
-            crossOrigin: "anonymous",
-          },
-        ]);
-        form.setFieldsValue({ userImage: uploadedImageUrl });
-
-        message.success("Image uploaded successfully.");
-      } else {
-        message.error(response.message || "Failed to upload image.");
-      }
-    } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
-    }
+  //  functions added                                       //  for upload new code
+  const handleImageSelect = (imageUrl: string) => {
+    setImage(imageUrl);
+    form.setFieldsValue({ userImage: imageUrl });
   };
 
+  const openImageSelector = () => {    //  for upload new code
+    setImageSelectorOpen(true);
+  };
+
+  const closeImageSelector = () => {   //  for upload new code
+    setImageSelectorOpen(false);
+  };
+
+  // const handleUpload = async (info: any) => {
+  //   try {
+  //     const token = localStorage.getItem("CMS_TOKEN");
+  //     const { file } = info;
+  //     const formData = new FormData();
+  //     formData.append("file", file);
+  //     formData.append("imageType", "profile");
+  //      formData.append("fileType", "1");
+
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `media/upload/image`,
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           Authorization: `Bearer ${token}`, // ✅ Content-Type header HATA diya
+  //           source: "web-admin",
+  //         },
+  //         body: formData, // ✅ FormData pass kiya
+  //       },
+  //     });
+  //     // if (response.status === 1 && response.payload?.length > 0) {
+  //     //   const uploadedImageUrl = response.payload[0].url; // Extract correct image URL
+  //     if (response.status === 1 && response.payload?.filePath) {
+  //       const uploadedImageUrl = response.payload.filePath;
+
+  //       setImage(uploadedImageUrl);
+  //       setFileList([
+  //         {
+  //           uid: "-1",
+  //           name: file.name,
+  //           status: "done",
+  //           url: uploadedImageUrl,
+  //           crossOrigin: "anonymous",
+  //         },
+  //       ]);
+  //       form.setFieldsValue({ userImage: uploadedImageUrl });
+
+  //       message.success("Image uploaded successfully.");
+  //     } else {
+  //       message.error(response.message || "Failed to upload image.");
+  //     }
+  //   } catch (error: any) {
+  //     error
+  //       ?.split(",")
+  //       .map((e: string) => e.trim())
+  //       .forEach((err: string) => message.error(err));
+  //   }
+  // };
+
+
   return (
-    <Form
-      onFinish={onFinish}
-      layout="vertical"
-      form={form}
-      name="addArtistForm"
-    >
-      <Row gutter={16}>
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          {/* Image Preview Div */}
-          <div
-            style={{
-              height: "101px",
-              width: "106px",
-              border: "1px dashed #d9d9d9",
-              borderRadius: "4px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: "#fafafa",
-              overflow: "hidden",
-              position: "relative",
-            }}
-          >
-            {image ? (
-              <>
-                {/* <img
+    <>
+      <Form
+        onFinish={onFinish}
+        layout="vertical"
+        form={form}
+        name="addArtistForm"
+      >
+        <Row gutter={16}>
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            {/* Image Preview Div */}
+            <div
+              style={{
+                height: "101px",
+                width: "106px",
+                border: "1px dashed #d9d9d9",
+                borderRadius: "4px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "#fafafa",
+                overflow: "hidden",
+                position: "relative",
+              }}
+            >
+              {image ? (
+                <>
+                  {/* <img
                   src={image}
                   alt="uploaded"
                   style={{
@@ -455,31 +469,48 @@ const EditUser: React.FC<AddUserProps> = ({
                   }}
                   // crossOrigin=""
                 /> */}
-                <ImageWithFallback src={image} alt={'user'} className="w-full object-cover rounded-sm" />
-                {/* Delete button with inline function */}
-                <Button
-                  shape="circle"
-                  icon={<DeleteOutlined />}
-                  size="small"
-                  onClick={() => setImage("")}
-                  style={{
-                    position: "absolute",
-                    top: "5px",
-                    right: "5px",
-                    backgroundColor: "rgba(0, 0, 0, 0.5)",
-                    color: "white",
-                    border: "none",
-                  }}
-                />
-              </>
-            ) : (
-              <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
-            )}
-          </div>
+                  <ImageWithFallback src={image} alt={'user'} className="w-full object-cover rounded-sm" />
+                  {/* Delete button with inline function */}
+                  <Button
+                    shape="circle"
+                    icon={<DeleteOutlined />}
+                    size="small"
+                    // onClick={() => setImage("")}
 
-          {/* Upload Button */}
-          <div>
-            <Upload
+                    onClick={() => {               //  for upload new code
+                      setImage("");
+                      form.setFieldsValue({ userImage: "" }); 
+                    }}
+                    style={{
+                      position: "absolute",
+                      top: "5px",
+                      right: "5px",
+                      backgroundColor: "rgba(0, 0, 0, 0.5)",
+                      color: "white",
+                      border: "none",
+                    }}
+                  />
+                </>
+              ) : (
+                <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
+              )}
+            </div>
+
+            {/* Upload Button */}
+            <div>
+              <Button                           //  for upload new code
+                icon={<UploadOutlined />}
+                onClick={openImageSelector} //  onClick handler
+                style={{
+                  backgroundColor: "#F3EDFF",
+                  borderColor: "#722ed1",
+                  fontWeight: "bold",
+                  color: "blueviolet",
+                }}
+              >
+                Upload File
+              </Button>
+              {/* <Upload
               customRequest={handleUpload}
               showUploadList={false}
               accept="image/png, image/jpeg, image/gif"
@@ -495,88 +526,88 @@ const EditUser: React.FC<AddUserProps> = ({
               >
                 Upload File
               </Button>
-            </Upload>
-            <p style={{ marginTop: "8px", color: "black" }}>
-              JPG, GIF, or PNG. Max size of 800K
-            </p>
+            </Upload> */}
+              <p style={{ marginTop: "8px", color: "black" }}>
+                JPG, GIF, or PNG. Max size of 800K
+              </p>
+            </div>
           </div>
-        </div>
-      </Row>
+        </Row>
 
-      <Row gutter={16} className="mt-3">
-        <Col span={12}>
-          <Form.Item
-            // label="Name (Hindi)"
-            label={
-              <span className="text-sm font-medium text-gray-600">
-                <span className="text-red-500 ">*</span>Name (Hindi){" "}
-              </span>
-            }
-            className="font-semibold"
+        <Row gutter={16} className="mt-3">
+          <Col span={12}>
+            <Form.Item
+              // label="Name (Hindi)"
+              label={
+                <span className="text-sm font-medium text-gray-600">
+                  <span className="text-red-500 ">*</span>Name (Hindi){" "}
+                </span>
+              }
+              className="font-semibold"
             // rules={[{ required: true, message: 'Please input your name!' }]}
-          >
-            <div className="flex gap-2">
-              <Form.Item name="firstNameLng" noStyle>
-                <Input
-                  placeholder="First name"
-                  className="flex-1 hover:border-red-600 font-normal"
-                />
-              </Form.Item>
-              <Form.Item name="lastNameLng" noStyle>
-                <Input
-                  placeholder="Last name"
-                  className="flex-1 hover:border-red-600 font-normal"
-                />
-              </Form.Item>
-            </div>
-          </Form.Item>
-        </Col>
+            >
+              <div className="flex gap-2">
+                <Form.Item name="firstNameLng" noStyle>
+                  <Input
+                    placeholder="First name"
+                    className="flex-1 hover:border-red-600 font-normal"
+                  />
+                </Form.Item>
+                <Form.Item name="lastNameLng" noStyle>
+                  <Input
+                    placeholder="Last name"
+                    className="flex-1 hover:border-red-600 font-normal"
+                  />
+                </Form.Item>
+              </div>
+            </Form.Item>
+          </Col>
 
-        <Col span={12}>
-          <Form.Item
-            // label="Name (English)"
-            label={
-              <span className="text-sm font-medium text-gray-600">
-                <span className="text-red-500 ">*</span>English (Hindi){" "}
-              </span>
-            }
-            className="font-semibold text-grey-500"
-            rules={[{ required: true, message: "Please input your name!" }]}
-          >
-            <div className="flex gap-2">
-              <Form.Item name="firstName" noStyle>
-                <Input
-                  placeholder="First name"
-                  className="flex-1 hover:border-red-600 font-normal"
-                />
-              </Form.Item>
-              <Form.Item name="lastName" noStyle>
-                <Input
-                  placeholder="Last name"
-                  className="flex-1 hover:border-red-600 font-normal"
-                />
-              </Form.Item>
-            </div>
-          </Form.Item>
-        </Col>
-      </Row>
+          <Col span={12}>
+            <Form.Item
+              // label="Name (English)"
+              label={
+                <span className="text-sm font-medium text-gray-600">
+                  <span className="text-red-500 ">*</span>English (Hindi){" "}
+                </span>
+              }
+              className="font-semibold text-grey-500"
+              rules={[{ required: true, message: "Please input your name!" }]}
+            >
+              <div className="flex gap-2">
+                <Form.Item name="firstName" noStyle>
+                  <Input
+                    placeholder="First name"
+                    className="flex-1 hover:border-red-600 font-normal"
+                  />
+                </Form.Item>
+                <Form.Item name="lastName" noStyle>
+                  <Input
+                    placeholder="Last name"
+                    className="flex-1 hover:border-red-600 font-normal"
+                  />
+                </Form.Item>
+              </div>
+            </Form.Item>
+          </Col>
+        </Row>
 
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item
-            name="email"
-            label="Email"
-            className="font-semibold text-grey-500"
-            rules={[{ required: true, message: "Please input your email!" }]}
-          >
-            <Input
-              placeholder="Email"
-              className="hover:border-red-600 font-normal"
-            />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          {/* <Form.Item
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              name="email"
+              label="Email"
+              className="font-semibold text-grey-500"
+              rules={[{ required: true, message: "Please input your email!" }]}
+            >
+              <Input
+                placeholder="Email"
+                className="hover:border-red-600 font-normal"
+              />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            {/* <Form.Item
             name="phone"
             label="Phone"
             className="font-semibold"
@@ -598,82 +629,82 @@ const EditUser: React.FC<AddUserProps> = ({
               }}
             />
           </Form.Item> */}
-          <Form.Item
-            name="phone"
-            label="Phone"
-            className="font-semibold"
-            rules={[
-              { required: true, message: "Please input User Phone" },
-              {
-                pattern: /^[0-9]{10}$/,
-                message: "Phone must be exactly 10 digits",
-              },
-            ]}
-          >
-            <Input
-              placeholder="Phone"
-              className="hover:border-red-600 text-grey-500 font-normal"
-              maxLength={10} // Prevents more than 10 digits
-              onKeyPress={(e) => {
-                // Only allow number keys (0-9)
-                const charCode = e.which ? e.which : e.keyCode;
-                if (charCode < 48 || charCode > 57) {
-                  e.preventDefault();
-                }
-              }}
-              onChange={(e) => {
-                // Remove any non-numeric characters that might have been pasted
-                const value = e.target.value.replace(/\D/g, "");
-                form.setFieldsValue({ phone: value });
-              }}
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item
-            name="password"
-            label="Password"
-            className="font-semibold text-grey-500"
-            //  rules={[{ required: true, message: "Please input User password!" }]}
-          >
-            <Input.Password
-              placeholder="Password"
-              className="hover:border-red-600 font-normal"
-            />
-          </Form.Item>
-        </Col>
-
-        <Col span={12}>
-          <Form.Item
-            name="repeatPassword"
-            label="Confirm Password"
-            className="font-semibold text-grey-500"
-            dependencies={["password"]}
-            rules={[
-              //  { required: true, message: "Please confirm your password!" },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue("password") === value) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(new Error("Passwords do not match!"));
+            <Form.Item
+              name="phone"
+              label="Phone"
+              className="font-semibold"
+              rules={[
+                { required: true, message: "Please input User Phone" },
+                {
+                  pattern: /^[0-9]{10}$/,
+                  message: "Phone must be exactly 10 digits",
                 },
-              }),
-            ]}
-          >
-            <Input.Password
-              placeholder="Confirm Password"
-              className="hover:border-red-600 font-normal"
-            />
-          </Form.Item>
-        </Col>
-      </Row>
+              ]}
+            >
+              <Input
+                placeholder="Phone"
+                className="hover:border-red-600 text-grey-500 font-normal"
+                maxLength={10} // Prevents more than 10 digits
+                onKeyPress={(e) => {
+                  // Only allow number keys (0-9)
+                  const charCode = e.which ? e.which : e.keyCode;
+                  if (charCode < 48 || charCode > 57) {
+                    e.preventDefault();
+                  }
+                }}
+                onChange={(e) => {
+                  // Remove any non-numeric characters that might have been pasted
+                  const value = e.target.value.replace(/\D/g, "");
+                  form.setFieldsValue({ phone: value });
+                }}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
 
-      <Row gutter={16}>
-        {/* <Col span={12}>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              name="password"
+              label="Password"
+              className="font-semibold text-grey-500"
+            //  rules={[{ required: true, message: "Please input User password!" }]}
+            >
+              <Input.Password
+                placeholder="Password"
+                className="hover:border-red-600 font-normal"
+              />
+            </Form.Item>
+          </Col>
+
+          <Col span={12}>
+            <Form.Item
+              name="repeatPassword"
+              label="Confirm Password"
+              className="font-semibold text-grey-500"
+              dependencies={["password"]}
+              rules={[
+                //  { required: true, message: "Please confirm your password!" },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || getFieldValue("password") === value) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(new Error("Passwords do not match!"));
+                  },
+                }),
+              ]}
+            >
+              <Input.Password
+                placeholder="Confirm Password"
+                className="hover:border-red-600 font-normal"
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+          {/* <Col span={12}>
           <Form.Item
             name="role"
             label="Role"
@@ -696,108 +727,117 @@ const EditUser: React.FC<AddUserProps> = ({
             </Select>
           </Form.Item>
         </Col> */}
-        <Col span={12}>
-          <Form.Item
-            name="role"
-            label="Role"
-            className="font-semibold text-grey-500"
-            rules={[
-              { required: true, message: "Please select at least one role!" },
-            ]}
-          >
-            <Select
-              placeholder="Select Roles"
-              mode="multiple"
-              allowClear
-              showSearch
-              optionFilterProp="children"
-              filterOption={(input, option) => {
-                if (!option || !option.children) return false;
-                return (
-                  String(option.children)
-                    .toLowerCase()
-                    .includes(input.toLowerCase()) ||
-                  String(option.value)
-                    .toLowerCase()
-                    .includes(input.toLowerCase())
-                );
-              }}
-              onChange={(value: number[]) => setSelectedRoleIds(value)}
+          <Col span={12}>
+            <Form.Item
+              name="role"
+              label="Role"
+              className="font-semibold text-grey-500"
+              rules={[
+                { required: true, message: "Please select at least one role!" },
+              ]}
             >
-              {rolesList.map((role) => (
-                <Select.Option key={role.roleId} value={role.roleId}>
-                  {role.roleFullName}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
+              <Select
+                placeholder="Select Roles"
+                mode="multiple"
+                allowClear
+                showSearch
+                optionFilterProp="children"
+                filterOption={(input, option) => {
+                  if (!option || !option.children) return false;
+                  return (
+                    String(option.children)
+                      .toLowerCase()
+                      .includes(input.toLowerCase()) ||
+                    String(option.value)
+                      .toLowerCase()
+                      .includes(input.toLowerCase())
+                  );
+                }}
+                onChange={(value: number[]) => setSelectedRoleIds(value)}
+              >
+                {rolesList.map((role) => (
+                  <Select.Option key={role.roleId} value={role.roleId}>
+                    {role.roleFullName}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
 
-        <Col span={12}>
-          <Tooltip
-            title={
-              selectedRoleIds.length === 0
-                ? "Please select at least one role"
-                : ""
-            }
-          >
-            <button
-              onClick={showDrawer}
-              type="button"
-              // style={{
-              //   marginTop: "30px",
-              //   color: "blueviolet",
-              //   backgroundColor: "#F3EDFF",
-              // }}
-              style={{
-                marginTop: "30px",
-                color: "blueviolet",
-                backgroundColor: "#F3EDFF",
-                cursor:
-                  selectedRoleIds.length === 0 ? "not-allowed" : "pointer",
-                opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
-              }}
-              className="text-slate-500 px-2 rounded-md py-2 font-semibold"
-              disabled={selectedRoleIds.length === 0}
+          <Col span={12}>
+            <Tooltip
+              title={
+                selectedRoleIds.length === 0
+                  ? "Please select at least one role"
+                  : ""
+              }
             >
-              <KeyOutlined /> Permission
-            </button>
-          </Tooltip>
-        </Col>
-      </Row>
+              <button
+                onClick={showDrawer}
+                type="button"
+                // style={{
+                //   marginTop: "30px",
+                //   color: "blueviolet",
+                //   backgroundColor: "#F3EDFF",
+                // }}
+                style={{
+                  marginTop: "30px",
+                  color: "blueviolet",
+                  backgroundColor: "#F3EDFF",
+                  cursor:
+                    selectedRoleIds.length === 0 ? "not-allowed" : "pointer",
+                  opacity: selectedRoleIds.length === 0 ? 0.5 : 1,
+                }}
+                className="text-slate-500 px-2 rounded-md py-2 font-semibold"
+                disabled={selectedRoleIds.length === 0}
+              >
+                <KeyOutlined /> Permission
+              </button>
+            </Tooltip>
+          </Col>
+        </Row>
 
-      <Row gutter={16}>
-        <Col span={12}>
-          <Form.Item
-            name="status"
-            label="Status"
-            className="font-semibold text-grey-500"
-            valuePropName="checked"
-          >
-            <Switch />
-          </Form.Item>
-        </Col>
-      </Row>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              name="status"
+              label="Status"
+              className="font-semibold text-grey-500"
+              valuePropName="checked"
+            >
+              <Switch />
+            </Form.Item>
+          </Col>
+        </Row>
 
-      <div className="flex justify-start gap-2 mt-4">
-        <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">
-          Save
-        </button>
-      </div>
+        <div className="flex justify-start gap-2 mt-4">
+          <button className="hover:bg-red-600 text-white px-4 py-2 btn rounded-md">
+            Save
+          </button>
+        </div>
 
-      <Drawer
-        maskClosable={false}
-        width={800}
-        onClose={closeDrawer}
-        visible={isDrawerVisible}
-      >
-        <Module
-          roleIds={selectedRoleIds}
-          setIsOpen={setIsDrawerVisible}
-          Userid={Editdata.userId}
-        />
-      </Drawer>
-    </Form>
+        <Drawer
+          maskClosable={false}
+          width={800}
+          onClose={closeDrawer}
+          visible={isDrawerVisible}
+        >
+          <Module
+            roleIds={selectedRoleIds}
+            setIsOpen={setIsDrawerVisible}
+            Userid={Editdata.userId}
+          />
+        </Drawer>
+      </Form>
+
+      {/* Image Selector Drawer */}            
+      <ImageSelectorDrawer                   //  for upload new code
+        open={imageSelectorOpen}
+        onClose={closeImageSelector}
+        onImageSelect={handleImageSelect}
+        imageType="profile"
+      />
+    </>
   );
 };
 

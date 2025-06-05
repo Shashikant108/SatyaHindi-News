@@ -8,7 +8,7 @@ import {
   Col,
   message,
   Button,
-  Upload,
+  // Upload,
 } from "antd";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
@@ -18,6 +18,7 @@ import {
   PictureOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
+import ImageSelectorDrawer from "../../../components/ImageSelectorDrawer";
 
 interface MembershipFormValues {
   name: string;
@@ -43,9 +44,24 @@ const AddMembership: React.FC<any> = ({
   record,
   fetchMemberships,
 }) => {
-  const [fileList, setFileList] = useState<any[]>([]);
-  console.log(fileList);
+  // const [fileList, setFileList] = useState<any[]>([]);
+  // console.log(fileList);
   const [image, setImage] = useState<string>("");
+   const [imageSelectorOpen, setImageSelectorOpen] = useState(false); 
+
+       const handleImageSelect = (imageUrl: string) => {
+    setImage(imageUrl);
+    // form.setFieldsValue({ userImage: imageUrl });
+    // message.success("Image selected successfully!");
+  };
+
+  const openImageSelector = () => {    //  for upload new code
+    setImageSelectorOpen(true);
+  };
+
+  const closeImageSelector = () => {   //  for upload new code
+    setImageSelectorOpen(false);
+  };
 
   useEffect(() => {
     Membershipsdetails();
@@ -98,52 +114,7 @@ const AddMembership: React.FC<any> = ({
 
   const [form] = Form.useForm<MembershipFormValues>();
 
-  const handleUpload = async (info: any) => {
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-     formData.append("fileType", "1");
 
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setImage(uploadedImageUrl);
-        setFileList([
-          {
-            uid: "-1",
-            name: file.name,
-            status: "done",
-            url: uploadedImageUrl,
-            crossOrigin: "anonymous",
-          },
-        ]);
-        form.setFieldsValue({ media: uploadedImageUrl });
-
-        message.success("Image uploaded successfully.");
-      } else {
-        message.error(response.message || "Failed to upload image.");
-      }
-    } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
-    }
-  };
 
   const defaultImage =
     "https://www.shutterstock.com/image-vector/vector-illustration-ayushman-bharat-diwas-600nw-2269896795.jpg";
@@ -194,6 +165,7 @@ const AddMembership: React.FC<any> = ({
   };
 
   return (
+    <>
     <Form form={form} layout="vertical" onFinish={handleFinish}>
       <Row gutter={24}>
         <Col span={12}>
@@ -298,7 +270,11 @@ const AddMembership: React.FC<any> = ({
                     shape="circle"
                     icon={<DeleteOutlined />}
                     size="small"
-                    onClick={() => setImage("")}
+                    // onClick={() => setImage("")}
+                                                              onClick={() => {               //  for upload new code
+                      setImage("");
+                      // form.setFieldsValue({ userImage: "" }); 
+                    }}
                     style={{
                       position: "absolute",
                       top: "5px",
@@ -317,23 +293,18 @@ const AddMembership: React.FC<any> = ({
             </div>
 
             <div>
-              <Upload
-                customRequest={handleUpload}
-                showUploadList={false}
-                accept="image/png, image/jpeg, image/gif"
-              >
-                <Button
-                  icon={<UploadOutlined />}
-                  style={{
-                    backgroundColor: "#F3EDFF",
-                    borderColor: "#722ed1",
-                    fontWeight: "bold",
-                    color: "blueviolet",
-                  }}
-                >
-                  Upload File
-                </Button>
-              </Upload>
+                              <Button                           //  for upload new code
+                                icon={<UploadOutlined />}
+                                onClick={openImageSelector} //  onClick handler
+                                style={{
+                                  backgroundColor: "#F3EDFF",
+                                  borderColor: "#722ed1",
+                                  fontWeight: "bold",
+                                  color: "blueviolet",
+                                }}
+                              >
+                                Upload File
+                              </Button>
               <p style={{ marginTop: "8px", color: "black" }}>
                 JPG, GIF, or PNG. Max size of 800K
               </p>
@@ -353,6 +324,14 @@ const AddMembership: React.FC<any> = ({
         </button>
       </div>
     </Form>
+                {/* Image Selector Drawer */}            
+      <ImageSelectorDrawer                   //  for upload new code
+        open={imageSelectorOpen}
+        onClose={closeImageSelector}
+        onImageSelect={handleImageSelect}
+        imageType="profile"
+      />
+      </>
   );
 };
 

@@ -334,7 +334,7 @@ export default function AdManagement() {
 
             {canDelete && (
               <Popconfirm
-                title="Are you sure you want to delete this category?"
+                title="Are you sure you want to delete this Ad?"
                 onConfirm={() => handleDelete(record)} // Corrected parameter
                 okText="Yes"
                 cancelText="No"

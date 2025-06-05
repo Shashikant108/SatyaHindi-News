@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Input, Form, Row, Col, Button, Upload, message, Select } from "antd";
+import { Input, Form, Row, Col, Button, message, Select } from "antd";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { DeleteOutlined, PictureOutlined, UploadOutlined } from "@ant-design/icons";
@@ -7,6 +7,7 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import { ImageWithFallback } from "../../../components/ImageWithFallback";
 import React from "react";
+import ImageSelectorDrawer from "../../../components/ImageSelectorDrawer";
 // import React from "react";
 
 interface EditBoardProps{
@@ -17,10 +18,9 @@ interface EditBoardProps{
 
 
 const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) => {
-  const [fileList, setFileList] = useState<any[]>([]);
-  console.log(fileList)
   const [image, setImage] = useState<string>("");
   const [form] = Form.useForm();
+  const [imageSelectorOpen, setImageSelectorOpen] = useState(false);  
 
   useEffect(()=>{
     fetchDetails();
@@ -68,54 +68,67 @@ const EditBoard: React.FC<EditBoardProps> = ({editTagData, setOpen, fetchData}) 
     }
   };
 
-
-  const handleUpload = async (info: any) => {
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-      formData.append("fileType", "1");
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`, 
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`, 
-            source: "web-admin",
-          },
-          body: formData, 
-        },
-      });
-
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setImage(uploadedImageUrl);
-        setFileList([
-          {
-            uid: "-1",
-            name: file.name,
-            status: "done",
-            url: uploadedImageUrl,
-            crossOrigin: "anonymous",
-          },
-        ]);
-        form.setFieldsValue({ media: uploadedImageUrl });
-
-        message.success("Image uploaded successfully.");
-      } else {
-        message.error(response.message || "Failed to upload image.");
-      }
-    } 
-    catch (error: any) {
-         error
-           ?.split(",")
-           .map((e: string) => e.trim())
-           .forEach((err: string) => message.error(err));
-       }
+    const handleImageSelect = (imageUrl: string) => {
+    setImage(imageUrl);
+    form.setFieldsValue({ userImage: imageUrl });
+    // message.success("Image selected successfully!");
   };
+
+  const openImageSelector = () => {    //  for upload new code
+    setImageSelectorOpen(true);
+  };
+
+  const closeImageSelector = () => {   //  for upload new code
+    setImageSelectorOpen(false);
+  };
+
+  // const handleUpload = async (info: any) => {
+  //   try {
+  //     const token = localStorage.getItem("CMS_TOKEN");
+  //     const { file } = info;
+  //     const formData = new FormData();
+  //     formData.append("file", file);
+  //     formData.append("imageType", "profile");
+  //     formData.append("fileType", "1");
+
+  //     const response = await featuredFetch<ApiResult<any>>({
+  //       input: `media/upload/image`, 
+  //       init: {
+  //         method: "POST",
+  //         headers: {
+  //           Authorization: `Bearer ${token}`, 
+  //           source: "web-admin",
+  //         },
+  //         body: formData, 
+  //       },
+  //     });
+
+  //     if (response.status === 1 && response.payload?.filePath) {
+  //       const uploadedImageUrl = response.payload.filePath;
+  //       setImage(uploadedImageUrl);
+  //       setFileList([
+  //         {
+  //           uid: "-1",
+  //           name: file.name,
+  //           status: "done",
+  //           url: uploadedImageUrl,
+  //           crossOrigin: "anonymous",
+  //         },
+  //       ]);
+  //       form.setFieldsValue({ media: uploadedImageUrl });
+
+  //       message.success("Image uploaded successfully.");
+  //     } else {
+  //       message.error(response.message || "Failed to upload image.");
+  //     }
+  //   } 
+  //   catch (error: any) {
+  //        error
+  //          ?.split(",")
+  //          .map((e: string) => e.trim())
+  //          .forEach((err: string) => message.error(err));
+  //      }
+  // };
 
 const defaultImage ='/images/fallback-user.png'
   
@@ -271,7 +284,11 @@ const defaultImage ='/images/fallback-user.png'
                       shape="circle"
                       icon={<DeleteOutlined />}
                       size="small"
-                      onClick={() => setImage("")}
+                      // onClick={() => setImage("")}
+                                          onClick={() => {               //  for upload new code
+                      setImage("");
+                      form.setFieldsValue({ userImage: "" }); 
+                    }}
                       style={{
                         position: "absolute",
                         top: "5px",
@@ -288,7 +305,19 @@ const defaultImage ='/images/fallback-user.png'
               </div>
 
               <div>
-                <Upload customRequest={handleUpload} showUploadList={false} accept="image/png, image/jpeg, image/gif">
+                              <Button                           //  for upload new code
+                                icon={<UploadOutlined />}
+                                onClick={openImageSelector} //  onClick handler
+                                style={{
+                                  backgroundColor: "#F3EDFF",
+                                  borderColor: "#722ed1",
+                                  fontWeight: "bold",
+                                  color: "blueviolet",
+                                }}
+                              >
+                                Upload File
+                              </Button>
+                {/* <Upload customRequest={handleUpload} showUploadList={false} accept="image/png, image/jpeg, image/gif">
                   <Button
                     icon={<UploadOutlined />}
                     style={{
@@ -300,7 +329,7 @@ const defaultImage ='/images/fallback-user.png'
                   >
                     Upload File
                   </Button>
-                </Upload>
+                </Upload> */}
                 <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
               </div>
             </div>
@@ -329,6 +358,13 @@ const defaultImage ='/images/fallback-user.png'
           <button type="submit" className="btn mt-2">Update</button>
         </div>
       </Form>
+            {/* Image Selector Drawer */}            
+      <ImageSelectorDrawer                   //  for upload new code
+        open={imageSelectorOpen}
+        onClose={closeImageSelector}
+        onImageSelect={handleImageSelect}
+        imageType="profile"
+      />
     </div>
   );
 };

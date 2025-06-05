@@ -249,7 +249,7 @@ const MembershipPage = () => {
             )}
             {canDelete && (
               <Popconfirm
-                title="Are you sure you want to delete this role?"
+                title="Are you sure you want to delete this plan?"
                 onConfirm={() => handleDelete(record.ID)}
                 okText="YES"
                 okButtonProps={{ danger: true }}

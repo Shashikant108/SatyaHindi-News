@@ -3,7 +3,6 @@ import {
   Form,
   Input,
   Switch,
-  Upload,
   Row,
   Col,
   Select,
@@ -21,6 +20,7 @@ import {
 import Module from "./Module";
 import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
+import ImageSelectorDrawer from "../../../components/ImageSelectorDrawer"
 
 interface Role {
   roleId: string;
@@ -58,6 +58,7 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
   const [fileList, setFileList] = useState<any[]>([]);
   console.log(fileList)
   const [image, setImage] = useState<string>("");
+  const [imageSelectorOpen, setImageSelectorOpen] = useState(false);
 
   const [form] = Form.useForm();
 
@@ -202,58 +203,76 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
     setIsDrawerVisible(false);
   };
 
-    const handleUpload = async (info: any) => {
-      // const { file } = info;
-      // const formData = new FormData();
-      // formData.append("imageFile", file);
+    // const handleUpload = async (info: any) => {
+    //   // const { file } = info;
+    //   // const formData = new FormData();
+    //   // formData.append("imageFile", file);
 
-      try {
-        const token = localStorage.getItem("CMS_TOKEN");
-        const { file } = info;
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("imageType", "profile");
-         formData.append("fileType", "1");
+    //   try {
+    //     const token = localStorage.getItem("CMS_TOKEN");
+    //     const { file } = info;
+    //     const formData = new FormData();
+    //     formData.append("file", file);
+    //     formData.append("imageType", "profile");
+    //      formData.append("fileType", "1");
 
-        const response = await featuredFetch<ApiResult<any>>({
-            input: `media/upload/image`, 
-            init: {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`, 
-                    source: "web-admin",
-                },
-                body: formData, 
-            },
-        });
-        if (response.status === 1 && response.payload?.filePath) {
-          const uploadedImageUrl = response.payload.filePath;
-          setImage(uploadedImageUrl);
-          setFileList([
-            {
-              uid: "-1",
-              name: file.name,
-              status: "done",
-              url: uploadedImageUrl,
-              crossOrigin: "anonymous",
-            },
-          ]);
-          form.setFieldsValue({ userImage: uploadedImageUrl });
+    //     const response = await featuredFetch<ApiResult<any>>({
+    //         input: `media/upload/image`, 
+    //         init: {
+    //             method: "POST",
+    //             headers: {
+    //                 Authorization: `Bearer ${token}`, 
+    //                 source: "web-admin",
+    //             },
+    //             body: formData, 
+    //         },
+    //     });
+    //     if (response.status === 1 && response.payload?.filePath) {
+    //       const uploadedImageUrl = response.payload.filePath;
+    //       setImage(uploadedImageUrl);
+    //       setFileList([
+    //         {
+    //           uid: "-1",
+    //           name: file.name,
+    //           status: "done",
+    //           url: uploadedImageUrl,
+    //           crossOrigin: "anonymous",
+    //         },
+    //       ]);
+    //       form.setFieldsValue({ userImage: uploadedImageUrl });
 
-          message.success("Image uploaded successfully.");
-        } else {
-          message.error(response.message || "Failed to upload image.");
-        }
-      } 
-      catch (error: any) {
-        error
-          ?.split(",")
-          .map((e: string) => e.trim())
-          .forEach((err: string) => message.error(err,3));
-      }
-    };
+    //       message.success("Image uploaded successfully.");
+    //     } else {
+    //       message.error(response.message || "Failed to upload image.");
+    //     }
+    //   } 
+    //   catch (error: any) {
+    //     error
+    //       ?.split(",")
+    //       .map((e: string) => e.trim())
+    //       .forEach((err: string) => message.error(err,3));
+    //   }
+    // };
+    
+
+// ? ?? functions added
+const handleImageSelect = (imageUrl: string) => {
+  setImage(imageUrl);
+  form.setFieldsValue({ userImage: imageUrl });
+  // message.success("Image selected successfully!");
+};
+
+const openImageSelector = () => {
+  setImageSelectorOpen(true);
+};
+
+const closeImageSelector = () => {
+  setImageSelectorOpen(false);
+};
+
 
   return (
+      <>
     <Form onFinish={onFinish} form={form} layout="vertical">
       <Row gutter={16}>
         <Col span={24}></Col>
@@ -292,7 +311,11 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
                   shape="circle"
                   icon={<DeleteOutlined />}
                   size="small"
-                  onClick={() => setImage("")} // Inline function to remove image
+                  // onClick={() => setImage("")} 
+                  onClick={() => {
+  setImage("");
+  form.setFieldsValue({ userImage: "" });
+}}
                   style={{
                     position: "absolute",
                     top: "5px",
@@ -310,8 +333,9 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
 
           {/* Upload Button */}
           <div>
-            <Upload
-              customRequest={handleUpload}
+            {/* <Upload
+              // customRequest={handleUpload}
+              onClick={openImageSelector}
               showUploadList={false}
               accept="image/png, image/jpeg, image/gif"
             >
@@ -326,7 +350,19 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
               >
                 Upload File
               </Button>
-            </Upload>
+            </Upload> */}
+            <Button
+  icon={<UploadOutlined />}
+  onClick={openImageSelector} 
+  style={{
+    backgroundColor: "#F3EDFF",
+    borderColor: "#722ed1",
+    fontWeight: "bold",
+    color: "blueviolet",
+  }}
+>
+  Upload File
+</Button>
             <p style={{ marginTop: "8px", color: "black" }}>
               JPG, GIF, or PNG. Max size of 800K
             </p>
@@ -623,6 +659,14 @@ const AddUser: React.FC<AddUserProps> = ({ setOpen, fetchUsers, open }) => {
         />
       </Drawer>
     </Form>
+         {/* Image Selector Drawer */}
+      <ImageSelectorDrawer
+        open={imageSelectorOpen}
+        onClose={closeImageSelector}
+        onImageSelect={handleImageSelect}
+        imageType="profile"
+      />
+    </>
   );
 };
 

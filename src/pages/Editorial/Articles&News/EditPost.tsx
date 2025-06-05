@@ -31,7 +31,7 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
-import { createQueryString,  } from '../../../utils/helpers';
+import { createQueryString, } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
@@ -496,39 +496,6 @@ export default function EditPost() {
   };
 
 
-  // const fetchStatusDropdown = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const response = await featuredFetch<ApiResult<any>>({
-  //       input: `article/list/status`,
-  //       init: {
-  //         method: "GET",
-  //         headers: {
-  //           source: "web-admin",
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //         },
-  //       },
-  //     });
-
-
-  //     if (response && response.status === 1 && response.payload) {
-  //       const fetchedStatusData = response.payload.map((status: any) => ({
-  //         // value: status.value,
-  //         value: String(status.value), // 👈 string conversion if needed
-  //         label: status.label,
-  //       }));
-
-
-  //       setStatus(fetchedStatusData)
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching parentcategories:", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
 
 
 
@@ -597,8 +564,6 @@ export default function EditPost() {
   }, [selectedFields.map((f) => f.embedHtml).join("")]);
 
 
-
-
   const fetchmedia = async (type: "image") => {
     try {
       setMediaList([]);
@@ -648,7 +613,6 @@ export default function EditPost() {
     setSelectedSecondaryCategories(checkedValues); // ✅ Selected values ko state mein store karein
     form.setFieldsValue({ secondaryCategory: checkedValues }); // ✅ Form field update karein
   };
-
 
 
   const isSoundCloud = (url: string) => url.includes("soundcloud.com");
@@ -948,7 +912,6 @@ export default function EditPost() {
   };
 
 
-
   useEffect(() => {
     if (selectedFields.length > 0) {
       const updatedFields = selectedFields.map((field: any) => ({
@@ -991,17 +954,11 @@ export default function EditPost() {
           if (item.relPostTitle) formValues[`relpost-${item.id}`] = item.relPostTitle;
           initialSelectedRelatedArticlesMap[item.id] = item.relPostItem;
         }
-
-
-
       });
 
       form.setFieldsValue(formValues);
       setSelectedVideosMap(initialSelectedVideosMap); // ✅ Set video-news prefilled videos
       setSelectedArticlesMap(initialSelectedRelatedArticlesMap); // ✅ for related-news
-
-
-
     }
 
     if (!selectedFields?.length) return;
@@ -1425,7 +1382,6 @@ export default function EditPost() {
 
 
           if (selectedVideos.length > 0) {
-            console.log(selectedVideos, "selectedVideos")
             newsBody.push({
               key: "video-news",
               title: titleValue,
@@ -2129,26 +2085,14 @@ export default function EditPost() {
   const [countdownVisible, setCountdownVisible] = useState(false);
 
   // Dummy API time set on mount - 1 minute from now
+
   useEffect(() => {
-    setApiTime(moment().add(1, "minutes"));
-  }, []);
+    console.log("1")
+    setApiTime(moment().add(1 / 4, "minutes"));
+    // when api data are come the is apply
+    // setApiTime(moment(data.publishTime));
+  }, [isModalOpen]);
 
-
-  // when api data are come the is apply
-
-  //   useEffect(() => {
-  //   const fetchPublishTime = async () => {
-  //     const response = await fetch("/api/article/123");
-  //     const data = await response.json();
-  //     const publishTime = data.publishTime;
-
-  //     if (publishTime) {
-  //       setApiTime(moment(publishTime)); // ← API time moment me convert karke set karo
-  //     }
-  //   };
-
-  //   fetchPublishTime();
-  // }, []);
 
   useEffect(() => {
     if (apiTime) {
@@ -2183,6 +2127,14 @@ export default function EditPost() {
     const secs = String(seconds % 60).padStart(2, "0");
     return `${hrs}:${mins}:${secs}`;
   };
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    // Reset all countdown related states
+    setApiTime(null);
+    setTimeLeft(0);
+    setCountdownVisible(false);
+  };
+
 
   const [isHindiValid, setIsHindiValid] = useState(true);
   // allowed charter
@@ -3628,7 +3580,7 @@ export default function EditPost() {
                 <Modal
                   open={isModalOpen}
                   footer={null}
-                  onCancel={() => setIsModalOpen(false)}
+                  onCancel={handleModalClose}  // Changed to use handleModalClose
                   // closable={false}
                   width="90%"
                   style={{ top: 15, height: "90vh", padding: 0 }}
@@ -3644,96 +3596,10 @@ export default function EditPost() {
                       Preview Story
                     </div>
 
-                    {/* <div className="flex justify-center items-center gap-4 mr-10">
-                      <Form.Item label=" Select Publish Time" name="publishTime" className='w-full mb-0' >
-
-                        <ConfigProvider>
-                          <MomentDatePicker
-                            className="w-full"
-                            showTime={{ format: 'HH:mm:ss' }}
-                            format={dateFormat}
-                            onChange={handleDateChange}
-                            value={publishTime}
-                            allowClear={false}
-                            onOpenChange={(open) => {
-                              // When opening, pause live
-                              if (open && autoUpdate) {
-                                setAutoUpdate(false);
-                              }
-
-                              // When closing, if user didn’t change anything, resume auto
-                              if (!open && autoUpdate === false) {
-                                // Check if publishTime is still "now" (i.e., no change)
-                                const now = moment();
-                                const isStillNow = publishTime.isSame(now, 'second'); // can be 'minute' for softer match
-                                if (isStillNow) {
-                                  setAutoUpdate(true);
-                                }
-                              }
-                            }}
-                            disabledDate={(current) =>
-                              current ? current.isBefore(moment().startOf('day')) : false
-                            }
-                            disabledTime={(current) => {
-                              const now = moment();
-                              if (current && current.isSame(now, 'day')) {
-                                return {
-                                  disabledHours: () =>
-                                    Array.from({ length: now.hour() }, (_, i) => i),
-                                  disabledMinutes: (hour: number) =>
-                                    hour === now.hour()
-                                      ? Array.from({ length: now.minute() }, (_, i) => i)
-                                      : [],
-                                  disabledSeconds: (hour: number, minute: number) =>
-                                    hour === now.hour() && minute === now.minute()
-                                      ? Array.from({ length: now.second() }, (_, i) => i)
-                                      : [],
-                                };
-                              }
-                              return {};
-                            }}
-                          />
-
-
-                        </ConfigProvider>
-
-
-                      </Form.Item>
-
-                      <Popconfirm
-                        title="Are you sure you want to publish this story?"
-                        onConfirm={() => {
-                          if (publishChecks.length === totalChecklistLength) {
-                            handlePublish();
-                          } else {
-                            message.warning("Please complete all checklist items before publishing.");
-                          }
-                          setPublishChecks([])
-                        }}
-                        okText="Yes"
-                        cancelText="No"
-                        okButtonProps={{ danger: true }}
-                        description={
-                          <Checkbox.Group
-                            options={publishChecklist}
-                            value={publishChecks}
-                            onChange={(checkedValues) => setPublishChecks(checkedValues)}
-                            className="flex flex-col gap-1 " // 🟥 vertical layout + red check
-
-                          />
-                        }
-                      >
-                        <div className="btn cursor-pointer">Publish</div>
-                      </Popconfirm>
-
-
-                    </div> */}
 
                     <div className="flex justify-center items-center gap-4 mr-10">
                       {countdownVisible ? (
-                        // <div className="text-lg font-semibold text-red-600">
-                        //   Publishing available in: {formatTime(timeLeft)}
-                        // </div>
+
 
                         <div className="flex items-center gap-2 bg-red-200 border border-red-500 text-red-700 px-4 py-2 rounded-xl shadow animate-pulse duration-[3000ms]">
                           <IoMdTime className="text-xl text-red-700" />

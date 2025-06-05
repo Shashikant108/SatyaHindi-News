@@ -85,7 +85,6 @@ export default function Document() {
                 form.setFieldsValue({
                     titleLng: MediaData.titleLng || "",
                     title: MediaData.title || "",
-                    altText: MediaData.altText || null,
                     description: MediaData.description || "",
                     status: MediaData.status
                 });
@@ -127,7 +126,6 @@ export default function Document() {
                 mediaTitle: values.title || editingMedia.title,
                 mediaTitleLng: values.titleLng || editingMedia.titleLng,
                 mediaDesc: values.description || editingMedia.description,
-                altText: values.altText || editingMedia.altText,
                 // status: 1
                 status: values.status === true ? 1 : 0,
 
@@ -754,12 +752,7 @@ export default function Document() {
 
 
                                 <div className="flex-flex-col" >
-                                    <Form.Item
-                                        label="Alt Text"
-                                        name="altText"
-                                    >
-                                        <Input placeholder="Enter alt text for image" />
-                                    </Form.Item>
+                                    
 
                                     <Form.Item
                                         name="status"

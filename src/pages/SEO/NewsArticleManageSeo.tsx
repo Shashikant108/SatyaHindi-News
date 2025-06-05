@@ -316,41 +316,6 @@ export default function ManageSeo() {
     };
 
 
-    // const fetchTags = async (searchText: string) => {
-    //     if (searchText.length < 3) {
-    //         setTags([]); // Hide dropdown if input is less than 3 letters
-    //         return;
-    //     }
-
-    //     setLoading(true);
-    //     const query = createQueryString({ q: searchText });
-
-    //     try {
-    //         const response = await featuredFetch({
-    //             input: `tags/list/basic?${query}`,
-    //             init: {
-    //                 method: "GET",
-    //                 headers: {
-    //                     source: "web-admin",
-    //                     "Content-Type": "application/json",
-    //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-    //                 },
-    //             },
-    //         });
-
-    //         if (response && response.status === 1) {
-    //             const tagOptions = response.payload.map((tag: any) => ({
-    //                 label: tag.name,
-    //                 value: tag.ID.toString(), // Ensure value is always a string
-    //             }));
-    //             setTags(tagOptions);
-    //         }
-    //     } catch (error: any) {
-    //         // message.error(error);
-    //     }
-    //     setLoading(false);
-    // };
-
     // Debounce function to optimize API calls
     const fetchTags = async (searchText: string) => {
 
@@ -401,7 +366,6 @@ export default function ManageSeo() {
         []
     );
 
-    // const debouncedFetchTags = useCallback(debounce(fetchTags, 500), []);
 
 
 

@@ -1,13 +1,12 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Dropdown, Form, Input, Modal, Upload, message } from "antd";
+import { Button, Dropdown, Form, Input, Modal, message } from "antd";
 import {
   UserOutlined,
   LogoutOutlined,
   EditOutlined,
   DeleteOutlined,
   PictureOutlined,
-  UploadOutlined,
 } from "@ant-design/icons";
 // import { IoKeyOutline, } from "react-icons/io5";
 import { useUserContext } from "../context/AuthContext";
@@ -16,6 +15,8 @@ import featuredFetch from "../utils/featured-fetch";
 import { ApiResult } from "../utils/api-common";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import type { InputRef } from "antd";
+import ImageSelectorDrawer from "./ImageSelectorDrawer";
+import { IoKeyOutline } from "react-icons/io5";
 
 interface UserInfo {
   firstName: string;
@@ -34,6 +35,8 @@ const Profile = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [image, setImage] = useState<string>("");
+  const [imageDrawerOpen, setImageDrawerOpen] = useState(false);
+
   const [imageAfter, setImageAfter] = useState<string>("");
 
   const { logout } = useUserContext();
@@ -136,42 +139,6 @@ const Profile = () => {
     }
   };
 
-  const handleUpload = async (info: any) => {
-    try {
-      const token = localStorage.getItem("CMS_TOKEN");
-      const { file } = info;
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("imageType", "profile");
-      formData.append("fileType", "1");
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-
-      if (response.status === 1 && response.payload?.filePath) {
-        const uploadedImageUrl = response.payload.filePath;
-        setImage(uploadedImageUrl);
-        form.setFieldsValue({ userImage: uploadedImageUrl });
-        message.success("Image uploaded successfully.");
-      } else {
-        message.error(response.message || "Failed to upload image.");
-      }
-    } catch (error: any) {
-      error
-        ?.split(",")
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
-    }
-  };
 
 
   const [direction, setDirection] = useState<"left" | "right">("right");
@@ -216,7 +183,7 @@ const Profile = () => {
 
       if (response && response.status === 1 && response.payload) {
         setOtpAccessToken(response.payload)
-        // message.success(response?.message || "OTP sent to your email");
+        message.success(response?.message || "OTP sent to your email");
         setDirection("right");
         setStep("otp");
       } else {
@@ -254,6 +221,7 @@ const Profile = () => {
       })
 
       if (response && response.status === 1) {
+        message.success(response?.payload.message || "OTP verified successfully");
         setDirection("right");
         setStep("reset");
       }
@@ -261,7 +229,6 @@ const Profile = () => {
       message.error(error || "Please enter a valid OTP");
     }
   };
-
 
 
 
@@ -284,7 +251,6 @@ const Profile = () => {
         },
       })
 
-
       if (result?.status === 1) {
         message.success("Password reset successful");
         setModalVisible(false);
@@ -295,10 +261,48 @@ const Profile = () => {
       }
     } catch (error: any) {
       message.error(error[0])
-
     }
-
   };
+
+  // const OTPInput = ({ length = 6, onChange }: any) => {
+  //   const [otp, setOtp] = useState(Array(length).fill(""));
+  //   const inputsRef = useRef<Array<InputRef | null>>([]);
+
+  //   const handleChange = (value: any, index: number) => {
+  //     if (!/^\d*$/.test(value)) return;
+
+  //     const newOtp = [...otp];
+  //     newOtp[index] = value;
+  //     setOtp(newOtp);
+  //     onChange?.(newOtp.join(""));
+
+  //     if (value && index < length - 1) {
+  //       inputsRef.current[index + 1]?.focus();
+  //     }
+  //   };
+
+  //   const handleKeyDown = (e: any, index: number) => {
+  //     if (e.key === "Backspace" && !otp[index] && index > 0) {
+  //       inputsRef.current[index - 1]?.focus();
+  //     }
+  //   };
+
+  //   return (
+  //     <div className="flex gap-4  ">
+  //       {otp.map((digit, index) => (
+  //         <Input
+  //           key={index}
+  //           ref={(el) => (inputsRef.current[index] = el)}
+  //           maxLength={1}
+  //           value={digit}
+  //           onChange={(e) => handleChange(e.target.value, index)}
+  //           onKeyDown={(e) => handleKeyDown(e, index)}
+  //           className="w-12 h-12 text-center text-xl"
+  //         />
+  //       ))}
+  //     </div>
+  //   );
+  // };
 
   const OTPInput = ({ length = 6, onChange }: any) => {
     const [otp, setOtp] = useState(Array(length).fill(""));
@@ -323,8 +327,35 @@ const Profile = () => {
       }
     };
 
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+      e.preventDefault();
+      const pasteData = e.clipboardData.getData("Text").trim();
+      if (!/^\d+$/.test(pasteData)) return;
+
+      const pasted = pasteData.slice(0, length).split("");
+      const newOtp = [...otp];
+      pasted.forEach((digit, i) => {
+        newOtp[i] = digit;
+      });
+
+      setOtp(newOtp);
+      onChange?.(newOtp.join(""));
+
+      // Fill inputs visually
+      pasted.forEach((i: any) => {
+        const input = inputsRef.current[i];
+        if (input) {
+          input.focus?.();
+        }
+      });
+
+      // Focus next empty input (if any)
+      const nextIndex = pasted.length < length ? pasted.length : length - 1;
+      inputsRef.current[nextIndex]?.focus();
+    };
+
     return (
-      <div className="flex gap-4  ">
+      <div className="flex gap-4">
         {otp.map((digit, index) => (
           <Input
             key={index}
@@ -333,13 +364,13 @@ const Profile = () => {
             value={digit}
             onChange={(e) => handleChange(e.target.value, index)}
             onKeyDown={(e) => handleKeyDown(e, index)}
+            onPaste={handlePaste}
             className="w-12 h-12 text-center text-xl"
           />
         ))}
       </div>
     );
   };
-
 
   const profileContent = (
     <div className="w-52 bg-white shadow-lg rounded-lg p-2 mt-2">
@@ -391,7 +422,7 @@ const Profile = () => {
 
             </div>
           </div>
-          {/* <div onClick={() => {
+          <div onClick={() => {
             setModalVisible(true);
             setIsChangePassword(true);
             setStep("initial");
@@ -402,7 +433,7 @@ const Profile = () => {
               <IoKeyOutline />
             </div>
             Change Password
-          </div> */}
+          </div>
         </motion.div>
 
       </AnimatePresence>
@@ -418,6 +449,10 @@ const Profile = () => {
       </Button>
     </div>
   );
+
+
+
+
 
   return (
     <>
@@ -529,49 +564,56 @@ const Profile = () => {
                 </Form.Item>
 
                 <div className={`flex items-center gap-4 mb-5 ${!isEditing ? "pointer-events-none opacity-50" : ""}`}>
-                  <div className="h-[101px] w-[106px] border border-dashed border-[#d9d9d9] rounded-md flex items-center justify-center bg-[#fafafa] overflow-hidden relative">
-                    {image ? (
-                      <>
-                        <ImageWithFallback src={image} alt="user" className="w-full object-cover rounded-sm" />
-                        <Button
-                          shape="circle"
-                          icon={<DeleteOutlined />}
-                          size="small"
-                          onClick={(e) => {
-                            setImage("");
-                            e.preventDefault();
-                          }}
-                          style={{
-                            position: "absolute",
-                            top: "5px",
-                            right: "5px",
-                            backgroundColor: "rgba(0, 0, 0, 0.5)",
-                            color: "white",
-                            border: "none",
-                          }}
-                        />
-                      </>
-                    ) : (
-                      <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
-                    )}
-                  </div>
 
-                  <div>
-                    <Upload customRequest={handleUpload} showUploadList={false} accept="image/png, image/jpeg, image/gif">
-                      <Button
-                        icon={<UploadOutlined />}
-                        style={{
-                          backgroundColor: "#F3EDFF",
-                          borderColor: "#722ed1",
-                          fontWeight: "bold",
-                          color: "blueviolet",
-                        }}
-                      >
-                        Upload File
-                      </Button>
-                    </Upload>
-                    <p style={{ marginTop: "8px", color: "black" }}>JPG, GIF, or PNG. Max size of 800K</p>
-                  </div>
+                  <>
+                    {/* Preview Box */}
+                    <div className="h-[101px] w-[106px] border border-dashed border-[#d9d9d9] rounded-md flex items-center justify-center bg-[#fafafa] overflow-hidden relative">
+                      {image ? (
+                        <>
+                          <ImageWithFallback
+                            src={image}
+                            alt="Selected"
+                            className="w-full h-full object-cover rounded-sm"
+                          />
+                          <Button
+                            shape="circle"
+                            icon={<DeleteOutlined />}
+                            size="small"
+                            onClick={() => setImage("")}
+                            style={{
+                              position: "absolute",
+                              top: "5px",
+                              right: "5px",
+                              backgroundColor: "rgba(0, 0, 0, 0.5)",
+                              color: "white",
+                              border: "none",
+                            }}
+                          />
+                        </>
+                      ) : (
+                        <PictureOutlined style={{ fontSize: "32px", color: "#8c8c8c" }} />
+                      )}
+                    </div>
+
+                    {/* Action Button */}
+                    <button
+                      className="mt-3 btn2"
+                      onClick={() => setImageDrawerOpen(true)}
+                    >
+                      Update Image
+                    </button>
+
+                    <ImageSelectorDrawer
+                      open={imageDrawerOpen}
+                      onClose={() => setImageDrawerOpen(false)}
+                      onImageSelect={(url) => {
+                        setImage(url);
+                        setImageDrawerOpen(false);
+                      }}
+                      imageType="profile"
+                    />
+                  </>
+
                 </div>
 
                 <Form.Item>
@@ -642,9 +684,7 @@ const Profile = () => {
                           }
                         />
 
-                        <div className="mt-2">
-                          Please type this OTP: <span className="font-semibold ">{otpAccessToken?.otp}</span>
-                        </div>
+
                       </Form.Item>
 
                       <div className="flex justify-between mt-4">

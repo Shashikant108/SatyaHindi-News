@@ -83,7 +83,7 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
   fetchArticles,
   handleStoriesDateChange,
   getColumns,
-  getEmbedUrl,
+
 }) => {
 
 
@@ -324,7 +324,7 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
                   >
                     <input
                       type="checkbox"
-                      className="absolute top-3 left-3 z-10 w-4 h-4 cursor-pointer"
+                      className="absolute top-3 left-3 z-10 w-[35px] h-[35px]  cursor-pointer accent-red-500"
                       checked={
                         (selectedVideosMap[activeDrawerFieldId] || []).some(
                           (video) => video.id === articles.id.toString()
@@ -364,16 +364,9 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
                       }}
                     />
 
-                    {articles.video ? (
-                      <div className="relative w-full pt-[56%] rounded overflow-hidden bg-black">
-                        <iframe
-                          src={getEmbedUrl(articles.video)}
-                          title="Video player"
-                          frameBorder="0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                          allowFullScreen
-                          className="absolute top-0 left-0 w-full h-full"
-                        />
+                    {articles.picture ? (
+                      <div className="relative w-full  rounded overflow-hidden bg-black">
+                        <img src={articles.picture} alt="" />
                       </div>
                     ) : null}
 
@@ -396,8 +389,9 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
                 <Pagination
                   className=""
                   current={page[activeDrawerFieldId] || 1}
-                  pageSize={pageSize[activeDrawerFieldId] || 10}
+                  pageSize={pageSize[activeDrawerFieldId] || 15}
                   total={totalRecords[activeDrawerFieldId] || 0}
+                  pageSizeOptions={['15', '30', '45', '90']}
                   showSizeChanger
                   onChange={(newPage, newSize) => {
                     setPage((prev) => ({ ...prev, [activeDrawerFieldId]: newPage }));
@@ -428,6 +422,7 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
                 pageSize: pageSize[activeDrawerFieldId] || 10,
                 total: totalRecords[activeDrawerFieldId] || 0,
                 showSizeChanger: true,
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`, // <-- This line
                 onChange: (newPage, newSize) => {
                   setPage((prev) => ({ ...prev, [activeDrawerFieldId]: newPage }));
                   setPageSize((prev) => ({ ...prev, [activeDrawerFieldId]: newSize }));
@@ -454,7 +449,7 @@ const NewsSelectionDrawer: React.FC<NewsSelectionDrawerProps> = ({
         className='btn mt-3'
         onClick={(e) => handleCloseDrawer(e)}
       >
-        Save
+        Close
       </button>
 
     </Drawer>

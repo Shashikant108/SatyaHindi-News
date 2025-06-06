@@ -234,7 +234,7 @@ export default function AddNewPost() {
         setStartDate(prev => ({ ...prev, [fieldId]: "" }));
         setEndDate(prev => ({ ...prev, [fieldId]: "" }));
         setPage(prev => ({ ...prev, [fieldId]: 1 }));
-        setPageSize(prev => ({ ...prev, [fieldId]: 10 }));
+        setPageSize(prev => ({ ...prev, [fieldId]: 15 }));
     };
 
 
@@ -257,7 +257,7 @@ export default function AddNewPost() {
 
             const query = createQueryString({
                 page: currentPage || page[fieldId] || 1,
-                recPerPage: currentPageSize || pageSize[fieldId] || 10,
+                recPerPage: currentPageSize || pageSize[fieldId] || 15,
                 q: currentSearch !== undefined ? currentSearch : search[fieldId] || "",
                 categoryId: currentCategory !== undefined ? currentCategory : category[fieldId] || "",
                 author: currentAuthor !== undefined ? currentAuthor : author[fieldId] || "",
@@ -333,7 +333,7 @@ export default function AddNewPost() {
 
         // Fetch articles only for newly added fields
         newlyAddedFieldIds.forEach((fieldId) => {
-            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 10, search[fieldId] || "", category[fieldId], author[fieldId], startDate[fieldId] || "",
+            fetchArticles(fieldId, page[fieldId] || 1, pageSize[fieldId] || 15, search[fieldId] || "", category[fieldId], author[fieldId], startDate[fieldId] || "",
                 endDate[fieldId] || "", drawerType === "video-news" ? 3 : storyTypeFilter[fieldId]
             );
         });
@@ -360,7 +360,7 @@ export default function AddNewPost() {
             fetchArticles(
                 fieldId,
                 1,
-                pageSize[fieldId] || 10,
+                pageSize[fieldId] || 15,
                 search[fieldId] || "",
                 category[fieldId] || "",
                 author[fieldId] || "",
@@ -377,7 +377,7 @@ export default function AddNewPost() {
             fetchArticles(
                 fieldId,
                 1,
-                pageSize[fieldId] || 10,
+                pageSize[fieldId] || 15,
                 search[fieldId] || "",
                 category[fieldId] || "",
                 author[fieldId] || "",
@@ -585,12 +585,11 @@ export default function AddNewPost() {
 
                 setTotalImages(response.payload.paginationInfo?.total || 0);
 
-
             } else {
-                message.error(response?.message || "Failed to load media");
+                message.error(response?.message || "Failed to load images");
             }
-        } catch (err) {
-            console.error(err);
+        } catch (err: any) {
+            // message.error(err);
         } finally {
             setLoading(false);
         }
@@ -722,6 +721,7 @@ export default function AddNewPost() {
             if (key === "save") {
                 await form.validateFields();
                 await handleSave(key);
+
             }
 
             if (key === "save_exit") {
@@ -974,16 +974,52 @@ export default function AddNewPost() {
     };
 
     // New unified handler for both drag-drop and file input
+    // const handleFileForPreview = (file: File) => {
+    //     // Validate image type
+    //     if (!file.type.startsWith('image/')) {
+    //         message.error("Only image files are allowed!");
+    //         return;
+    //     }
+
+    //     setSelectedFile(file);
+    //     setFilePreview(URL.createObjectURL(file));
+    //     setUploadModalVisible(true); // Open modal
+    // };
+
+
+
     const handleFileForPreview = (file: File) => {
-        // Validate image type
-        if (!file.type.startsWith('image/')) {
+        if (!file.type.startsWith("image/")) {
             message.error("Only image files are allowed!");
             return;
         }
 
-        setSelectedFile(file);
-        setFilePreview(URL.createObjectURL(file));
-        setUploadModalVisible(true); // Open modal
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+            const width = img.width;
+            const height = img.height;
+            const aspectRatio = width / height;
+
+            if ((width < 534 || height < 300) || (aspectRatio < 1.71 || aspectRatio > 1.79)) {
+                message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
+                URL.revokeObjectURL(objectUrl); // cleanup
+                return;
+            }
+
+            // ✅ Valid image
+            setSelectedFile(file);
+            setFilePreview(objectUrl);
+            setUploadModalVisible(true);
+        };
+
+        img.onerror = () => {
+            message.error("Invalid image file.");
+            URL.revokeObjectURL(objectUrl);
+        };
+
+        img.src = objectUrl;
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1617,6 +1653,30 @@ export default function AddNewPost() {
         }
     };
 
+
+    const [isHindiValid, setIsHindiValid] = useState(true);
+
+    // allowed charter
+    // Hindi consonants (क, ख, ग... ह)
+    // Hindi vowels (अ, आ, इ, ई... औ)
+    // Matras (ा, ि, ी... ौ)
+    // Special Hindi signs (ं, ः, ँ)
+    // Nukta (़), Chandrabindu
+    // Space ( )
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        const hindiRegex = /^[\u0900-\u097F\s]+$/;
+
+        if (value === "" || hindiRegex.test(value)) {
+            setIsHindiValid(true);
+        } else {
+            setIsHindiValid(false);
+            message.error("Please enter only Hindi characters.");
+        }
+    };
+
+
+
     const handleReporterAmountChange = (value: number | string, repId: number | string) => {
         const selectedReporter = reporter.find((r) => r.reporterID === value);
         if (selectedReporter) {
@@ -1999,7 +2059,7 @@ export default function AddNewPost() {
                                                                 return (
                                                                     <div
                                                                         key={sub.key}
-                                                                        className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                                                        className="px-4 py-2 cursor-pointer hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                         onClick={() => addField(sub.key, sub.label)}
                                                                         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Disable Enter
 
@@ -2039,7 +2099,7 @@ export default function AddNewPost() {
                                     <>
                                         <div key={field.id} ref={(el) => { fieldRefs.current[field.id] = el }}
                                             className="relative w-full flex flex-col bg-white rounded-lg mb-2 mt-12   ">
-                                            {/* Field Header */}    
+                                            {/* Field Header */}
 
                                             <div className='relative w-full'>
 
@@ -2067,6 +2127,7 @@ export default function AddNewPost() {
                                                     </ErrorBoundary>
                                                 )}
 
+
                                                 {field.key === "image" && (
                                                     <>
 
@@ -2086,7 +2147,10 @@ export default function AddNewPost() {
                                                                     }
                                                                     onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // ⛔ Prevent Enter
                                                                 />
+
                                                             </Form.Item>
+
+
                                                             <button
                                                                 className="border px-2 py-1 mb-6 hover:border-red-500 hover:text-red-700 rounded"
 
@@ -2099,11 +2163,11 @@ export default function AddNewPost() {
                                                                     e.preventDefault()
 
                                                                 }}
-
                                                             >
                                                                 Browse
                                                             </button>
                                                         </div>
+
 
                                                         <Form.Item key={`caption-${field.id}`} name={`caption-${field.id}`}>
                                                             <Input
@@ -2126,7 +2190,6 @@ export default function AddNewPost() {
                                                         )}
                                                     </>
                                                 )}
-
 
 
                                                 {field.key === "video" && (
@@ -2565,7 +2628,7 @@ export default function AddNewPost() {
                                                                     fetchArticles(
                                                                         field.id,
                                                                         1,
-                                                                        pageSize[field.id] || 10,
+                                                                        pageSize[field.id] || 15,
                                                                         search[field.id] || "",
                                                                         category[field.id] || "",
                                                                         author[field.id] || "",
@@ -2690,10 +2753,7 @@ export default function AddNewPost() {
 
                                                     </>
                                                 )}
-
-
                                             </div>
-
 
 
 
@@ -2740,7 +2800,7 @@ export default function AddNewPost() {
                                                                             return (
                                                                                 <div
                                                                                     key={sub.key}
-                                                                                    className="px-4 py-2 hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
+                                                                                    className="px-4 py-2 cursor-pointer hover:bg-gray-100 w-full text-left rounded-md transition-all duration-200 flex items-center gap-2"
                                                                                     onClick={() => addField(sub.key, sub.label, field.id)}
                                                                                 >
                                                                                     {SubIconComponent && <SubIconComponent className="text-gray-600" />}
@@ -3311,13 +3371,18 @@ export default function AddNewPost() {
                                                     >
                                                         <Input placeholder="Enter title in English" />
                                                     </Form.Item>
-
+                                                    
                                                     <Form.Item
                                                         label="Title (Hindi)"
                                                         name="titleLng"
                                                         rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                                                        validateStatus={!isHindiValid ? "error" : ""}
+                                                        help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
                                                     >
-                                                        <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                                                        <Input
+                                                            placeholder="हिंदी में शीर्षक दर्ज करें"
+                                                            onChange={handleTitleChange}
+                                                        />
                                                     </Form.Item>
 
                                                     <Form.Item

@@ -29,9 +29,20 @@ export default function CustomEditor({ value, onChange }: CustomEditorProps) {
     }
   };
 
-  return (
+  const clearFormattingCompletely = () => {
+  if (!editorRef.current) return;
+
+  const plainText = editorRef.current.innerText; // Gets only visible text, removes tags/styles
+  editorRef.current.innerHTML = `${plainText}`; // Put clean text in a div
+  onChange(editorRef.current.innerHTML); // Update parent with cleaned HTML
+};
+
+
+  return ( 
     <div>
-      <Toolbar execCommand={execCommand} />
+      {/* <Toolbar execCommand={execCommand} /> */}
+      <Toolbar execCommand={execCommand} clearFormatting={clearFormattingCompletely} />
+
       <div
         ref={editorRef}
         contentEditable

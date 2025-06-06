@@ -8,8 +8,13 @@ import { ImClearFormatting } from "react-icons/im";
 import { MdOutlineFormatAlignCenter, MdOutlineFormatAlignLeft, MdOutlineFormatAlignRight } from "react-icons/md";
 import { PiTextItalicFill } from "react-icons/pi";
 
+// type ToolbarProps = {
+//   execCommand: (command: string, value?: string) => void;
+// };
+
 type ToolbarProps = {
   execCommand: (command: string, value?: string) => void;
+  clearFormatting: () => any;
 };
 
 
@@ -65,7 +70,7 @@ type ToolbarProps = {
 // }
 
 
-export default function Toolbar({ execCommand }: ToolbarProps) {
+export default function Toolbar({ execCommand ,clearFormatting}: ToolbarProps) {
   // const [font, setFont] = useState("");
   const [header, setHeader] = useState("");
 
@@ -80,6 +85,8 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
     setHeader(val);
     execCommand("formatBlock", val ? `<h${val}>` : "<p>");
   };
+
+
 
   return (
     <div className="flex flex-wrap gap-3 p-2 border  border-[#ccc]  items-center bg-white">
@@ -129,11 +136,11 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
         onChange={(color) => execCommand("hiliteColor", color)}
       /> */}
 
-      <button onClick={(e) => { e.preventDefault(); execCommand("justifyLeft"); }} title="Align Left"><MdOutlineFormatAlignLeft  size={16}/>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyLeft"); }} title="Align Left"><MdOutlineFormatAlignLeft size={16} />
       </button>
-      <button onClick={(e) => { e.preventDefault(); execCommand("justifyCenter"); }} title="Align Center"><MdOutlineFormatAlignCenter size={16}/>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyCenter"); }} title="Align Center"><MdOutlineFormatAlignCenter size={16} />
       </button>
-      <button onClick={(e) => { e.preventDefault(); execCommand("justifyRight"); }} title="Align Right"><MdOutlineFormatAlignRight size={16}/>
+      <button onClick={(e) => { e.preventDefault(); execCommand("justifyRight"); }} title="Align Right"><MdOutlineFormatAlignRight size={16} />
       </button>
 
       <button
@@ -159,9 +166,13 @@ export default function Toolbar({ execCommand }: ToolbarProps) {
 
       </button> */}
 
-      <button onClick={(e) => { e.preventDefault(); execCommand("removeFormat"); }} title="Clear Formatting">
+     
+
+
+      <button onClick={(e) => { e.preventDefault(); clearFormatting(); }} title="Clear All Formatting">
         <ImClearFormatting />
       </button>
+
     </div>
   );
 }

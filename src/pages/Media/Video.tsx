@@ -154,7 +154,6 @@ export default function Video() {
         form.setFieldsValue({
           titleLng: MediaData.titleLng || "",
           title: MediaData.title || "",
-          altText: MediaData.altText || null,
           description: MediaData.description || "",
           status: MediaData.status
         });
@@ -194,7 +193,6 @@ export default function Video() {
         mediaTitle: values.title || editingMedia.title,
         mediaTitleLng: values.titleLng || editingMedia.titleLng,
         mediaDesc: values.description || editingMedia.description,
-        altText: values.altText || editingMedia.altText,
         // status: 1
         status: values.status === true ? 1 : 0,
 
@@ -317,7 +315,7 @@ export default function Video() {
       formData.append("file", videoFile);
       formData.append("mediaTitle", values.title);
       formData.append("mediaTitleLng", values.titleLng);
-      formData.append("altText", values.altText || "");
+      // formData.append("altText", values.altText || "");
       formData.append("fileType", "2"); // fileType 2 for videos
 
       const response = await featuredFetch<ApiResult<any>>({
@@ -360,6 +358,26 @@ export default function Video() {
   };
 
 
+  const [isHindiValid, setIsHindiValid] = useState(true);
+
+  // allowed charter
+  // Hindi consonants (क, ख, ग... ह)
+  // Hindi vowels (अ, आ, इ, ई... औ)
+  // Matras (ा, ि, ी... ौ)
+  // Special Hindi signs (ं, ः, ँ)
+  // Nukta (़), Chandrabindu
+  // Space ( )
+  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const hindiRegex = /^[\u0900-\u097F\s]+$/;
+
+    if (value === "" || hindiRegex.test(value)) {
+      setIsHindiValid(true);
+    } else {
+      setIsHindiValid(false);
+      message.error("Please enter only Hindi characters.");
+    }
+  };
   // const handleDownload = (videoUrl) => {
   //   if (!videoUrl) {
   //     console.error("No video URL found!");
@@ -528,7 +546,7 @@ export default function Video() {
           <div className="bg-white p-5 rounded-md shadow-md">
 
             {checkPermission("videos", "aAdd") && (
-              
+
               <>
                 <div
                   className="p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500 border-dashed transition duration-200"
@@ -610,21 +628,27 @@ export default function Video() {
                           <Input placeholder="Enter title in English" />
                         </Form.Item>
 
+
                         <Form.Item
                           label="Title (Hindi)"
                           name="titleLng"
                           rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                          validateStatus={!isHindiValid ? "error" : ""}
+                          help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
                         >
-                          <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                          <Input
+                            placeholder="हिंदी में शीर्षक दर्ज करें"
+                            onChange={handleTitleChange}
+                          />
                         </Form.Item>
 
-                        <Form.Item
+                        {/* <Form.Item
                           label="Alt Text"
                           name="altText"
                           rules={[{ required: true, message: "Please enter alt text" }]}
                         >
                           <Input placeholder="Enter alt text for video" />
-                        </Form.Item>
+                        </Form.Item> */}
                       </Form>
 
                       <div className="flex gap-3">
@@ -731,13 +755,7 @@ export default function Video() {
 
 
                 <div className="flex-flex-col" >
-                  <Form.Item
-                    label="Alt Text"
-                    name="altText"
-                  >
-                    <Input placeholder="Enter alt text for image" />
-                  </Form.Item>
-
+                 
                   <Form.Item
                     name="status"
                     label="Status"

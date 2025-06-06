@@ -173,7 +173,7 @@ export default function Images() {
             message.error(error);
         }
     };
-    
+
     const fetchImages = async () => {
         try {
             setData([])
@@ -289,17 +289,54 @@ export default function Images() {
     };
 
     // New unified handler for both drag-drop and file input
+    // const handleFileForPreview = (file: File) => {
+    //     // Validate image type
+    //     if (!file.type.startsWith('image/')) {
+    //         message.error("Only image files are allowed!");
+    //         return;
+    //     }
+
+    //     setSelectedFile(file);
+    //     setFilePreview(URL.createObjectURL(file));
+    //     setUploadModalVisible(true); // Open modal
+    // };
+
+
+
     const handleFileForPreview = (file: File) => {
-        // Validate image type
-        if (!file.type.startsWith('image/')) {
+        if (!file.type.startsWith("image/")) {
             message.error("Only image files are allowed!");
             return;
         }
 
-        setSelectedFile(file);
-        setFilePreview(URL.createObjectURL(file));
-        setUploadModalVisible(true); // Open modal
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+            const width = img.width;
+            const height = img.height;
+            const aspectRatio = width / height;
+
+            if ((width < 534 || height < 300) || (aspectRatio < 1.71 || aspectRatio > 1.79)) {
+                message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
+                URL.revokeObjectURL(objectUrl); // cleanup
+                return;
+            }
+
+            // ✅ Valid image
+            setSelectedFile(file);
+            setFilePreview(objectUrl);
+            setUploadModalVisible(true);
+        };
+
+        img.onerror = () => {
+            message.error("Invalid image file.");
+            URL.revokeObjectURL(objectUrl);
+        };
+
+        img.src = objectUrl;
     };
+
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files.length > 0) {
@@ -370,7 +407,26 @@ export default function Images() {
         uploadForm.resetFields();
     };
 
+ const [isHindiValid, setIsHindiValid] = useState(true);
 
+    // allowed charter
+    // Hindi consonants (क, ख, ग... ह)
+    // Hindi vowels (अ, आ, इ, ई... औ)
+    // Matras (ा, ि, ी... ौ)
+    // Special Hindi signs (ं, ः, ँ)
+    // Nukta (़), Chandrabindu
+    // Space ( )
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        const hindiRegex = /^[\u0900-\u097F\s]+$/;
+
+        if (value === "" || hindiRegex.test(value)) {
+            setIsHindiValid(true);
+        } else {
+            setIsHindiValid(false);
+            message.error("Please enter only Hindi characters.");
+        }
+    };
 
     // const handleDownload = async (url: any) => {
     //     try {
@@ -645,8 +701,13 @@ export default function Images() {
                                             label="Title (Hindi)"
                                             name="titleLng"
                                             rules={[{ required: true, message: "Please enter title in Hindi" }]}
+                                            validateStatus={!isHindiValid ? "error" : ""}
+                                            help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
                                         >
-                                            <Input placeholder="हिंदी में शीर्षक दर्ज करें" />
+                                            <Input
+                                                placeholder="हिंदी में शीर्षक दर्ज करें"
+                                                onChange={handleTitleChange}
+                                            />
                                         </Form.Item>
 
                                         <Form.Item

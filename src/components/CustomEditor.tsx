@@ -33,7 +33,7 @@ export default function CustomEditor({ value, onChange }: CustomEditorProps) {
   if (!editorRef.current) return;
 
   const plainText = editorRef.current.innerText; // Gets only visible text, removes tags/styles
-  editorRef.current.innerHTML = `<div>${plainText}</div>`; // Put clean text in a div
+  editorRef.current.innerHTML = `${plainText}`; // Put clean text in a div
   onChange(editorRef.current.innerHTML); // Update parent with cleaned HTML
 };
 

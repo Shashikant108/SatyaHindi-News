@@ -2073,6 +2073,8 @@ export default function EditPost() {
   };
 
 
+  const [currentUrl, setCurrentUrl] = useState(""); // for displaying the current iframe URL
+  const iframeRef = useRef(null); // for referencing the iframe
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const EnglishTitleslug = slugify(existingArticleDetails?.title);
@@ -2080,8 +2082,20 @@ export default function EditPost() {
   const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
   const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`;
   // const previewUrl = `https://www.satyahindi.com/india/cji-gavai-commendable-decision-i-will-not-take-any-government-post-after-retirement-145397.html?mode=preview`;
+  useEffect(() => {
+    setCurrentUrl(previewUrl);
+  }, [previewUrl]);
 
-
+  const handleIframeLoad = () => {
+    try {
+      const newUrl = (iframeRef.current as any)?.contentWindow?.location.href;
+      if (newUrl) {
+        setCurrentUrl(newUrl);
+      }
+    } catch (error) {
+      console.warn("Cannot access iframe URL due to cross-origin policy.");
+    }
+  };
   // Reverse time
   const [apiTime, setApiTime] = useState<moment.Moment | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -3671,74 +3685,13 @@ export default function EditPost() {
                         <IoIosLink size={20} className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
                         <input
                           type="text"
-                          value={previewUrl}
+                          value={currentUrl}
                           readOnly
                           className="w-full text-sm pl-9 pr-3 py-2 rounded-full border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner"
                         />
                       </div>
                     </div>
 
-                    {/* <div className="flex justify-center items-center gap-4 mr-10">
-
-                      {countdownVisible ? (
-
-                        <div className="flex items-center gap-2 bg-red-200 border border-red-500 text-red-700 px-4 py-2 rounded-xl shadow animate-pulse duration-[3000ms]">
-                          <IoMdTime className="text-xl text-red-700" />
-                          <span className="text-base font-semibold">
-                            Publishing available in:{" "}
-                            <span className="font-bold text-red-800">{formatTime(timeLeft)}</span>
-                          </span>
-                        </div>
-
-                      ) : (
-                        <>
-
-                          <Form.Item
-                            name="publishTime"
-                            className="w-full mb-0"
-                          >
-                            <ConfigProvider>
-                              <MomentDatePicker
-                                className=""
-                                showTime={{ format: "HH:mm:ss" }}
-                                format={dateFormat}
-                                value={publishTime}
-                                onChange={handleDateChange}
-                                allowClear={false}
-                              />
-                            </ConfigProvider>
-                          </Form.Item>
-
-                          <Popconfirm
-                            title="Are you sure you want to publish this story?"
-                            onConfirm={() => {
-                              if (publishChecks.length === totalChecklistLength) {
-                                handlePublish();
-                              } else {
-                                message.warning("Please complete all checklist items before publishing.");
-                              }
-                              setPublishChecks([]);
-                            }}
-                            okText="Yes"
-                            cancelText="No"
-                            okButtonProps={{ danger: true }}
-                            description={
-                              <Checkbox.Group
-                                options={publishChecklist}
-                                value={publishChecks}
-                                onChange={(checkedValues) => setPublishChecks(checkedValues)}
-                                className="flex flex-col gap-1 accent-red-600"
-                              />
-                            }
-                          >
-                            <div className="btn cursor-pointer">Publish</div>
-                          </Popconfirm>
-                        </>
-
-                      )}
-
-                      
-                    </div> */}
 
                     <div className="flex justify-center items-center gap-4 mr-10">
                       {
@@ -3807,6 +3760,7 @@ export default function EditPost() {
                   <div style={{ flexGrow: 1 }}>
                     <iframe
                       src={previewUrl}
+                      onLoad={handleIframeLoad}
                       width="100%"
                       height="100%"
                       style={{ border: "none", width: "100%", height: "100%" }}

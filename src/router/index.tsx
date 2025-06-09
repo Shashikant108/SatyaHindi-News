@@ -57,6 +57,7 @@ import SocialCategory from "../pages/Social Media/Category/Index.tsx"
 import SocialNewsArtical from "../pages/Social Media/NewsArticla/Index.tsx"
 import SocialPage from "../pages/Social Media/Page/Index.tsx"
 import SocialStaticPage from "../pages/Social Media/StaticContent/Index.tsx"
+import Notification from "../pages/Notification/Index.tsx"
 const isAuthenticated = () => {
     return !!localStorage.getItem("CMS_TOKEN"); // Check if token exists
 };
@@ -303,6 +304,13 @@ const router = createBrowserRouter([
               {
                 path: '/social-media/static-page',
                 element: <SocialStaticPage/>
+            },
+
+            // Notification 
+            
+            {
+                path: '/notification/news-article',
+                element: <Notification/>
             },
 
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**

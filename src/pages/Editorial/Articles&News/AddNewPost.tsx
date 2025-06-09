@@ -1921,8 +1921,13 @@ export default function AddNewPost() {
                         >
                             <Input placeholder="Enter title in English..." />
                         </Form.Item>
-                        <Form.Item label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}
-                        >
+                        <Form.Item label="Description" name="description"
+                            rules={[
+                                {
+                                    required: selectedStoryType !== 2,
+                                    message: 'Please enter description',
+                                },
+                            ]}                          >
                             <CustomEditor
                                 value={description}
                                 onChange={(val) => setDescription(val)}
@@ -1930,7 +1935,14 @@ export default function AddNewPost() {
                         </Form.Item>
 
                         {/* Synopsis */}
-                        <Form.Item label="Synopsis" name="synopsis" rules={[{ required: true }]} className='my-10'  >
+                        <Form.Item label="Synopsis" name="synopsis"
+                            className='my-10'
+                            rules={[
+                                {
+                                    required: selectedStoryType !== 2,
+                                    message: 'Please enter synopsis',
+                                },
+                            ]}                            >
                             <CustomEditor
                                 value={synopsis}
                                 onChange={(val) => setSynopsis(val)}
@@ -3371,7 +3383,7 @@ export default function AddNewPost() {
                                                     >
                                                         <Input placeholder="Enter title in English" />
                                                     </Form.Item>
-                                                    
+
                                                     <Form.Item
                                                         label="Title (Hindi)"
                                                         name="titleLng"

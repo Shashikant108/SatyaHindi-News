@@ -709,22 +709,35 @@ export default function ArticlesAndNews() {
                 </Select>
 
 
+
                 <Select
                   placeholder="Choose Story Type"
                   allowClear
                   className="w-44"
                   showSearch
-                  value={storyTypeFilter === "" ? undefined : storyTypeFilter}
-                  onChange={(newStoryType) => {
-                    setStoryTypeFilter(newStoryType ?? "");
+                  labelInValue
+                  value={
+                    storyTypeFilter
+                      ? {
+                        value: storyTypeFilter,
+                        label:
+                          storyType.find((s) => s.storyTypeID === Number(storyTypeFilter))
+                            ?.storyTypeName ?? "",
+                      }
+                      : undefined
+                  }
+                  onChange={(newValue) => {
+                    setStoryTypeFilter(newValue?.value ?? "");
                     setPage(1);
                   }}
                   filterOption={(input, option: any) => {
                     const children = option.children;
                     const text = React.Children.toArray(children)
-                      .map(child => {
-                        if (typeof child === "string" || typeof child === "number") return child.toString();
-                        if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                      .map((child) => {
+                        if (typeof child === "string" || typeof child === "number")
+                          return child.toString();
+                        if (React.isValidElement(child) && child.props.children)
+                          return child.props.children.toString();
                         return "";
                       })
                       .join(" ")
@@ -735,8 +748,7 @@ export default function ArticlesAndNews() {
                 >
                   {storyType?.map((strtype) => (
                     <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
-                      {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
-                      <span className="">{strtype.storyTypeName}</span>
+                      <span>{strtype.storyTypeName}</span>
                     </Select.Option>
                   ))}
                 </Select>

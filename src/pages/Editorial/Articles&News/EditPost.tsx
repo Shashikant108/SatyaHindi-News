@@ -18,7 +18,7 @@ import CustomEditor from '../../../components/CustomEditor';
 
 
 
-import { IoIosArrowDown, IoMdEye, IoMdTime } from 'react-icons/io';
+import { IoIosArrowDown, IoIosLink, IoMdEye, IoMdTime } from 'react-icons/io';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AiOutlineFileImage, AiOutlineVideoCamera, AiOutlineLink, AiOutlineInstagram, AiOutlineHighlight, AiOutlineBarChart } from "react-icons/ai";
 import { FaFacebookF } from "react-icons/fa";
@@ -31,7 +31,7 @@ import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
-import { createQueryString, } from '../../../utils/helpers';
+import { createQueryString, slugify, } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
@@ -158,7 +158,6 @@ export default function EditPost() {
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
-  console.log(selectedPrimaryCategoryEng)
   const [fileType, setFileType] = useState<"image">("image");
   const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
 
@@ -257,6 +256,7 @@ export default function EditPost() {
   const publishChecklist = [
     { value: "title", label: " Are You Check English Title ?" },
     { value: "titleLng", label: " Are You Check Hindi Title ?" },
+    { value: "storyUrl", label: " Are You Check Url OF The story ?" },
     // Add more items if needed
   ];
 
@@ -1421,11 +1421,11 @@ export default function EditPost() {
 
       // Prepare the request data based on the form values
       let requestData: any = {
-        titleLng: values.titleHindi || existingArticleDetails.titleLng,
-        shortTitle: values.shortTitle || existingArticleDetails.shortTitle,
-        title: values.titleEnglish || existingArticleDetails.title,
-        description: values.description || existingArticleDetails.description,
-        synopsis: values.synopsis || existingArticleDetails.synopsis,
+        titleLng: values.titleHindi,
+        shortTitle: values.shortTitle,
+        title: values.titleEnglish,
+        description: values.description,
+        synopsis: values.synopsis,
         // byline: (reporterIds || existingArticleDetails.author.reporterIds || []).join(", "),
 
         miscellaneous: {
@@ -1558,10 +1558,9 @@ export default function EditPost() {
         // setData((prevData) => prevData.filter((item) => item?.id !== selectedStoryID));
 
         setIsPublished(true);
-
-
-
         message.success(response.message || "Article published successfully.");
+        setIsModalOpen(false)
+
       }
     } catch (error: any) {
       message.error(error);
@@ -1879,8 +1878,6 @@ export default function EditPost() {
 
 
 
-  // const EnglishTitleslug = slugify(existingArticleDetails?.title);
-  // const primarycategory = slugify(selectedPrimaryCategoryEng);
 
   const [tags, setTags] = useState([]); // API fetched options
   const [selectedTags, setSelectedTags] = useState([]); // User selected values
@@ -1942,6 +1939,11 @@ export default function EditPost() {
       fetchTags(searchText);
     }, 500),
     []
+  );
+
+
+  const filteredTags = tags.filter(
+    (tag: any) => tag.label.toLowerCase() !== searchText.trim().toLowerCase()
   );
 
 
@@ -2071,14 +2073,29 @@ export default function EditPost() {
   };
 
 
+  const [currentUrl, setCurrentUrl] = useState(""); // for displaying the current iframe URL
+  const iframeRef = useRef(null); // for referencing the iframe
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const EnglishTitleslug = slugify(existingArticleDetails?.title);
+  const primarycategory = slugify(selectedPrimaryCategoryEng);
+  const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
+  const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`;
+  // const previewUrl = `https://www.satyahindi.com/india/cji-gavai-commendable-decision-i-will-not-take-any-government-post-after-retirement-145397.html?mode=preview`;
+  useEffect(() => {
+    setCurrentUrl(previewUrl);
+  }, [previewUrl]);
 
-  // const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
-  // const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`;
-  const previewUrl = `https://www.satyahindi.com/india/cji-gavai-commendable-decision-i-will-not-take-any-government-post-after-retirement-145397.html?mode=preview`;
-
-
+  const handleIframeLoad = () => {
+    try {
+      const newUrl = (iframeRef.current as any)?.contentWindow?.location.href;
+      if (newUrl) {
+        setCurrentUrl(newUrl);
+      }
+    } catch (error) {
+      console.warn("Cannot access iframe URL due to cross-origin policy.");
+    }
+  };
   // Reverse time
   const [apiTime, setApiTime] = useState<moment.Moment | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -2372,7 +2389,7 @@ export default function EditPost() {
 
             <Form.Item label="Tags (Only English)" name="tags">
 
-              <Select
+              {/* <Select
                 mode="tags"
                 showSearch
                 placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
@@ -2415,6 +2432,47 @@ export default function EditPost() {
                     e.stopPropagation();
                   }
                 }}
+                notFoundContent={searchText.length < 3 ? null : undefined}
+              /> */}
+              <Select
+                mode="tags"
+                showSearch
+                placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
+                value={selectedTags?.map((id: any) => {
+                  const tag: any = tags.find((t: any) => t.value === id);
+                  return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                })}
+                labelInValue
+                onChange={(value: any) => {
+                  const processedValues = value.map((item: any) => {
+                    const existingTag = tags.find((tag: any) => tag.value === item.value);
+                    if (!existingTag && item.value) {
+                      return {
+                        label: item.value,
+                        value: `new-${item.value}`,
+                      };
+                    }
+                    return item;
+                  });
+
+                  setSelectedTags(processedValues);
+                  setSearchText("");
+                  setTags([]);
+                }}
+                onSearch={(value) => {
+                  setSearchText(value);
+                  debouncedFetchTags(value);
+                }}
+                options={searchText ? filteredTags : tags}
+                filterOption={false}
+                tokenSeparators={[',']}
+                onInputKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }
+                }}
+                loading={loading}
                 notFoundContent={searchText.length < 3 ? null : undefined}
               />
             </Form.Item>
@@ -2469,7 +2527,14 @@ export default function EditPost() {
               <Input placeholder="Enter title in English..." />
             </Form.Item>
             <Form.Item
-              label="Description" name="description" rules={[{ required: true, message: 'Please enter description' }]}>
+              label="Description" name="description"
+              rules={[
+                {
+                  required: selectedStoryType !== 2,
+                  message: 'Please enter description',
+                },
+              ]}
+            >
 
               <CustomEditor
                 value={description}
@@ -2478,7 +2543,13 @@ export default function EditPost() {
             </Form.Item>
 
             {/* Synopsis */}
-            <Form.Item label="Synopsis" name="synopsis" className='mb-12' rules={[{ required: true }]}   >
+            <Form.Item label="Synopsis" name="synopsis" className='mb-12'
+              rules={[
+                {
+                  required: selectedStoryType !== 2,
+                  message: 'Please enter synopsis',
+                },
+              ]}             >
 
               <CustomEditor
                 value={synopsis}
@@ -3424,7 +3495,7 @@ export default function EditPost() {
               <div className={`grid ${isPublished ? 'grid-cols-2' : 'grid-cols-1'} gap-4 w-full`}>
                 <div className=''>
                   <Form.Item shouldUpdate={false}>
-                    <Dropdown overlay={addHandler} trigger={["hover"]}>
+                    <Dropdown overlay={addHandler} trigger={["click"]}>
                       <div className="btn cursor-pointer w-full"
 
                         onClick={(e) => e.stopPropagation()}>
@@ -3547,7 +3618,6 @@ export default function EditPost() {
 
               }
 
-
               <div className='w-full'>
 
                 {/* <Form.Item>
@@ -3563,10 +3633,9 @@ export default function EditPost() {
                     <IoMdEye />
                   </button>
                 </Form.Item> */}
-
-                <Form.Item>
+                <Form.Item className=''>
                   <button
-                    className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
+                    className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold cursor-pointer text-white rounded-md"
                     onClick={(e) => {
                       e.preventDefault();
                       setIsModalOpen(true);
@@ -3577,12 +3646,14 @@ export default function EditPost() {
                   </button>
                 </Form.Item>
 
+
                 <Modal
                   open={isModalOpen}
                   footer={null}
                   onCancel={handleModalClose}  // Changed to use handleModalClose
-                  // closable={false}
+                  closable={!countdownVisible || isPublished} // ✅ updated condition
                   width="90%"
+                  maskClosable={false}
                   style={{ top: 15, height: "90vh", padding: 0 }}
                   bodyStyle={{
                     height: "calc(100vh - 75px)", // Total modal height minus some margin
@@ -3591,71 +3662,94 @@ export default function EditPost() {
                 >
 
 
-                  <div className="flex justify-between items-center border-b px-4 h-16 relative">
-                    <div className="text-xl font-semibold text-gray-600">
+                  {/* <div className="px-4 py-2 border-b  flex items-center">
+                    <div className="relative w-[80%] ">
+                      <IoIosLink  size={20}  className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
+                      <input
+                        type="text"
+                        value={previewUrl}
+                        readOnly
+                        className="w-full text-sm pl-9 pr-3 py-2 rounded-full border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner"
+                      />
+                    </div>
+                  </div> */}
+
+                  <div className="flex  items-center justify-between border-b px-4 h-14 relative">
+
+                    {/* <div className="text-xl font-semibold text-gray-600">
                       Preview Story
+                    </div> */}
+
+                    <div className="py-2  w-[60%] flex items-center">
+                      <div className="relative w-full">
+                        <IoIosLink size={20} className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
+                        <input
+                          type="text"
+                          value={currentUrl}
+                          readOnly
+                          className="w-full text-sm pl-9 pr-3 py-2 rounded-full border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner"
+                        />
+                      </div>
                     </div>
 
 
                     <div className="flex justify-center items-center gap-4 mr-10">
-                      {countdownVisible ? (
+                      {
+                        !isPublished && (
+                          countdownVisible ? (
+                            <div className="flex items-center gap-2 bg-red-200 border border-red-500 text-red-700 px-4 py-2 rounded-xl shadow animate-pulse duration-[3000ms]">
+                              <IoMdTime className="text-xl text-red-700" />
+                              <span className="text-base font-semibold">
+                                Publishing available in:{" "}
+                                <span className="font-bold text-red-800">{formatTime(timeLeft)}</span>
+                              </span>
+                            </div>
+                          ) : (
+                            <>
+                              <Form.Item
+                                name="publishTime"
+                                className="w-full mb-0"
+                              >
+                                <ConfigProvider>
+                                  <MomentDatePicker
+                                    className=""
+                                    showTime={{ format: "HH:mm:ss" }}
+                                    format={dateFormat}
+                                    value={publishTime}
+                                    onChange={handleDateChange}
+                                    allowClear={false}
+                                  />
+                                </ConfigProvider>
+                              </Form.Item>
 
-
-                        <div className="flex items-center gap-2 bg-red-200 border border-red-500 text-red-700 px-4 py-2 rounded-xl shadow animate-pulse duration-[3000ms]">
-                          <IoMdTime className="text-xl text-red-700" />
-                          <span className="text-base font-semibold">
-                            Publishing available in:{" "}
-                            <span className="font-bold text-red-800">{formatTime(timeLeft)}</span>
-                          </span>
-                        </div>
-
-
-                      ) : (
-                        <>
-                          <Form.Item
-                            label="Select Publish Time"
-                            name="publishTime"
-                            className="w-full mb-0"
-                          >
-                            <ConfigProvider>
-                              <MomentDatePicker
-                                className="w-full"
-                                showTime={{ format: "HH:mm:ss" }}
-                                format={dateFormat}
-                                value={publishTime}
-                                onChange={handleDateChange}
-                                allowClear={false}
-
-                              />
-                            </ConfigProvider>
-                          </Form.Item>
-
-                          <Popconfirm
-                            title="Are you sure you want to publish this story?"
-                            onConfirm={() => {
-                              if (publishChecks.length === totalChecklistLength) {
-                                handlePublish();
-                              } else {
-                                message.warning("Please complete all checklist items before publishing.");
-                              }
-                              setPublishChecks([]);
-                            }}
-                            okText="Yes"
-                            cancelText="No"
-                            okButtonProps={{ danger: true }}
-                            description={
-                              <Checkbox.Group
-                                options={publishChecklist}
-                                value={publishChecks}
-                                onChange={(checkedValues) => setPublishChecks(checkedValues)}
-                                className="flex flex-col gap-1 accent-red-600"
-                              />
-                            }
-                          >
-                            <div className="btn cursor-pointer">Publish</div>
-                          </Popconfirm>
-                        </>
-                      )}
+                              <Popconfirm
+                                title="Are you sure you want to publish this story?"
+                                onConfirm={() => {
+                                  if (publishChecks.length === totalChecklistLength) {
+                                    handlePublish();
+                                  } else {
+                                    message.warning("Please complete all checklist items before publishing.");
+                                  }
+                                  setPublishChecks([]);
+                                }}
+                                okText="Yes"
+                                cancelText="No"
+                                okButtonProps={{ danger: true }}
+                                description={
+                                  <Checkbox.Group
+                                    options={publishChecklist}
+                                    value={publishChecks}
+                                    onChange={(checkedValues) => setPublishChecks(checkedValues)}
+                                    className="flex flex-col gap-1 accent-red-600"
+                                  />
+                                }
+                              >
+                                <div className="btn cursor-pointer">Publish</div>
+                              </Popconfirm>
+                            </>
+                          )
+                        )
+                      }
                     </div>
 
 
@@ -3666,6 +3760,7 @@ export default function EditPost() {
                   <div style={{ flexGrow: 1 }}>
                     <iframe
                       src={previewUrl}
+                      onLoad={handleIframeLoad}
                       width="100%"
                       height="100%"
                       style={{ border: "none", width: "100%", height: "100%" }}
@@ -3892,7 +3987,8 @@ export default function EditPost() {
                 handleImageClear();
               }}
               open={open}
-              maskClosable={false}>
+              maskClosable={false}
+            >
 
               {fileType === "image" ? (
 

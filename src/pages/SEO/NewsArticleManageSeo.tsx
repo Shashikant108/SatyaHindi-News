@@ -315,7 +315,7 @@ export default function ManageSeo() {
         }
     };
 
-
+    
     // Debounce function to optimize API calls
     const fetchTags = async (searchText: string) => {
 
@@ -323,7 +323,6 @@ export default function ManageSeo() {
             setTags([]);
             return;
         }
-
         setLoading(true);
         const query = createQueryString({ q: searchText });
 
@@ -366,6 +365,9 @@ export default function ManageSeo() {
         []
     );
 
+    const filteredTags = tags.filter(
+        (tag: any) => tag.label.toLowerCase() !== searchText.trim().toLowerCase()
+    );
 
 
 
@@ -647,7 +649,7 @@ export default function ManageSeo() {
                                 allowClear
                             />
 
-                        
+
                         </div>
                         {/* Filters */}
                         <div className="flex justify-between items-center  mb-4">
@@ -703,23 +705,35 @@ export default function ManageSeo() {
                                     ))}
                                 </Select>
 
- 
+
                                 <Select
                                     placeholder="Choose Story Type"
                                     allowClear
                                     className="w-44"
                                     showSearch
-                                    value={storyTypeFilter === "" ? undefined : storyTypeFilter}
-                                    onChange={(newStoryType) => {
-                                        setStoryTypeFilter(newStoryType ?? "");
+                                    labelInValue
+                                    value={
+                                        storyTypeFilter
+                                            ? {
+                                                value: storyTypeFilter,
+                                                label:
+                                                    storyType.find((s) => s.storyTypeID === Number(storyTypeFilter))
+                                                        ?.storyTypeName ?? "",
+                                            }
+                                            : undefined
+                                    }
+                                    onChange={(newValue) => {
+                                        setStoryTypeFilter(newValue?.value ?? "");
                                         setPage(1);
                                     }}
                                     filterOption={(input, option: any) => {
                                         const children = option.children;
                                         const text = React.Children.toArray(children)
-                                            .map(child => {
-                                                if (typeof child === "string" || typeof child === "number") return child.toString();
-                                                if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                                            .map((child) => {
+                                                if (typeof child === "string" || typeof child === "number")
+                                                    return child.toString();
+                                                if (React.isValidElement(child) && child.props.children)
+                                                    return child.props.children.toString();
                                                 return "";
                                             })
                                             .join(" ")
@@ -730,11 +744,11 @@ export default function ManageSeo() {
                                 >
                                     {storyType?.map((strtype) => (
                                         <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
-                                            {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
-                                            <span className="">{strtype.storyTypeName}</span>
+                                            <span>{strtype.storyTypeName}</span>
                                         </Select.Option>
                                     ))}
                                 </Select>
+
 
 
                                 <Select
@@ -872,7 +886,7 @@ export default function ManageSeo() {
 
                                 <Form.Item label="Tags (Only English)" name="tags">
 
-                                    <Select
+                                    {/* <Select
                                         mode="tags"
                                         showSearch
                                         placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
@@ -917,7 +931,53 @@ export default function ManageSeo() {
 
                                         loading={loading}
                                         notFoundContent={searchText.length < 3 ? null : undefined}
+                                    /> */}
+
+
+                                    <Select
+                                        mode="tags"
+                                        showSearch
+                                        placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
+                                        value={selectedTags?.map((id: any) => {
+                                            const tag: any = tags.find((t: any) => t.value === id);
+                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
+                                        })}
+                                        labelInValue
+                                        onChange={(value: any) => {
+                                            const processedValues = value.map((item: any) => {
+                                                const existingTag = tags.find((tag: any) => tag.value === item.value);
+                                                if (!existingTag && item.value) {
+                                                    return {
+                                                        label: item.value,
+                                                        value: `new-${item.value}`,
+                                                    };
+                                                }
+                                                return item;
+                                            });
+
+                                            setSelectedTags(processedValues);
+                                            setSearchText("");
+                                            setTags([]);
+                                        }}
+                                        onSearch={(value) => {
+                                            setSearchText(value);
+                                            debouncedFetchTags(value);
+                                        }}
+                                        options={searchText ? filteredTags : tags}
+                                        filterOption={false}
+                                        tokenSeparators={[',']}
+                                        onInputKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                            }
+                                        }}
+                                        loading={loading}
+                                        notFoundContent={searchText.length < 3 ? null : undefined}
                                     />
+
+
+
                                 </Form.Item>
 
 

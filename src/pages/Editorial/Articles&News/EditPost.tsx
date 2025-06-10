@@ -254,11 +254,12 @@ export default function EditPost() {
 
 
   const publishChecklist = [
-    { value: "title", label: " Are You Check English Title ?" },
-    { value: "titleLng", label: " Are You Check Hindi Title ?" },
-    { value: "storyUrl", label: " Are You Check Url OF The story ?" },
+    { value: "title", label: "Have you checked the English title?" },
+    { value: "titleLng", label: "Have you checked the Hindi title?" },
+    { value: "storyUrl", label: "Have you checked the story URL?" },
     // Add more items if needed
   ];
+
 
   const totalChecklistLength = publishChecklist.length;
 
@@ -2073,29 +2074,14 @@ export default function EditPost() {
   };
 
 
-  const [currentUrl, setCurrentUrl] = useState(""); // for displaying the current iframe URL
-  const iframeRef = useRef(null); // for referencing the iframe
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const EnglishTitleslug = slugify(existingArticleDetails?.title);
   const primarycategory = slugify(selectedPrimaryCategoryEng);
   const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
-  const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`;
-  // const previewUrl = `https://www.satyahindi.com/india/cji-gavai-commendable-decision-i-will-not-take-any-government-post-after-retirement-145397.html?mode=preview`;
-  useEffect(() => {
-    setCurrentUrl(previewUrl);
-  }, [previewUrl]);
+  const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html`;
 
-  const handleIframeLoad = () => {
-    try {
-      const newUrl = (iframeRef.current as any)?.contentWindow?.location.href;
-      if (newUrl) {
-        setCurrentUrl(newUrl);
-      }
-    } catch (error) {
-      console.warn("Cannot access iframe URL due to cross-origin policy.");
-    }
-  };
+
   // Reverse time
   const [apiTime, setApiTime] = useState<moment.Moment | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -3662,9 +3648,21 @@ export default function EditPost() {
                 >
 
 
-                  {/* <div className="px-4 py-2 border-b  flex items-center">
-                    <div className="relative w-[80%] ">
-                      <IoIosLink  size={20}  className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
+                  <div className="p-2 mt-4  border-b pr-6  gap-3 flex flex-col items-center">
+                    <div className="relative w-full">
+                      <input
+                        type="text"
+                        value={existingArticleDetails?.title}
+                        readOnly
+                        className="w-full text-sm pl-32 pr-3 py-2 rounded-full border border-gray-300 bg-white text-gray-800 shadow-inner"  
+                      />
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600  font-medium text-sm w-24 truncate">
+                        English Title:
+                      </span>
+                    </div>
+
+                    <div className="relative w-full ">
+                      <IoIosLink size={20} className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
                       <input
                         type="text"
                         value={previewUrl}
@@ -3672,28 +3670,14 @@ export default function EditPost() {
                         className="w-full text-sm pl-9 pr-3 py-2 rounded-full border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner"
                       />
                     </div>
-                  </div> */}
+                  </div>
 
-                  <div className="flex  items-center justify-between border-b px-4 h-14 relative">
 
-                    {/* <div className="text-xl font-semibold text-gray-600">
+                  <div className="flex  items-center justify-between border-b px-2 h-14 relative">
+                    <div className="text-xl font-semibold text-gray-600">
                       Preview Story
-                    </div> */}
-
-                    <div className="py-2  w-[60%] flex items-center">
-                      <div className="relative w-full">
-                        <IoIosLink size={20} className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
-                        <input
-                          type="text"
-                          value={currentUrl}
-                          readOnly
-                          className="w-full text-sm pl-9 pr-3 py-2 rounded-full border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner"
-                        />
-                      </div>
                     </div>
-
-
-                    <div className="flex justify-center items-center gap-4 mr-10">
+                    <div className="flex justify-center items-center gap-4 mr-5">
                       {
                         !isPublished && (
                           countdownVisible ? (
@@ -3760,7 +3744,6 @@ export default function EditPost() {
                   <div style={{ flexGrow: 1 }}>
                     <iframe
                       src={previewUrl}
-                      onLoad={handleIframeLoad}
                       width="100%"
                       height="100%"
                       style={{ border: "none", width: "100%", height: "100%" }}

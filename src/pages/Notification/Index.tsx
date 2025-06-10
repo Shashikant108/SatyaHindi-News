@@ -1329,10 +1329,10 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
       onComplete={() => setAnimatingNotification(false)}
       icon={
         currentNotificationType === 'web' ? 
-          <MdNotificationsActive className="text-2xl text-blue-500" /> :
+          <MdNotificationsActive className="text-2xl text-green-600" /> :
         currentNotificationType === 'android' ? 
-          <MdNotificationsActive  className="text-2xl" /> : 
-          <MdNotificationsActive className="text-2xl text-gray-700" />
+          <MdNotificationsActive  className="text-2xl text-green-600" /> : 
+          <MdNotificationsActive className="text-2xl text-green-600 " />
       }
     />
     </>

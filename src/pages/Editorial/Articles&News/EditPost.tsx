@@ -253,17 +253,6 @@ export default function EditPost() {
   // }, [selectedFields]);
 
 
-  const publishChecklist = [
-    { value: "title", label: "Have you checked the English title?" },
-    { value: "titleLng", label: "Have you checked the Hindi title?" },
-    { value: "storyUrl", label: "Have you checked the story URL?" },
-    // Add more items if needed
-  ];
-
-
-  const totalChecklistLength = publishChecklist.length;
-
-  const [publishChecks, setPublishChecks] = useState<string[]>([]);
 
 
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -2074,13 +2063,33 @@ export default function EditPost() {
   };
 
 
+  //preview story code
+  const [isPopConfirmVisible, setIsPopConfirmVisible] = useState(false);
+  const publishChecklist = [
+    { value: "title", label: "Have you checked the English title?" },
+    { value: "titleLng", label: "Have you checked the Hindi title?" },
+    { value: "storyUrl", label: "Have you checked the story URL?" },
+    // Add more items if needed
+  ];
 
+  const totalChecklistLength = publishChecklist.length;
+  const [publishChecks, setPublishChecks] = useState<string[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const EnglishTitleslug = slugify(existingArticleDetails?.title);
   const primarycategory = slugify(selectedPrimaryCategoryEng);
   const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
   const previewUrl = `${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html`;
 
+  const handleConfirm = () => {
+    if (publishChecks.length === totalChecklistLength) {
+      handlePublish();  // this will close modal and do the API call
+      setPublishChecks([])
+      setIsPopConfirmVisible(false);  // ✅ Manually close the Popconfirm
+    } else {
+      message.warning("Please complete all checklist items before publishing.");
+      // ❌ Do not close the Popconfirm
+    }
+  };
 
   // Reverse time
   const [apiTime, setApiTime] = useState<moment.Moment | null>(null);
@@ -2090,7 +2099,6 @@ export default function EditPost() {
   // Dummy API time set on mount - 1 minute from now
 
   useEffect(() => {
-    console.log("1")
     setApiTime(moment().add(1 / 4, "minutes"));
     // when api data are come the is apply
     // setApiTime(moment(data.publishTime));
@@ -2137,6 +2145,7 @@ export default function EditPost() {
     setTimeLeft(0);
     setCountdownVisible(false);
   };
+
 
 
   const [isHindiValid, setIsHindiValid] = useState(true);
@@ -3654,7 +3663,7 @@ export default function EditPost() {
                         type="text"
                         value={existingArticleDetails?.title}
                         readOnly
-                        className="w-full text-sm pl-32 pr-3 py-2 rounded-full border border-gray-300 bg-white text-gray-800 shadow-inner"  
+                        className="w-full text-sm pl-32 pr-3 py-2 rounded-full border border-gray-300 bg-white text-gray-800 shadow-inner focus:outline-none"
                       />
                       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600  font-medium text-sm w-24 truncate">
                         English Title:
@@ -3667,7 +3676,7 @@ export default function EditPost() {
                         type="text"
                         value={previewUrl}
                         readOnly
-                        className="w-full text-sm pl-9 pr-3 py-2 rounded-full border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner"
+                        className="w-full text-sm pl-9 pr-3 py-2 rounded-full border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner focus:outline-none"
                       />
                     </div>
                   </div>
@@ -3677,6 +3686,8 @@ export default function EditPost() {
                     <div className="text-xl font-semibold text-gray-600">
                       Preview Story
                     </div>
+
+
                     <div className="flex justify-center items-center gap-4 mr-5">
                       {
                         !isPublished && (
@@ -3706,7 +3717,7 @@ export default function EditPost() {
                                 </ConfigProvider>
                               </Form.Item>
 
-                              <Popconfirm
+                              {/* <Popconfirm
                                 title="Are you sure you want to publish this story?"
                                 onConfirm={() => {
                                   if (publishChecks.length === totalChecklistLength) {
@@ -3714,7 +3725,7 @@ export default function EditPost() {
                                   } else {
                                     message.warning("Please complete all checklist items before publishing.");
                                   }
-                                  setPublishChecks([]);
+                                  // setPublishChecks([]);
                                 }}
                                 okText="Yes"
                                 cancelText="No"
@@ -3729,7 +3740,29 @@ export default function EditPost() {
                                 }
                               >
                                 <div className="btn cursor-pointer">Publish</div>
+                              </Popconfirm> */}
+                              <Popconfirm
+                                title="Are you sure you want to publish this story?"
+                                visible={isPopConfirmVisible}
+                                onConfirm={handleConfirm}
+                                onCancel={() => { setIsPopConfirmVisible(false); setPublishChecks([]) }}
+                                okText="Yes"
+                                cancelText="No"
+                                okButtonProps={{ danger: true }}
+                                description={
+                                  <Checkbox.Group
+                                    options={publishChecklist}
+                                    value={publishChecks}
+                                    onChange={(checkedValues) => setPublishChecks(checkedValues)}
+                                    className="flex flex-col gap-1 accent-red-600"
+                                  />
+                                }
+                              >
+                                <div className="btn cursor-pointer" onClick={() => setIsPopConfirmVisible(true)}>
+                                  Publish
+                                </div>
                               </Popconfirm>
+
                             </>
                           )
                         )

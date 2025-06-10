@@ -125,14 +125,22 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
         },
       });
 
-      const data = await response.json();
-      const unauthorizedCodes = ["UNAUTHORIZED", "FORBIDDEN"];
-      if (unauthorizedCodes.includes(data.messageCode)) {
-        console.log("changestatus")
+      // const data = await response.json();
+      // const unauthorizedCodes = ["UNAUTHORIZED", "FORBIDDEN"];
+      // if (unauthorizedCodes.includes(data.messageCode)) {
+      //   await logout();
+      // }
+      if (response.messageCode === "INVALID_TOKEN") {
+        localStorage.clear()
+        sessionStorage.clear()
+        window.location.href = "/account/login";
+      }
+      if (response.messageCode === "UNAUTHORIZED" || response.messageCode === "FORBIDDEN") {
         await logout();
       }
 
       return response;
+
     } catch (error: any) {
       throw error;
     }

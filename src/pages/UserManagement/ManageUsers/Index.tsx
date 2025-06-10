@@ -19,6 +19,7 @@ import {
   DeleteOutlined,
   EllipsisOutlined,
   UsergroupAddOutlined,
+  LogoutOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import AddUser from "./AddUser";
@@ -53,6 +54,7 @@ interface User {
   userImage: string;
   userName: string;
   userStatus: number;
+  loginStatus: string;
   roles: [];
 }
 
@@ -131,8 +133,8 @@ const Index: React.FC = () => {
           location: user.location || "",
           createdOn: formatDate(user.createdOn),
           lastActivity: user.lastActivity || "",
-          userImage:
-            user.userImage,
+          loginStatus: user.loginStatus,
+          userImage: user.userImage,
           userName: user.userName || "",
           userStatus: user.userStatus,
           roleIds: user.roles ? user.roles.map((role: any) => role.roleId) : [],
@@ -253,6 +255,39 @@ const Index: React.FC = () => {
     setOpen(true);
   };
 
+
+
+  const handleForceLogout = async (userEmail: any) => {
+    try {
+      const response = await featuredFetch({
+        input: "/auth/force/logout",
+        init: {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            source: "web-admin",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+          },
+          body: JSON.stringify({
+            email: userEmail,
+          }),
+        },
+      })
+
+      if (response && response.status === 1) {
+        message.success(response?.message || "user logout successfully");
+        fetchUsers();
+
+      } else {
+        message.error(response?.message || "Failed to logout");
+      }
+    } catch (error: any) {
+      message.error(error || "Failed to logout");
+    }
+  };
+
+
+
   // Action Permission
   const canEdit = checkPermission("users", "aEdit");
   const canDelete = checkPermission("users", "aDelete");
@@ -273,10 +308,10 @@ const Index: React.FC = () => {
       title: <span className="font-semibold text-grey-500"> Name</span>,
       dataIndex: "name",
       key: "name",
-      width: "350px",
+      width: "20%",
       render: (text, record) => (
         <div className="flex items-center gap-4">
-          <UserImageWithFallback src={record.userImage} alt={'user'}  />
+          <UserImageWithFallback src={record.userImage} alt={'user'} />
           <div className="flex flex-col">
             <span className="text-gray-500 font-semibold">
               {record.fullName}
@@ -290,30 +325,33 @@ const Index: React.FC = () => {
       title: <span className="font-semibold text-grey-500">Phone</span>,
       dataIndex: "phone",
       key: "phone",
-      width: "180px",
+      width: "10%",
     },
     {
       title: <span className="font-semibold text-grey-500">Email</span>,
       dataIndex: "userName",
       key: "userName",
-      width: "150px",
+      width: "8%",
     },
 
-    {
-      title: <span className="font-semibold text-grey-500">Created</span>,
-      dataIndex: "createdOn",
-      key: "createdOn",
-    },
+    // {
+    //   title: <span className="font-semibold text-grey-500">Created</span>,
+    //   dataIndex: "createdOn",
+    //   key: "createdOn",
+    //   width: "10%",
+    // },
 
     {
-      title: <span className="font-semibold text-grey-500">Status</span>,
+      title: <span className="font-semibold text-grey-500">Account Status</span>,
       dataIndex: "userStatus",
       key: "userStatus",
+      width: "12%",
+      align: "center",
+
       render: (value: number, record) => (
         <Popconfirm
-          title={`Are you sure you want to ${
-            value === 1 ? "deactivate" : "activate"
-          } this user?`}
+          title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
+            } this user?`}
           okText="YES"
           okButtonProps={{ danger: true }}
           cancelText="No"
@@ -323,60 +361,143 @@ const Index: React.FC = () => {
         </Popconfirm>
       ),
     },
+
+    {
+      title: <span className="font-semibold text-grey-500">Login Status</span>,
+      dataIndex: "loginStatus ",
+      key: "loginStatus ",
+      width: "12%",
+      align: "center",
+      render: (_, record) => (
+        <span
+          className={`px-2 py-1 rounded-full text-white text-xs font-semibold ${record.loginStatus == "Active" ? 'bg-green-500' : 'bg-red-500'
+            }`}
+        >
+          {record.loginStatus == "Active" ? 'Active' : 'Inactive'}
+        </span>
+      ),
+    }
+
+
   ];
 
   if (hasPermission) {
     columns.push(
       {
-      title: "Action",
-      key: "action",
-      width: 100,
-      render: (_, record) => {
-        const menu = (
-          <Menu>
-            {canEdit && (
-              <Menu.Item
-                key="edit"
-                icon={<EditOutlined />}
-                onClick={() => handleDrawerOpen("EditUser", record)}
-              >
-                Edit
-              </Menu.Item>
-            )}
-            {canDelete && (
-              <Popconfirm
-                title="Are you sure you want to delete this user?"
-                onConfirm={() => handleDelete(record.userId)}
-                okText="YES"
-                okButtonProps={{ danger: true }}
-                cancelText="No"
-              >
-                <Menu.Item
-                  key="delete"
-                  icon={<DeleteOutlined />}
-                  style={{ color: "#FF4D4F" }}
-                >
-                  Delete
-                </Menu.Item>
-              </Popconfirm>
-            )}
-          </Menu>
-        );
+        title: "Action",
+        key: "action",
+        width: "10%",
+        render: (_, record) => {
+          const menu = (
+            // <Menu>
+            //   {canEdit && (
+            //     <Menu.Item
+            //       key="edit"
+            //       icon={<EditOutlined />}
+            //       onClick={() => handleDrawerOpen("EditUser", record)}
+            //     >
+            //       Edit
+            //     </Menu.Item>
+            //   )}
+            //   {canDelete && (
+            //     <Popconfirm
+            //       title="Are you sure you want to delete this user?"
+            //       onConfirm={() => handleDelete(record.userId)}
+            //       okText="YES"
+            //       okButtonProps={{ danger: true }}
+            //       cancelText="No"
+            //     >
+            //       <Menu.Item
+            //         key="delete"
+            //         icon={<DeleteOutlined />}
+            //         style={{ color: "#FF4D4F" }}
+            //       >
+            //         Delete
+            //       </Menu.Item>
+            //     </Popconfirm>
+            //   )}
 
-        return (
-          // <Tooltip title={!hasPermission ? "No permission for action" : ""}>
-          <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
-            <Button
-              type="text"
-              icon={<EllipsisOutlined rotate={90} />}
-              className="bg-gray-100 hover:bg-gray-200"
-            />
-          </Dropdown>
-          // </Tooltip>
-        );
-      },
-    }
-  );
+            //   <Popconfirm
+            //     title="Are you sure you want to logout this user?"
+            //     // onConfirm={() => handleForceLogout(record.email)}
+            //     okText="YES"
+            //     okButtonProps={{ danger: true }}
+            //     cancelText="No"
+            //   >
+            //     <Menu.Item
+            //       key="delete"
+            //       icon={<LogoutOutlined />}
+            //       // style={{ color: "#FF4D4F" }}
+            //     >
+            //       logout
+            //     </Menu.Item>
+            //   </Popconfirm>
+
+
+            // </Menu>
+
+            <Menu>
+              {canEdit && (
+                <Menu.Item
+                  key="edit"
+                  icon={<EditOutlined />}
+                  onClick={() => handleDrawerOpen("EditUser", record)}
+                >
+                  Edit
+                </Menu.Item>
+              )}
+
+              {canDelete && (
+                <Menu.Item key="delete"  >
+                  <Popconfirm
+                    title="Are you sure you want to delete this user?"
+                    onConfirm={() => handleDelete(record.userId)}
+                    okText="YES"
+                    okButtonProps={{ danger: true }}
+                    cancelText="No"
+                  >
+                    <button
+                      className="w-full flex gap-2 text-[#FF4D4F]    rounded-[4px] "
+                    >
+                      <DeleteOutlined /> Delete
+                    </button>
+                  </Popconfirm>
+                </Menu.Item>
+              )}
+
+              <Menu.Item key="logout">
+                <Popconfirm
+                  title="Are you sure you want to logout this user?"
+                  onConfirm={() => handleForceLogout(record.userName)}
+                  okText="YES"
+                  okButtonProps={{ danger: true }}
+                  cancelText="No"
+                >
+                  <button
+                    className="w-full flex gap-2 text-[#dc2626]    rounded-[4px] "
+                  >
+                    <LogoutOutlined /> Logout
+                  </button>
+                </Popconfirm>
+              </Menu.Item>
+            </Menu>
+
+          );
+
+          return (
+            // <Tooltip title={!hasPermission ? "No permission for action" : ""}>
+            <Dropdown overlay={menu} trigger={["click"]} placement="bottomLeft">
+              <Button
+                type="text"
+                icon={<EllipsisOutlined rotate={90} />}
+                className="bg-gray-100 hover:bg-gray-200"
+              />
+            </Dropdown>
+            // </Tooltip>
+          );
+        },
+      }
+    );
   }
 
   // const menu = (
@@ -438,7 +559,7 @@ const Index: React.FC = () => {
                   <button
                     className="btn"
                     onClick={() => handleDrawerOpen("AddUser")}
-                    //  disabled={!checkPermission(1000102, "aAdd")}
+                  //  disabled={!checkPermission(1000102, "aAdd")}
                   >
                     <PlusOutlined /> Add
                   </button>
@@ -489,7 +610,7 @@ const Index: React.FC = () => {
               rowClassName={(_, index) =>
                 index % 2 !== 0 ? "bg-gray-100" : "bg-white"
               }
-              // bordered={false}
+            // bordered={false}
             />
           </div>
           <Drawer

@@ -495,7 +495,10 @@ const Index: React.FC = () => {
 
               <Menu.Item
                 key="logout"
-                disabled={record.loginStatus !== "Active"} // 🔒 Disable when not active
+                disabled={
+                  record.loginStatus !== "Active" ||
+                  record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
+                }
               >
                 <Popconfirm
                   title="Are you sure you want to logout this user?"
@@ -503,13 +506,21 @@ const Index: React.FC = () => {
                   okText="YES"
                   okButtonProps={{ danger: true }}
                   cancelText="No"
+                  disabled={
+                    record.loginStatus !== "Active" ||
+                    record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
+                  }
                 >
                   <button
-                    className={`w-full flex gap-2 rounded-[4px] ${record.loginStatus !== "Active"
-                      ? "text-gray-400 cursor-not-allowed"
-                      : "text-[#dc2626]"
+                    className={`w-full flex gap-2 rounded-[4px] ${record.loginStatus !== "Active" ||
+                        record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
+                        ? "text-gray-400 cursor-not-allowed"
+                        : "text-[#dc2626]"
                       }`}
-                    disabled={record.loginStatus !== "Active"} // Optional: to avoid click via keyboard
+                    disabled={
+                      record.loginStatus !== "Active" ||
+                      record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
+                    }
                   >
                     <LogoutOutlined /> Logout
                   </button>

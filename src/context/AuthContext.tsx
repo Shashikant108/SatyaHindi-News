@@ -125,11 +125,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
         },
       });
 
-      // const data = await response.json();
-      // const unauthorizedCodes = ["UNAUTHORIZED", "FORBIDDEN"];
-      // if (unauthorizedCodes.includes(data.messageCode)) {
-      //   await logout();
-      // }
+      
       if (response.messageCode === "INVALID_TOKEN") {
         localStorage.clear()
         sessionStorage.clear()

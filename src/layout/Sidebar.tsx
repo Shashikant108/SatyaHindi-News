@@ -439,7 +439,11 @@ const iconMap: Record<string, JSX.Element> = {
   SlPeople: <SlPeople />,
   CgMenuGridO: <CgMenuGridO />,
   RiPagesLine: <RiPagesLine />,
+<<<<<<< HEAD
     MdNotificationsActive: <MdNotificationsActive/>,
+=======
+  MdNotificationsActive: <MdNotificationsActive/>,
+>>>>>>> 54f82ea13cb3a8082e33e3c54a4ae8da7c28ef99
   HiHashtag: <HiHashtag/>
 };
 

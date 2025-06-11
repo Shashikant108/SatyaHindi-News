@@ -446,7 +446,8 @@ const Index: React.FC = () => {
                   const currentUser = JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}");
                   const isSuperAdmin = currentUser?.isSuperAdmin === true;
                   const isSelf = record.userName === currentUser?.username;
-                  const shouldDisable = isSuperAdmin && isSelf;
+                  const alreadyInactive = record.loginStatus !== "Active"
+                  const shouldDisable = isSuperAdmin && isSelf || alreadyInactive;
 
                   return (
                     isSuperAdmin && (

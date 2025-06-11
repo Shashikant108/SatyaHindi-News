@@ -55,6 +55,7 @@ interface User {
   userName: string;
   userStatus: number;
   loginStatus: string;
+  loginSince: any;
   roles: [];
 }
 
@@ -134,6 +135,7 @@ const Index: React.FC = () => {
           createdOn: formatDate(user.createdOn),
           lastActivity: user.lastActivity || "",
           loginStatus: user.loginStatus,
+          loginSince: formatDate(user.loginSince),
           userImage: user.userImage,
           userName: user.userName || "",
           userStatus: user.userStatus,
@@ -294,11 +296,12 @@ const Index: React.FC = () => {
   const hasPermission = canEdit || canDelete;
 
   const columns: ColumnsType<User> = [
+
     {
       title: "S. No",
       dataIndex: "serial",
       key: "serial",
-      width: "7%",
+      width: "8%",
       render: (_: any, __: User, index: number) => {
         return (page - 1) * pageSize + index + 1;
       },
@@ -308,7 +311,7 @@ const Index: React.FC = () => {
       title: <span className="font-semibold text-grey-500"> Name</span>,
       dataIndex: "name",
       key: "name",
-      width: "20%",
+      width: "30%",
       render: (text, record) => (
         <div className="flex items-center gap-4">
           <UserImageWithFallback src={record.userImage} alt={'user'} />
@@ -326,26 +329,36 @@ const Index: React.FC = () => {
       dataIndex: "phone",
       key: "phone",
       width: "10%",
+      align: "center",
+
     },
+
     {
       title: <span className="font-semibold text-grey-500">Email</span>,
       dataIndex: "userName",
       key: "userName",
-      width: "8%",
+      width: "10%",
+      align: "center",
+      render: (_, record) => (
+        <div className={`border rounded py-1 px-2 font-semibold  flex flex-col items-center bg-gray-200  border-gray-400`}>
+          <span className="text-sm font-medium text-gray-800">
+            {record.userName}
+          </span>
+          {record.createdOn && (
+            <span className="text-[11px] text-gray-600 font-mono mt-1">
+              Created: {record.createdOn}
+            </span>
+          )}
+        </div>
+      ),
     },
 
-    // {
-    //   title: <span className="font-semibold text-grey-500">Created</span>,
-    //   dataIndex: "createdOn",
-    //   key: "createdOn",
-    //   width: "10%",
-    // },
 
     {
       title: <span className="font-semibold text-grey-500">Account Status</span>,
       dataIndex: "userStatus",
       key: "userStatus",
-      width: "12%",
+      width: "5%",
       align: "center",
 
       render: (value: number, record) => (
@@ -362,21 +375,36 @@ const Index: React.FC = () => {
       ),
     },
 
+
     {
       title: <span className="font-semibold text-grey-500">Login Status</span>,
-      dataIndex: "loginStatus ",
-      key: "loginStatus ",
+      dataIndex: "loginStatus",
+      key: "loginStatus",
       width: "12%",
       align: "center",
-      render: (_, record) => (
-        <span
-          className={`px-2 py-1 rounded-full text-white text-xs font-semibold ${record.loginStatus == "Active" ? 'bg-green-500' : 'bg-red-500'
-            }`}
-        >
-          {record.loginStatus == "Active" ? 'Active' : 'Inactive'}
-        </span>
-      ),
+      render: (_, record) => {
+        const isActive = record.loginStatus === "Active";
+
+        const bgColor = isActive ? "bg-green-100" : "bg-red-100";
+        const textColor = isActive ? "text-green-700" : "text-red-700";
+        const borderColor = isActive ? "border-green-300" : "border-red-300";
+
+        return (
+          <div className={`border rounded px-3 py-1 text-xs font-semibold flex flex-col items-center ${bgColor} ${textColor} ${borderColor}`}>
+            <span>{isActive ? "Active" : "Inactive"}</span>
+            {record.loginSince && (
+              <span className="text-[10px] text-gray-500 font-mono mt-1">
+                Since:{record.loginSince}
+              </span>
+            )}
+          </div>
+        );
+      }
+
+
+
     }
+
 
 
   ];
@@ -465,7 +493,10 @@ const Index: React.FC = () => {
                 </Menu.Item>
               )}
 
-              <Menu.Item key="logout">
+              <Menu.Item
+                key="logout"
+                disabled={record.loginStatus !== "Active"} // 🔒 Disable when not active
+              >
                 <Popconfirm
                   title="Are you sure you want to logout this user?"
                   onConfirm={() => handleForceLogout(record.userName)}
@@ -474,12 +505,18 @@ const Index: React.FC = () => {
                   cancelText="No"
                 >
                   <button
-                    className="w-full flex gap-2 text-[#dc2626]    rounded-[4px] "
+                    className={`w-full flex gap-2 rounded-[4px] ${record.loginStatus !== "Active"
+                      ? "text-gray-400 cursor-not-allowed"
+                      : "text-[#dc2626]"
+                      }`}
+                    disabled={record.loginStatus !== "Active"} // Optional: to avoid click via keyboard
                   >
                     <LogoutOutlined /> Logout
                   </button>
                 </Popconfirm>
               </Menu.Item>
+
+
             </Menu>
 
           );

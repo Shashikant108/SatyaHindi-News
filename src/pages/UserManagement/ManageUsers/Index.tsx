@@ -290,6 +290,7 @@ const Index: React.FC = () => {
 
 
 
+
   // Action Permission
   const canEdit = checkPermission("users", "aEdit");
   const canDelete = checkPermission("users", "aDelete");
@@ -375,7 +376,6 @@ const Index: React.FC = () => {
       ),
     },
 
-
     {
       title: <span className="font-semibold text-grey-500">Login Status</span>,
       dataIndex: "loginStatus",
@@ -401,13 +401,7 @@ const Index: React.FC = () => {
           </div>
         );
       }
-
-
-
     }
-
-
-
   ];
 
   if (hasPermission) {
@@ -418,53 +412,6 @@ const Index: React.FC = () => {
         width: "10%",
         render: (_, record) => {
           const menu = (
-            // <Menu>
-            //   {canEdit && (
-            //     <Menu.Item
-            //       key="edit"
-            //       icon={<EditOutlined />}
-            //       onClick={() => handleDrawerOpen("EditUser", record)}
-            //     >
-            //       Edit
-            //     </Menu.Item>
-            //   )}
-            //   {canDelete && (
-            //     <Popconfirm
-            //       title="Are you sure you want to delete this user?"
-            //       onConfirm={() => handleDelete(record.userId)}
-            //       okText="YES"
-            //       okButtonProps={{ danger: true }}
-            //       cancelText="No"
-            //     >
-            //       <Menu.Item
-            //         key="delete"
-            //         icon={<DeleteOutlined />}
-            //         style={{ color: "#FF4D4F" }}
-            //       >
-            //         Delete
-            //       </Menu.Item>
-            //     </Popconfirm>
-            //   )}
-
-            //   <Popconfirm
-            //     title="Are you sure you want to logout this user?"
-            //     // onConfirm={() => handleForceLogout(record.email)}
-            //     okText="YES"
-            //     okButtonProps={{ danger: true }}
-            //     cancelText="No"
-            //   >
-            //     <Menu.Item
-            //       key="delete"
-            //       icon={<LogoutOutlined />}
-            //       // style={{ color: "#FF4D4F" }}
-            //     >
-            //       logout
-            //     </Menu.Item>
-            //   </Popconfirm>
-
-
-            // </Menu>
-
             <Menu>
               {canEdit && (
                 <Menu.Item
@@ -494,43 +441,38 @@ const Index: React.FC = () => {
                 </Menu.Item>
               )}
 
-              <Menu.Item
-                key="logout"
-                disabled={
-                  record.loginStatus !== "Active" ||
-                  record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
-                }
-              >
-                <Popconfirm
-                  title="Are you sure you want to logout this user?"
-                  onConfirm={() => handleForceLogout(record.userName)}
-                  okText="YES"
-                  okButtonProps={{ danger: true }}
-                  cancelText="No"
-                  disabled={
-                    record.loginStatus !== "Active" ||
-                    record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
-                  }
-                >
-                  <button
-                    className={`w-full flex gap-2 rounded-[4px] ${record.loginStatus !== "Active" ||
-                      record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
-                      ? "text-gray-400 cursor-not-allowed"
-                      : "text-[#dc2626]"
-                      }`}
-                    disabled={
-                      record.loginStatus !== "Active" ||
-                      record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
-                    }
-                  >
-                    <LogoutOutlined /> Logout
-                  </button>
-                </Popconfirm>
-              </Menu.Item>
+              {
+                (() => {
+                  const currentUser = JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}");
+                  const isSuperAdmin = currentUser?.isSuperAdmin === true;
+                  const isSelf = record.userName === currentUser?.username;
+                  const shouldDisable = isSuperAdmin && isSelf;
 
-
+                  return (
+                    isSuperAdmin && (
+                      <Menu.Item key="logout" disabled={shouldDisable}>
+                        <Popconfirm
+                          title="Are you sure you want to logout this user?"
+                          onConfirm={() => handleForceLogout(record.userName)}
+                          okText="YES"
+                          okButtonProps={{ danger: true }}
+                          cancelText="No"
+                          disabled={shouldDisable}
+                        >
+                          <button
+                            className={`w-full flex gap-2 rounded-[4px] ${shouldDisable ? "text-gray-400 cursor-not-allowed" : "text-[#dc2626]"
+                              }`}
+                            disabled={shouldDisable}
+                          >
+                            <LogoutOutlined /> Logout
+                          </button>
+                        </Popconfirm>
+                      </Menu.Item>
+                    )
+                  );
+                })()
+              }
             </Menu>
-
           );
 
           return (

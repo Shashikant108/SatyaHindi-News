@@ -135,7 +135,7 @@ const Index: React.FC = () => {
           createdOn: formatDate(user.createdOn),
           lastActivity: user.lastActivity || "",
           loginStatus: user.loginStatus,
-          loginSince: formatDate(user.loginSince),
+          loginSince: user.loginSince == null ? "" : user.loginSince,
           userImage: user.userImage,
           userName: user.userName || "",
           userStatus: user.userStatus,
@@ -301,7 +301,7 @@ const Index: React.FC = () => {
       title: "S. No",
       dataIndex: "serial",
       key: "serial",
-      width: "8%",
+      width: "7%",
       render: (_: any, __: User, index: number) => {
         return (page - 1) * pageSize + index + 1;
       },
@@ -311,7 +311,7 @@ const Index: React.FC = () => {
       title: <span className="font-semibold text-grey-500"> Name</span>,
       dataIndex: "name",
       key: "name",
-      width: "30%",
+      width: "20%",
       render: (text, record) => (
         <div className="flex items-center gap-4">
           <UserImageWithFallback src={record.userImage} alt={'user'} />
@@ -337,7 +337,7 @@ const Index: React.FC = () => {
       title: <span className="font-semibold text-grey-500">Email</span>,
       dataIndex: "userName",
       key: "userName",
-      width: "10%",
+      width: "8%",
       align: "center",
       render: (_, record) => (
         <div className={`border rounded py-1 px-2 font-semibold  flex flex-col items-center bg-gray-200  border-gray-400`}>
@@ -345,7 +345,7 @@ const Index: React.FC = () => {
             {record.userName}
           </span>
           {record.createdOn && (
-            <span className="text-[11px] text-gray-600 font-mono mt-1">
+            <span className="text-[11px] text-gray-600 font-semibold mt-1">
               Created: {record.createdOn}
             </span>
           )}
@@ -380,7 +380,7 @@ const Index: React.FC = () => {
       title: <span className="font-semibold text-grey-500">Login Status</span>,
       dataIndex: "loginStatus",
       key: "loginStatus",
-      width: "12%",
+      width: "18%",
       align: "center",
       render: (_, record) => {
         const isActive = record.loginStatus === "Active";
@@ -392,9 +392,10 @@ const Index: React.FC = () => {
         return (
           <div className={`border rounded px-3 py-1 text-xs font-semibold flex flex-col items-center ${bgColor} ${textColor} ${borderColor}`}>
             <span>{isActive ? "Active" : "Inactive"}</span>
-            {record.loginSince && (
-              <span className="text-[10px] text-gray-500 font-mono mt-1">
-                Since:{record.loginSince}
+
+            {isActive && record.loginSince && (
+              <span className="text-[10px] text-gray-500 font-semibold mt-1">
+                {record.loginSince}
               </span>
             )}
           </div>
@@ -513,9 +514,9 @@ const Index: React.FC = () => {
                 >
                   <button
                     className={`w-full flex gap-2 rounded-[4px] ${record.loginStatus !== "Active" ||
-                        record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
-                        ? "text-gray-400 cursor-not-allowed"
-                        : "text-[#dc2626]"
+                      record.userName === JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}")?.username
+                      ? "text-gray-400 cursor-not-allowed"
+                      : "text-[#dc2626]"
                       }`}
                     disabled={
                       record.loginStatus !== "Active" ||

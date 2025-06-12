@@ -264,45 +264,6 @@ const Profile = () => {
     }
   };
 
-  // const OTPInput = ({ length = 6, onChange }: any) => {
-  //   const [otp, setOtp] = useState(Array(length).fill(""));
-  //   const inputsRef = useRef<Array<InputRef | null>>([]);
-
-  //   const handleChange = (value: any, index: number) => {
-  //     if (!/^\d*$/.test(value)) return;
-
-  //     const newOtp = [...otp];
-  //     newOtp[index] = value;
-  //     setOtp(newOtp);
-  //     onChange?.(newOtp.join(""));
-
-  //     if (value && index < length - 1) {
-  //       inputsRef.current[index + 1]?.focus();
-  //     }
-  //   };
-
-  //   const handleKeyDown = (e: any, index: number) => {
-  //     if (e.key === "Backspace" && !otp[index] && index > 0) {
-  //       inputsRef.current[index - 1]?.focus();
-  //     }
-  //   };
-
-  //   return (
-  //     <div className="flex gap-4  ">
-  //       {otp.map((digit, index) => (
-  //         <Input
-  //           key={index}
-  //           ref={(el) => (inputsRef.current[index] = el)}
-  //           maxLength={1}
-  //           value={digit}
-  //           onChange={(e) => handleChange(e.target.value, index)}
-  //           onKeyDown={(e) => handleKeyDown(e, index)}
-  //           className="w-12 h-12 text-center text-xl"
-  //         />
-  //       ))}
-  //     </div>
-  //   );
-  // };
 
   const OTPInput = ({ length = 6, onChange }: any) => {
     const [otp, setOtp] = useState(Array(length).fill(""));
@@ -374,17 +335,7 @@ const Profile = () => {
 
   const profileContent = (
     <div className="w-52 bg-white shadow-lg rounded-lg p-2 mt-2">
-      {/* <div
-        className="flex items-center justify-between gap-2 p-2 rounded-lg bg-gray-200 border border-gray-500 mb-1 cursor-pointer"
-      >
-        <div className="w-full">
-          <p className="text-gray-800 text-md whitespace-nowrap leading-3 font-semibold">
-            {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "User"}
-          </p>
-          <p className=" text-xs text-gray-800">{user?.username}</p>
-        </div>
-       
-      </div> */}
+      
 
       <AnimatePresence>
         <motion.div

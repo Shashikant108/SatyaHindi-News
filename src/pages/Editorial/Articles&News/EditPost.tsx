@@ -172,8 +172,7 @@ export default function EditPost() {
   const [storyTypeFilter, setStoryTypeFilter] = useState<Record<string, string>>({});
 
   const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
-  // const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
-  // const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
+
   const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
   const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
   const [description, setDescription] = useState("");
@@ -235,22 +234,6 @@ export default function EditPost() {
       }
     }
   }, [debouncedUrl]);
-
-
-  // useEffect(() => {
-  //   if (!selectedFields?.length) return;
-
-  //   selectedFields.forEach((field) => {
-  //     if (
-  //       field.key === "twitter" &&
-  //       field.value &&
-  //       !field.embedHtml && // ✅ Optional: prevent refetch if already has embed
-  //       (field.value.includes("twitter.com/") || field.value.includes("x.com/"))
-  //     ) {
-  //       fetchtwitter(field.value, field.id);
-  //     }
-  //   });
-  // }, [selectedFields]);
 
 
 
@@ -770,19 +753,6 @@ export default function EditPost() {
       handleFileForPreview(files[0]); // Modified to use new handler
     }
   };
-
-  // New unified handler for both drag-drop and file input
-  // const handleFileForPreview = (file: File) => {
-  //   // Validate image type
-  //   if (!file.type.startsWith('image/')) {
-  //     message.error("Only image files are allowed!");
-  //     return;
-  //   }
-
-  //   setSelectedFile(file);
-  //   setFilePreview(URL.createObjectURL(file));
-  //   setUploadModalVisible(true); // Open modal
-  // };
 
 
   const handleFileForPreview = (file: File) => {
@@ -2258,16 +2228,6 @@ export default function EditPost() {
         );
       },
     },
-    // {
-    //   title: "Last Modified On",
-    //   dataIndex: "lastModifiedOn",
-    //   key: "lastModifiedOn",
-    //   width: "20%",
-    //   align: "center",
-    // },
-
-
-
     {
       title: "Status",
       dataIndex: "status",
@@ -2381,54 +2341,7 @@ export default function EditPost() {
 
             {/* Tags */}
 
-
             <Form.Item label="Tags (Only English)" name="tags">
-
-              {/* <Select
-                mode="tags"
-                showSearch
-                placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
-                value={selectedTags?.map((id: any) => {
-                  const tag: any = tags.find((t: any) => t.value === id);
-                  return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                })}
-                labelInValue
-                onChange={(value: any) => {
-                  // Process the values to handle both new and existing tags
-                  const processedValues = value.map((item: any) => {
-                    // Check if this is a completely new tag (not in our tags array)
-                    const existingTag = tags.find((tag: any) => tag.value === item.value);
-                    if (!existingTag && item.value) {
-                      // For new tags, make the label and value the same
-                      return {
-                        label: item.value,
-                        value: `new-${item.value}` // Add prefix to identify new tags
-                      };
-                    }
-                    return item;
-                  });
-
-                  setSelectedTags(processedValues);
-                  setSearchText("");
-                  setTags([]);
-                }}
-                onSearch={(value) => {
-                  setSearchText(value);
-                  debouncedFetchTags(value);
-                }}
-                options={tags}
-                filterOption={false}
-                tokenSeparators={[',']}
-                loading={loading}
-                onInputKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    // ✅ Block Enter only if input is empty
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }
-                }}
-                notFoundContent={searchText.length < 3 ? null : undefined}
-              /> */}
               <Select
                 mode="tags"
                 showSearch
@@ -2822,21 +2735,7 @@ export default function EditPost() {
 
                             {field.value && (
                               <div className="mt-4 w-full h-96   ">
-                                {/* {isYouTube(field.value) ? (
-                                  <iframe
-                                    src={getEmbedUrl(field.value)}
-                                    title="Video Preview"
-                                    className="w-full min-h-96  rounded-lg shadow-lg"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                  />
-                                ) : (
-                                  <video
-                                    src={field.value}
-                                    controls
-                                    className="w-full min-h-96   rounded-lg shadow-lg"
-                                  />
-                                )} */}
+
                                 {isSupportedVideo(field.value) ? (
                                   <iframe
                                     src={getEmbedUrl(field.value)}
@@ -3499,22 +3398,7 @@ export default function EditPost() {
                     </Dropdown>
                   </Form.Item>
                 </div>
-                {/* <div className=''>
-                  <Form.Item>
 
-                    <Popconfirm
-                      title={isPublished ? "Are you sure you want to Unpublish this story" : "Are you sure you want to publish this story"}
-                      onConfirm={isPublished ? handleUnpublish : handlePublish}
-                      okText="Yes"
-                      cancelText="No"
-                      okButtonProps={{ danger: true }}
-                    >
-                      <div className="btn cursor-pointer w-full">
-                        {isPublished ? "Unpublish" : "Publish"}
-                      </div>
-                    </Popconfirm>
-                  </Form.Item>
-                </div> */}
                 {isPublished && (
                   <div className="">
                     <Popconfirm
@@ -3533,74 +3417,6 @@ export default function EditPost() {
 
               </div>
 
-
-              {/* {!isPublished ?
-                <Form.Item label="Publish Time" name="publishTime" className='w-full'>
-
-                  <ConfigProvider>
-                    <MomentDatePicker
-                      className="w-full"
-                      showTime={{ format: 'HH:mm:ss' }}
-                      format={dateFormat}
-                      onChange={handleDateChange}
-                      value={publishTime}
-                      allowClear={false}
-                      onOpenChange={(open) => {
-                        // When opening, pause live
-                        if (open && autoUpdate) {
-                          setAutoUpdate(false);
-                        }
-
-                        // When closing, if user didn’t change anything, resume auto
-                        if (!open && autoUpdate === false) {
-                          // Check if publishTime is still "now" (i.e., no change)
-                          const now = moment();
-                          const isStillNow = publishTime.isSame(now, 'second'); // can be 'minute' for softer match
-                          if (isStillNow) {
-                            setAutoUpdate(true);
-                          }
-                        }
-                      }}
-                      disabledDate={(current) =>
-                        current ? current.isBefore(moment().startOf('day')) : false
-                      }
-                      disabledTime={(current) => {
-                        const now = moment();
-                        if (current && current.isSame(now, 'day')) {
-                          return {
-                            disabledHours: () =>
-                              Array.from({ length: now.hour() }, (_, i) => i),
-                            disabledMinutes: (hour: number) =>
-                              hour === now.hour()
-                                ? Array.from({ length: now.minute() }, (_, i) => i)
-                                : [],
-                            disabledSeconds: (hour: number, minute: number) =>
-                              hour === now.hour() && minute === now.minute()
-                                ? Array.from({ length: now.second() }, (_, i) => i)
-                                : [],
-                          };
-                        }
-                        return {};
-                      }}
-                    />
-
-
-                  </ConfigProvider>
-
-
-                </Form.Item>
-                :
-                <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
-
-                  Published on
-
-                  <span className='font-medium '>
-                    {isPublished && existingArticleDetails.timestamps.publishedOn !== 0 ? existingArticleDetails.timestamps.publishedOn
-                      : "-/-/-"}
-                  </span>
-                </div>
-
-              } */}
               {isPublished &&
 
                 <div className="mb-4 border p-1 w-full bg-secondary text-white font-semibold text-xs rounded-md flex flex-col  justify-center items-center">
@@ -3614,20 +3430,6 @@ export default function EditPost() {
               }
 
               <div className='w-full'>
-
-                {/* <Form.Item>
-                  <button
-                    className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold text-white rounded-md"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      const portalUrl = (import.meta as any).env.VITE_BASE_PORTAL_URL; // Access from environment variable
-                      window.open(`${portalUrl}/${primarycategory}/${EnglishTitleslug}-${selectedStoryID}.html?mode=preview`, '_blank');
-                    }}
-                  >
-                    Preview Story
-                    <IoMdEye />
-                  </button>
-                </Form.Item> */}
                 <Form.Item className=''>
                   <button
                     className="flex justify-center items-center gap-2 bg-tertiary p-2 w-full px-12 font-semibold cursor-pointer text-white rounded-md"
@@ -3717,30 +3519,6 @@ export default function EditPost() {
                                 </ConfigProvider>
                               </Form.Item>
 
-                              {/* <Popconfirm
-                                title="Are you sure you want to publish this story?"
-                                onConfirm={() => {
-                                  if (publishChecks.length === totalChecklistLength) {
-                                    handlePublish();
-                                  } else {
-                                    message.warning("Please complete all checklist items before publishing.");
-                                  }
-                                  // setPublishChecks([]);
-                                }}
-                                okText="Yes"
-                                cancelText="No"
-                                okButtonProps={{ danger: true }}
-                                description={
-                                  <Checkbox.Group
-                                    options={publishChecklist}
-                                    value={publishChecks}
-                                    onChange={(checkedValues) => setPublishChecks(checkedValues)}
-                                    className="flex flex-col gap-1 accent-red-600"
-                                  />
-                                }
-                              >
-                                <div className="btn cursor-pointer">Publish</div>
-                              </Popconfirm> */}
                               <Popconfirm
                                 title="Are you sure you want to publish this story?"
                                 visible={isPopConfirmVisible}
@@ -3776,7 +3554,8 @@ export default function EditPost() {
                   {/* Iframe container */}
                   <div style={{ flexGrow: 1 }}>
                     <iframe
-                      src={previewUrl}
+                      src={`${previewUrl}?mode=preview`}
+                      // src={`https://www.satyahindi.com/india/us-fully-supports-india-but-why-not-giving-up-its-attachment-to-pakistan-145577.html?mode=preview`}
                       width="100%"
                       height="100%"
                       style={{ border: "none", width: "100%", height: "100%" }}

@@ -46,6 +46,7 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
     const [uploadForm] = Form.useForm();
 
     const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
+    const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
 
 
 
@@ -108,15 +109,6 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
         if (open) fetchImages();
     }, [open, imagePage, imageSearch]);
 
-    // const handleFileForPreview = (file: File) => {
-    //     if (!file.type.startsWith("image/")) {
-    //         message.error("Only image files are allowed!");
-    //         return;
-    //     }
-    //     setSelectedFile(file);
-    //     setFilePreview(URL.createObjectURL(file));
-    //     setUploadModalVisible(true);
-    // };
 
 
     const handleFileForPreview = (file: File) => {
@@ -374,7 +366,7 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
                                 className="btn"
                                 disabled={isUploading}
                             >
-                                {isUploading ? <Spin /> : "Save"}
+                                {isUploading ? <Spin indicator={whiteLoaderIcon} /> : "Save"}
                             </button>
                         </div>
                     </div>
@@ -399,7 +391,7 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
 
                     {loading ? (
                         <div className="flex items-center justify-center h-40">
-                            <Spin indicator={whiteLoaderIcon} tip="Loading images..." />
+                            <Spin indicator={redLoaderIcon} tip="Loading images..." />
                         </div>
                     ) :
                         imageList.length > 0 ? (

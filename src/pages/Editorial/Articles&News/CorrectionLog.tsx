@@ -1,6 +1,6 @@
 
-import { DatePicker, Drawer, Form, Input, message, Popconfirm, Select, Spin, Table } from 'antd'
-import { useCallback, useEffect, useState } from 'react';
+import { DatePicker,  Form, Input, message, Popconfirm,  Spin, Table } from 'antd'
+import {  useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
 import { useNavigate, useSearchParams, } from 'react-router-dom';
 import featuredFetch from '../../../utils/featured-fetch';
@@ -10,7 +10,7 @@ import { createQueryString, usePermissions } from '../../../utils/helpers';
 import { DeleteOutlined, LoadingOutlined } from '@ant-design/icons';
 import { ColumnsType } from 'antd/es/table';
 import moment from "moment";
-import { debounce } from 'lodash';
+import SeoDrawer from '../../../components/NewsAndArticle/SeoDrawer';
 
 
 interface correctionLog {
@@ -225,199 +225,20 @@ export default function CorrectionLog() {
     }, [selectedStoryID]);
 
 
-    const [tags, setTags] = useState([]); // API fetched options
-    const [selectedTags, setSelectedTags] = useState([]); // User selected values
     const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
-    const [searchText, setSearchText] = useState(""); // Track input text
+    const [idForSEOArticle, setIdForSEOArticle] = useState<any>(null);
 
     const handleCloseSeoDrawer = () => {
-        setSeoDrawerVisible(false); // ✅ Close the drawer
-        form.setFieldsValue({ tags: [] }); // Reset only the tags field
-        setSelectedTags([]); // Reset selected tags state
-        setExistingSEODetails(null); // Reset existing article details
+        setSeoDrawerVisible(false);
+        setIdForSEOArticle(null);
+
     };
-    const fetchTags = async (searchText: string) => {
-
-        if (searchText.length < 3) {
-            setTags([]);
-            return;
-        }
-
-        setLoading(true);
-        const query = createQueryString({ q: searchText });
-
-        try {
-            const response = await featuredFetch({
-                input: `tags/list/basic?${query}`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-
-            if (response && response.status === 1) {
-                const tagOptions = response.payload.map((tag: any) => ({
-                    label: tag.name,
-                    value: tag.ID.toString(),
-                }));
-                setTags(tagOptions);
-            } else {
-                setTags([]);
-            }
-        } catch (error: any) {
-            // console.error("Error fetching tags:", error);
-            setTags([]);
-        }
-
-        setLoading(false);
-    };
-
-
-    const debouncedFetchTags = useCallback(
-        debounce((searchText) => {
-            fetchTags(searchText);
-        }, 500),
-        []
-    );
-
-
-    const [existingSEODetails, setExistingSEODetails] = useState<any>(null);
-
-    useEffect(() => {
-        if (seoDrawerVisible && existingSEODetails?.tags?.length) {
-            // Map API tags to { label, value } format for Select
-            const prefilledTags = existingSEODetails.tags.map((tag: string) => ({
-                label: tag,
-                value: tag, // ✅ Keep value same as label for Select component
-            }));
-
-            // ✅ Set prefilled tags in the form when drawer opens
-            form.setFieldsValue({ tags: prefilledTags });
-
-            // ✅ Update selected tags state
-            setSelectedTags(prefilledTags.map((tag: any) => tag.value));
-        }
-    }, [seoDrawerVisible, existingSEODetails])
-
-    const handleOpenSeoDrawer = async (selectedStoryID: any) => {
+    const handleOpenSeoDrawer = (article: any) => {
+        setIdForSEOArticle(article);
         setSeoDrawerVisible(true);
-        try {
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `article/${selectedStoryID}/seo`,
-
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-
-            if (response?.status === 1 && response?.payload) {
-                const seoData = response.payload[0];
-                setExistingSEODetails(seoData)
-
-
-                form.setFieldsValue({
-                    url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
-                    metaTitle: seoData.metaTitle || null,
-                    keywords: seoData.metaKeyword || null, // ✅ Convert array to string
-                    metaDescription: seoData.metaDesc || null,
-                    standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined, // ✅ Ensures 0 or 1 is set
-                });
-
-
-            }
-        } catch (error: any) {
-            // error
-            //   ?.split(",")
-            //   .map((e: string) => e.trim())
-            //   .forEach((err: string) => message.error(err));
-            // console.error('Error:', error);
-        }
     };
 
-    const handleSaveSEO = async () => {
-        try {
-            const values = await form.validateFields();
-            const token = localStorage.getItem("CMS_TOKEN");
 
-            if (!token) {
-                message.error("Authentication failed. Please log in again.");
-                return;
-            }
-
-            if (!selectedStoryID) {
-                message.error("No valid category selected for SEO update");
-                return;
-            }
-            const processedTags = values.tags?.map((tag: any) => {
-                // If it's a new tag (created from input), tag will be a string (like "sanny deol")
-                if (typeof tag === "string") {
-                    return tag; // Use directly
-                }
-                // If it's an object (label/value), use either label or value depending on what you want
-                return tag.label || tag.value;
-            });
-
-            const requestData = {
-                metaTitle: values.metaTitle,
-                metaDesc: values.metaDescription || null,
-                metaKeyword: values.keywords || [], 
-                metaStandout: values.standout ?? null,
-                tags: processedTags || []
-
-            };
-
-
-            const apiUrl = `article/${selectedStoryID}/update/seo`; // ✅ Correct SEO API Endpoint
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: apiUrl,
-                init: {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                        source: "web-admin",
-                    },
-                    body: JSON.stringify(requestData),
-                },
-            });
-
-
-            if (response?.status === 1) {
-                message.success(response.message || "SEO data updated successfully!");
-
-                // ✅ Update state only if response has payload with metaData
-                if (response.payload && 'metaData' in response.payload) {
-                    setData((prevCategories) =>
-                        prevCategories.map((cat) =>
-                            cat.ID === selectedStoryID ? { ...cat, ...response.payload.metaData } : cat
-                        )
-                    );
-                }
-
-                setSeoDrawerVisible(false); // ✅ Close Drawer
-            } else {
-                message.error(
-                    response?.message || "Something went wrong. Please try again."
-                );
-            }
-        } catch (error: any) {
-            error
-                .map((e: string) => e.trim())
-                .forEach((err: string) => message.error(err));
-        }
-    };
     const columns: ColumnsType<correctionLog> = [
         {
             title: "S. No",
@@ -472,7 +293,6 @@ export default function CorrectionLog() {
         },
     ];
 
-
     const canEdit = checkPermission("news-and-articles", "aEdit");
 
 
@@ -500,123 +320,11 @@ export default function CorrectionLog() {
                 </div>
 
                 {/* Manage SEO form */}
-                <Drawer
-                    placement="right"
-                    width="50%"
+                <SeoDrawer
+                    visible={seoDrawerVisible}
                     onClose={handleCloseSeoDrawer}
-                    open={seoDrawerVisible}
-                    maskClosable={false}
-                >
-                    <div className=" ">
-                        <div className="text-red-600 mb-5 font-semibold">Manage SEO</div>
-
-                        <Form
-                            form={form}
-                            layout="vertical"
-                            initialValues={{
-                                standout: "No",
-                            }}
-                        >
-                                {/* Page URL */}
-
-                                <Form.Item label="Page URL" name="url" >
-                                    <Input disabled placeholder="" />
-                                </Form.Item>
-
-                            <div className='grid grid-cols-2 gap-4'>
-                                {/* Meta Title */}
-                                <Form.Item label="Meta Title" name="metaTitle">
-                                    <Input placeholder="Enter meta title" />
-                                </Form.Item>
-
-                                <Form.Item label="Is standout article?" name="standout">
-                                    <Select>
-                                        <Select.Option value={1}>Yes</Select.Option>
-                                        <Select.Option value={0}>No</Select.Option>
-                                    </Select>
-                                </Form.Item>
-                            </div>
-
-                            {/* Description */}
-                            <Form.Item label="Description" name="metaDescription">
-                                <Input placeholder="Enter description" />
-                            </Form.Item>
-
-                            {/* Keywords */}
-                            <Form.Item label="Keywords" name="keywords">
-                                <Select
-                                    mode="tags"
-                                    placeholder="Enter keywords and type Comma to make tag"
-                                    tokenSeparators={[","]} // ✅ Allows tag creation on comma
-                                    onInputKeyDown={(e) => {
-                                        if (e.key === "Enter" ) {
-                                            // ✅ Block Enter only if input is empty
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                        }
-                                    }}
-
-                                />
-                            </Form.Item>
-
-                            {/* Tags */}                          
-                            <Form.Item label="Tags (Only English)" name="tags">
-                                   
-                                   <Select
-                                       mode="tags"
-                                       showSearch
-                                       placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
-                                       value={selectedTags?.map((id: any) => {
-                                           const tag: any = tags.find((t: any) => t.value === id);
-                                           return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                       })}
-                                       labelInValue
-                                       onChange={(value: any) => {
-                                           // Process the values to handle both new and existing tags
-                                           const processedValues = value.map((item: any) => {
-                                               // Check if this is a completely new tag (not in our tags array)
-                                               const existingTag = tags.find((tag:any) => tag.value === item.value);
-                                               if (!existingTag && item.value) {
-                                                   // For new tags, make the label and value the same
-                                                   return {
-                                                       label: item.value,
-                                                       value: `new-${item.value}` // Add prefix to identify new tags
-                                                   };
-                                               }
-                                               return item;
-                                           });
-
-                                           setSelectedTags(processedValues);
-                                           setSearchText("");
-                                           setTags([]);
-                                       }}
-                                       onSearch={(value) => {
-                                           setSearchText(value);
-                                           debouncedFetchTags(value);
-                                       }}
-                                       options={tags}
-                                       filterOption={false}
-                                       tokenSeparators={[',']}
-                                       loading={loading}
-                                       onInputKeyDown={(e) => {
-                                        if (e.key === "Enter" ) {
-                                            // ✅ Block Enter only if input is empty
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                        }
-                                    }}                                       notFoundContent={searchText.length < 3 ? null : undefined}
-                                   />
-                               </Form.Item>
-                          
-                            {/* Save Button */}
-                            <Form.Item>
-                                <div className="btn  w-fit" onClick={handleSaveSEO}>
-                                    Save
-                                </div>
-                            </Form.Item>
-                        </Form>
-                    </div>
-                </Drawer>
+                    articleID={idForSEOArticle}
+                />
 
 
                 {/* correction log */}

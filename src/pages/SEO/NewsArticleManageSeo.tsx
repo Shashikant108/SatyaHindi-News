@@ -1,9 +1,8 @@
 
-import React, { useCallback, useEffect, useState } from "react";
-import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, } from "antd";
-import { SearchOutlined, LoadingOutlined, } from "@ant-design/icons";
+import React, { useEffect, useState } from "react";
+import { Table, Input, Space, DatePicker, Select, message, Spin } from "antd";
+import { SearchOutlined, LoadingOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-
 import { parseAsString, useQueryState } from "nuqs";
 import { createQueryString, usePermissions } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
@@ -11,9 +10,8 @@ import { ApiResult } from "../../utils/api-common";
 import Permissiondenied from "../notFound/Permissiondenied";
 import { GiNewspaper } from "react-icons/gi";
 import { SiNginxproxymanager } from "react-icons/si";
-import { debounce } from 'lodash';
 import dayjs from "dayjs";
-
+import SeoDrawer from "../../components/NewsAndArticle/SeoDrawer";
 
 interface Article {
     ID: string;
@@ -26,95 +24,71 @@ interface Article {
     categoryName: string;
     categoryNameLng: string;
     writerName: string;
-    storyType: string
-    publishedDate: string
-    draftedDate: string
-    scheduleDate: string
-    picture: string
-
-
+    storyType: string;
+    publishedDate: string;
+    draftedDate: string;
+    scheduleDate: string;
+    picture: string;
 }
 
 export default function ManageSeo() {
-
     const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
     const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
     const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
     const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
     const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
     const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
+    const [storyTypeFilter, setStoryTypeFilter] = useQueryState("storyTypeFilter", {
+        history: "push",
+        defaultValue: "",
+    });
+    const [startDate, setStartDate] = useQueryState("startDate", parseAsString.withDefault(""));
+    const [endDate, setEndDate] = useQueryState("endDate", parseAsString.withDefault(""));
 
     const [data, setData] = useState<Article[]>([]);
-
     const [loading, setLoading] = useState<boolean>(false);
     const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
     const [categories, setCategories] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [writers, setWriters] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
-    const [editingArticle, setEditingArticles] = useState<Article | null>(null);
-
+    const [editingArticle, setEditingArticle] = useState<Article | any>(null);
     const [totalRecords, setTotalRecords] = useState<number>(0);
-    const [tags, setTags] = useState([]); // API fetched options
-    const [selectedTags, setSelectedTags] = useState([]); // User selected values
-    const [searchText, setSearchText] = useState(""); // Track input text
-    const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
-    const [storyTypeFilter, setStoryTypeFilter] = useQueryState("storyTypeFilter", {
-        history: "push",
-        defaultValue: "", // default empty string like category
-    });
     const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
-    const { checkPermission } = usePermissions();
-    const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
-    const [form] = Form.useForm();
-    const [startDate, setStartDate] = useQueryState(
-        "startDate",
-        parseAsString.withDefault("")
-    );
-
-    const [endDate, setEndDate] = useQueryState(
-        "endDate",
-        parseAsString.withDefault("")
-    );
     const [query, setQuery] = useState("");
+    const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
+
+    const { checkPermission } = usePermissions();
+
     const handleSearch = () => {
         setSearch(query);
-        setPage(1)
-
+        setPage(1);
     };
+
     const handleClear = () => {
         setQuery("");
         setSearch("");
     };
-
-    const handleCloseSeoDrawer = () => {
-        setSeoDrawerVisible(false);
-        form.resetFields(); // Reset all form fields
-        setSelectedTags([]); // Reset selected tags state
-        setExistingArticleDetails(null); // Reset existing article details
-    };
-
 
     const handleDateChange = (dates: any) => {
         if (dates) {
             setStartDate(dayjs(dates[0]).format("DD-MM-YYYY"));
             setEndDate(dayjs(dates[1]).format("DD-MM-YYYY"));
         } else {
-            setStartDate(null);
-            setEndDate(null);
+            setStartDate("");
+            setEndDate("");
         }
-        setPage(1); // 👈 Reset to first page on date filter change
-
+        setPage(1);
     };
 
     useEffect(() => {
         if (search) {
-            setQuery(search || ""); // ✅ Sync input field with URL when search changes
+            setQuery(search || "");
         }
         fetchArticles();
-        fetchCategoryDropdown()
-        fetchWriterDropdown()
-        fetchStatusDropdown()
-        fetchStoryType()
+        fetchCategoryDropdown();
+        fetchWriterDropdown();
+        fetchStatusDropdown();
+        fetchStoryType();
     }, [page, pageSize, search, author, category, statusList, startDate, endDate, storyTypeFilter]);
 
     const fetchArticles = async () => {
@@ -126,7 +100,6 @@ export default function ManageSeo() {
                 page,
                 recPerPage: pageSize,
                 q: search,
-                // orderBy,
                 author,
                 status: statusList,
                 categoryId: category,
@@ -147,10 +120,8 @@ export default function ManageSeo() {
                 },
             });
 
-
             if (response && response.status === 1 && response.payload) {
                 const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
-
                     ID: Article.ID,
                     title: Article.title,
                     titleLng: Article.titleLng,
@@ -167,19 +138,15 @@ export default function ManageSeo() {
                 }));
                 setData(fetchedData);
                 setTotalRecords(response.payload.paginationInfo?.total || 0);
-
             } else {
-                message.error(response?.message)
+                message.error(response?.message);
             }
         } catch (error: any) {
-            message.error(error)
+            message.error(error);
         } finally {
             setLoading(false);
         }
-
     };
-
-
 
     const fetchStoryType = async () => {
         try {
@@ -199,19 +166,17 @@ export default function ManageSeo() {
                 const StoryTypeData = response.payload.data.map((storyType: any) => {
                     const parsed = JSON.parse(storyType.description);
                     return {
-                        storyTypeID: Number(parsed.code), // ✅ send this in filter
+                        storyTypeID: Number(parsed.code),
                         storyTypeName: storyType.name,
                         storyTypeNameHindi: storyType.nameLng,
                     };
                 });
-
                 setStoryType(StoryTypeData);
             }
         } catch (error: any) {
-            // message.error(error);
+            console.error("Error fetching story types:", error);
         }
     };
-
 
     const fetchCategoryDropdown = async () => {
         try {
@@ -228,21 +193,16 @@ export default function ManageSeo() {
                 },
             });
 
-
             if (response && response.status === 1 && response.payload) {
                 const fetchedParentData = response.payload.map((category: any) => ({
                     ID: String(category.ID),
                     name: category.name,
                     nameLng: category.nameLng ? category.nameLng : category.name
                 }));
-
-
-                setCategories(fetchedParentData)
-            } else {
-                console.error("Failed to fetch parentcategories.");
+                setCategories(fetchedParentData);
             }
         } catch (error) {
-            console.error("Error fetching parentcategories:", error);
+            console.error("Error fetching categories:", error);
         } finally {
             setLoading(false);
         }
@@ -263,21 +223,16 @@ export default function ManageSeo() {
                 },
             });
 
-
             if (response && response.status === 1 && response.payload) {
                 const fetchedwriterData = response.payload.map((writer: any) => ({
                     ID: String(writer.ID),
                     name: writer.firstName + " " + writer.lastName,
                     nameLng: writer.firstNameLng + " " + writer.lastNameLng ? writer.firstNameLng + " " + writer.lastNameLng : writer.firstName + " " + writer.lastName
                 }));
-
-
-                setWriters(fetchedwriterData)
-            } else {
-                console.error("Failed to fetch parentcategories.");
+                setWriters(fetchedwriterData);
             }
         } catch (error) {
-            console.error("Error fetching parentcategories:", error);
+            console.error("Error fetching writers:", error);
         } finally {
             setLoading(false);
         }
@@ -298,228 +253,28 @@ export default function ManageSeo() {
                 },
             });
 
-
             if (response && response.status === 1 && response.payload) {
                 const fetchedStatusData = response.payload.map((status: any) => ({
                     value: String(status.value),
                     label: status.label,
                 }));
-                setStatus(fetchedStatusData)
-            } else {
-                console.error("Failed to fetch parentcategories.");
+                setStatus(fetchedStatusData);
             }
         } catch (error) {
-            console.error("Error fetching parentcategories:", error);
+            console.error("Error fetching statuses:", error);
         } finally {
             setLoading(false);
         }
     };
 
-    
-    // Debounce function to optimize API calls
-    const fetchTags = async (searchText: string) => {
-
-        if (searchText.length < 3) {
-            setTags([]);
-            return;
-        }
-        setLoading(true);
-        const query = createQueryString({ q: searchText });
-
-        try {
-            const response = await featuredFetch({
-                input: `tags/list/basic?${query}`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-
-            if (response && response.status === 1) {
-                const tagOptions = response.payload.map((tag: any) => ({
-                    label: tag.name,
-                    value: tag.ID.toString(),
-                }));
-                setTags(tagOptions);
-            } else {
-                setTags([]);
-            }
-        } catch (error: any) {
-            // console.error("Error fetching tags:", error);
-            setTags([]);
-        }
-
-        setLoading(false);
-    };
-
-
-    const debouncedFetchTags = useCallback(
-        debounce((searchText) => {
-            fetchTags(searchText);
-        }, 500),
-        []
-    );
-
-    const filteredTags = tags.filter(
-        (tag: any) => tag.label.toLowerCase() !== searchText.trim().toLowerCase()
-    );
-
-
-
-
-    const handleOpenSeoDrawer = async (article: Article) => {
-        setEditingArticles(article);
+    const handleOpenSeoDrawer = (article: Article) => {
+        setEditingArticle(article);
         setSeoDrawerVisible(true);
-        try {
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `article/${article.ID}/seo`,
-
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-
-            if (response?.status === 1 && response?.payload) {
-                const seoData = response.payload[0];
-                setExistingArticleDetails(seoData)
-
-
-                form.setFieldsValue({
-                    url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
-                    metaTitle: seoData.metaTitle || null,
-                    keywords: seoData.metaKeyword || null, // ✅ Convert array to string
-                    metaDescription: seoData.metaDesc || null,
-                    standout: seoData.metaStandout !== null ? seoData.metaStandout : undefined,
-                });
-
-
-            }
-        } catch (error: any) {
-            // error
-            //   ?.split(",")
-            //   .map((e: string) => e.trim())
-            //   .forEach((err: string) => message.error(err));
-            // console.error('Error:', error); 
-        }
     };
-    useEffect(() => {
-        if (seoDrawerVisible && existingArticleDetails?.tags?.length) {
-            // Map API tags to { label, value } format for Select
-            const prefilledTags = existingArticleDetails.tags.map((tag: string) => ({
-                label: tag,
-                value: tag, // ✅ Keep value same as label for Select component
-            }));
 
-            // ✅ Set prefilled tags in the form when drawer opens
-            form.setFieldsValue({ tags: prefilledTags });
-
-
-            // ✅ Update selected tags state
-            setSelectedTags(prefilledTags.map((tag: any) => tag.value));
-        }
-    }, [seoDrawerVisible, existingArticleDetails])
-
-
-    const handleSaveSEO = async () => {
-
-        try {
-            const values = await form.validateFields();
-            const token = localStorage.getItem("CMS_TOKEN");
-
-            if (!token) {
-                message.error("Authentication failed. Please log in again.");
-                return;
-            }
-
-            if (!editingArticle || !editingArticle.ID) {
-                message.error("No valid category selected for SEO update");
-                return;
-            }
-            // let tags = values.tags
-            //     ? values.tags.map((tag: any) => tag.label) // ✅ Extract labels as strings
-            //     : [];
-
-            const processedTags = values.tags?.map((tag: any) => {
-                // If it's a new tag (created from input), tag will be a string (like "sanny deol")
-                if (typeof tag === "string") {
-                    return tag; // Use directly
-                }
-                // If it's an object (label/value), use either label or value depending on what you want
-                return tag.label || tag.value;
-            });
-
-            const requestData = {
-                metaTitle: values.metaTitle,
-                metaDesc: values.metaDescription || null,
-                metaKeyword: values.keywords || [],
-                metaStandout: values.standout ?? null,
-                tags: processedTags || []
-
-            };
-
-
-            const apiUrl = `article/${editingArticle.ID}/update/seo`; // ✅ Correct SEO API Endpoint
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: apiUrl,
-                init: {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                        source: "web-admin",
-                    },
-                    body: JSON.stringify(requestData),
-                },
-            });
-
-
-            if (response?.status === 1) {
-                message.success(response.message || "SEO data updated successfully!");
-
-                // ✅ Update state only if response has payload with metaData
-                if (response.payload && 'metaData' in response.payload) {
-                    setData((prevCategories) =>
-                        prevCategories.map((cat) =>
-                            cat.ID === editingArticle.ID ? { ...cat, ...response.payload.metaData } : cat
-                        )
-                    );
-                }
-
-                setSeoDrawerVisible(false); // ✅ Close Drawer
-                form.resetFields(); // ✅ Clear Form
-                fetchArticles(); // ✅ Refresh Category List
-            } else {
-                message.error(
-                    response?.message || "Something went wrong. Please try again."
-                );
-            }
-        } catch (error: any) {
-
-            error
-                .map((e: string) => e.trim())
-                .forEach((err: any) => {
-                    console.log("Showing error:", err);
-                    message.open({
-                        content: err,
-                        type: "error", // "success" | "error" | "info" | "warning"
-                        // duration: 4,
-
-                    });
-
-                });
-        }
+    const handleCloseSeoDrawer = () => {
+        setSeoDrawerVisible(false);
+        setEditingArticle(null); 
     };
 
 
@@ -527,20 +282,19 @@ export default function ManageSeo() {
     const columns: ColumnsType<Article> = [
         {
             title: "S. No",
-            dataIndex: "ID", key: "ID", width: "7%",
+            dataIndex: "ID",
+            key: "ID",
+            width: "7%",
             render: (_: any, __: Article, index: number) => {
-                return (page - 1) * pageSize + index + 1; // Adjust serial number based on current page and page size
+                return (page - 1) * pageSize + index + 1;
             },
         },
-
-
         {
             title: "Title",
             dataIndex: "title",
             key: "title",
             width: "60%",
             render: (_, record) => {
-                // ✅ Sirf available values ko filter karke join karein
                 const details = [
                     record.ID,
                     record.lastModifiedOn,
@@ -549,15 +303,15 @@ export default function ManageSeo() {
                     record.storyType,
                     record.writerName,
                 ]
-                    .filter(Boolean) // ❌ Null, undefined, empty string hata dega
-                    .join(" | "); // ✅ Sirf available values ke beech "|" lagayega
+                    .filter(Boolean)
+                    .join(" | ");
 
                 return (
                     <div className="flex items-center gap-3">
                         <img
                             src={record.picture}
                             alt="News image"
-                            className="w-40  rounded-md object-cover"
+                            className="w-40 rounded-md object-cover"
                             loading="lazy"
                             onError={(e) => {
                                 e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
@@ -566,22 +320,18 @@ export default function ManageSeo() {
                         <div>
                             <div className="font-semibold text-gray-600">{record.titleLng}</div>
                             <div className="text-gray-600">{record.title}</div>
-                            {/* ✅ Sirf agar `details` me kuch value ho tab dikhayega */}
-
                             {details && <div className="text-gray-900 mt-2">{details}</div>}
                         </div>
                     </div>
                 );
             },
         },
-
         {
             title: "Status",
             dataIndex: "status",
             key: "status",
             width: "20%",
             render: (_, record) => {
-                // ✅ Status ke basis par color aur date ka selection
                 const isPublished = record.status === "Published";
                 const isScheduled = record.status === "Scheduled";
 
@@ -597,15 +347,13 @@ export default function ManageSeo() {
                         ? record.scheduleDate
                         : record.draftedDate;
                 return (
-                    <span className={`p-2  text-xs text-center   border rounded flex flex-col justify-start font-semibold ${bgColor}`}>
+                    <span className={`p-2 text-xs text-center border rounded flex flex-col justify-start font-semibold ${bgColor}`}>
                         {record.status}
-                        {displayDate && <span className="  text-gray-600 ">{displayDate}</span>}
+                        {displayDate && <span className="text-gray-600">{displayDate}</span>}
                     </span>
                 );
             },
         },
-
-
         {
             title: "Action",
             key: "action",
@@ -613,30 +361,23 @@ export default function ManageSeo() {
             align: "center",
             render: (_, record) => (
                 <div className="flex justify-center">
-
                     <SiNginxproxymanager
                         size={20}
                         className="text-gray-600 hover:text-red-500 cursor-pointer"
-                        onClick={() => handleOpenSeoDrawer(record)} // ✅ Click par drawer open hoga
+                        onClick={() => handleOpenSeoDrawer(record)}
                     />
                 </div>
             ),
         },
     ];
 
-
-
-
-
     return (
         <>
             {checkPermission("news-and-articles-meta-tag", "aView") ? (
-
                 <div className="bg-gray-100 ">
                     <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles Meta Tag</h1>
 
                     <div className="bg-white p-5 rounded-md shadow-md">
-                        {/* Search and Add Button */}
                         <div className="flex items-center mb-4">
                             <Input
                                 placeholder="Search here"
@@ -648,23 +389,18 @@ export default function ManageSeo() {
                                 onClear={handleClear}
                                 allowClear
                             />
-
-
                         </div>
-                        {/* Filters */}
-                        <div className="flex justify-between items-center  mb-4">
-                            <Space>
 
+                        <div className="flex justify-between items-center mb-4">
+                            <Space>
                                 <Select
                                     placeholder="Choose Category"
                                     allowClear
                                     className="w-44"
-                                    value={category || undefined} // set selected value
-
+                                    value={category || undefined}
                                     onChange={(newCategory) => {
                                         setCategory(newCategory || "", { shallow: true });
-                                        setPage(1); // 👈 Reset to page 1
-
+                                        setPage(1);
                                     }}
                                     showSearch
                                     optionFilterProp="children"
@@ -683,14 +419,11 @@ export default function ManageSeo() {
                                     placeholder="Choose Author"
                                     allowClear
                                     className="w-44"
-                                    value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
-
+                                    value={writers.find((w: any) => w.ID === author)?.ID || undefined}
                                     onChange={(newAuthor: any) => {
                                         setAuthor(newAuthor || "", { shallow: true });
-                                        setPage(1); // 👈 Reset to page 1
-
+                                        setPage(1);
                                     }}
-
                                     showSearch
                                     optionFilterProp="children"
                                     filterOption={(input: string, option: any) =>
@@ -700,11 +433,9 @@ export default function ManageSeo() {
                                     {writers.map((writer) => (
                                         <Select.Option key={writer.ID} value={writer.ID}>
                                             {writer.name}
-                                            {/* {writer.nameLng} */}
                                         </Select.Option>
                                     ))}
                                 </Select>
-
 
                                 <Select
                                     placeholder="Choose Story Type"
@@ -749,18 +480,14 @@ export default function ManageSeo() {
                                     ))}
                                 </Select>
 
-
-
                                 <Select
                                     placeholder="Choose Status"
                                     className="w-44"
                                     allowClear
-                                    value={status.find((s) => s.value === statusList)?.value || undefined} // 👈 handles refresh + matching
-
+                                    value={status.find((s) => s.value === statusList)?.value || undefined}
                                     onChange={(newStatus) => {
                                         setStatusList(newStatus || null, { shallow: true });
-                                        setPage(1); // 👈 Reset to page 1
-
+                                        setPage(1);
                                     }}
                                     showSearch
                                     optionFilterProp="children"
@@ -806,7 +533,6 @@ export default function ManageSeo() {
                                 showSizeChanger: true,
                                 pageSizeOptions: ["10", "20", "50", "100"],
                                 showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} records`,
-
                                 onChange: (newPage, newSize) => {
                                     setData([]);
                                     setPage(newPage);
@@ -818,182 +544,12 @@ export default function ManageSeo() {
                         />
                     </div>
 
-
-                    <Drawer
-                        placement="right"
-                        width="50%"
+                    <SeoDrawer
+                        visible={seoDrawerVisible}
                         onClose={handleCloseSeoDrawer}
-                        open={seoDrawerVisible}
-                        maskClosable={false}
-                    >
-                        <div className=" ">
-                            <div className="text-red-600 mb-5 font-semibold">Manage SEO</div>
-
-                            <Form
-                                form={form}
-                                layout="vertical"
-                                initialValues={{
-                                    standout: "No",
-                                }}
-                            >
-
-                                {/* Page URL */}
-                                <Form.Item label="Page URL" name="url" >
-                                    <Input disabled placeholder="" />
-                                </Form.Item>
-                                <div className='grid grid-cols-2 gap-4'>
-                                    {/* Meta Title */}
-                                    <Form.Item label="Meta Title" name="metaTitle">
-                                        <Input placeholder="Enter meta title" />
-                                    </Form.Item>
-
-                                    <Form.Item label="Is standout article?" name="standout">
-                                        <Select>
-                                            <Select.Option value={1}>Yes</Select.Option>
-                                            <Select.Option value={0}>No</Select.Option>
-                                        </Select>
-                                    </Form.Item>
-                                </div>
-
-                                {/* Description */}
-                                <Form.Item label="Description" name="metaDescription">
-                                    <Input placeholder="Enter description" />
-                                </Form.Item>
-
-                                {/* Keywords */}
-                                {/* <Form.Item label="Keywords" name="keywords">
-                                    <Select
-                                        mode="tags"
-                                        placeholder="Enter keywords and press Enter and Comma"
-                                        tokenSeparators={[","]} 
-                                    />
-                                </Form.Item> */}
-                                <Form.Item label="Keywords" name="keywords">
-                                    <Select
-                                        mode="tags"
-                                        tokenSeparators={[","]}
-                                        placeholder="Enter keywords and type Comma to make tag"
-                                        showSearch
-                                        onInputKeyDown={(e) => {
-                                            if (e.key === "Enter") {
-                                                // ✅ Block Enter only if input is empty
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                            }
-                                        }}
-                                    />
-                                </Form.Item>
-
-                                <Form.Item label="Tags (Only English)" name="tags">
-
-                                    {/* <Select
-                                        mode="tags"
-                                        showSearch
-                                        placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
-                                        value={selectedTags?.map((id: any) => {
-                                            const tag: any = tags.find((t: any) => t.value === id);
-                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                        })}
-                                        labelInValue
-                                        onChange={(value: any) => {
-                                            // Process the values to handle both new and existing tags
-                                            const processedValues = value.map((item: any) => {
-                                                // Check if this is a completely new tag (not in our tags array)
-                                                const existingTag = tags.find((tag: any) => tag.value === item.value);
-                                                if (!existingTag && item.value) {
-                                                    // For new tags, make the label and value the same
-                                                    return {
-                                                        label: item.value,
-                                                        value: `new-${item.value}` // Add prefix to identify new tags
-                                                    };
-                                                }
-                                                return item;
-                                            });
-
-                                            setSelectedTags(processedValues);
-                                            setSearchText("");
-                                            setTags([]);
-                                        }}
-                                        onSearch={(value) => {
-                                            setSearchText(value);
-                                            debouncedFetchTags(value);
-                                        }}
-                                        options={tags}
-                                        filterOption={false}
-                                        tokenSeparators={[',']}
-                                        onInputKeyDown={(e) => {
-                                            if (e.key === "Enter") {
-                                                // ✅ Block Enter only if input is empty
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                            }
-                                        }}
-
-                                        loading={loading}
-                                        notFoundContent={searchText.length < 3 ? null : undefined}
-                                    /> */}
-
-
-                                    <Select
-                                        mode="tags"
-                                        showSearch
-                                        placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
-                                        value={selectedTags?.map((id: any) => {
-                                            const tag: any = tags.find((t: any) => t.value === id);
-                                            return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                                        })}
-                                        labelInValue
-                                        onChange={(value: any) => {
-                                            const processedValues = value.map((item: any) => {
-                                                const existingTag = tags.find((tag: any) => tag.value === item.value);
-                                                if (!existingTag && item.value) {
-                                                    return {
-                                                        label: item.value,
-                                                        value: `new-${item.value}`,
-                                                    };
-                                                }
-                                                return item;
-                                            });
-
-                                            setSelectedTags(processedValues);
-                                            setSearchText("");
-                                            setTags([]);
-                                        }}
-                                        onSearch={(value) => {
-                                            setSearchText(value);
-                                            debouncedFetchTags(value);
-                                        }}
-                                        options={searchText ? filteredTags : tags}
-                                        filterOption={false}
-                                        tokenSeparators={[',']}
-                                        onInputKeyDown={(e) => {
-                                            if (e.key === "Enter") {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                            }
-                                        }}
-                                        loading={loading}
-                                        notFoundContent={searchText.length < 3 ? null : undefined}
-                                    />
-
-
-
-                                </Form.Item>
-
-
-                                {/* Save Button */}
-                                <Form.Item>
-                                    <div className="flex justify-start">
-                                        <button className="btn" onClick={handleSaveSEO}>
-                                            Save
-                                        </button>
-                                    </div>
-                                </Form.Item>
-
-                            </Form>
-                        </div>
-                    </Drawer>
-
+                        articleID={editingArticle?.ID}
+                        refreshArticles={fetchArticles}
+                    />
                 </div>
             ) : (
                 <div className="h-full flex justify-center items-center">

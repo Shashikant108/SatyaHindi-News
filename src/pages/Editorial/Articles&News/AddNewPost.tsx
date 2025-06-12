@@ -1,6 +1,6 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Tooltip, Pagination, Modal, } from 'antd';
-import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Tooltip, } from 'antd';
+import { PlusOutlined, } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosArrowDown } from 'react-icons/io';
@@ -26,6 +26,7 @@ import { GiRadioTower, GiSave } from 'react-icons/gi';
 import CustomEditor from '../../../components/CustomEditor';
 import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
 import NewsSelectionDrawer from '../../../components/NewsAndArticle/NewsSelectionDrawer';
+import ImageSelectorDrawer from '../../../components/ImageSelectorDrawer';
 
 
 // }
@@ -96,7 +97,7 @@ export default function AddNewPost() {
     const [menuItems, setMenuItems] = useState<any | null>(null);
     const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
     const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
-   
+
     const [reporter, setReporter] = useState<ReporterType[]>([]);
 
     const [tranlator, setTranlator] = useState<TranslatorType[]>([]);
@@ -117,17 +118,13 @@ export default function AddNewPost() {
 
     const [loading, setLoading] = useState<boolean>(false);
     // const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
-    const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
 
     const [writers, setWriters] = useState([]); // API fetched options
     const [selectedWriters, setSelectedWriters] = useState([]); // User selected values
     const [searchText, setSearchText] = useState(""); // Track input text
-    const [mediaList, setMediaList] = useState<string[]>([]);
 
-    const [totalImages, setTotalImages] = useState(0); // Total 
-    const [imgPerPage, setImgPerPage] = useState(51);
-    const [imagepage, setImgPage] = useState(1);
+
 
     const [selectedStoryType, setSelectedStoryType] = useState(null);
     const [activeBrowse, setActiveBrowse] = useState(false);
@@ -139,15 +136,13 @@ export default function AddNewPost() {
     const [activeBlockQuote, setActiveBlockQuote] = useState(false);
     const [activeBlockQuoteFieldId, setActiveBlockQuoteFieldId] = useState(null);
     const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
-    const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
     const navigate = useNavigate()
-    const [imagequery, setImageQuery] = useState("");
-    const [imageSearch, setImageSearch] = useState("");
+
     const [currentStoryID, setCurrentStoryID] = useState(0);
     const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
 
     const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
-    const [fileType, setFileType] = useState<"image" | "video">("image");
+    // const [fileType, setFileType] = useState<"image" | "video">("image");
 
     const [selectedArticlesMap, setSelectedArticlesMap] = useState<{ [fieldId: string]: Article[] }>({});
 
@@ -171,14 +166,7 @@ export default function AddNewPost() {
 
 
 
-    const handleImageSearch = () => {
-        setImageSearch(imagequery);
-        setImgPage(1)
-    };
-    const handleImageClear = () => {
-        setImageQuery("");
-        setImageSearch("");
-    };
+
 
 
 
@@ -517,45 +505,7 @@ export default function AddNewPost() {
     }, [selectedFields.map((f) => f.embedHtml).join("")]);
 
 
-    const fetchmedia = async (type: "image" | "video") => {
-        try {
-            setMediaList([]);
-            setTotalImages(0);
-            setLoading(true);
 
-            const query = createQueryString({
-                page: imagepage,
-                recPerPage: imgPerPage,
-                q: imageSearch,
-                fileType: type,
-            });
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `media/list?${query}`,
-                init: {
-                    method: "GET",
-                    headers: {
-                        source: "web-admin",
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-                    },
-                },
-            });
-
-            if (response?.status === 1 && response?.payload?.data) {
-                setMediaList(response.payload.data);
-
-                setTotalImages(response.payload.paginationInfo?.total || 0);
-
-            } else {
-                message.error(response?.message || "Failed to load images");
-            }
-        } catch (err: any) {
-            // message.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
 
 
 
@@ -778,162 +728,9 @@ export default function AddNewPost() {
     }, [leadVideoURL]);
 
 
-
-
     useEffect(() => {
         form.setFieldsValue({ imageUrl });
     }, [imageUrl]);
-
-
-
-
-
-
-
-   
-    const [uploadModalVisible, setUploadModalVisible] = useState(false);
-    const [selectedFile, setSelectedFile] = useState<File | any>(null);
-    const [filePreview, setFilePreview] = useState<string>("");
-    const [uploadForm] = Form.useForm();
-    const handleDragEnter = (e: React.DragEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-    };
-
-    const handleDragLeave = (e: React.DragEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-    };
-
-
-    const handleDrop = (e: React.DragEvent) => {
-        e.preventDefault();
-        const files = e.dataTransfer.files;
-        if (files.length > 0) {
-            handleFileForPreview(files[0]); // Modified to use new handler
-        }
-    };
-
-
-
-    const handleFileForPreview = (file: File) => {
-        if (!file.type.startsWith("image/")) {
-            message.error("Only image files are allowed!");
-            return;
-        }
-
-        const objectUrl = URL.createObjectURL(file);
-        const img = new Image();
-
-        img.onload = () => {
-            const width = img.width;
-            const height = img.height;
-            const aspectRatio = width / height;
-
-            if ((width < 534 || height < 300) || (aspectRatio < 1.71 || aspectRatio > 1.79)) {
-                message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
-                URL.revokeObjectURL(objectUrl); // cleanup
-                return;
-            }
-
-            // ✅ Valid image
-            setSelectedFile(file);
-            setFilePreview(objectUrl);
-            setUploadModalVisible(true);
-        };
-
-        img.onerror = () => {
-            message.error("Invalid image file.");
-            URL.revokeObjectURL(objectUrl);
-        };
-
-        img.src = objectUrl;
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files.length > 0) {
-            handleFileForPreview(e.target.files[0]);
-            e.target.value = ""; // Reset input
-        }
-    };
-
-
-    const handleUpload = async () => {
-        try {
-            const values = await uploadForm.validateFields();
-
-            if (!selectedFile) {
-                message.error("No file selected!");
-                return;
-            }
-
-            setIsUploading(true);
-            const token = localStorage.getItem("CMS_TOKEN");
-            const formData = new FormData();
-            formData.append("file", selectedFile);
-            formData.append("mediaTitle", values.title);
-            formData.append("mediaTitleLng", values.titleLng);
-            formData.append("altText", values.altText || "");
-            // formData.append("description", values.description || "");
-            formData.append("fileType", "1");
-
-            const response = await featuredFetch<ApiResult<any>>({
-                input: `media/upload/image`,
-                init: {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        source: "web-admin",
-                    },
-                    body: formData,
-                },
-            });
-
-
-            if (response && response.status === 1) {
-                if (activeBrowse) {
-                    setBrowseUrl(response.payload.filePath)
-                }
-
-                else if (activeBlockQuote) {
-                    setBlockQuoteUrl(response.payload.filePath)
-                }
-                else {
-                    setImageUrl(response.payload.filePath);
-                    form.setFieldValue("leadImage", response.payload.filePath)
-                }
-                message.success(response.message || "Image uploaded successfully!");
-                handleUploadModalClose()
-                setUploadModalVisible(false);
-                fetchmedia("image");
-            } else {
-                message.error(response?.message || "File upload failed.");
-            }
-        } catch (error: any) {
-            message.error(error || "Error uploading image");
-        } finally {
-            setIsUploading(false);
-            // Clean up old preview if any
-            if (filePreview) {
-                URL.revokeObjectURL(filePreview);
-            }
-
-        }
-    };
-
-
-    const handleUploadModalClose = () => {
-        setUploadModalVisible(false);
-        if (filePreview) {
-            URL.revokeObjectURL(filePreview);
-            setFilePreview("");
-        }
-        setSelectedFile(null);
-        uploadForm.resetFields();
-    };
-
-
-
 
     useEffect(() => {
         if (browseUrl && activeFieldId) {
@@ -958,13 +755,7 @@ export default function AddNewPost() {
     }, [blockQuoteUrl]);
 
 
-    useEffect(() => {
-        if (fileType === "image") {
-            fetchmedia("image")
-        } else (
-            fetchmedia("video")
-        )
-    }, [imagepage, imageSearch]);
+
 
 
 
@@ -1482,27 +1273,6 @@ export default function AddNewPost() {
     };
 
 
-    const [isHindiValid, setIsHindiValid] = useState(true);
-
-    // allowed charter
-    // Hindi consonants (क, ख, ग... ह)
-    // Hindi vowels (अ, आ, इ, ई... औ)
-    // Matras (ा, ि, ी... ौ)
-    // Special Hindi signs (ं, ः, ँ)
-    // Nukta (़), Chandrabindu
-    // Space ( )
-    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        const hindiRegex = /^[\u0900-\u097F\s]+$/;
-
-        if (value === "" || hindiRegex.test(value)) {
-            setIsHindiValid(true);
-        } else {
-            setIsHindiValid(false);
-            message.error("Please enter only Hindi characters.");
-        }
-    };
-
 
 
     const handleReporterAmountChange = (value: number | string, repId: number | string) => {
@@ -1978,8 +1748,6 @@ export default function AddNewPost() {
                                                                     setOpen(true);
                                                                     setActiveBrowse(true);
                                                                     setActiveFieldId(field.id);
-                                                                    setFileType("image"); // 👈
-                                                                    fetchmedia("image");  // 👈
                                                                     e.preventDefault()
 
                                                                 }}
@@ -2969,348 +2737,23 @@ export default function AddNewPost() {
 
                         </Form.Item>
 
-                        {/* Drawer Component */}
-                        {/* <Drawer width="50%" placement="right"
-                            onClose={() => {
-                                setOpen(false);
-                                handleImageClear();
-                            }}
+                        {/* image select */}
+                        <ImageSelectorDrawer
                             open={open}
-                            maskClosable={false}>
-                            <div
-                                className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500  border-dashed transition duration-200`}
-                                onDragEnter={handleDragEnter}
-                                onDragLeave={handleDragLeave}
-                                onDragOver={(e) => e.preventDefault()}
-                                onDrop={handleDrop}
-                            >
-                                <div className="flex flex-col items-center justify-center">
-                                    <InboxOutlined className="text-4xl text-red-500" />
-                                    <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
-                                </div>
-                                <div className="mt-4 flex justify-center">
-                                    <label
-                                        htmlFor="fileInput"
-                                        className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                                    >
-                                        {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                                        {isUploading ? "Uploading..." : "Upload Image"}
-                                    </label>
-                                    <input id="fileInput" ref={fileInputRef}
-                                        type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-                                </div>
-                            </div>
-
-
-                            <div className='mt-20'>
-
-
-                                <Input
-                                    placeholder="Search here"
-                                    className="w-1/3  rounded-md"
-                                    prefix={<SearchOutlined />}
-                                    value={imagequery}
-                                    onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
-                                    onPressEnter={handleImageSearch}
-                                    onClear={handleImageClear}
-                                    allowClear
-                                />
-
-
-                                <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px]  lg:auto-rows-[140px]">
-
-                                    {imageList.length > 0 ? (
-                                        imageList.map((image: any, index: number) => (
-                                            <div
-                                                key={index}
-                                                className={`relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer `}
-
-                                                onClick={() => {
-                                                    if (activeBrowse) {
-                                                        setBrowseUrl(image.filePath);
-                                                        setActiveBrowse(false)
-                                                    }
-                                                    else if (activeBlockQuote) {
-                                                        setBlockQuoteUrl(image.filePath)
-                                                        setActiveBlockQuote(false)
-                                                    }
-                                                    else {
-                                                        setImageUrl(image.filePath)
-                                                    }
-                                                    setOpen(false);
-                                                }}
-                                            >
-                                                <img
-                                                    src={image.filePath}
-                                                    alt={image.title || `Uploaded-${index}`}
-                                                    className="w-full  object-cover"
-                                                />
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <p className="text-gray-500 col-span-3 text-center">No images found</p>
-                                    )}
-                                </div>
-
-
-                                {totalImages > recPerPage && (
-                                    <div className="mt-5 flex justify-center">
-                                        <Pagination
-                                            current={imagepage}
-                                            pageSize={imgPerPage}
-                                            total={totalImages}
-                                            onChange={(page: number, size: number) => {
-                                                setImgPage(page)
-                                                setImgPerPage(size);
-                                            }}
-                                            showSizeChanger={false}
-                                        />
-                                    </div>
-                                )}
-                            </div>
-
-                        </Drawer> */}
-                        <Drawer width="55%" placement="right"
-                            onClose={() => {
-                                setOpen(false);
-                                handleImageClear();
-                            }}
-                            open={open}
-                            maskClosable={false}>
-
-                            {fileType === "image" ? (
-
-                                //     <div
-                                //         className={`p-6 border-2 rounded-md  border-gray-300 bg-gray-50 hover:border-red-500
-                                // border-dashed transition duration-200`}
-                                //         onDragEnter={handleDragEnter}
-                                //         onDragLeave={handleDragLeave}
-                                //         onDragOver={(e) => e.preventDefault()}
-                                //         onDrop={handleDrop}
-                                //     >
-                                //         <div className="flex flex-col items-center justify-center">
-                                //             <InboxOutlined className="text-4xl text-red-500" />
-                                //             <p className="text-lg font-medium text-gray-700">Click or drag file to this area to upload</p>
-                                //         </div>
-                                //         <div className="mt-4 flex justify-center">
-                                //             <label
-                                //                 htmlFor="fileInput"
-                                //                 className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                                //             >
-
-
-                                //                 {isUploading ? <Spin indicator={whiteLoaderIcon} className="mr-2" /> : <PlusOutlined className="mr-2" />}
-                                //                 {isUploading ? "Uploading..." : "Upload Image"}
-
-
-                                //             </label>
-                                //             <input id="fileInput" ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-                                //         </div>
-                                //     </div>
-
-
-                                <>
-                                    <div
-                                        className={`p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500 border-dashed transition duration-200`}
-                                        onDragEnter={handleDragEnter}
-                                        onDragLeave={handleDragLeave}
-                                        onDragOver={(e) => e.preventDefault()}
-                                        onDrop={handleDrop} // Updated handler
-                                    >
-                                        <div className="flex flex-col items-center justify-center">
-                                            <InboxOutlined className="text-4xl text-red-500" />
-                                            <p className="text-lg font-medium text-gray-700">
-                                                Drag & drop image here or click to select
-                                            </p>
-                                        </div>
-                                        <div className="mt-4 flex justify-center">
-                                            <label
-                                                htmlFor="fileInput"
-                                                className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                                            >
-                                                <PlusOutlined className="mr-2" />
-                                                Upload Image
-                                            </label>
-                                            <input
-                                                id="fileInput"
-                                                type="file"
-                                                accept="image/*"
-                                                className="hidden"
-                                                onChange={handleFileChange} // Updated handler
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <Modal
-                                        title="Upload Image"
-                                        visible={uploadModalVisible}
-                                        onCancel={handleUploadModalClose}
-                                        width={800}
-                                        footer={null} // Yeh line OK aur Cancel button hata degi
-
-                                    >
-                                        <div className="flex gap-6">
-                                            <div className="w-1/2">
-
-                                                {filePreview && (
-                                                    <div className="border rounded-md p-2 relative">
-                                                        <img
-                                                            src={filePreview}
-                                                            alt="Preview"
-                                                            className="w-full h-auto max-h-64 object-contain"
-                                                        />
-                                                        <div className="mt-2 text-sm text-gray-500">
-                                                            {selectedFile?.name}
-                                                        </div>
-
-                                                        <div className="mt-4">
-                                                            <label
-                                                                htmlFor="modalFileInput"
-                                                                className="flex justify-center  px-4 py-1 border border-gray-400 text-gray-800  rounded cursor-pointer hover:border-gray-700"
-                                                            >
-                                                                Change Image
-                                                            </label>
-                                                            <input
-                                                                id="modalFileInput"
-                                                                type="file"
-                                                                accept="image/*"
-                                                                className="hidden"
-                                                                onChange={handleFileChange} // You can reuse the same handler
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                            </div>
-                                            <div className="w-1/2">
-                                                <Form form={uploadForm} layout="vertical">
-                                                    <Form.Item
-                                                        label="Title (English)"
-                                                        name="title"
-                                                        rules={[{ required: true, message: "Please enter title in English" }]}
-                                                    >
-                                                        <Input placeholder="Enter title in English" />
-                                                    </Form.Item>
-
-                                                    <Form.Item
-                                                        label="Title (Hindi)"
-                                                        name="titleLng"
-                                                        rules={[{ required: true, message: "Please enter title in Hindi" }]}
-                                                        validateStatus={!isHindiValid ? "error" : ""}
-                                                        help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
-                                                    >
-                                                        <Input
-                                                            placeholder="हिंदी में शीर्षक दर्ज करें"
-                                                            onChange={handleTitleChange}
-                                                        />
-                                                    </Form.Item>
-
-                                                    <Form.Item
-                                                        label="Alt Text"
-                                                        name="altText"
-                                                        rules={[{ required: true, message: "Please enter alt Text" }]}
-
-                                                    >
-                                                        <Input placeholder="Enter alt text for image" />
-                                                    </Form.Item>
-
-                                                    {/* <Form.Item
-                                            label="Description"
-                                            name="description"
-                                        >
-                                            <Input.TextArea rows={3} placeholder="Enter description" />
-                                        </Form.Item> */}
-                                                </Form>
-
-                                                <div className="flex  gap-3">
-
-                                                    <button
-                                                        onClick={handleUpload}
-                                                        className="btn"
-                                                        disabled={isUploading} // AntD ka loading nahi chalega yaha, use disabled karein
-                                                    >
-                                                        {isUploading ? <Spin indicator={whiteLoaderIcon} /> : 'Save'}
-                                                    </button>
-
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    </Modal>
-                                </>
-                            ) : (
-                                null
-                            )}
-
-
-
-                            <div className={fileType === "image" ? "mt-20" : ""}>
-                                <Input
-                                    placeholder="Search here"
-                                    className="w-1/3  rounded-md"
-                                    prefix={<SearchOutlined />}
-                                    value={imagequery}
-                                    onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
-                                    onPressEnter={handleImageSearch}
-                                    onClear={handleImageClear}
-                                    allowClear
-                                />
-
-                                <div className="mt-5 grid grid-cols-3 gap-3">
-                                    {mediaList.length > 0 ? (
-                                        mediaList.map((media: any, index: number) => (
-                                            <div
-                                                key={index}
-                                                className="relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer"
-                                                onClick={() => {
-                                                    if (fileType === "image") {
-                                                        if (activeBrowse) {
-                                                            setBrowseUrl(media.filePath);
-                                                            setActiveBrowse(false);
-                                                        } else if (activeBlockQuote) {
-                                                            setBlockQuoteUrl(media.filePath);
-                                                        } else {
-                                                            setImageUrl(media.filePath);
-                                                        }
-                                                        setOpen(false);
-                                                    }
-                                                }}
-                                            >
-
-
-                                                {fileType === "image" && (
-                                                    <img
-                                                        src={media.filePath}
-                                                        alt={media.title || `Uploaded-${index}`}
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                )}
-
-
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <p className="text-gray-500 col-span-3 text-center">No {fileType}s found</p>
-                                    )}
-                                </div>
-
-
-                                {/* Pagination */}
-                                <div className="mt-5 flex justify-center">
-                                    <Pagination
-                                        current={imagepage}
-                                        pageSize={imgPerPage}
-                                        total={totalImages}
-                                        onChange={(page: number, size: number) => {
-                                            setImgPage(page)
-                                            setImgPerPage(size);
-                                        }}
-                                        showSizeChanger={false}
-                                    />
-                                </div>
-
-                            </div>
-                        </Drawer>
+                            onClose={() => setOpen(false)}
+                            onImageSelect={(url) => {
+                                if (activeBrowse) {
+                                    setBrowseUrl(url);
+                                    setActiveBrowse(false);
+                                } else if (activeBlockQuote) {
+                                    setBlockQuoteUrl(url);
+                                    setActiveBlockQuote(false)
+                                } else {
+                                    setImageUrl(url);
+                                }
+                            }
+                            }
+                        />
 
                         {/* Photo Caption */}
                         <Form.Item label="Photo Caption" name="photoCaption">

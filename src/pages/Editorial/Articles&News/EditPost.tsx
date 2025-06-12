@@ -1,5 +1,5 @@
 
-import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Drawer, Spin, Tooltip, Pagination, DatePicker, Popconfirm, Modal, } from 'antd';
+import { Form, Input, Select, Checkbox, Dropdown, Menu, message, Spin, Tooltip, DatePicker, Popconfirm, Modal, } from 'antd';
 // Import and configure moment for Ant Design
 import 'antd/es/date-picker/style';
 import { ConfigProvider } from 'antd';
@@ -10,7 +10,7 @@ const MomentDatePicker = DatePicker.generatePicker<Moment>(momentGenerateConfig)
 import NewsSelectionDrawer from '../../../components/NewsAndArticle/NewsSelectionDrawer';
 
 
-import { InboxOutlined, LoadingOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import { PlusOutlined, } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
@@ -40,6 +40,8 @@ import moment, { Moment } from "moment";
 import { RiTwitterXFill, RiVideoChatLine } from 'react-icons/ri';
 import { GiRadioTower, GiSave } from "react-icons/gi";
 import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
+import ImageSelectorDrawer from '../../../components/ImageSelectorDrawer';
+import SeoDrawer from '../../../components/NewsAndArticle/SeoDrawer';
 
 interface Article {
   id: string;
@@ -126,7 +128,6 @@ export default function EditPost() {
 
   const [loading, setLoading] = useState<boolean>(false);
   // const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
-  const whiteLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "white" }} spin />;
 
 
   const [selectedArticlesMap, setSelectedArticlesMap] = useState<{ [fieldId: string]: Article[] }>({});
@@ -135,11 +136,8 @@ export default function EditPost() {
 
 
   const [searchText, setSearchText] = useState(""); // Track input text
-  const [mediaList, setMediaList] = useState<string[]>([]);
-  const [totalImages, setTotalImages] = useState(0); // Total 
-  const [imgPerPage, setImgPerPage] = useState(51);
+
   const [selectedSecondaryCategories, setSelectedSecondaryCategories] = useState<number[]>([]);
-  const [isUploading, setIsUploading] = useState(false); // ✅ Upload state
   const [activeBrowse, setActiveBrowse] = useState(false);
 
 
@@ -151,14 +149,10 @@ export default function EditPost() {
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
   const [isPublished, setIsPublished] = useState<boolean>(false);
   const [leadVideoURL, setLeadVideoURL] = useState("");
-  const [imagepage, setImgPage] = useState(1);
 
-  const [imagequery, setImageQuery] = useState("");
-  const [imageSearch, setImageSearch] = useState("");
 
   const [selectedPrimaryCategory, setSelectedPrimaryCategory] = useState(null);
   const [selectedPrimaryCategoryEng, setSelectedPrimaryCategoryEng] = useState(null);
-  const [fileType, setFileType] = useState<"image">("image");
   const [selectedVideosMap, setSelectedVideosMap] = useState<{ [fieldId: string]: any[] }>({});
 
   const [page, setPage] = useState<Record<string, number>>({});
@@ -192,14 +186,6 @@ export default function EditPost() {
   }, [selectedStoryID]);
 
 
-  const handleImageSearch = () => {
-    setImageSearch(imagequery);
-    setImgPage(1)
-  };
-  const handleImageClear = () => {
-    setImageQuery("");
-    setImageSearch("");
-  };
 
 
   // twitter   
@@ -537,47 +523,7 @@ export default function EditPost() {
   }, [selectedFields.map((f) => f.embedHtml).join("")]);
 
 
-  const fetchmedia = async (type: "image") => {
-    try {
-      setMediaList([]);
-      setTotalImages(0);
-      setLoading(true);
 
-      const query = createQueryString({
-        page: imagepage,
-        recPerPage: imgPerPage,
-        q: imageSearch,
-        fileType: type,
-      });
-
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/list?${query}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-      if (response?.status === 1 && response?.payload?.data) {
-        setMediaList(response.payload.data);
-
-        setTotalImages(response.payload.paginationInfo?.total || 0);
-
-
-      } else {
-        message.error(response?.message || "Failed to load media");
-      }
-    } catch (err: any) {
-      // message.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
 
 
@@ -729,147 +675,6 @@ export default function EditPost() {
     fetchVideoDetails();
   }, [leadVideoURL]);
 
-
-  const [uploadModalVisible, setUploadModalVisible] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | any>(null);
-  const [filePreview, setFilePreview] = useState<string>("");
-  const [uploadForm] = Form.useForm();
-
-  const handleDragEnter = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      handleFileForPreview(files[0]); // Modified to use new handler
-    }
-  };
-
-
-  const handleFileForPreview = (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      message.error("Only image files are allowed!");
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-
-    img.onload = () => {
-      const width = img.width;
-      const height = img.height;
-      const aspectRatio = width / height;
-
-      if ((width < 534 || height < 300) || (aspectRatio < 1.71 || aspectRatio > 1.79)) {
-        message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
-        URL.revokeObjectURL(objectUrl); // cleanup
-        return;
-      }
-
-      // ✅ Valid image
-      setSelectedFile(file);
-      setFilePreview(objectUrl);
-      setUploadModalVisible(true);
-    };
-
-    img.onerror = () => {
-      message.error("Invalid image file.");
-      URL.revokeObjectURL(objectUrl);
-    };
-
-    img.src = objectUrl;
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      handleFileForPreview(e.target.files[0]);
-      e.target.value = ""; // Reset input
-    }
-  };
-
-
-  const handleUpload = async () => {
-    try {
-      const values = await uploadForm.validateFields();
-
-      if (!selectedFile) {
-        message.error("No file selected!");
-        return;
-      }
-
-      setIsUploading(true);
-      const token = localStorage.getItem("CMS_TOKEN");
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("mediaTitle", values.title);
-      formData.append("mediaTitleLng", values.titleLng);
-      formData.append("altText", values.altText || "");
-      // formData.append("description", values.description || "");
-      formData.append("fileType", "1");
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `media/upload/image`,
-        init: {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: formData,
-        },
-      });
-
-
-      if (response && response.status === 1) {
-        if (activeBrowse) {
-          setBrowseUrl(response.payload.filePath)
-        }
-
-        else if (activeBlockQuote) {
-          setBlockQuoteUrl(response.payload.filePath)
-        }
-        else {
-          setImageUrl(response.payload.filePath);
-          form.setFieldValue("leadImage", response.payload.filePath)
-        }
-        message.success(response.message || "Image uploaded successfully!");
-        handleUploadModalClose()
-        setUploadModalVisible(false);
-        fetchmedia("image");
-      } else {
-        message.error(response?.message || "File upload failed.");
-      }
-    } catch (error: any) {
-      message.error(error || "Error uploading image");
-    } finally {
-      setIsUploading(false);
-      // Clean up old preview if any
-      if (filePreview) {
-        URL.revokeObjectURL(filePreview);
-      }
-
-    }
-  };
-
-
-  const handleUploadModalClose = () => {
-    setUploadModalVisible(false);
-    if (filePreview) {
-      URL.revokeObjectURL(filePreview);
-      setFilePreview("");
-    }
-    setSelectedFile(null);
-    uploadForm.resetFields();
-  };
 
 
   useEffect(() => {
@@ -1601,13 +1406,6 @@ export default function EditPost() {
   const debouncedFetchWriters = useCallback(debounce(fetchWriters, 500), []);
 
 
-
-
-
-
-
-
-
   const fetchCategoryList = async () => {
     try {
       const response = await featuredFetch<ApiResult<any>>({
@@ -1774,11 +1572,7 @@ export default function EditPost() {
   }, [selectedStoryID, isPublished])
 
 
-  useEffect(() => {
-    if (fileType === "image") {
-      fetchmedia("image")
-    }
-  }, [imagepage, imageSearch]);
+
 
   useEffect(() => {
     fetchBlockOption()
@@ -1836,200 +1630,17 @@ export default function EditPost() {
 
 
 
-
-
-
-  const [tags, setTags] = useState([]); // API fetched options
-  const [selectedTags, setSelectedTags] = useState([]); // User selected values
   const [seoDrawerVisible, setSeoDrawerVisible] = useState(false);
+  const [idForSEOArticle, setIdForSEOArticle] = useState<Article | any>(null);
 
   const handleCloseSeoDrawer = () => {
-    setSeoDrawerVisible(false); // ✅ Close the drawer
-    form.setFieldsValue({ tags: [] }); // Reset only the tags field
-    setSelectedTags([]); // Reset selected tags state
-    setExistingSEODetails(null); // Reset existing article details
+    setSeoDrawerVisible(false);
+    setIdForSEOArticle(null);
+
   };
-
-
-
-  const fetchTags = async (searchText: string) => {
-
-    if (searchText.length < 3) {
-      setTags([]);
-      return;
-    }
-
-    setLoading(true);
-    const query = createQueryString({ q: searchText });
-
-    try {
-      const response = await featuredFetch({
-        input: `tags/list/basic?${query}`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-
-      if (response && response.status === 1) {
-        const tagOptions = response.payload.map((tag: any) => ({
-          label: tag.name,
-          value: tag.ID.toString(),
-        }));
-        setTags(tagOptions);
-      } else {
-        setTags([]);
-      }
-    } catch (error: any) {
-      // console.error("Error fetching tags:", error);
-      setTags([]);
-    }
-
-    setLoading(false);
-  };
-
-
-  const debouncedFetchTags = useCallback(
-    debounce((searchText) => {
-      fetchTags(searchText);
-    }, 500),
-    []
-  );
-
-
-  const filteredTags = tags.filter(
-    (tag: any) => tag.label.toLowerCase() !== searchText.trim().toLowerCase()
-  );
-
-
-  const [existingSEODetails, setExistingSEODetails] = useState<any>(null);
-
-  useEffect(() => {
-    if (seoDrawerVisible && existingSEODetails?.tags?.length) {
-      // Map API tags to { label, value } format for Select
-      const prefilledTags = existingSEODetails.tags.map((tag: string) => ({
-        label: tag,
-        value: tag, // ✅ Keep value same as label for Select component
-      }));
-
-      // ✅ Set prefilled tags in the form when drawer opens
-      form.setFieldsValue({ tags: prefilledTags });
-
-      // ✅ Update selected tags state
-      setSelectedTags(prefilledTags.map((tag: any) => tag.value));
-    }
-  }, [seoDrawerVisible, existingSEODetails])
-
-  const handleOpenSeoDrawer = async (selectedStoryID: any) => {
+  const handleOpenSeoDrawer = (article: any) => {
+    setIdForSEOArticle(article);
     setSeoDrawerVisible(true);
-    try {
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedStoryID}/seo`,
-
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
-        },
-      });
-
-
-      if (response?.status === 1 && response?.payload) {
-        const seoData = response.payload[0];
-        setExistingSEODetails(seoData)
-
-
-        form.setFieldsValue({
-          url: seoData.slug || null, // ✅ Fixed: Uses shortenURL directly
-          metaTitle: seoData.metaTitle || null,
-          keywords: seoData.metaKeyword || null, // ✅ Convert array to string
-          metaDescription: seoData.metaDesc || null,
-          standout: seoData.metaStandout !== null ? seoData.metaStandout : null, // ✅ Ensures 0 or 1 is set
-        });
-
-
-      }
-
-    } catch (error: any) {
-      // error
-      //   ?.split(",")
-      //   .map((e: string) => e.trim())
-      //   .forEach((err: string) => message.error(err));
-    }
-  };
-
-  const handleSaveSEO = async () => {
-    try {
-      const values = await form.validateFields();
-      const token = localStorage.getItem("CMS_TOKEN");
-
-      if (!token) {
-        message.error("Authentication failed. Please log in again.");
-        return;
-      }
-
-      if (!selectedStoryID) {
-        message.error("No valid category selected for SEO update");
-        return;
-      }
-      const processedTags = values.tags?.map((tag: any) => {
-        // If it's a new tag (created from input), tag will be a string (like "sanny deol")
-        if (typeof tag === "string") {
-          return tag; // Use directly
-        }
-        // If it's an object (label/value), use either label or value depending on what you want
-        return tag.label || tag.value;
-      });
-
-      const requestData = {
-        metaTitle: values.metaTitle,
-        metaDesc: values.metaDescription || null,
-        metaKeyword: values.keywords || [],
-        metaStandout: values.standout ?? null,
-        tags: processedTags || []
-
-      };
-
-
-      const apiUrl = `article/${selectedStoryID}/update/seo`; // ✅ Correct SEO API Endpoint
-
-      const response = await featuredFetch<ApiResult<any>>({
-        input: apiUrl,
-        init: {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-            source: "web-admin",
-          },
-          body: JSON.stringify(requestData),
-        },
-      });
-
-
-      if (response?.status === 1) {
-        message.success(response.message || "SEO data updated successfully!");
-
-
-        setSeoDrawerVisible(false); // ✅ Close Drawer
-      } else {
-        message.error(
-          response?.message || "Something went wrong. Please try again."
-        );
-      }
-    } catch (error: any) {
-      error
-        .map((e: string) => e.trim())
-        .forEach((err: string) => message.error(err));
-    }
   };
 
 
@@ -2067,57 +1678,9 @@ export default function EditPost() {
   const [countdownVisible, setCountdownVisible] = useState(false);
 
 
-  // useEffect(() => {
-  //   setApiTime(moment().add(1 / 4, "minutes"));
-  //   // when api data are come the is apply
-  //   // setApiTime(moment(data.publishTime));
-  // }, [isModalOpen]);
-
-
-  // useEffect(() => {
-  //   if (apiTime) {
-  //     const diff = apiTime.diff(moment(), "seconds");
-  //     if (diff > 0) {
-  //       setTimeLeft(diff);
-  //       setCountdownVisible(true);
-  //     }
-  //   }
-  // }, [apiTime]);
-
-  // useEffect(() => {
-  //   if (!countdownVisible || timeLeft <= 0) return;
-
-  //   const interval = setInterval(() => {
-  //     setTimeLeft((prev) => {
-  //       if (prev <= 1) {
-  //         clearInterval(interval);
-  //         setCountdownVisible(false);
-  //         return 0;
-  //       }
-  //       return prev - 1;
-  //     });
-  //   }, 1000);
-
-  //   return () => clearInterval(interval);
-  // }, [countdownVisible]);
-
-  // const formatTime = (seconds: number) => {
-  //   const hrs = String(Math.floor(seconds / 3600)).padStart(2, "0");
-  //   const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
-  //   const secs = String(seconds % 60).padStart(2, "0");
-  //   return `${hrs}:${mins}:${secs}`;
-  // };
-  // const handleModalClose = () => {
-  //   setIsModalOpen(false);
-  //   // Reset all countdown related states
-  //   setApiTime(null);
-  //   setTimeLeft(0);
-  //   setCountdownVisible(false);
-  // };
-  
   useEffect(() => {
-    if (isModalOpen && existingArticleDetails?.readTime) {
-      const match = existingArticleDetails.readTime.match(/(\d+)\s*Min/i); // extract number of minutes
+    if (isModalOpen && existingArticleDetails?.storyReadTime) {
+      const match = existingArticleDetails.storyReadTime.match(/(\d+)\s*Min/i); // extract number of minutes
       if (match) {
         const minutes = parseInt(match[1], 10);
         const seconds = minutes * 60;
@@ -2160,25 +1723,6 @@ export default function EditPost() {
     setCountdownVisible(false);
   };
 
-  const [isHindiValid, setIsHindiValid] = useState(true);
-  // allowed charter
-  // Hindi consonants (क, ख, ग... ह)
-  // Hindi vowels (अ, आ, इ, ई... औ)
-  // Matras (ा, ि, ी... ौ)
-  // Special Hindi signs (ं, ः, ँ)
-  // Nukta (़), Chandrabindu
-  // Space ( )
-  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    const hindiRegex = /^[\u0900-\u097F\s]+$/;
-
-    if (value === "" || hindiRegex.test(value)) {
-      setIsHindiValid(true);
-    } else {
-      setIsHindiValid(false);
-      message.error("Please enter only Hindi characters.");
-    }
-  };
 
   const handleRowSelection = (fieldId: string, article: Article) => {
     setSelectedArticlesMap(prev => {
@@ -2320,126 +1864,11 @@ export default function EditPost() {
       </div>
 
       {/* Manage SEO form */}
-      <Drawer
-        placement="right"
-        width="50%"
+      <SeoDrawer
+        visible={seoDrawerVisible}
         onClose={handleCloseSeoDrawer}
-        open={seoDrawerVisible}
-        maskClosable={false}
-      >
-        <div className=" ">
-          <div className="text-red-600 mb-5 font-semibold">Manage SEO</div>
-
-          <Form
-            form={form}
-            layout="vertical"
-            initialValues={{
-              standout: 0, // Number
-            }}
-          >
-
-            {/* Page URL */}
-
-            <Form.Item label="Page URL" name="url" >
-              <Input disabled placeholder="" />
-            </Form.Item>
-
-            <div className='grid grid-cols-2 gap-4'>
-              {/* Meta Title */}
-              <Form.Item label="Meta Title" name="metaTitle">
-                <Input placeholder="Enter meta title" />
-              </Form.Item>
-
-              <Form.Item label="Is standout article?" name="standout">
-                <Select>
-                  <Select.Option value={1}>Yes</Select.Option>
-                  <Select.Option value={0}>No</Select.Option>
-                </Select>
-              </Form.Item>
-            </div>
-
-            {/* Description */}
-            <Form.Item label="Description" name="metaDescription">
-              <Input placeholder="Enter description" />
-            </Form.Item>
-
-            {/* Keywords */}
-            <Form.Item label="Keywords" name="keywords">
-              <Select
-                mode="tags"
-                placeholder="Enter keywords and type Comma to make tag"
-                tokenSeparators={[","]} // ✅ Allows tag creation on comma
-                onInputKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    // ✅ Block Enter only if input is empty
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }
-                }}
-
-              />
-            </Form.Item>
-
-
-            {/* Tags */}
-
-            <Form.Item label="Tags (Only English)" name="tags">
-              <Select
-                mode="tags"
-                showSearch
-                placeholder="Type at least 3 letters... (only in english) and type Comma to make tag"
-                value={selectedTags?.map((id: any) => {
-                  const tag: any = tags.find((t: any) => t.value === id);
-                  return tag ? { label: tag.label, value: tag.value } : { label: id, value: id };
-                })}
-                labelInValue
-                onChange={(value: any) => {
-                  const processedValues = value.map((item: any) => {
-                    const existingTag = tags.find((tag: any) => tag.value === item.value);
-                    if (!existingTag && item.value) {
-                      return {
-                        label: item.value,
-                        value: `new-${item.value}`,
-                      };
-                    }
-                    return item;
-                  });
-
-                  setSelectedTags(processedValues);
-                  setSearchText("");
-                  setTags([]);
-                }}
-                onSearch={(value) => {
-                  setSearchText(value);
-                  debouncedFetchTags(value);
-                }}
-                options={searchText ? filteredTags : tags}
-                filterOption={false}
-                tokenSeparators={[',']}
-                onInputKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }
-                }}
-                loading={loading}
-                notFoundContent={searchText.length < 3 ? null : undefined}
-              />
-            </Form.Item>
-
-
-
-
-            {/* Save Button */}
-            <Form.Item>
-              <div className="btn w-fit cursor-pointer" onClick={handleSaveSEO}>
-                Save
-              </div>
-            </Form.Item>
-          </Form>
-        </div>
-      </Drawer>
-
+        articleID={idForSEOArticle}
+      />
 
 
       {/* Edit post form */}
@@ -2708,8 +2137,6 @@ export default function EditPost() {
                                   setOpen(true);
                                   setActiveBrowse(true);
                                   setActiveFieldId(field.id);
-                                  setFileType("image"); // 👈
-                                  fetchmedia("image");  // 👈
                                 }}
 
                               >
@@ -3595,7 +3022,6 @@ export default function EditPost() {
                   <div style={{ flexGrow: 1 }}>
                     <iframe
                       src={`${previewUrl}?mode=preview`}
-                      // src={`https://www.satyahindi.com/india/us-fully-supports-india-but-why-not-giving-up-its-attachment-to-pakistan-145577.html?mode=preview`}
                       width="100%"
                       height="100%"
                       style={{ border: "none", width: "100%", height: "100%" }}
@@ -3646,7 +3072,6 @@ export default function EditPost() {
               </Form.Item>
             )}
 
-
             <Form.Item label="Primary Category" name="primaryCategory"
               rules={[{ required: true, message: "Please select primary category!" }]}>
               <Select
@@ -3690,8 +3115,6 @@ export default function EditPost() {
                 />
               </div>
             </Form.Item>
-
-
 
             {reporters.map((rep, idx) => (
               <div key={rep.id} >
@@ -3815,226 +3238,23 @@ export default function EditPost() {
 
             </Form.Item>
 
-            {/* Drawer Component */}
-            <Drawer width="55%" placement="right"
-              onClose={() => {
-                setOpen(false);
-                handleImageClear();
-              }}
+            {/* image select  */}
+            <ImageSelectorDrawer
               open={open}
-              maskClosable={false}
-            >
-
-              {fileType === "image" ? (
-
-                <>
-                  <div
-                    className={`p-6 border-2 rounded-md border-gray-300 bg-gray-50 hover:border-red-500 border-dashed transition duration-200`}
-                    onDragEnter={handleDragEnter}
-                    onDragLeave={handleDragLeave}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={handleDrop} // Updated handler
-                  >
-                    <div className="flex flex-col items-center justify-center">
-                      <InboxOutlined className="text-4xl text-red-500" />
-                      <p className="text-lg font-medium text-gray-700">
-                        Drag & drop image here or click to select
-                      </p>
-                    </div>
-                    <div className="mt-4 flex justify-center">
-                      <label
-                        htmlFor="fileInput"
-                        className="px-4 py-2 bg-red-600 text-white rounded-lg cursor-pointer hover:bg-red-700 flex items-center"
-                      >
-                        <PlusOutlined className="mr-2" />
-                        Upload Image
-                      </label>
-                      <input
-                        id="fileInput"
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleFileChange} // Updated handler
-                      />
-                    </div>
-                  </div>
-
-                  <Modal
-                    title="Upload Image"
-                    visible={uploadModalVisible}
-                    onCancel={handleUploadModalClose}
-                    width={800}
-                    footer={null}
-
-                  >
-                    <div className="flex gap-6">
-                      <div className="w-1/2">
-
-                        {filePreview && (
-                          <div className="border rounded-md p-2 relative">
-                            <img
-                              src={filePreview}
-                              alt="Preview"
-                              className="w-full h-auto max-h-64 object-contain"
-                            />
-                            <div className="mt-2 text-sm text-gray-500">
-                              {selectedFile?.name}
-                            </div>
-
-                            <div className="mt-4">
-                              <label
-                                htmlFor="modalFileInput"
-                                className="flex justify-center  px-4 py-1 border border-gray-400 text-gray-800  rounded cursor-pointer hover:border-gray-700"
-                              >
-                                Change Image
-                              </label>
-                              <input
-                                id="modalFileInput"
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={handleFileChange} // You can reuse the same handler
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                      </div>
-                      <div className="w-1/2">
-                        <Form form={uploadForm} layout="vertical">
-                          <Form.Item
-                            label="Title (English)"
-                            name="title"
-                            rules={[{ required: true, message: "Please enter title in English" }]}
-                          >
-                            <Input placeholder="Enter title in English" />
-                          </Form.Item>
-
-
-
-                          <Form.Item
-                            label="Title (Hindi)"
-                            name="titleLng"
-                            rules={[{ required: true, message: "Please enter title in Hindi" }]}
-                            validateStatus={!isHindiValid ? "error" : ""}
-                            help={!isHindiValid ? "Only Hindi characters are allowed." : ""}
-                          >
-                            <Input
-                              placeholder="हिंदी में शीर्षक दर्ज करें"
-                              onChange={handleTitleChange}
-                            />
-                          </Form.Item>
-
-                          <Form.Item
-                            label="Alt Text"
-                            name="altText"
-                            rules={[{ required: true, message: "Please enter alt Text" }]}
-
-                          >
-                            <Input placeholder="Enter alt text for image" />
-                          </Form.Item>
-
-                          {/* <Form.Item
-                                            label="Description"
-                                            name="description"
-                                        >
-                                            <Input.TextArea rows={3} placeholder="Enter description" />
-                                        </Form.Item> */}
-                        </Form>
-
-                        <div className="flex  gap-3">
-
-                          <button
-                            onClick={handleUpload}
-                            className="btn"
-                            disabled={isUploading} // AntD ka loading nahi chalega yaha, use disabled karein
-                          >
-                            {isUploading ? <Spin indicator={whiteLoaderIcon} /> : 'Save'}
-                          </button>
-
-                        </div>
-
-                      </div>
-                    </div>
-                  </Modal>
-                </>
-              ) : (
-                null
-              )}
-
-
-
-              <div className={fileType === "image" ? "mt-20" : ""}>
-                <Input
-                  placeholder="Search here"
-                  className="w-1/3  rounded-md"
-                  prefix={<SearchOutlined />}
-                  value={imagequery}
-                  onChange={(e) => setImageQuery(e.target.value.toLowerCase())}
-                  onPressEnter={handleImageSearch}
-                  onClear={handleImageClear}
-                  allowClear
-                />
-
-                <div className="mt-5 grid grid-cols-3 gap-3">
-                  {mediaList.length > 0 ? (
-                    mediaList.map((media: any, index: number) => (
-                      <div
-                        key={index}
-                        className="relative border border-gray-300 rounded-md overflow-hidden shadow-sm cursor-pointer"
-                        onClick={() => {
-                          if (fileType === "image") {
-                            if (activeBrowse) {
-                              setBrowseUrl(media.filePath);
-                              setActiveBrowse(false);
-                            } else if (activeBlockQuote) {
-                              setBlockQuoteUrl(media.filePath);
-                            } else {
-                              setImageUrl(media.filePath);
-                            }
-                            setOpen(false);
-                          }
-                        }}
-                      >
-
-
-                        {fileType === "image" && (
-
-                          <div>
-
-                            <img
-                              src={media.filePath}
-                              alt={media.altText || `Uploaded-${index}`}
-                              title={media.title || `Uploaded-${index}`} // Tooltip yahan set ho raha hai
-                              className="w-full h-full object-cover"
-                            />
-
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-gray-500 col-span-3 text-center">No {fileType}s found</p>
-                  )}
-                </div>
-
-
-                {/* Pagination */}
-                <div className="mt-5 flex justify-center">
-                  <Pagination
-                    current={imagepage}
-                    pageSize={imgPerPage}
-                    total={totalImages}
-                    onChange={(page: number, size: number) => {
-                      setImgPage(page)
-                      setImgPerPage(size);
-                    }}
-                    showSizeChanger={false}
-                  />
-                </div>
-
-              </div>
-            </Drawer>
+              onClose={() => setOpen(false)}
+              onImageSelect={(url) => {
+                if (activeBrowse) {
+                  setBrowseUrl(url);
+                  setActiveBrowse(false);
+                } else if (activeBlockQuote) {
+                  setBlockQuoteUrl(url);
+                  setActiveBlockQuote(false)
+                } else {
+                  setImageUrl(url);
+                }
+              }
+              }
+            />
 
             {/* Photo Caption */}
             <Form.Item label="Photo Caption" name="photoCaption">
@@ -4046,7 +3266,6 @@ export default function EditPost() {
     </div >
   );
 }
-
 
 
 

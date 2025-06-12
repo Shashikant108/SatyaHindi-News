@@ -960,6 +960,7 @@ export default function EditPost() {
         const data = response.payload;
         setSelectedPrimaryCategory(data?.pCategory?.nameLng)
         setSelectedPrimaryCategoryEng(data?.pCategory?.name)
+
         const { writerNames, editorIds, reporters } = data.author;
         const { newsBody } = data;
 
@@ -1062,7 +1063,6 @@ export default function EditPost() {
           imageUrl: data.media.heroImage.src,
           leadVideoURL: data.media.heroVideo.src,
           timeLimit: data.miscellaneous.breakingTime
-
         });
 
 
@@ -2062,28 +2062,73 @@ export default function EditPost() {
   };
 
   // Reverse time
-  const [apiTime, setApiTime] = useState<moment.Moment | null>(null);
+  // const [apiTime, setApiTime] = useState<moment.Moment | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [countdownVisible, setCountdownVisible] = useState(false);
 
-  // Dummy API time set on mount - 1 minute from now
 
+  // useEffect(() => {
+  //   setApiTime(moment().add(1 / 4, "minutes"));
+  //   // when api data are come the is apply
+  //   // setApiTime(moment(data.publishTime));
+  // }, [isModalOpen]);
+
+
+  // useEffect(() => {
+  //   if (apiTime) {
+  //     const diff = apiTime.diff(moment(), "seconds");
+  //     if (diff > 0) {
+  //       setTimeLeft(diff);
+  //       setCountdownVisible(true);
+  //     }
+  //   }
+  // }, [apiTime]);
+
+  // useEffect(() => {
+  //   if (!countdownVisible || timeLeft <= 0) return;
+
+  //   const interval = setInterval(() => {
+  //     setTimeLeft((prev) => {
+  //       if (prev <= 1) {
+  //         clearInterval(interval);
+  //         setCountdownVisible(false);
+  //         return 0;
+  //       }
+  //       return prev - 1;
+  //     });
+  //   }, 1000);
+
+  //   return () => clearInterval(interval);
+  // }, [countdownVisible]);
+
+  // const formatTime = (seconds: number) => {
+  //   const hrs = String(Math.floor(seconds / 3600)).padStart(2, "0");
+  //   const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+  //   const secs = String(seconds % 60).padStart(2, "0");
+  //   return `${hrs}:${mins}:${secs}`;
+  // };
+  // const handleModalClose = () => {
+  //   setIsModalOpen(false);
+  //   // Reset all countdown related states
+  //   setApiTime(null);
+  //   setTimeLeft(0);
+  //   setCountdownVisible(false);
+  // };
+  
   useEffect(() => {
-    setApiTime(moment().add(1 / 4, "minutes"));
-    // when api data are come the is apply
-    // setApiTime(moment(data.publishTime));
-  }, [isModalOpen]);
-
-
-  useEffect(() => {
-    if (apiTime) {
-      const diff = apiTime.diff(moment(), "seconds");
-      if (diff > 0) {
-        setTimeLeft(diff);
+    if (isModalOpen && existingArticleDetails?.readTime) {
+      const match = existingArticleDetails.readTime.match(/(\d+)\s*Min/i); // extract number of minutes
+      if (match) {
+        const minutes = parseInt(match[1], 10);
+        const seconds = minutes * 60;
+        setTimeLeft(seconds);
         setCountdownVisible(true);
+      } else {
+        setCountdownVisible(false);
+        setTimeLeft(0);
       }
     }
-  }, [apiTime]);
+  }, [isModalOpen, data?.readTime]);
 
   useEffect(() => {
     if (!countdownVisible || timeLeft <= 0) return;
@@ -2100,23 +2145,20 @@ export default function EditPost() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [countdownVisible]);
+  }, [countdownVisible, timeLeft]);
 
   const formatTime = (seconds: number) => {
-    const hrs = String(Math.floor(seconds / 3600)).padStart(2, "0");
     const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
     const secs = String(seconds % 60).padStart(2, "0");
-    return `${hrs}:${mins}:${secs}`;
+    return `${mins}:${secs}`;
   };
+
+
   const handleModalClose = () => {
     setIsModalOpen(false);
-    // Reset all countdown related states
-    setApiTime(null);
     setTimeLeft(0);
     setCountdownVisible(false);
   };
-
-
 
   const [isHindiValid, setIsHindiValid] = useState(true);
   // allowed charter
@@ -3546,8 +3588,6 @@ export default function EditPost() {
                         )
                       }
                     </div>
-
-
                   </div>
 
 

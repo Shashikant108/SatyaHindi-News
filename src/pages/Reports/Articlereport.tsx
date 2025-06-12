@@ -62,8 +62,8 @@ const Articlereport: React.FC = () => {
     parseAsString.withDefault(today)
   );
 
-
-
+  const [selectAction, setSelectAction] = useQueryState("action", parseAsString.withDefault(''));
+  console.log(selectAction)
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
   // const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
@@ -135,6 +135,10 @@ const Articlereport: React.FC = () => {
     // fetchStatusDropdown()
     fetchStoryType()
   }, [page, pageSize, searchText, dateRange, author, category,  storyTypeFilter]);
+
+  const handleSelectAction=(value:any)=>{
+   setSelectAction(value)
+  }
 
   const fetchArticles = async () => {
     setData([])
@@ -524,7 +528,7 @@ const Articlereport: React.FC = () => {
             </div>
 
 
-            <div className="flex justify-between items-center flex-wrap mb-4">
+            <div className="flex justify-between items-center flex-wrap mb-2">
               <Space>
 
                 <Select
@@ -610,9 +614,9 @@ const Articlereport: React.FC = () => {
                       </Select.Option>
                     ))}
                   </Select>
-
-
               </Space>
+
+              <div className="gap-2 flex mt-3">
 
               <Space>
                 <DatePicker.RangePicker
@@ -635,6 +639,19 @@ const Articlereport: React.FC = () => {
                   ]}
                 />
               </Space>
+
+           <Select
+               placeholder="Select Action"
+               style={{ width: 220 }}
+              defaultValue="published"
+              onChange={handleSelectAction}
+             >
+            <option value="published">Published in this date range</option>
+            <option value="views">Viewed in this date range</option>
+          </Select>
+
+              </div>
+
             </div>
 
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6'>

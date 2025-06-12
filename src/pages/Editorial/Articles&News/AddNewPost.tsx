@@ -96,7 +96,7 @@ export default function AddNewPost() {
     const [menuItems, setMenuItems] = useState<any | null>(null);
     const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
     const [primaryCategory, setPrimaryCategory] = useState<{ primaryCategoryID: number; primaryCategoryName: string; primaryCategoryNameHindi: string; }[]>([]);
-    // const [reporter, setReporter] = useState<{ reporterID: number; reporterName: string; reporterNameHindi: string; }[]>([]);
+   
     const [reporter, setReporter] = useState<ReporterType[]>([]);
 
     const [tranlator, setTranlator] = useState<TranslatorType[]>([]);
@@ -164,8 +164,6 @@ export default function AddNewPost() {
     const [writerDropdown, setWriterDropdown] = useState<{ ID: number; name: string; nameLng: string }[]>([]);
     const [storyTypeFilter, setStoryTypeFilter] = useState<Record<string, string>>({});
 
-    // const [statusList, setStatusList] = useState<{ [key: string]: string }>({});
-    // const [status, setStatus] = useState<{ value: string; label: string; }[]>([]);
     const [startDate, setStartDate] = useState<{ [key: string]: string }>({});
     const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
     const [description, setDescription] = useState("");
@@ -452,42 +450,6 @@ export default function AddNewPost() {
             console.error(error);
         }
     };
-
-
-    // const fetchStatusDropdown = async () => {
-    //     try {
-    //         setLoading(true);
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: `article/list/status`,
-    //             init: {
-    //                 method: "GET",
-    //                 headers: {
-    //                     source: "web-admin",
-    //                     "Content-Type": "application/json",
-    //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-    //                 },
-    //             },
-    //         });
-
-
-    //         if (response && response.status === 1 && response.payload) {
-    //             const fetchedStatusData = response.payload.map((status: any) => ({
-    //                 // value: status.value,
-    //                 value: String(status.value), // 👈 string conversion if needed
-    //                 label: status.label,
-    //             }));
-
-
-    //             setStatus(fetchedStatusData)
-    //         }
-    //     } catch (error) {
-    //         console.error("Error fetching parentcategories:", error);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
-
-
 
 
 
@@ -828,128 +790,7 @@ export default function AddNewPost() {
 
 
 
-    // const handleDragEnter = (e: React.DragEvent) => {
-    //     e.preventDefault();
-    //     e.stopPropagation();
-    // };
-
-    // const handleDragLeave = (e: React.DragEvent) => {
-    //     e.preventDefault();
-    //     e.stopPropagation();
-    // };
-
-    // const handleDrop = (e: React.DragEvent) => {
-    //     e.preventDefault();
-    //     e.stopPropagation();
-
-    //     const files = e.dataTransfer.files;
-    //     if (files.length > 0) {
-    //         handleFiles(files);
-    //     }
-    // };
-
-    // const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-    // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     const files = e.target.files;
-    //     if (files && files.length > 0) {
-    //         handleFiles(files);
-
-    //         e.target.value = "";
-
-    //     }
-    // };
-
-    // const handleFiles = async (files: FileList) => {
-    //     const selectedFile = files[0];
-
-
-    //     const img = new Image();
-    //     const objectUrl = URL.createObjectURL(selectedFile);
-    //     img.src = objectUrl;
-
-    //     img.onload = async () => {
-    //         const width = img.width;
-    //         const height = img.height;
-    //         const aspectRatio = width / height;
-
-    //         // ✅ Validate image dimensions and aspect ratio
-    //         if (width < 534 || height < 300 || aspectRatio < 1.71 || aspectRatio > 1.79) {
-    //             message.error("Image must be at least 534x300px and have an aspect ratio between 1.71 and 1.79.");
-    //             URL.revokeObjectURL(objectUrl); // ✅ Prevent memory leak
-    //             return;
-    //         }
-
-
-    //         if (activeBrowse) {
-    //             setBrowseUrl(objectUrl)
-
-    //         } else if (activeBlockQuote) {
-    //             setBlockQuoteUrl(objectUrl)
-    //         }
-
-    //         else {
-    //             setImageUrl(objectUrl); // ✅ Show temporary preview before upload
-    //         }
-    //         setIsUploading(true);
-
-    //         try {
-    //             await uploadImage(selectedFile); // ✅ Upload image
-    //             message.success("Image uploaded successfully!");
-    //             fetchmedia("image")
-    //         } catch (error: any) {
-    //             message.error(error.message || "Image upload failed.");
-    //         } finally {
-    //             setIsUploading(false); // ✅ Hide "Uploading..." message
-    //             URL.revokeObjectURL(objectUrl); // ✅ Clean up memory
-    //         }
-    //     };
-
-    //     img.onerror = () => {
-    //         alert("Invalid image file.");
-    //         URL.revokeObjectURL(objectUrl); // ✅ Cleanup
-    //     };
-    // };
-
-    // const uploadImage = async (file: File) => {
-    //     try {
-    //         const token = localStorage.getItem("CMS_TOKEN");
-    //         const formData = new FormData();
-    //         formData.append("file", file);
-
-    //         const response = await featuredFetch<ApiResult<any>>({
-    //             input: `media/upload/image`, // API URL
-    //             init: {
-    //                 method: "POST",
-    //                 headers: {
-    //                     Authorization: `Bearer ${token}`, // ✅ No need for Content-Type with FormData
-    //                     source: "web-admin",
-    //                 },
-    //                 body: formData, // ✅ Pass FormData directly
-    //             },
-    //         });
-
-    //         if (response && response.status === 1) {
-    //             if (activeBrowse) {
-    //                 setBrowseUrl(response.payload.filePath)
-    //             }
-
-    //             else if (activeBlockQuote) {
-    //                 setBlockQuoteUrl(response.payload.filePath)
-    //             }
-    //             else {
-    //                 setImageUrl(response.payload.filePath);
-    //                 form.setFieldValue("leadImage", response.payload.filePath)
-    //             }
-
-    //         } else {
-    //             throw new Error(response?.message || "File upload failed.");
-    //         }
-    //     } catch (error: any) {
-    //         throw new Error(error.message || "Error while uploading.");
-    //     }
-    // };
-
+   
     const [uploadModalVisible, setUploadModalVisible] = useState(false);
     const [selectedFile, setSelectedFile] = useState<File | any>(null);
     const [filePreview, setFilePreview] = useState<string>("");
@@ -972,19 +813,6 @@ export default function AddNewPost() {
             handleFileForPreview(files[0]); // Modified to use new handler
         }
     };
-
-    // New unified handler for both drag-drop and file input
-    // const handleFileForPreview = (file: File) => {
-    //     // Validate image type
-    //     if (!file.type.startsWith('image/')) {
-    //         message.error("Only image files are allowed!");
-    //         return;
-    //     }
-
-    //     setSelectedFile(file);
-    //     setFilePreview(URL.createObjectURL(file));
-    //     setUploadModalVisible(true); // Open modal
-    // };
 
 
 
@@ -1857,26 +1685,6 @@ export default function AddNewPost() {
         form.setFieldsValue({ imageUrl }); // Update form field when imageUrl changes
     }, [imageUrl]);
 
-
-
-
-
-
-
-
-    // body scroll disabled
-    // useEffect(() => {
-    //     const content = document.querySelector('.ant-layout-content');
-    //     if (content) {
-    //         content.style.overflow = 'hidden'; // disables body scroll
-    //     }
-
-    //     return () => {
-    //         if (content) {
-    //             content.style.overflow = 'auto';
-    //         }
-    //     };
-    // }, []);
 
 
 

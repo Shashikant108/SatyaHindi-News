@@ -1145,7 +1145,7 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
           </Menu.Item>
           <Menu.Item key="iOS" disabled={sentSources.includes("iOS")}>
             <Popconfirm
-              title="Are you want to send notification for IOS ?"
+              title="Are you want to send notification for iOS ?"
               onConfirm={(e) => NotificationStatus(record.ID, 3, e as React.MouseEvent)}
               okText="Yes"
               cancelText="No"

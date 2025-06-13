@@ -58,28 +58,26 @@ import SocialNewsArtical from "../pages/Social Media/NewsArticla/Index.tsx"
 import SocialPage from "../pages/Social Media/Page/Index.tsx"
 import SocialStaticPage from "../pages/Social Media/StaticContent/Index.tsx"
 import Notification from "../pages/Notification/Index.tsx"
-const isAuthenticated = () => {
-    return !!localStorage.getItem("CMS_TOKEN"); // Check if token exists
-};
+import { isAuthenticated } from "../utils/helpers.ts";
+
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return isAuthenticated() ? children : <Navigate to="/account/login" state={{ message: "Please Login First" }} />;
 };
 
-
-
 const router = createBrowserRouter([
+
     {
         path: "/account/login",
-        element: <Login />
+        element: isAuthenticated() ? <Navigate to="/" /> : <Login />
     },
     {
         path: "/account/forgot-password",
-        element: <ForgotPassword />
+        element: isAuthenticated() ? <Navigate to="/" /> : <ForgotPassword />
     },
     {
         path: "/account/reset-password",
-        element: <ResetPassword />
+        element: isAuthenticated() ? <Navigate to="/" /> : <ResetPassword />
     },
     {
         // Protected Routes
@@ -291,26 +289,26 @@ const router = createBrowserRouter([
 
             {
                 path: '/social-media/category',
-                element: <SocialCategory/>
+                element: <SocialCategory />
             },
             {
                 path: '/social-media/news-article',
-                element: <SocialNewsArtical/>
+                element: <SocialNewsArtical />
             },
-              {
+            {
                 path: '/social-media/page',
-                element: <SocialPage/>
+                element: <SocialPage />
             },
-              {
+            {
                 path: '/social-media/static-page',
-                element: <SocialStaticPage/>
+                element: <SocialStaticPage />
             },
 
             // Notification 
-            
+
             {
                 path: '/notification/news-article',
-                element: <Notification/>
+                element: <Notification />
             },
 
             // ✅ **404 Page for Wrong URLs Inside `MainLayout`**

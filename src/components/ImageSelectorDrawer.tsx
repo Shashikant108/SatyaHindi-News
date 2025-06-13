@@ -1,7 +1,4 @@
 
-
-
-
 import React, { useEffect, useState } from "react";
 import {
     Drawer,
@@ -54,16 +51,12 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
     const handleImageSearch = () => {
         setImageSearch(imageQuery);
         setImgPage(1)
-        console.log(1)
     };
     const handleImageClear = () => {
         setImageQuery("");
         setImageSearch("");
         setImgPage(1);
         fetchImages();
-        console.log(2)
-
-
     };
     const fetchImages = async () => {
         try {

@@ -65,8 +65,10 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return isAuthenticated() ? children : <Navigate to="/account/login" state={{ message: "Please Login First" }} />;
 };
 
-const router = createBrowserRouter([
 
+
+const router = createBrowserRouter([
+    
     {
         path: "/account/login",
         element: isAuthenticated() ? <Navigate to="/" /> : <Login />

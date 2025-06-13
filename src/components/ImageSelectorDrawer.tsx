@@ -47,7 +47,6 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
 
 
 
-
     const handleImageSearch = () => {
         setImageSearch(imageQuery);
         setImgPage(1)
@@ -56,7 +55,6 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
         setImageQuery("");
         setImageSearch("");
         setImgPage(1);
-        fetchImages();
     };
     const fetchImages = async () => {
         try {
@@ -64,13 +62,11 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
 
             setImageList([])
             setTotalImages(0)
-
             const query = createQueryString({
                 page: imagePage,
                 recPerPage: imgPerPage,
                 q: imageSearch,
                 fileType: "image"
-
             });
 
             const response = await featuredFetch<ApiResult<any>>({
@@ -85,13 +81,11 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
                 },
             });
 
-            if (response?.status === 1 && response?.payload?.data) {
+            if (response?.status === 1 && response?.payload?.data?.length > 0) {
                 setImageList(response.payload.data); // ✅ Store full media object (not just title)
                 setTotalImages(response.payload.paginationInfo?.total || 0);
 
-            } else {
-                message.error(response?.message || "Failed to load images");
-            }
+            } 
         } catch (err: any) {
             // message.error(err);
         } finally {

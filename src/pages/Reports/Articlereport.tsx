@@ -62,8 +62,7 @@ const Articlereport: React.FC = () => {
     parseAsString.withDefault(today)
   );
 
-  const [selectAction, setSelectAction] = useQueryState("action", parseAsString.withDefault(''));
-  console.log('selectAction',selectAction)
+  const [selectAction, setSelectAction] = useQueryState("action", parseAsString.withDefault('published'));
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
   // const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
@@ -101,6 +100,11 @@ const Articlereport: React.FC = () => {
       setDateTo("");
     }
   };
+
+  // useEffect(()=>{
+  //   fetchArticles();
+  //   setTotalData([])
+  // },[])
 
   // Initialize inputSearchText with searchText value
   useEffect(() => {

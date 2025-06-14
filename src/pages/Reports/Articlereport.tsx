@@ -7,7 +7,7 @@ import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import ExcelJS from "exceljs";
 import dayjs from "dayjs";
 import Permissiondenied from "../notFound/Permissiondenied";
-import { MdArticle, MdOutlinePublishedWithChanges } from "react-icons/md";
+import { MdArticle } from "react-icons/md";
 import { createQueryString } from "../../utils/helpers";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
@@ -63,7 +63,7 @@ const Articlereport: React.FC = () => {
   );
 
   const [selectAction, setSelectAction] = useQueryState("action", parseAsString.withDefault(''));
-  console.log(selectAction)
+  console.log('selectAction',selectAction)
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
   // const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
@@ -134,7 +134,7 @@ const Articlereport: React.FC = () => {
     fetchWriterDropdown()
     // fetchStatusDropdown()
     fetchStoryType()
-  }, [page, pageSize, searchText, dateRange, author, category,  storyTypeFilter]);
+  }, [page, pageSize, searchText, dateRange, author, category,  storyTypeFilter, selectAction]);
 
   const handleSelectAction=(value:any)=>{
    setSelectAction(value)
@@ -164,7 +164,8 @@ const Articlereport: React.FC = () => {
       author,
       // status: statusList,
       categoryId: category,
-      storyType: storyTypeFilter
+      storyType: storyTypeFilter,
+      dateFilterType: selectAction
     });
     try {
       setLoading(true);
@@ -693,7 +694,7 @@ const Articlereport: React.FC = () => {
                 </Card>
               </div>
 
-              <div className='flex h-full flex-col'>
+              {/* <div className='flex h-full flex-col'>
                 <Card
                   className='flex h-full flex-col justify-start'
                   style={{
@@ -707,10 +708,10 @@ const Articlereport: React.FC = () => {
                       <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}>Published Articles Views</h3>
                     </div>
                     <p style={{ color: '#289d62', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalpublished || 0).toLocaleString('en-IN')}</p>
-                    {/* <p className='m-0 text-balance text-gray-500'>Total Published till date</p> */}
+                    
                   </Space>
                 </Card>
-              </div>
+              </div> */}
 
             </div>
 

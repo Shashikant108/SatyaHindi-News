@@ -100,12 +100,6 @@ const Articlereport: React.FC = () => {
       setDateTo("");
     }
   };
-
-  // useEffect(()=>{
-  //   fetchArticles();
-  //   setTotalData([])
-  // },[])
-
   // Initialize inputSearchText with searchText value
   useEffect(() => {
     setInputSearchText(searchText);
@@ -337,7 +331,8 @@ const Articlereport: React.FC = () => {
         recPerPage: pageSize,
         q: searchText,
         startDate: formattedStartDate,
-        endDate: formattedEndDate
+        endDate: formattedEndDate,
+        dateFilterType: selectAction
       });
 
       const response: any = await featuredFetch({
@@ -539,7 +534,8 @@ const Articlereport: React.FC = () => {
                 <Select
                   placeholder="Choose Category"
                   allowClear
-                  className="w-48"
+                  // className="w-48"
+                  className="min-w-44 max-w-48 w-full"
                   value={category || undefined} // set selected value
 
                   onChange={(newCategory) => {
@@ -565,7 +561,7 @@ const Articlereport: React.FC = () => {
                 <Select
                   placeholder="Choose Author"
                   allowClear
-                  className="w-48"
+                   className="min-w-44 max-w-48 w-full"
                   value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
 
                   onChange={(newAuthor: any) => {
@@ -591,7 +587,7 @@ const Articlereport: React.FC = () => {
                                   <Select
                     placeholder="Choose Story Type"
                     allowClear
-                    className="w-48"
+                    className="min-w-44 max-w-48 w-full"
                     showSearch
                     value={storyTypeFilter === "" ? undefined : storyTypeFilter}
                     onChange={(newStoryType) => {

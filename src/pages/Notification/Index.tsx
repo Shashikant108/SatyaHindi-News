@@ -515,81 +515,158 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
     };
 
     return (
+          // condition to greater than 0
+      // <div className="p-2 text-xs text-left border rounded font-semibold space-y-1 bg-[#FCE9E6] border-red-400">
+      //   <div className="flex justify-between items-center">
+      //     <span className="w-20">Web:</span>
+      //     <div className="w-full text-left">
+      //       <div className="text-gray-600">{getDateBySource("Web")}</div>
+      //       {(() => {
+      //         const counts = getCountsBySource("Web");
+      //         return (counts.success > 0 || counts.failure > 0) && (
+      //           <div className="flex gap-2 mt-1">
+      //             {counts.success > 0 && (
+      //               <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+      //               Sent: {counts.success}
+      //               </span>
+      //             )}
+      //             {counts.failure > 0 && (
+      //               <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+      //               Failed: {counts.failure}
+      //               </span>
+      //             )}
+      //           </div>
+      //         );
+      //       })()}
+      //     </div>
+      //   </div>
+        
+      //   <div className="flex justify-between items-center">
+      //     <span className="w-20">Android:</span>
+      //     <div className="w-full text-left">
+      //       <div className="text-gray-600 mt-1">{getDateBySource("Android")}</div>
+      //       {(() => {
+      //         const counts = getCountsBySource("Android");
+      //         return (counts.success > 0 || counts.failure > 0) && (
+      //           <div className="flex gap-2 mt-1">
+      //             {counts.success > 0 && (
+      //               <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+      //                Sent: {counts.success}
+      //               </span>
+      //             )}
+      //             {counts.failure > 0 && (
+      //               <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+      //                 Failed: {counts.failure}
+      //               </span>
+      //             )}
+      //           </div>
+      //         );
+      //       })()}
+      //     </div>
+      //   </div>
+        
+      //   <div className="flex justify-between items-center">
+      //     <span className="w-20">iOS:</span>
+      //     <div className="w-full text-left">
+      //       <div className="text-gray-600">{getDateBySource("iOS")}</div>
+      //       {(() => {
+      //         const counts = getCountsBySource("iOS");
+      //         return (counts.success > 0 || counts.failure > 0) && (
+      //           <div className="flex gap-2 mt-1">
+      //             {counts.success > 0 && (
+      //               <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+      //                 Sent: {counts.success}
+      //                  {/* {counts.success} */}
+      //               </span>
+      //             )}
+      //             {counts.failure > 0 && (
+      //               <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+      //                 Failed: {counts.failure}
+      //                  {/* {counts.failure} */}
+      //               </span>
+      //             )}
+      //           </div>
+      //         );
+      //       })()}
+      //     </div>
+      //   </div>
+      // </div>
       <div className="p-2 text-xs text-left border rounded font-semibold space-y-1 bg-[#FCE9E6] border-red-400">
-        <div className="flex justify-between items-center">
-          <span className="w-20">Web:</span>
-          <div className="w-full text-left">
-            <div className="text-gray-600">{getDateBySource("Web")}</div>
-            {(() => {
-              const counts = getCountsBySource("Web");
-              return (counts.success > 0 || counts.failure > 0) && (
-                <div className="flex gap-2 mt-1">
-                  {counts.success > 0 && (
-                    <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
-                    Sent: {counts.success}
-                    </span>
-                  )}
-                  {counts.failure > 0 && (
-                    <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
-                    Failed: {counts.failure}
-                    </span>
-                  )}
-                </div>
-              );
-            })()}
+  <div className="flex justify-between items-center">
+    <span className="w-20">Web:</span>
+    <div className="w-full text-left">
+      <div className="text-gray-600">{getDateBySource("Web")}</div>
+      {(() => {
+        const counts = getCountsBySource("Web");
+        const hasNotificationData = notifications.find((n:any) => n.source === "Web");
+        return hasNotificationData && (
+          <div className="flex gap-2 mt-1">
+            {counts.success >= 0 && (
+              <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+                Sent: {counts.success}
+              </span>
+            )}
+            {counts.failure >= 0 && (
+              <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+                Failed: {counts.failure}
+              </span>
+            )}
           </div>
-        </div>
-        
-        <div className="flex justify-between items-center">
-          <span className="w-20">Android:</span>
-          <div className="w-full text-left">
-            <div className="text-gray-600 mt-1">{getDateBySource("Android")}</div>
-            {(() => {
-              const counts = getCountsBySource("Android");
-              return (counts.success > 0 || counts.failure > 0) && (
-                <div className="flex gap-2 mt-1">
-                  {counts.success > 0 && (
-                    <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
-                     Sent: {counts.success}
-                    </span>
-                  )}
-                  {counts.failure > 0 && (
-                    <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
-                      Failed: {counts.failure}
-                    </span>
-                  )}
-                </div>
-              );
-            })()}
+        );
+      })()}
+    </div>
+  </div>
+  
+  <div className="flex justify-between items-center">
+    <span className="w-20">Android:</span>
+    <div className="w-full text-left">
+      <div className="text-gray-600">{getDateBySource("Android")}</div>
+      {(() => {
+        const counts = getCountsBySource("Android");
+        const hasNotificationData = notifications.find((n:any) => n.source === "Android");
+        return hasNotificationData && (
+          <div className="flex gap-2 mt-1">
+            {counts.success >= 0 && (
+              <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+                Sent: {counts.success}
+              </span>
+            )}
+            {counts.failure >= 0 && (
+              <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+                Failed: {counts.failure}
+              </span>
+            )}
           </div>
-        </div>
-        
-        <div className="flex justify-between items-center">
-          <span className="w-20">iOS:</span>
-          <div className="w-full text-left">
-            <div className="text-gray-600">{getDateBySource("iOS")}</div>
-            {(() => {
-              const counts = getCountsBySource("iOS");
-              return (counts.success > 0 || counts.failure > 0) && (
-                <div className="flex gap-2 mt-1">
-                  {counts.success > 0 && (
-                    <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
-                      Sent: {counts.success}
-                       {/* {counts.success} */}
-                    </span>
-                  )}
-                  {counts.failure > 0 && (
-                    <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
-                      Failed: {counts.failure}
-                       {/* {counts.failure} */}
-                    </span>
-                  )}
-                </div>
-              );
-            })()}
+        );
+      })()}
+    </div>
+  </div>
+  
+  <div className="flex justify-between items-center">
+    <span className="w-20">iOS:</span>
+    <div className="w-full text-left">
+      <div className="text-gray-600">{getDateBySource("iOS")}</div>
+      {(() => {
+        const counts = getCountsBySource("iOS");
+        const hasNotificationData = notifications.find((n:any) => n.source === "iOS");
+        return hasNotificationData && (
+          <div className="flex gap-2 mt-1">
+            {counts.success >= 0 && (
+              <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+                Sent: {counts.success}
+              </span>
+            )}
+            {counts.failure >= 0 && (
+              <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+                Failed: {counts.failure}
+              </span>
+            )}
           </div>
-        </div>
-      </div>
+        );
+      })()}
+    </div>
+  </div>
+</div>
     );
   },
 },

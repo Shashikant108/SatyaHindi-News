@@ -20,6 +20,7 @@ interface MediaImages {
     description?: string;
     picture?: string;
     lastModifiedOn?: string;
+    uploadedBy?: any
 
 
 }
@@ -210,7 +211,8 @@ export default function Images() {
                     altText: Media.altText,
                     mimeType: Media.mimeType.replace("image/", ""),
                     description: Media.description,
-                    picture: Media.filePath
+                    picture: Media.filePath,
+                    uploadedBy: Media.createdBy
                 }));
 
                 setData(fetchedData);
@@ -407,7 +409,7 @@ export default function Images() {
         uploadForm.resetFields();
     };
 
- const [isHindiValid, setIsHindiValid] = useState(true);
+    const [isHindiValid, setIsHindiValid] = useState(true);
 
     // allowed charter
     // Hindi consonants (क, ख, ग... ह)
@@ -461,7 +463,7 @@ export default function Images() {
             title: "Photo",
             dataIndex: "photo",
             key: "photo",
-            width: "25%",
+            width: "20%",
             render: (_, record) => {
                 return (
                     <div>
@@ -506,7 +508,7 @@ export default function Images() {
             title: "Title",
             dataIndex: "title",
             key: "title",
-            width: "30%",
+            width: "25%",
 
             render: (_, record) => {
 
@@ -539,7 +541,29 @@ export default function Images() {
 
         },
 
-        { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "18%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
+        {
+            title: <span className="font-semibold text-grey-500">Uploaded By</span>,
+            dataIndex: "uploadedBy",
+            key: "uploadedBy",
+            width: "22%",
+            align: "center",
+            render: (_, record) => {
+
+                return (
+                    <div className={`border rounded px-3 py-1 text-xs font-semibold flex flex-col items-center bg-red-100 text-red-700 border-red-300`}>
+                        <span>{record.uploadedBy}</span>
+
+                        <span className="text-[10px] text-gray-500 font-semibold mt-1">
+                            {record.lastModifiedOn}
+                        </span>
+
+                    </div>
+                );
+            }
+        },
+
+
+        { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
 
 
         {

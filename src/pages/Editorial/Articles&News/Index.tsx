@@ -44,7 +44,6 @@ export default function ArticlesAndNews() {
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
-  const [data, setData] = useState<Article[]>([]);
 
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
@@ -55,6 +54,7 @@ export default function ArticlesAndNews() {
   });
   const [storyType, setStoryType] = useState<{ storyTypeID: number; storyTypeName: string; storyTypeNameHindi: string; }[]>([]);
 
+  const [data, setData] = useState<Article[]>([]);
 
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
@@ -326,7 +326,7 @@ export default function ArticlesAndNews() {
 
 
         setWriters(fetchedwriterData)
-      }
+      } 
     } catch (error: any) {
       console.error(error);
     } finally {
@@ -359,7 +359,7 @@ export default function ArticlesAndNews() {
 
 
         setStatus(fetchedStatusData)
-      }
+      } 
     } catch (error) {
       console.error("Error fetching parentcategories:", error);
     } finally {
@@ -601,7 +601,6 @@ export default function ArticlesAndNews() {
                 </Popconfirm>
               )
             )}
-
           </Menu>
         );
 
@@ -618,7 +617,7 @@ export default function ArticlesAndNews() {
     }
   ]
 
-
+  
 
   return (
     <>
@@ -644,7 +643,6 @@ export default function ArticlesAndNews() {
                 allowClear
               />
 
-
               {checkPermission("news-and-articles", "aAdd") && (
                 <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto">
                   <button className="btn text-right">
@@ -652,6 +650,7 @@ export default function ArticlesAndNews() {
                   </button>
                 </Link>
               )}
+
             </div>
 
             {/* Filters */}
@@ -681,6 +680,8 @@ export default function ArticlesAndNews() {
                     </Select.Option>
                   ))}
                 </Select>
+
+
 
                 <Select
                   placeholder="Choose Author"

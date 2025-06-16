@@ -105,7 +105,11 @@ const Login = () => {
           content: result.message,
           duration: 3, // Increase duration to 5 seconds                 
         });
-        navigate("/");
+
+        // In your handleLogin function after successful login:
+        const lastURL = localStorage.getItem("lastVisitedURL");
+        navigate(lastURL || "/", { replace: true });
+        localStorage.removeItem("lastVisitedURL");  
 
       }
       else {
@@ -183,6 +187,7 @@ const Login = () => {
                   </button>
                 </div>
                 {passwordError && <p className="text-red-500 text-xs mt-1">{passwordError}</p>}
+
 
                 {/* Remember Me & Forgot Password */}
                 <div className="flex items-center justify-between my-5">

@@ -196,6 +196,7 @@ const Profile = () => {
 
 
   const handleVerifyOTP = async () => {
+
     try {
       const otpValue = form.getFieldValue("otp");
 
@@ -335,7 +336,7 @@ const Profile = () => {
 
   const profileContent = (
     <div className="w-52 bg-white shadow-lg rounded-lg p-2 mt-2">
-      
+
 
       <AnimatePresence>
         <motion.div
@@ -579,8 +580,7 @@ const Profile = () => {
         ) : (
 
 
-          <div className=" h-80 overflow-hidden relative">
-
+          <div className=" h-[400px] overflow-hidden relative">
             <div className="flex items-center gap-4 border-b border-gray-200 pb-4 mb-4">
               <div className="w-16 h-16 mt-3 bg-white flex items-center justify-center rounded-full cursor-pointer border-2 border-red-700">
                 {imageAfter ? (
@@ -611,7 +611,7 @@ const Profile = () => {
               >
                 {step === "initial" && (
                   <>
-                    <div className="pt-4 ">
+                    <div className="mt-7 ">
                       <p className="text-md font-medium text-gray-600">
                         To change the password of your account, you need to verify that you own this account. Please click on below given button to proceed further.
                       </p>
@@ -628,7 +628,7 @@ const Profile = () => {
                 {step === "otp" && (
                   <div>
                     <Form form={form} layout="vertical">
-                      <Form.Item label="Instruction have been sent to your registered email address. Please check the inbox to proceed further." className="pt-4" >
+                      <Form.Item label="Instruction have been sent to your registered email address. Please check the inbox to proceed further." className="mt-7" >
                         <OTPInput
                           onChange={(otpValue: any) =>
                             form.setFieldsValue({ otp: otpValue })
@@ -667,7 +667,7 @@ const Profile = () => {
                       onFinish={handleChangePassword}
                     >
 
-                      <div className="">
+                      <div className="mt-5">
 
                         <Form.Item
                           name="newPassword"
@@ -676,7 +676,7 @@ const Profile = () => {
                             { required: true, message: "Please enter a new password" },
                           ]}
                         >
-                          <Input.Password />
+                          <Input.Password className="h-11 text-base " />
                         </Form.Item>
                         <Form.Item
                           name="confirmPassword"
@@ -699,7 +699,7 @@ const Profile = () => {
                             }),
                           ]}
                         >
-                          <Input.Password />
+                          <Input.Password className="h-11 text-base " />
                         </Form.Item>
 
                         <div className="flex justify-between">

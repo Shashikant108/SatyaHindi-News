@@ -1,7 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { Layout, Menu, Spin, Tooltip } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DashboardOutlined,
   GlobalOutlined,
@@ -64,7 +64,7 @@ const iconMap: Record<string, JSX.Element> = {
   MdManageHistory: <MdManageHistory />,
   GrScheduleNew: <GrScheduleNew />,
   BiBookContent: <BiBookContent />,
-  RiChatSettingsLine:<RiChatSettingsLine/>,
+  RiChatSettingsLine: <RiChatSettingsLine />,
   GiVote: <GiVote />,
   MdOutlineVideoLibrary: <MdOutlineVideoLibrary />,
   FaRegImages: <FaRegImages />,
@@ -98,8 +98,8 @@ const iconMap: Record<string, JSX.Element> = {
   SlPeople: <SlPeople />,
   CgMenuGridO: <CgMenuGridO />,
   RiPagesLine: <RiPagesLine />,
-  MdNotificationsActive: <MdNotificationsActive/>,
-  HiHashtag: <HiHashtag/>
+  MdNotificationsActive: <MdNotificationsActive />,
+  HiHashtag: <HiHashtag />
 };
 
 
@@ -109,11 +109,11 @@ const transformMenuItems = (modules: any[]): any[] => {
     if (!module.parentId) {
       // 📌 Parent categories - Show as Group Header
       return {
-        key: module.moduleId,
+        key: module.slug,
         label: <span className="menu-group">{module.moduleName}</span>,
         type: "group",
         children: module.children?.map((child: any) => ({
-          key: child.moduleId,
+          key: child.slug,
 
           label: (
             < Tooltip title={child.moduleName} >
@@ -138,7 +138,7 @@ const transformMenuItems = (modules: any[]): any[] => {
     } else {
       // 📌 Normal clickable menu items
       return {
-        key: module.moduleId,
+        key: module.slug,
         label:
           (
             < Tooltip title={module.moduleName} >
@@ -169,24 +169,33 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
-  useEffect(() => {
-    const storedSelectedKey = sessionStorage.getItem("selectedMenuKey");
-    const storedOpenKeys = sessionStorage.getItem("openMenuKeys");
-    // const storedSelectedKey = localStorage.getItem("selectedMenuKey");
-    // const storedOpenKeys = localStorage.getItem("openMenuKeys");
 
-    if (storedSelectedKey) setSelectedKeys([storedSelectedKey]); // ✅ Selected item restore
-    if (storedOpenKeys) setOpenKeys(JSON.parse(storedOpenKeys)); // ✅ Parent expansion restore
-  }, []);
+  useEffect(() => {
+    const storedSelectedKey = localStorage.getItem("selectedMenuKey");
+    const storedOpenKeys = localStorage.getItem("openMenuKeys");
+
+    // Only restore if session storage has values
+    if (storedSelectedKey) {
+      setSelectedKeys([storedSelectedKey]);
+    } else {
+      setSelectedKeys([]); // Clear selection if no value in session
+    }
+
+    if (storedOpenKeys) {
+      setOpenKeys(JSON.parse(storedOpenKeys));
+    } else {
+      setOpenKeys([]); // Clear open keys if no value in session
+    }
+  }, [location.pathname]); // Add location.pathname as dependency
+
+
   const handleMenuClick = ({ key, keyPath }: { key: string; keyPath: string[] }) => {
     setSelectedKeys([key]);  // ✅ Clicked menu item ko select karo
     setOpenKeys(keyPath.slice(1)); // ✅ Sirf parent ko open rakho
 
-    // localStorage.setItem("selectedMenuKey", key); // 🛠 Selected key save karo
-    // localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); // 🛠 Opened parents save karo
-    sessionStorage.setItem("selectedMenuKey", key); 
-    sessionStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); 
- 
+    localStorage.setItem("selectedMenuKey", key); // 🛠 Selected key save karo
+    localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); // 🛠 Opened parents save karo
+
   };
 
   useEffect(() => {
@@ -234,8 +243,62 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
   }, []);
 
 
+  // Add this inside your Sidebar component, after the existing useEffect hooks
+  useEffect(() => {
+    const findKeysForPath = (path: string, menuItems: any[]): { selectedKey: string, openKeys: string[] } => {
+      // If it's the home page, return empty keys
+      if (path === "/") {
+        return { selectedKey: '', openKeys: [] };
+      }
 
+      let result = { selectedKey: '', openKeys: [] as string[] };
 
+      const searchItems = (items: any[], parentKeys: string[] = []) => {
+        for (const item of items) {
+          if (item.children) {
+            searchItems(item.children, [...parentKeys, item.key]);
+          }
+
+          if (item.label?.props?.to === path) {
+            result = { selectedKey: item.key, openKeys: parentKeys };
+            return;
+          }
+
+          if (item.label?.type === Link && item.label.props.to === path) {
+            result = { selectedKey: item.key, openKeys: parentKeys };
+            return;
+          }
+
+          if (item.label?.type === Tooltip &&
+            item.label.props.children.type === Link &&
+            item.label.props.children.props.to === path) {
+            result = { selectedKey: item.key, openKeys: parentKeys };
+            return;
+          }
+        }
+      };
+
+      searchItems(menuItems);
+      return result;
+    };
+
+    const currentPath = window.location.pathname;
+    const { selectedKey, openKeys } = findKeysForPath(currentPath, menuItems);
+
+    if (currentPath === "/") {
+      // Clear selection when on home page
+      setSelectedKeys([]);
+      setOpenKeys([]);
+      localStorage.removeItem("selectedMenuKey");
+      localStorage.removeItem("openMenuKeys");
+    } else if (selectedKey) {
+      // For other pages, set the selection
+      setSelectedKeys([selectedKey]);
+      setOpenKeys(openKeys);
+      localStorage.setItem("selectedMenuKey", selectedKey);
+      localStorage.setItem("openMenuKeys", JSON.stringify(openKeys));
+    }
+  }, [location.pathname, menuItems]);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -247,9 +310,28 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+    const menuRef = useRef<HTMLDivElement>(null); // Add this ref for the menu container
+
+  // Auto-scroll to selected menu item
+  useEffect(() => {
+    if (selectedKeys.length > 0 && menuRef.current) {
+      // Wait for the menu to render
+      setTimeout(() => {
+        const selectedElement = menuRef.current?.querySelector('.ant-menu-item-selected');
+        if (selectedElement) {
+          selectedElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+        }
+      }, 100);
+    }
+  }, [selectedKeys, menuItems, collapsed]); // Add dependencies
+
   return (
     <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={isMobile ? "" : '17%'}
->
+    >
       <Link to="/">
         <div className="flex items-center justify-center w-full bg-white">
           {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2 " /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
@@ -259,19 +341,21 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         <div className="flex justify-center items-center h-full">
           <Spin indicator={redLoaderIcon} />
         </div>
-      ) : (       
-        <Menu
-          mode="inline"
-          className="menu-scrollable h-full px-2 custom-menu"
-          items={menuItems}
-          selectedKeys={selectedKeys} 
-          openKeys={openKeys}  
-          onClick={handleMenuClick}  
-          onOpenChange={(keys) => {
-            setOpenKeys(keys);
-            sessionStorage.setItem("openMenuKeys", JSON.stringify(keys));
-          }}
-        />
+      ) : (
+        <div ref={menuRef} className="h-full  menu-scrollable"> {/* Add this wrapper div */}
+          <Menu
+            mode="inline"
+            className=" h-full px-2 custom-menu"
+            items={menuItems}
+            selectedKeys={selectedKeys}
+            openKeys={openKeys}
+            onClick={handleMenuClick}
+            onOpenChange={(keys) => {
+              setOpenKeys(keys);
+              localStorage.setItem("openMenuKeys", JSON.stringify(keys));
+            }}
+          />
+        </div>
 
       )}
     </Sider>

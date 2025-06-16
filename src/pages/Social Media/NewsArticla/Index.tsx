@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
-import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Row, Col, } from "antd";
-import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, } from "@ant-design/icons";
+import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Row, Col, Dropdown, Menu, } from "antd";
+import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, EllipsisOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
 import { parseAsString, useQueryState } from "nuqs";
@@ -796,21 +796,40 @@ export default function Index() {
     },
 
 
+
+
     {
       title: "Action",
       key: "action",
-      width: "10%",
-      align: "center",
-      render: (_, record) => (
-        <div className="flex justify-center">
+      width: 80,
+      render: (_, record) => {
 
-          <SiNginxproxymanager
-            size={20}
-            className="text-gray-600 hover:text-red-500 cursor-pointer"
-            onClick={() => handleOpenSeoDrawer(record)} // ✅ Click par drawer open hoga
-          />
-        </div>
-      ),
+
+
+        const menu = (
+
+
+          <Menu>
+
+            <>
+              <Menu.Item key="edit" icon={<SiNginxproxymanager />} onClick={() => handleOpenSeoDrawer(record)}>
+                Edit
+              </Menu.Item>
+              <Menu.Item key="publishOn" icon={<SiNginxproxymanager />} onClick={() => handleOpenSeoDrawer(record)}>
+                Publish On  X
+              </Menu.Item>
+
+            </>
+
+          </Menu>
+        );
+
+        return (
+          <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
+            <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
+          </Dropdown>
+        );
+      },
     },
   ];
 

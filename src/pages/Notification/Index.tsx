@@ -264,7 +264,9 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
           picture: Article.postImg,
           notifications: Article.notifications.map((data: any) => ({
             sentOn: data.sentOn,
-            source: data.source
+            source: data.source,
+            failure: data.failure,
+            success: data.success
           }))
         }));
         setData(fetchedData);
@@ -433,49 +435,164 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
       },
     },
 
+    // {
+    //   title: "Status",
+    //   dataIndex: "notifications",
+    //   key: "notifications",
+    //   width: "20%",
+    //   render: (_, record: any) => {
+    //     const notifications = record.notifications || [];
+
+    //     // Helper to get date from source
+    //     const getDateBySource = (source: string) => {
+    //       const entry = notifications.find((n: any) => n.source === source);
+    //       if (!entry || !entry.sentOn) return "Not sent yet";
+
+    //       const date = new Date(entry.sentOn * 1000);
+    //       return date.toLocaleString("en-IN", {
+    //         day: "2-digit",
+    //         month: "short",
+    //         year: "numeric",
+    //         hour: "2-digit",
+    //         minute: "2-digit",
+    //         hour12: true,
+    //       });
+    //     };
+
+    //     return (
+    //       <div className="p-2 text-xs text-left border rounded font-semibold space-y-1 bg-[#FCE9E6] border-red-400">
+    //         <div className="flex justify-between">
+    //           <span className="w-20">Web:</span>
+    //           <div className="w-full text-left"><span className="text-gray-600">{getDateBySource("Web")}</span></div>
+    //         </div>
+    //         <div className="flex justify-between">
+    //           <span className="w-20">Android:</span>
+    //           <div className="w-full text-left "><span className="text-gray-600 ">{getDateBySource("Android")}</span></div>
+    //         </div>
+    //         <div className="flex justify-between">
+    //           <span className="w-20">iOS:</span>
+    //           <div className="w-full text-left"><span className="text-gray-600">{getDateBySource("iOS")}</span></div>
+
+    //         </div>
+    //       </div>
+    //     );
+    //   },
+    // },
+
     {
-      title: "Status",
-      dataIndex: "notifications",
-      key: "notifications",
-      width: "20%",
-      render: (_, record: any) => {
-        const notifications = record.notifications || [];
+  title: "Status",
+  dataIndex: "notifications",
+  key: "notifications",
+  width: "22%",
+  render: (_, record: any) => {
+    const notifications = record.notifications || [];
 
-        // Helper to get date from source
-        const getDateBySource = (source: string) => {
-          const entry = notifications.find((n: any) => n.source === source);
-          if (!entry || !entry.sentOn) return "Not sent yet";
+    // Helper to get date from source
+    const getDateBySource = (source: string) => {
+      const entry = notifications.find((n: any) => n.source === source);
+      if (!entry || !entry.sentOn) return "Not sent yet";
 
-          const date = new Date(entry.sentOn * 1000);
-          return date.toLocaleString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          });
-        };
+      const date = new Date(entry.sentOn * 1000);
+      return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+    };
 
-        return (
-          <div className="p-2 text-xs text-left border rounded font-semibold space-y-1 bg-[#FCE9E6] border-red-400">
-            <div className="flex justify-between">
-              <span className="w-20">Web:</span>
-              <div className="w-full text-left"><span className="text-gray-600">{getDateBySource("Web")}</span></div>
-            </div>
-            <div className="flex justify-between">
-              <span className="w-20">Android:</span>
-              <div className="w-full text-left "><span className="text-gray-600 ">{getDateBySource("Android")}</span></div>
-            </div>
-            <div className="flex justify-between">
-              <span className="w-20">iOS:</span>
-              <div className="w-full text-left"><span className="text-gray-600">{getDateBySource("iOS")}</span></div>
+    // Helper to get success and failure counts from source
+    const getCountsBySource = (source: string) => {
+      const entry = notifications.find((n: any) => n.source === source);
+      if (!entry) return { success: 0, failure: 0 };
+      
+      return {
+        success: entry.success || 0,
+        failure: entry.failure || 0
+      };
+    };
 
-            </div>
+    return (
+      <div className="p-2 text-xs text-left border rounded font-semibold space-y-1 bg-[#FCE9E6] border-red-400">
+        <div className="flex justify-between items-center">
+          <span className="w-20">Web:</span>
+          <div className="w-full text-left">
+            <div className="text-gray-600">{getDateBySource("Web")}</div>
+            {(() => {
+              const counts = getCountsBySource("Web");
+              return (counts.success > 0 || counts.failure > 0) && (
+                <div className="flex gap-2 mt-1">
+                  {counts.success > 0 && (
+                    <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+                    Sent: {counts.success}
+                    </span>
+                  )}
+                  {counts.failure > 0 && (
+                    <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+                    Failed: {counts.failure}
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
           </div>
-        );
-      },
-    },
+        </div>
+        
+        <div className="flex justify-between items-center">
+          <span className="w-20">Android:</span>
+          <div className="w-full text-left">
+            <div className="text-gray-600 mt-1">{getDateBySource("Android")}</div>
+            {(() => {
+              const counts = getCountsBySource("Android");
+              return (counts.success > 0 || counts.failure > 0) && (
+                <div className="flex gap-2 mt-1">
+                  {counts.success > 0 && (
+                    <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+                     Sent: {counts.success}
+                    </span>
+                  )}
+                  {counts.failure > 0 && (
+                    <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+                      Failed: {counts.failure}
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+        
+        <div className="flex justify-between items-center">
+          <span className="w-20">iOS:</span>
+          <div className="w-full text-left">
+            <div className="text-gray-600">{getDateBySource("iOS")}</div>
+            {(() => {
+              const counts = getCountsBySource("iOS");
+              return (counts.success > 0 || counts.failure > 0) && (
+                <div className="flex gap-2 mt-1">
+                  {counts.success > 0 && (
+                    <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+                      Sent: {counts.success}
+                       {/* {counts.success} */}
+                    </span>
+                  )}
+                  {counts.failure > 0 && (
+                    <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+                      Failed: {counts.failure}
+                       {/* {counts.failure} */}
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      </div>
+    );
+  },
+},
 
    {
     title: 'Action',

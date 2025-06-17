@@ -602,12 +602,12 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
         return hasNotificationData && (
           <div className="flex gap-2 mt-1">
             {counts.success >= 0 && (
-              <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+              <span className="text-green-600  px-1 py-0.5 rounded text-xs">
                 Sent: {counts.success}
               </span>
             )}
             {counts.failure >= 0 && (
-              <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+              <span className="text-red-600  px-1 py-0.5 rounded text-xs">
                 Failed: {counts.failure}
               </span>
             )}
@@ -625,14 +625,14 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
         const counts = getCountsBySource("Android");
         const hasNotificationData = notifications.find((n:any) => n.source === "Android");
         return hasNotificationData && (
-          <div className="flex gap-2 mt-1">
+          <div className="flex gap-2 mt-0">
             {counts.success >= 0 && (
-              <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+              <span className="text-green-600  px-1 py-0.5 rounded text-xs">
                 Sent: {counts.success}
               </span>
             )}
             {counts.failure >= 0 && (
-              <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+              <span className="text-red-600  px-1 py-0.5 rounded text-xs">
                 Failed: {counts.failure}
               </span>
             )}
@@ -650,14 +650,14 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
         const counts = getCountsBySource("iOS");
         const hasNotificationData = notifications.find((n:any) => n.source === "iOS");
         return hasNotificationData && (
-          <div className="flex gap-2 mt-1">
+          <div className="flex gap-2 mt-0">
             {counts.success >= 0 && (
-              <span className="text-green-600 bg-green-100 px-1 py-0.5 rounded text-xs">
+              <span className="text-green-600  px-1 py-0.5 rounded text-xs">
                 Sent: {counts.success}
               </span>
             )}
             {counts.failure >= 0 && (
-              <span className="text-red-600 bg-red-100 px-1 py-0.5 rounded text-xs">
+              <span className="text-red-600 px-1 py-0.5 rounded text-xs">
                 Failed: {counts.failure}
               </span>
             )}

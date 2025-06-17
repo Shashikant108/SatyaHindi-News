@@ -79,6 +79,20 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const logout = async () => {
     try {
       if (state.token) {
+        // localStorage.setItem("lastVisitedURL", window.location.pathname); // ✅ move this before clear
+
+
+        const userInfo = state?.user?.ID;
+
+        // Store last visited URL with user-specific key
+        if (userInfo) {
+          localStorage.setItem(
+            `lastVisitedURL_${userInfo}`,
+            window.location.pathname
+          );
+        }
+
+
         const result = await featuredFetch<ApiResult<any>>({
           input: "auth/logout",
           init: {
@@ -94,9 +108,14 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
         if (result.status === 1) {
 
           dispatch({ type: "LOGOUT" });
-          localStorage.clear()
-          sessionStorage.clear()
+          localStorage.removeItem(CMS_TOKEN);
+          localStorage.removeItem(CMS_USERINFO);
+          localStorage.removeItem(CMS_TOKEN_EXPIRATION);
+
           window.location.href = "/account/login";
+          if (window.history) {
+            window.history.pushState(null, "", "/account/login");
+          }
         } else {
           message.warning(result.message || "Logout failed on server");
         }
@@ -125,10 +144,9 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
         },
       });
 
-      
+
       if (response.messageCode === "INVALID_TOKEN") {
         localStorage.clear()
-        sessionStorage.clear()
         window.location.href = "/account/login";
       }
       if (response.messageCode === "UNAUTHORIZED" || response.messageCode === "FORBIDDEN") {

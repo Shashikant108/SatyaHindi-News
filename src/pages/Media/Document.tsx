@@ -21,7 +21,7 @@ interface MediaDocuments {
     description?: string;
     file?: string;
     lastModifiedOn?: string;
-
+    uploadedBy?: any
 
 }
 
@@ -188,7 +188,9 @@ export default function Document() {
                     altText: Media.altText,
                     mimeType: Media.mimeType.replace("application/", ""),
                     description: Media.description,
-                    file: Media.filePath
+                    file: Media.filePath,
+                    uploadedBy: Media.uploadedBy
+
                 }));
 
 
@@ -365,7 +367,7 @@ export default function Document() {
     };
 
 
-    
+
     const [isHindiValid, setIsHindiValid] = useState(true);
 
     // allowed charter
@@ -410,7 +412,7 @@ export default function Document() {
             title: "Title",
             dataIndex: "title",
             key: "title",
-            width: "40%",
+            width: "35%",
 
 
             render: (_, record) => {
@@ -458,8 +460,29 @@ export default function Document() {
             },
 
         },
+        {
+            title: <span className="font-semibold text-grey-500">Uploaded By</span>,
+            dataIndex: "uploadedBy",
+            key: "uploadedBy",
+            width: "22%",
+            align: "center",
+            render: (_, record) => {
 
-        { title: "Last Modified On", dataIndex: "lastModifiedOn", key: "lastModifiedOn", width: "16%", align: "center" }, { title: "Description", dataIndex: "description", key: "description", width: "30%", align: "center" },
+                return (
+                    <div className={`border rounded px-3 py-1 text-xs font-semibold flex flex-col items-center bg-red-100 text-red-700 border-red-300`}>
+                        <span>{record.uploadedBy}</span>
+
+                        <span className="text-[10px] text-gray-500 font-semibold mt-1">
+                            {record.lastModifiedOn}
+                        </span>
+
+                    </div>
+                );
+            }
+        },
+
+
+        { title: "Description", dataIndex: "description", key: "description", width: "25%", align: "center" },
 
         {
             title: "Action",
@@ -752,7 +775,7 @@ export default function Document() {
 
 
                                 <div className="flex-flex-col" >
-                                    
+
 
                                     <Form.Item
                                         name="status"

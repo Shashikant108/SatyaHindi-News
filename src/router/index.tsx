@@ -1,5 +1,5 @@
 
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
 import ManageUsers from "../pages/UserManagement/ManageUsers/Index";
 import RolesAndPermissions from "../pages/UserManagement/Roles&Permissions/Index";
@@ -68,40 +68,46 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 
 const router = createBrowserRouter([
-    
+
     {
         path: "/account/login",
-        element: isAuthenticated() ? <Navigate to="/" /> : <Login />
+        element: isAuthenticated() ? <Navigate to="/" replace /> : <Login />
     },
     {
         path: "/account/forgot-password",
-        element: isAuthenticated() ? <Navigate to="/" /> : <ForgotPassword />
+        element: isAuthenticated() ? <Navigate to="/" replace /> : <ForgotPassword />
+
     },
     {
         path: "/account/reset-password",
-        element: isAuthenticated() ? <Navigate to="/" /> : <ResetPassword />
+        element: isAuthenticated() ? <Navigate to="/" replace /> : <ResetPassword />
     },
     {
         // Protected Routes
-        element: (<ProtectedRoute>
-            <MainLayout />
-        </ProtectedRoute>),
+        element: (
+            <ProtectedRoute>
+                <MainLayout />
+            </ProtectedRoute>),
         children: [
             {
                 path: "/",
-                element: <Welcome />,
+                element: <Welcome />
+
             },
             {
                 path: "dashboard/site-traffic",
                 element: <SiteTraffic />,
+
             },
             {
                 path: "dashboard/article-performance",
                 element: <ArticlePerformance />,
+
             },
             {
                 path: "dashboard/audience-insights",
                 element: <AudienceInsights />,
+
             },
             {
                 path: "settings/user-management/users",
@@ -129,6 +135,7 @@ const router = createBrowserRouter([
             {
                 path: "editorial/articles-news",
                 element: <ArticlesAndNews />,
+
             },
             {
                 path: "editorial/articles-news/add-new-post",

@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
-import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Row, Col, } from "antd";
-import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, } from "@ant-design/icons";
+import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Row, Col, Dropdown, Menu, Modal, } from "antd";
+import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, EllipsisOutlined,  } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
 import { parseAsString, useQueryState } from "nuqs";
@@ -15,6 +15,8 @@ import featuredFetch from "../../../utils/featured-fetch";
 import { ApiResult } from "../../../utils/api-common";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import ImageSelectorDrawer from "../../../components/ImageSelectorDrawer";
+import { MdOutlinePublic } from "react-icons/md";
+import { IoMdImages } from "react-icons/io";
 
 
 interface Article {
@@ -33,6 +35,7 @@ interface Article {
   draftedDate: string
   scheduleDate: string
   picture: string
+  url: any
 
 
 }
@@ -110,9 +113,7 @@ export default function Index() {
     setImageSelectorOpen(true);
   };
 
-  const closeImageSelector = () => {
-    setImageSelectorOpen(false);
-  };
+
 
 
   useEffect(() => {
@@ -457,6 +458,7 @@ export default function Index() {
           draftedDate: Article.timestamps.lastModifiedOn,
           scheduleDate: Article.timestamps.publishedOn,
           picture: Article.postImg,
+          url: Article.url
         }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -714,6 +716,47 @@ export default function Index() {
   }, [seoDrawerVisible, existingArticleDetails])
 
 
+
+
+
+  // publish on  X
+  const [hoveredImage, setHoveredImage] = useState(false);
+  const [imageUrlOnPublish, setImageUrlOnPublish] = useState<string | null>(null);
+  const [publishModalVisible, setPublishModalVisible] = useState(false);
+  const [selectedArticleForPublish, setSelectedArticleForPublish] = useState<Article | any>(null);
+  const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
+    const [imageSelectorDrawerOpen, setImageSelectorDrawerOpen] = useState(false);                   // for upload new code    
+
+
+
+  // Add this function to handle opening the modal
+  const handleOpenPublishModal = (article: Article) => {
+    setSelectedArticleForPublish(article);
+    setPublishModalVisible(true);
+  };
+
+  // Add this function to handle publishing (you'll need to implement the actual API call)
+  const handlePublishToX = async () => {
+    if (!selectedArticleForPublish) return;
+
+    try {
+      setLoading(true);
+      // Implement your API call here to publish to X
+      // Example:
+      // const response = await featuredFetch({
+      //   input: `article/publish-to-x/${selectedArticleForPublish.ID}`,
+      //   init: { method: "POST" }
+      // });
+
+      message.success("Article published to X successfully");
+      setPublishModalVisible(false);
+    } catch (error) {
+      message.error("Failed to publish to X");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const columns: ColumnsType<Article> = [
     {
       title: "S. No",
@@ -799,20 +842,41 @@ export default function Index() {
     {
       title: "Action",
       key: "action",
-      width: "10%",
-      align: "center",
-      render: (_, record) => (
-        <div className="flex justify-center">
+      width: 80,
+      render: (_, record) => {
+        const menu = (
 
-          <SiNginxproxymanager
-            size={20}
-            className="text-gray-600 hover:text-red-500 cursor-pointer"
-            onClick={() => handleOpenSeoDrawer(record)} // ✅ Click par drawer open hoga
-          />
-        </div>
-      ),
+          <>
+
+            <Menu>
+
+              <Menu.Item key="edit" icon={<SiNginxproxymanager />} onClick={() => handleOpenSeoDrawer(record)}>
+                Edit
+              </Menu.Item>
+              <Menu.Item
+                key="publishOn"
+                icon={<MdOutlinePublic />}
+                onClick={() => handleOpenPublishModal(record)}
+              >
+                Publish On X
+              </Menu.Item>
+
+            </Menu>
+
+
+          </>
+        );
+
+        return (
+          <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
+            <Button type="text" className="bg-gray-200 " icon={<EllipsisOutlined rotate={90} />} />
+          </Dropdown>
+        );
+      },
     },
   ];
+
+
 
 
   return (
@@ -1238,13 +1302,116 @@ export default function Index() {
               </Form>
               <ImageSelectorDrawer       //  for upload new code
                 open={imageSelectorOpen}
-                onClose={closeImageSelector}
+                onClose={() => setImageSelectorOpen(false)}
                 onImageSelect={handleImageSelect}
                 imageType="profile"
               />
             </div>
           </Drawer>
 
+
+          <Modal
+            title="Publish to X"
+            visible={publishModalVisible}
+            onOk={handlePublishToX}
+
+            onCancel={() => {
+              setPublishModalVisible(false)
+              setImageUrlOnPublish("")
+            }}
+            confirmLoading={loading}
+            footer={null}
+            width="50%"
+            centered // This is the key prop to center the modal
+            bodyStyle={{
+              maxHeight: "calc(100vh - 150px)",
+              overflowY: "auto",
+              padding: "15px 24px"
+            }}
+            destroyOnClose
+            maskClosable={false}
+          >
+            <Form
+              form={form}
+              layout="vertical"
+              initialValues={{
+                url: `${portalUrl}${selectedArticleForPublish?.url || ''}`,
+                title: selectedArticleForPublish?.titleLng || '',
+              }}
+            >
+
+              <Form.Item
+                label="URL"
+                name="url"
+              >
+                <Input readOnly className="h-10" />
+              </Form.Item>
+
+
+
+              <div className="mb-4 relative group" >
+                <div
+                  className="relative w-full  overflow-hidden rounded-md border bg-gray-100 flex items-center justify-center"
+                  onMouseEnter={() => setHoveredImage(true)}
+                  onMouseLeave={() => setHoveredImage(false)}
+                >
+                  <img
+                    src={imageUrlOnPublish || selectedArticleForPublish?.picture}
+                    alt="Article"
+                    className="max-w-full max-h-full object-contain"
+                    style={{
+                      transition: 'all 0.3s ease',
+                      opacity: hoveredImage ? 0.7 : 1
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
+                    }}
+                  />
+
+                  {hoveredImage && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 transition-all duration-300">
+                      <button
+                        className="btn shadow-lg hover:scale-105 transition-transform"
+                        onClick={() => setImageSelectorDrawerOpen(true)}
+                      >
+                        <IoMdImages  />
+                        Change Image
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <ImageSelectorDrawer
+                  open={imageSelectorDrawerOpen}
+                  onClose={() => setImageSelectorDrawerOpen(false)}
+                  onImageSelect={(url) => {
+                    setImageUrlOnPublish(url);
+                    setImageSelectorDrawerOpen(false);
+                  }}
+                />
+              </div>
+
+
+              <Form.Item
+                label="# Tag"
+                name="title"
+              >
+                <Input className="h-10" />
+              </Form.Item>
+
+              <Form.Item
+                label="Synopsis"
+                name="synopsis"
+              
+              >
+                <Input.TextArea
+                  rows={4}
+                  placeholder="Enter synopsis for X post "
+                />
+              </Form.Item>
+
+            </Form>
+          </Modal>
         </div>
       ) : (
         <div className="h-full flex justify-center items-center">

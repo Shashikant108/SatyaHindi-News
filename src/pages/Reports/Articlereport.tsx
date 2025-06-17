@@ -13,6 +13,7 @@ import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
 import { usePermissions } from "../../utils/helpers";
 import { FiEye } from "react-icons/fi";
+import { FaRegShareFromSquare } from "react-icons/fa6";
 
 interface Article {
   ID: number;
@@ -30,6 +31,8 @@ interface Article {
   picture: string;
   currentAccessName: string;
   currentAccessID: number;
+  share: number
+
 }
 
 const Articlereport: React.FC = () => {
@@ -134,8 +137,8 @@ const Articlereport: React.FC = () => {
     fetchStoryType()
   }, [page, pageSize, searchText, dateRange, author, category,  storyTypeFilter, selectAction]);
 
-  const handleSelectAction=(value:any)=>{
-   setSelectAction(value)
+  const handleSelectAction = (value: any) => {
+    setSelectAction(value)
   }
 
   const fetchArticles = async () => {
@@ -143,7 +146,8 @@ const Articlereport: React.FC = () => {
     setTotalData({
       totalItems: 0,
       totalStories: 0,
-      totalViews: 0
+      totalViews: 0,
+      totalShares: 0
     })
     const formattedStartDate = dateRange[0]
       ? dateRange[0].format("DD-MM-YYYY")
@@ -200,6 +204,7 @@ const Articlereport: React.FC = () => {
           currentAccessName: article.access?.accessorName ?? "N/A",
           currentAccessID: article.access?.currAccessedBy ?? 0,
           views: (article.views ?? 0).toLocaleString('en-IN'),
+          share: (article.share ?? 0).toLocaleString('en-IN'),
         }));
         setData(fetchedData);
         setTotalRecords(response.payload.paginationInfo?.total || 0);
@@ -434,7 +439,7 @@ const Articlereport: React.FC = () => {
       title: "Title",
       dataIndex: "title",
       key: "title",
-      width: "70%",
+      width: "60%",
       render: (_, record: any) => {
         const details = [
           record.ID,
@@ -452,7 +457,7 @@ const Articlereport: React.FC = () => {
               // key=picture // Force re-rendering in React
               src={record.picture}
               alt="User Avatar"
-             className="w-40   rounded-md object-cover"
+              className="w-40   rounded-md object-cover"
               loading="lazy"
               onError={(e) => {
                 // console.error("Image failed to load:", imageUrl);
@@ -472,6 +477,11 @@ const Articlereport: React.FC = () => {
       },
     },
 
+    {
+      title: "Share",
+      dataIndex: "share",
+      align: "center",
+    },
     {
       title: "Views",
       dataIndex: "views",
@@ -528,14 +538,13 @@ const Articlereport: React.FC = () => {
             </div>
 
 
-            <div className="flex justify-between items-center flex-wrap mb-2">
+            <div className="flex justify-between items-center  mb-2">
               <Space>
 
                 <Select
                   placeholder="Choose Category"
                   allowClear
-                  // className="w-48"
-                  className="min-w-44 max-w-48 w-full"
+                  className="w-44"
                   value={category || undefined} // set selected value
 
                   onChange={(newCategory) => {
@@ -561,7 +570,7 @@ const Articlereport: React.FC = () => {
                 <Select
                   placeholder="Choose Author"
                   allowClear
-                   className="min-w-44 max-w-48 w-full"
+                  className="w-44"
                   value={writers.find((w: any) => w.ID === author)?.ID || undefined} // 👈 match author ID from URL
 
                   onChange={(newAuthor: any) => {
@@ -584,78 +593,78 @@ const Articlereport: React.FC = () => {
                   ))}
                 </Select>
 
-                                  <Select
-                    placeholder="Choose Story Type"
-                    allowClear
-                    className="min-w-44 max-w-48 w-full"
-                    showSearch
-                    value={storyTypeFilter === "" ? undefined : storyTypeFilter}
-                    onChange={(newStoryType) => {
-                      setStoryTypeFilter(newStoryType ?? "");
-                      setPage(1);
-                    }}
-                    filterOption={(input, option: any) => {
-                      const children = option.children;
-                      const text = React.Children.toArray(children)
-                        .map(child => {
-                          if (typeof child === "string" || typeof child === "number") return child.toString();
-                          if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
-                          return "";
-                        })
-                        .join(" ")
-                        .toLowerCase();
-
-                      return text.includes(input.toLowerCase());
-                    }}
-                  >
-                    {storyType?.map((strtype) => (
-                      <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
-                        {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
-                        <span className="">{strtype.storyTypeName}</span>
-                      </Select.Option>
-                    ))}
-                  </Select>
-              </Space>
-
-              <div className="gap-2 flex mt-3">
-
-              <Space>
-                <DatePicker.RangePicker
-                  className="hover:border-red-600 w-60 mb-3"
-                  value={
-                    dateRange[0] && dateRange[1]
-                      ? [dateRange[0], dateRange[1]]
-                      : null
-                  }
-                  format="DD/MM/YYYY"
-                  onChange={handleDateChange}
+                <Select
+                  placeholder="Choose Story Type"
                   allowClear
-                  disabledDate={(current) => {
-                    // Sirf future dates disable hongi, past and current dates allow honge
-                    return current > dayjs().endOf("day");
+                  className="w-40"
+                  showSearch
+                  value={storyTypeFilter === "" ? undefined : storyTypeFilter}
+                  onChange={(newStoryType) => {
+                    setStoryTypeFilter(newStoryType ?? "");
+                    setPage(1);
                   }}
-                  defaultPickerValue={[
-                    dayjs().subtract(1, "month"),
-                    dayjs(),
-                  ]}
-                />
+                  filterOption={(input, option: any) => {
+                    const children = option.children;
+                    const text = React.Children.toArray(children)
+                      .map(child => {
+                        if (typeof child === "string" || typeof child === "number") return child.toString();
+                        if (React.isValidElement(child) && child.props.children) return child.props.children.toString();
+                        return "";
+                      })
+                      .join(" ")
+                      .toLowerCase();
+
+                    return text.includes(input.toLowerCase());
+                  }}
+                >
+                  {storyType?.map((strtype) => (
+                    <Select.Option key={strtype.storyTypeID} value={strtype.storyTypeID}>
+                      {/* <span className="text-sm">{strtype.storyTypeNameHindi}</span> */}
+                      <span className="">{strtype.storyTypeName}</span>
+                    </Select.Option>
+                  ))}
+                </Select>
+
+
+                <Space>
+                  <DatePicker.RangePicker
+                    className="hover:border-red-600  "
+                    value={
+                      dateRange[0] && dateRange[1]
+                        ? [dateRange[0], dateRange[1]]
+                        : null
+                    }
+                    format="DD/MM/YYYY"
+                    onChange={handleDateChange}
+                    allowClear
+                    disabledDate={(current) => {
+                      // Sirf future dates disable hongi, past and current dates allow honge
+                      return current > dayjs().endOf("day");
+                    }}
+                    defaultPickerValue={[
+                      dayjs().subtract(1, "month"),
+                      dayjs(),
+                    ]}
+                  />
+                </Space>
+
+                <Select
+                  placeholder="Select Action"
+                  style={{ width: 220 }}
+                  defaultValue="published"
+                  onChange={handleSelectAction}
+                >
+                  <option value="published">Published in this date range</option>
+                  <option value="views">Viewed in this date range</option>
+                </Select>
+
+
               </Space>
 
-           <Select
-               placeholder="Select Action"
-               style={{ width: 220 }}
-              defaultValue="published"
-              onChange={handleSelectAction}
-             >
-            <option value="published">Published in this date range</option>
-            <option value="views">Viewed in this date range</option>
-          </Select>
-
-              </div>
 
             </div>
 
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6'>
               <div className='flex h-full flex-col'>
                 <Card
                   className='flex h-full flex-col justify-start'
@@ -674,6 +683,27 @@ const Articlereport: React.FC = () => {
                   </Space>
                 </Card>
               </div>
+
+
+              <div className='flex h-full flex-col'>
+                <Card
+                  className='flex h-full flex-col justify-start'
+                  style={{
+                    borderLeft: '6px solid #C55757',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Space direction='vertical' size='small' className='h-full'>
+                    <div className='flex items-start'>
+                      <FaRegShareFromSquare className='mr-2 text-[30px] text-[#C55757]' />
+                      <h3 className="mt-1" style={{ fontSize: '16px', fontWeight: 'bold' }}> Share Count</h3>
+                    </div>
+                    <p style={{ color: '#C55757', fontSize: '30px', fontWeight: 'bold' }}>{(totaldata.totalShares || 0).toLocaleString('en-IN')}</p>
+                    {/* <p className='m-0 text-balance text-gray-500'>Total Count till date</p> */}
+                  </Space>
+                </Card>
+              </div>
+
 
               <div className='flex h-full flex-col'>
                 <Card

@@ -535,8 +535,8 @@ export default function ArticlesAndNews() {
       align: "center",
       render: (_, record: any) => {
 
-        const canEdit = checkPermission("news-and-articles", "aEdit");
-        const canDelete = checkPermission("news-and-articles", "aDelete");
+        const canEdit = checkPermission("news-and-articles-editorial", "aEdit");
+        const canDelete = checkPermission("news-and-articles-editorial", "aDelete");
 
         const menu = (
           <Menu>
@@ -622,7 +622,7 @@ export default function ArticlesAndNews() {
   return (
     <>
 
-      {checkPermission("news-and-articles", "aView") ? (
+      {checkPermission("news-and-articles-editorial", "aView") ? (
         <div className="bg-gray-100  " ref={tableTopRef}>
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><GiNewspaper /> News & Articles</h1>
 
@@ -643,7 +643,7 @@ export default function ArticlesAndNews() {
                 allowClear
               />
 
-              {checkPermission("news-and-articles", "aAdd") && (
+              {checkPermission("news-and-articles-editorial", "aAdd") && (
                 <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto">
                   <button className="btn text-right">
                     <PlusOutlined /> Add

@@ -189,7 +189,7 @@ export default function Document() {
                     mimeType: Media.mimeType.replace("application/", ""),
                     description: Media.description,
                     file: Media.filePath,
-                    uploadedBy: Media.createdBy
+                    uploadedBy: Media.uploadedBy
 
                 }));
 

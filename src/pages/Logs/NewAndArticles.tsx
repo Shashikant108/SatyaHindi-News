@@ -317,7 +317,7 @@ export default function NewAndArticles() {
 
     return (
         <>
-            {checkPermission("news-and-articles", "aView") ? (
+            {checkPermission("news-and-articles-logs", "aView") ? (
 
                 <>
                     <div className="bg-gray-100">

@@ -106,10 +106,16 @@ const Login = () => {
           duration: 3, // Increase duration to 5 seconds                 
         });
 
+        // // In your handleLogin function after successful login:
+        // const lastURL = localStorage.getItem("lastVisitedURL");
+        // navigate(lastURL || "/", { replace: true });
+        // localStorage.removeItem("lastVisitedURL");  
+
         // In your handleLogin function after successful login:
-        const lastURL = localStorage.getItem("lastVisitedURL");
+        const userSpecificKey = `lastVisitedURL_${result.payload.userDetails.ID}`;
+        const lastURL = localStorage.getItem(userSpecificKey);
         navigate(lastURL || "/", { replace: true });
-        localStorage.removeItem("lastVisitedURL");  
+        localStorage.removeItem(userSpecificKey); // Clear after use
 
       }
       else {

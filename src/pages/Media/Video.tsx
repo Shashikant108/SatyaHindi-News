@@ -105,7 +105,7 @@ export default function Video() {
           description: Media.description,
           thumbnail: Media.thumbnail,
           video: Media.filePath,
-          uploadedBy: Media.createdBy
+          uploadedBy: Media.uploadedBy
 
         }));
 

@@ -53,6 +53,9 @@ const MainLayout = () => {
     };
   }, []);
 
+  // In your MainLayout component
+  
+
   return (
     <Layout className="w-full  ">
       {
@@ -101,7 +104,7 @@ const MainLayout = () => {
               <Link to="/" className="hover:text-red-500" onClick={() => {
                 localStorage.removeItem("selectedMenuKey");
                 localStorage.removeItem("openMenuKeys");
-                
+
                 window.location.href = '/';
               }} >
                 <FaHome size={20} />

@@ -41,7 +41,12 @@ const Profile = () => {
 
   const { logout } = useUserContext();
 
-  const [form] = Form.useForm();
+
+
+  const [profileForm] = Form.useForm();
+  const [passwordForm] = Form.useForm();
+
+
   const [isChangePassword, setIsChangePassword] = useState(false);
   const [step, setStep] = useState<"initial" | "otp" | "reset">("initial");
   const [otpAccessToken, setOtpAccessToken] = useState<any | null>(null);
@@ -76,7 +81,7 @@ const Profile = () => {
       if (response && response.status === 1 && response.payload.length > 0) {
         const data = response.payload[0];
         setDetailData(data)
-        form.setFieldsValue({
+        profileForm.setFieldsValue({
           firstNameEn: data.firstName,
           lastNameEn: data.lastName,
           firstNameHi: data.firstNameLng,
@@ -98,7 +103,7 @@ const Profile = () => {
 
   const handleSave = async () => {
     try {
-      const values = await form.validateFields();
+      const values = await profileForm.validateFields();
       const requestData = {
         firstName: values.firstNameEn,
         lastName: values.lastNameEn,
@@ -198,7 +203,7 @@ const Profile = () => {
   const handleVerifyOTP = async () => {
 
     try {
-      const otpValue = form.getFieldValue("otp");
+      const otpValue = passwordForm.getFieldValue("otp");
 
       if (!otpValue || otpValue.length !== 6) {
         return message.error("Please enter a valid 6-digit OTP");
@@ -478,7 +483,7 @@ const Profile = () => {
             </div>
 
             <div className="max-h-[60vh] overflow-y-auto px-6">
-              <Form form={form} layout="vertical">
+              <Form form={profileForm} layout="vertical">
                 <div className="grid grid-cols-2 gap-5">
                   <Form.Item
                     label="Name (English)"
@@ -627,11 +632,11 @@ const Profile = () => {
 
                 {step === "otp" && (
                   <div>
-                    <Form form={form} layout="vertical">
+                    <Form form={passwordForm} layout="vertical">
                       <Form.Item label="Instruction have been sent to your registered email address. Please check the inbox to proceed further." className="mt-7" >
                         <OTPInput
                           onChange={(otpValue: any) =>
-                            form.setFieldsValue({ otp: otpValue })
+                            passwordForm.setFieldsValue({ otp: otpValue })
                           }
                         />
 

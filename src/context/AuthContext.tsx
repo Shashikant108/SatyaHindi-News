@@ -79,7 +79,19 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const logout = async () => {
     try {
       if (state.token) {
-        localStorage.setItem("lastVisitedURL", window.location.pathname); // ✅ move this before clear
+        // localStorage.setItem("lastVisitedURL", window.location.pathname); // ✅ move this before clear
+
+
+        const userInfo = state?.user?.ID;
+
+        // Store last visited URL with user-specific key
+        if (userInfo) {
+          localStorage.setItem(
+            `lastVisitedURL_${userInfo}`,
+            window.location.pathname
+          );
+        }
+
 
         const result = await featuredFetch<ApiResult<any>>({
           input: "auth/logout",

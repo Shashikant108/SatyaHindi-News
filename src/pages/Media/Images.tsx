@@ -212,7 +212,7 @@ export default function Images() {
                     mimeType: Media.mimeType.replace("image/", ""),
                     description: Media.description,
                     picture: Media.filePath,
-                    uploadedBy: Media.createdBy
+                    uploadedBy: Media.uploadedBy
                 }));
 
                 setData(fetchedData);

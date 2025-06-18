@@ -31,7 +31,6 @@ import { TiNews } from "react-icons/ti";
 import { FaRegFileAlt } from "react-icons/fa";
 import { SlPeople } from "react-icons/sl";
 import { CgMenuGridO } from "react-icons/cg";
-// import React from "react";
 
 const { Sider } = Layout;
 
@@ -102,60 +101,45 @@ const iconMap: Record<string, JSX.Element> = {
   HiHashtag: <HiHashtag />
 };
 
-
-
 const transformMenuItems = (modules: any[]): any[] => {
   return modules.map((module) => {
     if (!module.parentId) {
-      // 📌 Parent categories - Show as Group Header
       return {
         key: module.slug,
         label: <span className="menu-group">{module.moduleName}</span>,
         type: "group",
         children: module.children?.map((child: any) => ({
           key: child.slug,
-
           label: (
-            < Tooltip title={child.moduleName} >
+            <Tooltip title={child.moduleName}>
               {child.modulePath && child.modulePath.trim() === "/settings/global-settings" ? (
                 <Link to={child.modulePath.trim()}>{child.moduleName}</Link>
               ) : (
                 child.moduleName
               )}
-            </ Tooltip >
+            </Tooltip>
           ),
-
-
-          icon:
-            (
-              < Tooltip title={child.moduleName} >
-                {iconMap[child.moduleIcon]}
-              </ Tooltip >
-            ),
+          icon: (
+            <Tooltip title={child.moduleName}>
+              {iconMap[child.moduleIcon]}
+            </Tooltip>
+          ),
           children: child.children && child.children.length > 0 ? transformMenuItems(child.children) : undefined,
         })),
       };
     } else {
-      // 📌 Normal clickable menu items
       return {
         key: module.slug,
-        label:
-          (
-            < Tooltip title={module.moduleName} >
-              {
-                module.modulePath ? <Link to={module.modulePath.trim()}>{module.moduleName}</Link> : module.moduleName
-              }
-            </ Tooltip >
-          ),
-
-        icon:
-          (
-            < Tooltip title={module.moduleName} >
-              {
-                iconMap[module.moduleIcon]
-              }
-            </ Tooltip >
-          ),
+        label: (
+          <Tooltip title={module.moduleName}>
+            {module.modulePath ? <Link to={module.modulePath.trim()}>{module.moduleName}</Link> : module.moduleName}
+          </Tooltip>
+        ),
+        icon: (
+          <Tooltip title={module.moduleName}>
+            {iconMap[module.moduleIcon]}
+          </Tooltip>
+        ),
         children: module.children && module.children.length > 0 ? transformMenuItems(module.children) : undefined,
       };
     }
@@ -168,48 +152,109 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
+  const [isMobile, setIsMobile] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
+  // Check if a path exists in the menu structure
+  const isValidPath = (path: string, items: any[]): boolean => {
+    for (const item of items) {
+      // Check current item
+      if (item.label?.props?.to === path) return true;
+      if (item.label?.type === Link && item.label.props.to === path) return true;
+      if (item.label?.type === Tooltip && item.label.props.children?.type === Link && 
+          item.label.props.children.props.to === path) return true;
+      
+      // Check children recursively
+      if (item.children && isValidPath(path, item.children)) return true;
+    }
+    return false;
+  };
+
+  // Find menu keys for a given path
+  const findKeysForPath = (path: string, items: any[], parentKeys: string[] = []): { selectedKey: string, openKeys: string[] } => {
+    for (const item of items) {
+      // Check children first (depth-first search)
+      if (item.children) {
+        const result = findKeysForPath(path, item.children, [...parentKeys, item.key]);
+        if (result.selectedKey) return result;
+      }
+
+      // Check current item
+      if (item.label?.props?.to === path) {
+        return { selectedKey: item.key, openKeys: parentKeys };
+      }
+      if (item.label?.type === Link && item.label.props.to === path) {
+        return { selectedKey: item.key, openKeys: parentKeys };
+      }
+      if (item.label?.type === Tooltip && item.label.props.children?.type === Link && 
+          item.label.props.children.props.to === path) {
+        return { selectedKey: item.key, openKeys: parentKeys };
+      }
+    }
+    return { selectedKey: '', openKeys: [] };
+  };
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     const storedSelectedKey = localStorage.getItem("selectedMenuKey");
     const storedOpenKeys = localStorage.getItem("openMenuKeys");
 
-    // Only restore if session storage has values
     if (storedSelectedKey) {
       setSelectedKeys([storedSelectedKey]);
     } else {
-      setSelectedKeys([]); // Clear selection if no value in session
+      setSelectedKeys([]);
     }
 
     if (storedOpenKeys) {
       setOpenKeys(JSON.parse(storedOpenKeys));
     } else {
-      setOpenKeys([]); // Clear open keys if no value in session
+      setOpenKeys([]);
     }
-  }, [location.pathname]); // Add location.pathname as dependency
+  }, [location.pathname]);
 
+  useEffect(() => {
+    const currentPath = window.location.pathname;
+    
+    // Clear selection if path is invalid
+    if (!isValidPath(currentPath, menuItems) && currentPath !== "/") {
+      setSelectedKeys([]);
+      setOpenKeys([]);
+      localStorage.removeItem("selectedMenuKey");
+      localStorage.removeItem("openMenuKeys");
+      return;
+    }
 
-  const handleMenuClick = ({ key, keyPath }: { key: string; keyPath: string[] }) => {
-    setSelectedKeys([key]);  // ✅ Clicked menu item ko select karo
-    setOpenKeys(keyPath.slice(1)); // ✅ Sirf parent ko open rakho
-
-    localStorage.setItem("selectedMenuKey", key); // 🛠 Selected key save karo
-    localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1))); // 🛠 Opened parents save karo
-
-  };
+    const { selectedKey, openKeys } = findKeysForPath(currentPath, menuItems);
+    
+    if (currentPath === "/") {
+      setSelectedKeys([]);
+      setOpenKeys([]);
+      localStorage.removeItem("selectedMenuKey");
+      localStorage.removeItem("openMenuKeys");
+    } else if (selectedKey) {
+      setSelectedKeys([selectedKey]);
+      setOpenKeys(openKeys);
+      localStorage.setItem("selectedMenuKey", selectedKey);
+      localStorage.setItem("openMenuKeys", JSON.stringify(openKeys));
+    }
+  }, [location.pathname, menuItems]);
 
   useEffect(() => {
     const fetchSidebarModules = async () => {
-
-
       try {
         const userInfo = localStorage.getItem("CMS_USERINFO");
+        if (!userInfo) return;
 
-        if (!userInfo) {
-          return;
-        }
         const userId = JSON.parse(userInfo).ID;
-
         const apiUrl = `user/sidebar/modules?userId=${userId}`;
 
         const response = await featuredFetch<ApiResult<any>>({
@@ -229,11 +274,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
           return;
         }
 
-        // 🛠 Transform API response
         const transformedItems = transformMenuItems(response.payload);
         setMenuItems(transformedItems);
       } catch (error) {
-        // console.error("Failed to fetch sidebar modules:", error);
+        console.error("Failed to fetch sidebar modules:", error);
       } finally {
         setLoading(false);
       }
@@ -242,81 +286,15 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
     fetchSidebarModules();
   }, []);
 
+  const handleMenuClick = ({ key, keyPath }: { key: string; keyPath: string[] }) => {
+    setSelectedKeys([key]);
+    setOpenKeys(keyPath.slice(1));
+    localStorage.setItem("selectedMenuKey", key);
+    localStorage.setItem("openMenuKeys", JSON.stringify(keyPath.slice(1)));
+  };
 
-  // Add this inside your Sidebar component, after the existing useEffect hooks
-  useEffect(() => {
-    const findKeysForPath = (path: string, menuItems: any[]): { selectedKey: string, openKeys: string[] } => {
-      // If it's the home page, return empty keys
-      if (path === "/") {
-        return { selectedKey: '', openKeys: [] };
-      }
-
-      let result = { selectedKey: '', openKeys: [] as string[] };
-
-      const searchItems = (items: any[], parentKeys: string[] = []) => {
-        for (const item of items) {
-          if (item.children) {
-            searchItems(item.children, [...parentKeys, item.key]);
-          }
-
-          if (item.label?.props?.to === path) {
-            result = { selectedKey: item.key, openKeys: parentKeys };
-            return;
-          }
-
-          if (item.label?.type === Link && item.label.props.to === path) {
-            result = { selectedKey: item.key, openKeys: parentKeys };
-            return;
-          }
-
-          if (item.label?.type === Tooltip &&
-            item.label.props.children.type === Link &&
-            item.label.props.children.props.to === path) {
-            result = { selectedKey: item.key, openKeys: parentKeys };
-            return;
-          }
-        }
-      };
-
-      searchItems(menuItems);
-      return result;
-    };
-
-    const currentPath = window.location.pathname;
-    const { selectedKey, openKeys } = findKeysForPath(currentPath, menuItems);
-
-    if (currentPath === "/") {
-      // Clear selection when on home page
-      setSelectedKeys([]);
-      setOpenKeys([]);
-      localStorage.removeItem("selectedMenuKey");
-      localStorage.removeItem("openMenuKeys");
-    } else if (selectedKey) {
-      // For other pages, set the selection
-      setSelectedKeys([selectedKey]);
-      setOpenKeys(openKeys);
-      localStorage.setItem("selectedMenuKey", selectedKey);
-      localStorage.setItem("openMenuKeys", JSON.stringify(openKeys));
-    }
-  }, [location.pathname, menuItems]);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-
-    handleResize(); // initial check
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-    const menuRef = useRef<HTMLDivElement>(null); // Add this ref for the menu container
-
-  // Auto-scroll to selected menu item
   useEffect(() => {
     if (selectedKeys.length > 0 && menuRef.current) {
-      // Wait for the menu to render
       setTimeout(() => {
         const selectedElement = menuRef.current?.querySelector('.ant-menu-item-selected');
         if (selectedElement) {
@@ -327,14 +305,13 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
         }
       }, 100);
     }
-  }, [selectedKeys, menuItems, collapsed]); // Add dependencies
+  }, [selectedKeys, menuItems, collapsed]);
 
   return (
-    <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={isMobile ? "" : '17%'}
-    >
+    <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={isMobile ? "" : '17%'}>
       <Link to="/">
         <div className="flex items-center justify-center w-full bg-white">
-          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2 " /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
+          {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2" /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
         </div>
       </Link>
       {loading ? (
@@ -342,10 +319,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
           <Spin indicator={redLoaderIcon} />
         </div>
       ) : (
-        <div ref={menuRef} className="h-full  menu-scrollable"> {/* Add this wrapper div */}
+        <div ref={menuRef} className="h-full menu-scrollable">
           <Menu
             mode="inline"
-            className=" h-full px-2 custom-menu"
+            className="h-full px-2 custom-menu"
             items={menuItems}
             selectedKeys={selectedKeys}
             openKeys={openKeys}
@@ -356,7 +333,6 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
             }}
           />
         </div>
-
       )}
     </Sider>
   );

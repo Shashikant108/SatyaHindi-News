@@ -1,5 +1,5 @@
 
-import { createBrowserRouter, Navigate, } from "react-router-dom";
+import { createBrowserRouter, Navigate, useLocation, } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
 import ManageUsers from "../pages/UserManagement/ManageUsers/Index";
 import RolesAndPermissions from "../pages/UserManagement/Roles&Permissions/Index";
@@ -61,10 +61,62 @@ import Notification from "../pages/Notification/Index.tsx"
 import { isAuthenticated } from "../utils/helpers.ts";
 
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-    return isAuthenticated() ? children : <Navigate to="/account/login" state={{ message: "Please Login First" }} />;
-};
 
+
+// const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+//     const location = useLocation();
+
+//     // If path starts with `/account/login/*`, remove the invalid part
+//     if (location.pathname.startsWith('/account/login/')) {
+//         return <Navigate to="/account/login" replace />;
+//     }
+
+//     // Normal protected route logic
+//     return isAuthenticated() ? (
+//         children
+//     ) : (
+//         <Navigate
+//             to={`/account/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
+//             replace
+//             state={{ message: "Please Login First" }}
+//         />
+//     );
+// };
+
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+    const location = useLocation();
+
+    // List of auth routes that should NOT have nested paths
+    const authRoutes = [
+        '/account/login',
+        '/account/forgot-password',
+        '/account/reset-password',
+    ];
+
+    // Check if current path is an invalid nested auth route (e.g., /account/login/foo)
+    const isInvalidAuthPath = authRoutes.some(route =>
+        location.pathname.startsWith(`${route}/`)
+    );
+
+    // If invalid (e.g., /account/login/foo), strip the extra part
+    if (isInvalidAuthPath) {
+        const baseAuthRoute = authRoutes.find(route =>
+            location.pathname.startsWith(`${route}/`)
+        );
+        return <Navigate to={baseAuthRoute || '/account/login'} replace />;
+    }
+
+    // Normal protected route logic
+    return isAuthenticated() ? (
+        children
+    ) : (
+        <Navigate
+            to={`/account/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
+            replace
+            state={{ message: "Please Login First" }}
+        />
+    );
+};
 
 
 const router = createBrowserRouter([

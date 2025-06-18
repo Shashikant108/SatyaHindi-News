@@ -62,7 +62,7 @@ const Articlereport: React.FC = () => {
     parseAsString.withDefault(today)
   );
 
-  const [selectAction, setSelectAction] = useQueryState("action", parseAsString.withDefault('published'));
+  const [selectAction, setSelectAction] = useQueryState("action", parseAsString.withDefault('views'));
   const [author, setAuthor] = useQueryState("author", { history: "push", defaultValue: "" });
   const [category, setCategory] = useQueryState("category", { history: "push", defaultValue: "" });
   // const [statusList, setStatusList] = useQueryState("statusList", { history: "push" });
@@ -644,7 +644,7 @@ const Articlereport: React.FC = () => {
            <Select
                placeholder="Select Action"
                style={{ width: 220 }}
-              defaultValue="published"
+              defaultValue="views"
               onChange={handleSelectAction}
              >
             <option value="published">Published in this date range</option>

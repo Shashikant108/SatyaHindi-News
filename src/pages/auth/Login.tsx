@@ -1,7 +1,7 @@
 
 
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useUserContext } from "../../context/AuthContext";
 import featuredFetch from "../../utils/featured-fetch";
 import { ApiResult } from "../../utils/api-common";
@@ -14,7 +14,6 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  // const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);  // Add rememberMe state
@@ -25,6 +24,10 @@ const Login = () => {
 
   const location = useLocation();
   const loginMessage = location.state?.message;
+
+
+  const [searchParams] = useSearchParams();
+  const redirectPath = searchParams.get("redirect"); // e.g., "/user/profile"
 
   useEffect(() => {
     if (loginMessage) {
@@ -46,14 +49,9 @@ const Login = () => {
   }, [loginMessage]);
 
 
-  // const validateEmail = (email: string) => {
-  //   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  //   return emailRegex.test(email);
-  // };
   const [usernameError, setUsernameError] = useState<string | null>(null);
 
   const handleLogin = async () => {
-    // setEmailError(null);
     setPasswordError(null);
 
     let isValid = true;
@@ -68,13 +66,7 @@ const Login = () => {
       isValid = false;
     }
 
-    // if (!email) {
-    //   setEmailError("Email is required");
-    //   isValid = false;
-    // } else if (!validateEmail(email)) {
-    //   setEmailError("Please enter a valid email address");
-    //   isValid = false;
-    // }
+   
 
     if (!password) {
       setPasswordError("Password is required");
@@ -106,15 +98,11 @@ const Login = () => {
           duration: 3, // Increase duration to 5 seconds                 
         });
 
-        // // In your handleLogin function after successful login:
-        // const lastURL = localStorage.getItem("lastVisitedURL");
-        // navigate(lastURL || "/", { replace: true });
-        // localStorage.removeItem("lastVisitedURL");  
 
-        // In your handleLogin function after successful login:
+
         const userSpecificKey = `lastVisitedURL_${result.payload.userDetails.ID}`;
         const lastURL = localStorage.getItem(userSpecificKey);
-        navigate(lastURL || "/", { replace: true });
+          navigate(redirectPath || lastURL || "/", { replace: true });
         localStorage.removeItem(userSpecificKey); // Clear after use
 
       }

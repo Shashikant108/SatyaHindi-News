@@ -290,7 +290,9 @@ const Index: React.FC = () => {
 
 
 
-
+  const userInfoString = localStorage.getItem("CMS_USERINFO");
+  const userInfo = userInfoString ? JSON.parse(userInfoString) : {};
+  const isSuperAdmin = userInfo?.isSuperAdmin === true;
   // Action Permission
   const canEdit = checkPermission("users", "aEdit");
   const canDelete = checkPermission("users", "aDelete");
@@ -370,8 +372,10 @@ const Index: React.FC = () => {
           okButtonProps={{ danger: true }}
           cancelText="No"
           onConfirm={() => PinnedToggleStatus(record.userId, value)}
+          disabled={!isSuperAdmin}
         >
-          <Switch checked={value === 1} />
+          <Switch checked={value === 1} disabled={!isSuperAdmin} // disable toggle if not super admin
+          />
         </Popconfirm>
       ),
     },

@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Row, Col, Dropdown, Menu, Modal, } from "antd";
-import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, EllipsisOutlined,  } from "@ant-design/icons";
+import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, EllipsisOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
 import { parseAsString, useQueryState } from "nuqs";
@@ -62,8 +62,6 @@ export default function Index() {
   const [editingArticle, setEditingArticles] = useState<any>();
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  const [selectedTags, setSelectedTags] = useState([]); // User selected values
-  console.log(selectedTags)
   const [existingArticleDetails, setExistingArticleDetails] = useState<any>(null);
 
   const { checkPermission } = usePermissions();
@@ -83,7 +81,6 @@ export default function Index() {
   const [ogimage, setOgImage] = useState<string>("");
   const [twitterimage, setTwitterImage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
-  console.log(loading)
   const [ogid, setOgId] = useState<any>("");
   const [twitterid, setTwitterId] = useState<any>("");
   const [imageSelectorOpen, setImageSelectorOpen] = useState(false);                   // for upload new code    
@@ -263,7 +260,6 @@ export default function Index() {
   };
   useEffect(() => {
     if (seoDrawerVisible && editingArticle) {
-      console.log(editingArticle)
       // const pageNameToUse = editingArticle.title || "";
       const pageNameToUse = `${editingArticle.categoryName || ''}/${editingArticle.title || ''}`.trim();
       const generatedSlug = generateSlug(pageNameToUse);
@@ -383,7 +379,6 @@ export default function Index() {
   const handleCloseSeoDrawer = () => {
     setSeoDrawerVisible(false);
     form.resetFields(); // Reset all form fields
-    setSelectedTags([]); // Reset selected tags state
     setExistingArticleDetails(null); // Reset existing article details
   };
 
@@ -579,83 +574,6 @@ export default function Index() {
 
 
 
-  // const fetchTags = async (searchText: string) => {
-  //     if (searchText.length < 3) {
-  //         setTags([]); // Hide dropdown if input is less than 3 letters
-  //         return;
-  //     }
-
-  //     setLoading(true);
-  //     const query = createQueryString({ q: searchText });
-
-  //     try {
-  //         const response = await featuredFetch({
-  //             input: `tags/list/basic?${query}`,
-  //             init: {
-  //                 method: "GET",
-  //                 headers: {
-  //                     source: "web-admin",
-  //                     "Content-Type": "application/json",
-  //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //                 },
-  //             },
-  //         });
-
-  //         if (response && response.status === 1) {
-  //             const tagOptions = response.payload.map((tag: any) => ({
-  //                 label: tag.name,
-  //                 value: tag.ID.toString(), // Ensure value is always a string
-  //             }));
-  //             setTags(tagOptions);
-  //         }
-  //     } catch (error: any) {
-  //         // message.error(error);
-  //     }
-  //     setLoading(false);
-  // };
-
-  // Debounce function to optimize API calls
-  // const fetchTags = async (searchText: string) => {
-
-  //     if (searchText.length < 3) {
-  //         setTags([]);
-  //         return;
-  //     }
-
-  //     setLoading(true);
-  //     const query = createQueryString({ q: searchText });
-
-  //     try {
-  //         const response = await featuredFetch({
-  //             input: `tags/list/basic?${query}`,
-  //             init: {
-  //                 method: "GET",
-  //                 headers: {
-  //                     source: "web-admin",
-  //                     "Content-Type": "application/json",
-  //                     Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-  //                 },
-  //             },
-  //         });
-
-
-  //         if (response && response.status === 1) {
-  //             const tagOptions = response.payload.map((tag: any) => ({
-  //                 label: tag.name,
-  //                 value: tag.ID.toString(),
-  //             }));
-  //             setTags(tagOptions);
-  //         } else {
-  //             setTags([]);
-  //         }
-  //     } catch (error: any) {
-  //         // console.error("Error fetching tags:", error);
-  //         setTags([]);
-  //     }
-
-  //     setLoading(false);
-  // };
-
 
   const handleOpenSeoDrawer = async (article: Article) => {
     setEditingArticles(article);
@@ -710,8 +628,6 @@ export default function Index() {
       form.setFieldsValue({ tags: prefilledTags });
 
 
-      // ✅ Update selected tags state
-      setSelectedTags(prefilledTags.map((tag: any) => tag.value));
     }
   }, [seoDrawerVisible, existingArticleDetails])
 
@@ -720,12 +636,12 @@ export default function Index() {
 
 
   // publish on  X
-  const [hoveredImage, setHoveredImage] = useState(false);
-  const [imageUrlOnPublish, setImageUrlOnPublish] = useState<string | null>(null);
   const [publishModalVisible, setPublishModalVisible] = useState(false);
+  const [selectedImages, setSelectedImages] = useState<string[]>([]);
+
   const [selectedArticleForPublish, setSelectedArticleForPublish] = useState<Article | any>(null);
   const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
-    const [imageSelectorDrawerOpen, setImageSelectorDrawerOpen] = useState(false);                   // for upload new code    
+  const [imageSelectorDrawerOpen, setImageSelectorDrawerOpen] = useState(false);                   // for upload new code    
 
 
 
@@ -851,7 +767,7 @@ export default function Index() {
             <Menu>
 
               <Menu.Item key="edit" icon={<SiNginxproxymanager />} onClick={() => handleOpenSeoDrawer(record)}>
-                Edit
+                OG Tags & X card
               </Menu.Item>
               <Menu.Item
                 key="publishOn"
@@ -875,7 +791,6 @@ export default function Index() {
       },
     },
   ];
-
 
 
 
@@ -1317,7 +1232,6 @@ export default function Index() {
 
             onCancel={() => {
               setPublishModalVisible(false)
-              setImageUrlOnPublish("")
             }}
             confirmLoading={loading}
             footer={null}
@@ -1349,48 +1263,68 @@ export default function Index() {
 
 
 
-              <div className="mb-4 relative group" >
-                <div
-                  className="relative w-full  overflow-hidden rounded-md border bg-gray-100 flex items-center justify-center"
-                  onMouseEnter={() => setHoveredImage(true)}
-                  onMouseLeave={() => setHoveredImage(false)}
-                >
-                  <img
-                    src={imageUrlOnPublish || selectedArticleForPublish?.picture}
-                    alt="Article"
-                    className="max-w-full max-h-full object-contain"
-                    style={{
-                      transition: 'all 0.3s ease',
-                      opacity: hoveredImage ? 0.7 : 1
-                    }}
-                    onError={(e) => {
-                      e.currentTarget.src = "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
-                    }}
-                  />
+              <div className="mb-4">
+                <div className="flex items-center justify-center mb-2">
+                  <button
+                    className="btn"
+                    onClick={() => setImageSelectorDrawerOpen(true)}
+                  >
+                    <IoMdImages />
+                    Add Post Images
+                  </button>
+                </div>
 
-                  {hoveredImage && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 transition-all duration-300">
+                {selectedImages.length > 0 && (
+                  <div className="mb-4 bg-gray-50 p-3 rounded-md">
+                    <div className="flex justify-between items-center mb-2">
+                      <h4 className="font-medium">
+                        Selected Images ({selectedImages.length})
+                      </h4>
                       <button
-                        className="btn shadow-lg hover:scale-105 transition-transform"
-                        onClick={() => setImageSelectorDrawerOpen(true)}
+                        onClick={() => setSelectedImages([])}
+                        className="text-sm text-red-500 hover:text-red-700"
                       >
-                        <IoMdImages  />
-                        Change Image
+                        Clear all
                       </button>
                     </div>
-                  )}
-                </div>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedImages.map((imgUrl) => (
+                        <div key={imgUrl} className="relative">
+                          <img
+                            src={imgUrl}
+                            alt="Selected preview"
+                            className="h-16 w-16 object-cover rounded border"
+                          />
+                          <button
+                            onClick={() =>
+                              setSelectedImages(selectedImages.filter(url => url !== imgUrl))
+                            }
+                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <ImageSelectorDrawer
                   open={imageSelectorDrawerOpen}
                   onClose={() => setImageSelectorDrawerOpen(false)}
-                  onImageSelect={(url) => {
-                    setImageUrlOnPublish(url);
+                  onImageSelect={(urls) => {
+                    if (Array.isArray(urls)) {
+                      setSelectedImages(urls);
+                    } else {
+                      setSelectedImages([urls]);
+                    }
                     setImageSelectorDrawerOpen(false);
                   }}
+                  multiple={true}
+                  selectedImages={selectedImages}
+                  setSelectedImages={setSelectedImages}
                 />
               </div>
-
 
               <Form.Item
                 label="# Tag"
@@ -1402,7 +1336,7 @@ export default function Index() {
               <Form.Item
                 label="Synopsis"
                 name="synopsis"
-              
+
               >
                 <Input.TextArea
                   rows={4}

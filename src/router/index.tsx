@@ -106,16 +106,19 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
         return <Navigate to={baseAuthRoute || '/account/login'} replace />;
     }
 
-    // Normal protected route logic
-    return isAuthenticated() ? (
-        children
-    ) : (
-        <Navigate
-            to={`/account/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
-            replace
-            state={{ message: "Please Login First" }}
-        />
-    );
+    if (!isAuthenticated()) {
+        // Pass current path as redirect parameter
+        const currentPath = location.pathname + location.search;
+        return (
+            <Navigate
+                to={`/account/login?redirect=${encodeURIComponent(currentPath)}`}
+                replace
+                state={{ message: "Please Login First" }}
+            />
+        );
+    }
+
+    return children;
 };
 
 

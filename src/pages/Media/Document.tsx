@@ -469,7 +469,7 @@ export default function Document() {
             render: (_, record) => {
 
                 return (
-                    <div className={`border rounded px-3 py-1 text-xs font-semibold flex flex-col items-center bg-red-100 text-red-700 border-red-300`}>
+                    <div className={`border rounded px-3 py-1 text-xs font-semibold flex flex-col items-center bg-green-100 text-green-700 border-green-300`}>
                         <span>{record.uploadedBy}</span>
 
                         <span className="text-[10px] text-gray-500 font-semibold mt-1">

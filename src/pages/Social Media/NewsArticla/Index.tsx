@@ -16,7 +16,7 @@ import { ApiResult } from "../../../utils/api-common";
 import Permissiondenied from "../../notFound/Permissiondenied";
 import ImageSelectorDrawer from "../../../components/ImageSelectorDrawer";
 import { MdOutlinePublic } from "react-icons/md";
-import { IoMdImages } from "react-icons/io";
+import { IoIosLink, IoMdImages } from "react-icons/io";
 
 
 interface Article {
@@ -767,7 +767,7 @@ export default function Index() {
             <Menu>
 
               <Menu.Item key="edit" icon={<SiNginxproxymanager />} onClick={() => handleOpenSeoDrawer(record)}>
-                OG Tags & X card
+                Social Tags
               </Menu.Item>
               <Menu.Item
                 key="publishOn"
@@ -1226,7 +1226,7 @@ export default function Index() {
 
 
           <Modal
-            title="Publish to X"
+            title={<div className="border-b pb-4 text-lg font-semibold">Publish to X</div>}
             visible={publishModalVisible}
             onOk={handlePublishToX}
 
@@ -1249,21 +1249,26 @@ export default function Index() {
               form={form}
               layout="vertical"
               initialValues={{
-                url: `${portalUrl}${selectedArticleForPublish?.url || ''}`,
                 title: selectedArticleForPublish?.titleLng || '',
               }}
             >
 
-              <Form.Item
-                label="URL"
-                name="url"
-              >
-                <Input readOnly className="h-10" />
-              </Form.Item>
 
 
 
-              <div className="mb-4">
+              <div className="relative w-full ">
+                <IoIosLink size={20} className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
+                <input
+                  type="text"
+                  value={`${portalUrl}${selectedArticleForPublish?.url || ''}`}
+                  readOnly
+                  className="w-full text-sm pl-9 pr-3 py-2 rounded-lg border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner focus:outline-none"
+                />
+              </div>
+
+
+
+              <div className="my-4">
                 <div className="flex items-center justify-center mb-2">
                   <button
                     className="btn"
@@ -1327,15 +1332,8 @@ export default function Index() {
               </div>
 
               <Form.Item
-                label="# Tag"
+                label="Text to be posted on X"
                 name="title"
-              >
-                <Input className="h-10" />
-              </Form.Item>
-
-              <Form.Item
-                label="Synopsis"
-                name="synopsis"
 
               >
                 <Input.TextArea
@@ -1343,6 +1341,13 @@ export default function Index() {
                   placeholder="Enter synopsis for X post "
                 />
               </Form.Item>
+              <Form.Item
+                label="# Tag"
+                name="tag"
+              >
+                <Input className="h-10" />
+              </Form.Item>
+
 
             </Form>
           </Modal>

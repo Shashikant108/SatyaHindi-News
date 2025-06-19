@@ -683,10 +683,10 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
     }
   };
 
-  const handleClearAll = () => {
-    setCheckedImages({});
-    setSelectedImages([]);
-  };
+  // const handleClearAll = () => {
+  //   setCheckedImages({});
+  //   setSelectedImages([]);
+  // };
 
 //   const confirmMultipleSelection = () => {
 //     if (selectedImages.length === 0) {
@@ -838,7 +838,7 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
           allowClear
         />
         <div className="space-y-4">
-          {multiple && selectedImages.length > 0 && (
+          {/* {multiple && selectedImages.length > 0 && (
             <div className="bg-gray-100 my-5 p-3 rounded-md">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-sm font-medium">
@@ -872,7 +872,7 @@ const ImageSelectorDrawer: React.FC<ImageSelectorDrawerProps> = ({
                 ))}
               </div>
             </div>
-          )}
+          )} */}
 
           <div className="mt-5 grid grid-cols-3 gap-3 auto-rows-[120px] lg:auto-rows-[140px]">
             {loading ? (

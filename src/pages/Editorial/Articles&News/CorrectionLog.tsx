@@ -293,7 +293,7 @@ export default function CorrectionLog() {
         },
     ];
 
-    const canEdit = checkPermission("news-and-articles", "aEdit");
+    const canEdit = checkPermission("news-and-articles-editorial", "aEdit");
 
 
     return (

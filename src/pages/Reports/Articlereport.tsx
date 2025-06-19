@@ -651,7 +651,7 @@ const Articlereport: React.FC = () => {
                 <Select
                   placeholder="Select Action"
                   style={{ width: 220 }}
-                  defaultValue="published"
+                  defaultValue="views"
                   onChange={handleSelectAction}
                 >
                   <option value="published">Published in this date range</option>

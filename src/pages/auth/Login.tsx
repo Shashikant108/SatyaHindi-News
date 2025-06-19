@@ -9,7 +9,7 @@ import { message, Spin } from "antd";
 import { FaRegUser } from "react-icons/fa";
 import { LoadingOutlined } from "@ant-design/icons";
 
-
+ 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
@@ -100,10 +100,7 @@ const Login = () => {
 
 
 
-        const userSpecificKey = `lastVisitedURL_${result.payload.userDetails.ID}`;
-        const lastURL = localStorage.getItem(userSpecificKey);
-          navigate(redirectPath || lastURL || "/", { replace: true });
-        localStorage.removeItem(userSpecificKey); // Clear after use
+          navigate(redirectPath || "/", { replace: true });
 
       }
       else {

@@ -1745,6 +1745,33 @@ export default function EditPost() {
   };
 
 
+  const handleCheckAccess = async (ID:any) => {
+    try {
+      const token = localStorage.getItem("CMS_TOKEN");
+
+      const res = await featuredFetch<ApiResult<any>>({
+        input: `article/${ID}/check/story-access`,
+        init: {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            source: "web-admin",
+          },
+        },
+      });
+      if (res && res.status === 1) {
+        if (!res.payload.canAccess) {
+          navigate("/editorial/articles-news")
+        } 
+      }
+    } catch (error: any) {
+      message.error(error);
+    }
+  };
+  useEffect(() => {
+    handleCheckAccess(selectedStoryID)
+  }, [selectedStoryID])
 
 
   const getColumns = (fieldId: string): ColumnsType<Article> => [
@@ -2917,7 +2944,7 @@ export default function EditPost() {
                   open={isModalOpen}
                   footer={null}
                   onCancel={handleModalClose}  // Changed to use handleModalClose
-                  closable={!countdownVisible || isPublished} // ✅ updated condition
+                  // closable={!countdownVisible || isPublished} // ✅ updated condition
                   width="90%"
                   maskClosable={false}
                   style={{ top: 15, height: "90vh", padding: 0 }}

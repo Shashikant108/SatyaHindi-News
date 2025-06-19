@@ -159,7 +159,7 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
       init: {
         method: 'POST',
         headers: {
-          source: 'web',
+          source: 'web-admin',
           'Content-Type': 'application/json',
           Authorization: `Bearer ${localStorage.getItem('CMS_TOKEN')}`,
         },

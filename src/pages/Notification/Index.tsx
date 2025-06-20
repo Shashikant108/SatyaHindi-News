@@ -682,7 +682,7 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
         <Menu>
           <Menu.Item key="web" disabled={sentSources.includes("Web")}>
             <Popconfirm
-              title="Are you want to send notification for web ?"
+              title="Are you sure want to send notification for web ?"
               onConfirm={(e) => NotificationStatus(record.ID, 1, e as React.MouseEvent)}
               okText="Yes"
               cancelText="No"
@@ -696,7 +696,7 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
           </Menu.Item>
           <Menu.Item key="android"  disabled={sentSources.includes("Android")}>
             <Popconfirm
-              title="Are you want to send notification for Android ?"
+              title="Are you sure want to send notification for Android ?"
               onConfirm={(e) => NotificationStatus(record.ID, 2, e as React.MouseEvent)}
               okText="Yes"
               cancelText="No"
@@ -710,7 +710,7 @@ const NotificationStatus = async (userId: number, newStatus: number, event: Reac
           </Menu.Item>
           <Menu.Item key="iOS" disabled={sentSources.includes("iOS")}>
             <Popconfirm
-              title="Are you want to send notification for iOS ?"
+              title="Are you sure want to send notification for iOS ?"
               onConfirm={(e) => NotificationStatus(record.ID, 3, e as React.MouseEvent)}
               okText="Yes"
               cancelText="No"

@@ -32,8 +32,7 @@ export default function CategoryManageSeo() {
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
   const [pageSize, setPageSize] = useQueryState("pageSize", { history: "push", defaultValue: 50, parse: Number });
 
-  const [data, setData] = useState<Category[]>([]);
-
+  const [data, setData] = useState<any>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const redLoaderIcon = <LoadingOutlined style={{ fontSize: 24, color: "red" }} spin />;
 
@@ -67,55 +66,56 @@ export default function CategoryManageSeo() {
     }, 300);
   };
 
+const slugify = (str: string) => 
+  str.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
 
 
+const handleSEO = async (category: Category) => {
+  setEditingCategory(category);
+  setIsDrawerOpen(true);
 
-  const handleSEO = async (category: Category) => {
-    setEditingCategory(category);
-    setIsDrawerOpen(true);
-
-    try {
-      const response = await featuredFetch<ApiResult<any>>({
-        input: `category/${category.ID}/details/seo`,
-        init: {
-          method: "GET",
-          headers: {
-            source: "web-admin",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
-          },
+  try {
+    const response = await featuredFetch<ApiResult<any>>({
+      input: `category/${category.ID}/details/seo`,
+      init: {
+        method: "GET",
+        headers: {
+          source: "web-admin",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
         },
+      },
+    });
+
+    if (response?.status === 1 && response?.payload) {
+      const seoData = response.payload;
+
+      form.setFieldsValue({
+        url: seoData.url || slugify(category.EnglishName), // Fallback to slugified name
+        metaTitle: seoData.title || null,
+        keywords: seoData.keywords || null,
+        metaDescription: seoData.description || null,
       });
-
-      // const EnglishTitleslug = slugify(category?.EnglishName);
-
-
-      if (response?.status === 1 && response?.payload) {
-        const seoData = response.payload;
-
-        form.setFieldsValue({
-          url: seoData?.url ,
-          metaTitle: seoData.title || null,
-          keywords: seoData.keywords || null,
-          metaDescription: seoData.description || null
-
-        });
-
-      }
-      // form.setFieldsValue({
-      //   url: EnglishTitleslug,
-      //   metaTitle: null,
-      //   keywords: [],
-      //   metaDescription: null,
-      // });
-    } catch (error: any) {
-      // error
-      //   ?.split(",")
-      //   .map((e: string) => e.trim())
-      //   .forEach((err: string) => message.error(err));
-      // console.error('Error:', error);
+    } else {
+      // Initialize with default values if API fails
+      form.setFieldsValue({
+        url: slugify(category.EnglishName),
+        metaTitle: null,
+        keywords: null,
+        metaDescription: null,
+      });
     }
-  };
+  } catch (error) {
+    console.error('Error fetching SEO data:', error);
+    // Fallback to default values on error
+    form.setFieldsValue({
+      url: slugify(category.EnglishName),
+      metaTitle: null,
+      keywords: null,
+      metaDescription: null,
+    });
+  }
+};
 
   const handleSaveSEO = async () => {
     try {
@@ -164,8 +164,8 @@ export default function CategoryManageSeo() {
 
         // ✅ Update state only if response has payload with metaData
         if (response.payload && 'metaData' in response.payload) {
-          setData((prevCategories) =>
-            prevCategories.map((cat) =>
+          setData((prevCategories:any) =>
+            prevCategories.map((cat:any) =>
               cat.ID === editingCategory.ID ? { ...cat, ...response.payload.metaData } : cat
             )
           );
@@ -252,8 +252,8 @@ export default function CategoryManageSeo() {
   const PinnedToggleStatus = async (categoryId: number, currentStatus: number) => {
     try {
       // Optimistically update UI
-      setData((prev) =>
-        prev.map((user) =>
+      setData((prev:any) =>
+        prev.map((user:any) =>
           user.ID === categoryId ? { ...user, userStatus: currentStatus === 1 ? 0 : 1 } : user
         )
       );
@@ -278,8 +278,8 @@ export default function CategoryManageSeo() {
       } else {
         message.error(response?.payload?.message || 'Failed to update category status.');
         // Revert local state on failure
-        setData((prev) =>
-          prev.map((user) =>
+        setData((prev:any) =>
+          prev.map((user:any) =>
             user.ID === categoryId ? { ...user, userStatus: currentStatus } : user
           )
         );
@@ -289,8 +289,8 @@ export default function CategoryManageSeo() {
       message.error('Failed to update category status.');
 
       // Revert local state on error
-      setData((prev) =>
-        prev.map((user) =>
+      setData((prev:any) =>
+        prev.map((user:any) =>
           user.ID === categoryId ? { ...user, userStatus: currentStatus } : user
         )
       );

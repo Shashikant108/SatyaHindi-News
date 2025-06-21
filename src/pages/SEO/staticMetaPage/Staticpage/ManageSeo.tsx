@@ -50,7 +50,7 @@ const ManageSeo: React.FC<AddUserProps> = ({
         // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
         
         description: record.metaDesc,
-        pageUrl: record.slug ,
+        pageUrl: editdata.title ,
         pageID: record.pageID,
       });
     }

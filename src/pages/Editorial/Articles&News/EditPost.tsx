@@ -1683,7 +1683,7 @@ export default function EditPost() {
       const match = existingArticleDetails.storyReadTime.match(/(\d+)\s*Min/i); // extract number of minutes
       if (match) {
         const minutes = parseInt(match[1], 10);
-        const seconds = minutes * 60;
+        const seconds = 0.5 * minutes * 60;   //actual time to half time
         setTimeLeft(seconds);
         setCountdownVisible(true);
       } else {
@@ -1745,7 +1745,7 @@ export default function EditPost() {
   };
 
 
-  const handleCheckAccess = async (ID:any) => {
+  const handleCheckAccess = async (ID: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
 
@@ -1763,7 +1763,7 @@ export default function EditPost() {
       if (res && res.status === 1) {
         if (!res.payload.canAccess) {
           navigate("/editorial/articles-news")
-        } 
+        }
       }
     } catch (error: any) {
       message.error(error);
@@ -2021,7 +2021,7 @@ export default function EditPost() {
                   />
                 ) : (
                   <div className="text-red-500 font-medium -mt-4  ">
-                    Invalid or unsupported video URL. Please enter only youtube, vimeo, dailymotion video url                  </div>
+                    Invalid or unsupported video URL. Please enter only youtube, vimeo, dailymotion video url     </div>
                 )}
 
               </div>

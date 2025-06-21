@@ -1348,6 +1348,13 @@ export default function Index() {
                 <Input className="h-10" />
               </Form.Item>
 
+              <button
+                className="btn"
+                // onClick={() => handlePostSave("AddUser")}
+              //  disabled={!checkPermission(1000102, "aAdd")}
+              >
+                 Post
+              </button>
 
             </Form>
           </Modal>

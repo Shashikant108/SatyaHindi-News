@@ -116,7 +116,7 @@ const MainLayout = () => {
 
         {/* Make Content scrollable and push footer to bottom */}
         <Content className="flex-1 overflow-auto p-5">
-          <Outlet />
+          <Outlet context={{ collapsed, setCollapsed }}/>
         </Content>
 
         {/* Fixed Footer */}

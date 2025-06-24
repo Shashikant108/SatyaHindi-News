@@ -48,11 +48,32 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
           seoKeywords: metaKeyword,
           // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
           description: record.metaDesc,
-          pageUrl: editdata.pages ,
+          // pageUrl: editdata.pages ,
           pageID: record.pageID,
         });
       }
   };
+
+      const generateSlug = (text: string): string => {
+        if (!text) return '';
+          // const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL; 
+          return  text
+          .toLowerCase()
+          .replace(/[^\w\s-]/g, '') 
+          .replace(/\s+/g, '-')   
+          .replace(/-+/g, '-')   
+          .trim(); 
+      };
+      
+      useEffect(() => {
+        if (open && editdata) {
+          const pageNameToUse = editdata.pages  || "";
+          const generatedSlug = generateSlug(pageNameToUse);
+          form.setFieldsValue({
+            pageUrl: generatedSlug,
+          });
+        }
+      }, [open, editdata]);
 
   const onFinish = async (values: any) => {
     try {

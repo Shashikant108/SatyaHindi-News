@@ -64,9 +64,18 @@ const SeoDrawer: React.FC<SeoDrawerProps> = ({ visible, onClose, articleID, refr
         setLoading(false);
     };
 
+    // const filteredTags = tags.filter(
+    //     (tag) => tag.label.toLowerCase() !== searchText.trim().toLowerCase()
+    // );
+
     const filteredTags = tags.filter(
-        (tag) => tag.label.toLowerCase() !== searchText.trim().toLowerCase()
-    );
+  (tag) =>
+    !selectedTags.some(
+      (selected) =>
+        selected.label.toLowerCase() === tag.label.toLowerCase()
+    )
+);
+
 
     const handleSaveSEO = async () => {
         try {

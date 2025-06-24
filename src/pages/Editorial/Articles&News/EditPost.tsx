@@ -33,7 +33,7 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { createQueryString, slugify, } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
-import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate,  useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import moment, { Moment } from "moment";
@@ -80,10 +80,7 @@ interface TranslatorType {
   amount: number;
 };
 
-interface OutletContext {
-  collapsed: boolean;
-  setCollapsed: (collapsed: boolean) => void;
-}
+
 
 export default function EditPost() {
 
@@ -96,7 +93,6 @@ export default function EditPost() {
     AiOutlineLink,
     FaFacebookF,
     RiTwitterXFill,
-
     AiOutlineInstagram,
     ImMagicWand,
     GrBlockQuote,
@@ -110,7 +106,6 @@ export default function EditPost() {
     GiRadioTower
   };
 
-  const { setCollapsed } = useOutletContext<OutletContext>();
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [browseUrl, setBrowseUrl] = useState<string | null>(null);
@@ -762,7 +757,6 @@ export default function EditPost() {
   const fetchArticleDetails = async () => {
 
     try {
-      setCollapsed(true)
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/${selectedStoryID}/details`,
         init: {
@@ -882,6 +876,7 @@ export default function EditPost() {
           translator: data.author.translatorId,
           translatorAmount: data.financials.otherAmount,
           photoCaption: data.media.heroImage.caption,
+          photoAltText: data.media.heroImage.imageAlt,
           imageUrl: data.media.heroImage.src,
           leadVideoURL: data.media.heroVideo.src,
           timeLimit: data.miscellaneous.breakingTime
@@ -1221,7 +1216,8 @@ export default function EditPost() {
         media: {
           heroMedia: {
             heroMediaSrc: imageUrl ? imageUrl : values.leadImage,
-            heroMediaCaption: values.photoCaption || existingArticleDetails.media.heroImage.caption
+            heroMediaCaption: values.photoCaption || existingArticleDetails.media.heroImage.caption,
+            heroMediaAlt: values.photoAltText || existingArticleDetails.media.heroImage.imageAlt
           },
         },
         people: {
@@ -1697,8 +1693,8 @@ export default function EditPost() {
 
   useEffect(() => {
     if (isModalOpen && existingArticleDetails?.storyReadTime) {
-      // const match = existingArticleDetails.storyReadTime.match(/(\d+)\s*Min/i); // extract number of minutes
-      const match = 0
+      const match = existingArticleDetails.storyReadTime.match(/(\d+)\s*Min/i); // extract number of minutes
+      // const match = 0
       if (match) {
         const minutes = parseInt(match[1], 10);
         const seconds = 0.5 * minutes * 60;   //actual time to half time
@@ -3304,6 +3300,9 @@ export default function EditPost() {
             {/* Photo Caption */}
             <Form.Item label="Photo Caption" name="photoCaption">
               <Input placeholder="Enter photo caption" />
+            </Form.Item>
+            <Form.Item label="Photo AltText" name="photoAltText">
+              <Input placeholder="Enter photo AltText" />
             </Form.Item>
           </div>
         </div>

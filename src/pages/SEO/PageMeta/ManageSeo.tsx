@@ -64,7 +64,6 @@ const ManageSeo: React.FC<AddUserProps> = ({ fetchPages, setOpen, open,editdata 
           .replace(/-+/g, '-')   
           .trim(); 
       };
-      
       useEffect(() => {
         if (open && editdata) {
           const pageNameToUse = editdata.pages  || "";

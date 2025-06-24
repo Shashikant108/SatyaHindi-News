@@ -3,7 +3,6 @@ import { Form, Input, Col, Row, message, Select } from "antd";
 import "react-quill/dist/quill.snow.css";
 import featuredFetch from "../../../../utils/featured-fetch";
 
-
 interface AddUserProps {
   setOpen: (open: boolean) => void;
   fetchPages: () => void;

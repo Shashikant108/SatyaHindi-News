@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, } from "antd";
 import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import { Link,  } from "react-router-dom";
+import { Link, } from "react-router-dom";
 
 import { useQueryState, parseAsString } from "nuqs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
@@ -71,7 +71,7 @@ export default function ArticlesAndNews() {
   const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({});
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  const [userID, setUserID] = useState<number>(0);  
+  const [userID, setUserID] = useState<number>(0);
   const tableTopRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -425,7 +425,7 @@ export default function ArticlesAndNews() {
         if (res.payload.canAccess) {
 
           window.open(`/editorial/articles-news/edit-post/?storyId=${article.ID}`, '_blank');
-         
+
 
         } else {
           message.error(res.payload.errorMessage);
@@ -640,12 +640,23 @@ export default function ArticlesAndNews() {
               />
 
               {checkPermission("news-and-articles-editorial", "aAdd") && (
-                <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto" onClick={() => setCollapsed(true)} // 👈 Collapse on click
+                // <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto" onClick={() => setCollapsed(true)} // 👈 Collapse on click
+                // >
+                //   <button className="btn text-right">
+                //     <PlusOutlined /> Add
+                //   </button>
+                // </Link>
+                <a
+                  href="/editorial/articles-news/add-new-post"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-auto"
                 >
                   <button className="btn text-right">
                     <PlusOutlined /> Add
                   </button>
-                </Link>
+                </a>
+
               )}
 
             </div>

@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Row, Col, Dropdown, Menu, Modal, } from "antd";
+import { Table, Input, Space, DatePicker, Select, message, Spin, Drawer, Form, Button, Row, Col, Dropdown, Menu, Modal, Tag, } from "antd";
 import { SearchOutlined, LoadingOutlined, UploadOutlined, DeleteOutlined, PictureOutlined, EllipsisOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 
@@ -644,31 +644,61 @@ export default function Index() {
   const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
   const [imageSelectorDrawerOpen, setImageSelectorDrawerOpen] = useState(false);                   // for upload new code    
 
+  const [inputValue, setInputValue] = useState("");
+  const [tags, setTags] = useState<any>([]);
 
+  const handleKeyDown = (e: any) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      const newTag = inputValue.trim();
+      if (newTag !== "") {
+        setTags([...tags, newTag]); // ✅ Duplicates allowed
+        setInputValue("");
+      }
+    }
+  };
+
+  const handleRemove = (index: any) => {
+    const newTags = [...tags];
+    newTags.splice(index, 1);
+    setTags(newTags);
+  };
+  const [postText, setPostText] = useState("");
 
   // Add this function to handle opening the modal
   const handleOpenPublishModal = (article: Article) => {
     setSelectedArticleForPublish(article);
     setPublishModalVisible(true);
+    const initialText = `${article.titleLng || ''}\n${article.writerName || ''}`.trim();
+    setPostText(initialText);
+
+    // Also set the form value to keep it in sync
+    postForm.setFieldsValue({
+      title: initialText
+    });
+    if (article.picture) {
+      setSelectedImages([article.picture]);
+    } else {
+      setSelectedImages([]);
+    }
   };
+
 
   // Add this function to handle publishing (you'll need to implement the actual API call)
   const handlePublishToX = async () => {
     if (!selectedArticleForPublish) return;
-    const values = await postForm.validateFields();
 
     try {
       setLoading(true);
       const payload = {
-        postText: values.title || "", // Text to be posted
-        tags: values.tag || "", // Hashtags
+        title: postText || "", // Use the controlled state
+        articleUrl: `${portalUrl}${selectedArticleForPublish.url || ''}`,
+        tags: tags || [], // Hashtags
         imageUrls: selectedImages, // Array of image URLs
-        articleUrl: `${portalUrl}${selectedArticleForPublish.url || ''}` 
       };
-      console.log(payload,"payeslosfdjnwj")
 
       const response = await featuredFetch<ApiResult<any>>({
-        input: `article/${selectedArticleForPublish.ID}/publish-to-x`,
+        input: `post-to-twitter`,
         init: {
           method: "POST",
           headers: {
@@ -680,16 +710,15 @@ export default function Index() {
         },
       });
 
-      if (response?.status === 1) {
+      if (response?.success === true) {
         message.success("Article successfully posted to X");
         setPublishModalVisible(false);
         setSelectedImages([]);
-        form.resetFields();
       } else {
         message.error(response?.message || "Failed to post to X");
       }
     } catch (error: any) {
-      message.error(error.message || "Error posting to X");
+      message.error(error || "Error posting to X");
     } finally {
       setLoading(false);
     }
@@ -796,7 +825,7 @@ export default function Index() {
                 icon={<MdOutlinePublic />}
                 onClick={() => handleOpenPublishModal(record)}
               >
-                Publish On X
+                Post On X
               </Menu.Item>
 
             </Menu>
@@ -1248,11 +1277,19 @@ export default function Index() {
 
 
           <Modal
-            title={<div className="border-b pb-4 text-lg font-semibold">Publish to X</div>}
+            title={<div className="border-b pb-4 text-lg font-semibold">Post to X</div>}
             visible={publishModalVisible}
             onCancel={() => {
-              setPublishModalVisible(false)
+              postForm.resetFields(); // Reset form fields
+              setPublishModalVisible(false);
+              setSelectedArticleForPublish(null); // Reset selected article
+              setSelectedImages([]); // Clear selected images
+              setTags([]); // Clear tags
+              setInputValue(""); // Clear input
+              setPostText(""); // Reset text state
+
             }}
+
             confirmLoading={loading}
             footer={null}
             width="50%"
@@ -1268,9 +1305,7 @@ export default function Index() {
             <Form
               form={postForm}
               layout="vertical"
-              initialValues={{
-                title: selectedArticleForPublish?.titleLng || '',
-              }}
+
             >
               <div className="relative w-full ">
                 <IoIosLink size={20} className='absolute inset-y-0 left-2 top-2 p-1  flex items-center  bg-gray-100 rounded-full text-black text-md' />
@@ -1281,8 +1316,6 @@ export default function Index() {
                   className="w-full text-sm pl-9 pr-3 py-2 rounded-lg border border-gray-300 bg-gray-300 text-gray-800 font-semibold shadow-inner focus:outline-none"
                 />
               </div>
-
-
 
               <div className="my-4">
                 <div className="flex items-center justify-center mb-2">
@@ -1350,19 +1383,36 @@ export default function Index() {
               <Form.Item
                 label="Text to be posted on X"
                 name="title"
-
               >
                 <Input.TextArea
                   rows={4}
-                  placeholder="Enter synopsis for X post "
+                  value={postText} // Controlled value
+                  onChange={(e) => {
+                    setPostText(e.target.value); // Update state on change
+                    postForm.setFieldsValue({ title: e.target.value }); // Sync with form
+                  }}
+                  placeholder="Enter text for X post"
                 />
               </Form.Item>
-              <Form.Item
-                label="# Tag"
-                name="tag"
-              >
-                <Input className="h-10" />
+
+              <Form.Item label="# Tag" name="tags">
+                <>
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {tags.map((tag: any, index: number) => (
+                      <Tag key={index} color="green" closable onClose={() => handleRemove(index)}>
+                        {tag}
+                      </Tag>
+                    ))}
+                  </div>
+                  <Input
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Type and press Comma"
+                  />
+                </>
               </Form.Item>
+
 
               <button
                 className="btn"

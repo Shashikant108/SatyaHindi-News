@@ -1,8 +1,8 @@
 
-import { DatePicker,  Form, Input, message, Popconfirm,  Spin, Table } from 'antd'
-import {  useEffect, useState } from 'react';
+import { DatePicker, Form, Input, message, Popconfirm, Spin, Table } from 'antd'
+import { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
-import { useNavigate, useSearchParams, } from 'react-router-dom';
+import {  useSearchParams, } from 'react-router-dom';
 import featuredFetch from '../../../utils/featured-fetch';
 import { ApiResult } from '../../../utils/api-common';
 import { useQueryState } from 'nuqs';
@@ -124,10 +124,6 @@ export default function CorrectionLog() {
     }
 
 
-    const [canAccess, setCanAccess] = useState(false);
-    //   const [selectedArticle, setSelectedArticle] = useState<any>(null);
-    const navigate = useNavigate(); // Ensure useNavigate is imported
-
     const handleCheckAccess = async () => {
 
         try {
@@ -146,7 +142,7 @@ export default function CorrectionLog() {
 
             if (response && response.status === 1) {
                 if (response.payload.canAccess) {
-                    setCanAccess(true);
+                    window.open(`/editorial/articles-news/edit-post/?storyId=${selectedStoryID}`, '_blank');
                 } else {
                     message.error(response.payload.errorMessage);
                 }
@@ -156,11 +152,7 @@ export default function CorrectionLog() {
         }
     };
 
-    useEffect(() => {
-        if (canAccess && selectedStoryID) {
-            navigate(`/editorial/articles-news/edit-post/?storyId=${selectedStoryID}`);
-        }
-    }, [canAccess, selectedStoryID, navigate]);
+   
 
 
     const fetchCorrectioLogs = async () => {

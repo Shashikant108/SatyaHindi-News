@@ -11,6 +11,7 @@ import Profile from "../components/Profile";
 import Sidebar from "./Sidebar";
 import { Footer } from "antd/es/layout/layout";
 import { RxCross2 } from "react-icons/rx";
+// import PermissionGuard from '../components/PermissionGuard';
 
 import { useUserContext } from "../context/AuthContext";
 const { Header, Content } = Layout;
@@ -54,7 +55,7 @@ const MainLayout = () => {
   }, []);
 
   // In your MainLayout component
-  
+
 
   return (
     <Layout className="w-full  ">
@@ -116,7 +117,9 @@ const MainLayout = () => {
 
         {/* Make Content scrollable and push footer to bottom */}
         <Content className="flex-1 overflow-auto p-5">
-          <Outlet context={{ collapsed, setCollapsed }}/>
+          {/* <PermissionGuard> */}
+            <Outlet context={{ collapsed, setCollapsed }} />
+          {/* </PermissionGuard> */}
         </Content>
 
         {/* Fixed Footer */}

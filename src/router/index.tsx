@@ -63,25 +63,7 @@ import { isAuthenticated } from "../utils/helpers.ts";
 
 
 
-// const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-//     const location = useLocation();
 
-//     // If path starts with `/account/login/*`, remove the invalid part
-//     if (location.pathname.startsWith('/account/login/')) {
-//         return <Navigate to="/account/login" replace />;
-//     }
-
-//     // Normal protected route logic
-//     return isAuthenticated() ? (
-//         children
-//     ) : (
-//         <Navigate
-//             to={`/account/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
-//             replace
-//             state={{ message: "Please Login First" }}
-//         />
-//     );
-// };
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     const location = useLocation();
@@ -100,23 +82,71 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
     // If invalid (e.g., /account/login/foo), strip the extra part
     if (isInvalidAuthPath) {
+        console.log("isInvalidAuthPath 1")
         const baseAuthRoute = authRoutes.find(route =>
             location.pathname.startsWith(`${route}/`)
         );
+        console.log("isInvalidAuthPath 2")
         return <Navigate to={baseAuthRoute || '/account/login'} replace />;
     }
 
-    // Normal protected route logic
-    return isAuthenticated() ? (
-        children
-    ) : (
-        <Navigate
-            to={`/account/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
-            replace
-            state={{ message: "Please Login First" }}
-        />
-    );
+    if (!isAuthenticated()) {
+        // Pass current path as redirect parameter
+        const currentPath = location.pathname + location.search;
+        console.log("!isAuthenticated")
+        return (
+            <Navigate
+                to={`/account/login?redirect=${encodeURIComponent(currentPath)}`}
+                replace
+                state={{ message: "Please Login First" }}
+            />
+        );
+    }
+
+    return children;
 };
+
+
+// function PermissionWrapper({ children }: { children: React.ReactNode }) {
+//     const location = useLocation();
+//     const storedPermissions = JSON.parse(localStorage.getItem("Module") || "[]");
+
+//     // Check if user has permission for current route
+//     const hasPermission = (path: string) => {
+//         const findModule = (modules: any[]): any => {
+//             for (const mod of modules) {
+//                 if (mod.modulePath?.toLowerCase() === path.toLowerCase()) return mod;
+//                 if (mod.children) {
+//                     const found = findModule(mod.children);
+//                     if (found) return found;
+//                 }
+//             }
+//             return null;
+//         };
+
+//         const module = findModule(storedPermissions);
+//         return module?.aView === 1;
+//     };
+
+//     // Public routes that bypass permission checks
+//     const publicRoutes = ['/'];
+//     if (publicRoutes.includes(location.pathname)) {
+//         return children;
+//     }
+
+//     // Check authentication
+//     if (!isAuthenticated()) {
+//         return <Navigate to={`/account/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
+//     }
+
+//     // Check permissions
+//     if (!hasPermission(location.pathname)) {
+//         return <div className="p-8 text-center">403 - Permission Denied</div>;
+//     }
+
+//     return children;
+// }
+
 
 
 const router = createBrowserRouter([
@@ -139,7 +169,12 @@ const router = createBrowserRouter([
         element: (
             <ProtectedRoute>
                 <MainLayout />
-            </ProtectedRoute>),
+            </ProtectedRoute>
+
+            // <PermissionWrapper>
+            //     <MainLayout />
+            // </PermissionWrapper>
+        ),
         children: [
             {
                 path: "/",

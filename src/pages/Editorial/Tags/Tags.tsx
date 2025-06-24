@@ -366,11 +366,11 @@ export default function Tags() {
           <h1 className="text-lg font-bold mb-4 flex items-center gap-2"><IoPricetagsOutline/>Tags</h1>
           <div className="bg-white p-5 rounded-md shadow-md">
             {/* Search Bar */}
-            <div className="flex gap-4 items-center mb-4">
+            <div className="flex justify-between items-center mb-4">
 
               <Input
                 placeholder="Search here"
-                className="w-full lg:w-1/4 rounded-md mb-3"
+                className="w-full lg:w-1/4 rounded-md"
                 prefix={<SearchOutlined />}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

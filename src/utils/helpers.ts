@@ -2,6 +2,7 @@ import { UploadFile } from 'antd';
 
 import { ApiResult, UploadType } from './api-common';
 import { useEffect, useState } from 'react';
+// import { matchPath } from 'react-router-dom';
 
 
 const getStoredPermissions = () => {
@@ -51,6 +52,43 @@ export const usePermissions = () => {
 };
 
 
+// permission check by url 
+// export const usePermissions = () => {
+//   const [storedPermissions] = useState<any[]>(getStoredPermissions());
+
+//   const findModuleByPath = (modules: any[], path: string): any | null => {
+//     const cleanPath = path.split('?')[0].replace(/\/+$/, '').toLowerCase();
+    
+//     for (const mod of modules) {
+//       const modulePath = mod.modulePath?.trim().toLowerCase();
+//       if (modulePath === cleanPath) return mod;
+//       if (modulePath && matchPath({ path: modulePath }, cleanPath)) return mod;
+//       if (mod.children?.length > 0) {
+//         const found = findModuleByPath(mod.children, cleanPath);
+//         if (found) return found;
+//       }
+//     }
+//     return null;
+//   };
+
+//   const checkCurrentPermission = (permissionType: "aAdd" | "aEdit" | "aDelete" | "aView") => {
+//     const path = window.location.pathname;
+    
+//     // Always allow root route
+//     if (path === "/") return true;
+    
+//     const module = findModuleByPath(storedPermissions, path);
+//     return !!module && module[permissionType] === 1;
+//   };
+
+//   return { checkCurrentPermission };
+// };
+
+
+
+
+
+
 export const createQueryString = (obj: Record<string, string | number | boolean | null | undefined>): string => {
   return Object.keys(obj)
     .filter((key) => obj[key])
@@ -98,5 +136,5 @@ export const slugify = (str: string | null) => {
 
 
 export const isAuthenticated = () => {
-  return !!localStorage.getItem("CMS_TOKEN");
+  return !!localStorage.getItem("CMS_TOKEN");  // !! converts the result to a boolean:
 };

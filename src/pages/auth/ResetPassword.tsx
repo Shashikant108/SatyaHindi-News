@@ -92,6 +92,7 @@ const ResetPassword = () => {
       if (result?.status === 1) {
         message.success("Password reset successful");
         localStorage.removeItem(CMS_TEMP_TOKEN)
+        console.log('handleResetPassword')
         navigate("/account/login");
       } else {
         message.error(result?.message || "Failed to reset password");
@@ -194,8 +195,8 @@ const ResetPassword = () => {
                     // rel="noopener noreferrer"
                     className="text-red-500 hover:underline font-semibold"
                   >
-                    Powered by <span className="font-bold">Page Engine</span> 
-                    </a>
+                    Powered by <span className="font-bold">Page Engine</span>
+                  </a>
                 </p>
               </div>
             </div>

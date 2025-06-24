@@ -308,7 +308,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
   }, [selectedKeys, menuItems, collapsed]);
 
   return (
-    <Sider collapsed={collapsed} className="shadow-md bg-white pt-0" width={isMobile ? "" : '17%'}>
+    <Sider collapsed={collapsed}  className="shadow-md bg-white h-full pt-0" width={isMobile ? "" : '17%'}>
       <Link to="/">
         <div className="flex items-center justify-center w-full bg-white">
           {collapsed ? <img src="/images/logo.jpg" alt="logo" className="w-1/2 mt-2" /> : <img src="/images/logofull.png" alt="full logo" className="w-4/5 mt-2" />}
@@ -319,10 +319,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean; setCollapsed?: (collapsed:
           <Spin indicator={redLoaderIcon} />
         </div>
       ) : (
-        <div ref={menuRef} className="h-full menu-scrollable">
+        <div ref={menuRef} className=" h-full  menu-scrollable">
           <Menu
             mode="inline"
-            className="h-full px-2 custom-menu"
+            className=" px-2  custom-menu"
             items={menuItems}
             selectedKeys={selectedKeys}
             openKeys={openKeys}

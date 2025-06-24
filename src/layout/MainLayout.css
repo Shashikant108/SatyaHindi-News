@@ -68,9 +68,9 @@ body {
 
 .menu-scrollable {
   overflow-y: auto;
-  height: calc(100vh - 60px);
+  height: calc(100vh - 64px);
   /* Adjust for the logo/header height */
-  padding: 26px 0;
+  padding: 10px 0px 20px 0px;
   /* Add padding to the top and bottom */
 }
 

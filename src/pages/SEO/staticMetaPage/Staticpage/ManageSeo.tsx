@@ -28,6 +28,27 @@ const ManageSeo: React.FC<AddUserProps> = ({
     pagesdetails();
   }, [editdata.id]);
 
+  const generateSlug = (text: string): string => {
+    if (!text) return '';
+      // const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL; 
+      return  text
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '') 
+      .replace(/\s+/g, '-')   
+      .replace(/-+/g, '-')   
+      .trim(); 
+  };
+  
+  useEffect(() => {
+    if (open && editdata) {
+      const pageNameToUse = editdata.title || "";
+      const generatedSlug = generateSlug(pageNameToUse);
+      form.setFieldsValue({
+        pageUrl: generatedSlug,
+      });
+    }
+  }, [open, editdata]);
+
   const pagesdetails = async () => {
     const response = await featuredFetch<{}>({
       input: `static/page/seo/${editdata.id}`,
@@ -44,13 +65,14 @@ const ManageSeo: React.FC<AddUserProps> = ({
       const record = response.payload[0];
       // const metaKeyword = record.metaKeyword?.join(", ") || "";
       const metaKeyword = record.metaKeyword || [];
+
       form.setFieldsValue({
         seoMetaTitle: record.metaTitle,
         seoKeywords: metaKeyword,
         // metaKeyword: record.metaKeyword?.length ? record.metaKeyword.join(', ') : '',
         
         description: record.metaDesc,
-        pageUrl: editdata.title ,
+        // pageUrl: editdata.title ,
         pageID: record.pageID,
       });
     }

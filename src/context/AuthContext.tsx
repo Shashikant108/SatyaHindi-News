@@ -65,6 +65,7 @@ type UserContextProviderProps = {
 
 const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const [state, dispatch] = useReducer(userReducer, initialState);
+
   const login = (userInfo: UserInfo, authToken: string, expiresIn: number) => {
 
     const expiresInMs = expiresIn * 1000; // convert to milliseconds
@@ -79,18 +80,8 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
   const logout = async () => {
     try {
       if (state.token) {
-        // localStorage.setItem("lastVisitedURL", window.location.pathname); // ✅ move this before clear
 
-
-        const userInfo = state?.user?.ID;
-
-        // Store last visited URL with user-specific key
-        if (userInfo) {
-          localStorage.setItem(
-            `lastVisitedURL_${userInfo}`,
-            window.location.pathname
-          );
-        }
+        const currentPath = window.location.pathname + window.location.search;
 
 
         const result = await featuredFetch<ApiResult<any>>({
@@ -111,11 +102,9 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
           localStorage.removeItem(CMS_TOKEN);
           localStorage.removeItem(CMS_USERINFO);
           localStorage.removeItem(CMS_TOKEN_EXPIRATION);
+        console.log('logout')
+          window.location.href = `/account/login?redirect=${encodeURIComponent(currentPath)}`;
 
-          window.location.href = "/account/login";
-          if (window.history) {
-            window.history.pushState(null, "", "/account/login");
-          }
         } else {
           message.warning(result.message || "Logout failed on server");
         }
@@ -146,8 +135,14 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
 
 
       if (response.messageCode === "INVALID_TOKEN") {
-        localStorage.clear()
-        window.location.href = "/account/login";
+
+        localStorage.removeItem(CMS_TOKEN);
+        localStorage.removeItem(CMS_USERINFO);
+        localStorage.removeItem(CMS_TOKEN_EXPIRATION);
+        const currentPath = location.pathname + location.search;
+        console.log('changeLoginStatus')
+        window.location.href = `/account/login?redirect=${encodeURIComponent(currentPath)}`;
+
       }
       if (response.messageCode === "UNAUTHORIZED" || response.messageCode === "FORBIDDEN") {
         await logout();
@@ -157,6 +152,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
 
     } catch (error: any) {
       throw error;
+
     }
   };
 

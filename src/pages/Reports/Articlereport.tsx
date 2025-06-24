@@ -648,15 +648,15 @@ const Articlereport: React.FC = () => {
                   />
                 </Space>
 
-           <Select
-               placeholder="Select Action"
-               style={{ width: 220 }}
-              defaultValue="views"
-              onChange={handleSelectAction}
-             >
-            <option value="published">Published in this date range</option>
-            <option value="views">Viewed in this date range</option>
-          </Select>
+                <Select
+                  placeholder="Select Action"
+                  style={{ width: 220 }}
+                  defaultValue="views"
+                  onChange={handleSelectAction}
+                >
+                  <option value="published">Published in this date range</option>
+                  <option value="views">Viewed in this date range</option>
+                </Select>
 
 
               </Space>

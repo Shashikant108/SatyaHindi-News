@@ -719,7 +719,7 @@ const Index: React.FC = () => {
 
   return (
     <div>
-      {checkPermission("contributions  ", "aView") ? (
+      {checkPermission("contributions", "aView") ? (
         <div className="bg-gray-100">
           <h1 className="text-lg font-bold mb-4 flex">
             <AiOutlineGift className="mr-1 mt-[6px] text-[16px]" />

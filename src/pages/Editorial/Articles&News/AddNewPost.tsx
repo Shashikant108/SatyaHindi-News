@@ -19,7 +19,7 @@ import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { createQueryString } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
 import { debounce } from 'lodash';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate,  } from 'react-router-dom';
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import { RiTwitterXFill, RiVideoChatLine } from 'react-icons/ri';
 import { GiRadioTower, GiSave } from 'react-icons/gi';
@@ -67,6 +67,9 @@ interface TranslatorType {
     tranlatorNameHindi: string;
     amount: number;
 };
+
+
+
 export default function AddNewPost() {
 
     const iconsMap: any = {
@@ -163,11 +166,6 @@ export default function AddNewPost() {
     const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
     const [description, setDescription] = useState("");
     const [synopsis, setSynopsis] = useState("");
-
-
-
-
-
 
 
 
@@ -1008,7 +1006,9 @@ export default function AddNewPost() {
                 media: {
                     heroMedia: {
                         heroMediaSrc: imageUrl,
-                        heroMediaCaption: values.photoCaption
+                        heroMediaCaption: values.photoCaption,
+                        heroMediaAlt: values.photoAltText 
+
                     },
                 },
                 people: {
@@ -1065,6 +1065,8 @@ export default function AddNewPost() {
 
                 if (key === "save") {
                     navigate(`/editorial/articles-news/edit-post/?storyId=${response.payload.ID}`);
+                    // window.open(`/editorial/articles-news/edit-post/?storyId=${response.payload.ID}`, '_blank');
+
                 }
                 return true
                 // form.resetFields();
@@ -2758,6 +2760,9 @@ export default function AddNewPost() {
                         {/* Photo Caption */}
                         <Form.Item label="Photo Caption" name="photoCaption">
                             <Input placeholder="Enter photo caption" />
+                        </Form.Item>
+                        <Form.Item label="Photo AltText" name="photoAltText">
+                            <Input placeholder="Enter photo AltText" />
                         </Form.Item>
                     </div>
                 </div>

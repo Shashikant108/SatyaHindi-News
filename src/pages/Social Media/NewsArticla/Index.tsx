@@ -36,8 +36,17 @@ interface Article {
   scheduleDate: string
   picture: string
   url: any
+}
 
+interface TwitterPostPayload {
+  title: string;
+  articleUrl?: string;
+  tags?: string[];
+  imageUrls?: string[];
+}
 
+interface TwitterPostResponse extends ApiResult<any> {
+  success?: boolean;
 }
 
 export default function Index() {
@@ -470,7 +479,6 @@ export default function Index() {
 
   };
 
-
   const fetchStoryType = async () => {
     try {
       const response = await featuredFetch<ApiResult<any>>({
@@ -573,9 +581,6 @@ export default function Index() {
   };
 
 
-
-
-
   const handleOpenSeoDrawer = async (article: Article) => {
     setEditingArticles(article);
     setSeoDrawerVisible(true);
@@ -638,12 +643,11 @@ export default function Index() {
 
   // publish on  X
   const [publishModalVisible, setPublishModalVisible] = useState(false);
+  const [publishModal, setPublishModal] = useState(false);
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
-
   const [selectedArticleForPublish, setSelectedArticleForPublish] = useState<Article | any>(null);
   const portalUrl = import.meta.env.VITE_BASE_PORTAL_URL;
   const [imageSelectorDrawerOpen, setImageSelectorDrawerOpen] = useState(false);                   // for upload new code    
-
   const [inputValue, setInputValue] = useState("");
   const [tags, setTags] = useState<any>([]);
 
@@ -682,12 +686,9 @@ export default function Index() {
       setSelectedImages([]);
     }
   };
-
-
   // Add this function to handle publishing (you'll need to implement the actual API call)
   const handlePublishToX = async () => {
     if (!selectedArticleForPublish) return;
-
     try {
       setLoading(true);
       const payload = {
@@ -713,6 +714,7 @@ export default function Index() {
       if (response?.success === true) {
         message.success("Article successfully posted to X");
         setPublishModalVisible(false);
+        setPublishModal(false)
         setSelectedImages([]);
       } else {
         message.error(response?.message || "Failed to post to X");
@@ -722,6 +724,77 @@ export default function Index() {
     } finally {
       setLoading(false);
     }
+  };
+
+
+  // Static Twitter Post
+
+  const handleOpenPublishDirect = () => {
+    setPublishModal(true);
+
+  };
+  const handlePublishDirect = async () => {
+    try {
+      setLoading(true);
+
+      if (!postText?.trim()) {
+        message.error("Please enter text to post");
+        return;
+      }
+
+      const payload: TwitterPostPayload = {
+        title: postText.trim(),
+        tags: tags || [],
+        imageUrls: selectedImages || []
+      };
+
+      const response = await featuredFetch<TwitterPostResponse>({
+        input: `post-to-twitter`,
+        init: {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("CMS_TOKEN")}`,
+            source: "web-admin",
+          },
+          body: JSON.stringify(payload),
+        },
+      });
+
+      if (response?.status === 1 || response?.success) {
+        message.success("Direct post sent to X successfully");
+        handleCloseDirectModal();
+        fetchArticles();
+        setSelectedImages([]);
+        setTags([]);
+        form.setFieldsValue({
+          title: "",
+        });
+        setInputValue("");
+        setPostText("");
+
+      } else {
+        message.error(response?.message || "Failed to post to X");
+      }
+    }
+    catch (error: any) {
+      error
+        ?.split(",")
+        .map((e: string) => e.trim())
+        .forEach((err: string) => message.error(err, 2));
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCloseDirectModal = () => {
+    postForm.resetFields();
+    setPublishModal(false);
+    setSelectedImages([]);
+    setTags([]);
+    setInputValue("");
+    setPostText("");
   };
 
   const columns: ColumnsType<Article> = [
@@ -854,7 +927,7 @@ export default function Index() {
 
           <div className="bg-white p-5 rounded-md shadow-md">
             {/* Search and Add Button */}
-            <div className="flex items-center mb-4">
+            <div className="flex mb-4 justify-between">
 
               <Input
                 placeholder="Search here"
@@ -867,7 +940,7 @@ export default function Index() {
                 allowClear
               />
 
-
+              <button className="btn" onClick={() => handleOpenPublishDirect()}>Static Post</button>
             </div>
 
 
@@ -1275,18 +1348,17 @@ export default function Index() {
             </div>
           </Drawer>
 
-
           <Modal
             title={<div className="border-b pb-4 text-lg font-semibold">Post to X</div>}
             visible={publishModalVisible}
             onCancel={() => {
-              postForm.resetFields(); // Reset form fields
+              postForm.resetFields();
               setPublishModalVisible(false);
-              setSelectedArticleForPublish(null); // Reset selected article
-              setSelectedImages([]); // Clear selected images
-              setTags([]); // Clear tags
-              setInputValue(""); // Clear input
-              setPostText(""); // Reset text state
+              setSelectedArticleForPublish(null);
+              setSelectedImages([]);
+              setTags([]);
+              setInputValue("");
+              setPostText("");
 
             }}
 
@@ -1294,10 +1366,12 @@ export default function Index() {
             footer={null}
             width="50%"
             centered // This is the key prop to center the modal
-            bodyStyle={{
-              maxHeight: "calc(100vh - 150px)",
-              overflowY: "auto",
-              padding: "15px 24px"
+            styles={{
+              body: {
+                maxHeight: "calc(100vh - 150px)",
+                overflowY: "auto",
+                padding: "15px 24px"
+              }
             }}
             destroyOnClose
             maskClosable={false}
@@ -1423,6 +1497,141 @@ export default function Index() {
 
             </Form>
           </Modal>
+
+          {/* Static Post Modal */}
+
+          <Modal
+            title={<div className="border-b pb-4 text-lg font-semibold">Post to X</div>}
+            visible={publishModal}
+            onCancel={handleCloseDirectModal}
+            confirmLoading={loading}
+            footer={null}
+            width="50%"
+            centered // This is the key prop to center the modal
+            styles={{
+              body: {
+                maxHeight: "calc(100vh - 150px)",
+                overflowY: "auto",
+                padding: "15px 24px"
+              }
+            }}
+            destroyOnClose
+            maskClosable={false}
+          >
+            <Form
+              form={postForm}
+              layout="vertical"
+
+            >
+
+
+              <div className="my-4">
+                <div className="flex items-center justify-center mb-2">
+                  <button
+                    className="btn"
+                    onClick={() => setImageSelectorDrawerOpen(true)}
+                  >
+                    <IoMdImages />
+                    Add Post Images
+                  </button>
+                </div>
+
+                {selectedImages.length > 0 && (
+                  <div className="mb-4 bg-gray-50 p-3 rounded-md">
+                    <div className="flex justify-between items-center mb-2">
+                      <h4 className="font-medium">
+                        Selected Images ({selectedImages.length})
+                      </h4>
+                      <button
+                        onClick={() => setSelectedImages([])}
+                        className="text-sm text-red-500 hover:text-red-700"
+                      >
+                        Clear all
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedImages.map((imgUrl) => (
+                        <div key={imgUrl} className="relative">
+                          <img
+                            src={imgUrl}
+                            alt="Selected preview"
+                            className="h-16 w-16 object-cover rounded border"
+                          />
+                          <button
+                            onClick={() =>
+                              setSelectedImages(selectedImages.filter(url => url !== imgUrl))
+                            }
+                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <ImageSelectorDrawer
+                  open={imageSelectorDrawerOpen}
+                  onClose={() => setImageSelectorDrawerOpen(false)}
+                  onImageSelect={(urls) => {
+                    if (Array.isArray(urls)) {
+                      setSelectedImages(urls);
+                    } else {
+                      setSelectedImages([urls]);
+                    }
+                    setImageSelectorDrawerOpen(false);
+                  }}
+                  multiple={true}
+                  selectedImages={selectedImages}
+                  setSelectedImages={setSelectedImages}
+                />
+              </div>
+
+              <Form.Item
+                label="Text to be posted on X"
+                name="title"
+              >
+                <Input.TextArea
+                  rows={4}
+                  value={postText} // Controlled value
+                  onChange={(e) => {
+                    setPostText(e.target.value); // Update state on change
+                    postForm.setFieldsValue({ title: e.target.value }); // Sync with form
+                  }}
+                  placeholder="Enter text for X post"
+                />
+              </Form.Item>
+
+              <Form.Item label="# Tag" name="tags">
+                <>
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {tags.map((tag: any, index: number) => (
+                      <Tag key={index} color="green" closable onClose={() => handleRemove(index)}>
+                        {tag}
+                      </Tag>
+                    ))}
+                  </div>
+                  <Input
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Type and press Comma"
+                  />
+                </>
+              </Form.Item>
+
+
+              <button
+                className="btn"
+                onClick={() => handlePublishDirect()}
+              >
+                Post
+              </button>
+
+            </Form>
+          </Modal>
+
         </div>
       ) : (
         <div className="h-full flex justify-center items-center">

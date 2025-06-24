@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Table, Button, Input, Space, DatePicker, Select, Dropdown, Menu, message, Spin, Popconfirm, } from "antd";
 import { SearchOutlined, PlusOutlined, EllipsisOutlined, EditOutlined, DeleteOutlined, LoadingOutlined, } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import { Link, useNavigate, } from "react-router-dom";
+import { Link,  } from "react-router-dom";
 
 import { useQueryState, parseAsString } from "nuqs";
 import { createQueryString, usePermissions } from "../../../utils/helpers";
@@ -14,6 +14,7 @@ import Permissiondenied from "../../notFound/Permissiondenied";
 import { GiNewspaper } from "react-icons/gi";
 import { SiNginxproxymanager } from "react-icons/si";
 import dayjs from "dayjs"; // ✅ Ensure you have `dayjs` installed for date formatting
+import { useOutletContext } from "react-router-dom";
 
 
 interface Article {
@@ -39,7 +40,12 @@ interface Article {
 
 }
 
+interface OutletContext {
+  collapsed: boolean;
+  setCollapsed: (collapsed: boolean) => void;
+}
 export default function ArticlesAndNews() {
+  const { setCollapsed } = useOutletContext<OutletContext>();
 
   const [search, setSearch] = useQueryState("search", { history: "push", defaultValue: "" });
   const [page, setPage] = useQueryState("page", { history: "push", defaultValue: 1, parse: Number });
@@ -65,10 +71,7 @@ export default function ArticlesAndNews() {
   const [accessedArticles, setAccessedArticles] = useState<Record<number, string>>({});
 
   const [totalRecords, setTotalRecords] = useState<number>(0);
-  const [userID, setUserID] = useState<number>(0);
-  const [canAccess, setCanAccess] = useState(false);
-  const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const navigate = useNavigate();
+  const [userID, setUserID] = useState<number>(0);  
   const tableTopRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -105,6 +108,8 @@ export default function ArticlesAndNews() {
 
   const fetchArticles = async () => {
     try {
+      setCollapsed(false)
+
       setLoading(true);
       setData([]);
 
@@ -326,7 +331,7 @@ export default function ArticlesAndNews() {
 
 
         setWriters(fetchedwriterData)
-      } 
+      }
     } catch (error: any) {
       console.error(error);
     } finally {
@@ -359,7 +364,7 @@ export default function ArticlesAndNews() {
 
 
         setStatus(fetchedStatusData)
-      } 
+      }
     } catch (error) {
       console.error("Error fetching parentcategories:", error);
     } finally {
@@ -418,8 +423,10 @@ export default function ArticlesAndNews() {
       });
       if (res && res.status === 1) {
         if (res.payload.canAccess) {
-          setCanAccess(true);
-          setSelectedArticle(article); // Store the article in state
+
+          window.open(`/editorial/articles-news/edit-post/?storyId=${article.ID}`, '_blank');
+         
+
         } else {
           message.error(res.payload.errorMessage);
         }
@@ -428,17 +435,6 @@ export default function ArticlesAndNews() {
       message.error(error);
     }
   };
-
-
-  useEffect(() => {
-    if (canAccess && selectedArticle) {
-      navigate(`/editorial/articles-news/edit-post/?storyId=${selectedArticle.ID}`);
-    }
-  }, [canAccess, selectedArticle, navigate]);
-
-
-
-
 
 
 
@@ -617,7 +613,7 @@ export default function ArticlesAndNews() {
     }
   ]
 
-  
+
 
   return (
     <>
@@ -644,7 +640,8 @@ export default function ArticlesAndNews() {
               />
 
               {checkPermission("news-and-articles-editorial", "aAdd") && (
-                <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto">
+                <Link to={"/editorial/articles-news/add-new-post"} className="ml-auto" onClick={() => setCollapsed(true)} // 👈 Collapse on click
+                >
                   <button className="btn text-right">
                     <PlusOutlined /> Add
                   </button>

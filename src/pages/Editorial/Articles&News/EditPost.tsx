@@ -33,7 +33,7 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { createQueryString, slugify, } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import moment, { Moment } from "moment";
@@ -80,6 +80,11 @@ interface TranslatorType {
   amount: number;
 };
 
+interface OutletContext {
+  collapsed: boolean;
+  setCollapsed: (collapsed: boolean) => void;
+}
+
 export default function EditPost() {
 
   const iconsMap: any = {
@@ -104,6 +109,9 @@ export default function EditPost() {
     RiVideoChatLine,
     GiRadioTower
   };
+
+  const { setCollapsed } = useOutletContext<OutletContext>();
+
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [browseUrl, setBrowseUrl] = useState<string | null>(null);
   const [blockQuoteUrl, setBlockQuoteUrl] = useState<string | null>(null);
@@ -171,14 +179,22 @@ export default function EditPost() {
   const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
   const [description, setDescription] = useState("");
   const [synopsis, setSynopsis] = useState("");
-
+  
+  const formTopRef = useRef<HTMLDivElement | null>(null);
 
   const [searchParams] = useSearchParams();
   const selectedStoryID = searchParams.get("storyId");
 
 
-  const formTopRef = useRef<HTMLDivElement | null>(null);
+  // const title = decodeURIComponent(searchParams.get("title") || "");
 
+  // Set the browser tab title
+  useEffect(() => {
+    if (existingArticleDetails?.title) {
+      document.title = ` ${existingArticleDetails?.title}`;
+    }
+  }, [existingArticleDetails?.title]);
+  
   useEffect(() => {
     if (selectedStoryID && formTopRef.current) {
       formTopRef.current.scrollIntoView({ behavior: "smooth" });
@@ -746,6 +762,7 @@ export default function EditPost() {
   const fetchArticleDetails = async () => {
 
     try {
+      setCollapsed(true)
       const response = await featuredFetch<ApiResult<any>>({
         input: `article/${selectedStoryID}/details`,
         init: {
@@ -1680,10 +1697,11 @@ export default function EditPost() {
 
   useEffect(() => {
     if (isModalOpen && existingArticleDetails?.storyReadTime) {
-      const match = existingArticleDetails.storyReadTime.match(/(\d+)\s*Min/i); // extract number of minutes
+      // const match = existingArticleDetails.storyReadTime.match(/(\d+)\s*Min/i); // extract number of minutes
+      const match = 0
       if (match) {
         const minutes = parseInt(match[1], 10);
-        const seconds = minutes * 60;
+        const seconds = 0.5 * minutes * 60;   //actual time to half time
         setTimeLeft(seconds);
         setCountdownVisible(true);
       } else {
@@ -1745,7 +1763,7 @@ export default function EditPost() {
   };
 
 
-  const handleCheckAccess = async (ID:any) => {
+  const handleCheckAccess = async (ID: any) => {
     try {
       const token = localStorage.getItem("CMS_TOKEN");
 
@@ -1763,7 +1781,7 @@ export default function EditPost() {
       if (res && res.status === 1) {
         if (!res.payload.canAccess) {
           navigate("/editorial/articles-news")
-        } 
+        }
       }
     } catch (error: any) {
       message.error(error);
@@ -2021,7 +2039,7 @@ export default function EditPost() {
                   />
                 ) : (
                   <div className="text-red-500 font-medium -mt-4  ">
-                    Invalid or unsupported video URL. Please enter only youtube, vimeo, dailymotion video url                  </div>
+                    Invalid or unsupported video URL. Please enter only youtube, vimeo, dailymotion video url     </div>
                 )}
 
               </div>

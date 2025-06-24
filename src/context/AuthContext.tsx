@@ -102,8 +102,7 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
           localStorage.removeItem(CMS_TOKEN);
           localStorage.removeItem(CMS_USERINFO);
           localStorage.removeItem(CMS_TOKEN_EXPIRATION);
-
-
+        console.log('logout')
           window.location.href = `/account/login?redirect=${encodeURIComponent(currentPath)}`;
 
         } else {
@@ -136,10 +135,12 @@ const UserContextProvider = ({ children }: UserContextProviderProps) => {
 
 
       if (response.messageCode === "INVALID_TOKEN") {
+
         localStorage.removeItem(CMS_TOKEN);
         localStorage.removeItem(CMS_USERINFO);
         localStorage.removeItem(CMS_TOKEN_EXPIRATION);
         const currentPath = location.pathname + location.search;
+        console.log('changeLoginStatus')
         window.location.href = `/account/login?redirect=${encodeURIComponent(currentPath)}`;
 
       }

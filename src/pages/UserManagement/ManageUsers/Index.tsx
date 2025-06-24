@@ -290,9 +290,7 @@ const Index: React.FC = () => {
 
 
 
-  const userInfoString = localStorage.getItem("CMS_USERINFO");
-  const userInfo = userInfoString ? JSON.parse(userInfoString) : {};
-  const isSuperAdmin = userInfo?.isSuperAdmin === true;
+
   // Action Permission
   const canEdit = checkPermission("users", "aEdit");
   const canDelete = checkPermission("users", "aDelete");
@@ -364,20 +362,28 @@ const Index: React.FC = () => {
       width: "5%",
       align: "center",
 
-      render: (value: number, record) => (
-        <Popconfirm
-          title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
-            } this user?`}
-          okText="YES"
-          okButtonProps={{ danger: true }}
-          cancelText="No"
-          onConfirm={() => PinnedToggleStatus(record.userId, value)}
-          disabled={!isSuperAdmin}
-        >
-          <Switch checked={value === 1} disabled={!isSuperAdmin} // disable toggle if not super admin
-          />
-        </Popconfirm>
-      ),
+      render: (value: number, record) => {
+
+        const currentUser = JSON.parse(localStorage.getItem("CMS_USERINFO") || "{}");
+        const isSuperAdmin = currentUser?.isSuperAdmin === true;
+        const isSelf = record.userName === currentUser?.username;
+        const shouldDisable = isSuperAdmin && isSelf ;
+
+        return (
+          <Popconfirm
+            title={`Are you sure you want to ${value === 1 ? "deactivate" : "activate"
+              } this user?`}
+            okText="YES"
+            okButtonProps={{ danger: true }}
+            cancelText="No"
+            onConfirm={() => PinnedToggleStatus(record.userId, value)}
+            disabled={!isSuperAdmin || shouldDisable}
+          >
+            <Switch checked={value === 1} disabled={!isSuperAdmin || shouldDisable} // disable toggle if not super admin
+            />
+          </Popconfirm>
+        )
+      }
     },
 
     {

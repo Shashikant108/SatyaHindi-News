@@ -85,7 +85,7 @@ const MainLayout = () => {
           <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
         )}
 
-      <Layout className="bg-gray-100 flex flex-col h-screen">
+      <Layout className="bg-gray-100 flex flex-col h-full">
         <Header className="p-0 bg-white sticky top-0 z-10">
           <div className="flex items-center justify-between pr-5">
             <div className="flex justify-center items-center gap-4">

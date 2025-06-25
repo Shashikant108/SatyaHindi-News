@@ -37,6 +37,7 @@ import Subscriber from "../pages/Webinar/Subscribers/Subscribers";
 import ManageWebinar from "../pages/Webinar/ManageWebinar/ManageWebinar";
 import ManageStory from "../pages/Webmaster/ManageStory/ManageStory.tsx";
 import ScheduledPost from "../pages/Webmaster/ScheduledPost";
+import ManageWidget from "../pages/Webmaster/ManageWidget";
 import Static from "../pages/StaticContent/Static.tsx";
 import Grievances from '../pages/Help&Support/Grievances/Index.tsx';
 import GlobalSetting from '../pages/GlobalSettings/Index.tsx';
@@ -283,6 +284,10 @@ const router = createBrowserRouter([
             {
                 path: "webmaster/schedule-posts",
                 element: <ScheduledPost />
+            },
+            {
+                path: "webmaster/manage-widget",
+                element: <ManageWidget />
             },
 
             {

@@ -14,7 +14,7 @@ import {
 import { GiNewspaper, GiVote } from "react-icons/gi";
 import { RiAdvertisementLine, RiArticleFill, RiChatSettingsLine, RiContactsBookLine, RiPagesLine, RiUserSearchLine, RiUserSettingsLine } from "react-icons/ri";
 import { LiaSitemapSolid } from "react-icons/lia";
-import { MdArticle, MdOutlineWebhook, MdInsights, MdOutlineCategory, MdOutlinePages, MdManageHistory, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineSubscriptions, MdOutlineManageHistory, MdSubscriptions, MdSendTimeExtension, MdCampaign, MdPayment, MdOutlineSupportAgent, MdReportProblem, MdNotificationsActive } from "react-icons/md";
+import { MdArticle, MdOutlineWebhook, MdInsights, MdOutlineCategory, MdOutlinePages, MdManageHistory, MdOutlineVideoLibrary, MdOutlineVideoSettings, MdOutlineSubscriptions, MdOutlineManageHistory, MdSubscriptions, MdSendTimeExtension, MdCampaign, MdPayment, MdOutlineSupportAgent, MdReportProblem, MdNotificationsActive, MdOutlineWidgets } from "react-icons/md";
 import { HiHashtag, HiOutlineUsers } from "react-icons/hi";
 import { FaRegNewspaper, FaIndianRupeeSign, FaRegImages, FaUserPlus, FaBuildingUser, FaUserLock } from "react-icons/fa6";
 import { SiCodeblocks, SiNginxproxymanager, SiWebex } from "react-icons/si";
@@ -98,7 +98,8 @@ const iconMap: Record<string, JSX.Element> = {
   CgMenuGridO: <CgMenuGridO />,
   RiPagesLine: <RiPagesLine />,
   MdNotificationsActive: <MdNotificationsActive />,
-  HiHashtag: <HiHashtag />
+  HiHashtag: <HiHashtag />,
+  MdOutlineWidgets: <MdOutlineWidgets />
 };
 
 const transformMenuItems = (modules: any[]): any[] => {

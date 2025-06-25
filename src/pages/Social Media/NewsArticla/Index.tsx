@@ -23,6 +23,7 @@ interface Article {
   ID: string;
   title: string;
   titleLng: string;
+  synopsis: string;
   category: string;
   author: string;
   status: string;
@@ -406,6 +407,11 @@ export default function Index() {
     fetchStoryType()
   }, [page, pageSize, search, author, category, startDate, endDate, storyTypeFilter]);
 
+
+  function extractTextFromHtml(html: any) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return doc.body.textContent || "";
+  }
   const fetchArticles = async () => {
     try {
       setLoading(true);
@@ -439,6 +445,7 @@ export default function Index() {
 
 
       if (response && response.status === 1 && response.payload) {
+
         const fetchedData: Article[] = response.payload.data.map((Article: any) => ({
 
           ID: Article.ID,
@@ -448,6 +455,7 @@ export default function Index() {
           categoryNameLng: Article.category.nameLng,
           categoryName: Article.category.name,
           writerName: Article.author.writerNames,
+          synopsis: extractTextFromHtml(Article.synopsis),
           storyType: Article.storyType,
           status: Article.status,
           publishedDate: Article.timestamps.publishedOn,
@@ -669,7 +677,7 @@ export default function Index() {
   const handleOpenPublishModal = (article: Article) => {
     setSelectedArticleForPublish(article);
     setPublishModalVisible(true);
-    const initialText = `${article.titleLng || ''}\n${article.writerName || ''}`.trim();
+    const initialText = `${article.titleLng || ''}\n${article.synopsis || ''}`.trim();
     setPostText(initialText);
 
     // Also set the form value to keep it in sync

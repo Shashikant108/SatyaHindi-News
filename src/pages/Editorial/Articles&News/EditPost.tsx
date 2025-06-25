@@ -33,7 +33,7 @@ import { v4 as uuidv4 } from "uuid"; // ✅ Unique ID Generator
 import { FacebookEmbed, InstagramEmbed } from 'react-social-media-embed';
 import { createQueryString, slugify, } from '../../../utils/helpers';
 import { ColumnsType } from 'antd/es/table';
-import { Link, useNavigate,  useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { debounce } from 'lodash';
 import ErrorBoundary from "../../../components/ErrorBoundary";
 import moment, { Moment } from "moment";
@@ -174,7 +174,7 @@ export default function EditPost() {
   const [endDate, setEndDate] = useState<{ [key: string]: string }>({});
   const [description, setDescription] = useState("");
   const [synopsis, setSynopsis] = useState("");
-  
+
   const formTopRef = useRef<HTMLDivElement | null>(null);
 
   const [searchParams] = useSearchParams();
@@ -189,7 +189,7 @@ export default function EditPost() {
       document.title = ` ${existingArticleDetails?.title}`;
     }
   }, [existingArticleDetails?.title]);
-  
+
   useEffect(() => {
     if (selectedStoryID && formTopRef.current) {
       formTopRef.current.scrollIntoView({ behavior: "smooth" });
@@ -876,7 +876,7 @@ export default function EditPost() {
           translator: data.author.translatorId,
           translatorAmount: data.financials.otherAmount,
           photoCaption: data.media.heroImage.caption,
-          photoAltText: data.media.heroImage.imageAlt,
+          photoAltText: data.media.heroImage.alt,
           imageUrl: data.media.heroImage.src,
           leadVideoURL: data.media.heroVideo.src,
           timeLimit: data.miscellaneous.breakingTime
@@ -1786,6 +1786,14 @@ export default function EditPost() {
   useEffect(() => {
     handleCheckAccess(selectedStoryID)
   }, [selectedStoryID])
+
+  // useEffect(() => {
+  //   handleCheckAccess(selectedStoryID); // Initial fetch
+  //   const interval = setInterval(() => {
+  //     handleCheckAccess(selectedStoryID);
+  //   }, 10000);
+  //   return () => clearInterval(interval);
+  // }, [selectedStoryID]);
 
 
   const getColumns = (fieldId: string): ColumnsType<Article> => [

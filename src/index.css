@@ -127,9 +127,7 @@
   /* Ensure no outline appears */
 }
 
-:where(.css-dev-only-do-not-override-1v613y0).ant-switch.ant-switch-checked {
-  background: #c11a06 !important;
-}
+
 
 /* table */
 .ant-table-thead>tr>th {
@@ -382,3 +380,13 @@ div[contenteditable] ul {
   /* Just to ensure font-family inline styles apply properly */
   font-style: normal;
 }
+
+
+.ant-switch-checked {
+  background-color: #d31317 !important;
+  /* green */
+}
+
+/* .ant-switch {
+  background-color: #ff4d4f;
+} */
